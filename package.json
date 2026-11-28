@@ -99,10 +99,10 @@
     "@semantic-release/git": "^11.0.1",
     "@semantic-release/npm": "^13.2.0",
     "@types/addressparser": "^1.0.3",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.4.5",
     "conventional-changelog-conventionalcommits": "^9.3.1",
-    "fast-check": "^4.10.2",
-    "knip": "^6.45.1",
+    "fast-check": "^4.11.0",
+    "knip": "^6.49.0",
     "semantic-release": "^25.0.9",
     "typescript": "^7.0.2"
   }
