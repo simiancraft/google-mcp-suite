@@ -267,6 +267,17 @@ describe('toChartSpec', () => {
     ).toThrow('Provide bubbleChart.groupIds');
   });
 
+  it('carries a bare bubble chart with no optional keys', () => {
+    const data = (column: number) => ({
+      sourceRange: {
+        sources: [{ sheetId: 1, startColumnIndex: column, endColumnIndex: column + 1 }],
+      },
+    });
+    const { bubbleChart } = toChartSpec({ bubbleChart: { domain: data(0), series: data(1) } });
+    expect(bubbleChart).toEqual({ domain: data(0), series: data(1) });
+    expect(Object.keys(bubbleChart ?? {}).sort()).toEqual(['domain', 'series']);
+  });
+
   it('carries every org-chart option', () => {
     const data = (column: number) => ({
       sourceRange: {
@@ -294,6 +305,13 @@ describe('toChartSpec', () => {
         tooltips: data(2),
       },
     });
+  });
+
+  it('carries a bare org chart with no optional keys', () => {
+    const labels = { sourceRange: { sources: [{ sheetId: 1 }] } };
+    const { orgChart } = toChartSpec({ orgChart: { labels } });
+    expect(orgChart).toEqual({ labels });
+    expect(Object.keys(orgChart ?? {})).toEqual(['labels']);
   });
 
   it('carries every scorecard option', () => {
@@ -349,6 +367,20 @@ describe('toChartSpec', () => {
     });
   });
 
+  it('carries a bare scorecard and empty scorecard formats with no optional keys', () => {
+    const keyValueData = { sourceRange: { sources: [{ sheetId: 1 }] } };
+    const bare = toChartSpec({ scorecardChart: { keyValueData } }).scorecardChart;
+    expect(bare).toEqual({ keyValueData });
+    expect(Object.keys(bare ?? {})).toEqual(['keyValueData']);
+
+    const emptyFormats = toChartSpec({
+      scorecardChart: { keyValueData, keyValueFormat: {}, baselineValueFormat: {} },
+    }).scorecardChart;
+    expect(emptyFormats).toEqual({ keyValueData, keyValueFormat: {}, baselineValueFormat: {} });
+    expect(Object.keys(emptyFormats?.keyValueFormat ?? {})).toEqual([]);
+    expect(Object.keys(emptyFormats?.baselineValueFormat ?? {})).toEqual([]);
+  });
+
   it('carries every treemap option', () => {
     const data = (column: number) => ({
       sourceRange: {
@@ -398,6 +430,22 @@ describe('toChartSpec', () => {
         hideTooltips: true,
       },
     });
+  });
+
+  it('carries a bare treemap and an empty color scale with no optional keys', () => {
+    const data = (column: number) => ({
+      sourceRange: {
+        sources: [{ sheetId: 1, startColumnIndex: column, endColumnIndex: column + 1 }],
+      },
+    });
+    const required = { labels: data(0), parentLabels: data(1), sizeData: data(2) };
+    const bare = toChartSpec({ treemapChart: required }).treemapChart;
+    expect(bare).toEqual(required);
+    expect(Object.keys(bare ?? {}).sort()).toEqual(['labels', 'parentLabels', 'sizeData']);
+
+    const emptyScale = toChartSpec({ treemapChart: { ...required, colorScale: {} } }).treemapChart;
+    expect(emptyScale).toEqual({ ...required, colorScale: {} });
+    expect(Object.keys(emptyScale?.colorScale ?? {})).toEqual([]);
   });
 
   it('carries waterfall data, styles, options, and custom subtotals', () => {
@@ -461,6 +509,19 @@ describe('toChartSpec', () => {
         hideConnectorLines: false,
       },
     });
+  });
+
+  it('carries a bare waterfall series with no styles or custom subtotals', () => {
+    const data = (column: number) => ({
+      sourceRange: {
+        sources: [{ sheetId: 1, startColumnIndex: column, endColumnIndex: column + 1 }],
+      },
+    });
+    const { waterfallChart } = toChartSpec({
+      waterfallChart: { domain: { data: data(0) }, series: [{ data: data(1) }] },
+    });
+    expect(waterfallChart).toEqual({ domain: { data: data(0) }, series: [{ data: data(1) }] });
+    expect(Object.keys(waterfallChart?.series?.[0] ?? {})).toEqual(['data']);
   });
 });
 
