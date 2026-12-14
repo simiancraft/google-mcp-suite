@@ -53,6 +53,40 @@ describe('update_banding', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('updates band colors alone without sending a range', async () => {
+    const captured: Captured = {};
+    const result = await handler(fakeSheets(captured), {
+      spreadsheetId: 'SS',
+      bandedRangeId: 17,
+      rowProperties: { firstBandColorStyle: { themeColor: 'ACCENT3' } },
+    });
+    expect(captured.params).toEqual({
+      spreadsheetId: 'SS',
+      requestBody: {
+        requests: [
+          {
+            updateBanding: {
+              bandedRange: {
+                bandedRangeId: 17,
+                rowProperties: { firstBandColorStyle: { themeColor: 'ACCENT3' } },
+              },
+              fields: 'rowProperties.firstBandColorStyle',
+            },
+          },
+        ],
+      },
+    });
+    expect(
+      captured.params?.requestBody?.requests?.[0]?.updateBanding?.bandedRange,
+    ).not.toHaveProperty('range');
+    expect(result).toEqual({
+      spreadsheetId: 'SS',
+      bandedRangeId: 17,
+      updatedFields: 'rowProperties.firstBandColorStyle',
+    });
+    expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
   it('refuses an empty update', async () => {
     const captured: Captured = {};
     await expect(

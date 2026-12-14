@@ -213,6 +213,29 @@ describe('runAuthFlow', () => {
     spy.mockRestore();
   });
 
+  it('defaults to the port 3000 redirect when called with no options', async () => {
+    const original = OAuth2Client.prototype.generateAuthUrl;
+    let authUrl = '';
+    // Stop at the consent URL: past it the defaults would bind port 3000 and
+    // open a real browser.
+    const spy = spyOn(OAuth2Client.prototype, 'generateAuthUrl').mockImplementation(function (
+      this: OAuth2Client,
+      opts,
+    ) {
+      authUrl = original.call(this, opts);
+      throw new Error('stopped before listening');
+    });
+    const rejection = runAuthFlow('acct').then<Error | undefined>(
+      () => undefined,
+      (e) => e,
+    );
+    expect((await rejection)?.message).toBe('stopped before listening');
+    expect(new URL(authUrl).searchParams.get('redirect_uri')).toBe(
+      'http://127.0.0.1:3000/oauth2callback',
+    );
+    spy.mockRestore();
+  });
+
   it('rejects when the callback port is already in use', async () => {
     const blocker = createServer(() => {});
     await new Promise<void>((r) => blocker.listen(31738, r));

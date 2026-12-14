@@ -53,6 +53,26 @@ describe('search_developer_metadata', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('projects a match that carries only its data filters', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeSheets(captured, {
+        matchedDeveloperMetadata: [{ dataFilters: [{ a1Range: 'Sheet1!A:A' }] }, {}],
+      }),
+      { spreadsheetId: 'S3', dataFilters: [{ a1Range: 'Sheet1!A:A' }] },
+    );
+    expect(captured.params).toEqual({
+      spreadsheetId: 'S3',
+      requestBody: { dataFilters: [{ a1Range: 'Sheet1!A:A' }] },
+    });
+    expect(result).toEqual({
+      matchedDeveloperMetadata: [{ dataFilters: [{ a1Range: 'Sheet1!A:A' }] }, {}],
+    });
+    expect(result.matchedDeveloperMetadata[0]?.developerMetadata).toBeUndefined();
+    expect(result.matchedDeveloperMetadata[1]?.dataFilters).toBeUndefined();
+    expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
   it('returns an empty match list for a bare response', async () => {
     const captured: Captured = {};
     const result = await handler(fakeSheets(captured, {}), {
