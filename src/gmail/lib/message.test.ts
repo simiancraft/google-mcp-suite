@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
-import { buildRawMessage, plainTextToHtml, projectDraft, projectMessage } from './message.js';
+import {
+  buildRawMessage,
+  plainTextToHtml,
+  projectDraft,
+  projectMessage,
+  resolveReplyContext,
+} from './message.js';
 
 const decode = (raw: string) => Buffer.from(raw, 'base64url').toString('utf8');
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
@@ -323,6 +329,63 @@ describe('projectDraft', () => {
       toRecipients: [],
       ccRecipients: [],
       bccRecipients: [],
+    });
+  });
+});
+
+describe('resolveReplyContext', () => {
+  type Captured = { params?: gmail_v1.Params$Resource$Users$Messages$Get };
+
+  function fakeGmail(captured: Captured, data: gmail_v1.Schema$Message): gmail_v1.Gmail {
+    return {
+      users: {
+        messages: {
+          get: async (params: gmail_v1.Params$Resource$Users$Messages$Get) => {
+            captured.params = params;
+            return { data };
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+  }
+
+  it('reads the thread id and Message-ID of the original, matching the header name in any case', async () => {
+    const captured: Captured = {};
+    const context = await resolveReplyContext(
+      fakeGmail(captured, {
+        threadId: 'T9',
+        payload: {
+          headers: [
+            { name: 'Subject', value: 'Hi' },
+            { name: 'message-id', value: '<orig@x>' },
+          ],
+        },
+      }),
+      'M1',
+    );
+    expect(captured.params).toEqual({
+      userId: 'me',
+      id: 'M1',
+      format: 'metadata',
+      metadataHeaders: ['Message-ID'],
+    });
+    expect(context).toEqual({ threadId: 'T9', inReplyTo: '<orig@x>' });
+  });
+
+  it('leaves inReplyTo undefined when the original carries no Message-ID header', async () => {
+    const captured: Captured = {};
+    const context = await resolveReplyContext(
+      fakeGmail(captured, {
+        threadId: 'T9',
+        payload: { headers: [{ name: 'Subject', value: 'Hi' }] },
+      }),
+      'M1',
+    );
+    expect(context.threadId).toBe('T9');
+    expect(context.inReplyTo).toBeUndefined();
+    expect(await resolveReplyContext(fakeGmail(captured, {}), 'M2')).toEqual({
+      threadId: undefined,
+      inReplyTo: undefined,
     });
   });
 });
