@@ -56,16 +56,15 @@ describe('download_file_content', () => {
     ).rejects.toThrow(/caps base64 downloads/);
   });
 
-  it('downloads a blob as base64', async () => {
+  it('returns distinct base64 content for the latest and selected versions of one blob', async () => {
     const captured: Captured = { getParams: [] };
-    const result = await handler(
-      fakeDrive(
-        captured,
-        { id: 'F1', name: 'photo.png', mimeType: 'image/png', size: '4' },
-        'PNG!',
-      ),
-      { fileId: 'F1' },
+    const drive = fakeDrive(
+      captured,
+      { id: 'F1', name: 'photo.png', mimeType: 'image/png', size: '4' },
+      'PNG!',
+      { meta: { mimeType: 'image/png', size: '3' }, body: 'old' },
     );
+    const result = await handler(drive, { fileId: 'F1' });
     expect(captured.getParams[1]).toEqual({ fileId: 'F1', alt: 'media', supportsAllDrives: true });
     expect(result).toEqual({
       id: 'F1',
@@ -73,7 +72,12 @@ describe('download_file_content', () => {
       mimeType: 'image/png',
       content: Buffer.from('PNG!').toString('base64'),
     });
-    expect(() => schema.output.parse(result)).not.toThrow();
+    expect(captured.revisions).toBeUndefined();
+    const previous = await handler(drive, { fileId: 'F1', revisionId: 'R1' });
+    expect(schema.output.parse(previous)).toEqual({
+      ...schema.output.parse(result),
+      content: Buffer.from('old').toString('base64'),
+    });
   });
 
   it('selects revision bytes, MIME type, and size independently of the head', async () => {
@@ -89,7 +93,9 @@ describe('download_file_content', () => {
     );
     const args = schema.input.parse({ fileId: 'F1', revisionId: 'R1' });
     const result = await handler(drive, args);
-    expect(captured.getParams).toHaveLength(1);
+    expect(captured.getParams).toEqual([
+      { fileId: 'F1', fields: 'id,name,mimeType,size', supportsAllDrives: true },
+    ]);
     expect(captured.revisions).toEqual([
       { fileId: 'F1', revisionId: 'R1', fields: 'mimeType,size' },
       { fileId: 'F1', revisionId: 'R1', alt: 'media' },
