@@ -1,3 +1,9 @@
+## [1.67.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.66.0...v1.67.0) (2026-12-18)
+
+### Features
+
+* **docs:** read document, named, paragraph, and text run styles ([ee65d84](https://github.com/simiancraft/google-mcp-suite/commit/ee65d842fbc706e56fd65ad086a7d78d42b7dcac))
+
 ## [1.66.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.1...v1.66.0) (2026-12-18)
 
 ### Features
