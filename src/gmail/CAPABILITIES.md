@@ -30,7 +30,7 @@
 | [`batch_modify_messages`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchModify) ⚠️ | REST Method | Add and/or remove labels across many messages at once. |
 | [`batch_delete_messages`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchDelete) ⚠️ | REST Method | Permanently delete many messages at once (bypasses the trash). |
 | [`get_draft`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get) | REST Method | Get a draft by id. |
-| [`update_draft`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update) | REST Method | Replace the content of an existing draft, optionally attaching local files. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
+| [`update_draft`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update) | REST Method | Replace the content of an existing draft, optionally attaching local files. Reads the draft first to reuse its thread ID, In-Reply-To, and References. Omit subject to keep it. Changing it can start a new thread. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
 | [`delete_draft`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/delete) ⚠️ | REST Method | Delete a draft. |
 | [`send_draft`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/send) ⚠️ | REST Method | Send an existing draft. |
 | [`get_label`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/get) | REST Method | Get a label by id (includes color and thread counts). |
