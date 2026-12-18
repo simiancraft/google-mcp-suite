@@ -1,0 +1,390 @@
+f7562c34c639967fa7a060fc2bd7122fa40993d4
+2026-12-18 UTC
+
+Drive v3, agents account. Created three text/plain files in root with private sample properties, opposite view and modification order for A and B, and C moved to trash. Called service.operations handlers after schema input validation and validated each output. Deleted each fixture and checked files.get.
+Rows show label, modifiedTime, viewedByMeTime, trashed, populated rich fields, capabilities, appProperties, externalityState, and contentSnippet. Final boolean indicates nextPageToken. Other files and token values suppressed.
+A 1PZjMgYqOThy4ok6n_S0cQ5vPpBxX6EWs
+B 1dImsYwnZ9bfgpUcJ_IDY8nfW6oFznSci
+C 1xC0APGqIEzyXv954ywIOOnJMMrBhBETT
+search_files {"query":"title contains 'proof178-e744ef0e' and parentId = 'root'","orderBy":"modifiedTime"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null],["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-e744ef0e' and parentId = 'root'","orderBy":"modifiedTime asc"} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null],["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-e744ef0e' and parentId = 'root'","orderBy":"viewedByMeTime"} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null],["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-e744ef0e' and parentId = 'root'","orderBy":"viewedByMeTime asc"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null],["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-e744ef0e' and parentId = 'root' and trashed = true"} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] false
+search_files {"query":"title = 'proof178-e744ef0eA'"} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+get_file_metadata {"fileId":"1PZjMgYqOThy4ok6n_S0cQ5vPpBxX6EWs"} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+search_files {"query":"title = 'proof178-e744ef0eA'","includeRichMetadata":true,"snippetVerbosity":"BRIEF","includeExternalityState":true} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,["ownerName","lastModifyingUserName","lastModifyingUserEmail"],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+get_file_metadata {"fileId":"1PZjMgYqOThy4ok6n_S0cQ5vPpBxX6EWs","includeRichMetadata":true,"snippetVerbosity":"BRIEF","includeExternalityState":true} [["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,["ownerName","lastModifyingUserName","lastModifyingUserEmail"],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+list_recent_files {"pageSize":1} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"pageSize":1,"pageToken":"prior"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"recency","pageSize":1} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"recency","pageSize":1,"pageToken":"prior"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"unsupported","pageSize":1} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"unsupported","pageSize":1,"pageToken":"prior"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModified","pageSize":1} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModified","pageSize":1,"pageToken":"prior"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModifiedByMe","pageSize":1} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModifiedByMe","pageSize":1,"pageToken":"prior"} [["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"snippetVerbosity":"MEDIUM","includeExternalityState":true} [["C","2026-12-18T19:43:46.894Z","2026-12-18T16:43:46.840Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null],["B","2026-12-18T19:43:46.425Z","2026-12-18T17:43:46.380Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null],["A","2026-12-18T19:43:46.046Z","2026-12-18T18:43:45.859Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null],"other"] false
+after cleanup A 404
+after cleanup B 404
+after cleanup C 404
+
+Input validation via schema.input.safeParse
+search_files 5 accepted alone, 5 rejected with excludeContentSnippets=true, accepts rich flag: true
+list_recent_files 5 accepted alone, 5 rejected with excludeContentSnippets=true, accepts rich flag: false
+get_file_metadata 5 accepted alone, 5 rejected with excludeContentSnippets=true, accepts rich flag: true
+
+GA Fields tables compared recursively to z.toJSONSchema on the registered input and output. Types shown once when equal. GA required lists explicit Required markers. Special indicates an object with no member table.
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/search_files
+SearchFilesRequest query:string, pageToken:string, pageSize:integer, excludeContentSnippets:boolean, snippetVerbosity:SnippetVerbosity, orderBy:string, includeRichMetadata:boolean, includeExternalityState:boolean GA required [] schema required [] extra []
+SnippetVerbosity ['UNSPECIFIED', 'BRIEF', 'MEDIUM', 'DETAILED', 'MAX_ALLOWED']
+SearchFilesResponse files:File[], nextPageToken:string GA required [] schema required ['files'] extra []
+File id:string, title:string, parentId:string, followUps:FollowUp[], appProperties:AppProperty[], labels:Label[], mimeType:string, fileSize:string, description:string, fileExtension:string, contentSnippet:string, viewUrl:string, sharedWithMeTime:string, createdTime:string, modifiedTime:string, viewedByMeTime:string, owner:string, canAddChildren:boolean, resourceUri:string, trashed:boolean, readOnly:boolean, readOnlyReason:string, inheritedPermissionsDisabled:boolean, starred:boolean, folderProperties:FolderProperties, sharedDriveId:string, shortcutDetails:ShortcutDetails, writersCanShare:boolean, downloadRestriction:DownloadRestriction, capabilities:FileCapabilities, etag:string, projectMetadata:ProjectMetadata, ownerName:string, lastModifyingUserName:string, lastModifyingUserEmail:string, visibility:Visibility, lastCommentedTime:string, externalityState:ExternalityState, publishMetadata:PublishMetadata GA required [] schema required ['id'] extra ['copyRequiresWriterPermission', 'folderColorRgb']
+FollowUp type:Type, commentId:string GA required [] schema required [] extra []
+Type ['TYPE_UNSPECIFIED', 'ASSIGNMENT', 'SUGGESTION']
+AppProperty name:string, value:string, isPublic:boolean GA required ['name'] schema required ['name'] extra []
+Label id:string, fields:Field[], title:string, description:string GA required [] schema required [] extra []
+Field id:string, selectionValues:SelectionInfo[], userEmails:string[], title:string, dateValue:string, integerValue:string, textValue:string GA required [] schema required [] extra []
+SelectionInfo id:string, title:string GA required [] schema required [] extra []
+FolderProperties syncedComputer:boolean, syncFolder:boolean GA required [] schema required [] extra []
+ShortcutDetails targetFileId:string, targetMimeType:string, targetUrl:string GA required [] schema required [] extra []
+DownloadRestriction restrictedReader:boolean, restrictedWriter:boolean GA required [] schema required [] extra []
+FileCapabilities canEdit:boolean, canMoveItemWithinDrive:boolean, canAddChildren:boolean, canTrash:boolean GA required [] schema required [] extra []
+ProjectMetadata sources:Source[], missionStatement:string, emoji:string, purpose:string GA required [] schema required [] extra []
+Source sourceId:string, title:string, driveSource:DriveSource, gmailSource:GmailSource, urlSource:UrlSource, chatSource:ChatSource, calendarSource:CalendarSource GA required [] schema required [] extra []
+DriveSource fileId:string, mimeType:string GA required [] schema required [] extra []
+GmailSource threadId:string GA required [] schema required [] extra []
+UrlSource url:string GA required [] schema required [] extra []
+special ChatSource object
+special CalendarSource object
+Visibility ['VISIBILITY_UNSPECIFIED', 'PUBLIC', 'UNLISTED', 'PUBLIC_TO_DOMAIN', 'UNLISTED_TO_DOMAIN', 'PRIVATE']
+ExternalityState ['EXTERNALITY_STATE_UNSPECIFIED', 'SHARED_EXTERNALLY', 'OWNED_EXTERNALLY', 'CREATOR_EXTERNAL', 'NOT_EXTERNAL', 'NOT_APPLICABLE']
+PublishMetadata publishedUrl:string, autoPublishEnabled:boolean, publishedOutsideDomain:boolean, publishedRevisionId:string GA required [] schema required [] extra []
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata
+GetFileRequest fileId:string, excludeContentSnippets:boolean, snippetVerbosity:SnippetVerbosity, includeRichMetadata:boolean, includeExternalityState:boolean GA required ['fileId'] schema required ['fileId'] extra []
+SnippetVerbosity ['UNSPECIFIED', 'BRIEF', 'MEDIUM', 'DETAILED', 'MAX_ALLOWED']
+File id:string, title:string, parentId:string, followUps:FollowUp[], appProperties:AppProperty[], labels:Label[], mimeType:string, fileSize:string, description:string, fileExtension:string, contentSnippet:string, viewUrl:string, sharedWithMeTime:string, createdTime:string, modifiedTime:string, viewedByMeTime:string, owner:string, canAddChildren:boolean, resourceUri:string, trashed:boolean, readOnly:boolean, readOnlyReason:string, inheritedPermissionsDisabled:boolean, starred:boolean, folderProperties:FolderProperties, sharedDriveId:string, shortcutDetails:ShortcutDetails, writersCanShare:boolean, downloadRestriction:DownloadRestriction, capabilities:FileCapabilities, etag:string, projectMetadata:ProjectMetadata, ownerName:string, lastModifyingUserName:string, lastModifyingUserEmail:string, visibility:Visibility, lastCommentedTime:string, externalityState:ExternalityState, publishMetadata:PublishMetadata GA required [] schema required ['id'] extra ['copyRequiresWriterPermission', 'folderColorRgb']
+FollowUp type:Type, commentId:string GA required [] schema required [] extra []
+Type ['TYPE_UNSPECIFIED', 'ASSIGNMENT', 'SUGGESTION']
+AppProperty name:string, value:string, isPublic:boolean GA required ['name'] schema required ['name'] extra []
+Label id:string, fields:Field[], title:string, description:string GA required [] schema required [] extra []
+Field id:string, selectionValues:SelectionInfo[], userEmails:string[], title:string, dateValue:string, integerValue:string, textValue:string GA required [] schema required [] extra []
+SelectionInfo id:string, title:string GA required [] schema required [] extra []
+FolderProperties syncedComputer:boolean, syncFolder:boolean GA required [] schema required [] extra []
+ShortcutDetails targetFileId:string, targetMimeType:string, targetUrl:string GA required [] schema required [] extra []
+DownloadRestriction restrictedReader:boolean, restrictedWriter:boolean GA required [] schema required [] extra []
+FileCapabilities canEdit:boolean, canMoveItemWithinDrive:boolean, canAddChildren:boolean, canTrash:boolean GA required [] schema required [] extra []
+ProjectMetadata sources:Source[], missionStatement:string, emoji:string, purpose:string GA required [] schema required [] extra []
+Source sourceId:string, title:string, driveSource:DriveSource, gmailSource:GmailSource, urlSource:UrlSource, chatSource:ChatSource, calendarSource:CalendarSource GA required [] schema required [] extra []
+DriveSource fileId:string, mimeType:string GA required [] schema required [] extra []
+GmailSource threadId:string GA required [] schema required [] extra []
+UrlSource url:string GA required [] schema required [] extra []
+special ChatSource object
+special CalendarSource object
+Visibility ['VISIBILITY_UNSPECIFIED', 'PUBLIC', 'UNLISTED', 'PUBLIC_TO_DOMAIN', 'UNLISTED_TO_DOMAIN', 'PRIVATE']
+ExternalityState ['EXTERNALITY_STATE_UNSPECIFIED', 'SHARED_EXTERNALLY', 'OWNED_EXTERNALLY', 'CREATOR_EXTERNAL', 'NOT_EXTERNAL', 'NOT_APPLICABLE']
+PublishMetadata publishedUrl:string, autoPublishEnabled:boolean, publishedOutsideDomain:boolean, publishedRevisionId:string GA required [] schema required [] extra []
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_recent_files
+ListFilesRequest orderBy:string, pageToken:string, pageSize:integer, excludeContentSnippets:boolean, snippetVerbosity:SnippetVerbosity, includeExternalityState:boolean GA required [] schema required [] extra []
+SnippetVerbosity ['UNSPECIFIED', 'BRIEF', 'MEDIUM', 'DETAILED', 'MAX_ALLOWED']
+ListFilesResponse files:File[], nextPageToken:string GA required [] schema required ['files'] extra []
+File id:string, title:string, parentId:string, followUps:FollowUp[], appProperties:AppProperty[], labels:Label[], mimeType:string, fileSize:string, description:string, fileExtension:string, contentSnippet:string, viewUrl:string, sharedWithMeTime:string, createdTime:string, modifiedTime:string, viewedByMeTime:string, owner:string, canAddChildren:boolean, resourceUri:string, trashed:boolean, readOnly:boolean, readOnlyReason:string, inheritedPermissionsDisabled:boolean, starred:boolean, folderProperties:FolderProperties, sharedDriveId:string, shortcutDetails:ShortcutDetails, writersCanShare:boolean, downloadRestriction:DownloadRestriction, capabilities:FileCapabilities, etag:string, projectMetadata:ProjectMetadata, ownerName:string, lastModifyingUserName:string, lastModifyingUserEmail:string, visibility:Visibility, lastCommentedTime:string, externalityState:ExternalityState, publishMetadata:PublishMetadata GA required [] schema required ['id'] extra ['copyRequiresWriterPermission', 'folderColorRgb']
+FollowUp type:Type, commentId:string GA required [] schema required [] extra []
+Type ['TYPE_UNSPECIFIED', 'ASSIGNMENT', 'SUGGESTION']
+AppProperty name:string, value:string, isPublic:boolean GA required ['name'] schema required ['name'] extra []
+Label id:string, fields:Field[], title:string, description:string GA required [] schema required [] extra []
+Field id:string, selectionValues:SelectionInfo[], userEmails:string[], title:string, dateValue:string, integerValue:string, textValue:string GA required [] schema required [] extra []
+SelectionInfo id:string, title:string GA required [] schema required [] extra []
+FolderProperties syncedComputer:boolean, syncFolder:boolean GA required [] schema required [] extra []
+ShortcutDetails targetFileId:string, targetMimeType:string, targetUrl:string GA required [] schema required [] extra []
+DownloadRestriction restrictedReader:boolean, restrictedWriter:boolean GA required [] schema required [] extra []
+FileCapabilities canEdit:boolean, canMoveItemWithinDrive:boolean, canAddChildren:boolean, canTrash:boolean GA required [] schema required [] extra []
+ProjectMetadata sources:Source[], missionStatement:string, emoji:string, purpose:string GA required [] schema required [] extra []
+Source sourceId:string, title:string, driveSource:DriveSource, gmailSource:GmailSource, urlSource:UrlSource, chatSource:ChatSource, calendarSource:CalendarSource GA required [] schema required [] extra []
+DriveSource fileId:string, mimeType:string GA required [] schema required [] extra []
+GmailSource threadId:string GA required [] schema required [] extra []
+UrlSource url:string GA required [] schema required [] extra []
+special ChatSource object
+special CalendarSource object
+Visibility ['VISIBILITY_UNSPECIFIED', 'PUBLIC', 'UNLISTED', 'PUBLIC_TO_DOMAIN', 'UNLISTED_TO_DOMAIN', 'PRIVATE']
+ExternalityState ['EXTERNALITY_STATE_UNSPECIFIED', 'SHARED_EXTERNALLY', 'OWNED_EXTERNALLY', 'CREATOR_EXTERNAL', 'NOT_EXTERNAL', 'NOT_APPLICABLE']
+PublishMetadata publishedUrl:string, autoPublishEnabled:boolean, publishedOutsideDomain:boolean, publishedRevisionId:string GA required [] schema required [] extra []
+
+https://www.googleapis.com/discovery/v1/apis/drive/v3/rest revision 20261215
+File.properties contains contentSnippet: False
+File.properties contains externalityState: False
+File.properties contains visibility: False
+File.properties contains lastCommentedTime: False
+File.properties contains publishMetadata: False
+File.properties contains etag: False
+files.list orderBy keys: ['createdTime', 'folder', 'modifiedByMeTime', 'modifiedTime', 'name', 'name_natural', 'quotaBytesUsed', 'recency', 'sharedWithMeTime', 'starred', 'viewedByMeTime']
+
+$ bun test --coverage --coverage-reporter=lcov (summary, exit 0)
+
+ 1685 pass
+ 0 fail
+ 24480 expect() calls
+Ran 1685 tests across 375 files. [3.29s]
+
+$ bun test src/drive (exit 0)
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [13.40ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) drive operations > cites the matching reference page on every operation [0.06ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) drive operations > marks exactly the read-only operations [0.06ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.24ms]
+
+src/drive/service.test.ts:
+(pass) drive service definition > names the service and carries its merged operations and instructions [0.03ms]
+(pass) drive service definition > builds the Drive client for an account from its stored token [2.37ms]
+
+src/drive/lib/comment.test.ts:
+(pass) projectUser > projects the documented fields and cleans nulls [0.03ms]
+(pass) projectReply > projects a reply with its author and action [0.55ms]
+(pass) projectReply > drops unknown actions and falls back to the id sentinel [0.03ms]
+(pass) projectComment > projects a comment with its quoted content and reply thread [0.58ms]
+(pass) projectComment > cleans an empty comment to the id sentinel [0.02ms]
+(pass) fields selections > request exactly what the projections consume [0.01ms]
+
+src/drive/lib/content.test.ts:
+(pass) isGoogleNative > recognizes Workspace editor and other native types [0.02ms]
+(pass) textExportMime > maps the three editor types onto their text representations [0.02ms]
+(pass) textExportMime > has no representation for non-exportable native types
+(pass) isTextLike > accepts text, JSON, XML, and SVG blob types [0.02ms]
+(pass) isTextLike > rejects binary types
+(pass) mediaBuffer > returns the arraybuffer body as a Buffer [0.03ms]
+(pass) MAX_DOWNLOAD_BYTES > is the 25 MiB base64 boundary
+
+src/drive/lib/file.test.ts:
+(pass) projectFile > maps the REST resource onto the toolset vocabulary [1.42ms]
+(pass) projectFile > cleans nulls and absences to undefined and falls back to the id sentinel [0.04ms]
+(pass) projectFile > maps restrictions, shortcuts, capabilities, and both property namespaces [0.32ms]
+(pass) projectFile > omits unavailable fields without inventing a lock, properties, or an etag [0.04ms]
+(pass) projectFile > preserves the optional GA nested shapes and requires property names [1.22ms]
+(pass) projectFile > requests the GA fields while preserving the REST method mask [0.01ms]
+(pass) projectPermission > projects the documented fields [0.29ms]
+(pass) projectPermission > drops unknown enum values rather than coercing them [0.03ms]
+
+src/drive/lib/query.test.ts:
+(pass) tokenize > splits words, operators, quoted values, and parentheses [0.09ms]
+(pass) tokenize > splits operators glued to their term and value [0.01ms]
+(pass) tokenize > honors \' escapes inside quoted values
+(pass) tokenize > passes an unterminated quote through to the end of the string
+(pass) translateQuery > renames title to name, preserving the operator [0.05ms]
+(pass) translateQuery > rewrites parentId equality as parents containment [0.01ms]
+(pass) translateQuery > rewrites owner equality as owners containment
+(pass) translateQuery > passes v3-native terms, booleans, and connectives through [0.03ms]
+(pass) translateQuery > translates inside parenthesized groups [0.03ms]
+(pass) translateQuery > never rewrites term words inside quoted values
+(pass) translateQuery > leaves undocumented operator shapes for v3 to reject [0.01ms]
+
+src/drive/lib/revision.test.ts:
+(pass) projectRevision > projects the documented fields with the last modifying user [0.41ms]
+(pass) projectRevision > cleans an empty revision to the id sentinel [0.03ms]
+(pass) REVISION_FIELDS > requests exactly what the projection consumes
+
+src/drive/lib/shared-drive.test.ts:
+(pass) projectSharedDrive > projects the documented fields with restrictions [0.43ms]
+(pass) projectSharedDrive > cleans an empty drive to the id sentinel [0.04ms]
+(pass) SHARED_DRIVE_FIELDS > requests exactly what the projection consumes
+
+src/drive/methods/copy_file_with_comments/handler.test.ts:
+(pass) copy_file_with_comments > requests open comments and sets the destination name and parent [0.41ms]
+(pass) copy_file_with_comments > still requests open comments when Drive chooses the name and parent [0.05ms]
+(pass) copy_file_with_comments > rejects a flag override or multiple parent folders [0.36ms]
+
+src/drive/methods/create_comment/handler.test.ts:
+(pass) create_comment > creates the comment with content and anchor [0.14ms]
+(pass) create_comment > omits the anchor for unanchored comments [0.03ms]
+
+src/drive/methods/create_reply/handler.test.ts:
+(pass) create_reply > creates a reply with content [0.10ms]
+(pass) create_reply > resolves a comment with a bare action [0.07ms]
+(pass) create_reply > refuses a reply with neither content nor action at the schema [0.24ms]
+
+src/drive/methods/create_shared_drive/handler.test.ts:
+(pass) create_shared_drive > creates the shared drive with an explicit requestId [0.10ms]
+(pass) create_shared_drive > defaults the requestId to a random UUID [0.07ms]
+
+src/drive/methods/delete_comment/handler.test.ts:
+(pass) delete_comment > deletes the comment and confirms the ids [0.21ms]
+
+src/drive/methods/delete_file/handler.test.ts:
+(pass) delete_file > deletes the file and confirms the id [0.15ms]
+
+src/drive/methods/delete_reply/handler.test.ts:
+(pass) delete_reply > deletes the reply and confirms the ids [0.21ms]
+
+src/drive/methods/delete_revision/handler.test.ts:
+(pass) delete_revision > deletes the revision and confirms the ids [0.17ms]
+
+src/drive/methods/delete_shared_drive/handler.test.ts:
+(pass) delete_shared_drive > deletes the shared drive and confirms the id [0.15ms]
+
+src/drive/methods/empty_trash/handler.test.ts:
+(pass) empty_trash > empties the user's trash and confirms [0.19ms]
+(pass) empty_trash > targets a shared drive's trash when driveId is set [0.02ms]
+
+src/drive/methods/get_about/handler.test.ts:
+(pass) get_about > requests the explicit fields selection and projects the response [0.35ms]
+(pass) get_about > serves a sparse response with absent fields [0.04ms]
+
+src/drive/methods/get_comment/handler.test.ts:
+(pass) get_comment > gets and projects the comment [0.10ms]
+
+src/drive/methods/get_reply/handler.test.ts:
+(pass) get_reply > gets and projects the reply [0.10ms]
+
+src/drive/methods/get_revision/handler.test.ts:
+(pass) get_revision > gets and projects the revision [0.09ms]
+
+src/drive/methods/get_shared_drive/handler.test.ts:
+(pass) get_shared_drive > gets and projects the shared drive [0.07ms]
+
+src/drive/methods/hide_shared_drive/handler.test.ts:
+(pass) hide_shared_drive > hides the shared drive and projects it [0.07ms]
+
+src/drive/methods/list_comments/handler.test.ts:
+(pass) list_comments > lists and projects the comments with their replies [0.25ms]
+(pass) list_comments > serves an empty thread as an empty list [0.05ms]
+
+src/drive/methods/list_replies/handler.test.ts:
+(pass) list_replies > lists and projects the replies [0.22ms]
+(pass) list_replies > serves an empty thread as an empty list [0.03ms]
+
+src/drive/methods/list_revisions/handler.test.ts:
+(pass) list_revisions > lists and projects the revisions [0.22ms]
+(pass) list_revisions > serves an empty history as an empty list [0.03ms]
+
+src/drive/methods/list_shared_drives/handler.test.ts:
+(pass) list_shared_drives > lists and projects the shared drives [0.20ms]
+(pass) list_shared_drives > serves no shared drives as an empty list [0.02ms]
+
+src/drive/methods/trash_file/handler.test.ts:
+(pass) trash_file > sets exactly the trashed flag and projects the trashed file [0.10ms]
+
+src/drive/methods/unhide_shared_drive/handler.test.ts:
+(pass) unhide_shared_drive > unhides the shared drive and projects it [0.07ms]
+
+src/drive/methods/untrash_file/handler.test.ts:
+(pass) untrash_file > clears exactly the trashed flag and projects the restored file [0.08ms]
+
+src/drive/methods/update_comment/handler.test.ts:
+(pass) update_comment > patches the content and projects the comment [0.07ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.11ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.03ms]
+
+src/drive/methods/update_reply/handler.test.ts:
+(pass) update_reply > patches the content and projects the reply [0.09ms]
+
+src/drive/methods/update_revision/handler.test.ts:
+(pass) update_revision > patches exactly the populated flags and projects the revision [0.09ms]
+
+src/drive/methods/update_shared_drive/handler.test.ts:
+(pass) update_shared_drive > patches exactly the populated fields and projects the result [0.10ms]
+
+src/drive/tools/add_comment_reply/handler.test.ts:
+(pass) posts only content and projects the returned reply as a Post [0.40ms]
+(pass) requires non-empty replyContent and rejects REST actions [0.05ms]
+
+src/drive/tools/copy_file/handler.test.ts:
+(pass) copy_file > copies to a pregenerated ID with a new title and parent [0.28ms]
+(pass) copy_file > defaults title and parent to Google's behavior by omitting them [0.03ms]
+
+src/drive/tools/create_file/handler.test.ts:
+(pass) create_file > uploads text content, converting text/plain to a Google Doc [0.22ms]
+(pass) create_file > retains the content type when conversion is disabled [0.32ms]
+(pass) create_file > creates a folder with a reserved ID, restricted inheritance, and separate property maps [0.16ms]
+(pass) create_file > requires a property name and rejects reserved IDs for native documents and converting uploads [0.07ms]
+(pass) create_file > decodes base64 content into the upload stream [0.99ms]
+(pass) create_file > creates Google-native and metadata-only files without media [0.04ms]
+(pass) create_file > does not resolve inherited keys as conversions [0.02ms]
+(pass) create_file > rejects ambiguous and underspecified content at the schema [0.06ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [12.74ms]
+(pass) download_file_content > returns distinct base64 content for the latest and selected versions of one blob [0.45ms]
+(pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.20ms]
+(pass) download_file_content > checks both the revision size before transfer and the received bytes [15.42ms]
+(pass) download_file_content > never substitutes the latest native export for a requested revision [0.27ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.13ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, citing the media issue [0.02ms]
+
+src/drive/tools/get_file_metadata/handler.test.ts:
+(pass) get_file_metadata > requests the toolset projection fields and projects the file [0.22ms]
+(pass) get_file_metadata > selects owner and editor details without forwarding hosted options [0.46ms]
+(pass) get_file_metadata > validates snippet selection even though REST has no snippets [0.19ms]
+
+src/drive/tools/get_file_permissions/handler.test.ts:
+(pass) get_file_permissions > walks every page and projects the permissions [0.41ms]
+(pass) get_file_permissions > serves an empty grant list as an empty array [0.07ms]
+
+src/drive/tools/list_file_revisions/handler.test.ts:
+(pass) list_file_revisions > exposes the GA source, hints, and fileId-only contract [0.20ms]
+(pass) list_file_revisions > finds the known head across pages and distinguishes pinned history [0.67ms]
+(pass) list_file_revisions > only includes publishing details for published revisions [0.12ms]
+(pass) list_file_revisions > returns an empty list for missing revisions [0.03ms]
+
+src/drive/tools/list_recent_files/handler.test.ts:
+(pass) list_recent_files > defaults to recency ordering with a page of 10 [0.31ms]
+(pass) list_recent_files > maps the lastModified sort order onto REST orderBy [0.06ms]
+(pass) list_recent_files > maps the lastModifiedByMe sort order onto REST orderBy
+(pass) list_recent_files > falls back to recency for unsupported strings and returns the next token [0.25ms]
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.49ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.06ms]
+(pass) read_file_content > reads every page of threads only on request and links posts by ID [0.63ms]
+(pass) read_file_content > flags unsupported representations without fetching media or comments [0.07ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [7.75ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.17ms]
+
+src/drive/tools/resolve_comment_thread/handler.test.ts:
+(pass) maps RESOLVE to a bare resolve action and returns an empty response [0.57ms]
+(pass) maps REOPEN to a bare reopen action and returns an empty response [0.03ms]
+(pass) requires an explicit operation and rejects reply content [0.13ms]
+
+src/drive/tools/search_files/handler.test.ts:
+(pass) search_files > translates the documented query vocabulary into v3 q and projects the files [0.57ms]
+(pass) search_files > passes pagination through and serves an empty page as an empty list [0.09ms]
+(pass) search_files > maps orderBy modifiedTime and preserves explicit trash selection [0.35ms]
+(pass) search_files > maps orderBy viewedByMeTime desc and preserves explicit trash selection [0.02ms]
+(pass) search_files > maps orderBy modifiedTime asc and preserves explicit trash selection [0.01ms]
+(pass) search_files > maps orderBy  and preserves explicit trash selection [0.02ms]
+(pass) search_files > allows an omitted query and rejects invalid sort clauses [0.07ms]
+(pass) search_files > requests rich fields and keeps the default trash filter outside disjunctions [0.14ms]
+
+src/drive/tools/update_file/handler.test.ts:
+(pass) staged GA update_file > keeps the REST method public and pins the replacement contract [1.19ms]
+(pass) staged GA update_file > rejects invalid patch values [0.19ms]
+(pass) staged GA update_file > moves and renames a folder with a conditional patch [1.43ms]
+(pass) staged GA update_file > keeps public and private keys distinct, removes with null, and sets restrictions [0.27ms]
+(pass) staged GA update_file > adds a parent to an orphaned shortcut and projects its target [0.12ms]
+(pass) staged GA update_file > unlocks without removing an unchanged parent [0.07ms]
+(pass) staged GA update_file > propagates a stale precondition without retrying unconditionally [0.06ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.34ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.70ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [24.81ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [30.25ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.19ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.12ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.17ms]
+
+ 156 pass
+ 0 fail
+ 849 expect() calls
+Ran 156 tests across 49 files. [236.00ms]
