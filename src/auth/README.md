@@ -72,3 +72,11 @@ use; choose another --port.` `google-mcp-doctor auth --port <n>` requires that
 port to be free, whatever the client kind; `--port 0` asks the OS for one,
 which only a Desktop client can use. The bound port is printed before browser
 consent starts.
+
+### One flow at a time
+
+A consent flow holds `tokens/.auth.lock` from before it binds the callback
+until it ends, so a second flow under the same config directory fails at once
+with `Another authorization is in progress` rather than opening a second
+account chooser. A lock whose process has exited, or which is older than its
+flow's timeout plus a minute, is stale, and the next flow replaces it.

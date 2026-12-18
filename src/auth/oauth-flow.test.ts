@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, Server } from 'node:http';
 import { type AddressInfo, connect } from 'node:net';
 import os from 'node:os';
@@ -394,6 +394,46 @@ describe('runAuthFlow', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it('refuses a second consent flow while one waits, and frees the lock when it ends', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    const lock = path.join(dir, 'tokens', '.auth.lock');
+    try {
+      const { url, openBrowser } = captureAuthUrl();
+      const first = runAuthFlow('one', { port: 0, openBrowser });
+      const authUrl = await url;
+      const secondBrowser = mock(() => {});
+      const second = runAuthFlow('two', { port: 0, openBrowser: secondBrowser }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await second)?.message).toStartWith(
+        `Another authorization is in progress (pid ${process.pid}, since `,
+      );
+      expect(secondBrowser).not.toHaveBeenCalled();
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      expect(await hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`)).toBe(200);
+      await first;
+      expect(existsSync(lock)).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('frees the lock when the flow fails', async () => {
+    const rejection = runAuthFlow('acct', { port: 0, openBrowser: () => {}, timeoutMs: 50 }).then<
+      Error | undefined
+    >(
+      () => undefined,
+      (e) => e,
+    );
+    expect((await rejection)?.message).toMatch(/timed out/);
+    expect(existsSync(path.join(dir, 'tokens', '.auth.lock'))).toBe(false);
   });
 
   it('rejects when the token exchange fails', async () => {

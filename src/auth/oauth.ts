@@ -9,6 +9,7 @@ import { forGoogle } from '../lib/optionality.js';
 import { errorMessage } from '../lib/utils/error.js';
 import { readJsonFile } from '../lib/utils/json.js';
 import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
+import { acquireAuthLock } from './lock.js';
 
 export const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
 
@@ -121,11 +122,13 @@ export function isInvalidGrant(error: unknown): boolean {
  * client never falls back (its redirect ports are registered), and an
  * explicit `port` must be free. The bound port determines the redirect URI.
  * A failed browser open is logged, and the flow keeps waiting, since the
- * consent URL is printed first. `port`, `openBrowser`, and `timeoutMs` are
- * injectable for testing; the callback server is closed on every exit path,
- * including an abandoned consent. `loginHint` prefills the
- * Google account chooser when the account label is not itself an email
- * (e.g. a short alias like `personal`).
+ * consent URL is printed first. One flow runs at a time: the flow holds the
+ * consent lock (`./lock.ts`) for its whole life, so a concurrent flow fails
+ * fast instead of opening a second account chooser. `port`, `openBrowser`,
+ * and `timeoutMs` are injectable for testing; the callback server and the
+ * lock are released on every exit path, including an abandoned consent.
+ * `loginHint` prefills the Google account chooser when the account label is
+ * not itself an email (e.g. a short alias like `personal`).
  */
 export async function runAuthFlow(
   account?: string,
@@ -160,6 +163,7 @@ export async function runAuthFlow(
       // Loopback only: never expose the consent callback to the LAN.
       server.listen(preferred, '127.0.0.1');
     });
+  const release = acquireAuthLock(config.tokensDir, timeoutMs);
   try {
     try {
       await listen(port);
@@ -267,5 +271,6 @@ export async function runAuthFlow(
   } finally {
     clearTimeout(timer);
     server.close();
+    release();
   }
 }
