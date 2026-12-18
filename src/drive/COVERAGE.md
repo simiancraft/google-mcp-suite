@@ -2,15 +2,14 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-Drive is MCP-supported: Google publishes a toolset reference (8 tools), and
-this server transcribes all 8, plus 27 REST methods the toolset omits; 35
-operations total.
+This server exposes 35 operations, including 8 of Google's 18 Drive MCP
+tools and 27 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 8 of 8)
+## Tools: the MCP toolset (`tools/`, 8 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -34,6 +33,13 @@ here is closed-world.
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **[`request_access`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access) is omitted.**
+  The caller requests a role on a file and can include a message for the owner.
+  Drive v3 [`accessproposals`](https://developers.google.com/workspace/drive/api/reference/rest/v3/accessproposals)
+  exposes only `get`, `list`, and `resolve` for existing proposals. The
+  [v3 discovery document](https://www.googleapis.com/discovery/v1/apis/drive/v3/rest)
+  lists no method to submit a new request. [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
+  grants access directly.
 - **The query language is translated.** `search_files` documents `title`,
   `parentId = 'x'`, and `owner = 'me'` terms that v3 spells `name`,
   `'x' in parents`, and `'me' in owners`. `lib/query.ts` tokenizes quoted
