@@ -35,10 +35,13 @@ One package: `auth`, `lib`, and each service are folders under `src/`, compiled 
 | Auto-fix lint | `bun run lint:fix` |
 | Format | `bun run format` |
 | Build everything | `bun run build` |
+| Check the built npm package | `bun run check:pack` |
 | Find unused exports | `bun run check:knip` |
 | Run every gate end-to-end | `bun run check` |
 
-`bun run check` is the full pre-PR gate: lint-fix, build, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
+After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files. The limits of 4,400 files and 6,500,000 unpacked bytes allow about 11% growth from 3,967 files and 5,867,702 bytes. Review the packlist before raising either limit in `scripts/packlist.ts`.
+
+`bun run check` is the full pre-PR gate: lint-fix, build, package check, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
 
 ## Commit style
 
