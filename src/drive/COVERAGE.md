@@ -32,6 +32,11 @@ The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **`get_file_permissions` omits `chatSpaceId`.** The [MCP Permission](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_permissions#Permission)
+  includes this optional string, but the [REST v3 Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
+  exposes no Chat space resource name. The output schema accepts it, and the
+  field mask requests the other eight fields. The tool returns `pendingOwner`
+  only when true and an empty `permissions` array when there are no grants.
 - **The query language is translated.** `search_files` documents `title`,
   `parentId = 'x'`, and `owner = 'me'` terms that v3 spells `name`,
   `'x' in parents`, and `'me' in owners`. `lib/query.ts` tokenizes quoted
