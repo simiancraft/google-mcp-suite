@@ -2,16 +2,11 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-**This is a methods-only service.** When it shipped, Google published MCP
-references only for Gmail, Drive, Calendar, Chat, and People, and the Sheets
-MCP URL 404'd, so there is no `tools/` folder and the REST-sourced `methods/`
-registry is the whole wire surface. Google has since published a Sheets MCP
-toolset in developer preview (`sheetsmcp.googleapis.com`: `get_values`,
-`get_spreadsheet`, `update_spreadsheet`, `update_values`, `update_formulas`,
-`insert_dimension`; per
-https://developers.google.com/workspace/sheets/api/reference/mcp, fetched
-2026-07-18); reconciling this service with that toolset once it stabilizes is
-tracked in issue #76.
+**Sheets remains methods-only.** This server shipped before Google published
+its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
+which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
+The REST-sourced `methods/` registry is the whole wire surface. There is no
+`tools/` folder. Issue #76 tracks reconciliation with the Sheets toolset.
 
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`

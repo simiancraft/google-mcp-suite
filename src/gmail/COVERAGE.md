@@ -258,6 +258,13 @@ would improve interruption recovery, but would not allow larger messages.
 
 ## Intentionally not exposed
 
+Classification labels are Workspace-only and use Drive Labels IDs. The suite
+omits `addClassificationLabels` and `removeClassificationLabelIds` from both
+[`ModifyMessageRequest`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify)
+and [`BatchModifyMessagesRequest`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchModify)
+and omits [`Message.classificationLabelValues`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+from output.
+
 The PUT methods `labels.update` and `sendAs.update` are skipped in favor of
 their patches: `update_label` wraps `labels.patch` and `update_send_as` wraps
 `sendAs.patch`. A full replacement over a lossy projection can clobber the

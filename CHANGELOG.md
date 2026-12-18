@@ -1,3 +1,10 @@
+## [1.25.5](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.4...v1.25.5) (2026-12-18)
+
+### Documentation
+
+* correct Docs and Sheets toolset comments and restore the suite goal ([ba7058e](https://github.com/simiancraft/google-mcp-suite/commit/ba7058e20a176c3b0b35c61d8d573b9650ebb0a4))
+* record GA toolsets and explain Gmail and Calendar REST omissions ([c5917b6](https://github.com/simiancraft/google-mcp-suite/commit/c5917b6ad40a28d198f28f1effe2d94bb46c8f60))
+
 ## [1.25.4](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.3...v1.25.4) (2026-12-18)
 
 ### Documentation
