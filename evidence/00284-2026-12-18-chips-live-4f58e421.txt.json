@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/**",
+    "src/auth/**",
+    "src/drive/**",
+    "README.md",
+    "ADOPTING.md",
+    "bun.lock",
+    "package.json"
+  ],
+  "capture_commit": "4f58e421633186eb4b90ff04d72b91d0cba22a50",
+  "capture_method": "node .proof255/live.mjs",
+  "content_hash": "sha256:abd99b6ff6378780e4b7a9e8ee07b74a6cb028f12af9bd4c6756a5968f91713f"
+}

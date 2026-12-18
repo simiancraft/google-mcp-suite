@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/**",
+    "src/auth/**",
+    "src/drive/**",
+    "README.md",
+    "ADOPTING.md",
+    "bun.lock",
+    "package.json"
+  ],
+  "capture_commit": "4f58e421633186eb4b90ff04d72b91d0cba22a50",
+  "capture_method": "bun test src/docs",
+  "content_hash": "sha256:0545ab40226beaa94de2ab20304d22dca9080970aed81633c90c433c3a96345a"
+}

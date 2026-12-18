@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "gate"
+  ],
+  "covered_paths": [
+    "src/**",
+    ".github/workflows/ci.yml",
+    "bunfig.toml",
+    "biome.json",
+    "tsconfig*.json",
+    "bun.lock",
+    "package.json"
+  ],
+  "capture_commit": "4f58e421633186eb4b90ff04d72b91d0cba22a50",
+  "capture_method": "bun run check",
+  "content_hash": "sha256:b5929d7ffa14508ac47847e39c2c1cf782b45719072080cd38c70d65b4115c81"
+}

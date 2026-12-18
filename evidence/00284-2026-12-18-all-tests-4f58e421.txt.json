@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "all"
+  ],
+  "covered_paths": [
+    "src/**",
+    ".github/workflows/ci.yml",
+    "bunfig.toml",
+    "biome.json",
+    "tsconfig*.json",
+    "bun.lock",
+    "package.json"
+  ],
+  "capture_commit": "4f58e421633186eb4b90ff04d72b91d0cba22a50",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:c8d932ce5785782394d469dacd2ca7a9b8a78dbc1bad16cad243e024d6016eef"
+}
