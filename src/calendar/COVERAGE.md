@@ -48,6 +48,27 @@ retains `eventLabelId` and `eventLabelVersion` for existing REST label writes.
   timed bounds. Google validates explicit visibility and availability against
   the event type, account eligibility, and birthday recurrence constraints.
 
+### Updating events
+
+[`update_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/update_event)
+requires only `eventId`, defaults to the primary calendar, keeps all four
+GA hints, and returns the shared Event below. As for creation, the suite
+keeps REST label inputs, excludes output-only attendee fields, requires
+a full Meet URL, and keeps `NONE` for omitted or unspecified notifications
+to avoid sending unexpected mail (GA defaults to `ALL`).
+
+- REST replaces lists. Remove entries first, keep existing metadata on
+  duplicates, then add structured guests before deprecated
+  `addedAttendeeEmails`. Match addresses case-insensitively and file URLs
+  exactly. Refuse guest edits if Google reports a partial list.
+- A start alone preserves elapsed duration or the number of whole days.
+  An end alone changes only the end. Setting `allDay` requires both bounds.
+  A zone alone changes the zone on both existing bounds. As for creation,
+  supply an offset or IANA zone for local times because REST needs one
+  and the suite does not fetch user settings.
+- Omit reminder fields to preserve them. Overrides replace existing reminders
+  and cannot accompany `useDefaultReminders: true`. False alone disables them.
+
 ### Listing events
 
 [`list_events`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/list_events)
@@ -193,15 +214,15 @@ the working location's own `timeZone`. Both stay absent.
 
 The projection omits etag, sequence, iCalUID, and extendedProperties.
 Because `etag` is
-omitted, the read-modify-write paths (`update_event` attendee deltas,
+omitted, the read-modify-write paths (`update_event` list and time edits,
 `respond_to_event`) carry no `If-Match` concurrency guard; a lost update is
 possible under concurrent edits, an accepted simplification for a single-agent
 surface.
 
 `patch_event` (methods/) is the fidelity gap-filler on the write side: it
 exposes the REST fields the `update_event` tool cannot touch (recurrence,
-status, transparency, the full attendee shape, `extendedProperties`, and the
-`guestsCan*` permissions).
+status, the full attendee shape, and `extendedProperties`). The tool maps
+`availability` to transparency and `guestPermissions` to REST guest flags.
 
 ## Custom event labels
 
