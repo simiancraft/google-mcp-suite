@@ -279,3 +279,81 @@ Tracked as issues, not missing by accident:
 
 - **Grid data reads** (`includeGridData`, `getByDataFilter`, `CellData`
   projection): issue #28.
+
+## Planned Sheets MCP integration (#76)
+
+None of the nine GA tools below ships here yet. The baseline is the 76
+[REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
+
+### Keep both editing paths
+
+Keep #27's purpose-named methods for individual edits. Their strict inputs,
+focused results, and per-edit risk hints let clients validate and authorize
+a specific action. Expose the raw batch only as Google's `update_spreadsheet`
+tool. Its published contract gives callers ordered requests, corresponding
+replies, and optional `writeControl` across the batch. Forward the whole batch
+in one call, including requests outside the curated subset. Splitting it into
+method calls would lose atomicity.
+
+For example, let `r` be `{"sheetId":7,"dimension":"ROWS","startIndex":2,"endIndex":4}`.
+These three calls insert two rows before row 3 in spreadsheet `s` (zero-based
+start, exclusive end). Choose one.
+
+- Raw GA `update_spreadsheet` takes `{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}`.
+- Today's [curated insert](methods/insert_dimension/handler.ts), later `rest_insert_dimension`, takes `{spreadsheetId: "s", range: r}` and confirms the spreadsheet ID.
+- GA `insert_dimension` takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFromBefore` stays at the top level.
+
+### Wire migration
+
+The first column is the entire intersection with the current registry.
+When each tool lands, reserve its exact name for GA and rename the method
+in the same change. This breaks callers that rely on the old name. Refresh
+`tools/list` and switch to the second column to keep the existing arguments,
+result, and hints unchanged. To adopt GA, keep the original name and follow
+the third column. All calls retain `spreadsheetId`.
+
+| Current method → future GA tool | Future REST method | To adopt GA |
+| --- | --- | --- |
+| `get_values` | `rest_get_values` | Send only the ID and `range`. Read `range` and `values`. Keep REST for major dimension and render options. |
+| `get_spreadsheet` | `rest_get_spreadsheet` | The ID alone still works. Select data with `includeGridData`, `fields`, `ranges`, and `commentsIncluded`. Read `content` in place of the curated Spreadsheet projection. |
+| `update_values` | `rest_update_values` | Send `range` and `values` for literals. For formulas use `update_formulas` with `range` and `formulas`. Drop `valueInputOption`, dimension, and response options. Read `content` for either write. |
+| `append_values` | `rest_append_values` | Send `range` and `values` only alongside the ID. Keep REST for input, dimension, insertion, and response options. Read append details from `content`. |
+| `batch_clear_values` | `rest_batch_clear_values` | Keep `ranges` and read the clear result under `content` instead of top-level `clearedRanges`. |
+| `insert_dimension` | `rest_insert_dimension` | Flatten `range` as above and consume `content` instead of the ID confirmation. |
+
+The other three GA names are new. In particular, `copy_sheet` stays available
+alongside `copy_sheet_to_another_spreadsheet`. With this baseline the target
+is 70 unchanged keys, six renamed methods, and nine tools, or 85 distinct
+keys. Use `mergeOperations(tools, methods)` so duplicates still throw.
+Do not alias old names or dispatch by argument shape, since even identical
+inputs can select different results and replay policies.
+
+### Annotation comparison
+
+Each tuple lists **readOnlyHint, destructiveHint, idempotentHint, openWorldHint**
+in that order (T = true, F = false). The links give Google's Tool Annotations.
+The REST column uses current names and the [suite rubric](../../EXTENDING.md).
+
+| GA tool | GA | REST counterpart or analogue | REST |
+| --- | --- | --- | --- |
+| [`get_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_values) | T F T T | `get_values` | T F T F |
+| [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet) | T F T T | `get_spreadsheet` | T F T F |
+| [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `insert_dimension` and `delete_dimension` | F F F F and F T F F |
+| [`update_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values) | F F F T | `update_values` | F F T F |
+| [`update_formulas`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas) | F F F T | No dedicated method. Compare `update_values` with `USER_ENTERED` | F F T F |
+| [`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension) | F F F T | `insert_dimension` | F F F F |
+| [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values) | F F F T | `append_values` | F F F F |
+| [`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values) | F F F T | `batch_clear_values` | F T T F |
+| [`copy_sheet_to_another_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet) | F F F T | `copy_sheet` | F F F F |
+
+- Google marks every tool open-world, even reads. The REST rubric treats
+  these Sheets operations as closed-world, including copying between files.
+  Transcribe all four published hints verbatim and retain the REST pins.
+- Reads agree on the other three hints. Append, insert, and copy can add
+  data again on repetition, so both surfaces mark them non-idempotent.
+- REST treats overwriting values as repeatable and clearing as a repeatable
+  removal. GA marks every write non-idempotent and none destructive, even
+  a clear or a batch containing a deletion. A client deciding whether to
+  confirm a raw batch must inspect its requests to detect such removals.
+- The server uses idempotence to permit automatic replay after credential
+  refresh. Switching value writes or clears to GA removes that permission.
