@@ -16,14 +16,15 @@ and selectable suggestion views. Edits remain curated REST methods.
 | --- | --- | --- | --- | --- |
 | `read_doc` | true | false | true | true |
 | `get_document` | true | false | true | false |
+| `get_document_suggestions` | true | false | true | false |
 
-The MCP tool follows Google's published open-world hint. The REST method
-uses the suite rubric for reads bound to the account's data.
+The MCP tool follows Google's published open-world hint. The REST methods
+use the suite rubric for reads bound to the account's data.
 
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 42)
+## Methods: REST reference (`methods/`, 43)
 
 The server exposes `documents.get` and `documents.create` directly and
 wraps 40 request types from `documents.batchUpdate` as separate operations.
@@ -40,7 +41,7 @@ an unguarded retry. Successful edits return the new `revisionId` when supplied.
 
 | Resource | Implemented |
 |----------|-------------|
-| documents | `get_document`, `create_document` |
+| documents | `get_document`, `get_document_suggestions`, `create_document` |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
@@ -131,6 +132,11 @@ the projection omits suggestion metadata.
 For edits, read with `SUGGESTIONS_INLINE` before computing ranges.
 [Preview indices can differ](https://developers.google.com/workspace/docs/api/how-tos/suggestions),
 and indices shift as the document changes.
+
+`get_document_suggestions` reads `Document.suggestions` via `documents.get` with
+`includeTabsContent: true`, `commentsViewMode: COMMENTS_VIEW_MODE_INCLUDED`, and
+`suggestionsViewMode: SUGGESTIONS_INLINE`. Each thread can include an ID, status,
+text and HTML summaries, a head post, and replies in API order.
 
 The Docs API also has **no delete and no list**: both are Drive's
 (`files.delete`, `files.list`), outside this server's surface, and

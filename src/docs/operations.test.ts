@@ -16,8 +16,8 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 42 },
-    readOnly: ['get_document', 'read_doc'],
+    counts: { tools: 1, methods: 43 },
+    readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
     destructive: [
       'delete_tab',
       'delete_content_range',
@@ -115,7 +115,10 @@ describe('curated write controls', () => {
       tableRowStyle: { tableHeader: true },
     },
     update_text_style: { range, textStyle: { bold: true } },
-  } satisfies Record<Exclude<keyof typeof methods, 'get_document' | 'create_document'>, object>;
+  } satisfies Record<
+    Exclude<keyof typeof methods, 'get_document' | 'get_document_suggestions' | 'create_document'>,
+    object
+  >;
 
   for (const name of Object.keys(edits) as (keyof typeof edits)[]) {
     it(`${name} forwards write controls beside requests`, async () => {
