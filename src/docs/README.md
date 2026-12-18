@@ -11,14 +11,24 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-41 operations cover document reads and creation (`get_document`,
+42 operations cover document reads and creation (`get_document`,
 `create_document`) and edits through `documents.batchUpdate`. You can edit
-text, insert person and rich-link smart chips, apply styles, update named styles, change page and section layout, manage tabs, tables, and named
-ranges, and work with headers, footers, footnotes, and images.
+text, insert dates, and add person and rich-link smart chips. You can also
+apply styles, update named styles, change page and section layout, manage
+tabs, tables, and named ranges, and work with headers, footers, footnotes,
+and images.
 
 Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `update_document_tab_properties`. `delete_tab` removes the tab and its children.
+
+`get_document` and edits by range or location use the first tab. To target
+another tab, pass `tabId` to `update_document_style`, `update_named_style`,
+`delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
+
+`replace_all_text`, `delete_named_range`, and `replace_named_range_content`
+apply to **all tabs** by default. To limit a write to specific tabs, pass
+`"tabsCriteria": {"tabIds": ["t.1", "t.2"]}` alongside `documentId`.
 
 For `update_text_style`, `update_paragraph_style`, and `update_table_cell_style`,
 use the style object to set values and the optional `resetFields` list to
@@ -27,10 +37,15 @@ with the document ID and range to remove a hyperlink. Add `"textStyle": {"bold":
 to turn off bold in the same edit. Omit a field from both to leave it out
 of the update mask. Set or reset at least one field and name each field only once.
 
-Documents read as **text with indices**: body blocks carry zero-based UTF-16
-index ranges, which are exactly what the editing operations target; the
-ranges shift on every edit, so re-read before computing new ones. Replaced
-and deleted text is unrecoverable through the API (the MCP `destructiveHint`
+Use `suggestionsViewMode` on `get_document` to show suggestions inline or
+preview the document with all suggestions accepted or rejected. Omit it to
+use Google's default for your access level.
+
+Body blocks carry zero-based UTF-16 index ranges. Before computing edit
+ranges, re-read with `suggestionsViewMode` set to `SUGGESTIONS_INLINE`.
+Preview indices can differ, and indices shift on every edit.
+
+Replaced and deleted text is unrecoverable through the API (the MCP `destructiveHint`
 marks both), and document deletion is Drive's `files.delete`, not part of
 this surface. For limits on reading tabs, table cells, and styles,
 see [`COVERAGE.md`](./COVERAGE.md).

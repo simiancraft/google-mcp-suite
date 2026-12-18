@@ -5,6 +5,7 @@ import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 export const schema = {
   input: z.strictObject({
     ...BatchUpdateInput.shape,
+    tabId: z.string().min(1).optional().describe('The tab to update. Defaults to the first tab.'),
     imageObjectId: z
       .string()
       .min(1)

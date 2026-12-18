@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
+import { TabsCriteria } from '../../entities/TabsCriteria.js';
 
 export const schema = {
   input: z
     .strictObject({
       ...BatchUpdateInput.shape,
+      tabsCriteria: TabsCriteria.optional().describe(
+        'Limit the request to these tabs. Defaults to all tabs.',
+      ),
       namedRangeId: z
         .string()
         .optional()

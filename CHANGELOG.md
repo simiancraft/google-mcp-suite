@@ -1,3 +1,25 @@
+## [1.40.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.39.0...v1.40.0) (2026-12-18)
+
+### Features
+
+* **docs:** add insert_date for indexed and appended date elements ([fcad47e](https://github.com/simiancraft/google-mcp-suite/commit/fcad47ed197495be99d1f9927948094a3a5eab93))
+
+## [1.39.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.38.0...v1.39.0) (2026-12-18)
+
+### Features
+
+* **calendar:** import a private event copy by iCalUID ([211df38](https://github.com/simiancraft/google-mcp-suite/commit/211df3828322fd74615a3022c887d4a162172c5d))
+
+### Documentation
+
+* **calendar:** limit merged guidance to event import ([b3d4694](https://github.com/simiancraft/google-mcp-suite/commit/b3d46948a6a3cc59ca36d2218084244e30525936))
+
+## [1.38.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.37.0...v1.38.0) (2026-12-18)
+
+### Features
+
+* **docs:** support suggestionsViewMode in get_document ([8469a2d](https://github.com/simiancraft/google-mcp-suite/commit/8469a2d5ca7ef7022f7b51abc75085b44f758db8))
+
 ## [1.37.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.36.0...v1.37.0) (2026-12-18)
 
 ### Features

@@ -10,6 +10,7 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const { documentId, revisionId } = await applyUpdate(docs, args, {
     replaceNamedRangeContent: forGoogle({
+      tabsCriteria: args.tabsCriteria,
       namedRangeId: args.namedRangeId,
       namedRangeName: args.namedRangeName,
       text: args.text,

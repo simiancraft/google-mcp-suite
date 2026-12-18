@@ -14,9 +14,10 @@ export const instructions =
   vocabularyInstructions({ restOnly: 'Docs' }) +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
-  'ranges; those ranges are what insert_text and delete_content_range ' +
-  'target, and they shift on every edit, so re-read the document before ' +
-  'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
+  'ranges. Before computing ranges for insert_text or delete_content_range, ' +
+  're-read with suggestionsViewMode set to SUGGESTIONS_INLINE. Preview indices ' +
+  'can differ, and indices shift on every edit. ' +
+  'Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
   'For edits, pass the revisionId from get_document as writeControl.requiredRevisionId ' +
@@ -24,9 +25,16 @@ export const instructions =
   'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
   'Use the tabId from add_document_tab with update_document_tab_properties ' +
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
+  'get_document and edits by range or location use the first tab. ' +
+  'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
+  'or delete_positioned_object to target another tab. ' +
+  'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +
+  'unless you supply tabsCriteria.tabIds. ' +
   'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
   'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
   'to a segment. Omit both to append to the body. ' +
+  'insert_date takes dateElementProperties.timestamp in UTC. Use timeZoneId inside dateElementProperties for local display. ' +
+  'Supply an index inside a paragraph or omit it to append to the body, header, or footer selected by segmentId. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +
