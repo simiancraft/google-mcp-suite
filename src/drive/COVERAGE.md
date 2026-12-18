@@ -2,15 +2,14 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-Drive is MCP-supported: Google publishes a toolset reference (8 tools), and
-this server transcribes all 8, plus 27 REST methods the toolset omits; 35
-operations total.
+This server exposes 8 tools from Google's Drive MCP toolset and 27 REST
+methods for a total of 35 operations.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 8 of 8)
+## Tools: the MCP toolset (`tools/`, 8 shipped)
 
 | Tool | REST under it |
 |------|---------------|
@@ -28,6 +27,19 @@ Tool annotations are transcribed verbatim from the MCP pages, which makes
 Google's own MCP pages (`openWorldHint: true`, verified against the raw HTML
 on 2026-06-10); Gmail's sends carry the hint by rubric, and everything else
 here is closed-world.
+
+### Why `share_file` is omitted
+
+Google's [GA `share_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file)
+accepts exactly one recipient. A caller can supply a Chat space ID
+(`spaces/{space}`) as `chatSpaceId` without an email address or permission ID.
+Drive v3 [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
+takes a [Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions).
+Its only grantee types are `user`, `group`, `domain`, and `anyone`. Both
+`user` and `group` require an email address, and the API has no Chat space
+ID field. A domain or public link would grant access to a different audience.
+The server therefore omits the tool because it cannot target the requested
+space through Drive REST.
 
 ### Divergences from the hosted toolset, by necessity
 

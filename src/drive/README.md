@@ -1,6 +1,6 @@
 # Drive server
 
-The Drive MCP server: Google's curated MCP toolset (all 8 tools, annotations
+The Drive MCP server: 8 tools from Google's curated MCP toolset (annotations
 transcribed verbatim) plus the broader REST surface, in the same canary shape
 proven by [Gmail](../gmail/README.md) for the
 [google-mcp-suite](../../README.md) pattern: verbs over `entities/` (nouns),
