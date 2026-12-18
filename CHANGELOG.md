@@ -1,3 +1,10 @@
+## [1.88.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+### Features
+
+* **tasks:** create and rename task lists ([55a5e51](https://github.com/simiancraft/google-mcp-suite/commit/55a5e5123423483c4fdc9a0b1f0ebbbe96d13458))
+* **tasks:** list task lists with REST IDs and pagination ([5f563ed](https://github.com/simiancraft/google-mcp-suite/commit/5f563ed1372280c90d75417d821eefc375959ea9))
+
 ## [1.87.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.1...v1.87.0) (2026-12-18)
 
 ### Features
