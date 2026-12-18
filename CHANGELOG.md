@@ -1,3 +1,9 @@
+## [1.87.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+### Features
+
+* **photos:** create Picker sessions and check selection readiness ([4992f88](https://github.com/simiancraft/google-mcp-suite/commit/4992f88fa52586e5381f14f845c0deca2b4533e3))
+
 ## [1.86.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.0...v1.86.1) (2026-12-18)
 
 ### Documentation
