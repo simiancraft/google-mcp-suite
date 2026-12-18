@@ -93,6 +93,8 @@ export type Status = {
   /** Set when the client file exists but cannot be read or is invalid. */
   clientError?: string;
   accounts: TokenStatus[];
+  /** The account whose consent this session started and that is still waiting. */
+  waiting?: string;
   notice?: Notice;
 };
 
@@ -139,17 +141,111 @@ ${rows}
 </table>`;
 }
 
-/** The signed-in page: the OAuth client, then the accounts. */
+function csrfField(csrf: string): string {
+  return `<input type="hidden" name="csrf" value="${htmlEscape(csrf)}">`;
+}
+
+function authorizeSection(status: Status): string {
+  if (status.waiting !== undefined) {
+    return `<p>An authorization for <code>${htmlEscape(status.waiting)}</code> is waiting.
+<a href="/consent">Continue it</a>.</p>`;
+  }
+  return `<form method="post" action="/consent">
+${csrfField(status.csrf)}
+<label for="label">Label</label>
+<input type="text" id="label" name="label" required placeholder="work, or you@example.com">
+<label for="email">Google account (optional)</label>
+<input type="text" id="email" name="email" placeholder="you@example.com">
+<p class="note">The label names the account in MCP URLs and token files. When it is not
+itself an email address, give the Google account here: Google's chooser opens on it, and
+consent from any other account is refused. Authorizing a label again replaces its token.</p>
+<button type="submit">Authorize</button>
+</form>`;
+}
+
+/** The signed-in page: the OAuth client, authorizing an account, then the accounts. */
 export function statusPage(status: Status): string {
   return layout(
     'Status',
     `${notice(status.notice)}<h2>OAuth client</h2>
 ${clientSection(status)}
+<h2>Authorize an account</h2>
+${authorizeSection(status)}
 <h2>Accounts</h2>
 ${accountsSection(status)}
 <form method="post" action="/logout">
-<input type="hidden" name="csrf" value="${htmlEscape(status.csrf)}">
+${csrfField(status.csrf)}
 <button type="submit">Sign out</button>
 </form>`,
+  );
+}
+
+/** The waiting consent: the link to Google, where Google returns, and the paste form. */
+export type ConsentView = {
+  account: string;
+  authUrl: string;
+  redirectUri: string;
+  paste: boolean;
+  web: boolean;
+  csrf: string;
+};
+
+export function consentPage(view: ConsentView): string {
+  const returns = view.paste
+    ? `<p>Google then sends the browser to <code>${htmlEscape(view.redirectUri)}</code>, where
+nothing answers, so the page fails to load; that is expected. Copy the whole address from the
+address bar and paste it below.</p>`
+    : `<p>Google then sends the browser back to <code>${htmlEscape(view.redirectUri)}</code>;
+confirm there to finish.${
+        view.web ? ' A web client must list this exact redirect URI in the Cloud console.' : ''
+      }</p>
+<p class="note">If Google's redirect opened in another browser or profile, paste the address it
+landed on below instead.</p>`;
+  return layout(
+    'Authorize',
+    `<h2>Authorize <code>${htmlEscape(view.account)}</code></h2>
+<p><a href="${htmlEscape(view.authUrl)}" rel="noreferrer">Continue to Google</a> and give consent as
+the account this label is for. The authorization expires after 10 minutes.</p>
+${returns}
+<form method="post" action="/consent/complete">
+<label for="url">Address the browser landed on</label>
+<input type="text" id="url" name="url" autocomplete="off" required>
+<button type="submit">Finish authorizing</button>
+</form>
+<form method="post" action="/consent/cancel">
+${csrfField(view.csrf)}
+<button type="submit">Cancel</button>
+</form>`,
+  );
+}
+
+/** Where Google's redirect lands: an inert form that carries the answer back by POST. */
+export function callbackPage(fields: URLSearchParams): string {
+  const hidden = [...fields]
+    .map(
+      ([name, value]) =>
+        `<input type="hidden" name="${htmlEscape(name)}" value="${htmlEscape(value)}">`,
+    )
+    .join('\n');
+  return layout(
+    'Finish authorizing',
+    `<h2>Finish authorizing</h2>
+<p>Google sent this browser back with its answer. Confirm to finish in the setup session that
+started the authorization.</p>
+<form method="post" action="/consent/complete">
+${hidden}
+<button type="submit">Finish authorizing</button>
+</form>`,
+  );
+}
+
+/** A confirm from a browser that is not signed in: the address to paste into the setup tab. */
+export function elsewherePage(address: string): string {
+  return layout(
+    'Finish in the setup tab',
+    `<p class="notice error">This browser is not signed in to setup.</p>
+<p>If the authorization was started in another browser or profile, copy this address and paste
+it into the setup tab there.</p>
+<input type="text" readonly value="${htmlEscape(address)}" aria-label="Redirect address">`,
   );
 }

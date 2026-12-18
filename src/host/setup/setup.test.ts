@@ -1,9 +1,10 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { afterAll, afterEach, beforeAll, describe, expect, it, mock, spyOn } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { connect as netConnect } from 'node:net';
 import path from 'node:path';
+import { OAuth2Client } from 'google-auth-library';
 import { loadConfig } from '../../auth/config.js';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
 import { SECURITY_HEADERS } from './guard.js';
@@ -26,6 +27,7 @@ afterAll(() => restore());
 const running: Setup[] = [];
 afterEach(async () => {
   for (const s of running.splice(0)) await s.close();
+  mock.restore();
 });
 
 async function start(options: Partial<SetupOptions> = {}): Promise<Setup & { lines: string[] }> {
@@ -373,5 +375,101 @@ describe('setup listener', () => {
     } finally {
       writeFileSync(roster, '[{"label": "work"}]');
     }
+  });
+
+  describe('authorizing an account', () => {
+    function stubGoogle() {
+      spyOn(OAuth2Client.prototype, 'request').mockResolvedValue({
+        data: { emailAddress: 'new@example.com' },
+      } as never);
+      spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+        tokens: { access_token: 'new-access', refresh_token: 'new-refresh' },
+      } as never);
+    }
+
+    /** Start a consent for `label`; returns the session and the consent's state. */
+    async function begin(s: Setup & { lines: string[] }, label = 'new') {
+      const session = await signIn(s);
+      const started = await post(
+        s,
+        '/consent',
+        { csrf: session.csrf, label, email: 'new@example.com' },
+        { cookie: session.cookie },
+      );
+      expect(started.status).toBe(303);
+      expect(started.headers.location).toBe('/consent');
+      const page = await call(s.port, { path: '/consent', headers: { cookie: session.cookie } });
+      const href = /href="([^"]+)" rel="noreferrer"/.exec(page.body)?.[1] ?? '';
+      const state = new URL(href.replace(/&amp;/g, '&')).searchParams.get('state') ?? '';
+      return { ...session, state };
+    }
+
+    it('starts, confirms on the callback, and saves the account', async () => {
+      stubGoogle();
+      const s = await start();
+      const { cookie, state } = await begin(s);
+      const status = await call(s.port, { headers: { cookie } });
+      expect(status.body).toContain('An authorization for <code>new</code> is waiting.');
+      const landing = await call(s.port, { path: `/oauth2callback?state=${state}&code=the-code` });
+      expect(landing.status).toBe(200);
+      expect(landing.body).toContain('Finish authorizing');
+      const done = await post(s, '/consent/complete', { state, code: 'the-code' }, { cookie });
+      expect(done.status).toBe(200);
+      expect(done.body).toContain('new is authorized');
+      const after = await call(s.port, { headers: { cookie } });
+      expect(after.body).toContain('<code>new</code>');
+      expect(after.body).toContain('new@example.com');
+      expect(after.body).not.toContain('new-refresh');
+      expect(after.body).toContain('action="/consent"');
+    });
+
+    it('hands a browser without a session the address, and finishes from a paste', async () => {
+      stubGoogle();
+      const s = await start();
+      const { cookie, state } = await begin(s);
+      const elsewhere = await post(s, '/consent/complete', { state, code: 'c' });
+      expect(elsewhere.status).toBe(401);
+      const done = await post(
+        s,
+        '/consent/complete',
+        { url: `http://127.0.0.1:${s.port}/oauth2callback?state=${state}&code=c` },
+        { cookie },
+      );
+      expect(done.status).toBe(200);
+    });
+
+    it('cancels from the page, on sign-out, on a new sign-in, and on close', async () => {
+      const s = await start();
+      const first = await begin(s);
+      const cancelled = await post(
+        s,
+        '/consent/cancel',
+        { csrf: first.csrf },
+        { cookie: first.cookie },
+      );
+      expect(cancelled.status).toBe(303);
+      expect(s.lines.at(-1)).toContain('ended: Cancelled from the setup page.');
+
+      const second = await begin(s);
+      await post(s, '/logout', { csrf: second.csrf }, { cookie: second.cookie });
+      expect(s.lines.at(-1)).toContain('ended: Signed out of setup.');
+
+      await begin(s);
+      await signIn(s);
+      expect(s.lines.some((l) => l.includes('ended: A new sign-in ended the session'))).toBe(true);
+
+      const third = await begin(s, 'last');
+      expect(third.state).not.toBe('');
+      await s.close();
+      running.splice(running.indexOf(s), 1);
+      await Bun.sleep(0);
+      expect(s.lines.at(-1)).toContain('authorization of last ended: The host is stopping.');
+    });
+
+    it('sends a visitor without a session to the login form, not the consent page', async () => {
+      const s = await start();
+      const page = await call(s.port, { path: '/consent' });
+      expect(page.body).toContain('action="/login"');
+    });
   });
 });

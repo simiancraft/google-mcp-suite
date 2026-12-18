@@ -26,7 +26,8 @@ export type Entropy = { now: () => number; random: (bytes: number) => Buffer };
 
 const SYSTEM: Entropy = { now: Date.now, random: randomBytes };
 
-export type Session = { csrf: string; started: number; lastSeen: number };
+/** A live session: `key` names it to other modules without exposing its cookie value. */
+export type Session = { key: string; csrf: string; started: number; lastSeen: number };
 
 export type Login =
   | { kind: 'ok'; id: string; csrf: string; replaced: boolean }
@@ -75,7 +76,7 @@ export type Gate = {
 
 export function gate(entropy: Entropy = SYSTEM): Gate {
   let code: { value: string; expires: number } | undefined;
-  let current: (Session & { digest: string }) | undefined;
+  let current: Session | undefined;
   const attempts: number[] = [];
 
   function liveCode() {
@@ -104,7 +105,7 @@ export function gate(entropy: Entropy = SYSTEM): Gate {
     const replaced = current !== undefined;
     const id = entropy.random(32).toString('base64url');
     const csrf = entropy.random(32).toString('base64url');
-    current = { digest: digest(id), csrf, started: now, lastSeen: now };
+    current = { key: digest(id), csrf, started: now, lastSeen: now };
     return { kind: 'ok', id, csrf, replaced };
   }
 
@@ -115,9 +116,9 @@ export function gate(entropy: Entropy = SYSTEM): Gate {
       current = undefined;
       return undefined;
     }
-    if (!sameSecret(digest(id), current.digest)) return undefined;
+    if (!sameSecret(digest(id), current.key)) return undefined;
     current.lastSeen = now;
-    return { csrf: current.csrf, started: current.started, lastSeen: now };
+    return { ...current };
   }
 
   function logout(id: string | undefined): void {

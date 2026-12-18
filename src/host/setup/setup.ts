@@ -11,6 +11,7 @@ import { allStatuses } from '../../auth/status.js';
 import { errorMessage } from '../../lib/utils/error.js';
 import { sameSecret } from '../../lib/utils/secret.js';
 import { readBody } from '../body.js';
+import { CALLBACK_PATH, type Consents, consents, type Reply } from './consent.js';
 import {
   type Authority,
   isFormPost,
@@ -100,8 +101,12 @@ function see(res: ServerResponse, location: string, headers: Record<string, stri
   send(res, 303, '', { location, ...headers });
 }
 
+function reply(res: ServerResponse, { status, body, location }: Reply): void {
+  send(res, status, body, location === undefined ? {} : { location });
+}
+
 /** The status page's model, read fresh from disk on every request. */
-function status(session: Session, extra: Partial<Status> = {}): Status {
+function status(session: Session, waiting: string | undefined): Status {
   let client: Status['client'];
   let clientError: string | undefined;
   try {
@@ -114,7 +119,7 @@ function status(session: Session, extra: Partial<Status> = {}): Status {
     client,
     ...(clientError === undefined ? {} : { clientError }),
     accounts: allStatuses(Date.now()),
-    ...extra,
+    ...(waiting === undefined ? {} : { waiting }),
   };
 }
 
@@ -122,6 +127,8 @@ export async function setup(options: SetupOptions): Promise<Setup> {
   const { hostname, origin } = options;
   const log = options.log ?? ((line: string) => console.error(line));
   const sessions: Gate = gate(options.entropy);
+  let port = options.port;
+  const pending: Consents = consents({ port: () => port, log });
 
   function signIn(r: Visit): void {
     const peer = r.req.socket.remoteAddress ?? 'unknown';
@@ -148,6 +155,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       );
       return;
     }
+    if (result.replaced) pending.cancel('A new sign-in ended the session that started it.');
     log(
       `google-mcp-host setup: signed in from ${peer}${result.replaced ? '; the previous session ended' : ''}`,
     );
@@ -167,20 +175,36 @@ export async function setup(options: SetupOptions): Promise<Setup> {
   /** Signed-in POST routes; each has already passed the session and CSRF checks. */
   const actions: Record<string, (r: Visit, session: Session) => void | Promise<void>> = {
     '/logout': (r) => {
+      pending.cancel('Signed out of setup.');
       sessions.logout(r.cookieId);
       see(r.res, '/', { 'set-cookie': cookie(r.authority, '', 0) });
     },
+    '/consent': async (r, session) =>
+      reply(r.res, await pending.start(r.form, session, r.authority)),
+    '/consent/cancel': (r) => {
+      pending.cancel('Cancelled from the setup page.');
+      see(r.res, '/');
+    },
+  };
+
+  /** Signed-in pages; a visitor without a session gets the login form instead. */
+  const views: Record<string, (r: Visit, session: Session) => void> = {
+    '/': (r, session) => send(r.res, 200, statusPage(status(session, pending.waitingFor(session)))),
+    '/consent': (r, session) => reply(r.res, pending.view(session)),
   };
 
   async function route(r: Visit): Promise<void> {
     const { req, res, path, session } = r;
     if (req.method !== 'POST') {
+      const view = views[path];
       if (path === '/style.css') {
         send(res, 200, STYLE, { 'content-type': 'text/css; charset=utf-8' });
-      } else if (path !== '/') {
+      } else if (path === CALLBACK_PATH) {
+        reply(res, pending.callback(new URL(req.url ?? '/', 'http://setup').searchParams));
+      } else if (!view) {
         send(res, 404, messagePage('Not found', { text: 'There is no such page.', error: true }));
       } else if (session) {
-        send(res, 200, statusPage(status(session)));
+        view(r, session);
       } else {
         loginForm(r);
       }
@@ -188,6 +212,11 @@ export async function setup(options: SetupOptions): Promise<Setup> {
     }
     if (path === '/login') {
       signIn(r);
+      return;
+    }
+    // The confirm form carries the consent's state instead of a CSRF token.
+    if (path === '/consent/complete') {
+      reply(res, await pending.complete(r.form, session, r.authority));
       return;
     }
     const action = actions[path];
@@ -280,7 +309,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       resolve();
     });
   });
-  const port = (server.address() as AddressInfo).port;
+  port = (server.address() as AddressInfo).port;
   // A browser reaches setup only through a loopback address or the origin.
   const url = origin?.origin ?? `http://${hostname === '::1' ? '[::1]' : '127.0.0.1'}:${port}`;
   log(
@@ -292,6 +321,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
     port,
     close: () =>
       new Promise<void>((resolve) => {
+        pending.cancel('The host is stopping.');
         server.closeAllConnections();
         server.close(() => resolve());
       }),

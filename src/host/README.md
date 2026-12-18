@@ -38,6 +38,7 @@ src/host/
     setup.ts    #   the listener and its routes
     guard.ts    #   Host, method, Origin, and media-type checks; security headers
     session.ts  #   login codes, the session, CSRF tokens, and the attempt limit
+    consent.ts  #   the one waiting authorization and its redirect URI
     pages.ts    #   server-rendered HTML and the stylesheet
 ```
 
@@ -164,6 +165,20 @@ paste it to sign in. A code works once and lasts 10 minutes, and wrong
 guesses do not spend it; all visitors share a budget of 5 attempts a minute.
 The session lives in memory for at most an hour (15 minutes idle), one at a
 time, and ends on restart.
+
+To authorize an account, give a label and, for an alias label, the Google
+account it is for; consent from any other Google account is refused. The
+page links to Google, and Google's redirect lands on `/oauth2callback`, which
+only shows a confirm button: finishing takes a POST from the signed-in
+session that started the authorization, with its `state`. If the redirect
+opens in another browser or profile, that page shows the address to paste
+into the setup tab. One authorization waits at a time (it shares the
+doctor's consent lock) and expires after 10 minutes.
+
+| Setup reached at | Desktop (`installed`) client | `web` client |
+|---|---|---|
+| a loopback address | returns to `<that origin>/oauth2callback` | the same; register that exact URI |
+| `--setup-origin` (HTTPS) | returns to `http://127.0.0.1:<setup-port>/oauth2callback`; paste the address the browser lands on | returns to `<setup-origin>/oauth2callback`; register it |
 
 The page answers only on a loopback IP address, on any port, so a published
 container port or `ssh -L 8766:127.0.0.1:8766 <box>` works with no flag;
