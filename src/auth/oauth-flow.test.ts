@@ -257,16 +257,21 @@ describe('runAuthFlow', () => {
 
   it('rejects when the callback port is already in use', async () => {
     const blocker = createServer(() => {});
-    await new Promise<void>((r) => blocker.listen(31738, r));
-    const rejection = runAuthFlow('acct', { port: 31738, openBrowser: () => {} }).then<
-      Error | undefined
-    >(
-      () => undefined,
-      (e) => e,
-    );
-    // Node says "EADDRINUSE: address already in use"; Bun says "Is port N in use?".
-    expect((await rejection)?.message).toMatch(/in use/i);
-    blocker.close();
+    await new Promise<void>((r) => blocker.listen(0, '127.0.0.1', r));
+    const port = (blocker.address() as AddressInfo).port;
+    try {
+      const rejection = runAuthFlow('acct', { port, openBrowser: () => {} }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe(
+        `Callback port ${port} is already in use; choose another --port.`,
+      );
+    } finally {
+      blocker.close();
+    }
   });
 
   it('times out an abandoned consent and frees the port', async () => {
