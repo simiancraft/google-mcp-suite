@@ -7,10 +7,11 @@ The Gmail MCP server, and the reference (canary) implementation for the
 
 ## Capabilities
 
-70 operations across threads, messages, drafts, labels, filters, and account
+76 operations across threads, messages, drafts, labels, filters, and account
 settings: search and read (`search_threads`, `get_thread`, `get_message`, `list_messages`), compose
-and send (`create_draft`, `reply`, `send_message`, `send_draft`), organize (labels,
-`batch_modify_messages`, trash/untrash, and marking or unmarking spam), attachments (`download_attachment`),
+and send (`create_draft`, `reply`, `forward`, `send_message`, `send_draft`), organize (labels,
+`batch_modify_messages`, trash/untrash, and spam controls for messages and threads),
+attachments (`download_attachment`),
 account filters, and settings (vacation replies, auto-forwarding reads, IMAP, POP,
 and language), sending identities, forwarding destinations, mailbox history,
 S/MIME certificates, CSE identities and keypairs, and RFC 822 message insert/import.
@@ -36,10 +37,11 @@ sensitive opaque service data. Disabling a key blocks decryption and signing;
 obliteration after more than 30 disabled days cannot be undone. Prerequisite
 sources and the per-method OAuth audit are in [COVERAGE.md](./COVERAGE.md).
 
-Every operation carries the four MCP annotation hints;
-removals, `mark_message_spam`, CSE key disabling, sends, standing filters, `update_vacation`,
-`update_imap`, and `update_pop` ⚠️ are marked destructive (`destructiveHint`);
-sends and `update_vacation` are open-world.
+Every operation carries the four MCP annotation hints. Destructive operations
+(⚠️, `destructiveHint`) include removals, `mark_message_spam`, `mark_thread_spam`,
+both sensitive label tools, CSE key disabling, sends, standing filters,
+`update_vacation`, `update_imap`, and `update_pop`. Sends and `update_vacation`
+are open-world.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented

@@ -4,12 +4,31 @@ import { Reminder } from '../../entities/Reminder.js';
 
 export const schema = {
   input: z.strictObject({
+    eventType: z
+      .array(
+        z.enum([
+          'EVENT_TYPE_UNSPECIFIED',
+          'DEFAULT',
+          'OUT_OF_OFFICE',
+          'FOCUS_TIME',
+          'WORKING_LOCATION',
+          'BIRTHDAY',
+          'FROM_GMAIL',
+        ]),
+      )
+      .optional()
+      .describe(
+        'Overrides eventTypeFilter. Empty or omitted without a legacy filter returns DEFAULT, OUT_OF_OFFICE, FOCUS_TIME, and FROM_GMAIL. EVENT_TYPE_UNSPECIFIED means DEFAULT.',
+      ),
     eventTypeFilter: z
       .array(
         z.enum(['default', 'outOfOffice', 'focusTime', 'workingLocation', 'birthday', 'fromGmail']),
       )
       .optional()
-      .describe('Event types to return; unset returns all event types.'),
+      .meta({ deprecated: true })
+      .describe(
+        'Deprecated. Use eventType instead. Accepts REST names only when eventType is omitted.',
+      ),
     calendarId: z
       .string()
       .optional()
@@ -60,7 +79,7 @@ export const schema = {
       .string()
       .optional()
       .describe(
-        "The user's access role for this calendar. One of: none, freeBusyReader, reader, writer, owner.",
+        "The user's access role for this calendar. One of: none, freeBusyReader, reader, writerWithoutPrivateAccess, writer, and owner.",
       ),
     defaultReminders: z
       .array(Reminder)

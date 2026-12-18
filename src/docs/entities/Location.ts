@@ -3,14 +3,13 @@ import { z } from 'zod';
 /**
  * A particular spot in the document, in zero-based UTF-16 code units. A
  * location addresses the body (the default) or, via `segmentId`, a header,
- * footer, or footnote segment (issue #36's segment addressing; the REST
- * Location's `tabId` stays deferred there): locations without a segment ID
- * address the body of the first tab.
+ * footer, or footnote segment. Omit `tabId` to use the first tab.
  *
  * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#Location
  */
 export const Location = z
   .strictObject({
+    tabId: z.string().min(1).optional().describe('The tab to update. Defaults to the first tab.'),
     segmentId: z
       .string()
       .optional()

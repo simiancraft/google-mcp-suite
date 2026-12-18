@@ -13,6 +13,12 @@ import { EmailAddress } from './EmailAddress.js';
  */
 export const Draft = z.object({
   id: z.string().describe('The unique identifier of the draft.'),
+  messageId: z.string().optional().describe('The Gmail message ID inside the draft.'),
+  sender: EmailAddress.optional().describe('Sender parsed from the From header.'),
+  snippet: z.string().optional().describe('A short preview of the message body.'),
+  labelIds: z.array(z.string()).optional().describe('Labels on the draft message.'),
+  raw: z.string().optional().describe('Base64url-encoded MIME content (RAW only).'),
+  viewUrl: z.string().optional().describe('Link to the draft thread in Gmail.'),
   subject: z.string().optional().describe('The subject line.'),
   threadId: z.string().optional().describe('The thread the draft belongs to.'),
   toRecipients: z.array(EmailAddress).optional().describe('To recipients (name and address).'),
