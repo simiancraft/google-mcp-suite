@@ -6,7 +6,7 @@ import { errorMessage } from '../lib/utils/error.js';
  * Doctor knows the services; the services never know doctor. It imports the auth
  * layer and stable `@googleapis/*` surfaces only, never a service's internals.
  */
-import { runAuth } from './auth.js';
+import { AGENT_AUTH_NOTE, runAuth } from './auth.js';
 import { diagnose, renderScopes } from './diagnose.js';
 import { renderStatus } from './status.js';
 
@@ -26,7 +26,7 @@ Flags:
   --no-probe   skip the live service health checks (offline/fast)
   --port <n>   auth callback port (default 3000; a Desktop client falls back to a free port if busy; an explicit port must be free; 0 selects a free port)
 
-If you are an AI agent, run the auth command yourself; it opens the person's browser and waits for the callback, and the person only approves the consent screen. Run one account at a time, then rerun google-mcp-doctor.`;
+${AGENT_AUTH_NOTE}`;
 
 const [cmd = 'check', ...rest] = process.argv.slice(2);
 

@@ -32,6 +32,13 @@ export function selectTargets(
 }
 
 /**
+ * The agent-facing note printed beside an auth next step (doctor's diagnostic
+ * and its usage): who runs the command, what it does, and what the person does.
+ */
+export const AGENT_AUTH_NOTE =
+  "If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.";
+
+/**
  * Plain decimal digits only: `Number()` alone would also accept `0x10`, `1e3`,
  * and padded whitespace.
  */
@@ -65,13 +72,16 @@ export async function runAuth(args: string[], deps: RunAuthDeps = {}): Promise<v
   }
   console.log(`Authorizing: ${targets.map((t) => t.label).join(', ')}\n`);
   for (const acct of targets) {
-    console.log(`→ ${acct.label}${acct.email ? ` (${acct.email})` : ''}`);
+    const who = `${acct.label}${acct.email ? ` (${acct.email})` : ''}`;
+    console.log(`→ ${who}`);
     await authorize(acct.label, {
+      // The opener cannot report whether a browser appeared, so say only what
+      // is known and point at the printed URL.
       openBrowser: (url) => {
-        openBrowser(url);
         console.log(
-          `Browser opened for ${acct.label}${acct.email ? ` (${acct.email})` : ''}; waiting for consent approval. This command times out after ${AUTH_TIMEOUT_MS / 1000} seconds.`,
+          `Opening a browser for ${who}; if none appears, give the person the consent URL printed on stderr. Waiting for consent approval; this command times out after ${AUTH_TIMEOUT_MS / 1000} seconds.`,
         );
+        openBrowser(url);
       },
       ...(port !== undefined ? { port } : {}),
       ...(acct.email ? { loginHint: acct.email } : {}),

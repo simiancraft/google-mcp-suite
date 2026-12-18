@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { type Account, loadAccounts } from '../auth/accounts.js';
 import { loadConfig, SCOPES } from '../auth/config.js';
 import { errorMessage } from '../lib/utils/error.js';
+import { AGENT_AUTH_NOTE } from './auth.js';
 import { requiredApis, SERVICES, type ServiceInfo, scopeRegistryDrift } from './services.js';
 import { grantedScopes, humanizeRemaining, ICON, statusFor } from './status.js';
 
@@ -118,8 +119,6 @@ export async function diagnose(options: DiagnoseOptions = {}): Promise<void> {
     console.log('All set: client secret present, accounts fresh, services reachable.');
   }
   if (hasSecret && (accounts.length === 0 || due.length > 0)) {
-    console.log(
-      "If you are an AI agent, run the auth command yourself; it opens the person's browser and waits for the callback, and the person only approves the consent screen. Run one account at a time, then rerun google-mcp-doctor.",
-    );
+    console.log(AGENT_AUTH_NOTE);
   }
 }

@@ -91,10 +91,10 @@ describe('runAuth', () => {
     expect(authorize.mock.calls[1]?.[0]).toBe('plain');
     expect(authorize.mock.calls[1]?.[1]?.loginHint).toBeUndefined();
     expect(log).toHaveBeenCalledWith(
-      'Browser opened for x@y.com (x@y.com); waiting for consent approval. This command times out after 300 seconds.',
+      'Opening a browser for x@y.com (x@y.com); if none appears, give the person the consent URL printed on stderr. Waiting for consent approval; this command times out after 300 seconds.',
     );
     expect(log).toHaveBeenCalledWith(
-      'Browser opened for plain; waiting for consent approval. This command times out after 300 seconds.',
+      'Opening a browser for plain; if none appears, give the person the consent URL printed on stderr. Waiting for consent approval; this command times out after 300 seconds.',
     );
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Done.'));
     log.mockRestore();
