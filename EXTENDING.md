@@ -130,6 +130,38 @@ service is
 `mergeOperations(methods)`, and `capabilities.ts` renders a single
 `REST Method` section. The service's COVERAGE.md leads with why.
 
+**Method names.** A method's wire name is a snake_case verb and noun built
+from its REST method (`labels.get` is `get_label`), and its parameters keep
+REST's names. Four rules keep that regular across services:
+
+- **REST `patch`:** methods take `update_*` (`update_calendar`,
+  `update_calendar_entry`, Gmail's `update_label`) unless an MCP tool already
+  holds that name or a full replacement also ships, in which case `patch_*`
+  disambiguates; `events.patch` is `patch_event` because the toolset owns
+  `update_event`. Calendar's `acl` resource is the one place both names
+  appear side by side, because it is the one resource where both REST methods
+  ship: `update_acl_rule` is `acl.update` and `patch_acl_rule` is `acl.patch`.
+  Elsewhere, where a resource offers both, the PUT method is skipped and the
+  patch operation supersedes it (full-resource PUT over a lossy projection
+  would clobber unprojected fields); a PUT ships beside its patch only with a
+  definition-site argument that it cannot, as `update_acl_rule` makes, and
+  the service's COVERAGE.md lists each skipped PUT as intentionally not
+  exposed. A PUT with no patch twin (Gmail's `update_draft` and settings
+  updates) keeps its `update_*` name.
+- **REST `insert`:** maps to `create_*` or `add_*` (`calendars.insert` is
+  `create_calendar`; `calendarList.insert` and `acl.insert` are
+  `add_calendar_entry` and `add_acl_rule`) unless the verb carries a meaning
+  the mapping would lose, in which case the name keeps `insert_*` and its
+  TSDoc argues why. Curated `batchUpdate` operations are named for their
+  request type instead (Docs' `insert_text` is `InsertTextRequest`, Sheets'
+  `add_sheet` is `AddSheetRequest`).
+- **A bare REST `id`** is qualified with its noun (`labelId`, `filterId`,
+  `messageId`), and the handler maps it back (`id: args.labelId`).
+- **Service-account-only methods** (those Google reserves for service
+  accounts with domain-wide delegation) are not shipped; each is recorded in
+  the service's COVERAGE.md under "Never offered under user OAuth", with its
+  required scope and Google's sentence.
+
 **Annotations.** Every operation declares all four MCP behavior hints
 explicitly (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
 `openWorldHint`), typed as `OperationAnnotations` (`src/lib/operation.ts`,

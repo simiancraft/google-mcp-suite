@@ -99,7 +99,9 @@ export function resolveAccount(account?: string, config: Config = loadConfig()):
  */
 export const SCOPES = [
   // Gmail: mail.google.com is full access incl. permanent delete (gmail.modify
-  // cannot delete); settings.basic covers filters, forwarding reads, vacation, IMAP, POP, and language.
+  // cannot delete); settings.basic covers filters, auto-forwarding and
+  // forwarding-address reads, vacation, IMAP, POP, language, and send-as reads
+  // and updates.
   'https://mail.google.com/',
   'https://www.googleapis.com/auth/gmail.settings.basic',
   // Drive
