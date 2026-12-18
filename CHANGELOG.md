@@ -1,3 +1,45 @@
+## [1.37.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.36.0...v1.37.0) (2026-12-18)
+
+### Features
+
+* **docs:** add methods to create, update, and delete tabs ([5a5cfa4](https://github.com/simiancraft/google-mcp-suite/commit/5a5cfa459cf8bf75c3be578dab5f2d64bceb7c81))
+
+## [1.36.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.35.0...v1.36.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert tables in header and footer segments ([c3cc6d7](https://github.com/simiancraft/google-mcp-suite/commit/c3cc6d7926a1ee7494de30950df09c2c2dfca62a))
+
+## [1.35.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.34.0...v1.35.0) (2026-12-18)
+
+### Features
+
+* **docs:** allow regex matching in replace_all_text ([50fd8f7](https://github.com/simiancraft/google-mcp-suite/commit/50fd8f792a7661916a935288692e5c52b78e4564))
+
+## [1.34.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.33.0...v1.34.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert person and rich-link smart chips ([97093eb](https://github.com/simiancraft/google-mcp-suite/commit/97093eb113f65109c0a7e14ef51fd76c062705e2))
+
+## [1.33.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.32.0...v1.33.0) (2026-12-18)
+
+### Features
+
+* **docs:** reset selected text, paragraph, and table cell styles ([57af71b](https://github.com/simiancraft/google-mcp-suite/commit/57af71b285936a18a1eed2c7af5ee2199fa48cb8))
+
+## [1.32.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.31.0...v1.32.0) (2026-12-18)
+
+### Features
+
+* **docs:** update named styles with a derived field mask ([443c89d](https://github.com/simiancraft/google-mcp-suite/commit/443c89d0d76b631002d38fbc21a7544043c868a7))
+
+## [1.31.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.30.0...v1.31.0) (2026-12-18)
+
+### Features
+
+* **calendar:** resume settings reads with syncToken ([cab8a22](https://github.com/simiancraft/google-mcp-suite/commit/cab8a22b8ca85d68f09f8f9929eeeb8b17070bd8))
+
 ## [1.30.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.1...v1.30.0) (2026-12-18)
 
 ### Features
