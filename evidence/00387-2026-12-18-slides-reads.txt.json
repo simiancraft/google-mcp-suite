@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "slides",
+    "mcp",
+    "coverage",
+    "surface-pins"
+  ],
+  "covered_paths": [
+    "src/slides/**",
+    "src/lib/server.ts",
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/operation.ts",
+    "src/lib/instructions.ts",
+    "bunfig.toml",
+    ".github/workflows/ci.yml",
+    "src/**"
+  ],
+  "capture_commit": "310eaad9ec9f440d675be66ae83a056a2dbd7a63",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov (summary and LCOV totals), bun test src/slides, and embedded Bun preload and in-memory MCP scripts",
+  "content_hash": "sha256:1d33ed0ff60b6532eb72d4f42fff797cf2e60a65e8142bf59d8ffd95a55c9583"
+}
