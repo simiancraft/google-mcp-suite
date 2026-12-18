@@ -97,6 +97,9 @@ export function projectPermission(data: drive_v3.Schema$Permission): Permission 
     displayName: data.displayName ?? undefined,
     type: narrow(data.type, Permission.shape.type.unwrap().options),
     emailAddress: data.emailAddress ?? undefined,
+    id: data.id ?? undefined,
+    expirationTime: data.expirationTime ?? undefined,
+    pendingOwner: data.pendingOwner === true ? true : undefined,
     view: narrow(data.view, Permission.shape.view.unwrap().options),
   };
 }

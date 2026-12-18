@@ -7,25 +7,33 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 14 of 30)
+## Tools: the MCP toolset (`tools/`, 19 of 30)
 
-Each registered tool cites its MCP reference page in `index.ts`.
+The registry exposes 19 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
+Each operation cites its reference page in `index.ts`.
 
-`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `list_labels`,
+`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `forward`, `list_labels`,
 `create_label`, `label_message`, `update_message_labels`, `label_thread`, `unlabel_message` ⚠️,
-`unlabel_thread` ⚠️, `mark_thread_spam`, and `unmark_thread_spam`.
+`unlabel_thread` ⚠️, `apply_sensitive_message_label` ⚠️, `apply_sensitive_thread_label` ⚠️,
+`mark_message_spam` ⚠️, `unmark_message_spam`, `mark_thread_spam` ⚠️, and `unmark_thread_spam`.
 
-Each tool also transcribes the Tool Annotations published on its MCP page,
-with one corrected deviation: `list_drafts`' page marks all four hints false
-(not even read-only), contradicting its sibling lists (`list_labels`,
-`search_threads`); a list cannot modify the account, so it is annotated
-read-only here.
+`update_message_labels` excludes `TRASH` and `SPAM`.
+The sensitive label tools apply `TRASH` via `trash` or `SPAM` via `modify` to
+one message or every current message in a thread. They reject
+`LABEL_OPTION_UNSPECIFIED` before calling Gmail and return `{}` on success.
+
+Each tool transcribes the four annotations published on its MCP page.
 
 `label_message`, `unlabel_message`, `label_thread`, and `unlabel_thread` match
 the GA inputs and all four annotation hints. Their GA responses have no fields,
 so the tools discard the REST `modify` response and return `{}` on success.
 Label IDs pass through to Gmail for validation, including restrictions on
 removing system labels such as `SPAM`.
+
+`mark_message_spam` and `unmark_message_spam` add and remove the `SPAM` label
+on one message with `messages.modify`. `mark_thread_spam` and `unmark_thread_spam`
+do the same for all current messages in a thread with `threads.modify`.
+All four return `{}`. Unmarking does not add `INBOX`.
 
 ## Methods: REST reference (`methods/`, 57)
 
@@ -214,7 +222,28 @@ The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/
 matches all four tool hints. The current MINIMAL view projects metadata and
 snippets. FULL_CONTENT remains the default and adds both body formats and
 attachment details. The additional formats and Thread changes belong to #205.
-Draft also extracts both bodies from MIME.
+
+[create_draft](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft)
+returns the draft ID and, when Gmail supplies the thread ID, that ID and a
+Gmail drafts link built from it. The suite still requires a primary recipient
+for compose consistency and threads replies without quoting the original
+body, so callers control the exact text. Attachment and signature input
+differences are tracked in #138.
+
+[list_drafts](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts)
+requests metadata by default and for the unspecified view. Only draft and
+thread IDs, recipients, and date are returned when available. DRAFT_VIEW_FULL
+also projects subject, both MIME bodies, message ID, sender, snippet, label
+IDs, and the Gmail link. Drafts retain structured addresses and the original
+Date header for the same reasons as messages below. No draft operation requests
+[RAW](https://developers.google.com/workspace/gmail/api/reference/rest/v1/Format),
+so `raw` stays absent. Page sizes must be positive to request a usable page.
+
+[REST drafts.list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list)
+returns draft stubs, a continuation token, and a size estimate. It supplies
+no hosted security or DLP reason counts, including `PROMPT_INJECTION_SUSPECTED`.
+We omit `omittedContent` because neither a short page nor the estimate
+identifies a policy omission.
 
 [REST messages](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
 can be sparse, so only the message ID is required. Missing recipient headers

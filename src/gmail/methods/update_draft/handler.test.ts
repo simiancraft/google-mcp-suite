@@ -52,7 +52,9 @@ function fakeGmail(
                 { name: 'in-reply-to', value: '<parent@example.com>' },
                 { name: 'References', value: '<root@example.com> <parent@example.com>' },
               ];
-          return { data: { id: 'D1', message: { threadId: 'T1', payload: { headers } } } };
+          return {
+            data: { id: 'D1', message: { id: 'M1', threadId: 'T1', payload: { headers } } },
+          };
         },
       },
     },
@@ -72,7 +74,7 @@ describe('update_draft', () => {
     expect(captured.bytes?.toString('utf8')).toContain(
       `Subject: =?utf-8?B?${Buffer.from('New').toString('base64')}?=`,
     );
-    expect(result).toMatchObject({ id: 'D1', subject: 'New' });
+    expect(result).toMatchObject({ id: 'D1', messageId: 'M1', subject: 'New' });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 

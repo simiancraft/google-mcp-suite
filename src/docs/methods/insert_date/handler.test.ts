@@ -19,13 +19,13 @@ describe('insert_date', () => {
       },
     },
     {
-      address: { index: 0, segmentId: 'header' },
-      expected: { location: { index: 0, segmentId: 'header' } },
+      address: { index: 0, segmentId: 'header', tabId: 't.2' },
+      expected: { location: { index: 0, segmentId: 'header', tabId: 't.2' } },
       dateElementProperties: { timestamp },
     },
     {
-      address: { segmentId: 'footer' },
-      expected: { endOfSegmentLocation: { segmentId: 'footer' } },
+      address: { segmentId: 'footer', tabId: 't.2' },
+      expected: { endOfSegmentLocation: { segmentId: 'footer', tabId: 't.2' } },
       dateElementProperties: { timestamp },
     },
     {

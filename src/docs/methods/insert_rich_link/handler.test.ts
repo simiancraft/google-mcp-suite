@@ -8,6 +8,8 @@ describe('insert_rich_link', () => {
   const input = { documentId: 'D1', uri };
 
   for (const [label, address] of [
+    ['inside another tab', { location: { index: 2, tabId: 't.2' } }],
+    ['in another tab footer', { endOfSegmentLocation: { segmentId: 'f1', tabId: 't.2' } }],
     ['inside a paragraph', { location: { index: 7 } }],
     ['at the start of a header', { location: { index: 0, segmentId: 'header' } }],
     ['at the end of a footnote', { endOfSegmentLocation: { segmentId: 'footnote' } }],
