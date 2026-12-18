@@ -1,3 +1,9 @@
+## [1.57.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.56.0...v1.57.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add tools to mark and unmark threads as spam ([be3455a](https://github.com/simiancraft/google-mcp-suite/commit/be3455a22f586d8458b8b34ffa25afc20df4f0f3))
+
 ## [1.56.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.1...v1.56.0) (2026-12-18)
 
 ### Features
