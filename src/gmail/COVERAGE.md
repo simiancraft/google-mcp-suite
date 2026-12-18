@@ -22,6 +22,12 @@ with one corrected deviation: `list_drafts`' page marks all four hints false
 `search_threads`); a list cannot modify the account, so it is annotated
 read-only here.
 
+`label_message`, `unlabel_message`, `label_thread`, and `unlabel_thread` match
+the GA inputs and all four annotation hints. Their GA responses have no fields,
+so the tools discard the REST `modify` response and return `{}` on success.
+Label IDs pass through to Gmail for validation, including restrictions on
+removing system labels such as `SPAM`.
+
 ## Methods: REST reference (`methods/`, 57)
 
 Operations beyond the MCP toolset, sourced from the REST reference.

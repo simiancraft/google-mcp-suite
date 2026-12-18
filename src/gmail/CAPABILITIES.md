@@ -12,10 +12,10 @@
 | [`create_draft`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft) | MCP Tool | Create a draft email, optionally attaching local files. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
 | [`list_labels`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_labels) | MCP Tool | List the labels in the mailbox. |
 | [`create_label`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_label) | MCP Tool | Create a new label. |
-| [`label_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_message) | MCP Tool | Add labels to a message. |
-| [`label_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_thread) | MCP Tool | Add labels to a thread. |
-| [`unlabel_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unlabel_message) ⚠️ | MCP Tool | Remove labels from a message. |
-| [`unlabel_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unlabel_thread) ⚠️ | MCP Tool | Remove labels from a thread. |
+| [`label_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_message) | MCP Tool | Add labels to a message. Returns an empty object on success. |
+| [`label_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_thread) | MCP Tool | Add labels to a thread. Returns an empty object on success. |
+| [`unlabel_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unlabel_message) ⚠️ | MCP Tool | Remove labels from a message. Returns an empty object on success. |
+| [`unlabel_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unlabel_thread) ⚠️ | MCP Tool | Remove labels from a thread. Returns an empty object on success. |
 | [`get_profile`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile) | REST Method | Read the account email address, mailbox counts, and current historyId to start tracking changes with list_history; each call fetches a fresh checkpoint. |
 | [`list_history`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.history/list) | REST Method | Read one page of mailbox changes using a startHistoryId from get_profile, a message, a thread, or the previous page historyId. An expired or invalid startHistoryId returns HTTP 404 and requires a full resync. |
 | [`get_message`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get) | REST Method | Get a single message by id. |

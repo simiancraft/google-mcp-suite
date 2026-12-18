@@ -6,10 +6,10 @@ export async function handler(
   gmail: gmail_v1.Gmail,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { data } = await gmail.users.threads.modify({
+  await gmail.users.threads.modify({
     userId: 'me',
     id: args.threadId,
     requestBody: { removeLabelIds: args.labelIds },
   });
-  return { threadId: data.id ?? args.threadId, labelIds: args.labelIds };
+  return {};
 }

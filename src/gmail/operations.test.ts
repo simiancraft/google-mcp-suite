@@ -103,3 +103,14 @@ it('advertises optional GA message fields on get_thread', () => {
   expect(message.parse({ id: 'M', ...fields })).toEqual({ id: 'M', ...fields });
   expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
 });
+
+it('advertises empty outputs for label and unlabel operations', () => {
+  for (const tool of [
+    tools.label_message,
+    tools.unlabel_message,
+    tools.label_thread,
+    tools.unlabel_thread,
+  ]) {
+    expect(Object.keys(tool.schema.output.shape)).toEqual([]);
+  }
+});
