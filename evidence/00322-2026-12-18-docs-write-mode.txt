@@ -1,0 +1,93 @@
+Test excerpts (registry cases and command summaries)
+d04ed884f4c846f37d25de38a296bdc4fa4dbde8
+Fri Dec 18 11:41:06 UTC 2026
+1.4.4
+$ bun test src/docs
+(pass) curated write controls > add_document_tab forwards write controls beside requests [2.61ms]
+(pass) curated write controls > create_footer forwards write controls beside requests [0.74ms]
+(pass) curated write controls > create_footnote forwards write controls beside requests [1.34ms]
+(pass) curated write controls > create_header forwards write controls beside requests [2.25ms]
+(pass) curated write controls > create_named_range forwards write controls beside requests [1.08ms]
+(pass) curated write controls > create_paragraph_bullets forwards write controls beside requests [0.76ms]
+(pass) curated write controls > delete_content_range forwards write controls beside requests [0.47ms]
+(pass) curated write controls > delete_footer forwards write controls beside requests [0.42ms]
+(pass) curated write controls > delete_header forwards write controls beside requests [0.38ms]
+(pass) curated write controls > delete_named_range forwards write controls beside requests [0.42ms]
+(pass) curated write controls > delete_paragraph_bullets forwards write controls beside requests [0.36ms]
+(pass) curated write controls > delete_positioned_object forwards write controls beside requests [0.39ms]
+(pass) curated write controls > delete_tab forwards write controls beside requests [0.34ms]
+(pass) curated write controls > delete_table_column forwards write controls beside requests [0.61ms]
+(pass) curated write controls > delete_table_row forwards write controls beside requests [0.29ms]
+(pass) curated write controls > insert_date forwards write controls beside requests [0.73ms]
+(pass) curated write controls > insert_inline_image forwards write controls beside requests [0.64ms]
+(pass) curated write controls > insert_page_break forwards write controls beside requests [0.20ms]
+(pass) curated write controls > insert_person forwards write controls beside requests [0.41ms]
+(pass) curated write controls > insert_rich_link forwards write controls beside requests [0.45ms]
+(pass) curated write controls > insert_section_break forwards write controls beside requests [0.32ms]
+(pass) curated write controls > insert_table forwards write controls beside requests [0.39ms]
+(pass) curated write controls > insert_table_column forwards write controls beside requests [0.40ms]
+(pass) curated write controls > insert_table_row forwards write controls beside requests [0.40ms]
+(pass) curated write controls > insert_text forwards write controls beside requests [0.34ms]
+(pass) curated write controls > merge_table_cells forwards write controls beside requests [0.49ms]
+(pass) curated write controls > pin_table_header_rows forwards write controls beside requests [0.34ms]
+(pass) curated write controls > replace_all_text forwards write controls beside requests [0.56ms]
+(pass) curated write controls > replace_image forwards write controls beside requests [0.32ms]
+(pass) curated write controls > replace_named_range_content forwards write controls beside requests [0.62ms]
+(pass) curated write controls > unmerge_table_cells forwards write controls beside requests [0.24ms]
+(pass) curated write controls > update_document_style forwards write controls beside requests [0.70ms]
+(pass) curated write controls > update_document_tab_properties forwards write controls beside requests [0.45ms]
+(pass) curated write controls > update_named_style forwards write controls beside requests [0.82ms]
+(pass) curated write controls > update_paragraph_style forwards write controls beside requests [1.02ms]
+(pass) curated write controls > update_section_style forwards write controls beside requests [0.68ms]
+(pass) curated write controls > update_table_cell_style forwards write controls beside requests [0.81ms]
+(pass) curated write controls > update_table_column_properties forwards write controls beside requests [0.62ms]
+(pass) curated write controls > update_table_row_style forwards write controls beside requests [0.58ms]
+(pass) curated write controls > update_text_style forwards write controls beside requests [0.54ms]
+ 251 pass
+ 0 fail
+ 2423 expect() calls
+Ran 251 tests across 48 files. [171.00ms]
+exit 0
+d04ed884f4c846f37d25de38a296bdc4fa4dbde8
+Fri Dec 18 11:41:06 UTC 2026
+1.4.4
+$ bun run typecheck
+$ tsc --noEmit
+exit 0
+d04ed884f4c846f37d25de38a296bdc4fa4dbde8
+Fri Dec 18 11:41:07 UTC 2026
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+ 1413 pass
+ 0 fail
+ 21826 expect() calls
+Ran 1413 tests across 343 files. [3.37s]
+exit 0
+Additional stub capture. Run from the repository root.
+bun - <<'EOF'
+import { methods } from "./src/docs/methods/registry.ts";
+for (const [name,fields] of Object.entries({insert_text:{text:"hi"},insert_table:{rows:2,columns:2},update_text_style:{range:{startIndex:1,endIndex:3},textStyle:{bold:true}}})) {
+  const {schema,handler}=methods[name];
+  for (const writeMode of [undefined,"EDIT","WRITE_MODE_UNSPECIFIED","SUGGEST","INVALID"]) {
+    const input={documentId:"D1",...fields,...(writeMode && {writeControl:{writeMode}})};
+    const args=schema.input.safeParse(input);
+    if (!args.success) { console.log(name,writeMode,"rejected before dispatch"); continue; }
+    await handler({documents:{batchUpdate:async params=>{console.log(name,JSON.stringify(params));return {data:{}}}}},args.data);
+  }
+}
+EOF
+insert_text {"documentId":"D1","requestBody":{"requests":[{"insertText":{"endOfSegmentLocation":{},"text":"hi"}}]}}
+insert_text {"documentId":"D1","requestBody":{"requests":[{"insertText":{"endOfSegmentLocation":{},"text":"hi"}}],"writeControl":{"writeMode":"EDIT"}}}
+insert_text {"documentId":"D1","requestBody":{"requests":[{"insertText":{"endOfSegmentLocation":{},"text":"hi"}}],"writeControl":{"writeMode":"WRITE_MODE_UNSPECIFIED"}}}
+insert_text {"documentId":"D1","requestBody":{"requests":[{"insertText":{"endOfSegmentLocation":{},"text":"hi"}}],"writeControl":{"writeMode":"SUGGEST"}}}
+insert_text INVALID rejected before dispatch
+insert_table {"documentId":"D1","requestBody":{"requests":[{"insertTable":{"endOfSegmentLocation":{},"rows":2,"columns":2}}]}}
+insert_table {"documentId":"D1","requestBody":{"requests":[{"insertTable":{"endOfSegmentLocation":{},"rows":2,"columns":2}}],"writeControl":{"writeMode":"EDIT"}}}
+insert_table {"documentId":"D1","requestBody":{"requests":[{"insertTable":{"endOfSegmentLocation":{},"rows":2,"columns":2}}],"writeControl":{"writeMode":"WRITE_MODE_UNSPECIFIED"}}}
+insert_table {"documentId":"D1","requestBody":{"requests":[{"insertTable":{"endOfSegmentLocation":{},"rows":2,"columns":2}}],"writeControl":{"writeMode":"SUGGEST"}}}
+insert_table INVALID rejected before dispatch
+update_text_style {"documentId":"D1","requestBody":{"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":true},"fields":"bold"}}]}}
+update_text_style {"documentId":"D1","requestBody":{"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":true},"fields":"bold"}}],"writeControl":{"writeMode":"EDIT"}}}
+update_text_style {"documentId":"D1","requestBody":{"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":true},"fields":"bold"}}],"writeControl":{"writeMode":"WRITE_MODE_UNSPECIFIED"}}}
+update_text_style {"documentId":"D1","requestBody":{"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":true},"fields":"bold"}}],"writeControl":{"writeMode":"SUGGEST"}}}
+update_text_style INVALID rejected before dispatch

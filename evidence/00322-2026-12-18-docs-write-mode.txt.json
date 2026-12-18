@@ -1,0 +1,7 @@
+{
+ "scope_tags":["code","docs","tests"],
+ "covered_paths":["src/docs/entities/BatchUpdateInput.ts","src/docs/lib/batch.ts","src/docs/operations.test.ts","src/docs/methods/registry.ts"],
+ "capture_commit":"d04ed884f4c846f37d25de38a296bdc4fa4dbde8",
+ "capture_method":"bun test src/docs, bun run typecheck, bun test --coverage --coverage-reporter=lcov (excerpts), and embedded Bun stub script",
+ "content_hash":"sha256:70908334bf7dba3df46842853529ecca21e08e75dbf64e35c760d1d00f1735bc"
+}
