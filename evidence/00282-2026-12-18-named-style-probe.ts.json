@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "bun.lock"
+  ],
+  "capture_commit": "443c89d0d76b631002d38fbc21a7544043c868a7",
+  "capture_method": "Replay script for bun .proof253/probe.ts",
+  "content_hash": "sha256:5a429e8af0766061f5a2adf0b2e92c4341c67f39e0a545560cc56b4a78bff341"
+}

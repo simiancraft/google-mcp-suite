@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "bun.lock"
+  ],
+  "capture_commit": "443c89d0d76b631002d38fbc21a7544043c868a7",
+  "capture_method": "bun .proof253/probe.ts",
+  "content_hash": "sha256:5f47460d6b391df486d7bb1344960fa4bca202ce4b2df68d1855bb0fa85265c9"
+}
