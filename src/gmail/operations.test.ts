@@ -103,3 +103,24 @@ it('advertises optional GA message fields on get_thread', () => {
   expect(message.parse({ id: 'M', ...fields })).toEqual({ id: 'M', ...fields });
   expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
 });
+
+it('advertises the shared draft fields and read-only listing hints', () => {
+  const draft = tools.create_draft.schema.output;
+  expect(tools.list_drafts.schema.output.shape.drafts.element).toBe(draft);
+  const fields = {
+    id: 'D',
+    messageId: 'M',
+    sender: { address: 'a@example.com' },
+    snippet: '',
+    labelIds: [],
+    raw: '',
+    viewUrl: 'https://mail.google.com/mail/#drafts/T',
+  };
+  expect(draft.parse(fields)).toEqual(fields);
+  expect(tools.list_drafts.annotations).toEqual({
+    readOnlyHint: true,
+    idempotentHint: true,
+    destructiveHint: false,
+    openWorldHint: false,
+  });
+});

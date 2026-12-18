@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | [`search_threads`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads) | MCP Tool | Search threads. Returns thread ids and snippets; use get_thread for messages. |
 | [`get_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread) | MCP Tool | Get a thread by id with message metadata and, by default, bodies and attachment details. |
-| [`list_drafts`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts) | MCP Tool | List draft messages, with optional Gmail query filtering. |
-| [`create_draft`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft) | MCP Tool | Create a draft email, optionally attaching local files. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
+| [`list_drafts`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts) | MCP Tool | List draft metadata with optional Gmail query filtering. Request DRAFT_VIEW_FULL for subjects and bodies. |
+| [`create_draft`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft) | MCP Tool | Create a draft email, optionally attaching local files. Return the draft ID, thread ID, and Gmail link. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
 | [`list_labels`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_labels) | MCP Tool | List the labels in the mailbox. |
 | [`create_label`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_label) | MCP Tool | Create a new label. |
 | [`label_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_message) | MCP Tool | Add labels to a message. |

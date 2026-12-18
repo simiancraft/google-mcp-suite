@@ -16,11 +16,7 @@ its page.
 `create_label`, `label_message`, `label_thread`, `unlabel_message` ⚠️,
 `unlabel_thread` ⚠️.
 
-Each tool also transcribes the Tool Annotations published on its MCP page,
-with one corrected deviation: `list_drafts`' page marks all four hints false
-(not even read-only), contradicting its sibling lists (`list_labels`,
-`search_threads`); a list cannot modify the account, so it is annotated
-read-only here.
+Each tool transcribes the four annotations published on its MCP page.
 
 ## Methods: REST reference (`methods/`, 57)
 
@@ -209,7 +205,28 @@ The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/
 matches all four tool hints. The current MINIMAL view projects metadata and
 snippets. FULL_CONTENT remains the default and adds both body formats and
 attachment details. The additional formats and Thread changes belong to #205.
-Draft also extracts both bodies from MIME.
+
+[create_draft](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft)
+returns the draft ID and, when Gmail supplies the thread ID, that ID and a
+Gmail drafts link built from it. The suite still requires a primary recipient
+for compose consistency and threads replies without quoting the original
+body, so callers control the exact text. Attachment and signature input
+differences are tracked in #138.
+
+[list_drafts](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts)
+requests metadata by default and for the unspecified view. Only draft and
+thread IDs, recipients, and date are returned when available. DRAFT_VIEW_FULL
+also projects subject, both MIME bodies, message ID, sender, snippet, label
+IDs, and the Gmail link. Drafts retain structured addresses and the original
+Date header for the same reasons as messages below. No draft operation requests
+[RAW](https://developers.google.com/workspace/gmail/api/reference/rest/v1/Format),
+so `raw` stays absent. Page sizes must be positive to request a usable page.
+
+[REST drafts.list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/list)
+returns draft stubs, a continuation token, and a size estimate. It supplies
+no hosted security or DLP reason counts, including `PROMPT_INJECTION_SUSPECTED`.
+We omit `omittedContent` because neither a short page nor the estimate
+identifies a policy omission.
 
 [REST messages](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
 can be sparse, so only the message ID is required. Missing recipient headers
