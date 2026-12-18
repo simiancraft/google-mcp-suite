@@ -29,6 +29,11 @@ describe('insert_date', () => {
       dateElementProperties: { timestamp },
     },
     {
+      address: { index: 1, segmentId: '' },
+      expected: { location: { index: 1, segmentId: '' } },
+      dateElementProperties: { timestamp },
+    },
+    {
       address: {},
       expected: { endOfSegmentLocation: {} },
       dateElementProperties: { timestamp },
@@ -78,10 +83,10 @@ describe('insert_date', () => {
     }
   });
 
-  it('rejects index zero in the body', () => {
-    expect(
-      schema.input.safeParse({ documentId: 'D1', dateElementProperties: { timestamp }, index: 0 })
-        .success,
-    ).toBe(false);
+  it('rejects index zero for both omitted and empty body segment IDs', () => {
+    for (const address of [{ index: 0 }, { index: 0, segmentId: '' }]) {
+      const input = { documentId: 'D1', dateElementProperties: { timestamp }, ...address };
+      expect(schema.input.safeParse(input).success).toBe(false);
+    }
   });
 });

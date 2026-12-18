@@ -107,8 +107,8 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **Additional write options.** Issue #35 tracks `writeControl` (optimistic
-  concurrency) and text tab stops.
+- **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
+  for reading only. No batch request sets tab stops (issue #251).
 - **Tabs and the rest of the recursive document tree.** `get_document` returns
   the legacy single-tab body view and omits `includeTabsContent` on
   `documents.get`. Tab management and `update_named_style` support tab IDs.
@@ -126,8 +126,8 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Additional `batchUpdate` fields** (write control, text tab stops, and
-  the ambiguous section fields) are tracked in issue #35.
+- **Additional `batchUpdate` fields** include `writeControl` for optimistic
+  concurrency and the section fields tracked in issue #35.
 - **Rich document structure in reads** (tabs, styles, and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
