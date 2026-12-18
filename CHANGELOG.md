@@ -1,3 +1,9 @@
+## [1.32.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.31.0...v1.32.0) (2026-12-18)
+
+### Features
+
+* **docs:** update named styles with a derived field mask ([443c89d](https://github.com/simiancraft/google-mcp-suite/commit/443c89d0d76b631002d38fbc21a7544043c868a7))
+
 ## [1.31.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.30.0...v1.31.0) (2026-12-18)
 
 ### Features
