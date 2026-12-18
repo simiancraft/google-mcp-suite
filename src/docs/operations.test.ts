@@ -10,7 +10,7 @@ describe('docs operations', () => {
     instructions,
     groups: [{ kind: 'REST Method', operations: methods }],
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 35 },
+    counts: { methods: 36 },
     readOnly: ['get_document'],
     destructive: [
       'delete_content_range',
