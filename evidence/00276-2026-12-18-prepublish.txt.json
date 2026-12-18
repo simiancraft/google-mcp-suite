@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["release", "ci"],
+  "covered_paths": ["package.json", ".github/workflows/ci.yml", "bunfig.toml", "src/**", "tsconfig.json", "tsconfig.build.json", "bun.lock"],
+  "capture_commit": "9aff4a22e23675ec723c8206b1bc2b93ceb180e4",
+  "capture_method": "npm run prepublishOnly with real Bun and simulated failures, plus bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:1d8e94f8f8c6ff541714ceaab95f217afab7d5335d4339f97b8da62e622aec98"
+}
