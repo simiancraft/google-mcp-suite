@@ -49,8 +49,7 @@ export const instructions =
   "A table element carries its cell tree (tableRows of cells, each cell's " +
   'content holding the same text blocks), so target text inside a cell by ' +
   'the paragraph indices within it, a table by its start index, and a cell ' +
-  'by table start plus zero-based row and column. ' +
-  'delete_table_row and ' +
+  'by table start plus zero-based row and column. delete_table_row and ' +
   'delete_table_column remove all content the row or column holds. ' +
   'delete_paragraph_bullets preserves the text; ' +
   'create_paragraph_bullets consumes leading tabs to set nesting, so indices ' +
