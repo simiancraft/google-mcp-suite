@@ -1,0 +1,235 @@
+27602486570acf55cddd9a88bd35235222170b27
+bun test src/drive
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [10.00ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+(pass) drive operations > cites the matching reference page on every operation [0.07ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) drive operations > marks exactly the read-only operations [0.10ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.01ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+
+src/drive/service.test.ts:
+(pass) drive service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) drive service definition > builds the Drive client for an account from its stored token [2.58ms]
+
+src/drive/lib/comment.test.ts:
+(pass) projectUser > projects the documented fields and cleans nulls [0.03ms]
+(pass) projectReply > projects a reply with its author and action [0.57ms]
+(pass) projectReply > drops unknown actions and falls back to the id sentinel [0.04ms]
+(pass) projectComment > projects a comment with its quoted content and reply thread [0.59ms]
+(pass) projectComment > cleans an empty comment to the id sentinel [0.03ms]
+(pass) fields selections > request exactly what the projections consume [0.02ms]
+
+src/drive/lib/content.test.ts:
+(pass) isGoogleNative > recognizes Workspace editor and other native types [0.02ms]
+(pass) textExportMime > maps the three editor types onto their text representations [0.03ms]
+(pass) textExportMime > has no representation for non-exportable native types
+(pass) isTextLike > accepts text, JSON, XML, and SVG blob types [0.03ms]
+(pass) isTextLike > rejects binary types
+(pass) mediaBuffer > returns the arraybuffer body as a Buffer [0.03ms]
+(pass) MAX_DOWNLOAD_BYTES > is the 25 MiB base64 boundary
+
+src/drive/lib/file.test.ts:
+(pass) projectFile > maps the REST resource onto the toolset vocabulary [0.71ms]
+(pass) projectFile > cleans nulls and absences to undefined and falls back to the id sentinel [0.05ms]
+(pass) projectFile > requests exactly what the projections consume [0.02ms]
+(pass) projectPermission > projects the documented fields [0.26ms]
+(pass) projectPermission > drops unknown enum values rather than coercing them [0.03ms]
+
+src/drive/lib/query.test.ts:
+(pass) tokenize > splits words, operators, quoted values, and parentheses [0.12ms]
+(pass) tokenize > splits operators glued to their term and value [0.02ms]
+(pass) tokenize > honors \' escapes inside quoted values [0.01ms]
+(pass) tokenize > passes an unterminated quote through to the end of the string
+(pass) translateQuery > renames title to name, preserving the operator [0.06ms]
+(pass) translateQuery > rewrites parentId equality as parents containment [0.02ms]
+(pass) translateQuery > rewrites owner equality as owners containment [0.01ms]
+(pass) translateQuery > passes v3-native terms, booleans, and connectives through [0.05ms]
+(pass) translateQuery > translates inside parenthesized groups [0.03ms]
+(pass) translateQuery > never rewrites term words inside quoted values [0.01ms]
+(pass) translateQuery > leaves undocumented operator shapes for v3 to reject [0.04ms]
+
+src/drive/lib/revision.test.ts:
+(pass) projectRevision > projects the documented fields with the last modifying user [0.45ms]
+(pass) projectRevision > cleans an empty revision to the id sentinel [0.03ms]
+(pass) REVISION_FIELDS > requests exactly what the projection consumes
+
+src/drive/lib/shared-drive.test.ts:
+(pass) projectSharedDrive > projects the documented fields with restrictions [0.47ms]
+(pass) projectSharedDrive > cleans an empty drive to the id sentinel [0.03ms]
+(pass) SHARED_DRIVE_FIELDS > requests exactly what the projection consumes
+
+src/drive/methods/create_comment/handler.test.ts:
+(pass) create_comment > creates the comment with content and anchor [0.16ms]
+(pass) create_comment > omits the anchor for unanchored comments [0.04ms]
+
+src/drive/methods/create_reply/handler.test.ts:
+(pass) create_reply > creates a reply with content [0.12ms]
+(pass) create_reply > resolves a comment with a bare action [0.03ms]
+(pass) create_reply > refuses a reply with neither content nor action at the schema [0.51ms]
+
+src/drive/methods/create_shared_drive/handler.test.ts:
+(pass) create_shared_drive > creates the shared drive with an explicit requestId [0.13ms]
+(pass) create_shared_drive > defaults the requestId to a random UUID [0.10ms]
+
+src/drive/methods/delete_comment/handler.test.ts:
+(pass) delete_comment > deletes the comment and confirms the ids [0.23ms]
+
+src/drive/methods/delete_file/handler.test.ts:
+(pass) delete_file > deletes the file and confirms the id [0.18ms]
+
+src/drive/methods/delete_reply/handler.test.ts:
+(pass) delete_reply > deletes the reply and confirms the ids [0.23ms]
+
+src/drive/methods/delete_revision/handler.test.ts:
+(pass) delete_revision > deletes the revision and confirms the ids [0.21ms]
+
+src/drive/methods/delete_shared_drive/handler.test.ts:
+(pass) delete_shared_drive > deletes the shared drive and confirms the id [0.19ms]
+
+src/drive/methods/empty_trash/handler.test.ts:
+(pass) empty_trash > empties the user's trash and confirms [0.22ms]
+(pass) empty_trash > targets a shared drive's trash when driveId is set [0.04ms]
+
+src/drive/methods/get_about/handler.test.ts:
+(pass) get_about > requests the explicit fields selection and projects the response [0.51ms]
+(pass) get_about > serves a sparse response with absent fields [0.05ms]
+
+src/drive/methods/get_comment/handler.test.ts:
+(pass) get_comment > gets and projects the comment [0.13ms]
+
+src/drive/methods/get_reply/handler.test.ts:
+(pass) get_reply > gets and projects the reply [0.11ms]
+
+src/drive/methods/get_revision/handler.test.ts:
+(pass) get_revision > gets and projects the revision [0.10ms]
+
+src/drive/methods/get_shared_drive/handler.test.ts:
+(pass) get_shared_drive > gets and projects the shared drive [0.10ms]
+
+src/drive/methods/hide_shared_drive/handler.test.ts:
+(pass) hide_shared_drive > hides the shared drive and projects it [0.09ms]
+
+src/drive/methods/list_comments/handler.test.ts:
+(pass) list_comments > lists and projects the comments with their replies [0.31ms]
+(pass) list_comments > serves an empty thread as an empty list [0.06ms]
+
+src/drive/methods/list_replies/handler.test.ts:
+(pass) list_replies > lists and projects the replies [0.29ms]
+(pass) list_replies > serves an empty thread as an empty list [0.04ms]
+
+src/drive/methods/list_revisions/handler.test.ts:
+(pass) list_revisions > lists and projects the revisions [0.29ms]
+(pass) list_revisions > serves an empty history as an empty list [0.03ms]
+
+src/drive/methods/list_shared_drives/handler.test.ts:
+(pass) list_shared_drives > lists and projects the shared drives [0.28ms]
+(pass) list_shared_drives > serves no shared drives as an empty list [0.03ms]
+
+src/drive/methods/trash_file/handler.test.ts:
+(pass) trash_file > sets exactly the trashed flag and projects the trashed file [0.12ms]
+
+src/drive/methods/unhide_shared_drive/handler.test.ts:
+(pass) unhide_shared_drive > unhides the shared drive and projects it [0.09ms]
+
+src/drive/methods/untrash_file/handler.test.ts:
+(pass) untrash_file > clears exactly the trashed flag and projects the restored file [0.11ms]
+
+src/drive/methods/update_comment/handler.test.ts:
+(pass) update_comment > patches the content and projects the comment [0.09ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.13ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.03ms]
+
+src/drive/methods/update_reply/handler.test.ts:
+(pass) update_reply > patches the content and projects the reply [0.13ms]
+
+src/drive/methods/update_revision/handler.test.ts:
+(pass) update_revision > patches exactly the populated flags and projects the revision [0.11ms]
+
+src/drive/methods/update_shared_drive/handler.test.ts:
+(pass) update_shared_drive > patches exactly the populated fields and projects the result [0.12ms]
+
+src/drive/tools/copy_file/handler.test.ts:
+(pass) copy_file > copies with a new title and parent [0.14ms]
+(pass) copy_file > defaults title and parent to Google's behavior by omitting them [0.03ms]
+
+src/drive/tools/create_file/handler.test.ts:
+(pass) create_file > uploads text content, converting text/plain to a Google Doc [0.19ms]
+(pass) create_file > retains the content type when conversion is disabled [0.05ms]
+(pass) create_file > decodes base64 content into the upload stream [1.29ms]
+(pass) create_file > creates Google-native and metadata-only files without media [0.06ms]
+(pass) create_file > does not resolve inherited keys as conversions [0.03ms]
+(pass) create_file > rejects ambiguous and underspecified content at the schema [0.39ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [14.18ms]
+(pass) download_file_content > downloads a blob as base64 [0.56ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.12ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, citing the media issue [0.03ms]
+
+src/drive/tools/get_file_metadata/handler.test.ts:
+(pass) get_file_metadata > requests the toolset projection fields and projects the file [0.18ms]
+
+src/drive/tools/get_file_permissions/handler.test.ts:
+(pass) get_file_permissions > walks every page and projects the permissions [0.42ms]
+(pass) get_file_permissions > serves an empty grant list as an empty array [0.06ms]
+
+src/drive/tools/list_recent_files/handler.test.ts:
+(pass) list_recent_files > defaults to recency ordering with a page of 10 [0.34ms]
+(pass) list_recent_files > maps the lastModified sort order onto REST orderBy [0.08ms]
+(pass) list_recent_files > maps the lastModifiedByMe sort order onto REST orderBy [0.01ms]
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.35ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.05ms]
+(pass) read_file_content > refuses native types with no text representation [0.03ms]
+(pass) read_file_content > refuses binary blobs with guidance toward download_file_content [0.03ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [18.99ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.25ms]
+
+src/drive/tools/search_files/handler.test.ts:
+(pass) search_files > translates the documented query vocabulary into v3 q and projects the files [0.51ms]
+(pass) search_files > passes pagination through and serves an empty page as an empty list [0.10ms]
+
+src/drive/tools/update_file/handler.test.ts:
+(pass) staged GA update_file > keeps the REST method public and pins the replacement contract [1.68ms]
+(pass) staged GA update_file > rejects invalid patch values [0.44ms]
+(pass) staged GA update_file > moves and renames a folder with a conditional patch [1.79ms]
+(pass) staged GA update_file > keeps public and private keys distinct, removes with null, and sets restrictions [0.38ms]
+(pass) staged GA update_file > adds a parent to an orphaned shortcut and projects its target [0.24ms]
+(pass) staged GA update_file > unlocks without removing an unchanged parent [0.09ms]
+(pass) staged GA update_file > propagates a stale precondition without retrying unconditionally [0.07ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.48ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [1.28ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [32.98ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [42.22ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.25ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.16ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.19ms]
+
+src/drive/tools/add_comment_reply/handler.test.ts:
+(pass) posts only content and projects the returned reply as a Post [5.88ms]
+(pass) requires non-empty replyContent and rejects REST actions [0.12ms]
+
+src/drive/tools/resolve_comment_thread/handler.test.ts:
+(pass) maps RESOLVE to a bare resolve action and returns an empty response [0.48ms]
+(pass) maps REOPEN to a bare reopen action and returns an empty response [0.02ms]
+(pass) requires an explicit operation and rejects reply content [0.09ms]
+
+ 132 pass
+ 0 fail
+ 758 expect() calls
+Ran 132 tests across 47 files. [260.00ms]
+exit 0

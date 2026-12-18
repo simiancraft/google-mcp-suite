@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "code",
+    "unit"
+  ],
+  "covered_paths": [
+    "src/drive/"
+  ],
+  "capture_commit": "27602486570acf55cddd9a88bd35235222170b27",
+  "capture_method": "bun test src/drive",
+  "content_hash": "sha256:cf8916c546b2b9fa8ab82e6339e618f8fb68bb33989793022a40a0074682e7d8"
+}

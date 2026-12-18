@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "thread"
+  ],
+  "covered_paths": [
+    "src/drive/",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "27602486570acf55cddd9a88bd35235222170b27",
+  "capture_method": "GET Google GA references and run bun .proof/live.ts with the controlled agents account",
+  "content_hash": "sha256:ddecb4a713db4d81ed6b9b91e47e8350d412884c42b4b75950ddd3eb0c8afa6c"
+}

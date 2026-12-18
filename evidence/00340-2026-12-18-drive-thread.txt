@@ -1,0 +1,104 @@
+27602486570acf55cddd9a88bd35235222170b27
+GET Google GA references and run bun .proof/live.ts with the controlled agents account
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/add_comment_reply
+<p>Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅</p>
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/resolve_comment_thread
+<p>Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅</p>
+
+First run stopped before RESOLVE because the fresh comment omitted resolved. Cleanup completed.
+2026-12-18T13:31:22.441Z 38 operations
+{"name":"add_comment_reply","description":"Post a plain-text reply to a comment thread in a Drive file.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file containing the thread."},"commentId":{"type":"string","description":"The ID of the initial comment in the thread."},"replyContent":{"type":"string","minLength":1,"description":"Non-empty plain text to post as a reply."}},"required":["fileId","commentId","replyContent"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"postId":{"type":"string","description":"The ID of the new post."},"content":{"description":"The text of the post.","type":"string"},"authorName":{"description":"The display name of the post author.","type":"string"},"modifiedTime":{"description":"When the post was last modified (RFC 3339).","type":"string"}},"required":["postId"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/add_comment_reply"}}
+{"name":"resolve_comment_thread","description":"Resolve or reopen a comment thread in a Drive file.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file containing the thread."},"commentId":{"type":"string","description":"The ID of the initial comment in the thread."},"operation":{"type":"string","enum":["OPERATION_UNSPECIFIED","RESOLVE","REOPEN"],"description":"Use RESOLVE to close the thread or REOPEN to resume it."}},"required":["fileId","commentId","operation"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/resolve_comment_thread"}}
+{"name":"create_reply","description":"Reply to a comment, optionally resolving or reopening it with the action field (content is required when no action is specified).","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file."},"commentId":{"type":"string","description":"The ID of the comment."},"content":{"description":"The plain text content of the reply. Required if no action value is specified.","type":"string"},"action":{"description":"The action the reply performs on the parent comment: resolve or reopen.","type":"string","enum":["resolve","reopen"]}},"required":["fileId","commentId"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"id":{"type":"string","description":"Output only. The ID of the reply."},"content":{"description":"The plain text content of the reply. This field is used for setting the content, while htmlContent should be displayed.","type":"string"},"htmlContent":{"description":"Output only. The content of the reply with HTML formatting.","type":"string"},"author":{"description":"Output only. The author of the reply. The author's email address and permission ID won't be populated.","type":"object","properties":{"displayName":{"description":"Output only. A plain text displayable name for this user.","type":"string"},"emailAddress":{"description":"Output only. The email address of the user. This may not be present in certain contexts if the user has not made their email address visible to the requester.","type":"string"},"me":{"description":"Output only. Whether this user is the requesting user.","type":"boolean"},"photoLink":{"description":"Output only. A link to the user's profile photo, if available.","type":"string"}},"additionalProperties":false},"createdTime":{"description":"The time at which the reply was created (RFC 3339 date-time).","type":"string"},"modifiedTime":{"description":"The last time the reply was modified (RFC 3339 date-time).","type":"string"},"deleted":{"description":"Output only. Whether the reply has been deleted. A deleted reply has no content.","type":"boolean"},"action":{"description":"The action the reply performed to the parent comment. The supported values are: resolve, reopen.","type":"string","enum":["resolve","reopen"]}},"required":["id"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/replies/create"}}
+{
+  fileId: "1s7F_tPifxbA-vSQZV-KlRY7PQ33ZZ1A9ZfzJkad_iWM",
+}
+{
+  commentId: "doco.9s7gROvmp9zfKGSWX2IaYQ",
+}
+OPERATION_UNSPECIFIED rejected, zero stub calls
+Post doco.q5pz3ifmBSXGy3vf4pD0Ow 2026-12-18T13:31:24.337Z
+get_reply matches all four Post fields, no action
+get_comment resolved undefined [{"id":"doco.q5pz3ifmBSXGy3vf4pD0Ow"}]
+files.delete 204
+files.get 404
+
+Second run with the initial assertion corrected
+2026-12-18T13:31:29.531Z 38 operations
+{"name":"add_comment_reply","description":"Post a plain-text reply to a comment thread in a Drive file.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file containing the thread."},"commentId":{"type":"string","description":"The ID of the initial comment in the thread."},"replyContent":{"type":"string","minLength":1,"description":"Non-empty plain text to post as a reply."}},"required":["fileId","commentId","replyContent"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"postId":{"type":"string","description":"The ID of the new post."},"content":{"description":"The text of the post.","type":"string"},"authorName":{"description":"The display name of the post author.","type":"string"},"modifiedTime":{"description":"When the post was last modified (RFC 3339).","type":"string"}},"required":["postId"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/add_comment_reply"}}
+{"name":"resolve_comment_thread","description":"Resolve or reopen a comment thread in a Drive file.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file containing the thread."},"commentId":{"type":"string","description":"The ID of the initial comment in the thread."},"operation":{"type":"string","enum":["OPERATION_UNSPECIFIED","RESOLVE","REOPEN"],"description":"Use RESOLVE to close the thread or REOPEN to resume it."}},"required":["fileId","commentId","operation"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{},"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/resolve_comment_thread"}}
+{"name":"create_reply","description":"Reply to a comment, optionally resolving or reopening it with the action field (content is required when no action is specified).","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file."},"commentId":{"type":"string","description":"The ID of the comment."},"content":{"description":"The plain text content of the reply. Required if no action value is specified.","type":"string"},"action":{"description":"The action the reply performs on the parent comment: resolve or reopen.","type":"string","enum":["resolve","reopen"]}},"required":["fileId","commentId"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"id":{"type":"string","description":"Output only. The ID of the reply."},"content":{"description":"The plain text content of the reply. This field is used for setting the content, while htmlContent should be displayed.","type":"string"},"htmlContent":{"description":"Output only. The content of the reply with HTML formatting.","type":"string"},"author":{"description":"Output only. The author of the reply. The author's email address and permission ID won't be populated.","type":"object","properties":{"displayName":{"description":"Output only. A plain text displayable name for this user.","type":"string"},"emailAddress":{"description":"Output only. The email address of the user. This may not be present in certain contexts if the user has not made their email address visible to the requester.","type":"string"},"me":{"description":"Output only. Whether this user is the requesting user.","type":"boolean"},"photoLink":{"description":"Output only. A link to the user's profile photo, if available.","type":"string"}},"additionalProperties":false},"createdTime":{"description":"The time at which the reply was created (RFC 3339 date-time).","type":"string"},"modifiedTime":{"description":"The last time the reply was modified (RFC 3339 date-time).","type":"string"},"deleted":{"description":"Output only. Whether the reply has been deleted. A deleted reply has no content.","type":"boolean"},"action":{"description":"The action the reply performed to the parent comment. The supported values are: resolve, reopen.","type":"string","enum":["resolve","reopen"]}},"required":["id"],"additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/replies/create"}}
+{
+  fileId: "1POynadt7R-CPya5dggAkGIpF_K9dJCErItBTJjSU11U",
+}
+{
+  commentId: "doco.zq1i8e6P6ypeTfn4yc4LMQ",
+}
+OPERATION_UNSPECIFIED rejected, zero stub calls
+Post doco.BTj4baCBGbfEXY9XeOsrKw 2026-12-18T13:31:31.074Z
+get_reply matches all four Post fields, no action
+get_comment resolved undefined [{"id":"doco.BTj4baCBGbfEXY9XeOsrKw"}]
+RESOLVE {}
+get_comment resolved true [{"id":"doco.BTj4baCBGbfEXY9XeOsrKw"},{"id":"doco.vt--qcAW5YkTbujmX7wOhw","action":"resolve"}]
+REOPEN {}
+get_comment resolved false [{"id":"doco.BTj4baCBGbfEXY9XeOsrKw"},{"id":"doco.vt--qcAW5YkTbujmX7wOhw","action":"resolve"},{"id":"doco.grDiehlhanPiM2UmCEQhIg","action":"reopen"}]
+files.delete 204
+files.get 404
+exit 0
+
+Second run script
+import assert from 'node:assert/strict'
+import {service} from '../src/drive/service.ts'
+import {callOperation,toolDefinitions} from '../src/lib/server.ts'
+const ops=service.operations
+const defs=toolDefinitions(ops)
+console.log(new Date().toISOString(),defs.length,'operations')
+assert.equal(defs.length,38)
+for(const name of ['add_comment_reply','resolve_comment_thread','create_reply']){
+ const d=defs.find(t=>t.name===name)!
+ console.log(JSON.stringify(d))
+ if(name==='create_reply') continue
+ assert.equal(d._meta['com.simiancraft.google-mcp/source'],'https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/'+name)
+ assert.deepEqual(d.annotations,{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true})
+}
+const drive=await service.client('agents')
+async function call(name,args){
+ const r=await callOperation(ops,drive,name,args)
+ if(r.isError) throw Error(name+' failed')
+ return r.structuredContent
+}
+const fileId=(await drive.files.create({requestBody:{name:'187-'+crypto.randomUUID(),mimeType:'application/vnd.google-apps.document'},fields:'id'})).data.id
+assert(fileId)
+console.log({fileId})
+try {
+ const commentId=(await call('create_comment',{fileId,content:'Issue 187 fixture'})).id
+ console.log({commentId})
+ const thread={fileId,commentId}
+ let calls=0
+ const bad=await callOperation(ops,{replies:{create(){calls++}}},'resolve_comment_thread',{...thread,operation:'OPERATION_UNSPECIFIED'})
+ assert(bad.isError && calls===0)
+ console.log('OPERATION_UNSPECIFIED rejected, zero stub calls')
+ const replyContent='Issue 187 reply'
+ const p=await call('add_comment_reply',{...thread,replyContent})
+ console.log('Post',p.postId,p.modifiedTime)
+ const r=await call('get_reply',{...thread,replyId:p.postId})
+ assert(p.authorName && p.modifiedTime && p.content===replyContent && !r.action)
+ assert.deepEqual(p,{postId:r.id,content:r.content,authorName:r.author.displayName,modifiedTime:r.modifiedTime})
+ console.log('get_reply matches all four Post fields, no action')
+ for(const operation of [null,'RESOLVE','REOPEN']){
+  if(operation){
+   const result=await call('resolve_comment_thread',{...thread,operation})
+   console.log(operation,JSON.stringify(result))
+   assert.deepEqual(result,{})
+  }
+  const c=await call('get_comment',thread)
+  console.log('get_comment resolved',c.resolved,JSON.stringify(c.replies.map(({id,action})=>({id,action}))))
+  if(operation===null) assert(c.resolved!==true)
+  else {assert.equal(c.replies.at(-1).action,operation.toLowerCase()); assert.equal(c.resolved,operation==='RESOLVE')}
+ }
+}finally{
+ console.log('files.delete',(await drive.files.delete({fileId})).status)
+ const status=await drive.files.get({fileId,fields:'id'}).then(r=>r.status,e=>e.response?.status)
+ console.log('files.get',status)
+ assert.equal(status,404)
+}
