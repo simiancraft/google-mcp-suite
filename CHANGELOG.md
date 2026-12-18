@@ -1,3 +1,9 @@
+## [1.75.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.74.0...v1.75.0) (2026-12-18)
+
+### Features
+
+* **docs:** support section numbering, orientation, and first-page headers and footers ([dbd601b](https://github.com/simiancraft/google-mcp-suite/commit/dbd601b166c6944ab78744b2f7bb3556a3604b01))
+
 ## [1.74.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.73.0...v1.74.0) (2026-12-18)
 
 ### Features
