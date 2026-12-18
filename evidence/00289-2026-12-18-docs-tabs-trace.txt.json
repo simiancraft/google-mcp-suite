@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "trace"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/"
+  ],
+  "capture_commit": "5a5cfa459cf8bf75c3be578dab5f2d64bceb7c81",
+  "capture_method": "bun - < replay.ts",
+  "content_hash": "sha256:9ad284eba25b5335ffe7575ee40dde6170749412ed1926ac105ce2f12bc6beb2"
+}
