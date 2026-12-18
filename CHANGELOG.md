@@ -1,3 +1,13 @@
+## [1.45.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.44.1...v1.45.0) (2026-12-18)
+
+### Features
+
+* **gmail:** compose forwarded messages with optional plain and HTML comments ([81338b1](https://github.com/simiancraft/google-mcp-suite/commit/81338b1ab53257a2f8574583f58275210a4015db))
+
+### Bug Fixes
+
+* **gmail:** preserve plain forward comments when HTML is empty ([bf5fb6f](https://github.com/simiancraft/google-mcp-suite/commit/bf5fb6f3f8c9b1ab232a8d4ebe2e163b9d2d71e1))
+
 ## [1.44.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.44.0...v1.44.1) (2026-12-18)
 
 ### Refactoring
