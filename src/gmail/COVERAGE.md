@@ -9,7 +9,7 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 
 ## Tools: the MCP toolset (`tools/`, 12 of 30)
 
-The registry exposes 12 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list).
+The registry exposes 12 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
 Each operation cites its reference page in `index.ts`.
 
 `search_threads`, `get_thread`, `list_drafts`, `create_draft`, `list_labels`,
