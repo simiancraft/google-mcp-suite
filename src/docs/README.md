@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 50 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 51 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-51 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
+52 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -93,6 +93,14 @@ This starts numbering at 17, swaps the page width and height, and disables
 distinct first-page headers and footers in every overlapping section.
 Omit a setting to leave it unchanged. These settings cannot be cleared and
 have no visible effect in pageless mode.
+
+Use `get_document_comments` with `documentId` and
+`"commentsViewMode": "COMMENTS_VIEW_MODE_INCLUDED"` to read threads with inline
+suggestions. Match each thread’s `anchorId` to the key in each tab’s
+`commentAnchors` map to find all its ranges. Child tabs appear directly after
+their parent in depth-first order. Multiple threads can share an anchor.
+Use `COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS` to follow your access level.
+Suggestion previews require `COMMENTS_VIEW_MODE_OMITTED` (the default).
 
 Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
 statuses, summaries, head posts, and ordered replies. The `suggestions` array

@@ -16,8 +16,8 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 50 },
-    readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
+    counts: { tools: 1, methods: 51 },
+    readOnly: ['get_document', 'get_document_comments', 'get_document_suggestions', 'read_doc'],
     destructive: [
       'delete_comment_reply',
       'delete_dropdown_definition',
@@ -135,7 +135,10 @@ describe('curated write controls', () => {
     },
     update_text_style: { range, textStyle: { bold: true } },
   } satisfies Record<
-    Exclude<keyof typeof methods, 'get_document' | 'get_document_suggestions' | 'create_document'>,
+    Exclude<
+      keyof typeof methods,
+      'get_document' | 'get_document_comments' | 'get_document_suggestions' | 'create_document'
+    >,
     object
   >;
 
