@@ -28,8 +28,8 @@ export const instructions =
   'and formula-bearing copy/cut paste operations execute copied formulas at ' +
   "their destination. The spreadsheet projection carries metadata plus each sheet's " +
   'basic filter, filter views, protected ranges, conditional format rules, ' +
-  'banded ranges, ordered row and column groups, slicers, and merged ranges (never ' +
-  'grid data), and the Sheets API has ' +
+  'banded ranges, ordered row and column groups, slicers, drawings, ' +
+  'embedded images, and merged ranges (never grid data), and the Sheets API has ' +
   "no delete; removing a spreadsheet is Drive's files.delete. Structural " +
   'edits (tabs, rows and columns, exact dimension sizes and visibility, ' +
   'dimension groups, named ranges, developer metadata, formats, banding, borders, ' +
@@ -61,4 +61,6 @@ export const instructions =
   'every dimension inside it. Developer-metadata update and delete filters can ' +
   'match multiple entries. Slicers have stable slicerId identities in each ' +
   "sheet's slicers list; update_slicer_spec changes only provided spec fields " +
-  'and does not move or resize the slicer.';
+  'and does not move or resize the slicer. Use a drawingId or embeddedImageId ' +
+  'from get_spreadsheet as the objectId for update_embedded_object_position, ' +
+  'update_embedded_object_border, or delete_embedded_object.';
