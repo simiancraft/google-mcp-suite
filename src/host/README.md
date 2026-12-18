@@ -166,6 +166,11 @@ guesses do not spend it; all visitors share a budget of 5 attempts a minute.
 The session lives in memory for at most an hour (15 minutes idle), one at a
 time, and ends on restart.
 
+With no OAuth client installed yet, the page takes the JSON the Cloud console
+downloads (pasted, at most 16 KiB) and writes `client_secret.json`. Once a
+client is installed, it accepts only a rotated secret for the same
+`client_id`; a different client is replaced on disk, never through the page.
+
 To authorize an account, give a label and, for an alias label, the Google
 account it is for; consent from any other Google account is refused. The
 page links to Google, and Google's redirect lands on `/oauth2callback`, which

@@ -55,6 +55,21 @@ describe('writeJsonFile', () => {
     }
   });
 
+  it('with exclusive, creates the file only when nothing is there', () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'json-util-'));
+    try {
+      const file = path.join(dir, 'client_secret.json');
+      writeJsonFile(file, { first: true }, { exclusive: true });
+      expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ first: true });
+      expect(statSync(file).mode & 0o777).toBe(0o600);
+      expect(() => writeJsonFile(file, { second: true }, { exclusive: true })).toThrow(/EEXIST/);
+      expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ first: true });
+      expect(readdirSync(dir)).toEqual(['client_secret.json']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('keeps the previous file and removes the temporary one when the rename fails', () => {
     const dir = mkdtempSync(path.join(os.tmpdir(), 'json-util-'));
     try {

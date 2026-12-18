@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, mock, spyOn } from 'bun:test';
-import { writeFileSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { connect as netConnect } from 'node:net';
@@ -470,6 +470,56 @@ describe('setup listener', () => {
       const s = await start();
       const page = await call(s.port, { path: '/consent' });
       expect(page.body).toContain('action="/login"');
+    });
+  });
+
+  describe('installing the OAuth client', () => {
+    const upload = (id: string, secret = 'new-secret') =>
+      JSON.stringify({ installed: { client_id: id, client_secret: secret, project_id: 'proj' } });
+
+    it('installs into an empty install, then rotates the same client', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      const secretPath = loadConfig().clientSecretPath;
+      rmSync(secretPath);
+      const empty = await call(s.port, { headers: { cookie } });
+      expect(empty.body).toContain('No OAuth client is installed yet.');
+      expect(empty.body).toContain('Install client');
+      const installed = await post(s, '/client', { csrf, client: upload('id-new') }, { cookie });
+      expect(installed.status).toBe(200);
+      expect(installed.body).toContain('Installed the installed client id-new');
+      expect(s.lines.at(-1)).toBe(
+        'google-mcp-host setup: installed OAuth client id-new (installed)',
+      );
+      const rotated = await post(
+        s,
+        '/client',
+        { csrf, client: upload('id-new', 'rotated') },
+        { cookie },
+      );
+      expect(rotated.body).toContain('Rotated the secret of client id-new');
+      const page = await call(s.port, { headers: { cookie } });
+      expect(page.body).toContain('<code>proj</code>');
+      expect(page.body).toContain('Rotate secret');
+      expect(page.body).not.toContain('rotated');
+      writeFileSync(
+        secretPath,
+        JSON.stringify({ installed: { client_id: 'fake-id', client_secret: 'fake-secret' } }),
+      );
+    });
+
+    it('refuses a different client, junk, and an oversized paste', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      const other = await post(s, '/client', { csrf, client: upload('someone-else') }, { cookie });
+      expect(other.status).toBe(400);
+      expect(other.body).toContain('A different OAuth client is installed (fake-id)');
+      const junk = await post(s, '/client', { csrf, client: '{"installed":{}}' }, { cookie });
+      expect(junk.status).toBe(400);
+      const big = await post(s, '/client', { csrf, client: 'x'.repeat(16 * 1024 + 1) }, { cookie });
+      expect(big.status).toBe(413);
+      const page = await call(s.port, { headers: { cookie } });
+      expect(page.body).toContain('<code>fake-id</code>');
     });
   });
 });

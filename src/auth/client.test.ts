@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { clientSummary, loadClientSecret } from './client.js';
+import { clientSummary, installClientSecret, loadClientSecret } from './client.js';
 
 const ENV = ['GOOGLE_MCP_DIR', 'GOOGLE_MCP_CLIENT_SECRET'] as const;
 const saved: Record<string, string | undefined> = {};
@@ -46,5 +54,92 @@ describe('clientSummary', () => {
     write({ installed: { client_id: 'id-only' } });
     expect(() => clientSummary()).toThrow(/Invalid OAuth client secret/);
     expect(() => loadClientSecret()).toThrow(/Invalid OAuth client secret/);
+  });
+});
+
+describe('installClientSecret', () => {
+  const upload = (kind: 'installed' | 'web', id: string, extra: object = {}) =>
+    JSON.stringify({
+      [kind]: {
+        client_id: id,
+        client_secret: `secret-${id}`,
+        auth_uri: 'https://accounts.google.com/o/oauth2/auth',
+        redirect_uris: ['http://localhost'],
+        ...extra,
+      },
+    });
+  const onDisk = () => JSON.parse(readFileSync(path.join(dir, 'client_secret.json'), 'utf8'));
+
+  it('installs into an empty install, keeping only the fields the suite reads', () => {
+    rmSync(dir, { recursive: true, force: true });
+    const result = installClientSecret(upload('installed', 'id-1', { project_id: 'proj' }));
+    expect(result).toEqual({
+      action: 'installed',
+      client: { kind: 'installed', clientId: 'id-1', projectId: 'proj' },
+    });
+    expect(onDisk()).toEqual({
+      installed: { client_id: 'id-1', client_secret: 'secret-id-1', project_id: 'proj' },
+    });
+    expect(statSync(dir).mode & 0o777).toBe(0o700);
+    expect(statSync(path.join(dir, 'client_secret.json')).mode & 0o777).toBe(0o600);
+  });
+
+  it('rotates the secret of the same client', () => {
+    installClientSecret(upload('web', 'id-1'));
+    const result = installClientSecret(
+      JSON.stringify({ web: { client_id: 'id-1', client_secret: 'rotated' } }),
+    );
+    expect(result).toEqual({ action: 'rotated', client: { kind: 'web', clientId: 'id-1' } });
+    expect(onDisk()).toEqual({ web: { client_id: 'id-1', client_secret: 'rotated' } });
+  });
+
+  it('refuses a different client, leaving the installed one', () => {
+    installClientSecret(upload('installed', 'id-1'));
+    expect(() => installClientSecret(upload('installed', 'id-2'))).toThrow(
+      /A different OAuth client is installed \(id-1\)/,
+    );
+    expect(onDisk().installed.client_id).toBe('id-1');
+  });
+
+  it('refuses when the installed file cannot be read', () => {
+    write({ installed: { client_id: 'only-id' } });
+    expect(() => installClientSecret(upload('installed', 'only-id'))).toThrow(
+      /The installed client file cannot be read \(Invalid OAuth client secret/,
+    );
+  });
+
+  it('refuses anything but exactly one non-empty client', () => {
+    for (const raw of [
+      'not json',
+      '{}',
+      '[]',
+      JSON.stringify({ installed: { client_id: 'a' } }),
+      JSON.stringify({ installed: { client_id: ' ', client_secret: 'b' } }),
+      JSON.stringify({
+        installed: { client_id: 'a', client_secret: 'b' },
+        web: { client_id: 'a', client_secret: 'b' },
+      }),
+    ]) {
+      expect(() => installClientSecret(raw)).toThrow(/That is not an OAuth client JSON/);
+    }
+  });
+
+  it('never creates the directory GOOGLE_MCP_CLIENT_SECRET names', () => {
+    process.env['GOOGLE_MCP_CLIENT_SECRET'] = path.join(dir, 'absent', 'client.json');
+    expect(() => installClientSecret(upload('installed', 'id-1'))).toThrow(/ENOENT/);
+    expect(existsSync(path.join(dir, 'absent'))).toBe(false);
+  });
+
+  it('says to replace the file on disk when it is not writable', () => {
+    if (process.getuid?.() === 0) return; // root writes through any mode
+    installClientSecret(upload('installed', 'id-1'));
+    chmodSync(dir, 0o500);
+    try {
+      expect(() => installClientSecret(upload('installed', 'id-1'))).toThrow(
+        /is not writable here \(EACCES\); replace it on disk/,
+      );
+    } finally {
+      chmodSync(dir, 0o700);
+    }
   });
 });

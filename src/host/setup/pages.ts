@@ -98,19 +98,39 @@ export type Status = {
   notice?: Notice;
 };
 
+/** The paste form for the client JSON: install into an empty install, or rotate the same client. */
+function clientForm(status: Status): string {
+  const rotating = status.client !== undefined;
+  return `<form method="post" action="/client">
+${csrfField(status.csrf)}
+<label for="client">${rotating ? 'New secret for this client' : 'OAuth client JSON'}</label>
+<textarea id="client" name="client" rows="6" required spellcheck="false"></textarea>
+<p class="note">${
+    rotating
+      ? 'Paste the JSON downloaded after rotating this client&#39;s secret in the Cloud console. A different client is refused here, because every saved token was issued against this one; switch clients by replacing the file on disk.'
+      : 'Paste the JSON the Cloud console downloads for a Desktop app (or web application) client; see PROVISIONING.md.'
+  } The page stores it and never shows the secret again.</p>
+<button type="submit">${rotating ? 'Rotate secret' : 'Install client'}</button>
+</form>`;
+}
+
 function clientSection(status: Status): string {
   if (status.clientError) {
     return `<p class="notice error">${htmlEscape(status.clientError)}</p>`;
   }
   if (!status.client) {
-    return '<p>No OAuth client is installed yet.</p>';
+    return `<p>No OAuth client is installed yet.</p>
+${clientForm(status)}`;
   }
   const { kind, clientId, projectId } = status.client;
   return `<table>
 <tr><th>Type</th><td>${kind === 'installed' ? 'Desktop app (installed)' : 'Web application (web)'}</td></tr>
 <tr><th>Client ID</th><td><code>${htmlEscape(clientId)}</code></td></tr>
 <tr><th>Project</th><td>${projectId ? `<code>${htmlEscape(projectId)}</code>` : '<span class="note">not recorded</span>'}</td></tr>
-</table>`;
+</table>
+<details><summary>Rotate the client secret</summary>
+${clientForm(status)}
+</details>`;
 }
 
 function missingScopes(label: string): string {

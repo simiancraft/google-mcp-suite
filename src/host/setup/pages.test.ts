@@ -42,6 +42,7 @@ describe('pages', () => {
 
   it('shows the client without its secret, or why it is missing or unreadable', () => {
     expect(status([])).toContain('No OAuth client is installed yet.');
+    expect(status([])).toContain('<button type="submit">Install client</button>');
     expect(status([], { clientError: 'Invalid <file>' })).toContain(
       '<p class="notice error">Invalid &lt;file&gt;</p>',
     );
@@ -52,6 +53,8 @@ describe('pages', () => {
     const installed = status([], { client: { kind: 'installed', clientId: 'id' } });
     expect(installed).toContain('Desktop app (installed)');
     expect(installed).toContain('not recorded');
+    expect(installed).toContain('<summary>Rotate the client secret</summary>');
+    expect(installed).toContain('<button type="submit">Rotate secret</button>');
   });
 
   it('lists accounts with their pin, token state, and missing scopes', () => {

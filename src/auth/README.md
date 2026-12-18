@@ -13,7 +13,9 @@ imports this module instead of reimplementing auth.
   It binds the loopback callback and delegates the consent itself to
   `startConsent()` in `consent.ts` (the lock, authorization parameters, state,
   PKCE, timeout, code exchange, and atomic token write), which any other
-  consent surface reuses; `client.ts` reads the shared client secret.
+  consent surface reuses; `client.ts` reads the shared client secret and,
+  for the host's setup page, describes it without the secret
+  (`clientSummary()`) and installs it (`installClientSecret()`).
 - `SCOPES`: the front-loaded scope union across all planned services.
 - `loadAccounts()` from `src/auth/accounts.ts`: the account roster shared by
   doctor and host. Auth owns account identity: each entry has a `label` and an
@@ -36,7 +38,12 @@ Credentials live outside the repo, in a config directory (default `~/.google-mcp
 
 Download an **OAuth client (Desktop app)** from your Google Cloud project and place
 its JSON at `~/.google-mcp/client_secret.json`. Either the `installed` or `web`
-shape is accepted.
+shape is accepted. The host's setup page can install it instead, but only into
+an install with no client file yet (created exclusively), or to rotate the
+secret of the same `client_id`; it keeps only `client_id`, `client_secret`, and
+`project_id`. A different client is refused there, since every saved token was
+issued against the installed one: switch clients by replacing the file on disk
+and authorizing each account again.
 
 ## Environment overrides
 

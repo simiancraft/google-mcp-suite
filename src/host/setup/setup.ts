@@ -6,7 +6,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { clientSummary } from '../../auth/client.js';
+import { clientSummary, installClientSecret } from '../../auth/client.js';
 import { allStatuses } from '../../auth/status.js';
 import { errorMessage } from '../../lib/utils/error.js';
 import { sameSecret } from '../../lib/utils/secret.js';
@@ -25,6 +25,8 @@ import { type Entropy, type Gate, gate, type Session } from './session.js';
 
 /** The largest form body setup reads; the OAuth client JSON is the biggest field. */
 export const MAX_FORM_BYTES = 64 * 1024;
+/** The largest OAuth client JSON accepted; a console download is well under 1 KiB. */
+export const MAX_CLIENT_BYTES = 16 * 1024;
 
 export type SetupOptions = {
   /** Interface to bind; 127.0.0.1 unless the listener is published from a container. */
@@ -181,6 +183,40 @@ export async function setup(options: SetupOptions): Promise<Setup> {
     },
     '/consent': async (r, session) =>
       reply(r.res, await pending.start(r.form, session, r.authority)),
+    '/client': (r) => {
+      const raw = r.form.get('client') ?? '';
+      if (Buffer.byteLength(raw) > MAX_CLIENT_BYTES) {
+        send(
+          r.res,
+          413,
+          messagePage('Not installed', {
+            text: 'That is too large for an OAuth client JSON.',
+            error: true,
+          }),
+        );
+        return;
+      }
+      let result: ReturnType<typeof installClientSecret>;
+      try {
+        result = installClientSecret(raw);
+      } catch (error) {
+        send(r.res, 400, messagePage('Not installed', { text: errorMessage(error), error: true }));
+        return;
+      }
+      log(
+        `google-mcp-host setup: ${result.action} OAuth client ${result.client.clientId} (${result.client.kind})`,
+      );
+      send(
+        r.res,
+        200,
+        messagePage(result.action === 'installed' ? 'Installed' : 'Rotated', {
+          text:
+            result.action === 'installed'
+              ? `Installed the ${result.client.kind} client ${result.client.clientId}; authorize an account next.`
+              : `Rotated the secret of client ${result.client.clientId}; saved tokens stay issued against the same client.`,
+        }),
+      );
+    },
     '/consent/cancel': (r) => {
       pending.cancel('Cancelled from the setup page.');
       see(r.res, '/');

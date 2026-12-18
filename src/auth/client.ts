@@ -2,9 +2,12 @@
  * The shared OAuth client: the `client_secret.json` every account's token is
  * issued against (the B1 model's one client).
  */
+import { existsSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
 import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
-import { readJsonFile } from '../lib/utils/json.js';
+import { errorMessage } from '../lib/utils/error.js';
+import { readJsonFile, writeJsonFile } from '../lib/utils/json.js';
 import { loadConfig } from './config.js';
 
 const ClientKeys = z.object({
@@ -81,6 +84,90 @@ function readClient(): ClientSecret & { project_id?: string | undefined } {
     client_secret: keys.client_secret,
     project_id: keys.project_id,
   };
+}
+
+const NonEmptyKeys = z.object({
+  client_id: z.string().trim().min(1),
+  client_secret: z.string().trim().min(1),
+  project_id: z.string().trim().min(1).optional(),
+});
+
+/** A console download: exactly one of `installed` or `web`, each with a non-empty id and secret. */
+const Upload = z
+  .object({ installed: NonEmptyKeys.optional(), web: NonEmptyKeys.optional() })
+  .refine((upload) => (upload.installed === undefined) !== (upload.web === undefined));
+
+/** What `installClientSecret` did: created the file, or rotated the same client's secret. */
+export type Installed = { action: 'installed' | 'rotated'; client: ClientSummary };
+
+/**
+ * Install `raw` (the JSON Google's console downloads) as the shared OAuth
+ * client, from the host's setup page. It writes only into an empty install
+ * (no client file yet; created exclusively) or for the same `client_id` (a
+ * rotated secret). A different client would leave every saved token issued
+ * against the old one, so switching clients means replacing the file on
+ * disk. The file holds only the fields the suite reads.
+ */
+export function installClientSecret(raw: string): Installed {
+  let parsed: z.infer<typeof Upload>;
+  try {
+    parsed = Upload.parse(JSON.parse(raw));
+  } catch {
+    throw new Error(
+      'That is not an OAuth client JSON: expected exactly one of "installed" or "web", each with a client_id and client_secret.',
+    );
+  }
+  const kind = parsed.installed ? 'installed' : 'web';
+  const keys = (parsed.installed ?? parsed.web) as z.infer<typeof NonEmptyKeys>;
+  const config = loadConfig();
+  const secretPath = config.clientSecretPath;
+  const client: ClientSummary = {
+    kind,
+    clientId: keys.client_id,
+    ...(keys.project_id ? { projectId: keys.project_id } : {}),
+  };
+  const file = {
+    [kind]: {
+      client_id: keys.client_id,
+      client_secret: keys.client_secret,
+      ...(keys.project_id ? { project_id: keys.project_id } : {}),
+    },
+  };
+  if (!existsSync(secretPath)) {
+    // Create the config directory, never a directory GOOGLE_MCP_CLIENT_SECRET names.
+    if (path.dirname(secretPath) === config.dir) {
+      mkdirSync(config.dir, { recursive: true, mode: 0o700 });
+    }
+    write(secretPath, file, true);
+    return { action: 'installed', client };
+  }
+  let current: ClientSecret;
+  try {
+    current = loadClientSecret();
+  } catch (error) {
+    throw new Error(
+      `The installed client file cannot be read (${errorMessage(error)}); replace it on disk.`,
+    );
+  }
+  if (current.client_id !== keys.client_id) {
+    throw new Error(
+      `A different OAuth client is installed (${current.client_id}); every saved token was issued against it. To switch clients, replace ${secretPath} on disk and authorize each account again.`,
+    );
+  }
+  write(secretPath, file, false);
+  return { action: 'rotated', client };
+}
+
+function write(secretPath: string, file: unknown, exclusive: boolean): void {
+  try {
+    writeJsonFile(secretPath, file, { exclusive });
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+      throw new Error(`${secretPath} is not writable here (${code}); replace it on disk.`);
+    }
+    throw error;
+  }
 }
 
 /** An `OAuth2Client` for the shared client, redirecting to `redirectUri`. */
