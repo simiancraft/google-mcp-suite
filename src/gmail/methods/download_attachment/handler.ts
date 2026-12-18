@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { assertWithinDownloadCap } from '../../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -17,7 +17,11 @@ export async function handler(
   // The same ceiling Drive's content tools enforce; Gmail's own attachment
   // maximum sits at the boundary, so this is symmetry, not a new policy.
   const size = data.size ?? 0;
-  assertWithinDownloadCap(size, { subject: 'Attachment', action: 'base64 transfers' });
+  assertWithinCap(size, {
+    limit: MAX_DOWNLOAD_BYTES,
+    subject: 'Attachment',
+    action: 'base64 transfers',
+  });
   const base64url = data.data ?? '';
 
   // Disk path: decode and write the bytes, returning the path instead of a

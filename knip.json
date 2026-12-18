@@ -2,5 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/!(lib)/capabilities.ts", "src/*/index.ts"],
   "ignoreExportsUsedInFile": true,
+  "ignore": ["burn-down-github-issues.config.ts"],
   "ignoreDependencies": ["@semantic-release/npm"]
 }

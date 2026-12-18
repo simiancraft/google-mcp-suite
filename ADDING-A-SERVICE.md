@@ -124,8 +124,10 @@ The "document the shipped service" commit touches all of these; missing any
 one of them is the kind of drift reviewers catch later:
 
 - `src/<svc>/COVERAGE.md`: implemented vs Google's surface (tools N/N, methods
-  by resource), the naming rules used, an "intentionally not exposed" section
-  with reasons, and a Deferred section citing the issues from Phase 1.
+  by resource), the naming rules used (EXTENDING.md's method-name rules), an
+  "intentionally not exposed" section with reasons, a "Never offered under
+  user OAuth" section for service-account-only methods, and a Deferred section
+  citing the issues from Phase 1.
 - `src/<svc>/README.md`: capabilities summary, an `mcpServers` JSON config
   block (the thing users actually copy), then the bare CLI form, mirroring
   `src/calendar/README.md`.

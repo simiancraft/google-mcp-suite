@@ -8,6 +8,8 @@ import {
   untrustedContentInstructions,
   vocabularyInstructions,
 } from '../lib/instructions.js';
+import { capLabel } from '../lib/limits.js';
+import { MAX_MESSAGE_BYTES } from './lib/limits.js';
 
 export const instructions =
   identityInstructions('Gmail account') +
@@ -17,7 +19,34 @@ export const instructions =
   'permanent deletes bypass the trash entirely (trash_* and untrash_* are ' +
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
+  'For compose operations, body alone also derives an HTML alternative; ' +
+  'htmlBody overrides that alternative and is used unchanged. ' +
+  'To revise a draft with update_draft, send the new body without the ' +
+  'htmlBody read back from get_draft, so the alternative is derived again. ' +
+  'A vacation responder auto-replies to real senders once enabled. ' +
+  'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
+  'read the current value first and send every field you want kept. ' +
+  'Enabling POP or IMAP opens the mailbox to other clients; update_imap ' +
+  'with expungeBehavior deleteForever and update_pop with disposition ' +
+  "trash delete mail on those clients' future actions. " +
+  'Sending identity updates change only the primary address display name, ' +
+  'Reply-To address, HTML signature, or default From selection; custom ' +
+  'alias changes and SMTP relay configuration require delegated service ' +
+  'accounts. ' +
+  'Forwarding address reads show destinations that may receive account mail ' +
+  'without enabling forwarding; creating or removing destinations and ' +
+  'managing delegates are unavailable under user OAuth. ' +
+  'Start history reads with historyId from get_profile, a message, a ' +
+  'thread, or a completed history response; a 404 requires a full resync. ' +
+  'Message insert and import store unsent mail and can create duplicates; ' +
+  'import can add calendar meetings, and deleted stores only in Workspace ' +
+  'Vault. ' +
+  'Hosted S/MIME and client-side encryption require administrator ' +
+  'enablement and specific Workspace editions; self-managed CSE also ' +
+  'requires hardware key encryption, and S/MIME writes support only the ' +
+  'primary address. ' +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
-  'server process reads when it assembles the outgoing message.';
+  'server process reads when it assembles the outgoing message. ' +
+  `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`;
