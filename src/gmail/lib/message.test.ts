@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
+import fc from 'fast-check';
 import {
   buildRawMessage,
   plainTextToHtml,
@@ -28,18 +29,101 @@ function longestLine(message: string): number {
   return Math.max(...message.split('\r\n').map((line) => Buffer.byteLength(line)));
 }
 
+/**
+ * The text a browser lays out for a derived HTML alternative under
+ * `white-space: normal`, for the markup plainTextToHtml emits: `<br>` breaks
+ * the line, a `white-space:pre` span keeps its tabs, `&nbsp;` keeps its
+ * space, and any other run of spaces, tabs, and newlines collapses to one
+ * space, dropped at either end of a line.
+ */
+function rendered(html: string): string {
+  if (html === '') {
+    return '';
+  }
+  const inner = html.match(/^<div>([\s\S]*)<\/div>$/)?.[1];
+  expect(inner).toBeDefined();
+  return (inner ?? '')
+    .split('<br>')
+    .map((line) => {
+      const laidOut = line
+        .replace(/<span style="white-space:pre">(\t+)<\/span>/g, (_, tabs: string) =>
+          '\uE000'.repeat(tabs.length),
+        )
+        .replace(/[\t\n ]+/g, ' ')
+        .replace(/^ | $/g, '');
+      expect(laidOut).not.toMatch(/[<>]/);
+      return laidOut
+        .replace(/&nbsp;/g, ' ')
+        .replace(/\uE000/g, '\t')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, '&');
+    })
+    .join('\n');
+}
+
+/** Plain text as its derived alternative should render: blank outer lines dropped. */
+function trimmedLines(body: string): string {
+  const lines = body.split(/\r\n|\r|\n/);
+  while (lines.length > 0 && /^\s*$/.test(lines[0] ?? '')) {
+    lines.shift();
+  }
+  while (lines.length > 0 && /^\s*$/.test(lines.at(-1) ?? '')) {
+    lines.pop();
+  }
+  return lines.join('\n');
+}
+
 describe('plainTextToHtml', () => {
   it.each([
     ['', ''],
-    ['a\n\nb', '<p>a</p><p>b</p>'],
-    ['a\nb', '<p>a<br>b</p>'],
-    ['\n\na\n\n\nb\n\n', '<p>a</p><p>b</p>'],
-    ['a\r\nb\r\n\r\nc', '<p>a<br>b</p><p>c</p>'],
-    ['a\n \t\nb', '<p>a</p><p>b</p>'],
     [' \t\r\n \n', ''],
-    [`<&"'> &amp;`, '<p>&lt;&amp;&quot;&#39;&gt; &amp;amp;</p>'],
+    ['a\n\nb', '<div>a<br>\n<br>\nb</div>'],
+    ['a\nb', '<div>a<br>\nb</div>'],
+    ['\n\na\n\n\nb\n\n', '<div>a<br>\n<br>\n<br>\nb</div>'],
+    ['a\r\nb\r\n\r\nc\rd', '<div>a<br>\nb<br>\n<br>\nc<br>\nd</div>'],
+    ['a\n \t\nb', '<div>a<br>\n&nbsp;<span style="white-space:pre">\t</span><br>\nb</div>'],
+    ['\n    indented', '<div>&nbsp;&nbsp;&nbsp;&nbsp;indented</div>'],
+    ['one two  three   four', '<div>one two&nbsp; three&nbsp; &nbsp;four</div>'],
+    ['trailing  ', '<div>trailing&nbsp;&nbsp;</div>'],
+    [
+      'a\tb \t c',
+      '<div>a<span style="white-space:pre">\t</span>b&nbsp;<span style="white-space:pre">\t</span>&nbsp;c</div>',
+    ],
+    [`<&"'> &amp;`, '<div>&lt;&amp;&quot;&#39;&gt; &amp;amp;</div>'],
   ])('converts %j to %j', (body, html) => {
     expect(plainTextToHtml(body)).toBe(html);
+  });
+
+  it.each([
+    ['indentation', '    indented four\n        indented eight\nflush'],
+    ['aligned columns', 'item      qty   price\nwidget      2    9.99\ngadget     12  120.00'],
+    ['tabs', 'name\tqty\tprice\n\twidget\t2\t9.99\n\t\tnested'],
+    ['runs of spaces', 'one  two   three    four'],
+    ['blank inner lines', 'a\n\n\n   \nb'],
+  ])('renders %s exactly as the plain text', (_, body) => {
+    expect(rendered(plainTextToHtml(body))).toBe(body);
+  });
+
+  it('drops only blank outer lines, keeping the first line indented', () => {
+    expect(rendered(plainTextToHtml('\n \t\n    first\nlast  \n\n'))).toBe('    first\nlast  ');
+  });
+
+  it('renders any text as written, apart from blank outer lines', () => {
+    fc.assert(
+      fc.property(
+        fc.array(fc.constantFrom('a', 'é', '日', ' ', ' ', '\t', '\n', '\r', '<', '&', ';'), {
+          maxLength: 60,
+        }),
+        (chars) => {
+          const body = chars.join('');
+          expect(rendered(plainTextToHtml(body))).toBe(trimmedLines(body));
+        },
+      ),
+      { numRuns: 1000 },
+    );
   });
 });
 
@@ -52,7 +136,7 @@ describe('buildRawMessage', () => {
     expect(out).toContain('a@b.com');
     expect(out).toContain('Content-Type: multipart/alternative');
     expect(textPart(out, 'text/plain')).toBe('a\r\n\r\nb');
-    expect(textPart(out, 'text/html')).toBe('<p>a</p><p>b</p>');
+    expect(textPart(out, 'text/html')).toBe('<div>a<br>\r\n<br>\r\nb</div>');
   });
 
   // RFC 5322 §2.1.1 caps a line at 998 octets; quoted-printable keeps every
@@ -62,13 +146,18 @@ describe('buildRawMessage', () => {
   it.each([
     ['a single 5,000-character paragraph with spaces', paragraph.slice(0, 5000)],
     ['a long line with no spaces (a URL)', `See ${url}\n${url}`],
+    ['indentation', '    indented four\n        indented eight\nflush'],
+    ['aligned columns', 'item      qty   price\nwidget      2    9.99\ngadget     12  120.00'],
+    ['tabs', 'name\tqty\tprice\n\twidget\t2\t9.99'],
     ['non-ASCII text', `Grüße aus Köln, 日本語のテキスト, emoji 🎉\n${'日本語'.repeat(500)}`],
-  ])('keeps every line within 76 octets: %s', (_, body) => {
+  ])('keeps every line within 76 octets and renders whitespace as written: %s', (_, body) => {
     expect(paragraph.slice(0, 5000)).toHaveLength(5000);
     const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', body }));
     expect(longestLine(out)).toBeLessThanOrEqual(76);
     expect(textPart(out, 'text/plain')).toBe(encodeQuotedPrintable(body));
-    expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(plainTextToHtml(body)));
+    const html = plainTextToHtml(body);
+    expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(html));
+    expect(rendered(html)).toBe(body);
   });
 
   it('keeps a long supplied htmlBody within 76 octets per line', () => {
@@ -90,7 +179,7 @@ describe('buildRawMessage', () => {
     (htmlBody) => {
       const out = decode(buildRawMessage({ from, to: ['a@b.com'], body: 'plain', htmlBody }));
       expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(htmlBody));
-      expect(out).not.toContain('<p>plain</p>');
+      expect(out).not.toContain('<div>plain</div>');
     },
   );
 
@@ -172,7 +261,7 @@ describe('buildRawMessage', () => {
     expect(out).toContain(`--${alternative?.[1]}\r\nContent-Type: text/plain`);
     expect(out).toContain(`--${alternative?.[1]}\r\nContent-Type: text/html`);
     expect(textPart(out, 'text/plain')).toBe('a\r\n\r\nb');
-    expect(textPart(out, 'text/html')).toBe('<p>a</p><p>b</p>');
+    expect(textPart(out, 'text/html')).toBe('<div>a<br>\r\n<br>\r\nb</div>');
     expect(out).toContain(
       `--${alternative?.[1]}--\r\n--${mixed?.[1]}\r\nContent-Type: application/pdf`,
     );
