@@ -11,7 +11,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { tableColumnProperties } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     updateTableColumnProperties: forGoogle({
       tableStartLocation: location(args.tableStartLocation),
       columnIndices: args.columnIndices,
@@ -30,5 +30,5 @@ export async function handler(
       fields: Object.keys(tableColumnProperties).join(','),
     }),
   });
-  return { documentId, revisionId };
+  return receipt;
 }
