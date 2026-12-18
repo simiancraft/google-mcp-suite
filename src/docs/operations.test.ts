@@ -16,9 +16,10 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 47 },
+    counts: { tools: 1, methods: 48 },
     readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'delete_comment',
       'delete_dropdown_definition',
       'delete_tab',
       'delete_content_range',
@@ -96,6 +97,7 @@ describe('curated write controls', () => {
     delete_table_column: { tableCellLocation },
     delete_table_row: { tableCellLocation },
     insert_comment: { content: 'Review', range },
+    delete_comment: { commentId: 'c1' },
     insert_date: { dateElementProperties: { timestamp: '2028-02-29T00:00:00Z' } },
     insert_inline_image: { uri },
     insert_page_break: {},
@@ -137,6 +139,7 @@ describe('curated write controls', () => {
   for (const name of Object.keys(edits) as (keyof typeof edits)[]) {
     it(`${name} forwards write controls beside requests`, async () => {
       const { schema, handler } = methods[name];
+      const isCommentWrite = name === 'insert_comment' || name === 'delete_comment';
       const input = { documentId: 'D1', ...edits[name] };
       const required = { requiredRevisionId: 'rev-1' };
       const target = { targetRevisionId: 'rev-1' };
@@ -168,8 +171,7 @@ describe('curated write controls', () => {
               calls.push(params);
               return {
                 data: {
-                  commentUpdateState:
-                    name === 'insert_comment' ? 'ALL_SAVED' : 'NO_UPDATES_REQUESTED',
+                  commentUpdateState: isCommentWrite ? 'ALL_SAVED' : 'NO_UPDATES_REQUESTED',
                   suggestionResponses: [{ createdSuggestionIds: ['s1'] }],
                   writeControl: { requiredRevisionId: 'rev-2' },
                 },
@@ -181,7 +183,7 @@ describe('curated write controls', () => {
         const receipt = schema.output.parse(result);
         expect(receipt.revisionId).toBe('rev-2');
         expect(receipt.suggestionResponse).toEqual({ createdSuggestionIds: ['s1'] });
-        if (name === 'insert_comment') {
+        if (isCommentWrite) {
           expect(receipt).toHaveProperty('commentUpdateState', 'ALL_SAVED');
         } else {
           expect(result).not.toHaveProperty('commentUpdateState');

@@ -31,7 +31,8 @@ export const instructions =
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
   'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
   'childTabs with tabId, title, and indexed content under documentTab. ' +
-  'Use insert_comment with content and a range (optional range.tabId). Check commentUpdateState. ' +
+  'Use insert_comment with content and a range (optional range.tabId). ' +
+  'Use delete_comment with commentId to delete the whole thread and its replies. Check commentUpdateState for both writes. ' +
   'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
   'with update_dropdown_definition_properties or delete_dropdown_definition on the same tabId (default first tab). ' +
   'Ranges and locations default to the first tab. ' +

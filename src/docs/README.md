@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 47 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 48 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-48 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
+49 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -40,6 +40,10 @@ for the first tab or add `segmentId` for a header, footer, or footnote.
 Supply `assigneeEmailAddress` to assign the comment. Check `commentUpdateState`
 when present. Google can report `ALL_FAILED_UNKNOWN_REASON` without returning
 a `commentThread`. A returned thread can include a head post and ordered replies.
+
+Use `delete_comment` with `documentId` and `commentThread.commentId` as `commentId`
+to delete the entire thread, including all replies. Check `commentUpdateState`
+even when Docs returns no reply.
 
 Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
 paragraph keeps its flattened `text` and exposes `paragraphStyle` and

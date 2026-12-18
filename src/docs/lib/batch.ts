@@ -30,7 +30,7 @@ export async function applyUpdate(
   });
   const outcome = data.suggestionResponses?.[0];
   return {
-    ...(request.insertComment &&
+    ...((request.insertComment || request.deleteComment) &&
       data.commentUpdateState != null && {
         commentUpdateState: data.commentUpdateState,
       }),

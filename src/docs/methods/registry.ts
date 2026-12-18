@@ -8,6 +8,7 @@ import { create_footnote } from './create_footnote/index.js';
 import { create_header } from './create_header/index.js';
 import { create_named_range } from './create_named_range/index.js';
 import { create_paragraph_bullets } from './create_paragraph_bullets/index.js';
+import { delete_comment } from './delete_comment/index.js';
 import { delete_content_range } from './delete_content_range/index.js';
 import { delete_dropdown_definition } from './delete_dropdown_definition/index.js';
 import { delete_footer } from './delete_footer/index.js';
@@ -65,6 +66,7 @@ export const methods = {
   delete_tab,
   // comments
   insert_comment,
+  delete_comment,
   // dropdown definitions
   create_dropdown_definition,
   update_dropdown_definition_properties,
