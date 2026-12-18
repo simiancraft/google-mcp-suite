@@ -33,10 +33,13 @@ describe('SERVICES registration', () => {
     const implemented = SERVICES.filter((s) => s.implemented)
       .map((s) => `google-mcp-${s.name}`)
       .sort();
-    // doctor, host, and the suite dispatcher (the bin named after the package)
-    // are bins but not services; they have no probe.
+    // doctor, host, the HTTP server, and the suite dispatcher (the bin named
+    // after the package) are bins but not services; they have no probe.
     const bins = Object.keys(pkg.bin)
-      .filter((bin) => !['google-mcp-doctor', 'google-mcp-host', pkg.name].includes(bin))
+      .filter(
+        (bin) =>
+          !['google-mcp-doctor', 'google-mcp-host', 'google-mcp-serve', pkg.name].includes(bin),
+      )
       .sort();
     expect(implemented).toEqual(bins);
   });

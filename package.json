@@ -48,7 +48,8 @@
     "google-mcp-docs": "./dist/docs/index.js",
     "google-mcp-drive": "./dist/drive/index.js",
     "google-mcp-doctor": "./dist/doctor/index.js",
-    "google-mcp-host": "./dist/host/index.js"
+    "google-mcp-host": "./dist/host/index.js",
+    "google-mcp-serve": "./dist/serve/index.js"
   },
   "files": [
     "dist",
@@ -88,6 +89,7 @@
     "@googleapis/sheets": "^18.3.0",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "addressparser": "^1.0.1",
+    "express": "^5.1.0",
     "google-auth-library": "^11.4.1",
     "mail-mime-builder": "^1.0.4",
     "open": "^11.0.4",
@@ -96,10 +98,12 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@semantic-release/changelog": "^8.0.0",
+    "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "^12.0.0",
     "@semantic-release/npm": "^14.0.0",
     "@types/addressparser": "^1.0.3",
     "@types/bun": "^1.4.5",
+    "@types/express": "^5.0.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "fast-check": "^5.0.1",
     "knip": "^6.56.2",
