@@ -64,6 +64,17 @@ export type ServerOptions<Client> = ServiceDefinition<Client> & {
   transport?: Transport;
 };
 
+/**
+ * The command that re-authorizes `account`, named in every stale-credentials
+ * error. Naming the account matters: a bare `google-mcp-doctor auth` renews
+ * only tokens that are old by age, and a revoked token can still look fresh.
+ * A doctor test feeds this text to doctor's argument parser, so the two cannot
+ * drift apart.
+ */
+export function reauthCommand(account: string | undefined): string {
+  return `google-mcp-doctor auth ${account ?? '<account>'}`;
+}
+
 function errorResult(message: string): CallToolResult {
   return { content: [{ type: 'text', text: `Error: ${message}` }], isError: true };
 }
@@ -180,8 +191,7 @@ export async function createServer<Client>(
     try {
       return await callOperation(operations, authed, opName, args, staleCredentials);
     } catch (error) {
-      const recovery =
-        'An AI agent can run google-mcp-doctor auth to renew due accounts, or google-mcp-doctor auth <account> for this account; the person only approves browser consent. Run one account at a time, then rerun google-mcp-doctor.';
+      const reauth = `an AI agent can run ${reauthCommand(account)} itself; the person only approves the consent screen`;
       // Only a staleCredentials-certified error reaches here: the stored
       // refresh token died, and this long-lived process never re-reads its
       // token file, so a `google-mcp-doctor auth` re-auth cannot heal it
@@ -193,18 +203,24 @@ export async function createServer<Client>(
       try {
         authed = await client(account);
       } catch (rebuildError) {
-        return errorResult(`${errorMessage(rebuildError)} ${recovery}`);
+        return errorResult(
+          `${errorMessage(rebuildError)} (stale credentials; reloading from disk failed). To re-authorize, ${reauth}. Then retry ${opName}.`,
+        );
       }
       const hints = ownLookup(operations, opName)?.annotations;
       if (hints?.readOnlyHint !== true && hints?.idempotentHint !== true) {
+        // The reload may already have healed the instance, so the hint is
+        // conditional: only a second identical failure means the token is dead.
         return errorResult(
-          `${errorMessage(error)} (stale credentials, now reloaded from disk; retry ${opName})`,
+          `${errorMessage(error)} (stale credentials, now reloaded from disk; retry ${opName}). If the retry fails the same way, re-authorize: ${reauth}.`,
         );
       }
       try {
         return await callOperation(operations, authed, opName, args, staleCredentials);
       } catch (retryError) {
-        return errorResult(`${errorMessage(retryError)} ${recovery}`);
+        return errorResult(
+          `${errorMessage(retryError)} (stale credentials, still stale after reloading from disk). To re-authorize, ${reauth}. Then retry ${opName}.`,
+        );
       }
     }
   });

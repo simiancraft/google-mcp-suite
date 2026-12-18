@@ -4,6 +4,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import pkg from '../../package.json' with { type: 'json' };
+import { reauthCommand } from '../lib/server.js';
 import { runAuth, selectTargets } from './auth.js';
 
 const ENV = [
@@ -99,6 +101,22 @@ describe('runAuth', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Done.'));
     log.mockRestore();
   });
+  it('accepts the re-authorization command the servers print', async () => {
+    // A revoked token can look fresh by age, so the command must reach the
+    // named account even when nothing is due.
+    writeRoster([{ label: 'personal', email: 'me@example.com' }]);
+    freshToken('personal');
+    const [bin, command, ...args] = reauthCommand('personal').split(' ');
+    expect(Object.keys(pkg.bin)).toContain(String(bin));
+    expect(command).toBe('auth');
+    const authorize = mock(async (_a?: string, _o?: { loginHint?: string }) => {});
+    const log = spyOn(console, 'log').mockImplementation(() => {});
+    await runAuth(args, { authorize });
+    expect(authorize.mock.calls.map(([account]) => account)).toEqual(['personal']);
+    expect(authorize.mock.calls[0]?.[1]?.loginHint).toBe('me@example.com');
+    log.mockRestore();
+  });
+
   it('passes --port separately from account selection, including --all', async () => {
     writeRoster([{ label: 'plain' }]);
     const authorize = mock(async (_a?: string, _o?: { port?: number }) => {});

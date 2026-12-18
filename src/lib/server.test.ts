@@ -1,10 +1,10 @@
-import { describe, expect, it, mock, spyOn } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { z } from 'zod';
 import { isInvalidGrant } from '../auth/oauth.js';
 import { operation, SOURCE_META_KEY } from './operation.js';
-import { callOperation, server, toolDefinitions } from './server.js';
+import { callOperation, reauthCommand, server, toolDefinitions } from './server.js';
 
 type FakeClient = { upper: (s: string) => string };
 
@@ -300,7 +300,25 @@ describe('server', () => {
   });
 });
 
+describe('reauthCommand', () => {
+  it('names the bound account, or a placeholder when none is bound', () => {
+    expect(reauthCommand('personal')).toBe('google-mcp-doctor auth personal');
+    expect(reauthCommand(undefined)).toBe('google-mcp-doctor auth <account>');
+  });
+});
+
 describe('stale-credential healing', () => {
+  // server() binds the account from the environment, as a stdio instance does.
+  const savedAccount = process.env['GOOGLE_MCP_ACCOUNT'];
+  beforeEach(() => {
+    process.env['GOOGLE_MCP_ACCOUNT'] = 'personal';
+  });
+  afterEach(() => {
+    if (savedAccount === undefined) delete process.env['GOOGLE_MCP_ACCOUNT'];
+    else process.env['GOOGLE_MCP_ACCOUNT'] = savedAccount;
+  });
+  const reauth =
+    'an AI agent can run google-mcp-doctor auth personal itself; the person only approves the consent screen';
   const staleError = () =>
     Object.assign(new Error('invalid_grant'), { response: { data: { error: 'invalid_grant' } } });
   const stale: FakeClient = {
@@ -348,9 +366,8 @@ describe('stale-credential healing', () => {
 
     const res = await mcp.callTool({ name: 'echo', arguments: { text: 'hi' } });
     expect(res.isError).toBe(true);
-    expect((res.content as [{ text: string }])[0].text).toContain('invalid_grant');
-    expect((res.content as [{ text: string }])[0].text).toContain(
-      'An AI agent can run google-mcp-doctor auth',
+    expect((res.content as [{ text: string }])[0].text).toBe(
+      `Error: invalid_grant (stale credentials, still stale after reloading from disk). To re-authorize, ${reauth}. Then retry echo.`,
     );
     expect(factory).toHaveBeenCalledTimes(2);
 
@@ -376,7 +393,9 @@ describe('stale-credential healing', () => {
 
     const res = await mcp.callTool({ name: 'send', arguments: {} });
     expect(res.isError).toBe(true);
-    expect((res.content as [{ text: string }])[0].text).toContain('retry send');
+    expect((res.content as [{ text: string }])[0].text).toBe(
+      `Error: invalid_grant (stale credentials, now reloaded from disk; retry send). If the retry fails the same way, re-authorize: ${reauth}.`,
+    );
     expect(factory).toHaveBeenCalledTimes(2);
     expect(upper).toHaveBeenCalledTimes(0);
 
@@ -429,7 +448,9 @@ describe('stale-credential healing', () => {
 
     const res = await mcp.callTool({ name: 'echo', arguments: { text: 'hi' } });
     expect(res.isError).toBe(true);
-    expect((res.content as [{ text: string }])[0].text).toContain('no token on disk');
+    expect((res.content as [{ text: string }])[0].text).toBe(
+      `Error: no token on disk for personal (stale credentials; reloading from disk failed). To re-authorize, ${reauth}. Then retry echo.`,
+    );
     expect(factory).toHaveBeenCalledTimes(2);
 
     await mcp.close();
