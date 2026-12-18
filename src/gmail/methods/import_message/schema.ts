@@ -14,7 +14,7 @@ export const schema = {
       .optional()
       .describe('Labels to apply to the newly stored message.'),
     internalDateSource: InternalDateSource.optional().describe(
-      'Use receipt time or the Date header for mailbox ordering.',
+      'Use receipt time or the Date header for mailbox ordering; defaults to dateHeader.',
     ),
     deleted: z
       .boolean()
