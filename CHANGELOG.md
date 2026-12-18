@@ -1,3 +1,13 @@
+## [1.27.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.26.0...v1.27.0) (2026-12-18)
+
+### Features
+
+* **sheets:** project drawings and embedded images in spreadsheet reads ([9eb5dc9](https://github.com/simiancraft/google-mcp-suite/commit/9eb5dc9c5c59210c26d94a094609c52fddfcd961))
+
+### Documentation
+
+* **sheets:** explain how to discover drawing and embedded image IDs ([a709e43](https://github.com/simiancraft/google-mcp-suite/commit/a709e4391681ba1be515f361cb16f50978489e1c))
+
 ## [1.26.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.5...v1.26.0) (2026-12-18)
 
 ### Features
