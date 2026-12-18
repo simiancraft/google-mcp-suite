@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tasks",
+    "5f563ed"
+  ],
+  "covered_paths": [
+    "src",
+    "package.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "5f563ed1372280c90d75417d821eefc375959ea9",
+  "capture_method": "bun run check",
+  "content_hash": "sha256:e047dae83b6d711706fd5ccbecf56c64257e6a79fdc8a72206d5af3a023c144c"
+}

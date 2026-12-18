@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tasks",
+    "focused"
+  ],
+  "covered_paths": [
+    "src/tasks",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "8294615470ecd16edeec126e67bb4c334fa26bb2",
+  "capture_method": "bun test src/tasks",
+  "content_hash": "sha256:1ae82b196205f15dc2acf6766e5e2bee85c02ce45d0604bb324ad7fb68919a13"
+}

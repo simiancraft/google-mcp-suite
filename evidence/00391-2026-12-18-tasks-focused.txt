@@ -1,0 +1,44 @@
+8294615470ecd16edeec126e67bb4c334fa26bb2
+bun test src/tasks
+Exit 0
+bun test v1.4.4 (38afee6c8)
+
+src/tasks/service.test.ts:
+(pass) registers Tasks with shared OAuth [0.02ms]
+(pass) builds the Tasks client from the bound account’s stored credentials [2.47ms]
+
+src/tasks/operations.test.ts:
+(pass) tasks operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) tasks operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) tasks operations > declares strict inputs on the wire (additionalProperties: false, recursively) [5.14ms]
+(pass) tasks operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.13ms]
+(pass) tasks operations > cites the matching reference page on every operation [0.04ms]
+(pass) tasks operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) tasks operations > marks exactly the read-only operations [0.04ms]
+(pass) tasks operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) tasks operations > marks exactly the destructive operations [0.01ms]
+(pass) tasks operations > marks exactly the open-world operations
+(pass) tasks operations > CAPABILITIES.md is the current render of these registries [0.16ms]
+(pass) publishes the registered names and hints in tools/list [0.64ms]
+
+src/tasks/tools/list_task_lists/handler.test.ts:
+(pass) defaults to 100 and handles an empty account [0.59ms]
+(pass) caps REST requests and follows short pages to exhaustion [0.50ms]
+(pass) reports overflow or continuation without fetching past the requested size [0.17ms]
+(pass) requires positive integer sizes [0.42ms]
+(pass) propagates a later page failure [0.06ms]
+
+src/tasks/tools/create_task_list/handler.test.ts:
+(pass) create_task_list sends only the title in the body and returns the actual REST ID [0.17ms]
+(pass) create_task_list validates required inputs and counts UTF-16 code units [0.36ms]
+(pass) create_task_list propagates upstream failures [0.05ms]
+
+src/tasks/tools/update_task_list/handler.test.ts:
+(pass) update_task_list sends only the title in the body and returns the actual REST ID [0.20ms]
+(pass) update_task_list validates required inputs and counts UTF-16 code units [0.30ms]
+(pass) update_task_list propagates upstream failures [0.06ms]
+
+ 25 pass
+ 0 fail
+ 82 expect() calls
+Ran 25 tests across 5 files. [104.00ms]

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tasks",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/tasks",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "8294615470ecd16edeec126e67bb4c334fa26bb2",
+  "capture_method": "node .proof-wire.mjs",
+  "content_hash": "sha256:5e5d839bba95b2f7c03692e4bedb405aa3fd4f5e57431512a35ca21bb64d175a"
+}
