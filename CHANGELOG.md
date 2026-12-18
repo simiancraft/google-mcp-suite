@@ -1,3 +1,9 @@
+## [1.29.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.0...v1.29.1) (2026-12-18)
+
+### Documentation
+
+* exempt generated merge subjects from Conventional Commits ([ec3de2a](https://github.com/simiancraft/google-mcp-suite/commit/ec3de2a24519787930f38c22f9f159b8a6585503))
+
 ## [1.29.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.28.0...v1.29.0) (2026-12-18)
 
 ### Features
