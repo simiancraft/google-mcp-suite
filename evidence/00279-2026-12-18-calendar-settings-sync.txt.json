@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "calendar",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/methods/list_settings/handler.test.ts",
+    "src/calendar/methods/list_settings/handler.ts",
+    "src/calendar/methods/list_settings/index.ts",
+    "src/calendar/methods/list_settings/schema.ts",
+    "src/calendar/operations.test.ts",
+    "src/lib/capabilities.test.ts"
+  ],
+  "capture_commit": "cab8a22b8ca85d68f09f8f9929eeeb8b17070bd8",
+  "capture_method": "bun - (embedded mock trace), bun test src/calendar/methods/list_settings src/calendar/operations.test.ts src/lib/capabilities.test.ts, bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:27fabedcd572bbc7437930f8cb0084e27baccd23728862cae12cf051c8101fcc"
+}
