@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "insert_date",
+    "focus"
+  ],
+  "covered_paths": [
+    "src/docs",
+    "src/lib",
+    "bun.lock"
+  ],
+  "capture_commit": "84ba54cf91da55cb7a43f30ca92a2abf306e0437",
+  "capture_method": "bun test src/docs/methods/insert_date src/docs/operations.test.ts",
+  "content_hash": "sha256:9fee879d0476357ccbc97228319c6ee20950222364a300d33d989c0fc5062195"
+}

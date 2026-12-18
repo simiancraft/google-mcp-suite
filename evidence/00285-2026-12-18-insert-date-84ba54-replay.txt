@@ -1,0 +1,36 @@
+84ba54cf91da55cb7a43f30ca92a2abf306e0437
+$ bun .proof256/replay.ts
+42 https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertDateRequest {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}
+{"calls":[{"documentId":"D1","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z","timeZoneId":"America/New_York","locale":"en-GB","dateFormat":"DATE_FORMAT_ISO8601","timeFormat":"TIME_FORMAT_HOUR_MINUTE_TIMEZONE"},"location":{"index":1}}}]}}],"receipt":{"documentId":"D1","revisionId":"rev-2"}}
+{"calls":[{"documentId":"D1","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T15:30:00Z"},"endOfSegmentLocation":{}}}]}}],"receipt":{"documentId":"D1","revisionId":"rev-2"}}
+{"calls":[{"documentId":"D1","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"location":{"index":1,"segmentId":""}}}]}}],"receipt":{"documentId":"D1","revisionId":"rev-2"}}
+{"calls":[{"documentId":"D1","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"endOfSegmentLocation":{}}}]}}],"receipt":{"documentId":"D1","revisionId":"rev-2"}}
+Rejected {"index":0}
+Rejected {"index":0,"segmentId":""}
+Rejected {"dateElementProperties":{"timestamp":"2027-02-29T00:00:00Z"}}
+Rejected {"dateElementProperties":{"timestamp":"2028-02-29"}}
+Rejected {"dateElementProperties":{"timestamp":"2028-02-29T00:00:00.1234567890Z"}}
+Rejected {"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z","displayText":"Today"}}
+
+exit 0
+
+Capture script
+import {service} from '../src/docs/service.ts'
+import assert from 'node:assert/strict'
+const op=service.operations.insert_date
+console.log(Object.keys(service.operations).length,op.source,JSON.stringify(op.annotations))
+const timestamp='2028-02-29T00:01:02.123456789Z',documentId='D1'
+const display={timestamp,timeZoneId:'America/New_York',locale:'en-GB',dateFormat:'DATE_FORMAT_ISO8601',timeFormat:'TIME_FORMAT_HOUR_MINUTE_TIMEZONE'}
+for(const [address,dateElementProperties] of [[{index:1},display],[{},{timestamp:'2028-02-29T15:30:00Z'}],[{index:1,segmentId:''},{timestamp}],[{},{timestamp}]]){
+ const calls=[]
+ const client={documents:{async batchUpdate(p){calls.push(JSON.parse(JSON.stringify(p)));return {data:{documentId,writeControl:{requiredRevisionId:'rev-2'}}}}}}
+ const expected=structuredClone({dateElementProperties,...('index' in address?{location:address}:{endOfSegmentLocation:{}})})
+ const receipt=op.schema.output.parse(await op.handler(client,op.schema.input.parse({documentId,...address,dateElementProperties})))
+ assert.deepEqual(calls,[{documentId,requestBody:{requests:[{insertDate:expected}]}}])
+ assert.deepEqual(receipt,{documentId,revisionId:'rev-2'})
+ console.log(JSON.stringify({calls,receipt}))
+}
+for(const input of [{index:0},{index:0,segmentId:''},...['2027-02-29T00:00:00Z','2028-02-29','2028-02-29T00:00:00.1234567890Z'].map(timestamp=>({dateElementProperties:{timestamp}})),{dateElementProperties:{timestamp,displayText:'Today'}}]){
+ assert.equal(op.schema.input.safeParse({documentId,dateElementProperties:{timestamp},...input}).success,false)
+ console.log('Rejected',JSON.stringify(input))
+}

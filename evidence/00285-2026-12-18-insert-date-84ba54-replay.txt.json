@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "insert_date",
+    "replay"
+  ],
+  "covered_paths": [
+    "src/docs",
+    "src/lib",
+    "bun.lock"
+  ],
+  "capture_commit": "84ba54cf91da55cb7a43f30ca92a2abf306e0437",
+  "capture_method": "bun .proof256/replay.ts",
+  "content_hash": "sha256:3d8cd0fa9dc91d2d5f8a0700934f7329425b4fb50073542888cdae3deec1fd19"
+}

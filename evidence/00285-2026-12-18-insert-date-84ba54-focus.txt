@@ -1,0 +1,32 @@
+84ba54cf91da55cb7a43f30ca92a2abf306e0437
+$ bun test src/docs/methods/insert_date src/docs/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [13.31ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.26ms]
+
+src/docs/methods/insert_date/handler.test.ts:
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":7}} [5.97ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":0,"segmentId":"header"}} [0.05ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{"segmentId":"footer"}} [0.02ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":1,"segmentId":""}} [0.02ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{}} [0.02ms]
+(pass) insert_date > rejects missing, invalid, and output-only date properties [0.40ms]
+(pass) insert_date > rejects index zero for both omitted and empty body segment IDs [0.08ms]
+
+ 18 pass
+ 0 fail
+ 525 expect() calls
+Ran 18 tests across 2 files. [73.00ms]
+
+exit 0
