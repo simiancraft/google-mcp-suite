@@ -22,9 +22,6 @@ Use `import_event` to save a private copy of a default-type event. Supply
 the original `iCalUID`, `start`, and `end`. The returned `id` is the Google
 event ID for subsequent reads and edits.
 
-For incremental settings sync, pass the final page's `nextSyncToken` as
-`syncToken` on the next `list_settings` call.
-
 On primary Google Workspace calendars, `get_calendar` returns `workingHours`
 when available. With `update_calendar`, omit the field to keep the schedule,
 or send the entire schedule with `workingHoursEnabled: true` and a nonempty

@@ -23,9 +23,7 @@ export const instructions =
   'attendees can email guests, controlled by notificationLevel on tools and ' +
   'sendUpdates on methods. suggest_time refuses to answer, rather than ' +
   "proposing slots that may conflict, when any requested calendar's " +
-  'free/busy is unreadable. To sync settings, pass nextSyncToken from the ' +
-  'last page of list_settings as syncToken on the next read. ' +
-  'Calendar sharing is a list of access control ' +
+  'free/busy is unreadable. Calendar sharing is a list of access control ' +
   'rules, read with list_acl_rules and get_acl_rule and changed with ' +
   'add_acl_rule, update_acl_rule, patch_acl_rule, and delete_acl_rule. ' +
   'A rule ID derives from its scope, and granting owner lets that scope ' +
