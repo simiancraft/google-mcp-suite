@@ -17,7 +17,7 @@ This server exposes 40 operations across 12 Drive MCP tools and 28 REST methods.
 | `get_file_metadata` | `files.get` |
 | `get_file_permissions` | `permissions.list` (every page walked; the contract has no page token) |
 | `read_file_content` | `files.export` / `files.get alt=media`, optional `comments.list` |
-| `download_file_content` | `files.export` / `files.get alt=media`, base64 |
+| `download_file_content` | `files.export` / `files.get alt=media` (latest), `revisions.get alt=media` (selected blob), base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
 | `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
@@ -73,6 +73,17 @@ its contracts through REST v3, which cannot do everything those backends do:
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
+- **Revision downloads.** [GA download_file_content](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/download_file_content)
+  takes required `fileId` and optional `exportMimeType` and `revisionId`, all strings.
+  It returns string `id` and base64 `content`, with `title` and `mimeType` strings
+  when Drive supplies them. The title is the current file name. Omitting
+  `revisionId` selects the latest content. Drive [requires Keep Forever](https://developers.google.com/workspace/drive/api/guides/manage-revisions)
+  for blob revision downloads. This read never changes retention. For native
+  files, `files.export` has no revision selector. Drive documents
+  [browser export links and long-running downloads](https://developers.google.com/workspace/drive/api/guides/manage-downloads)
+  for earlier versions. Browser links do not satisfy the inline bytes contract,
+  and long-running downloads are deferred to #38, so the tool rejects native
+  revision requests instead of exporting the latest version.
 - **`list_file_revisions`** follows every page token internally. The separate
   `list_revisions` method returns one page per call. [REST](https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/list)
   can omit older history. The tool uses the file download capability and treats
