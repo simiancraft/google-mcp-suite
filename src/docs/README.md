@@ -11,9 +11,9 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-36 operations cover document reads and creation (`get_document`,
+38 operations cover document reads and creation (`get_document`,
 `create_document`) and edits through `documents.batchUpdate`. You can edit
-text, apply styles, update named styles, change page and section layout, manage tables and named
+text, insert person and rich-link smart chips, apply styles, update named styles, change page and section layout, manage tables and named
 ranges, and work with headers, footers, footnotes, and images.
 The styling updates change only the fields you provide (the update mask is
 derived from the keys).

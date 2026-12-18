@@ -17,6 +17,8 @@ import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
 import { insert_inline_image } from './insert_inline_image/index.js';
 import { insert_page_break } from './insert_page_break/index.js';
+import { insert_person } from './insert_person/index.js';
+import { insert_rich_link } from './insert_rich_link/index.js';
 import { insert_section_break } from './insert_section_break/index.js';
 import { insert_table } from './insert_table/index.js';
 import { insert_table_column } from './insert_table_column/index.js';
@@ -55,6 +57,8 @@ export const methods = {
   insert_text,
   replace_all_text,
   delete_content_range,
+  insert_person,
+  insert_rich_link,
   // styling (curated batchUpdate requests)
   update_text_style,
   update_paragraph_style,

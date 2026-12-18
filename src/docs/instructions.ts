@@ -19,6 +19,9 @@ export const instructions =
   'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
+  'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
+  'to a segment. Omit both to append to the body. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +
