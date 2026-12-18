@@ -275,3 +275,5 @@ Tracked as issues, not missing by accident:
   `/upload` endpoint): issue #103.
 - **Message insert and import past the JSON cap** (the simple and resumable
   `/upload` media paths, up to 150 MiB): issue #137.
+- **Push notifications** (`users.watch` and `users.stop`, which start and
+  stop mailbox change notifications to a Cloud Pub/Sub topic): issue #136.
