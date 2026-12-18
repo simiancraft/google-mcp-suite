@@ -1,0 +1,57 @@
+dbd601b166c6944ab78744b2f7bb3556a3604b01
+Test output excerpts
+$ bun test src/docs
+bun test v1.4.4 (38afee6c8)
+(pass) update_section_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_section_style > builds column properties and margins with PT dimensions and derives the mask [0.13ms]
+(pass) update_section_style > sends a lone content direction change with a single-field mask [0.04ms]
+(pass) update_section_style > sets only pageNumberStart on the supplied range [0.14ms]
+(pass) update_section_style > rejects invalid values and resets for pageNumberStart [0.08ms]
+(pass) update_section_style > sets only flipPageOrientation on the supplied range [0.02ms]
+(pass) update_section_style > rejects invalid values and resets for flipPageOrientation [0.04ms]
+(pass) update_section_style > sets only useFirstPageHeaderFooter on the supplied range [0.01ms]
+(pass) update_section_style > rejects invalid values and resets for useFirstPageHeaderFooter [0.03ms]
+(pass) update_section_style > rejects fractional and out-of-range page numbers [0.19ms]
+(pass) update_section_style > preserves false, point conversions, and revision control in a combined edit [0.11ms]
+(pass) update_section_style > rejects an empty style object at the schema [0.04ms]
+(pass) update_section_style > rejects more than three columns at the schema [0.03ms]
+
+ 303 pass
+ 0 fail
+ 3445 expect() calls
+Ran 303 tests across 53 files. [213.00ms]
+exit 0
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+ 1602 pass
+ 0 fail
+ 23637 expect() calls
+Ran 1602 tests across 366 files. [3.74s]
+exit 0
+Stub capture from repository root (no Google calls)
+bun -e '
+import {handler} from "./src/docs/methods/update_section_style/handler.ts"
+import {schema} from "./src/docs/methods/update_section_style/schema.ts"
+import assert from "node:assert/strict"
+const range={tabId:"t.1",startIndex:12,endIndex:13}
+const single=[{pageNumberStart:17},{flipPageOrientation:true},{useFirstPageHeaderFooter:true}]
+for(const sectionStyle of [...single,{pageNumberStart:17,flipPageOrientation:false,useFirstPageHeaderFooter:false,marginTop:36}]){
+ const calls=[]
+ const stub={documents:{batchUpdate:async p=>{
+   calls.push(p)
+   return {data:{writeControl:{requiredRevisionId:"rev-9"}}}
+ }}}
+ const control=sectionStyle.marginTop?{writeControl:{requiredRevisionId:"rev-8"}}:{}
+ const args=schema.input.parse({documentId:"D5",range,sectionStyle,...control})
+ const receipt=schema.output.parse(await handler(stub,args))
+ const expected=sectionStyle.marginTop?{...sectionStyle,marginTop:{magnitude:36,unit:"PT"}}:sectionStyle
+ assert.deepEqual(calls,[{documentId:"D5",requestBody:{...control,requests:[{updateSectionStyle:{range,sectionStyle:expected,fields:Object.keys(sectionStyle).join(",")}}]}}])
+ assert.deepEqual(receipt,{documentId:"D5",revisionId:"rev-9"})
+ console.log(JSON.stringify({calls,receipt}))
+}
+'
+{"calls":[{"documentId":"D5","requestBody":{"requests":[{"updateSectionStyle":{"range":{"tabId":"t.1","startIndex":12,"endIndex":13},"sectionStyle":{"pageNumberStart":17},"fields":"pageNumberStart"}}]}}],"receipt":{"documentId":"D5","revisionId":"rev-9"}}
+{"calls":[{"documentId":"D5","requestBody":{"requests":[{"updateSectionStyle":{"range":{"tabId":"t.1","startIndex":12,"endIndex":13},"sectionStyle":{"flipPageOrientation":true},"fields":"flipPageOrientation"}}]}}],"receipt":{"documentId":"D5","revisionId":"rev-9"}}
+{"calls":[{"documentId":"D5","requestBody":{"requests":[{"updateSectionStyle":{"range":{"tabId":"t.1","startIndex":12,"endIndex":13},"sectionStyle":{"useFirstPageHeaderFooter":true},"fields":"useFirstPageHeaderFooter"}}]}}],"receipt":{"documentId":"D5","revisionId":"rev-9"}}
+{"calls":[{"documentId":"D5","requestBody":{"requests":[{"updateSectionStyle":{"range":{"tabId":"t.1","startIndex":12,"endIndex":13},"sectionStyle":{"pageNumberStart":17,"flipPageOrientation":false,"useFirstPageHeaderFooter":false,"marginTop":{"magnitude":36,"unit":"PT"}},"fields":"pageNumberStart,flipPageOrientation,useFirstPageHeaderFooter,marginTop"}}],"writeControl":{"requiredRevisionId":"rev-8"}}}],"receipt":{"documentId":"D5","revisionId":"rev-9"}}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "schema", "unit", "coverage"],
+  "covered_paths": ["src/docs/entities/SectionStyle.ts", "src/docs/methods/update_section_style/", "src/docs/lib/batch.ts", "src/docs/lib/dimension.ts", "src/docs/lib/address.ts", "src/lib/optionality.ts", "src/", "bunfig.toml", "bun.lock"],
+  "capture_commit": "dbd601b166c6944ab78744b2f7bb3556a3604b01",
+  "capture_method": "bun test src/docs, bun test --coverage --coverage-reporter=lcov, and the embedded bun -e stub capture",
+  "content_hash": "sha256:633785db73871ee3e0d677169047fe9932b300b0b09038978acc3943b3ad9fc0"
+}
