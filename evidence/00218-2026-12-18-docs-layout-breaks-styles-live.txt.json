@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "docs",
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/update_document_style/**",
+    "src/docs/methods/insert_section_break/**",
+    "src/docs/methods/update_section_style/**",
+    "src/docs/methods/update_text_style/**",
+    "src/docs/methods/update_paragraph_style/**",
+    "src/docs/methods/insert_page_break/**",
+    "src/docs/lib/styleMask.ts",
+    "src/docs/lib/style.ts"
+  ],
+  "capture_commit": "adbaaf8dc20ea88b49290dd30363b33ccccd07dd",
+  "capture_method": "live MCP stdio pass: node dist/docs/index.js with GOOGLE_MCP_ACCOUNT=agents via StdioClientTransport tools/call; raw Docs documents.get; Drive files.delete cleanup with files.get 404 check",
+  "content_hash": "sha256:9fddad0b77d26078cb8a95a300a92067f6ac4b953a01a1a16c974d0e831cdc7c"
+}
