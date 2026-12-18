@@ -206,6 +206,10 @@ updates select by both while deletes take only a range), `slicers` (each with
 the required `slicerId` used by `update_slicer_spec`), `drawings` (each with
 its `drawingId`), `embeddedImages` (each with its `embeddedImageId`), and
 `merges` (the merged ranges), plus the spreadsheet's named ranges.
+Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
+`COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
+holds threads with their head posts, replies, IDs, and authors. Each sheet's
+`commentAnchors` links threads by `anchorId` to a zero-based grid range.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
