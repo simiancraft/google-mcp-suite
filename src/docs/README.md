@@ -11,13 +11,10 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-9 operations: document reads and creation (`get_document`,
-`create_document`), a curated trio of text-editing operations
-(`insert_text`, `replace_all_text`, `delete_content_range`), and a styling
-four (`update_text_style`, `update_paragraph_style`,
-`create_paragraph_bullets`, `delete_paragraph_bullets`); the seven editing
-and styling operations each wrap `documents.batchUpdate` with exactly one of
-its 40 request types, and the rest of the union is tracked in issue #35.
+35 operations cover document reads and creation (`get_document`,
+`create_document`) and edits through `documents.batchUpdate`. You can edit
+text, apply styles, change page and section layout, manage tables and named
+ranges, and work with headers, footers, footnotes, and images.
 The styling updates change only the fields you provide (the update mask is
 derived from the keys).
 
@@ -26,8 +23,8 @@ index ranges, which are exactly what the editing operations target; the
 ranges shift on every edit, so re-read before computing new ones. Replaced
 and deleted text is unrecoverable through the API (the MCP `destructiveHint`
 marks both), and document deletion is Drive's `files.delete`, not part of
-this surface. Rich document structure (tabs, table cells, styles) is
-deferred, see [`COVERAGE.md`](./COVERAGE.md).
+this surface. For limits on reading tabs, table cells, and styles,
+see [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
 [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the registry with
