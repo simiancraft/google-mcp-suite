@@ -1,6 +1,6 @@
 import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
-import { assertWithinDownloadCap } from '../../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { isGoogleNative, MEDIA_DEFERRAL, mediaBuffer } from '../../lib/content.js';
 import type { schema } from './schema.js';
 
@@ -27,7 +27,8 @@ export async function handler(
     );
     bytes = mediaBuffer(res);
   } else {
-    assertWithinDownloadCap(meta.size, {
+    assertWithinCap(meta.size, {
+      limit: MAX_DOWNLOAD_BYTES,
       subject: 'File',
       action: 'base64 downloads',
       deferral: MEDIA_DEFERRAL,
@@ -39,7 +40,8 @@ export async function handler(
     bytes = mediaBuffer(res);
     // Re-check what actually arrived: the metadata size is a separate earlier
     // call, absent on some blobs, and content can change between the two.
-    assertWithinDownloadCap(bytes.byteLength, {
+    assertWithinCap(bytes.byteLength, {
+      limit: MAX_DOWNLOAD_BYTES,
       subject: 'File content',
       action: 'base64 downloads',
       deferral: MEDIA_DEFERRAL,

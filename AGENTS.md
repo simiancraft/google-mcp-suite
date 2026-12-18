@@ -62,7 +62,7 @@ bun test src/gmail       # one area
 bun run typecheck        # tsc --noEmit
 bun run lint             # biome check
 bun run lint:fix         # biome check --write
-bun run build            # tsc -> dist
+bun run build            # tsc -> dist, then mark the bins executable
 bun run capabilities     # regenerate CAPABILITIES.md from the registries
 bun run doctor           # provisioning + auth health (also: doctor status | auth | scopes)
 bun run check            # full pre-PR gate (lint-fix, build, typecheck, test, knip)
@@ -89,4 +89,5 @@ lists to the published bins.
 ## Things that will trip you up
 
 - **Scope union is front-loaded.** Adding a service's scopes later forces re-consent of every account (Google re-issues the refresh token only on a fresh grant). Add scopes to `src/auth/config.ts` deliberately.
+- **Expired or revoked tokens (`invalid_grant`).** The agent runs `google-mcp-doctor auth <account>` itself, naming the account; the person only approves consent. Full procedure: `src/doctor/README.md`, "Agents run this".
 - **Credentials never go in the repo.** The shared client secret and per-account tokens live outside the tree; `.gitignore` blocks the obvious filenames. Never write a token into a tool response or log.

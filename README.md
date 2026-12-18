@@ -84,6 +84,9 @@ google-mcp-doctor auth work@example.com       # once per account
 google-mcp-doctor                             # provisioned, authorized, reachable?
 ```
 
+An agent runs these `google-mcp-doctor auth` commands itself, and the person
+only approves consent; see [Agents run this](./src/doctor/README.md#agents-run-this).
+
 Then point your MCP client at the servers, one instance per service per account:
 
 ```json

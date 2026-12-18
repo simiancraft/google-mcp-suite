@@ -14,8 +14,20 @@ export const schema = {
     cc: z.array(headerSafe).optional().describe('Cc recipients.'),
     bcc: z.array(headerSafe).optional().describe('Bcc recipients.'),
     subject: headerSafe.optional().describe('The subject line.'),
-    body: z.string().optional().describe('Plain-text content.'),
-    htmlBody: z.string().optional().describe('HTML content.'),
+    body: z
+      .string()
+      .optional()
+      .describe(
+        'Plain-text content; also derives an HTML alternative unless htmlBody is supplied.',
+      ),
+    htmlBody: z
+      .string()
+      .optional()
+      .describe(
+        'HTML content, used unchanged instead of the alternative derived from body. ' +
+          'When revising body, omit the htmlBody read back from the draft, so the ' +
+          'alternative is derived again from the new text.',
+      ),
     attachments: z.array(AttachmentFile).optional().describe(ATTACHMENTS_PARAM_DESCRIPTION),
   }),
   output: Draft,

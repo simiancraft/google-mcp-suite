@@ -1,6 +1,6 @@
 import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
-import { assertWithinDownloadCap } from '../../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import {
   isGoogleNative,
   isTextLike,
@@ -45,7 +45,8 @@ export async function handler(
   }
   // The same ceiling download_file_content enforces: blobs buffer whole into a
   // JSON string, so an uncapped read is a self-inflicted OOM on a large CSV.
-  assertWithinDownloadCap(meta.size, {
+  assertWithinCap(meta.size, {
+    limit: MAX_DOWNLOAD_BYTES,
     subject: 'File',
     action: 'content reads',
     deferral: MEDIA_DEFERRAL,
@@ -57,7 +58,8 @@ export async function handler(
   const bytes = mediaBuffer(res);
   // Re-check what actually arrived: the metadata size is a separate earlier
   // call, absent on some blobs, and content can change between the two.
-  assertWithinDownloadCap(bytes.byteLength, {
+  assertWithinCap(bytes.byteLength, {
+    limit: MAX_DOWNLOAD_BYTES,
     subject: 'File content',
     action: 'content reads',
     deferral: MEDIA_DEFERRAL,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MIB_LABEL } from '../../../lib/limits.js';
+import { capLabel, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { InternalDateSource } from '../../entities/InternalDateSource.js';
 import { Message } from '../../entities/Message.js';
 import { base64url } from '../../lib/base64url.js';
@@ -7,7 +7,7 @@ import { base64url } from '../../lib/base64url.js';
 export const schema = {
   input: z.strictObject({
     raw: base64url.describe(
-      `Whole RFC 822 message, base64url encoded, sent through the JSON raw field; decoded content is capped at ${MIB_LABEL}.`,
+      `Whole RFC 822 message, base64url encoded, sent through the JSON raw field; decoded content is capped at ${capLabel(MAX_DOWNLOAD_BYTES)}.`,
     ),
     labelIds: z
       .array(z.string())

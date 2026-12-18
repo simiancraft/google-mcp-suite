@@ -60,8 +60,9 @@ resource as the request body; neither the update pages nor their resource
 pages say what happens to omitted fields. For `update_vacation` it was observed
 live on 2026-09-19: a call sent with only `enableAutoReply` reset the stored
 subject and body. For `update_imap`, `update_pop`, and `update_language` it is
-unverified; they are covered by stub-client unit tests only, while the five
-reads and the vacation round trip are live-verified. All four are treated as
+unverified: their live round trips on 2026-12-17 sent every field, so they
+show that a full write takes effect and restores, not what an omitted field
+does. The five reads and all four updates are live-verified. All four are treated as
 full replacements: read the current settings first and send every field to
 keep. Each operation links its update reference in CAPABILITIES.md; those
 pages link the corresponding resource definitions.
@@ -219,15 +220,37 @@ projected **outputs** (`toRecipients`/`ccRecipients`/`bccRecipients`, `sender`)
 are structured `EmailAddress`. Inbound parsing and outbound assembly are
 different operations and intentionally do not share a type.
 
+The compose operations (`create_draft`, `update_draft`, `send_message`) derive
+an HTML alternative when given `body` without `htmlBody`. Google's
+`create_draft` page defines `body` as plain text, treated as the plain-text
+alternative only when `htmlBody` is also provided; here `body` alone becomes
+a `multipart/alternative` message whose HTML part (last, so most clients
+display it) renders the text as written: line breaks, indentation, runs of
+spaces, and tabs are kept, and only blank leading and trailing lines are
+dropped. A supplied `htmlBody` is used unchanged. Both text parts are sent
+quoted-printable, so no body line approaches RFC 5322's 998-octet limit.
+`get_draft` reads the derived part back as `htmlBody`, so revising a draft
+means sending the new `body` without that `htmlBody`.
+
 The compose operations (`create_draft`, `update_draft`, `send_message`) accept
 an optional `attachments` array (`AttachmentFile`: `path`, `filename?`,
-`mimeType?`), a suite-native input with no Google-page counterpart: the API
-takes attachments only inside the documented `raw` RFC 822 field, so the server
-reads each local path and assembles the MIME message itself (issue #101).
-Attachments are delivered as downloads, not inline images. The combined decoded
-payload is capped at the suite's shared 25 MiB transfer ceiling; that bounds
-what the server buffers, not what Gmail accepts (base64 inflation means sends
-near the cap can still be refused upstream).
+`mimeType?`), a suite extension: Google's `create_draft` page documents the
+same key with a different shape (inline `Attachment` objects with base64
+`content`), while each entry here names a local file. The server reads each
+path and assembles the MIME message itself (issue #101); transcribing the
+page's inline entries and its `includeSignature` flag is issue #138.
+Attachments are delivered
+as downloads, not inline images. All compose calls upload `message/rfc822`
+media alongside JSON metadata, without outer base64url encoding. The complete
+MIME-encoded message, including headers, bodies, and attachments, is capped at
+36,700,160 bytes (35 MiB). Attachment base64 encoding and line folding count
+against this limit; decoded attachment size alone does not determine whether
+a message fits. Oversize messages fail locally with the measured size and limit.
+
+Issue #103 is addressed by media upload and encoded-size validation. Google's
+[discovery document](https://gmail.googleapis.com/$discovery/rest?version=v1)
+publishes the same maximum for simple and resumable uploads; resumable upload
+would improve interruption recovery, but would not allow larger messages.
 
 ## Intentionally not exposed
 
@@ -271,9 +294,9 @@ resource's Methods section has no verify entry.
 
 Tracked as issues, not missing by accident:
 
-- **Attachments past the compose cap** (base64 inflation band, resumable
-  `/upload` endpoint): issue #103.
 - **Message insert and import past the JSON cap** (the simple and resumable
   `/upload` media paths, up to 150 MiB): issue #137.
 - **Push notifications** (`users.watch` and `users.stop`, which start and
   stop mailbox change notifications to a Cloud Pub/Sub topic): issue #136.
+- **`create_draft` inline attachments and `includeSignature`** (documented on
+  Google's toolset page, not yet transcribed): issue #138.

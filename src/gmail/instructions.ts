@@ -8,6 +8,8 @@ import {
   untrustedContentInstructions,
   vocabularyInstructions,
 } from '../lib/instructions.js';
+import { capLabel } from '../lib/limits.js';
+import { MAX_MESSAGE_BYTES } from './lib/limits.js';
 
 export const instructions =
   identityInstructions('Gmail account') +
@@ -17,6 +19,10 @@ export const instructions =
   'permanent deletes bypass the trash entirely (trash_* and untrash_* are ' +
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
+  'For compose operations, body alone also derives an HTML alternative; ' +
+  'htmlBody overrides that alternative and is used unchanged. ' +
+  'To revise a draft with update_draft, send the new body without the ' +
+  'htmlBody read back from get_draft, so the alternative is derived again. ' +
   'A vacation responder auto-replies to real senders once enabled. ' +
   'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
   'read the current value first and send every field you want kept. ' +
@@ -42,4 +48,5 @@ export const instructions =
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
-  'server process reads when it assembles the outgoing message.';
+  'server process reads when it assembles the outgoing message. ' +
+  `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`;

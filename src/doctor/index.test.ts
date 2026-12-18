@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { AGENT_AUTH_NOTE } from './auth.js';
 
 const ENTRY = new URL('./index.ts', import.meta.url).pathname;
 
@@ -30,6 +31,8 @@ describe('doctor usage stream split', () => {
     const { stdout, stderr, exitCode } = await runDoctor('help');
     expect(exitCode).toBe(0);
     expect(stdout).toContain('Usage:');
+    expect(stdout).toContain('--port <n>');
+    expect(stdout).toContain(AGENT_AUTH_NOTE);
     expect(stderr).toBe('');
   });
 });

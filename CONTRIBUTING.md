@@ -48,7 +48,7 @@ Commits are authored by humans. **Do not** attribute AI co-authorship.
 
 ## Pull requests
 
-- Open a PR against `main`. CI must be green before review.
+- Open a PR against `main`. CI must be green before review; it skips draft PRs and runs when one is marked ready for review.
 - Keep the diff focused. One logical change per PR.
 - Add or update tests for any behavior change.
 - Update the README, the service README, or [AGENTS.md](./AGENTS.md) if you change a public surface or a convention. Adding an operation or a service? The recipe is [EXTENDING.md](./EXTENDING.md).
