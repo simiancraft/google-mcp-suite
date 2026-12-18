@@ -1,3 +1,10 @@
+## [1.65.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.0...v1.65.1) (2026-12-18)
+
+### Documentation
+
+* **chat:** add the chat service plan ([0cc598d](https://github.com/simiancraft/google-mcp-suite/commit/0cc598d429e09855e18c4814bea4b032c8c1b674))
+* **chat:** fix the Chat API configuration link ([8181081](https://github.com/simiancraft/google-mcp-suite/commit/81810812288eab0577eaa6353c4330c6ed0b3a39))
+
 ## [1.65.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.64.0...v1.65.0) (2026-12-18)
 
 ### Features
