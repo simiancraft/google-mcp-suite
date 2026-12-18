@@ -1,0 +1,63 @@
+81338b1ab53257a2f8574583f58275210a4015db
+$ bun test src/gmail/lib/forward.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/lib/forward.test.ts:
+(pass) buildForwardBytes > forwards the original without a comment to the new recipients [2.18ms]
+(pass) buildForwardBytes > prepends plain comments and escapes them in the HTML alternative [0.39ms]
+(pass) buildForwardBytes > keeps distinct plain and rich comments with their original alternatives [0.23ms]
+(pass) buildForwardBytes > keeps HTML-only content without emitting an incomplete plain alternative [0.14ms]
+
+ 4 pass
+ 0 fail
+ 17 expect() calls
+Ran 4 tests across 1 file. [21.00ms]
+$ bun test --coverage --coverage-reporter=lcov (excerpt)
+src/gmail/lib/forward.test.ts:
+(pass) buildForwardBytes > forwards the original without a comment to the new recipients [0.62ms]
+(pass) buildForwardBytes > prepends plain comments and escapes them in the HTML alternative [0.24ms]
+(pass) buildForwardBytes > keeps distinct plain and rich comments with their original alternatives [0.16ms]
+(pass) buildForwardBytes > keeps HTML-only content without emitting an incomplete plain alternative [0.13ms]
+ 1375 pass
+ 0 fail
+ 20594 expect() calls
+Ran 1375 tests across 336 files. [3.47s]
+Run from repository root with python3. Compare cases 5 and 7.
+import subprocess,email,email.policy
+js = """
+import {buildForwardBytes} from './src/gmail/lib/forward.ts';
+const part=(mimeType,text)=>({mimeType,body:{data:Buffer.from(text).toString('base64url')}});
+const plain=part('text/plain','original = café'), rich=part('text/html','<b>original</b>');
+for(const [parts,forwardText,htmlBody] of [
+  [[plain]], [[plain],'<comment-marker>'], [[plain,rich],'plain-comment','<p>rich-comment</p>'],
+  [[rich],undefined,'<p>rich-comment</p>'], [[rich],'comment-marker'], [[plain],undefined,'<p>rich-comment</p>'],
+  [[rich],'comment-marker','']
+]){
+ const original={payload:{parts,headers:[{name:'Subject',value:'Agenda'},{name:'Bcc',value:'private@example.com'}]}};
+ console.log(buildForwardBytes({from:'me@example.com',to:['new@example.com'],original,forwardText,htmlBody}).toString('base64'));
+}
+"""
+import base64
+for i,line in enumerate(subprocess.check_output(['bun','-e',js]).splitlines(),1):
+ msg=email.message_from_bytes(base64.b64decode(line),policy=email.policy.default)
+ print(i,msg['Subject'],msg['To'])
+ for p in msg.walk():
+  if not p.is_multipart(): print(p.get_content_type(),repr(p.get_content()))
+Decoded output
+1 Fwd: Agenda new@example.com
+text/plain '---------- Forwarded message ---------\r\nSubject: Agenda\r\n\r\noriginal = café\r\n'
+text/html '<div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><div>original = café</div>\r\n'
+2 Fwd: Agenda new@example.com
+text/plain '<comment-marker>\r\n\r\n---------- Forwarded message ---------\r\nSubject: Agenda\r\n\r\noriginal = café\r\n'
+text/html '<div>&lt;comment-marker&gt;</div><br><div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><div>original = café</div>\r\n'
+3 Fwd: Agenda new@example.com
+text/plain 'plain-comment\r\n\r\n---------- Forwarded message ---------\r\nSubject: Agenda\r\n\r\noriginal = café\r\n'
+text/html '<p>rich-comment</p><br><div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><b>original</b>\r\n'
+4 Fwd: Agenda new@example.com
+text/html '<p>rich-comment</p><br><div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><b>original</b>'
+5 Fwd: Agenda new@example.com
+text/html '<div>comment-marker</div><br><div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><b>original</b>'
+6 Fwd: Agenda new@example.com
+text/html '<p>rich-comment</p><br><div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><div>original = café</div>'
+7 Fwd: Agenda new@example.com
+text/html '<div>---------- Forwarded message ---------<br>\r\nSubject: Agenda</div><br><b>original</b>'
