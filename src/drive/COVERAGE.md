@@ -94,13 +94,28 @@ random UUID so the operation stays an honest create.
 
 ## The File projection
 
-One `File` noun serves both wings: the MCP toolset's lossy projection
-(`title`, `parentId`, `owner`, `viewUrl`, `fileSize`, `canAddChildren`) plus
-five REST-vocabulary flags the methods write (`starred`, `trashed`,
-`folderColorRgb`, `copyRequiresWriterPermission`, `writersCanShare`). Tools
-request only the toolset fields, so their outputs stay verbatim to the MCP
-pages; methods request the superset so a write's effect is visible in its
-own output.
+The [GA File output](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata)
+is shared by `get_file_metadata`, `search_files`, `list_recent_files`, `copy_file`,
+and `create_file`. The original 15 tool fields remain, including deprecated
+`canAddChildren`. The tool mask now requests three existing method fields
+(`starred`, `trashed`, and `writersCanShare`). The shared schema retains
+`folderColorRgb` and `copyRequiresWriterPermission` for method write results.
+Only the unchanged method mask requests those two. The projector always emits
+`id` (empty if missing). All other File fields are optional.
+
+The 21 additions map to the [REST v3 File](https://developers.google.com/workspace/drive/api/reference/rest/v3/files)
+as follows.
+
+| Count | GA fields | Source or limitation |
+|---|---|---|
+| 1 | `appProperties` | Merge private `appProperties` and public `properties` as name/value entries with `isPublic`. Preserve duplicate names across namespaces. Omit when both maps are absent. |
+| 4 | `readOnly`, `readOnlyReason`, `inheritedPermissionsDisabled`, `downloadRestriction` | Use the first content restriction's lock and reason, the folder inheritance flag, and the item download restriction's reader and writer flags. |
+| 3 | `sharedDriveId`, `shortcutDetails`, `capabilities` | Map `driveId`, shortcut target ID and MIME type, and the four requester flags. REST supplies no shortcut `targetUrl`. |
+| 1 | `etag` | The shared projector receives only the response body. REST v3 has no File etag field. A list header cannot identify individual files, and `version` cannot substitute for a conditional request token. |
+| 3 | `ownerName`, `lastModifyingUserName`, `lastModifyingUserEmail` | Map owner and last editor details when supplied. The default mask excludes these opt-in rich metadata fields. |
+| 4 | `visibility`, `lastCommentedTime`, `publishMetadata`, `externalityState` | Opt-in hosted results. The file body alone lacks the sharing classification, comment history, and published revision details. |
+| 4 | `followUps`, `resourceUri`, `folderProperties`, `projectMetadata` | No equivalent File fields for action items, a resource URI, sync flags, or project sources. The GA page names Chat and Calendar source objects without defining their members, so those objects remain open. |
+| 1 | `labels` | REST requires specific label IDs and separate label definitions to resolve display names. The shared request has neither. |
 
 ## Deferred (issues)
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { drive_v3 } from '@googleapis/drive';
+import { TOOL_FILE_FIELDS } from '../../lib/file.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -28,10 +29,7 @@ describe('search_files', () => {
     );
     expect(captured.params).toEqual({
       q: "name contains 'Taxes' and 'root' in parents",
-      fields:
-        'nextPageToken,files(id,name,parents,mimeType,size,description,fileExtension,webViewLink,' +
-        'sharedWithMeTime,createdTime,modifiedTime,viewedByMeTime,owners(emailAddress),' +
-        'capabilities(canAddChildren))',
+      fields: `nextPageToken,files(${TOOL_FILE_FIELDS})`,
       supportsAllDrives: true,
       includeItemsFromAllDrives: true,
     });
