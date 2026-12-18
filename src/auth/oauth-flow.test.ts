@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, Server } from 'node:http';
 import { type AddressInfo, connect } from 'node:net';
@@ -322,33 +322,38 @@ describe('runAuthFlow', () => {
       );
       return this;
     });
+    const openBrowser = mock(() => {});
     try {
-      await expect(
-        runAuthFlow('acct', {
-          openBrowser: () => {
-            throw new Error('browser must not open');
-          },
-        }),
-      ).rejects.toThrow('listen denied');
+      await expect(runAuthFlow('acct', { openBrowser })).rejects.toThrow('listen denied');
+      expect(openBrowser).not.toHaveBeenCalled();
     } finally {
       spy.mockRestore();
     }
   });
 
-  it('closes the bound server when opening the browser fails', async () => {
-    let port = 0;
-    await expect(
-      runAuthFlow('acct', {
+  it('logs a failed browser open and keeps waiting for the callback', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    const { url, openBrowser: capture } = captureAuthUrl();
+    try {
+      const flow = runAuthFlow('acct', {
         port: 0,
-        openBrowser: async (url) => {
-          port = Number(new URL(new URL(url).searchParams.get('redirect_uri') ?? '').port);
+        openBrowser: async (u) => {
+          capture(u);
           throw new Error('browser failed');
         },
-      }),
-    ).rejects.toThrow('browser failed');
-    const probe = createServer();
-    await new Promise<void>((resolve) => probe.listen(port, '127.0.0.1', resolve));
-    probe.close();
+      });
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      expect(await hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`)).toBe(200);
+      await flow;
+      expect(errSpy).toHaveBeenCalledWith(
+        'Could not open a browser (browser failed); open the URL above instead.',
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('rejects when the token exchange fails', async () => {

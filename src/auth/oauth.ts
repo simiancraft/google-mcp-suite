@@ -6,6 +6,7 @@ import { CodeChallengeMethod, OAuth2Client } from 'google-auth-library';
 import open from 'open';
 import { z } from 'zod';
 import { forGoogle } from '../lib/optionality.js';
+import { errorMessage } from '../lib/utils/error.js';
 import { readJsonFile } from '../lib/utils/json.js';
 import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
 
@@ -112,8 +113,9 @@ export function isInvalidGrant(error: unknown): boolean {
  * section 8.1: a local process that wins a race for the port cannot exchange
  * an intercepted code without the verifier). The default port falls back to a
  * free loopback port if busy; an explicit `port` must be free. The bound port
- * determines the redirect URI. `port`, `openBrowser`, and
- * `timeoutMs` are injectable for testing; the callback server is closed on
+ * determines the redirect URI. A failed browser open is logged, and the flow
+ * keeps waiting, since the consent URL is printed first. `port`, `openBrowser`,
+ * and `timeoutMs` are injectable for testing; the callback server is closed on
  * every exit path, including an abandoned consent. `loginHint` prefills the
  * Google account chooser when the account label is not itself an email
  * (e.g. a short alias like `personal`).
@@ -243,9 +245,15 @@ export async function runAuthFlow(
       }, timeoutMs);
       server.on('error', reject);
       console.error(`Visit this URL to authorize ${acct}:\n${authUrl}`);
+      // The URL is already printed, so a failed open is not a dead end: log it
+      // and keep waiting for the callback.
       Promise.resolve()
         .then(() => openBrowser(authUrl))
-        .catch(reject);
+        .catch((error: unknown) => {
+          console.error(
+            `Could not open a browser (${errorMessage(error)}); open the URL above instead.`,
+          );
+        });
     });
   } finally {
     clearTimeout(timer);
