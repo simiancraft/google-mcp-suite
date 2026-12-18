@@ -12,6 +12,8 @@ import { schema } from './schema.js';
 export const update_draft = gmailOperation({
   description:
     'Replace the content of an existing draft, optionally attaching local files. ' +
+    'Reads the draft first to reuse its thread ID, In-Reply-To, and References. ' +
+    'Omit subject to keep it. Changing it can start a new thread. ' +
     `The complete MIME-encoded message is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`,
   annotations: {
     readOnlyHint: false,

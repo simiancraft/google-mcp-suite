@@ -220,6 +220,10 @@ projected **outputs** (`toRecipients`/`ccRecipients`/`bccRecipients`, `sender`)
 are structured `EmailAddress`. Inbound parsing and outbound assembly are
 different operations and intentionally do not share a type.
 
+Before replacing the message, `update_draft` reads the draft and carries over
+its `threadId`, `In-Reply-To`, and `References`. It keeps the existing subject
+when omitted. Changing the subject can move the draft to a different thread.
+
 The compose operations (`create_draft`, `update_draft`, `send_message`) derive
 an HTML alternative when given `body` without `htmlBody`. Google's
 `create_draft` page defines `body` as plain text, treated as the plain-text
