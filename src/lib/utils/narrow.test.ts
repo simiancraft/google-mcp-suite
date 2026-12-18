@@ -12,4 +12,9 @@ describe('narrow', () => {
     expect(narrow(null, ['ROWS', 'COLUMNS'])).toBeUndefined();
     expect(narrow(undefined, ['ROWS', 'COLUMNS'])).toBeUndefined();
   });
+
+  it('narrows numeric closed sets the same way', () => {
+    expect(narrow(1000, [0, 1000])).toBe(1000);
+    expect(narrow(123, [0, 1000])).toBeUndefined();
+  });
 });
