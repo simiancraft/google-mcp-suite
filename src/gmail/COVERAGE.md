@@ -219,9 +219,19 @@ helper is uncached so checkpoints remain fresh; `senderAddress` retains only
 its existing per-client cache of the stable email address.
 
 The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread)
-matches all four tool hints. The current MINIMAL view projects metadata and
-snippets. FULL_CONTENT remains the default and adds both body formats and
-attachment details. The additional formats and Thread changes belong to #205.
+matches all four tool hints and the input formats. METADATA_ONLY excludes
+subjects and snippets. MINIMAL adds both. PLAIN_TEXT (also the omitted and
+unspecified default) adds plain text and attachment details. FULL_CONTENT
+adds HTML. The REST projector decodes MIME parts without an HTML renderer,
+so HTML-only messages lack Google's synthesized plain text. Request
+FULL_CONTENT for those messages. The shared Message schema also serves REST
+methods, but get_thread emits only the fields listed for each GA format.
+
+Thread retains optional historyId for list_history. The Gmail link uses the
+thread ID, and messageCount comes from the returned messages array. Sparse
+trash and untrash responses can omit that array, so an unknown count stays
+absent. Search keeps its threads.list snippet until #206 supplies message
+previews. Its empty messages placeholder gives no count.
 
 [create_draft](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft)
 returns the draft ID and, when Gmail supplies the thread ID, that ID and a

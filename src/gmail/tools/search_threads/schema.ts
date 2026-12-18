@@ -17,7 +17,13 @@ export const schema = {
     includeTrash: z.boolean().optional().describe('Include threads from SPAM and TRASH.'),
   }),
   output: z.object({
-    threads: z.array(Thread).describe('The threads matching the query.'),
+    threads: z
+      .array(
+        Thread.extend({
+          snippet: z.string().optional().describe('A short preview of the thread.'),
+        }),
+      )
+      .describe('The threads matching the query.'),
     nextPageToken: z
       .string()
       .optional()

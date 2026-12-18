@@ -54,7 +54,10 @@ export const Message = z.object({
     .optional()
     .describe('ID of the original message for a forward, when supplied.'),
   date: z.string().optional().describe('The message date: the raw RFC 5322 Date header.'),
-  plaintextBody: z.string().optional().describe('The plain-text body (FULL_CONTENT only).'),
+  plaintextBody: z
+    .string()
+    .optional()
+    .describe('The plain-text body (PLAIN_TEXT or FULL_CONTENT).'),
   htmlBody: z
     .string()
     .optional()
@@ -71,11 +74,11 @@ export const Message = z.object({
       }),
     )
     .optional()
-    .describe('Attachment metadata in MIME order (FULL_CONTENT only).'),
+    .describe('Attachment metadata in MIME order (PLAIN_TEXT or FULL_CONTENT).'),
   attachmentIds: z
     .array(z.string())
     .optional()
-    .describe('Attachment identifiers (FULL_CONTENT only).'),
+    .describe('Attachment identifiers (PLAIN_TEXT or FULL_CONTENT).'),
 });
 
 export type Message = z.infer<typeof Message>;
