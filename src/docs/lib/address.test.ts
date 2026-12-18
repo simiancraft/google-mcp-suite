@@ -1,7 +1,39 @@
 import { describe, expect, it } from 'bun:test';
+import { Location } from '../entities/Location.js';
+import { Range } from '../entities/Range.js';
+import { TableRange } from '../entities/TableRange.js';
 import { location, range, tableCellLocation, tableRange } from './address.js';
 
 describe('range and location', () => {
+  it('preserves both IDs through ranges and nested table locations', () => {
+    const ids = { tabId: 't.2', segmentId: 'h1' };
+    const span = { ...ids, startIndex: 0, endIndex: 3 };
+    expect(range(Range.parse(span))).toEqual(span);
+    const cells = {
+      tableCellLocation: {
+        tableStartLocation: { ...ids, index: 1 },
+        rowIndex: 0,
+        columnIndex: 1,
+      },
+      rowSpan: 1,
+      columnSpan: 2,
+    };
+    expect(tableRange(TableRange.parse(cells))).toEqual(cells);
+    expect(location({ index: 1, tabId: undefined })).not.toHaveProperty('tabId');
+    expect(range({ startIndex: 1, endIndex: 2, tabId: undefined })).not.toHaveProperty('tabId');
+  });
+
+  it('rejects invalid tab IDs and keeps body indices positive on every tab', () => {
+    for (const [tabId, index] of [
+      ['', 1],
+      [2, 1],
+      ['t.2', 0],
+    ]) {
+      expect(Location.safeParse({ tabId, index }).success).toBe(false);
+      expect(Range.safeParse({ tabId, startIndex: index, endIndex: 3 }).success).toBe(false);
+    }
+  });
+
   it('drop an undefined segmentId and keep a provided one', () => {
     expect(range({ startIndex: 1, endIndex: 5, segmentId: undefined })).toEqual({
       startIndex: 1,

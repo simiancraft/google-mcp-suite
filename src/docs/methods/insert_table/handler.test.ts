@@ -45,6 +45,16 @@ describe('insert_table', () => {
   });
 
   it.each([
+    [
+      'tab header',
+      { segmentId: 'h1', tabId: 't.2', index: 0 },
+      { location: { index: 0, segmentId: 'h1', tabId: 't.2' } },
+    ],
+    [
+      'tab footer',
+      { segmentId: 'f1', tabId: 't.2' },
+      { endOfSegmentLocation: { segmentId: 'f1', tabId: 't.2' } },
+    ],
     ['header', { segmentId: 'h1', index: 0 }, { location: { index: 0, segmentId: 'h1' } }],
     ['footer', { segmentId: 'f1' }, { endOfSegmentLocation: { segmentId: 'f1' } }],
   ] as const)('targets the %s segment', async (_, address, expected) => {

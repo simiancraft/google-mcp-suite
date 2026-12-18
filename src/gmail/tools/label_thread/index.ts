@@ -2,12 +2,8 @@ import { gmailOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-/**
- * Adds labels to every message in a thread via `users.threads.modify`
- * (addLabelIds); confirms the applied labels.
- */
 export const label_thread = gmailOperation({
-  description: 'Add labels to a thread.',
+  description: 'Add labels to a thread. Returns an empty object on success.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

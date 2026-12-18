@@ -27,7 +27,11 @@ describe('merge_table_cells', () => {
       {
         documentId: 'D1',
         tableRange: {
-          tableCellLocation: { tableStartLocation: { index: 5 }, rowIndex: 0, columnIndex: 0 },
+          tableCellLocation: {
+            tableStartLocation: { index: 5, segmentId: 'h1', tabId: 't.2' },
+            rowIndex: 0,
+            columnIndex: 0,
+          },
           rowSpan: 2,
           columnSpan: 3,
         },
@@ -41,7 +45,7 @@ describe('merge_table_cells', () => {
             mergeTableCells: {
               tableRange: {
                 tableCellLocation: {
-                  tableStartLocation: { index: 5 },
+                  tableStartLocation: { index: 5, segmentId: 'h1', tabId: 't.2' },
                   rowIndex: 0,
                   columnIndex: 0,
                 },
@@ -61,7 +65,11 @@ describe('merge_table_cells', () => {
     const parsed = schema.input.safeParse({
       documentId: 'D2',
       tableRange: {
-        tableCellLocation: { tableStartLocation: { index: 5 }, rowIndex: 0, columnIndex: 0 },
+        tableCellLocation: {
+          tableStartLocation: { index: 5 },
+          rowIndex: 0,
+          columnIndex: 0,
+        },
         rowSpan: 0,
         columnSpan: 1,
       },

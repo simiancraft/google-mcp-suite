@@ -7,16 +7,21 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 10 of 10)
+## Tools: the MCP toolset (`tools/`, 15 of 30)
 
-Every tool on the MCP reference is implemented (`tools/`). Each `schema.ts` cites
-its page.
+Each registered tool cites its MCP reference page in `index.ts`.
 
-`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `list_labels`,
-`create_label`, `label_message`, `label_thread`, `unlabel_message` ⚠️,
-`unlabel_thread` ⚠️.
+`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `forward`, `list_labels`,
+`create_label`, `label_message`, `update_message_labels`, `label_thread`, `unlabel_message` ⚠️,
+`unlabel_thread` ⚠️, `mark_thread_spam`, and `unmark_thread_spam`.
 
 Each tool transcribes the four annotations published on its MCP page.
+
+`label_message`, `unlabel_message`, `label_thread`, and `unlabel_thread` match
+the GA inputs and all four annotation hints. Their GA responses have no fields,
+so the tools discard the REST `modify` response and return `{}` on success.
+Label IDs pass through to Gmail for validation, including restrictions on
+removing system labels such as `SPAM`.
 
 ## Methods: REST reference (`methods/`, 57)
 

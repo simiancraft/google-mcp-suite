@@ -55,45 +55,72 @@ describe('suggest_time', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
-  it('rejects when any attendee calendar is unreadable, naming the culprits', async () => {
-    const captured: Captured = {};
-    await expect(
-      handler(
-        fakeCalendar(captured, {
-          calendars: {
-            primary: { busy: [] },
-            'typo@example.com': { busy: [], errors: [{ domain: 'global', reason: 'notFound' }] },
-          },
-        }),
-        {
-          attendeeEmails: ['primary', 'typo@example.com'],
+  const readable = {
+    busy: [{ start: '2026-06-10T09:00:00Z', end: '2026-06-10T09:30:00Z' }],
+  };
+  const errored = { busy: [], errors: [{ domain: 'global', reason: 'notFound' }] };
+  for (const { scenario, attendeeEmails, calendars, unavailable } of [
+    {
+      scenario: 'one calendar reports an error',
+      attendeeEmails: ['primary', 'a@example.com'],
+      calendars: { primary: readable, 'a@example.com': errored },
+      unavailable: 'a@example.com',
+    },
+    {
+      scenario: 'one calendar is missing',
+      attendeeEmails: ['primary', 'a@example.com'],
+      calendars: { primary: readable },
+      unavailable: 'a@example.com',
+    },
+    {
+      scenario: 'an errored and a missing calendar accompany a readable one',
+      attendeeEmails: ['primary', 'a@example.com', 'b@example.com'],
+      calendars: { primary: readable, 'a@example.com': errored },
+      unavailable: 'a@example.com, b@example.com',
+    },
+    {
+      scenario: 'no calendar is readable',
+      attendeeEmails: ['primary', 'a@example.com'],
+      calendars: { primary: errored },
+      unavailable: 'primary, a@example.com',
+    },
+  ]) {
+    it(`refuses to suggest slots when ${scenario}`, async () => {
+      const captured: Captured = {};
+      await expect(
+        handler(fakeCalendar(captured, { calendars }), {
+          attendeeEmails,
           startTime: '2026-06-10T09:00:00Z',
           endTime: '2026-06-10T10:00:00Z',
+        }),
+      ).rejects.toThrow(`Free/busy is unavailable for ${unavailable};`);
+      expect(captured.params).toEqual({
+        requestBody: {
+          timeMin: '2026-06-10T09:00:00Z',
+          timeMax: '2026-06-10T10:00:00Z',
+          items: attendeeEmails.map((id) => ({ id })),
         },
-      ),
-    ).rejects.toThrow('Free/busy is unavailable for typo@example.com');
-  });
-
-  it('rejects when a requested calendar is missing from the response entirely', async () => {
-    const captured: Captured = {};
-    await expect(
-      handler(fakeCalendar(captured, { calendars: { primary: { busy: [] } } }), {
-        attendeeEmails: ['primary', 'silent@example.com'],
-        startTime: '2026-06-10T09:00:00Z',
-        endTime: '2026-06-10T10:00:00Z',
-      }),
-    ).rejects.toThrow('Free/busy is unavailable for silent@example.com');
-  });
+      });
+    });
+  }
 
   it('passes the time zone through to the freebusy query', async () => {
     const captured: Captured = {};
-    await handler(fakeCalendar(captured, { calendars: { primary: { busy: [] } } }), {
+    const result = await handler(fakeCalendar(captured, { calendars: { primary: { busy: [] } } }), {
       attendeeEmails: ['primary'],
       startTime: '2026-06-10T09:00:00Z',
       endTime: '2026-06-10T10:00:00Z',
       timeZone: 'America/Chicago',
     });
-    expect(captured.params?.requestBody?.timeZone).toBe('America/Chicago');
+    expect(captured.params).toEqual({
+      requestBody: {
+        timeMin: '2026-06-10T09:00:00Z',
+        timeMax: '2026-06-10T10:00:00Z',
+        timeZone: 'America/Chicago',
+        items: [{ id: 'primary' }],
+      },
+    });
+    schema.output.parse(result);
   });
 
   it("flattens every calendar's busy periods before suggesting", async () => {
@@ -115,6 +142,13 @@ describe('suggest_time', () => {
         endTime: '2026-06-10T11:30:00Z',
       },
     );
+    expect(captured.params).toEqual({
+      requestBody: {
+        timeMin: '2026-06-10T09:00:00Z',
+        timeMax: '2026-06-10T11:30:00Z',
+        items: [{ id: 'primary' }, { id: 'a@example.com' }],
+      },
+    });
     expect(result.timeSlots.map((slot) => slot.startTime)).toEqual([
       '2026-06-10T10:00:00.000Z',
       '2026-06-10T11:00:00.000Z',
@@ -129,7 +163,14 @@ describe('suggest_time', () => {
       startTime: '2026-06-10T09:00:00Z',
       endTime: '2026-06-10T09:30:00Z',
     });
-    expect(result.timeSlots).toHaveLength(1);
+    expect(captured.params).toEqual({
+      requestBody: {
+        timeMin: '2026-06-10T09:00:00Z',
+        timeMax: '2026-06-10T09:30:00Z',
+        items: [{ id: 'primary' }],
+      },
+    });
+    expect(schema.output.parse(result).timeSlots).toHaveLength(1);
   });
 
   it('skips a busy period missing either bound', async () => {
@@ -146,7 +187,14 @@ describe('suggest_time', () => {
         endTime: '2026-06-10T09:30:00Z',
       },
     );
-    expect(result.timeSlots).toHaveLength(1);
+    expect(captured.params).toEqual({
+      requestBody: {
+        timeMin: '2026-06-10T09:00:00Z',
+        timeMax: '2026-06-10T09:30:00Z',
+        items: [{ id: 'primary' }],
+      },
+    });
+    expect(schema.output.parse(result).timeSlots).toHaveLength(1);
   });
 
   it('applies the duration and the scheduling preferences', async () => {
@@ -157,6 +205,13 @@ describe('suggest_time', () => {
       endTime: '2026-06-10T18:00:00Z',
       durationMinutes: 60,
       preferences: { startHour: '09:00', endHour: '17:00', excludeWeekends: true, pageSize: 2 },
+    });
+    expect(captured.params).toEqual({
+      requestBody: {
+        timeMin: '2026-06-10T06:00:00Z',
+        timeMax: '2026-06-10T18:00:00Z',
+        items: [{ id: 'primary' }],
+      },
     });
     expect(result.timeSlots).toEqual([
       {

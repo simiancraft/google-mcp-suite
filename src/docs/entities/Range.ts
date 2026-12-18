@@ -1,16 +1,16 @@
 import { z } from 'zod';
+import { Location } from './Location.js';
 
 /**
  * A contiguous span of document content, in zero-based UTF-16 code units,
  * end-exclusive. A range addresses the body (the default) or, via
- * `segmentId`, a header, footer, or footnote segment (issue #36's segment
- * addressing; the REST Range's `tabId` stays deferred there): ranges without
- * a segment ID address the body of the first tab.
+ * `segmentId`, a header, footer, or footnote segment. Omit `tabId` to use the first tab.
  *
  * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#Range
  */
 export const Range = z
   .strictObject({
+    tabId: Location.shape.tabId,
     segmentId: z
       .string()
       .optional()
