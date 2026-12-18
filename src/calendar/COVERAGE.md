@@ -23,7 +23,7 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
-## Methods: REST reference (`methods/`, 23)
+## Methods: REST reference (`methods/`, 24)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
@@ -31,7 +31,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 |----------|-------------|
 | events | `list_event_instances`, `move_event`, `quick_add_event`, `patch_event` |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
-| calendarList | `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
+| calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
@@ -83,9 +83,12 @@ neither writable). Both are therefore exposed, and they differ as Google
 documents: `update_acl_rule` replaces and requires `scope`, while
 `patch_acl_rule` leaves unset fields alone. The discovery document marks `role`
 required for `acl.insert` alone, so `add_acl_rule` requires it and the two
-edit methods do not. `calendarList.list` with the full per-user view is a real
-gap (the `list_calendars` tool returns the 4-field MCP projection); tracked as
-issue #24.
+edit methods do not.
+
+**Calendar list views.** `list_calendars` returns the four MCP fields (id,
+summary, description, and timeZone). `list_calendar_entries` returns the
+per-user view, including access roles, primary status, visibility, colors,
+and default reminders.
 
 **Also not exposed.** [`calendars.transferOwnership`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/transferOwnership)
 requires `useAdminAccess=true` and a Google Workspace administrator with the

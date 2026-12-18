@@ -8,11 +8,11 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-31 operations across events, calendars, the user's calendar list, sharing,
+32 operations across events, calendars, the user's calendar list, sharing,
 availability, and settings: read (`list_events`, `get_event`,
 `list_event_instances`), write (`create_event`, `update_event`, `patch_event`,
 `quick_add_event`, `move_event`, `respond_to_event`), scheduling
-(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, the
+(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, `list_calendar_entries`, the
 calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
