@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "backend",
+    "focused"
+  ],
+  "covered_paths": [
+    "src/tasks",
+    "src/auth",
+    "src/doctor",
+    "src/lib",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "5909affc5d1936cd35422e40b18c43958af67335",
+  "capture_method": "bun test src/tasks src/auth/config.test.ts src/doctor/services.test.ts",
+  "content_hash": "sha256:e939b1bf2f818dd3824346d7e8ece7f0d74e213496e9938a640b8daaa0b87345"
+}

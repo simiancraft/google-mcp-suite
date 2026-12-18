@@ -1,0 +1,23 @@
+5909affc5d1936cd35422e40b18c43958af67335
+TMPDIR="$PWD" bun probe.mts
+initialize {"name":"tasks","title":"Google Tasks (google-mcp-suite)","version":"1.76.1","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Tasks MCP server for task lists and tasks."}
+tools/list {"tools":[]}
+
+probe.mts
+import { fakeCredentials } from './src/lib/testing/fake-credentials.ts'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import assert from 'node:assert/strict'
+const restore = fakeCredentials('proof347')
+const client = new Client({name:'proof',version:'1'})
+try {
+ await client.connect(new StdioClientTransport({command:'node',args:['dist/tasks/index.js'],env:{PATH:process.env.PATH!, GOOGLE_MCP_DIR:process.env.GOOGLE_MCP_DIR!,GOOGLE_MCP_ACCOUNT:'proof347'}}))
+ const info = client.getServerVersion()
+ console.log('initialize', JSON.stringify(info))
+ assert.equal(info?.name,'tasks')
+ const result = await client.listTools()
+ console.log('tools/list',JSON.stringify(result))
+ assert.deepEqual(result,{tools:[]})
+} finally {await client.close(); restore()}
+
+Exit 0

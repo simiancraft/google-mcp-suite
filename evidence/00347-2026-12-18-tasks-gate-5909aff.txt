@@ -1,0 +1,22 @@
+5909affc5d1936cd35422e40b18c43958af67335
+bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1565 files in 156ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+Authorizing: plain
+→ plain
+  done.
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+→ plain
+File                                                               | % Funcs | % Lines | Uncovered Line #s
+All files                                                          |  100.00 |  100.00 |
+ 1613 pass
+ 0 fail
+ 23720 expect() calls
+Ran 1613 tests across 368 files. [3.63s]
+$ knip
+Exit 0

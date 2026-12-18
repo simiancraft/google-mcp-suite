@@ -1,0 +1,41 @@
+5909affc5d1936cd35422e40b18c43958af67335
+bun test src/tasks src/auth/config.test.ts src/doctor/services.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/auth/config.test.ts:
+(pass) loadConfig > defaults the dir and derives paths under it [1.18ms]
+(pass) loadConfig > honors a dir override and threads it through derived paths [0.04ms]
+(pass) loadConfig > treats empty/whitespace values as unset [0.02ms]
+(pass) loadConfig > surfaces the token override and account when set [0.02ms]
+(pass) loadConfig > ignores unrelated environment keys [0.01ms]
+(pass) resolveAccount > returns the explicit account [0.19ms]
+(pass) resolveAccount > falls back to GOOGLE_MCP_ACCOUNT [0.02ms]
+(pass) resolveAccount > throws when no account is available [0.05ms]
+(pass) resolveAccount > rejects path-traversal and separator characters [0.14ms]
+(pass) resolveAccount > accepts emails and simple slugs [0.02ms]
+(pass) tokenPath > honors the GOOGLE_MCP_TOKEN override [0.02ms]
+(pass) tokenPath > derives a per-account path by default [0.02ms]
+(pass) includes Slides read and write access in the shared grant
+(pass) includes Tasks read and write access in the shared grant
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.12ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.02ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.01ms]
+(pass) SERVICES registration > attributes the presentations scope to the planned Slides API [0.03ms]
+(pass) SERVICES registration > attributes the tasks scope to the planned Tasks API [0.01ms]
+(pass) SERVICES registration > every implemented service has a live probe [0.02ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.04ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.01ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.04ms]
+
+src/tasks/service.test.ts:
+(pass) registers Tasks with shared OAuth and an empty operation surface [0.02ms]
+(pass) builds the Tasks client from the bound account’s stored credentials [1.47ms]
+
+ 25 pass
+ 0 fail
+ 55 expect() calls
+Ran 25 tests across 3 files. [65.00ms]
+
+Exit 0

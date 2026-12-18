@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "backend",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/tasks",
+    "src/auth",
+    "src/doctor",
+    "src/lib",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "5909affc5d1936cd35422e40b18c43958af67335",
+  "capture_method": "TMPDIR=\"$PWD\" bun probe.mts",
+  "content_hash": "sha256:37f588d072970129a8b9344b880a7d16344fea29dbd30adbedd86b44c8264375"
+}

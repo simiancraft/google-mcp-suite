@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "backend",
+    "plan"
+  ],
+  "covered_paths": [
+    "add-tasks-service.md"
+  ],
+  "capture_commit": "dd6956206f0cffa19058be984d934a9651a7abed",
+  "capture_method": "bun run check",
+  "content_hash": "sha256:f1d837142093b49b4486bf4059f63d2f61d1ac1a9f2e740051df91e6b41285e9"
+}

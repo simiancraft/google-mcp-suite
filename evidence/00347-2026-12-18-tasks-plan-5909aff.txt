@@ -1,0 +1,62 @@
+dd6956206f0cffa19058be984d934a9651a7abed
+bun run check
+Survey #159 matches all 12 tool names, URLs, and hint tuples.
+[complete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/complete_task) 0010
+[create_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/create_task) 0000
+[create_task_list](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/create_task_list) 0000
+[delete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/delete_task) 0110
+[get_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/get_task) 1010
+[list_task_lists](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/list_task_lists) 1010
+[list_tasks](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/list_tasks) 1010
+[move_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/move_task) 0010
+[uncomplete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/uncomplete_task) 0010
+[undelete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task) 0010
+[update_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/update_task) 0010
+[update_task_list](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/update_task_list) 0010
+14 distinct REST dispositions
+tasklists.list tasklists.get tasklists.insert tasklists.patch tasklists.update tasklists.delete tasks.list tasks.get tasks.insert tasks.patch tasks.update tasks.move tasks.delete tasks.clear
+bun install v1.4.4 (38afee6c8)
++ @biomejs/biome@2.6.11
++ @semantic-release/changelog@8.0.0
++ @semantic-release/git@12.0.0
++ @semantic-release/npm@14.0.0
++ @types/addressparser@1.0.3
++ @types/bun@1.4.5
++ conventional-changelog-conventionalcommits@10.4.1
++ fast-check@5.0.1
++ knip@6.56.2
++ semantic-release@26.0.2
++ typescript@7.1.2
++ @googleapis/calendar@20.2.0
++ @googleapis/docs@14.1.1
++ @googleapis/drive@28.0.0
++ @googleapis/gmail@22.2.0
++ @googleapis/sheets@18.3.0
++ @googleapis/slides@10.1.1
++ @modelcontextprotocol/sdk@1.32.3
++ addressparser@1.0.1
++ google-auth-library@11.4.1
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+435 packages installed [71.00ms]
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1558 files in 145ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+Authorizing: plain
+→ plain
+  done.
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+→ plain
+File                                                               | % Funcs | % Lines | Uncovered Line #s
+All files                                                          |  100.00 |  100.00 |
+ 1609 pass
+ 0 fail
+ 23682 expect() calls
+Ran 1609 tests across 367 files. [3.70s]
+$ knip
+Exit 0
