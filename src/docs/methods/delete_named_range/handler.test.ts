@@ -49,18 +49,21 @@ describe('delete_named_range', () => {
     ).toBe(false);
   });
 
-  it('targets multiple tabs at the request level', async () => {
-    const captured: Captured = {};
-    const tabsCriteria = { tabIds: ['t.1', 't.2'] };
-    const request = { name: 'summary', tabsCriteria };
-    const args = schema.input.parse({ documentId: 'D1', ...request });
-    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
-    expect(captured.params).toStrictEqual({
-      documentId: 'D1',
-      requestBody: { requests: [{ deleteNamedRange: request }] },
-    });
-    schema.output.parse(result);
-  });
+  it.each([{ namedRangeId: 'nr-1' }, { name: 'summary' }])(
+    'preserves %j when targeting multiple tabs',
+    async (selector) => {
+      const captured: Captured = {};
+      const tabsCriteria = { tabIds: ['t.1', 't.2'] };
+      const request = { ...selector, tabsCriteria };
+      const args = schema.input.parse({ documentId: 'D1', ...request });
+      const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+      expect(captured.params).toStrictEqual({
+        documentId: 'D1',
+        requestBody: { requests: [{ deleteNamedRange: request }] },
+      });
+      schema.output.parse(result);
+    },
+  );
 
   it('rejects malformed tabsCriteria', () => {
     for (const tabsCriteria of [
