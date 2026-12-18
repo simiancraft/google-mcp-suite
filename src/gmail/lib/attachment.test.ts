@@ -117,6 +117,16 @@ describe('loadAttachments', () => {
     );
   });
 
+  it('loads a file over 25 MiB whose encoded message still fits the cap', async () => {
+    const dir = await tempDir();
+    const path = join(dir, 'large.bin');
+    await writeFile(path, Buffer.alloc(25 * 1024 * 1024 + 1));
+    const attachments = await loadAttachments([{ path }]);
+    const bytes = buildMessageBytes({ from: 'me@example.com', to: ['a@b.com'], attachments });
+    expect(bytes.byteLength).toBeLessThan(MAX_MESSAGE_BYTES);
+    expect(bytes.toString()).toContain('Content-Disposition: attachment; filename="large.bin"');
+  });
+
   it('refuses an oversize file on its stat size, before buffering it', async () => {
     const dir = await tempDir();
     const path = join(dir, 'sparse.bin');
@@ -143,14 +153,4 @@ describe('ATTACHMENTS_PARAM_DESCRIPTION', () => {
   it('states the cap with the shared label, derived from the constant', () => {
     expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(capLabel(MAX_MESSAGE_BYTES));
   });
-});
-
-it('uploads an attachment above the former decoded cap when the MIME message fits', async () => {
-  const dir = await tempDir();
-  const path = join(dir, 'large.bin');
-  await writeFile(path, Buffer.alloc(25 * 1024 * 1024 + 1));
-  const attachments = await loadAttachments([{ path }]);
-  const bytes = buildMessageBytes({ from: 'me@example.com', to: ['a@b.com'], attachments });
-  expect(bytes.byteLength).toBeLessThan(35 * 1024 * 1024);
-  expect(bytes.toString()).toContain('Content-Disposition: attachment; filename="large.bin"');
 });
