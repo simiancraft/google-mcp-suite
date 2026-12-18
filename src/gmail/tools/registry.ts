@@ -1,5 +1,7 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { AnyOperation } from '../../lib/operation.js';
+import { apply_sensitive_message_label } from './apply_sensitive_message_label/index.js';
+import { apply_sensitive_thread_label } from './apply_sensitive_thread_label/index.js';
 import { create_draft } from './create_draft/index.js';
 import { create_label } from './create_label/index.js';
 import { forward } from './forward/index.js';
@@ -34,6 +36,8 @@ export const tools = {
   label_thread,
   unlabel_message,
   unlabel_thread,
+  apply_sensitive_message_label,
+  apply_sensitive_thread_label,
   mark_thread_spam,
   unmark_thread_spam,
 } satisfies Record<string, AnyOperation<gmail_v1.Gmail>>;
