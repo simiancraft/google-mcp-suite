@@ -1,3 +1,13 @@
+## [1.64.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.63.0...v1.64.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA get_draft with message format selection ([09aa240](https://github.com/simiancraft/google-mcp-suite/commit/09aa24068de1069768cd49824d9889b38a815e43))
+
+### Bug Fixes
+
+* **gmail:** exclude attachment subtrees from get_draft bodies ([2a1e646](https://github.com/simiancraft/google-mcp-suite/commit/2a1e6461068c4d9ff670a48a4896e443e381037f))
+
 ## [1.63.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.62.0...v1.63.0) (2026-12-18)
 
 ### Features
