@@ -1,3 +1,14 @@
+## [1.41.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.40.0...v1.41.0) (2026-12-18)
+
+### Features
+
+* **docs:** support request-level tab selectors on eight writes ([005286e](https://github.com/simiancraft/google-mcp-suite/commit/005286eb70da5347595c701d9f6abf40201120bc))
+
+### Documentation
+
+* **docs:** limit write guidance to request-level tab selectors ([27d3baa](https://github.com/simiancraft/google-mcp-suite/commit/27d3baaa91f958329a30df8ad7e47d4be10602d0))
+* **docs:** restore original table instruction wrapping ([031b44f](https://github.com/simiancraft/google-mcp-suite/commit/031b44f8cc312a5f5a3ddb68b17c834595c6d42f))
+
 ## [1.40.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.39.0...v1.40.0) (2026-12-18)
 
 ### Features
