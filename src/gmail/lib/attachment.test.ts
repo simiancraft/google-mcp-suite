@@ -2,13 +2,14 @@ import { describe, expect, it } from 'bun:test';
 import { mkdir, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { capLabel } from '../../lib/limits.js';
 import {
   ATTACHMENTS_PARAM_DESCRIPTION,
   foldBase64,
   loadAttachments,
   mimeTypeForExtension,
 } from './attachment.js';
-import { MESSAGE_CAP_LABEL } from './limits.js';
+import { MAX_MESSAGE_BYTES } from './limits.js';
 import { buildMessageBytes } from './message.js';
 
 async function tempDir(): Promise<string> {
@@ -112,7 +113,7 @@ describe('loadAttachments', () => {
 
     // Each file fits alone; together they cross the ceiling.
     await expect(loadAttachments([{ path: big }, { path: small }])).rejects.toThrow(
-      /encoded attachments alone.*36700160 bytes/,
+      /^The encoded attachment total is \d+ bytes; this server caps compose uploads at 36700160 bytes \(35 MiB\)\.$/,
     );
   });
 
@@ -124,7 +125,7 @@ describe('loadAttachments', () => {
     // check were missing, readFile would try to buffer 8 GiB here.
     await truncate(path, 8 * 1024 * 1024 * 1024);
 
-    await expect(loadAttachments([{ path }])).rejects.toThrow(/message limit/);
+    await expect(loadAttachments([{ path }])).rejects.toThrow(/caps compose uploads/);
   });
 
   it('refuses a path that is not a regular file', async () => {
@@ -140,7 +141,7 @@ describe('loadAttachments', () => {
 
 describe('ATTACHMENTS_PARAM_DESCRIPTION', () => {
   it('states the cap with the shared label, derived from the constant', () => {
-    expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(MESSAGE_CAP_LABEL);
+    expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(capLabel(MAX_MESSAGE_BYTES));
   });
 });
 

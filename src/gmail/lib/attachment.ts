@@ -1,9 +1,10 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
+import { assertWithinCap, capLabel } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
 import { headerParamSafe } from './headers.js';
-import { assertWithinMessageCap, MESSAGE_CAP_LABEL } from './limits.js';
+import { MAX_MESSAGE_BYTES } from './limits.js';
 
 /**
  * Extension -> MIME type for the attachment types agents actually send.
@@ -48,7 +49,7 @@ const FALLBACK_MIME_TYPE = 'application/octet-stream';
 export const ATTACHMENTS_PARAM_DESCRIPTION =
   'Local files to attach; the server reads each path and assembles the MIME message. ' +
   'Attachments are delivered as downloads, not inline images (no cid: references). ' +
-  `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${MESSAGE_CAP_LABEL}; ` +
+  `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}; ` +
   'base64 inflates attachments by about 37%, so roughly 25 MiB of files fit.';
 
 /** MIME type for a filename, by extension; octet-stream when unrecognized. */
@@ -70,6 +71,12 @@ export type MimeAttachment = { filename: string; contentType: string; data: stri
 export function foldBase64(base64: string): string {
   return base64.match(/.{1,76}/g)?.join('\r\n') ?? '';
 }
+
+const CAP_OPTIONS = {
+  limit: MAX_MESSAGE_BYTES,
+  subject: 'The encoded attachment total',
+  action: 'compose uploads',
+} as const;
 
 /** Encoded attachment bytes, including RFC 2045 line folding. */
 function encodedSize(size: number): number {
@@ -100,12 +107,12 @@ export async function loadAttachments(
         throw new Error(`Attachment path ${spec.path} is not a regular file.`);
       }
       total += encodedSize(stats.size);
-      assertWithinMessageCap(total, 'The encoded attachments alone');
+      assertWithinCap(total, CAP_OPTIONS);
       bytes = await file.readFile();
       // Re-check what actually arrived: a file that grew between stat and
       // read must not slip past the ceiling the stat check enforced.
       total += encodedSize(bytes.byteLength) - encodedSize(stats.size);
-      assertWithinMessageCap(total, 'The encoded attachments alone');
+      assertWithinCap(total, CAP_OPTIONS);
     } finally {
       await file.close();
     }

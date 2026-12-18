@@ -8,8 +8,8 @@ import {
   untrustedContentInstructions,
   vocabularyInstructions,
 } from '../lib/instructions.js';
-
-import { MESSAGE_CAP_LABEL } from './lib/limits.js';
+import { capLabel } from '../lib/limits.js';
+import { MAX_MESSAGE_BYTES } from './lib/limits.js';
 
 export const instructions =
   identityInstructions('Gmail account') +
@@ -27,4 +27,4 @@ export const instructions =
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
   'server process reads when it assembles the outgoing message. ' +
-  `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${MESSAGE_CAP_LABEL}.`;
+  `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`;

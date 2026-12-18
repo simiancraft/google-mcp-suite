@@ -1,13 +1,14 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import addressparser from 'addressparser';
 import { createMimeMessage } from 'mail-mime-builder';
+import { assertWithinCap } from '../../lib/limits.js';
 import type { Optional } from '../../lib/optionality.js';
 import type { Draft } from '../entities/Draft.js';
 import type { EmailAddress } from '../entities/EmailAddress.js';
 import type { Message } from '../entities/Message.js';
 import type { MimeAttachment } from './attachment.js';
 import { headerParamSafe, stripBreaks } from './headers.js';
-import { assertWithinMessageCap } from './limits.js';
+import { MAX_MESSAGE_BYTES } from './limits.js';
 import { encodeQuotedPrintable } from './quoted-printable.js';
 
 /**
@@ -292,7 +293,11 @@ export function buildMessageBytes(args: {
     });
   }
   const bytes = Buffer.from(msg.asRaw());
-  assertWithinMessageCap(bytes.byteLength);
+  assertWithinCap(bytes.byteLength, {
+    limit: MAX_MESSAGE_BYTES,
+    subject: 'The encoded message',
+    action: 'compose uploads',
+  });
   return bytes;
 }
 

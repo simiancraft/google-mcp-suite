@@ -221,8 +221,9 @@ valid-looking default. (Calendar's open-string output fields, e.g.
 in-memory lookups miss soft (`utils/lookup.ts` `ownLookup` for plain-object
 maps with caller-influenced keys; `utils/narrow.ts` `narrow` for output
 enums), boundary I/O fails loud (`utils/json.ts` `readJsonFile` parses and
-validates on-disk JSON in one step; `limits.ts` `assertWithinDownloadCap`
-refuses oversize transfers), and `callOperation`'s envelope catches whatever
+validates on-disk JSON in one step; `limits.ts` `assertWithinCap` refuses
+oversize transfers against the shared `MAX_DOWNLOAD_BYTES` or a service's own
+upstream limit, like Gmail's `MAX_MESSAGE_BYTES`), and `callOperation`'s envelope catches whatever
 throws (`utils/error.ts` `errorMessage` renders it). `optionality.ts` owns
 the optionality policy: `Optional<T>` is the suite's spelling of "may be
 absent," and `forGoogle` reconciles it with Google's generated types at every

@@ -113,7 +113,9 @@ describe('send_message', () => {
         to: ['x@example.com'],
         htmlBody: 'a'.repeat(35 * 1024 * 1024),
       }),
-    ).rejects.toThrow(/The encoded message is \d+ bytes; Gmail's message limit is 36700160 bytes/);
+    ).rejects.toThrow(
+      /The encoded message is \d+ bytes; this server caps compose uploads at 36700160 bytes/,
+    );
     expect(captured.bytes).toBeUndefined();
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
 import fc from 'fast-check';
-import { assertWithinMessageCap, MAX_MESSAGE_BYTES } from './limits.js';
+import { MAX_MESSAGE_BYTES } from './limits.js';
 import {
   buildMessageBytes,
   buildRawMessage,
@@ -462,13 +462,6 @@ describe('projectDraft', () => {
 });
 
 describe('message upload limit', () => {
-  it('accepts the limit and rejects one byte more with both sizes', () => {
-    expect(() => assertWithinMessageCap(MAX_MESSAGE_BYTES)).not.toThrow();
-    expect(() => assertWithinMessageCap(MAX_MESSAGE_BYTES + 1)).toThrow(
-      "The encoded message is 36700161 bytes; Gmail's message limit is 36700160 bytes (35 MiB).",
-    );
-  });
-
   /**
    * ASCII lines of at most 76 characters, which quoted-printable leaves as
    * they are, joined by line breaks (CRLF on the wire): `size` encoded bytes.
@@ -485,7 +478,7 @@ describe('message upload limit', () => {
     return lines.join('\n');
   }
 
-  it('measures the complete encoded MIME bytes, including headers and body', () => {
+  it('accepts exactly the limit in complete encoded MIME bytes and refuses one more', () => {
     const random = spyOn(Math, 'random').mockReturnValue(0.5);
     try {
       const args = { from: 'me@example.com', to: ['a@b.com'], subject: 'Größe' };
@@ -494,7 +487,10 @@ describe('message upload limit', () => {
       expect(buildMessageBytes({ ...args, htmlBody }).byteLength).toBe(MAX_MESSAGE_BYTES);
       expect(() =>
         buildMessageBytes({ ...args, htmlBody: encodedFiller(MAX_MESSAGE_BYTES - overhead + 1) }),
-      ).toThrow('The encoded message is 36700161 bytes');
+      ).toThrow(
+        'The encoded message is 36700161 bytes; this server caps compose uploads at ' +
+          '36700160 bytes (35 MiB).',
+      );
     } finally {
       random.mockRestore();
     }

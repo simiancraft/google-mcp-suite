@@ -1,4 +1,5 @@
-import { MESSAGE_CAP_LABEL } from '../../lib/limits.js';
+import { capLabel } from '../../../lib/limits.js';
+import { MAX_MESSAGE_BYTES } from '../../lib/limits.js';
 import { gmailOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
@@ -13,7 +14,7 @@ import { schema } from './schema.js';
 export const create_draft = gmailOperation({
   description:
     'Create a draft email, optionally attaching local files. ' +
-    `The complete MIME-encoded message is capped at ${MESSAGE_CAP_LABEL}.`,
+    `The complete MIME-encoded message is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`,
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
