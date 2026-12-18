@@ -201,6 +201,20 @@ export async function runAuthFlow(
     });
 
     await new Promise<void>((resolve, reject) => {
+      // The flow settles once, and only one callback may exchange its code:
+      // a later hit answers 409 instead of failing the exchange in flight,
+      // and an exchange that outlives the flow (timeout) writes nothing.
+      let settled = false;
+      let exchanging = false;
+      const settle = (err?: unknown) => {
+        if (settled) return;
+        settled = true;
+        if (err) {
+          reject(err);
+        } else {
+          resolve();
+        }
+      };
       server.on('request', async (req, res) => {
         // Absolute-form request targets reach req.url verbatim, and an
         // unparseable one (proxy-style "GET http:// HTTP/1.1") would throw in
@@ -220,14 +234,15 @@ export async function runAuthFlow(
           res.end();
           return;
         }
+        if (settled || exchanging) {
+          res.writeHead(409);
+          res.end('This authorization is already being completed.');
+          return;
+        }
         const finish = (status: number, body: string, err?: unknown) => {
           res.writeHead(status);
           res.end(body);
-          if (err) {
-            reject(err);
-          } else {
-            resolve();
-          }
+          settle(err);
         };
         const params = requested.searchParams;
         if (params.get('state') !== state) {
@@ -243,8 +258,16 @@ export async function runAuthFlow(
           );
           return;
         }
+        exchanging = true;
         try {
           const { tokens } = await client.getToken({ code, codeVerifier });
+          if (settled) {
+            // The flow already timed out and released the lock; another flow
+            // may own the token file now.
+            res.writeHead(410);
+            res.end('This authorization timed out; rerun doctor auth.');
+            return;
+          }
           mkdirSync(config.tokensDir, { recursive: true, mode: 0o700 });
           // mkdir's mode applies only on create; tighten a pre-existing dir so
           // token filenames (account labels) stay unreadable to other users.
@@ -261,9 +284,9 @@ export async function runAuthFlow(
         }
       });
       timer = setTimeout(() => {
-        reject(new Error(`Authorization timed out after ${timeoutMs}ms; rerun doctor auth.`));
+        settle(new Error(`Authorization timed out after ${timeoutMs}ms; rerun doctor auth.`));
       }, timeoutMs);
-      server.on('error', reject);
+      server.on('error', settle);
       console.error(`Visit this URL to authorize ${acct}:\n${authUrl}`);
       // The URL is already printed, so a failed open is not a dead end: log it
       // and keep waiting for the callback.

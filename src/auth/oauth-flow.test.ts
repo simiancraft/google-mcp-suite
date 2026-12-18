@@ -62,6 +62,26 @@ async function hitCallback(port: number, query: string): Promise<number> {
   throw new Error('callback server never came up');
 }
 
+/**
+ * A token exchange held open until `release()`; `started` resolves once the
+ * flow has called it, so a test can act while the exchange is in flight.
+ */
+function heldExchange() {
+  let release = () => {};
+  let markStarted = () => {};
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  const spy = spyOn(OAuth2Client.prototype, 'getToken').mockImplementation(
+    (() =>
+      new Promise((resolve) => {
+        release = () => resolve({ tokens: { access_token: 'a', refresh_token: 'r' } });
+        markStarted();
+      })) as never,
+  );
+  return { spy, started, release: () => release() };
+}
+
 describe('runAuthFlow', () => {
   it('exchanges the code and writes a 0600 token', async () => {
     const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
@@ -452,6 +472,50 @@ describe('runAuthFlow', () => {
     );
     expect((await rejection)?.message).toMatch(/timed out/);
     expect(existsSync(path.join(dir, 'tokens', '.auth.lock'))).toBe(false);
+  });
+
+  it('answers a second callback with 409 while the first exchanges its code', async () => {
+    const held = heldExchange();
+    const { url, openBrowser } = captureAuthUrl();
+    try {
+      const flow = runAuthFlow('acct', { port: 0, openBrowser });
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      const first = hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`);
+      await held.started;
+      expect(await hitCallback(port, '?code=attacker&state=wrong')).toBe(409);
+      held.release();
+      expect(await first).toBe(200);
+      await flow;
+      expect(JSON.parse(readFileSync(path.join(dir, 'token.json'), 'utf8')).refresh_token).toBe(
+        'r',
+      );
+    } finally {
+      held.spy.mockRestore();
+    }
+  });
+
+  it('writes no token when the flow times out during the exchange', async () => {
+    const held = heldExchange();
+    const { url, openBrowser } = captureAuthUrl();
+    try {
+      const rejection = runAuthFlow('acct', { port: 0, openBrowser, timeoutMs: 300 }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      const callback = hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`);
+      await held.started;
+      expect((await rejection)?.message).toMatch(/timed out/);
+      held.release();
+      expect(await callback).toBe(410);
+      expect(existsSync(path.join(dir, 'token.json'))).toBe(false);
+    } finally {
+      held.spy.mockRestore();
+    }
   });
 
   it('rejects when the token exchange fails', async () => {

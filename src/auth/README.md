@@ -72,6 +72,10 @@ port to be free, whatever the client kind; `--port 0` asks the OS for one,
 which only a Desktop client can use, so a web client is refused before
 anything binds. The bound port is printed before browser consent starts.
 
+Only one callback completes a flow. Once a request with the right `state`
+starts exchanging its code, any later request to the callback gets 409, and an
+exchange still running when the flow times out writes no token.
+
 ### One flow at a time
 
 A consent flow holds `tokens/.auth.lock` from before it binds the callback
