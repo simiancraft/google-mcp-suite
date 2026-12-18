@@ -1,0 +1,97 @@
+70e7c00731c7d08e42832664a7dc6b39379497df
+1.4.4
+$ bun test src/drive (excerpt)
+src/drive/tools/share_file/handler.test.ts:
+(pass) share_file > transcribes the GA source and hints [0.45ms]
+(pass) share_file > notifies a new user [0.65ms]
+(pass) share_file > notifies a new group [0.05ms]
+(pass) share_file > returns a browser link without enabling discovery or sending email [0.09ms]
+(pass) share_file > upgrades an existing public grant on a later page [0.10ms]
+(pass) share_file > preserves stronger roles even when updating expiration [0.10ms]
+(pass) share_file > rejects invalid recipients and expiring public links before calling Drive [0.07ms]
+(pass) share_file > fails before writing if link or grant metadata is missing [0.07ms]
+
+ 127 pass
+ 0 fail
+ 716 expect() calls
+Ran 127 tests across 45 files. [163.00ms]
+$ bun test --coverage --coverage-reporter=lcov (excerpt)
+src/drive/tools/share_file/handler.test.ts:
+(pass) share_file > transcribes the GA source and hints [0.32ms]
+(pass) share_file > notifies a new user [0.56ms]
+(pass) share_file > notifies a new group [0.03ms]
+(pass) share_file > returns a browser link without enabling discovery or sending email [0.08ms]
+(pass) share_file > upgrades an existing public grant on a later page [0.09ms]
+(pass) share_file > preserves stronger roles even when updating expiration [0.09ms]
+(pass) share_file > rejects invalid recipients and expiring public links before calling Drive [0.07ms]
+(pass) share_file > fails before writing if link or grant metadata is missing [0.06ms]
+
+ 1485 pass
+ 0 fail
+ 22379 expect() calls
+Ran 1485 tests across 353 files. [3.46s]
+Live observations (no separate controlled email recipient available)
+2026-12-18T13:21:29.433Z {
+  fileId: "1pdPB4ThHcg7c8bcL31SJ0Zw6GxTgtZywwTb7wZhTOwU",
+}
+[ "owner" ]
+Drive REST v3 Permission has no Chat space grantee.
+[ "owner" ]
+create {
+  type: "anyone",
+  role: "reader",
+  allowFileDiscovery: false,
+} notification option undefined
+requested reader matches webViewLink true
+[
+  {
+    id: "anyoneWithLink",
+    type: "anyone",
+    role: "reader",
+    allowFileDiscovery: false,
+  }, "owner"
+]
+requested commenter matches webViewLink true
+[
+  {
+    id: "anyoneWithLink",
+    type: "anyone",
+    role: "commenter",
+    allowFileDiscovery: false,
+  }, "owner"
+]
+requested reader matches webViewLink true
+[
+  {
+    id: "anyoneWithLink",
+    type: "anyone",
+    role: "commenter",
+    allowFileDiscovery: false,
+  }, "owner"
+]
+delete 204
+get 404
+Capture script
+import {service} from '../src/drive/service'
+import {handler} from '../src/drive/tools/share_file/handler'
+import {schema} from '../src/drive/tools/share_file/schema'
+const d=await service.client('agents')
+const {id:fileId,webViewLink}=(await d.files.create({requestBody:{name:'issue-184-'+crypto.randomUUID(),mimeType:'application/vnd.google-apps.document'},fields:'id,webViewLink'})).data
+console.log(new Date(),{fileId})
+try{
+const list=async()=>console.log((await d.permissions.list({fileId,fields:'permissions(id,type,role,allowFileDiscovery)'})).data.permissions.map(p=>p.type==='anyone'?p:p.role))
+await list()
+const call=async args=>schema.output.parse(await handler(d,schema.input.parse({fileId,...args})))
+try{await call({chatSpaceId:'spaces/test184',role:'reader'})}catch(e){console.log(e.message)}
+await list()
+const create=d.permissions.create.bind(d.permissions)
+d.permissions.create=async params=>{console.log('create',params.requestBody,'notification option',params.sendNotificationEmail);return create(params)}
+for(const role of ['reader','commenter','reader']){
+const result=await call({permissionId:'anyoneWithLink',role})
+console.log('requested',role,'matches webViewLink',!!webViewLink&&result.shareableLink===webViewLink)
+await list()
+}
+} catch(e){console.log(e.status,e.errors?.[0]?.reason)} finally{
+console.log('delete',(await d.files.delete({fileId})).status)
+try{console.log('get',(await d.files.get({fileId})).status)}catch(e){console.log('get',e.response?.status)}
+}
