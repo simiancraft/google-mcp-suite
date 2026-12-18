@@ -32,6 +32,13 @@ The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **[`request_access`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access) is omitted.**
+  The caller requests a role on a file and can include a message for the owner.
+  Drive v3 [`accessproposals`](https://developers.google.com/workspace/drive/api/reference/rest/v3/accessproposals)
+  exposes only `get`, `list`, and `resolve` for existing proposals. The
+  [v3 discovery document](https://www.googleapis.com/discovery/v1/apis/drive/v3/rest)
+  lists no method to submit a new request. [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
+  grants access directly.
 - **`get_file_permissions` omits `chatSpaceId`.** The [MCP Permission](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_permissions#Permission)
   includes this optional string, but the [REST v3 Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
   exposes no Chat space resource name. The output schema accepts it, and the
