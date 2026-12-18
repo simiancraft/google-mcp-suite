@@ -1,0 +1,17 @@
+{
+  "capture_commit": "9d746606b4103c42b1981dda3ae110eeddc76868",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/drive (excerpts), and bun .proof180/live.ts (included)",
+  "scope_tags": [
+    "drive",
+    "tests",
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/tools/download_file_content/schema.ts",
+    "src/drive/tools/download_file_content/handler.test.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/COVERAGE.md"
+  ],
+  "content_hash": "sha256:05768669c05bf025cacee7a327696dd54ddf2f12933c91efd0769cd8a9820d77"
+}
