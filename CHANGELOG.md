@@ -1,3 +1,9 @@
+## [1.46.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.0...v1.46.1) (2026-12-18)
+
+### Documentation
+
+* **sheets:** define GA wire migration and compare tool annotations ([c8d96fd](https://github.com/simiancraft/google-mcp-suite/commit/c8d96fde1e49250ff79c4fa87c0255b04caa5a4b))
+
 ## [1.46.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.45.0...v1.46.0) (2026-12-18)
 
 ### Features
