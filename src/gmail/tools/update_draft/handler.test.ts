@@ -152,7 +152,6 @@ it('updates one list, preserves reply metadata and both bodies, and returns the 
   const mime = f.decoded();
   for (const field of [
     'To: <a@example.com>',
-    'Cc: <new@example.com>',
     'Bcc: <c@example.com>',
     'Subject: =?utf-8?B?b2xk?=',
     'In-Reply-To: <p@example.com>',
@@ -161,7 +160,7 @@ it('updates one list, preserves reply metadata and both bodies, and returns the 
     '<p>old</p>',
   ])
     expect(mime).toContain(field);
-  expect(mime).not.toContain('b@example.com');
+  expect(mime.match(/^Cc: .*$/gm)).toEqual(['Cc: <new@example.com>']);
   expect(mime).not.toContain('private file');
   expect(mime).not.toContain('secret.txt');
   expect(schema.output.parse(result)).toMatchObject({
