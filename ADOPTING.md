@@ -136,10 +136,8 @@ google-mcp-doctor                # all accounts authorized and reachable?
 (Skipping the roster also works: `doctor auth you@example.com` makes the bare
 email its own label, and the instance names in step 4 then carry the email.)
 
-The agent runs `google-mcp-doctor auth <account>` itself, one account at a time.
-The command opens the person's browser and waits for the loopback callback;
-the person only approves the consent screen. Rerun `google-mcp-doctor` afterward.
-Use the same flow to recover from expired or revoked tokens (`invalid_grant`).
+An agent runs these `google-mcp-doctor auth` commands itself, and the person
+only approves consent; see [Agents run this](./src/doctor/README.md#agents-run-this).
 
 At each consent, the browser's account chooser must pick the email that
 matches the label being authorized. The login hint preselects it, but a

@@ -44,10 +44,8 @@ All are read lazily, so a host can set them before calling:
 
 ## Authorize an account
 
-The agent runs `google-mcp-doctor auth <account>` itself, one account at a time.
-The command opens the person's browser and waits for the loopback callback;
-the person only approves the consent screen. Rerun `google-mcp-doctor` afterward.
-Use the same flow to recover from expired or revoked tokens (`invalid_grant`).
+The agent runs `google-mcp-doctor auth <account>` itself, and the person only
+approves consent; see [Agents run this](../doctor/README.md#agents-run-this).
 
 A service also exposes the flow through its `auth` subcommand (it calls `runAuthFlow`):
 
@@ -55,7 +53,8 @@ A service also exposes the flow through its `auth` subcommand (it calls `runAuth
 GOOGLE_MCP_ACCOUNT=you@example.com google-mcp-gmail auth
 ```
 
-This opens a browser consent screen and stores the token; re-run once per account.
+This prints the consent URL, tries to open a browser on it, and stores the token;
+re-run once per account.
 Adding a service's scopes later forces re-consent of every account (Google issues a
 refresh token only on a fresh grant), which is why `SCOPES` is front-loaded.
 
