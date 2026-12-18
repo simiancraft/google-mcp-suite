@@ -1,0 +1,41 @@
+20d883fb4b7dcfc90050b7c58cc5d3ebc9e5659c
+1.4.4
+bun test --coverage --coverage-reporter=lcov (exit 0)
+
+ 1654 pass
+ 0 fail
+ 24141 expect() calls
+Ran 1654 tests across 373 files. [3.25s]
+bun test src/gmail
+(pass) advertises thread links and counts and keeps previews specific to search [1.43ms]
+(pass) trash_thread > leaves the count unknown when Gmail omits messages [0.14ms]
+(pass) trash_thread > is reversible and trashes the thread [0.13ms]
+(pass) untrash_thread > leaves the count unknown when Gmail omits messages [0.09ms]
+(pass) untrash_thread > removes the thread from the trash [0.07ms]
+(pass) get_thread > filters mixed and HTML-only messages for METADATA_ONLY [0.49ms]
+(pass) get_thread > filters mixed and HTML-only messages for MINIMAL [0.10ms]
+(pass) get_thread > filters mixed and HTML-only messages for PLAIN_TEXT [0.10ms]
+(pass) get_thread > filters mixed and HTML-only messages for MESSAGE_FORMAT_UNSPECIFIED [0.05ms]
+(pass) get_thread > filters mixed and HTML-only messages for the omitted default [0.04ms]
+(pass) get_thread > filters mixed and HTML-only messages for FULL_CONTENT [0.06ms]
+(pass) search_threads > returns thread ids and snippets in one call, with no per-thread fetch [0.25ms]
+(pass) search_threads > omits null or absent thread history IDs [0.09ms]
+
+ 398 pass
+ 0 fail
+ 13415 expect() calls
+Ran 398 tests across 97 files. [1322.00ms]
+bun run capabilities && git diff --exit-code HEAD -- src (exit 0)
+Live Gmail, registered handlers with input and output validation, one inserted multipart message. Only attachment IDs normalized after byte verification.
+omitted addressDisplayNames,attachmentIds,attachments,date,id,plaintextBody,sender,snippet,subject,toRecipients,viewUrl
+MESSAGE_FORMAT_UNSPECIFIED addressDisplayNames,attachmentIds,attachments,date,id,plaintextBody,sender,snippet,subject,toRecipients,viewUrl
+PLAIN_TEXT addressDisplayNames,attachmentIds,attachments,date,id,plaintextBody,sender,snippet,subject,toRecipients,viewUrl
+FULL_CONTENT addressDisplayNames,attachmentIds,attachments,date,htmlBody,id,plaintextBody,sender,snippet,subject,toRecipients,viewUrl
+MINIMAL addressDisplayNames,date,id,sender,snippet,subject,toRecipients,viewUrl
+METADATA_ONLY addressDisplayNames,date,id,sender,toRecipients,viewUrl
+distinct attachment IDs across four reads 4 all resolved to same fixture bytes
+default equality, body and attachment checks, URL, count, historyId, and canonical snippet exclusion passed
+search_threads preview present, empty messages, count absent
+trash_thread TRASH true keys id,messageCount,messages,viewUrl count 1
+untrash_thread TRASH false keys id,messageCount,messages,viewUrl count 1
+inserted message deleted, confirmed 404
