@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "gmail",
+    "mcp",
+    "unit",
+    "live"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/tools/update_message_labels/handler.test.ts",
+    "src/gmail/tools/update_message_labels/handler.ts",
+    "src/gmail/tools/update_message_labels/index.ts",
+    "src/gmail/tools/update_message_labels/schema.ts"
+  ],
+  "capture_commit": "b2e6b08e8689a08fa8ee46d74a68d9d8f6489ecf",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov; bun test src/gmail; compare renderCapabilities and registry counts; MCP in-memory tools/list and tools/call with live Gmail, capture messages.modify arguments, get_message before and after, delete and confirm 404",
+  "content_hash": "sha256:9b24eb6dc90eb80b86542473486107da4559fb9981ee3a5129960d49604156b5"
+}

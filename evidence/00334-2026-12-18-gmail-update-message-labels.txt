@@ -1,0 +1,53 @@
+b2e6b08e8689a08fa8ee46d74a68d9d8f6489ecf
+bun test --coverage --coverage-reporter=lcov (exit 0)
+ 1470 pass
+ 0 fail
+ 22193 expect() calls
+Ran 1470 tests across 351 files. [3.24s]
+SF:src/gmail/tools/update_message_labels/handler.ts
+FNF:1
+FNH:1
+DA:3,1
+DA:6,4
+DA:7,4
+DA:8,4
+DA:10,4
+DA:11,4
+DA:12,4
+DA:13,4
+DA:14,4
+DA:15,4
+LF:10
+LH:10
+end_of_record
+bun test src/gmail (exit 0)
+src/gmail/tools/update_message_labels/handler.test.ts:
+(pass) update_message_labels sends one modify request for addLabelIds and removeLabelIds [0.40ms]
+(pass) update_message_labels sends one modify request for addLabelIds [0.02ms]
+(pass) update_message_labels sends one modify request for removeLabelIds [0.01ms]
+(pass) returns an empty label set when Gmail omits the repeated field [0.05ms]
+(pass) requires a message and at least one permitted label change [0.06ms]
+
+ 333 pass
+ 0 fail
+ 12797 expect() calls
+Ran 333 tests across 89 files. [1327.00ms]
+renderCapabilities matches src/gmail/CAPABILITIES.md: true
+"2026-12-18T13:00:55.775Z"
+"gmail" 71
+"calendar" 33
+"docs" 47
+"drive" 35
+"sheets" 81
+"total" 267
+"tools" 14
+"methods" 57
+"tools/list" 71 {"name":"update_message_labels","description":"Atomically add or remove labels on one message. Supply at least one label ID in addLabelIds or removeLabelIds. TRASH and SPAM are excluded. Returns the updated labels.","inputSchema":{"type":"object","properties":{"messageId":{"type":"string","description":"ID of the message to update."},"addLabelIds":{"description":"System or user label IDs to add, excluding TRASH and SPAM.","type":"array","items":{"type":"string"}},"removeLabelIds":{"description":"System or user label IDs to remove, excluding TRASH and SPAM.","type":"array","items":{"type":"string"}}},"required":["messageId"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{"messageId":{"type":"string","description":"ID of the modified message."},"labelIds":{"type":"array","items":{"type":"string"},"description":"All label IDs on the message after the update."}},"required":["messageId","labelIds"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/update_message_labels"}}
+"insert" "1a2893dc3fb0f97a"
+"get_message" "1a2893dc3fb0f97a" ["UNREAD","INBOX"]
+"messages.modify" {"userId":"me","id":"1a2893dc3fb0f97a","requestBody":{"addLabelIds":["STARRED"],"removeLabelIds":["INBOX"]}}
+"update_message_labels" {"messageId":"1a2893dc3fb0f97a","labelIds":["UNREAD","STARRED"]}
+"modify calls" 1
+"get_message" "1a2893dc3fb0f97a" ["UNREAD","STARRED"]
+"delete" "1a2893dc3fb0f97a" 204
+"get after delete" "1a2893dc3fb0f97a" 404
