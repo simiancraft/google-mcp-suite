@@ -30,8 +30,11 @@ export const instructions =
   'Forwarding address reads show destinations that may receive account mail ' +
   'without enabling forwarding; creating or removing destinations and ' +
   'managing delegates are unavailable under user OAuth. ' +
-  'Start history reads with historyId from get_profile, a message, a thread, or a completed history response; a 404 requires a full resync. ' +
-  'Message insert and import store unsent mail and can create duplicates; import can add calendar meetings, and deleted stores only in Workspace Vault. ' +
+  'Start history reads with historyId from get_profile, a message, a ' +
+  'thread, or a completed history response; a 404 requires a full resync. ' +
+  'Message insert and import store unsent mail and can create duplicates; ' +
+  'import can add calendar meetings, and deleted stores only in Workspace ' +
+  'Vault. ' +
   'Hosted S/MIME and client-side encryption require administrator ' +
   'enablement and specific Workspace editions; self-managed CSE also ' +
   'requires hardware key encryption, and S/MIME writes support only the ' +
