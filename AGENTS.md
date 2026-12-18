@@ -62,7 +62,7 @@ bun test src/gmail       # one area
 bun run typecheck        # tsc --noEmit
 bun run lint             # biome check
 bun run lint:fix         # biome check --write
-bun run build            # tsc -> dist
+bun run build            # tsc -> dist, then mark the bins executable
 bun run capabilities     # regenerate CAPABILITIES.md from the registries
 bun run doctor           # provisioning + auth health (also: doctor status | auth | scopes)
 bun run check            # full pre-PR gate (lint-fix, build, typecheck, test, knip)
