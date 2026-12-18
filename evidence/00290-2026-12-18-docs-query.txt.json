@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "query"
+  ],
+  "covered_paths": [
+    "src/docs/methods/get_document",
+    "src/docs/lib/document.ts",
+    "src/docs/entities/Document.ts",
+    "bun.lock"
+  ],
+  "capture_commit": "8469a2d5ca7ef7022f7b51abc75085b44f758db8",
+  "capture_method": "bun .proof250/query.ts",
+  "content_hash": "sha256:07ebc047e3077154f304330ba8a69ee77337d9c412ab4157e231c1e7c90d3249"
+}

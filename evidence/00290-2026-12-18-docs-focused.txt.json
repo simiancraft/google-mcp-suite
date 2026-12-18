@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "focused"
+  ],
+  "covered_paths": [
+    "src/docs/methods/get_document",
+    "src/docs/lib/document.ts",
+    "src/docs/entities/Document.ts",
+    "bun.lock"
+  ],
+  "capture_commit": "8469a2d5ca7ef7022f7b51abc75085b44f758db8",
+  "capture_method": "bun test src/docs/methods/get_document",
+  "content_hash": "sha256:84bde20db725654fbe10a17742ebe96918ece1770f113ccc9b9c77e64f34d8d9"
+}
