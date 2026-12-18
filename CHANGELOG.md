@@ -1,3 +1,9 @@
+## [1.25.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.2...v1.25.3) (2026-12-18)
+
+### Bug Fixes
+
+* **doctor:** use reported refresh lifetimes and detect rejected grants ([b73d670](https://github.com/simiancraft/google-mcp-suite/commit/b73d670a7ac84fbf9ef9707eb0e1bbd951489e55))
+
 ## [1.25.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.1...v1.25.2) (2026-12-18)
 
 ### Bug Fixes
