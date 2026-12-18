@@ -422,3 +422,102 @@ it('keeps child styles local to the tab, nested cell, and header', async () => {
   expect(cell(cell(child?.content?.[0]))).toEqual(expected(9, true));
   expect(child?.headers?.['h']?.content[0]).toEqual(expected(0, false));
 });
+
+it('resolves inline spans and paragraph anchors in the first tab and a nested tab cell', async () => {
+  const paragraph: docs_v1.Schema$StructuralElement = {
+    startIndex: 9,
+    endIndex: 15,
+    paragraph: {
+      positionedObjectIds: ['p', 'missing'],
+      elements: [
+        { textRun: { content: '😀' } },
+        { startIndex: 11, endIndex: 13, inlineObjectElement: { inlineObjectId: 'i' } },
+        { textRun: { content: 'x\n' } },
+      ],
+    },
+  };
+  const objects = {
+    inlineObjects: {
+      i: {
+        objectId: 'i',
+        inlineObjectProperties: {
+          embeddedObject: {
+            title: 'Photo',
+            description: null,
+            size: { width: { magnitude: 72, unit: 'PT' } },
+            imageProperties: { sourceUri: 'https://example.org/photo', brightness: 0 },
+          },
+        },
+      },
+    },
+    positionedObjects: {
+      p: {
+        objectId: 'p',
+        positionedObjectProperties: {
+          embeddedObject: { title: 'Drawing', embeddedDrawingProperties: {} },
+          positioning: {
+            layout: 'WRAP_TEXT',
+            leftOffset: { magnitude: -4 },
+            topOffset: { magnitude: 0 },
+          },
+        },
+      },
+    },
+  };
+  const cell = { content: [paragraph] };
+  const child = {
+    ...objects,
+    body: { content: [{ table: { tableRows: [{ tableCells: [cell] }] } }] },
+  };
+  for (const tabbed of [false, true]) {
+    const captured: Captured = {};
+    const data = tabbed
+      ? {
+          tabs: [
+            {
+              documentTab: { inlineObjects: { i: { objectId: 'i' } } },
+              childTabs: [{ documentTab: child }],
+            },
+          ],
+        }
+      : { ...objects, body: { content: [paragraph] } };
+    const args = tabbed ? { documentId: 'D', includeTabsContent: true } : { documentId: 'D' };
+    const doc = schema.output.parse(
+      await handler(fakeDocs(captured, { documentId: 'D', ...data }), args),
+    );
+    expect(captured.params).toEqual(args);
+    if (tabbed) {
+      expect(doc.inlineObjects).toBeUndefined();
+      expect(doc.positionedObjects).toBeUndefined();
+      expect(doc.tabs?.[0]?.documentTab?.inlineObjects).toEqual({ i: { objectId: 'i' } });
+    }
+    const view = tabbed ? doc.tabs?.[0]?.childTabs?.[0]?.documentTab : doc;
+    const block = view?.content?.[0];
+    const result = tabbed ? block?.tableRows?.[0]?.cells[0]?.content[0] : block;
+    expect(result?.text).toBe('😀\uFFFC\uFFFCx\n');
+    expect(result?.textRuns?.[1]).toEqual({ startIndex: 13, endIndex: 15, content: 'x\n' });
+    expect(result?.inlineObjectElements).toEqual([
+      { inlineObjectId: 'i', startIndex: 11, endIndex: 13 },
+    ]);
+    expect(result?.positionedObjectIds).toEqual(['p', 'missing']);
+    expect(view?.inlineObjects?.['i']).toEqual({
+      objectId: 'i',
+      inlineObjectProperties: {
+        embeddedObject: {
+          title: 'Photo',
+          size: { width: 72 },
+          imageProperties: { sourceUri: 'https://example.org/photo', brightness: 0 },
+        },
+      },
+    });
+    expect(view?.positionedObjects).toEqual({
+      p: {
+        objectId: 'p',
+        positionedObjectProperties: {
+          embeddedObject: { title: 'Drawing', embeddedDrawingProperties: {} },
+          positioning: { layout: 'WRAP_TEXT', leftOffset: -4, topOffset: 0 },
+        },
+      },
+    });
+  }
+});
