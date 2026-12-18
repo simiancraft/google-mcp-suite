@@ -136,6 +136,50 @@ describe('diagnose', () => {
     log.mockRestore();
   });
 
+  it('flags only the account rejected by a live probe regardless of age', async () => {
+    writeSecret();
+    writeRoster([{ label: 'old' }, { label: 'revoked' }]);
+    writeToken('old', allScopes);
+    writeToken('revoked', allScopes);
+    const services: ServiceInfo[] = [
+      {
+        name: 'test',
+        api: 'test.googleapis.com',
+        scopes: [...SCOPES],
+        implemented: true,
+        probe: async (label) => {
+          if (label === 'revoked') throw { response: { data: { error: 'invalid_grant' } } };
+          return label;
+        },
+      },
+    ];
+    const log = capture();
+    await diagnose({ services, now: Date.now() + 50 * DAY });
+    const out = output(log);
+    expect(out).toMatch(/✓ old .*no fixed expiry/);
+    expect(out).toMatch(/✗ revoked .*invalid_grant/);
+    expect(out).toContain('Next: authorize 1 account');
+    expect(out).not.toContain('All set');
+    log.mockRestore();
+  });
+
+  it('shows a countdown only while a fixed lifetime remains', async () => {
+    writeSecret();
+    writeToken('limited', allScopes);
+    writeFileSync(
+      path.join(dir, 'tokens', 'limited.json'),
+      JSON.stringify({ scope: allScopes, refresh_token_expires_in: 604799 }),
+    );
+    const log = capture();
+    await diagnose({ probe: false, now: Date.now() });
+    expect(output(log)).toContain('6d 23h left');
+    log.mockClear();
+    await diagnose({ probe: false, now: Date.now() + 8 * DAY });
+    expect(output(log)).toContain('expired');
+    expect(output(log)).not.toContain('expired left');
+    log.mockRestore();
+  });
+
   it('notes when there is no authorized account to probe', async () => {
     writeSecret();
     writeRoster([{ label: 'gone' }]);

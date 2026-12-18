@@ -1,12 +1,4 @@
-/**
- * Refresh-token countdown for every known account.
- *
- * In an External + Testing OAuth app, refresh tokens expire 7 days after they
- * are issued. Google does not return an issuance timestamp, so the token file's
- * modification time (written at the end of the consent flow) is the reliable
- * "authorized at" signal. Consumer tokens also carry `refresh_token_expires_in`;
- * when present it is preferred over the flat 7-day assumption.
- */
+/** Only a refresh token with a reported lifetime has a countdown. */
 import { statSync } from 'node:fs';
 import { z } from 'zod';
 import { type Account, loadAccounts } from '../auth/accounts.js';
@@ -19,7 +11,6 @@ const TokenFile = z.object({
   scope: z.string().optional(),
 });
 
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 const DUE_SOON_MS = 48 * 60 * 60 * 1000;
 
 export type TokenState = 'fresh' | 'due-soon' | 'expired' | 'missing';
@@ -40,23 +31,17 @@ export const ICON: Record<TokenState, string> = {
 };
 
 export function statusFor(account: Account, now: number): TokenStatus {
-  let stat: ReturnType<typeof statSync>;
+  const file = tokenPath(account.label);
+  let authorizedAt: Date;
+  let lifetime: number | undefined;
   try {
-    stat = statSync(tokenPath(account.label));
+    authorizedAt = statSync(file).mtime;
+    lifetime = readJsonFile(file, TokenFile).refresh_token_expires_in;
   } catch {
     return { account, state: 'missing' };
   }
-  const authorizedAt = stat.mtime;
-  let lifetimeMs = SEVEN_DAYS_MS;
-  try {
-    const raw = readJsonFile(tokenPath(account.label), TokenFile);
-    if (raw.refresh_token_expires_in !== undefined) {
-      lifetimeMs = raw.refresh_token_expires_in * 1000;
-    }
-  } catch {
-    // keep the 7-day default
-  }
-  const expiresAt = new Date(authorizedAt.getTime() + lifetimeMs);
+  if (lifetime === undefined) return { account, authorizedAt, state: 'fresh' };
+  const expiresAt = new Date(authorizedAt.getTime() + lifetime * 1000);
   const remainingMs = expiresAt.getTime() - now;
   const state: TokenState =
     remainingMs <= 0 ? 'expired' : remainingMs <= DUE_SOON_MS ? 'due-soon' : 'fresh';
