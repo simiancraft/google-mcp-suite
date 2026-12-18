@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "drive",
+    "unit",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/drive/",
+    "src/lib/",
+    "bun.lock",
+    "bunfig.toml"
+  ],
+  "capture_commit": "eb449afe79f3198f51c228b4126c39af1563f476",
+  "capture_method": "bun test src/drive, bun test --coverage --coverage-reporter=lcov, and embedded offline Bun adapter probe",
+  "content_hash": "sha256:71fb0cf74f78b7fba48834aa7261ad007f073f16892dc3709af7033a0d4d9167"
+}

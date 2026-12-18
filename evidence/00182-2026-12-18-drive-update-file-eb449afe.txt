@@ -1,0 +1,75 @@
+Head eb449afe79f3198f51c228b4126c39af1563f476
+
+$ bun test src/drive
+bun test v1.4.4 (38afee6c8)
+(pass) staged GA update_file > keeps the REST method public and pins the replacement contract [2.13ms]
+(pass) staged GA update_file > rejects invalid patch values [0.38ms]
+(pass) staged GA update_file > moves and renames a folder with a conditional patch [1.82ms]
+(pass) staged GA update_file > keeps public and private keys distinct, removes with null, and sets restrictions [0.36ms]
+(pass) staged GA update_file > adds a parent to an orphaned shortcut and projects its target [0.23ms]
+(pass) staged GA update_file > unlocks without removing an unchanged parent [0.11ms]
+(pass) staged GA update_file > propagates a stale precondition without retrying unconditionally [0.07ms]
+ 119 pass
+ 0 fail
+ 682 expect() calls
+Ran 119 tests across 44 files. [146.00ms]
+exit 0 (excerpt)
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+(pass) staged GA update_file > keeps the REST method public and pins the replacement contract [1.01ms]
+(pass) staged GA update_file > rejects invalid patch values [0.25ms]
+(pass) staged GA update_file > moves and renames a folder with a conditional patch [1.46ms]
+(pass) staged GA update_file > keeps public and private keys distinct, removes with null, and sets restrictions [0.29ms]
+(pass) staged GA update_file > adds a parent to an orphaned shortcut and projects its target [0.18ms]
+(pass) staged GA update_file > unlocks without removing an unchanged parent [0.10ms]
+(pass) staged GA update_file > propagates a stale precondition without retrying unconditionally [0.07ms]
+ 1472 pass
+ 0 fail
+ 22191 expect() calls
+Ran 1472 tests across 351 files. [3.08s]
+exit 0 (excerpt)
+
+coverage/lcov.info (selected counters)
+SF:src/drive/tools/update_file/handler.ts
+FNF:5
+FNH:5
+LF:90
+LH:90
+SF:src/drive/tools/update_file/index.ts
+FNF:0
+FNH:0
+LF:16
+LH:16
+SF:src/drive/tools/update_file/schema.ts
+FNF:1
+FNH:1
+LF:208
+LH:208
+
+Offline adapter probe from repository root
+bun -e "$(cat <<'JS'
+import {drive} from "@googleapis/drive";
+import {update_file as op} from "./src/drive/tools/update_file/index.ts";
+import assert from "node:assert/strict";
+console.log(op.source, JSON.stringify(op.annotations));
+for(const key of ["input","output"]) console.log(key,Object.keys(op.schema[key].shape).sort().join(" "));
+const client=drive({version:"v3",adapter:async opts=>{
+ console.log(opts.method,opts.headers.get("If-Match"),opts.body);
+ assert.equal(opts.headers.get("If-Match"),'"old"');
+ const r=new Response('{"id":"F","name":"Plan"}',{headers:{etag:'"new"',"content-type":"application/json"}});
+ r.data=await r.clone().json();
+ return r;
+}});
+const file=await op.handler(client,{fileId:"F",title:"Plan",etag:'"old"',upsertAppProperties:[{name:"tag",value:"v"}],removeAppProperties:[{name:"tag"}]});
+console.log(JSON.stringify(file));
+assert.equal(file.etag,'"new"');
+JS
+)"
+
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true}
+input description downloadRestriction etag fileId folderColorRgb inheritedPermissionsDisabled parentId readOnly readOnlyReason removeAppProperties starred title upsertAppProperties writersCanShare
+output appProperties canAddChildren capabilities contentSnippet createdTime description downloadRestriction etag externalityState fileExtension fileSize folderProperties followUps id inheritedPermissionsDisabled labels lastCommentedTime lastModifyingUserEmail lastModifyingUserName mimeType modifiedTime owner ownerName parentId projectMetadata publishMetadata readOnly readOnlyReason resourceUri sharedDriveId sharedWithMeTime shortcutDetails starred title trashed viewUrl viewedByMeTime visibility writersCanShare
+PATCH "old" {"name":"Plan","appProperties":{"tag":null}}
+{"id":"F","title":"Plan","appProperties":[],"etag":"\"new\""}
+exit 0
