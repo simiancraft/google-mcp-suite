@@ -1,0 +1,111 @@
+68ba0742aa0e8c1ce0b835adce45ee439b80bfc6
+ add-photos-service.md | 205 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 205 insertions(+)
+3:## Goal
+13:## Domain context
+109:## Operation list
+134:## Deferrals as issues
+146:## File trees and commit sequence
+192:## Verification checklist
+src/auth/config.ts has no Photos scope
+src/doctor/services.ts has no Photos scope
+Picker revision 20261216
+Authorization, media guide, and all four RPC pages include https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+Library search requires app-created read access. Workspace MCP catalog has no Photos entry.
+photospicker.sessions.get GET v1/sessions/{+sessionId} ['sessionId'] PickingSession
+photospicker.sessions.create POST v1/sessions ['requestId'] PickingSession
+photospicker.sessions.delete DELETE v1/sessions/{+sessionId} ['sessionId'] Empty
+photospicker.mediaItems.list GET v1/mediaItems ['pageSize', 'pageToken', 'sessionId'] ListMediaItemsResponse
+PickingSession ['expireTime', 'id', 'mediaItemsSet', 'pickerUri', 'pickingConfig', 'pollingConfig']
+PollingConfig ['pollInterval', 'timeoutIn']
+PickedMediaItem ['createTime', 'id', 'mediaFile', 'type']
+MediaFile ['baseUrl', 'filename', 'mediaFileMetadata', 'mimeType']
+MediaFileMetadata ['cameraMake', 'cameraModel', 'height', 'photoMetadata', 'videoMetadata', 'width']
+Synthetic trace only. Fixture fields, types, and enum match discovery.
+POST /v1/sessions {} -> id S, pickerUri -> human selects plate
+GET /v1/sessions/S -> wait per pollingConfig until mediaItemsSet=true
+GET /v1/mediaItems?sessionId=S -> plate-1 PHOTO plate.jpg
+Authenticated GET https://lh3.googleusercontent.com/p/fixture=d -> bytes -> base64url data or savePath
+Authenticated GET https://lh3.googleusercontent.com/p/fixture=w1200-h900 -> bytes -> base64url data or savePath
+
+CI coverage command excerpt (Bun 1.4.4, workflow pins 1.4.5)
+68ba0742aa0e8c1ce0b835adce45ee439b80bfc6
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+ 1383 pass
+ 0 fail
+ 20585 expect() calls
+Ran 1383 tests across 338 files. [3.06s]
+exit 0
+
+Public pages checked 2026-12-18
+0 https://developers.google.com/photos/support/updates
+1 https://developers.google.com/photos/overview/authorization
+2 https://developers.google.com/photos/library/reference/rest/v1/mediaItems/search
+3 https://developers.google.com/photos/library/guides/apply-filters
+4 https://developers.google.com/photos/overview/configure-your-app
+5 https://developers.google.com/photos/picker/reference/rest/v1/sessions
+6 https://developers.google.com/photos/picker/reference/rest/v1/mediaItems
+7 https://developers.google.com/photos/picker/guides/media-items
+8 https://developers.google.com/photos/picker/reference/rest
+9 https://developers.google.com/workspace/guides/mcp-server-tools
+10 https://developers.google.com/photos/picker/reference/rest/v1/sessions/create
+11 https://developers.google.com/photos/picker/reference/rest/v1/sessions/get
+12 https://developers.google.com/photos/picker/reference/rest/v1/mediaItems/list
+13 https://developers.google.com/photos/picker/reference/rest/v1/sessions/delete
+Reproduce from repository root using Python 3, Beautiful Soup, and curl
+mkdir .proof220
+curl -fsSL 'https://photospicker.googleapis.com/$discovery/rest?version=v1' > .proof220/discovery
+python3 - <<'PY'
+import re,subprocess,concurrent.futures,bs4,pathlib
+def page(p):
+ i,url=p
+ raw=subprocess.check_output(['curl','-fsSL','--retry','2',url])
+ soup=bs4.BeautifulSoup(raw,'html.parser')
+ data=' '.join((soup.article or soup).stripped_strings)
+ pathlib.Path('.proof220/page'+str(i)).write_text(data)
+ print(i,url,len(data),','.join(sorted(set(re.findall(r'photo(?:spicker|slibrary)[a-z.]*',data))))[:130])
+with concurrent.futures.ThreadPoolExecutor(6) as pool:list(pool.map(page,enumerate(dict.fromkeys(re.findall(r'\]\((https://developers.google.com/[^)]+)',open('add-photos-service.md').read())))))
+import re,json,pathlib,subprocess
+P=pathlib.Path
+plan=P('add-photos-service.md').read_text()
+assert len(plan.split('## Goal')[1].split('##')[0].split())<150
+for link in re.findall(r'\]\((\./[^)]+)',plan): assert P(link).is_file()
+for file in ['src/auth/config.ts','src/doctor/services.ts']:
+ assert not re.search('photoslibrary|photospicker',P(file).read_text(),re.I)
+ print(file,'has no Photos scope')
+d=json.loads(P('.proof220/discovery').read_text())
+assert d['revision']=='20261216' and d['revision'] in plan
+print('Picker revision',d['revision'])
+s='https://www.googleapis.com/auth/photospicker.mediaitems.readonly'
+assert s in plan
+for i in [1,7,10,11,12,13]:assert s in P('.proof220/page'+str(i)).read_text()
+assert 'photoslibrary.readonly.appcreateddata' in P('.proof220/page2').read_text()
+assert 'photos' not in P('.proof220/page9').read_text().lower()
+print('Authorization, media guide, and all four RPC pages include',s)
+print('Library search requires app-created read access. Workspace MCP catalog has no Photos entry.')
+for r,v in d['resources'].items():
+ for n,m in v['methods'].items():
+  assert r+'.'+n in plan
+  print(m['id'],m['httpMethod'],m['path'],sorted(m['parameters']),m['response']['$ref'])
+assert set(d['resources']['mediaItems']['methods']['list']['parameters'])=={'sessionId','pageSize','pageToken'}
+for name in ['PickingSession','PollingConfig','PickedMediaItem','MediaFile','MediaFileMetadata']:
+ print(name,sorted(d['schemas'][name]['properties']))
+item=json.loads(plan.split('```json')[1].split('```')[0])
+def validate(obj,name):
+ for key,val in obj.items():
+  spec=d['schemas'][name]['properties'][key]
+  if '$ref' in spec:validate(val,spec['$ref'])
+  else:
+   assert isinstance(val,{'string':str,'integer':int}[spec['type']])
+   if 'enum' in spec:assert val in spec['enum']
+validate(item,'PickedMediaItem')
+print('Synthetic trace only. Fixture fields, types, and enum match discovery.')
+print('POST /v1/sessions {} -> id S, pickerUri -> human selects plate')
+print('GET /v1/sessions/S -> wait per pollingConfig until mediaItemsSet=true')
+print('GET /v1/mediaItems?sessionId=S ->',item['id'],item['type'],item['mediaFile']['filename'])
+for suffix in ['=d','=w1200-h900']:
+ assert suffix in plan
+ print('Authenticated GET',item['mediaFile']['baseUrl']+suffix,'-> bytes -> base64url data or savePath')
+PY
