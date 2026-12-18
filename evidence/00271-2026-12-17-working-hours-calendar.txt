@@ -1,0 +1,293 @@
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/access-role.test.ts:
+(pass) calendar access-role vocabulary > renders the effective roles as every role except none [0.03ms]
+(pass) calendar access-role vocabulary > enumerates the effective roles on the calendar-list entry [0.09ms]
+(pass) calendar access-role vocabulary > enumerates every role on event instances [0.02ms]
+(pass) calendar access-role vocabulary > glosses every role, in order, on the grant input [0.03ms]
+(pass) calendar access-role vocabulary > names every role in the grant operation description [0.01ms]
+(pass) calendar access-role vocabulary > preserves writerWithoutPrivateAccess through the calendar-list projection [1.34ms]
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) calendar operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [13.23ms]
+(pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) calendar operations > cites the matching reference page on every operation [0.06ms]
+(pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) calendar operations > marks exactly the read-only operations [0.05ms]
+(pass) calendar operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) calendar operations > marks exactly the destructive operations [0.03ms]
+(pass) calendar operations > marks exactly the open-world operations [0.01ms]
+(pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.25ms]
+
+src/calendar/service.test.ts:
+(pass) calendar service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) calendar service definition > builds the Calendar client for an account from its stored token [1.68ms]
+
+src/calendar/lib/acl.test.ts:
+(pass) AclScope > accepts exactly the scope types the projection narrows against [0.05ms]
+(pass) projectAclRule > projects a rule, dropping the REST-only fields [0.50ms]
+(pass) projectAclRule > keeps the public scope, which carries no value [0.02ms]
+(pass) projectAclRule > cleans nulls to undefined and falls back to a sentinel id
+(pass) projectAclRule > projects writerWithoutPrivateAccess, which the bundled client types omit [0.03ms]
+(pass) projectAclRule > drops a value Google echoes back on the public scope [0.10ms]
+(pass) projectAclRule > drops a named scope that arrives without a value, rather than emitting one that fails its schema [0.03ms]
+(pass) projectAclRule > drops an unknown role rather than passing it through [0.04ms]
+(pass) projectAclRule > drops the whole scope when its type is unknown, never a scope without a type [0.02ms]
+
+src/calendar/lib/attendees.test.ts:
+(pass) applyAttendeeDeltas > returns the guest list unchanged when there are no deltas [0.06ms]
+(pass) applyAttendeeDeltas > appends added addresses as bare attendees [0.02ms]
+(pass) applyAttendeeDeltas > drops removed addresses, comparing case-insensitively [0.01ms]
+(pass) applyAttendeeDeltas > applies adds and removes together [0.01ms]
+(pass) applyAttendeeDeltas > skips an added address that is already on the list
+(pass) applyAttendeeDeltas > adds a repeated new address only once
+(pass) applyAttendeeDeltas > keeps an attendee with no email address (a room resource) through a removal
+(pass) respondAsSelf > rewrites the self attendee's responseStatus, leaving every other attendee untouched [0.04ms]
+(pass) respondAsSelf > sets the comment when one is given [0.01ms]
+(pass) respondAsSelf > keeps an existing comment when none is given [0.01ms]
+(pass) respondAsSelf > throws when no attendee is marked self [0.02ms]
+(pass) respondAsSelf > throws on an empty guest list
+
+src/calendar/lib/calendar.test.ts:
+(pass) projectCalendar > projects every documented field [0.37ms]
+(pass) projectCalendar > distinguishes disabled working hours from unavailable hours [0.17ms]
+(pass) projectCalendar > cleans nulls and absences to undefined [0.03ms]
+(pass) projectCalendarListEntry > projects every documented field [0.31ms]
+(pass) projectCalendarListEntry > cleans nulls and absences to undefined [0.03ms]
+
+src/calendar/lib/datetime.test.ts:
+(pass) buildEventDateTime > builds the timed form from an ISO timestamp [0.03ms]
+(pass) buildEventDateTime > carries the IANA time zone when given
+(pass) buildEventDateTime > collapses an all-day midnight-UTC timestamp to its calendar date
+(pass) buildEventDateTime > keeps the time zone on the all-day form, for recurring expansion
+(pass) buildEventDateTime > drops an explicitly undefined time zone key entirely [0.02ms]
+(pass) projectEventDateTime > projects the timed form [0.01ms]
+(pass) projectEventDateTime > projects the all-day form, dropping null members
+(pass) EventDateTime tri-state > accepts the all-day date form [0.19ms]
+(pass) EventDateTime tri-state > accepts the timed form with a zone [0.02ms]
+(pass) EventDateTime tri-state > rejects date and dateTime together [0.06ms]
+(pass) EventDateTime tri-state > rejects an empty object: one of date or dateTime is required [0.01ms]
+
+src/calendar/lib/event.test.ts:
+(pass) projectEvent > projects the full documented surface, applying the MCP renames [1.21ms]
+(pass) projectEvent > defaults a bare event: empty id, everything else absent [0.04ms]
+(pass) projectEvent > falls back to hangoutLink when conference data has no video entry point [0.02ms]
+(pass) projectEvent > falls back to hangoutLink when conference data carries no entry points at all
+(pass) projectEvent > cleans nulls to undefined across the projection [0.07ms]
+(pass) projectEvent > leaves overrideReminders unset when reminders carry no overrides
+(pass) projectReminder > keeps the email method
+(pass) projectReminder > keeps the popup method and defaults absent minutes to zero
+(pass) projectReminder > drops absent or unknown methods instead of coercing them to popup [0.01ms]
+
+src/calendar/lib/freebusy.test.ts:
+(pass) busyPeriods > keeps well-formed periods and drops those missing either bound [0.05ms]
+(pass) projectFreeBusyCalendar > projects busy periods and errors, cleaning nulls [0.02ms]
+(pass) projectFreeBusyCalendar > leaves errors unset when the expansion carries none
+
+src/calendar/lib/meet.test.ts:
+(pass) meetConferenceData > attaches an existing Meet URL as a video entry point, winning over addGoogleMeetUrl [0.02ms]
+(pass) meetConferenceData > mints a new Meet link via a conference create request [0.05ms]
+(pass) meetConferenceData > returns no payload when neither Meet input is given
+
+src/calendar/lib/notifications.test.ts:
+(pass) toSendUpdates > maps NONE to none [0.01ms]
+(pass) toSendUpdates > maps EXTERNAL_ONLY to externalOnly
+(pass) toSendUpdates > maps ALL to all
+(pass) toSendUpdates > defaults an unset level to none
+
+src/calendar/lib/suggest.test.ts:
+(pass) suggestSlots > fills an empty window with consecutive slots of exactly the duration [4.28ms]
+(pass) suggestSlots > rejects a malformed working-hour bound instead of silently ignoring it [0.07ms]
+(pass) suggestSlots > returns no slots when the whole window is busy [0.09ms]
+(pass) suggestSlots > skips a gap shorter than the duration [0.05ms]
+(pass) suggestSlots > emits only slots that end within the window [0.03ms]
+(pass) suggestSlots > resumes after a busy period overlapping the window start [0.03ms]
+(pass) suggestSlots > handles busy periods given out of order [0.04ms]
+(pass) suggestSlots > merges adjacent busy periods into one block [0.03ms]
+(pass) suggestSlots > merges overlapping busy periods, extending the block [0.05ms]
+(pass) suggestSlots > absorbs a busy period contained in another [0.03ms]
+(pass) suggestSlots > clamps slots to the working hours [0.04ms]
+(pass) suggestSlots > rolls past closing time to the next day's opening [0.88ms]
+(pass) suggestSlots > interprets working hours in the given time zone [0.11ms]
+(pass) suggestSlots > skips Saturdays and Sundays when weekends are excluded [0.06ms]
+(pass) suggestSlots > judges the weekend by the slot's start: a Friday slot may end on Saturday [0.04ms]
+(pass) suggestSlots > judges the weekend in the given time zone [0.04ms]
+(pass) suggestSlots > caps the slot count at five by default [0.04ms]
+(pass) suggestSlots > caps the slot count at the requested page size [0.03ms]
+(pass) suggestSlots > returns no slots for an inverted window [0.03ms]
+(pass) suggestSlots > returns no slots when the window is shorter than the duration [0.02ms]
+(pass) suggestSlots scan cap > throws rather than walking an arbitrarily wide window day by day [11.20ms]
+
+src/calendar/methods/add_acl_rule/handler.test.ts:
+(pass) add_acl_rule > grants a role to a user on the primary calendar by default [0.53ms]
+(pass) add_acl_rule > suppresses the notification email when asked [0.08ms]
+(pass) add_acl_rule > grants writerWithoutPrivateAccess, a role the bundled client types omit [0.04ms]
+(pass) add_acl_rule > rejects a public scope carrying a value, which Google would silently ignore [0.88ms]
+(pass) add_acl_rule > rejects a named scope with no value [0.10ms]
+(pass) add_acl_rule > advertises the scope pairing on the wire, not just at runtime [0.32ms]
+(pass) add_acl_rule > omits the scope value for the public scope, which takes none [0.06ms]
+
+src/calendar/methods/add_calendar_entry/handler.test.ts:
+(pass) add_calendar_entry > subscribes the calendar id and returns the new entry [0.16ms]
+
+src/calendar/methods/clear_calendar/handler.test.ts:
+(pass) clear_calendar > clears the primary calendar by default and confirms the id [0.23ms]
+(pass) clear_calendar > passes an explicit calendar id through [0.04ms]
+
+src/calendar/methods/create_calendar/handler.test.ts:
+(pass) create_calendar > creates a calendar from the title alone [0.13ms]
+(pass) create_calendar > passes the full body through [0.05ms]
+
+src/calendar/methods/delete_acl_rule/handler.test.ts:
+(pass) delete_acl_rule > revokes the rule on the primary calendar by default and confirms it [0.28ms]
+(pass) delete_acl_rule > confirms the named calendar it revoked from [0.04ms]
+
+src/calendar/methods/delete_calendar/handler.test.ts:
+(pass) delete_calendar > deletes the named calendar and confirms its id [0.13ms]
+
+src/calendar/methods/get_acl_rule/handler.test.ts:
+(pass) get_acl_rule > gets the rule from the primary calendar by default [0.14ms]
+(pass) get_acl_rule > gets the rule from a named calendar [0.05ms]
+
+src/calendar/methods/get_calendar/handler.test.ts:
+(pass) get_calendar > gets the primary calendar by default [0.14ms]
+(pass) get_calendar > returns working hours on a Workspace primary calendar [0.28ms]
+(pass) get_calendar > gets an explicit calendar [0.06ms]
+
+src/calendar/methods/get_calendar_entry/handler.test.ts:
+(pass) get_calendar_entry > gets the primary calendar's entry by default [0.15ms]
+(pass) get_calendar_entry > gets an explicit calendar entry [0.06ms]
+
+src/calendar/methods/get_colors/handler.test.ts:
+(pass) get_colors > projects both palettes keyed by color ID [0.76ms]
+(pass) get_colors > tolerates an empty response and missing definition fields [0.08ms]
+
+src/calendar/methods/get_setting/handler.test.ts:
+(pass) get_setting > gets the named setting [0.27ms]
+(pass) get_setting > cleans absent fields to empty strings [0.04ms]
+
+src/calendar/methods/list_acl_rules/handler.test.ts:
+(pass) list_acl_rules > lists the primary calendar by default and projects each rule [0.31ms]
+(pass) list_acl_rules > passes the calendar, paging, and showDeleted through [0.05ms]
+(pass) list_acl_rules > returns an empty list when the calendar has no rules [0.04ms]
+
+src/calendar/methods/list_event_instances/handler.test.ts:
+(pass) list_event_instances > expands the series on the primary calendar by default and projects the page [0.60ms]
+(pass) list_event_instances > passes the filters and paging through against an explicit calendar [0.07ms]
+(pass) list_event_instances > returns an empty page when the response carries nothing [0.05ms]
+
+src/calendar/methods/list_settings/handler.test.ts:
+(pass) list_settings > lists the settings with no parameters by default [0.30ms]
+(pass) list_settings > passes paging through and tolerates an empty response [0.06ms]
+
+src/calendar/methods/move_event/handler.test.ts:
+(pass) move_event > moves the event from the primary calendar by default [0.12ms]
+(pass) move_event > moves from an explicit source calendar with the given notification audience [0.03ms]
+
+src/calendar/methods/patch_acl_rule/handler.test.ts:
+(pass) patch_acl_rule > changes only the role, leaving the scope unstated [0.13ms]
+(pass) patch_acl_rule > passes the calendar, scope, and notification suppression through [0.04ms]
+(pass) patch_acl_rule > sends an empty body when nothing is being changed [0.03ms]
+
+src/calendar/methods/patch_event/handler.test.ts:
+(pass) patch_event > sends the label version as a query parameter and projects the assigned label [1.00ms]
+(pass) patch_event > patches only the given scalar fields on the primary calendar by default [0.09ms]
+(pass) patch_event > patches the fields the update_event tool omits [0.12ms]
+(pass) patch_event > replaces the whole guest list with full REST attendee shapes [0.06ms]
+(pass) patch_event > patches the timed and all-day datetime forms as given [0.04ms]
+(pass) patch_event > passes the notification audience and conference data version through [0.03ms]
+
+src/calendar/methods/query_free_busy/handler.test.ts:
+(pass) query_free_busy > queries the window and projects busy intervals per calendar [0.67ms]
+(pass) query_free_busy > drops busy periods missing either bound and tolerates an empty response [0.09ms]
+
+src/calendar/methods/quick_add_event/handler.test.ts:
+(pass) quick_add_event > creates the event on the primary calendar by default [0.12ms]
+(pass) quick_add_event > creates on an explicit calendar with the given notification audience [0.04ms]
+
+src/calendar/methods/remove_calendar_entry/handler.test.ts:
+(pass) remove_calendar_entry > removes the named entry and confirms its id [0.14ms]
+
+src/calendar/methods/update_acl_rule/handler.test.ts:
+(pass) update_acl_rule > replaces the rule on the primary calendar by default [0.13ms]
+(pass) update_acl_rule > omits role, which the discovery document requires for insert only [0.03ms]
+(pass) update_acl_rule > downgrades a grant silently when sendNotifications is false [0.03ms]
+
+src/calendar/methods/update_calendar/handler.test.ts:
+(pass) update_calendar > replaces the label list and returns generated IDs [0.84ms]
+(pass) update_calendar > preserves an explicit empty list to clear labels [0.05ms]
+(pass) update_calendar > replaces or clears working hours as a whole [0.40ms]
+(pass) update_calendar > rejects incomplete or inconsistent working hours [0.15ms]
+(pass) update_calendar > patches only the given fields on the primary calendar by default [0.06ms]
+(pass) update_calendar > patches an explicit calendar with the full field set [0.03ms]
+
+src/calendar/methods/update_calendar_entry/handler.test.ts:
+(pass) update_calendar_entry > patches only the given view fields on the primary entry by default [0.17ms]
+(pass) update_calendar_entry > writes palette colors without the RGB flag [0.04ms]
+(pass) update_calendar_entry > sends colorRgbFormat when writing hex colors [0.03ms]
+
+src/calendar/tools/create_event/handler.test.ts:
+(pass) create_event > creates a timed event on the primary calendar with no notifications by default [0.19ms]
+(pass) create_event > builds the all-day date forms when allDay is set, keeping the time zone [0.04ms]
+(pass) create_event > passes the documented optional fields through to the REST body [0.10ms]
+(pass) create_event > replaces the default reminders when overrideReminders is set [0.05ms]
+(pass) create_event > mints a Google Meet link via a conference create request [0.05ms]
+(pass) create_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.05ms]
+
+src/calendar/tools/delete_event/handler.test.ts:
+(pass) delete_event > fetches the event before deleting and returns its projection [0.19ms]
+(pass) delete_event > deletes from an explicit calendar with the mapped notification level [0.05ms]
+
+src/calendar/tools/get_event/handler.test.ts:
+(pass) get_event > gets the event from the primary calendar by default and projects it [0.13ms]
+(pass) get_event > passes an explicit calendarId through [0.04ms]
+
+src/calendar/tools/list_calendars/handler.test.ts:
+(pass) list_calendars > lists with the documented default page size of 100 [0.26ms]
+(pass) list_calendars > passes the page size and page token through to the REST params [0.04ms]
+(pass) list_calendars > projects each entry to the documented four fields [0.26ms]
+(pass) list_calendars > cleans null fields to undefined and an absent id to the empty string [0.06ms]
+
+src/calendar/tools/list_events/handler.test.ts:
+(pass) list_events > lists with the documented defaults: primary calendar, 250 events, stable order [0.31ms]
+(pass) list_events > passes the documented filters through to the REST params [0.06ms]
+(pass) list_events > omits the REST orderBy for the explicit default ordering [0.02ms]
+(pass) list_events > orders by start time ascending, expanding recurring events [0.05ms]
+(pass) list_events > serves startTimeDesc by reversing the ascending page [0.03ms]
+(pass) list_events > maps lastModified onto the REST updated ordering, without expansion [0.03ms]
+(pass) list_events > projects the calendar metadata, default reminders, and page token [0.07ms]
+
+src/calendar/tools/respond_to_event/handler.test.ts:
+(pass) respond_to_event > accepts the invitation by rewriting the self attendee on the primary calendar [0.20ms]
+(pass) respond_to_event > declines with a comment on an explicit calendar, mapping the notification level [0.16ms]
+(pass) respond_to_event > rejects when the user is not on the guest list [0.05ms]
+(pass) respond_to_event > rejects when the event has no guest list at all [0.04ms]
+
+src/calendar/tools/suggest_time/handler.test.ts:
+(pass) suggest_time > queries freebusy over the window, passing 'primary' and attendee emails straight through [0.66ms]
+(pass) suggest_time > rejects when any attendee calendar is unreadable, naming the culprits [0.08ms]
+(pass) suggest_time > rejects when a requested calendar is missing from the response entirely [0.03ms]
+(pass) suggest_time > passes the time zone through to the freebusy query [0.11ms]
+(pass) suggest_time > flattens every calendar's busy periods before suggesting [0.16ms]
+(pass) suggest_time > treats a calendar without busy data as fully free [0.07ms]
+(pass) suggest_time > skips a busy period missing either bound [0.06ms]
+(pass) suggest_time > applies the duration and the scheduling preferences [0.11ms]
+
+src/calendar/tools/update_event/handler.test.ts:
+(pass) update_event > patches only the given fields, without reading the event [0.24ms]
+(pass) update_event > builds timed start and end forms from the new times [0.06ms]
+(pass) update_event > adds attendees to the current guest list [0.06ms]
+(pass) update_event > removes attendees from the current guest list [0.03ms]
+(pass) update_event > applies adds and removes together against an explicit calendar [0.05ms]
+(pass) update_event > treats a missing guest list as empty when applying deltas [0.04ms]
+(pass) update_event > replaces all reminders when overrideReminders is set [0.03ms]
+(pass) update_event > mints a Google Meet link via a conference create request [0.04ms]
+(pass) update_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.03ms]
+(pass) update_event > passes the remaining documented fields through with the mapped notification level [0.07ms]
+
+ 201 pass
+ 0 fail
+ 693 expect() calls
+Ran 201 tests across 43 files. [159.00ms]

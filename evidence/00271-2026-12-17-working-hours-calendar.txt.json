@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "calendar"
+  ],
+  "covered_paths": [
+    "src/calendar/entities/Calendar.ts",
+    "src/calendar/lib/calendar.ts",
+    "src/calendar/methods/get_calendar/",
+    "src/calendar/methods/update_calendar/"
+  ],
+  "capture_commit": "3092ccd143afb31dc3c25c155fcfd50187a429a7",
+  "capture_method": "bun test src/calendar",
+  "content_hash": "sha256:7db497246e2603f99557d34d4e23abc80800e449c2327d2e04d7116d74d7d949"
+}
