@@ -1,0 +1,310 @@
+0cc598d429e09855e18c4814bea4b032c8c1b674 docs(chat): add the chat service plan
+
+ add-chat-service.md | 219 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 219 insertions(+)
+81810812288eab0577eaa6353c4330c6ed0b3a39 docs(chat): fix the Chat API configuration link
+
+ add-chat-service.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+git show HEAD:add-chat-service.md | sha256sum
+c314f0ceef07476786ed2a750ccb034135bdc991c61f1915ccf35a48bbbc0747  .proof/plan
+bun run check exit 0 (existing gate at HEAD)
+bun test --coverage --coverage-reporter=lcov exit 0
+ 1527 pass
+ 0 fail
+ 22327 expect() calls
+Ran 1527 tests across 359 files. [3.38s]
+2026-12-18 GET with redirects, final status, occurrence count, and destination. The OAuth scope prefix in inline code is not a link.
+200 1 https://chat.googleapis.com/$discovery/rest?version=v1
+200 1 https://cloud.google.com/identity/docs/reference/rest/v1/groups/lookup
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/add_membership
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/add_reaction
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/create_conversation
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/get_notification_settings
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/list_memberships
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/list_messages
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/mark_as_read
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/mark_as_unread
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/remove_membership
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_conversations
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_messages
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/send_message
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/update_membership
+200 1 https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/update_notification_settings
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/User
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/delete
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/media/upload
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/create
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/delete
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/patch
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messagePins/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messagePins/delete
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messagePins/list
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.attachments/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.reactions/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.reactions/delete
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.reactions/list
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/delete
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/patch
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/replaceCards
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/search
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/update
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.streamMessages/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.threads/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.threads/patch
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/delete
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/findDirectMessage
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/findGroupChats
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/get
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/list
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/patch
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/setup
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/get
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsActive
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsAway
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsDoNotDisturb
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/patch
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections.items/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections.items/move
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/create
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/delete
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/list
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/patch
+200 1 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/position
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.spaceNotificationSetting/get
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.spaceNotificationSetting/patch
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.threads/getThreadReadState
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.threads/updateThreadReadState
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces/getSpaceReadState
+200 2 https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces/updateSpaceReadState
+200 1 https://developers.google.com/workspace/chat/authenticate-authorize-chat-user
+200 1 https://developers.google.com/workspace/chat/authorize-import
+200 1 https://developers.google.com/workspace/chat/configure-chat-api
+200 1 https://developers.google.com/workspace/chat/create-members
+200 1 https://developers.google.com/workspace/chat/format-messages
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/152
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/152#issuecomment-7829837006
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/168
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/169
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/171
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/172
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/173
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/174
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/175
+200 1 https://github.com/simiancraft/google-mcp-suite/issues/295#issuecomment-7837091344
+200 2 https://github.com/simiancraft/google-mcp-suite/issues/358
+200 1 https://registry.npmjs.org/@googleapis/chat/-/chat-51.7.0.tgz
+200 1 https://unpkg.com/@googleapis/chat@51.7.0/build/v1.d.ts
+Input hashes. plan is the committed add-chat-service.md. d.json is Chat v1 discovery, index is the hosted MCP index, client is v1.d.ts (identical to package/build/v1.d.ts in pkg). Issue inputs use gh issue view with --json body,comments,state.
+827465e1996dd50f25372aa8a49c420da89fbc5c69954669f9a0a7158a2a8bfa  .proof/d.json
+be301230ed748d520c3dcd096d4120dca2c2df1781afe02bfd9b76bb04a3bf62  .proof/index
+be07285a6fbee6311277f4f486670205aa9a2257b5e94a3a1b9eafd8b57ade88  .proof/client
+2962b994705880ace98ed747ea1d958887a3b4ff85f359e53ec8ab00c31b9859  .proof/pkg
+3b2aeb8ba53ab78cf1eeef37d6db7cdcc73d4946f34bea8a251b7ae58dd313e7  .proof/295
+eac95ed45cf27cc6a235cea72d125e5fec4166d6b12b04aad09c699ea20c9a35  .proof/358
+goal words 59 hosted 14 different rows 2
+|[mark_as_read](https://developers.google.com/workspace/chat
+revision 20261215
+chat.customEmojis.create `create_custom_emoji` 0000 none CustomEmoji → CustomEmoji
+chat.customEmojis.delete `delete_custom_emoji` 0110 name none → Empty
+chat.customEmojis.get `get_custom_emoji` 1010 name none → CustomEmoji
+chat.customEmojis.list `list_custom_emojis` 1010 filter, pageSize, pageToken none → ListCustomEmojisResponse
+chat.spaces.create `create_space` 0000 requestId Space → Space
+chat.spaces.delete `delete_space` 0110 name, useAdminAccess none → Empty
+chat.spaces.findDirectMessage `find_direct_message_space` 1010 name none → Space
+chat.spaces.findGroupChats `find_group_chats` 1010 pageSize, pageToken, spaceView, users none → FindGroupChatsResponse
+chat.spaces.get `get_space` 1010 name, useAdminAccess none → Space
+chat.spaces.list `list_spaces` 1010 filter, pageSize, pageToken none → ListSpacesResponse
+chat.spaces.members.create `create_space_membership` 0000 parent, useAdminAccess Membership → Membership
+chat.spaces.members.delete `delete_space_membership` 0110 name, useAdminAccess none → Membership
+chat.spaces.messagePins.create `create_message_pin` 0000 parent MessagePin → MessagePin
+chat.spaces.messagePins.delete `delete_message_pin` 0110 name none → Empty
+chat.spaces.messagePins.list `list_message_pins` 1010 pageSize, pageToken, parent none → ListMessagePinsResponse
+chat.spaces.messages.create `create_space_message` 0101 createMessageNotificationOptions.notificationType, messageId, messageReplyOption, parent, requestId, threadKey Message → Message
+chat.spaces.messages.delete `delete_space_message` 0110 force, name none → Empty
+chat.spaces.messages.get `get_space_message` 1010 markupSyntax, name none → Message
+chat.spaces.messages.patch `update_space_message` 0010 allowMissing, name, updateMask Message → Message
+chat.spaces.messages.reactions.delete `delete_message_reaction` 0110 name none → Empty
+chat.spaces.messages.reactions.list `list_message_reactions` 1010 filter, pageSize, pageToken, parent none → ListReactionsResponse
+chat.spaces.messages.search `search_space_messages` 1010 parent SearchMessagesRequest → SearchMessagesResponse
+chat.spaces.patch `update_space` 0010 name, updateMask, useAdminAccess Space → Space
+chat.spaces.search `search_spaces` 1010 orderBy, pageSize, pageToken, query, useAdminAccess none → SearchSpacesResponse
+chat.spaces.setup `set_up_space` 0000 none SetUpSpaceRequest → Space
+chat.spaces.spaceEvents.get `get_space_event` 1010 name none → SpaceEvent
+chat.spaces.spaceEvents.list `list_space_events` 1010 filter, pageSize, pageToken, parent none → ListSpaceEventsResponse
+chat.users.availability.get `get_user_availability` 1010 name none → Availability
+chat.users.availability.markAsActive `mark_user_as_active` 0010 name MarkAsActiveRequest → Availability
+chat.users.availability.markAsAway `mark_user_as_away` 0010 name MarkAsAwayRequest → Availability
+chat.users.availability.markAsDoNotDisturb `mark_user_as_do_not_disturb` 0010 name MarkAsDoNotDisturbRequest → Availability
+chat.users.availability.patch `update_user_availability` 0010 name, updateMask Availability → Availability
+chat.users.sections.create `create_user_section` 0000 parent GoogleChatV1Section → GoogleChatV1Section
+chat.users.sections.delete `delete_user_section` 0110 name none → Empty
+chat.users.sections.items.list `list_section_items` 1010 filter, pageSize, pageToken, parent none → ListSectionItemsResponse
+chat.users.sections.items.move `move_section_item` 0010 name MoveSectionItemRequest → MoveSectionItemResponse
+chat.users.sections.list `list_user_sections` 1010 pageSize, pageToken, parent none → ListSectionsResponse
+chat.users.sections.patch `update_user_section` 0010 name, updateMask GoogleChatV1Section → GoogleChatV1Section
+chat.users.sections.position `position_user_section` 0010 name PositionSectionRequest → PositionSectionResponse
+chat.users.spaces.getSpaceReadState `get_space_read_state` 1010 name none → SpaceReadState
+chat.users.spaces.spaceNotificationSetting.get `get_space_notification_setting` 1010 name none → SpaceNotificationSetting
+chat.users.spaces.spaceNotificationSetting.patch `update_space_notification_setting` 0010 name, updateMask SpaceNotificationSetting → SpaceNotificationSetting
+chat.users.spaces.threads.getThreadReadState `get_thread_read_state` 1010 name none → ThreadReadState
+chat.users.spaces.threads.updateThreadReadState `update_thread_read_state` 0010 name, updateMask ThreadReadState → ThreadReadState
+chat.users.spaces.updateSpaceReadState `update_space_read_state` 0010 name, updateMask SpaceReadState → SpaceReadState
+T 5 ['chat.spaces.messages.list', 'chat.spaces.messages.reactions.create', 'chat.spaces.members.list', 'chat.spaces.members.get', 'chat.spaces.members.patch']
+P 15 ['chat.spaces.messages.search', 'chat.spaces.list', 'chat.spaces.findDirectMessage', 'chat.spaces.findGroupChats', 'chat.spaces.setup', 'chat.spaces.patch', 'chat.spaces.messages.create', 'chat.spaces.members.create', 'chat.spaces.members.delete', 'chat.users.spaces.spaceNotificationSetting.get', 'chat.users.spaces.spaceNotificationSetting.patch', 'chat.users.spaces.getSpaceReadState', 'chat.users.spaces.updateSpaceReadState', 'chat.users.spaces.threads.getThreadReadState', 'chat.users.spaces.threads.updateThreadReadState']
+M 45 Counter({'chat.spaces': 9, 'chat.spaces.messages': 5, 'chat.users.availability': 5, 'chat.users.sections': 5, 'chat.customEmojis': 4, 'chat.spaces.messagePins': 3, 'chat.spaces.members': 2, 'chat.spaces.messages.reactions': 2, 'chat.spaces.spaceEvents': 2, 'chat.users.sections.items': 2, 'chat.users.spaces': 2, 'chat.users.spaces.spaceNotificationSetting': 2, 'chat.users.spaces.threads': 2})
+X 12 ['chat.spaces.messages.attachments.get', 'chat.spaces.messages.replaceCards', 'chat.spaces.threads.get', 'chat.spaces.threads.list', 'chat.spaces.threads.patch', 'chat.spaces.streamMessages.create', 'chat.spaces.streamMessages.appendStreamMessageContent', 'chat.spaces.streamMessages.patch', 'chat.spaces.streamMessages.commit', 'chat.spaces.streamMessages.delete', 'chat.spaces.completeImport', 'chat.spaces.messages.update']
+F 2 ['chat.media.upload', 'chat.media.download']
+D 64 D-T 59 T-D set() P-M set() missing set() extra set() duplicates 0 unique folders 59
+client missing ['chat.spaces.streamMessages.appendStreamMessageContent', 'chat.spaces.streamMessages.commit', 'chat.spaces.streamMessages.create', 'chat.spaces.streamMessages.delete', 'chat.spaces.streamMessages.patch']
+outside scopes []
+chat.spaces.messages.attachments.get Gets the metadata of a message attachment. The attachment data is fetched using the [media API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download). For an exa
+chat.spaces.messages.replaceCards Replaces the cards included in a message. A Chat app can only replace cards on a human-created message if the message already contains cards, and the cards were created by the app. If the ap
+chat.spaces.threads.get Gets details about a thread in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authenticatio
+chat.spaces.threads.list Lists threads in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://dev
+chat.spaces.threads.patch Updates a thread in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://
+chat.spaces.streamMessages.create Initiates a new stream message in a Google Chat space. Requires [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the authorization scop
+chat.spaces.streamMessages.appendStreamMessageContent Appends content chunks to an existing stream message in a Google Chat space. Requires [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with 
+chat.spaces.streamMessages.patch Updates fields in an active stream message in a Google Chat space. Requires [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the author
+chat.spaces.streamMessages.commit Commits an active stream message into a finalized message in a Google Chat space. Requires [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) 
+chat.spaces.streamMessages.delete Deletes an active stream message in a Google Chat space. Requires [app authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the authorization sc
+chat.spaces.completeImport Completes the [import process](https://developers.google.com/workspace/chat/import-data) for the specified space and makes it visible to users. Requires [user authentication](https://develop
+chat.spaces.messages.update Updates a message. There's a difference between the `patch` and `update` methods. The `patch` method uses a `patch` request while the `update` method uses a `put` request. We recommend using
+Hosted index and #295 match after removing inline code around map types. Partial rows 10
+D minus T:
+chat.customEmojis.create
+chat.customEmojis.delete
+chat.customEmojis.get
+chat.customEmojis.list
+chat.media.download
+chat.media.upload
+chat.spaces.completeImport
+chat.spaces.create
+chat.spaces.delete
+chat.spaces.findDirectMessage
+chat.spaces.findGroupChats
+chat.spaces.get
+chat.spaces.list
+chat.spaces.members.create
+chat.spaces.members.delete
+chat.spaces.messagePins.create
+chat.spaces.messagePins.delete
+chat.spaces.messagePins.list
+chat.spaces.messages.attachments.get
+chat.spaces.messages.create
+chat.spaces.messages.delete
+chat.spaces.messages.get
+chat.spaces.messages.patch
+chat.spaces.messages.reactions.delete
+chat.spaces.messages.reactions.list
+chat.spaces.messages.replaceCards
+chat.spaces.messages.search
+chat.spaces.messages.update
+chat.spaces.patch
+chat.spaces.search
+chat.spaces.setup
+chat.spaces.spaceEvents.get
+chat.spaces.spaceEvents.list
+chat.spaces.streamMessages.appendStreamMessageContent
+chat.spaces.streamMessages.commit
+chat.spaces.streamMessages.create
+chat.spaces.streamMessages.delete
+chat.spaces.streamMessages.patch
+chat.spaces.threads.get
+chat.spaces.threads.list
+chat.spaces.threads.patch
+chat.users.availability.get
+chat.users.availability.markAsActive
+chat.users.availability.markAsAway
+chat.users.availability.markAsDoNotDisturb
+chat.users.availability.patch
+chat.users.sections.create
+chat.users.sections.delete
+chat.users.sections.items.list
+chat.users.sections.items.move
+chat.users.sections.list
+chat.users.sections.patch
+chat.users.sections.position
+chat.users.spaces.getSpaceReadState
+chat.users.spaces.spaceNotificationSetting.get
+chat.users.spaces.spaceNotificationSetting.patch
+chat.users.spaces.threads.getThreadReadState
+chat.users.spaces.threads.updateThreadReadState
+chat.users.spaces.updateSpaceReadState
+#358 OPEN Deferred from #152 A10 by the #296 service plan. Cover chat.media.upload and chat.media.download under chat.messages. Define binary transport, size limits, safe file handling, and cleanup before exposing bytes over MCP. Keep app-only chat.spaces.messages.attachments.get separate. Follow EXTENDING.md with stub tests and pairwise live verification using only disposable data and approved accounts. See https://developers.google.com/workspace/chat/api/reference/rest/v1/media/upload and https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download.
+Hosted folders list_messages search_messages search_conversations create_conversation send_message add_reaction list_memberships add_membership update_membership remove_membership get_notification_settings update_notification_settings mark_as_read mark_as_unread
+Residual without dispositions set()
+Dispositions outside residual set()
+Python 3 reproduction scripts from repository root
+import concurrent.futures,re,requests,collections
+urls=collections.Counter(re.findall(r'\]\((https://[^)]+)',open('.proof/plan').read()))
+def get(u):
+ for _ in range(3):
+  try:
+   r=requests.get(u,timeout=30)
+   if r.status_code==200:break
+  except Exception:continue
+ for k,s in [('d.json','?version=v1'),('index','reference/mcp'),('client','v1.d.ts'),('pkg','tgz')]:
+  if u.endswith(s):open('.proof/'+k,'wb').write(r.content)
+ return f'{r.status_code} {urls[u]} {u}'
+with concurrent.futures.ThreadPoolExecutor(8) as pool:
+ for line in pool.map(get,sorted(urls)):print(line,flush=True)
+import json,re,collections,hashlib
+p=open('add-chat-service.md').read()
+a=json.load(open('.proof/295'))['comments'][2]['body']
+rows=lambda s:re.findall(r'^\|\[.*tools_list/.*$',s,re.M)
+print("goal words",len(p.split('##')[1].split())-1,"hosted",len(rows(p)), "different rows",len(set(rows(p))^set(rows(a))))
+for l in set(rows(p))-set(rows(a)):print(l[:60])
+def walk(r):
+ yield from r.get('methods',{}).values()
+ for v in r.get('resources',{}).values():yield from walk(v)
+d=json.load(open('.proof/d.json')); print('revision',d['revision'])
+D={m['id']:m for m in walk(d)}
+ids=lambda s:re.findall(r'`(chat\.[\w.]+)`',s)
+T=ids(p.split('**Conservative subtraction')[1].split('**Additional')[0])
+P=ids(p.split('**Additional IDs')[1].split('All 20')[0])
+X=ids(p.split('### Exclusions')[1].split('- Deferred')[0])
+F=ids(p.split('- Deferred')[1].split('###')[0])
+C={'chat.'+x.lower().replace('$','.') for x in re.findall(r'interface Params\$Resource\$([\w$]+)',open('.proof/client').read())}
+M=[];names=re.findall(r'^\|\[(\w+)\]',p,re.M)
+for l in p.splitlines():
+ if l.startswith('| [chat.'):
+  _,link,n,h,q,b,_=map(str.strip,l.split('|'));i=link.split(']')[0][1:];M.append(i);names.append(n.strip('`'));m=D[i]
+  params=', '.join(sorted(m.get('parameters',{}))) or 'none'
+  body=' → '.join(m.get(k,{}).get('$ref','none') for k in ['request','response'])
+  hint='0101' if i=='chat.spaces.messages.create' else '1010' if i.split('.')[-1].startswith(('get','list','find','search')) else '0110' if i.endswith('.delete') else '0000' if i.endswith(('.create','.setup')) else '0010'
+  assert (params,body,hint)==(q,b,h), i
+  print(i,n,h,params,body)
+for k,v in zip('TPMXF',[T,P,M,X,F]):print(k,len(v),v if k!='M' else collections.Counter(i.rsplit('.',1)[0] for i in M))
+U=T+M+X+F
+print('D',len(D),'D-T',len(D.keys()-set(T)),'T-D',set(T)-D.keys(),'P-M',set(P)-set(M),'missing',D.keys()-set(U),'extra',set(U)-D.keys(),'duplicates',len(U)-len(set(U)),'unique folders',len(set(names)))
+print('client missing',sorted(i for i in D if i.lower() not in C))
+scopes=set(re.findall(r'`([a-z.]+)`',p.splitlines()[8]))
+print('outside scopes',[i for i in T+M+F if not any(s.split('/auth/chat.')[-1] in scopes for s in D[i]['scopes'])])
+for i in X:print(i,D[i]['description'][:190])
+assert [r.replace('`map<int,string>`','map<int,string>') for r in rows(p)]==rows(a)
+assert set(re.findall('tools_list/([a-z_]+)',open('.proof/index').read()))==set(names[:14])
+assert len(list(walk(d)))==len(set(U))==len(U)==64 and set(U)==D.keys()
+assert set(P)<=set(M) and len(set(names))==59
+print('Hosted index and #295 match after removing inline code around map types. Partial rows',sum('Partial' in r for r in rows(p)))
+print('D minus T:',*sorted(D.keys()-set(T)),sep='\n')
+print('#358',json.load(open('.proof/358'))['state'],json.load(open('.proof/358'))['body'])
+print('Hosted folders', *names[:14])
+print('Residual without dispositions',D.keys()-set(T)-set(M+X+F))
+print('Dispositions outside residual',set(M+X+F)-(D.keys()-set(T)))
