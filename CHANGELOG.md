@@ -1,3 +1,9 @@
+## [1.73.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.1...v1.73.0) (2026-12-18)
+
+### Features
+
+* **drive:** add GA list_file_revisions ([a212e4d](https://github.com/simiancraft/google-mcp-suite/commit/a212e4d65475ed206509fef56c9bb53853b58ec9))
+
 ## [1.72.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.0...v1.72.1) (2026-12-18)
 
 ### Documentation
