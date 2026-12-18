@@ -1,3 +1,9 @@
+## [1.52.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.51.0...v1.52.0) (2026-12-18)
+
+### Features
+
+* **docs:** support suggestion mode on curated edits ([d04ed88](https://github.com/simiancraft/google-mcp-suite/commit/d04ed884f4c846f37d25de38a296bdc4fa4dbde8))
+
 ## [1.51.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.50.0...v1.51.0) (2026-12-18)
 
 ### Features
