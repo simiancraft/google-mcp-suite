@@ -18,7 +18,7 @@ export const service: ServiceDefinition<docs_v1.Docs> = {
   name: 'docs',
   title: 'Google Docs (google-mcp-suite)',
   description:
-    'Per-account Google Docs MCP server: document reads and creation plus curated text editing and styling.',
+    'Per-account Google Docs MCP server: document reads and creation, tab management, text editing, and styling.',
   instructions,
   operations: mergeOperations(methods),
   client: async (account) => docs({ version: 'v1', auth: await authorizedClient(account) }),

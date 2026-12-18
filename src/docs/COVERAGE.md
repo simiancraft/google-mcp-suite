@@ -11,14 +11,14 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 38)
+## Methods: REST reference (`methods/`, 41)
 
 The API has 3 methods; the third, `documents.batchUpdate`, is a union of 40
 request types (per the Discovery doc; the reference page previews comment and
 suggestion requests beyond it) and **is the entire editing surface**, so
 unlike Sheets it cannot be deferred whole. The shipped posture: curated
 request types as first-class operations, each wrapping `batchUpdate` with
-exactly one request (`lib/batch.ts` is the shared wrapper): the text-editing
+exactly one request (`lib/batch.ts` is the shared wrapper): the three tab operations, the text-editing
 trio, the two smart chip insertions, the styling five, the document-and-section-layout three, the table
 eleven, the named-range three, the header-and-footer four, and the
 break-footnote-and-object five.
@@ -26,6 +26,7 @@ break-footnote-and-object five.
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
+| documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
@@ -104,15 +105,12 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **The other 4 `batchUpdate` request types** cover dates
-  (`insertDate`) and tab operations
-  (`addDocumentTab`, `deleteTab`, and `updateDocumentTabProperties`).
-  Issue #35 tracks the curated expansion.
+- **The remaining `batchUpdate` request type** is `insertDate` (issue #35).
   `writeControl` (optimistic concurrency) and text tab stops ride with it.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
   and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
-  single-tab body view is served, writes omit `tabId` (Google applies them
-  to the first tab), and styles and inline and positioned objects are not
+  single-tab body view is served. Tab management and `update_named_style`
+  support tab IDs. Other edits lack tab selectors. Styles and inline and positioned objects are not
   projected (table cell trees and the header, footer, and footnote segments
   now are). Ranges and locations now carry `segmentId`, so writes can
   address a header, footer, or footnote segment (whose content starts at
@@ -126,7 +124,7 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Curated `batchUpdate` expansion** (the remaining request types,
+- **Curated `batchUpdate` expansion** (the remaining request type,
   write control, and the ambiguous section fields): issue #35.
 - **Rich document structure in reads** (tabs, styles, suggestions): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
