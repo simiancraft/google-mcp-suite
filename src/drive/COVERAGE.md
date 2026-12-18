@@ -2,13 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 36 operations across 9 Drive MCP tools and 27 REST methods.
+This server exposes 38 operations across 11 Drive MCP tools and 27 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 9 of 18)
+## Tools: the MCP toolset (`tools/`, 11 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -21,9 +21,11 @@ This server exposes 36 operations across 9 Drive MCP tools and 27 REST methods.
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
 | `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
+| `add_comment_reply` | `replies.create` with `replyContent` as `content`, returning a Post |
+| `resolve_comment_thread` | `replies.create` with only a `resolve` or `reopen` action, returning an empty object |
 
-The MCP pages mark `create_file`, `copy_file`, and `upload_file_revision`
-as open-world. Revision uploads are also destructive and non-idempotent.
+The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
+`add_comment_reply`, and `resolve_comment_thread` as open-world. Revision uploads are also destructive and non-idempotent.
 
 ### Divergences from the hosted toolset, by necessity
 
