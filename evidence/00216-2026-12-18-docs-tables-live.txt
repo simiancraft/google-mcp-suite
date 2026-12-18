@@ -1,0 +1,70 @@
+Head adbaaf8dc20ea88b49290dd30363b33ccccd07dd
+Live pass for #216, rows of #100: A6 insert_table, A7 insert_table_row, A8 insert_table_column, A9 delete_table_row, A10 delete_table_column, A11 update_table_row_style, A12 update_table_column_properties, A13 update_table_cell_style, A14 merge_table_cells, A15 unmerge_table_cells, A16 pin_table_header_rows, A17 table cell tree projection in get_document. Date 2026-12-18, account alias agents.
+Method: node dist/docs/index.js spawned over stdio with GOOGLE_MCP_ACCOUNT=agents through the MCP SDK StdioClientTransport; every operation is called with tools/call and the exact arguments shown on its line. Raw reads are Docs documents.get with the same account. Cleanup is Drive files.delete on the pass's own document followed by Drive files.get, outside the Docs surface. No token, secret, or header is recorded.
+Selected output, final run:
+2026-12-18T15:27:30.594Z account alias agents
+tools/call create_document {"title":"google-mcp-suite live 216 tables"}
+created document 1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","text":"TABLE-216 anchor\n"}
+tools/call insert_table {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","rows":2,"columns":2}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A6/A17 empty table projection: rows=2 columns=2 table[19,31) r0[20,25): c0[21,23) para@22 "", c1[23,25) para@24 "" ; r1[25,30): c0[26,28) para@27 "", c1[28,30) para@29 ""
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":29,"text":"R1C1-216"}
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":27,"text":"R1C0-216"}
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":24,"text":"R0C1-216"}
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":22,"text":"R0C0-216"}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A17 get_document cell tree after fill (indices refreshed): rows=2 columns=2 table[19,63) r0[20,41): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216" ; r1[41,62): c0[42,52) para@43 "R1C0-216", c1[52,62) para@53 "R1C1-216"
+tools/call insert_table_row {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":1,"columnIndex":0},"insertBelow":true}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A7 after insert_table_row: rows=3 columns=2 table[19,68) r0[20,41): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216" ; r1[41,62): c0[42,52) para@43 "R1C0-216", c1[52,62) para@53 "R1C1-216" ; r2[62,67): c0[63,65) para@64 "", c1[65,67) para@66 ""
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":64,"text":"NEWROW-216"}
+tools/call insert_table_column {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":1},"insertRight":true}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A8 after insert_table_column: rows=3 columns=3 table[19,84) r0[20,43): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216", c2[41,43) para@42 "" ; r1[43,66): c0[44,54) para@45 "R1C0-216", c1[54,64) para@55 "R1C1-216", c2[64,66) para@65 "" ; r2[66,83): c0[67,79) para@68 "NEWROW-216", c1[79,81) para@80 "", c2[81,83) para@82 ""
+tools/call insert_text {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","index":42,"text":"NEWCOL-216"}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A7/A8 additions labelled: rows=3 columns=3 table[19,94) r0[20,53): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216", c2[41,53) para@42 "NEWCOL-216" ; r1[53,76): c0[54,64) para@55 "R1C0-216", c1[64,74) para@65 "R1C1-216", c2[74,76) para@75 "" ; r2[76,93): c0[77,89) para@78 "NEWROW-216", c1[89,91) para@90 "", c2[91,93) para@92 ""
+tools/call delete_table_row {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":2,"columnIndex":0}}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A9 after delete_table_row (row 2, NEWROW-216): rows=2 columns=3 table[19,77) r0[20,53): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216", c2[41,53) para@42 "NEWCOL-216" ; r1[53,76): c0[54,64) para@55 "R1C0-216", c1[64,74) para@65 "R1C1-216", c2[74,76) para@75 ""
+tools/call delete_table_column {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":2}}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A10 after delete_table_column (column 2, NEWCOL-216): rows=2 columns=2 table[19,63) r0[20,41): c0[21,31) para@22 "R0C0-216", c1[31,41) para@32 "R0C1-216" ; r1[41,62): c0[42,52) para@43 "R1C0-216", c1[52,62) para@53 "R1C1-216"
+A11 raw tableRowStyle before: [{"minRowHeight":{"unit":"PT"}},{"minRowHeight":{"unit":"PT"}}]
+tools/call update_table_row_style {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"rowIndices":[1],"tableRowStyle":{"preventOverflow":true}}
+A11 raw tableRowStyle after seeding preventOverflow on row 1: [{"minRowHeight":{"unit":"PT"}},{"minRowHeight":{"unit":"PT"},"preventOverflow":true}]
+tools/call update_table_row_style {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"rowIndices":[1],"tableRowStyle":{"minRowHeight":30}}
+A11 supplied keys ["minRowHeight"]; raw tableRowStyle after: [{"minRowHeight":{"unit":"PT"}},{"minRowHeight":{"magnitude":30,"unit":"PT"},"preventOverflow":true}]
+A12 raw tableColumnProperties before: [{"widthType":"EVENLY_DISTRIBUTED"},{"widthType":"EVENLY_DISTRIBUTED"}]
+tools/call update_table_column_properties {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"columnIndices":[0],"tableColumnProperties":{"widthType":"FIXED_WIDTH","width":120}}
+A12 supplied keys ["widthType","width"] on column 0; raw after: [{"widthType":"FIXED_WIDTH","width":{"magnitude":120,"unit":"PT"}},{"widthType":"EVENLY_DISTRIBUTED"}]
+tools/call update_table_column_properties {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"columnIndices":[0],"tableColumnProperties":{"width":150}}
+  isError: Error: Invalid requests[0].updateTableColumnProperties: Width type must be provided when updating column width.
+A12 quirk: width without widthType is rejected by Google: "Error: Invalid requests[0].updateTableColumnProperties: Width type must be provided when updating column width."
+tools/call update_table_column_properties {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"columnIndices":[0],"tableColumnProperties":{"widthType":"EVENLY_DISTRIBUTED"}}
+A12 supplied keys ["widthType"] on column 0 (width omitted); raw after: [{"widthType":"EVENLY_DISTRIBUTED"},{"widthType":"EVENLY_DISTRIBUTED"}]
+A13 raw cell (0,0) style before: {"backgroundColor":{},"paddingLeft":{"magnitude":5,"unit":"PT"},"contentAlignment":"TOP","rowSpan":1,"columnSpan":1}
+tools/call update_table_cell_style {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableRange":{"tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":0},"rowSpan":1,"columnSpan":1},"tableCellStyle":{"paddingLeft":10,"contentAlignment":"MIDDLE"}}
+A13 raw cell (0,0) after seeding paddingLeft, contentAlignment: {"backgroundColor":{},"paddingLeft":{"magnitude":10,"unit":"PT"},"contentAlignment":"MIDDLE","rowSpan":1,"columnSpan":1}
+tools/call update_table_cell_style {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableRange":{"tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":0},"rowSpan":1,"columnSpan":1},"tableCellStyle":{"backgroundColor":{"color":{"rgbColor":{"red":1,"green":0.9,"blue":0.6}}},"borderBottom":{"color":{"color":{"rgbColor":{"red":0.2,"green":0.3,"blue":0.9}}},"width":2,"dashStyle":"DASH"}}}
+A13 supplied keys ["backgroundColor","borderBottom"]; raw cell (0,0) after: {"backgroundColor":{"color":{"rgbColor":{"red":1,"green":0.9019608,"blue":0.6}}},"borderBottom":{"color":{"color":{"rgbColor":{"red":0.2,"green":0.3019608,"blue":0.9019608}}},"width":{"magnitude":2,"unit":"PT"},"dashStyle":"DASH"},"paddingLeft":{"magnitude":10,"unit":"PT"},"contentAlignment":"MIDDLE","rowSpan":1,"columnSpan":1}
+A13 raw cell (1,0) borderTop (shared border) after: {"color":{"color":{"rgbColor":{"red":0.2,"green":0.3019608,"blue":0.9019608}}},"width":{"magnitude":2,"unit":"PT"},"dashStyle":"DASH"}; raw cell (1,1) backgroundColor {}
+A14 raw spans [rowSpan,columnSpan] before merge: [[[1,1],[1,1]],[[1,1],[1,1]]]
+tools/call merge_table_cells {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableRange":{"tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":0},"rowSpan":1,"columnSpan":2}}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A14 raw spans after merge: [[[1,2],[1,1]],[[1,1],[1,1]]]; projection: rows=2 columns=2 table[19,64) r0[20,42): c0[21,40) para@22 "R0C0-216\nR0C1-216", c1[40,42) para@41 "" ; r1[42,63): c0[43,53) para@44 "R1C0-216", c1[53,63) para@54 "R1C1-216"
+tools/call unmerge_table_cells {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableRange":{"tableCellLocation":{"tableStartLocation":{"index":19},"rowIndex":0,"columnIndex":0},"rowSpan":1,"columnSpan":2}}
+tools/call get_document {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk"}
+A15 raw spans after unmerge: [[[1,1],[1,1]],[[1,1],[1,1]]]; projection: rows=2 columns=2 table[19,64) r0[20,42): c0[21,40) para@22 "R0C0-216\nR0C1-216", c1[40,42) para@41 "" ; r1[42,63): c0[43,53) para@44 "R1C0-216", c1[53,63) para@54 "R1C1-216"
+A16 raw tableHeader flags before: [false,false]
+tools/call pin_table_header_rows {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"pinnedHeaderRowsCount":1}
+A16 raw tableHeader flags after pinning 1: [true,false]; raw tableRowStyle: [{"minRowHeight":{"magnitude":21,"unit":"PT"},"tableHeader":true},{"minRowHeight":{"magnitude":30,"unit":"PT"},"preventOverflow":true}]
+tools/call pin_table_header_rows {"documentId":"1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk","tableStartLocation":{"index":19},"pinnedHeaderRowsCount":0}
+A16 raw tableHeader flags after pinning 0: [false,false]
+drive files.delete 1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk -> 204
+drive files.get 1p6v7Bz660_dUIZV3mfoUCof9TprWb3Y7wtzcxfS-dSk -> 404
+Earlier runs, each on its own disposable document, deleted and confirmed gone:
+- 19R-quwtKUa23gMVUPraJDFCt9fiY7HqvIUl2KNOhSaw: rows A6 to A11 matched the final run; stopped when Google rejected update_table_column_properties with width alone: "Invalid requests[0].updateTableColumnProperties: Width type must be provided when updating column width." Drive files.delete 204, files.get 404.
+- 1qqEeePEdZUWqkC7KfdExHxQ5kHM7iiMQ-BL9etJC31Y: same results through the width rejection; stopped when the operation's input validation refused {"widthType":"FIXED_WIDTH"} without width before dispatch: "A widthType of FIXED_WIDTH requires the width field." Drive files.delete 204, files.get 404.
+Account check after all five passes (#215 to #219): Drive files.get returned 404 for all ten documents the passes created, and Drive files.list for names containing "google-mcp-suite live" returned no files, trashed or untrashed.

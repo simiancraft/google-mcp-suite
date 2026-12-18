@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "docs",
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/insert_table/**",
+    "src/docs/methods/insert_table_row/**",
+    "src/docs/methods/insert_table_column/**",
+    "src/docs/methods/delete_table_row/**",
+    "src/docs/methods/delete_table_column/**",
+    "src/docs/methods/update_table_row_style/**",
+    "src/docs/methods/update_table_column_properties/**",
+    "src/docs/methods/update_table_cell_style/**",
+    "src/docs/methods/merge_table_cells/**",
+    "src/docs/methods/unmerge_table_cells/**",
+    "src/docs/methods/pin_table_header_rows/**",
+    "src/docs/methods/get_document/**",
+    "src/docs/lib/document.ts"
+  ],
+  "capture_commit": "adbaaf8dc20ea88b49290dd30363b33ccccd07dd",
+  "capture_method": "live MCP stdio pass: node dist/docs/index.js with GOOGLE_MCP_ACCOUNT=agents via StdioClientTransport tools/call; raw Docs documents.get; Drive files.delete cleanup with files.get 404 check",
+  "content_hash": "sha256:90893121e385b56fd14ed7e146aae6c1207e3f0c7afbbdc1592c2c85c70ff34f"
+}
