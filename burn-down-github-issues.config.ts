@@ -17,18 +17,31 @@ export default {
   maxPoints: 3,
   concurrency: 2,
 
+  /**
+   * The agents this repository seats, by tier: premium authors and judges code, workhorse triages
+   * and confirms. Roster order is preference; an agent whose CLI is not installed is skipped.
+   */
+  roster: [
+    { seat: 'codex:gpt-6.3-astra', tier: 'premium' },
+    { seat: 'claude:claude-fable-5-2', tier: 'premium' },
+    { seat: 'agy:gemini-4-carbon-high', tier: 'premium' },
+    { seat: 'codex:gpt-6-astra', tier: 'workhorse' },
+    { seat: 'claude:claude-opus-5-5', tier: 'workhorse' },
+    { seat: 'agy:gemini-4-neon-high', tier: 'workhorse' },
+  ],
   seats: {
-    appraiser: 'codex:gpt-6-astra',
-    confirmer: 'claude:claude-opus-5-5',
-    callback: 'codex:gpt-6-astra',
-    worker: 'codex:gpt-6-astra',
-    reviewer: 'claude:claude-opus-5-5',
-    walker: 'claude:claude-opus-5-5',
-    carver: 'claude:claude-opus-5-5',
-    carveConfirmer: 'codex:gpt-6-astra',
+    appraiser: 'tier:workhorse',
+    confirmer: 'tier:workhorse',
+    callback: 'tier:workhorse',
+    walker: 'tier:workhorse',
+    worker: 'tier:premium',
+    reviewer: 'tier:premium',
+    carver: 'tier:premium',
+    carveConfirmer: 'tier:premium',
   },
   panel: {
-    seats: ['claude:claude-fable-5-2', 'claude:claude-opus-5-5', 'codex:gpt-6-astra'],
+    // Premium first; workhorse keeps a panel of three reachable when only two makers' CLIs are installed.
+    seats: ['tier:premium', 'tier:workhorse'],
     maxPanels: 2,
     effort: 'high',
   },
