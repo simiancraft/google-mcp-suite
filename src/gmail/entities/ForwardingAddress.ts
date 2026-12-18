@@ -1,8 +1,15 @@
 import { z } from 'zod';
 
 /**
- * Settings for a forwarding address.
- * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.forwardingAddresses
+ * A specific, verified email address configured to receive auto-forwarded
+ * messages from a user's account. Before you can use an address in a
+ * forwarding rule or filter, you must register and verify it to prove
+ * ownership.
+ *
+ * Field docs use `.describe()` so they reach the wire JSON Schema an MCP client
+ * reads.
+ *
+ * @see https://developers.google.com/workspace/gmail/api/guides
  */
 export const ForwardingAddress = z.object({
   forwardingEmail: z
