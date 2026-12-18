@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "gmail",
+    "tests",
+    "live"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/entities/Message.ts",
+    "src/gmail/lib/message.property.test.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/import_message/handler.test.ts",
+    "src/gmail/methods/insert_message/handler.test.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/get_thread/handler.test.ts",
+    "src/gmail/tools/get_thread/handler.ts",
+    "src/gmail/tools/get_thread/index.ts",
+    "src/gmail/tools/get_thread/schema.ts"
+  ],
+  "capture_commit": "c82ed91da2d80920c71845e885798efe771725a7",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/gmail, and bun proof-live.ts (account parameterized for replay)",
+  "content_hash": "sha256:8e5555800de7e7944783e9a289c33921299a4ea660ae553fbcc3b468d9343a30"
+}
