@@ -20,12 +20,19 @@ export async function handler(
     htmlBody: args.htmlBody,
     attachments: await loadAttachments(args.attachments),
   });
-  await gmail.users.drafts.update({
-    media: { mimeType: 'message/rfc822', body: Readable.from([bytes]) },
-    userId: 'me',
-    id: args.draftId,
-    requestBody: { message: {} },
-  });
+  // The multipart upload body is a single-use stream. gaxios retries a PUT
+  // (on 408, 429, 5xx, or a lost connection) by sending that consumed stream
+  // again, an empty body, so a failed update surfaces instead; repeating the
+  // whole operation is safe, since it rebuilds the stream.
+  await gmail.users.drafts.update(
+    {
+      media: { mimeType: 'message/rfc822', body: Readable.from([bytes]) },
+      userId: 'me',
+      id: args.draftId,
+      requestBody: { message: {} },
+    },
+    { retry: false },
+  );
   const { data } = await gmail.users.drafts.get({
     userId: 'me',
     id: args.draftId,
