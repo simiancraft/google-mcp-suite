@@ -10,7 +10,7 @@ describe('sheets operations', () => {
     instructions,
     groups: [{ kind: 'REST Method', operations: methods }],
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { methods: 76 },
+    counts: { methods: 81 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -29,6 +29,8 @@ describe('sheets operations', () => {
       'clear_values',
       'copy_paste',
       'cut_paste',
+      'delete_comment',
+      'delete_comment_reply',
       'delete_conditional_format_rule',
       'delete_banding',
       'delete_dimension',
@@ -52,6 +54,7 @@ describe('sheets operations', () => {
     nonIdempotent: [
       'add_banding',
       'add_chart',
+      'add_comment_reply',
       'add_conditional_format_rule',
       'add_dimension_group',
       'add_filter_view',
@@ -73,6 +76,7 @@ describe('sheets operations', () => {
       'duplicate_filter_view',
       'duplicate_sheet',
       'find_replace',
+      'insert_comment',
       'insert_dimension',
       'insert_range',
       'move_conditional_format_rule',

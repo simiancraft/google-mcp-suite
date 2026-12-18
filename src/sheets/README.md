@@ -11,7 +11,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-76 operations across spreadsheets, values, developer metadata, sheets, and
+81 operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
 sheet management (add, delete, duplicate, copy, properties), dimension layout
@@ -28,11 +28,17 @@ restriction `add_protected_range`; the content-discarding writes
 `text_to_columns`, `trim_whitespace`, and `update_cells`; the grid-shrinking
 `update_sheet_properties`; and the removals/clears `batch_clear_values`,
 `batch_clear_values_by_data_filter`, `clear_basic_filter`,
+`delete_comment`, `delete_comment_reply`,
 `clear_data_validation`, `clear_values`, `delete_conditional_format_rule`,
 `delete_dimension`, `delete_embedded_object`, `delete_filter_view`,
 `delete_developer_metadata`, `delete_named_range`, `delete_protected_range`, `delete_range`, `delete_sheet`,
 `delete_banding`, `delete_dimension_group`, and `unmerge_cells`
 (`destructiveHint`).
+
+Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
+returned `commentId` to `add_comment_reply`. Use the head post or reply
+`postId` with that thread ID to edit text with `update_comment_post`.
+`delete_comment_reply` removes one reply. `delete_comment` removes the whole thread.
 
 Cell values move as plain 2D arrays of `string | number | boolean | null`
 through the values operations, and `update_cells` writes structured cell
