@@ -18,6 +18,13 @@ calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
 
+For `suggest_time`, give the window bounds with a UTC offset or `Z`. Set
+`timeZone` to apply working hours and weekends in a zone other than UTC.
+If any requested calendar is missing or reports an error, the tool names
+the affected calendars and returns no suggestions. Their availability is
+unknown. Check IDs and sharing before retrying. Use `query_free_busy` to
+inspect individual calendars if you need the partial results.
+
 Use `import_event` to save a private copy of a default-type event. Supply
 the original `iCalUID`, `start`, and `end`. The returned `id` is the Google
 event ID for subsequent reads and edits.
