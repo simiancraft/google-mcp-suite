@@ -1,0 +1,2010 @@
+7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+src/auth/accounts.test.ts:
+(pass) toAccount > treats a bare email as its own label and login hint [0.27ms]
+(pass) toAccount > treats a non-email as a label only [0.03ms]
+(pass) toAccount > resolves a known roster label [0.03ms]
+(pass) toAccount > resolves a known roster email [0.02ms]
+(pass) accountsFile > is accounts.json under the config dir [1.00ms]
+(pass) loadAccounts > reads a valid roster file [0.40ms]
+(pass) loadAccounts > throws on a malformed roster (and rethrows past the catch) [0.41ms]
+(pass) loadAccounts > rethrows non-shape errors (broken JSON) untranslated [0.08ms]
+(pass) loadAccounts > infers labels from token files when no roster exists [0.18ms]
+(pass) loadAccounts > returns [] when neither roster nor tokens dir exist [0.05ms]
+
+src/auth/config.test.ts:
+(pass) loadConfig > defaults the dir and derives paths under it [0.08ms]
+(pass) loadConfig > honors a dir override and threads it through derived paths [0.03ms]
+(pass) loadConfig > treats empty/whitespace values as unset [0.02ms]
+(pass) loadConfig > surfaces the token override and account when set [0.01ms]
+(pass) loadConfig > ignores unrelated environment keys [0.01ms]
+(pass) resolveAccount > returns the explicit account [0.21ms]
+(pass) resolveAccount > falls back to GOOGLE_MCP_ACCOUNT [0.02ms]
+(pass) resolveAccount > throws when no account is available [0.03ms]
+(pass) resolveAccount > rejects path-traversal and separator characters [0.10ms]
+(pass) resolveAccount > accepts emails and simple slugs [0.02ms]
+(pass) tokenPath > honors the GOOGLE_MCP_TOKEN override [0.02ms]
+(pass) tokenPath > derives a per-account path by default [0.02ms]
+
+src/auth/lock.test.ts:
+(pass) acquireAuthLock > creates the directory 0700, records the holder, and releases the lock [0.22ms]
+(pass) acquireAuthLock > refuses while a running flow holds the lock [0.43ms]
+(pass) acquireAuthLock > replaces a lock whose holder is no longer running [1.91ms]
+(pass) acquireAuthLock > replaces a lock older than its holder timeout, even when the pid is running [0.34ms]
+(pass) acquireAuthLock > judges a torn lock by its age: refused while fresh, replaced once old [0.28ms]
+(pass) acquireAuthLock > release leaves a lock another flow took over [0.09ms]
+(pass) acquireAuthLock > release tolerates a lock that is already gone [0.08ms]
+(pass) acquireAuthLock > fails loudly when the tokens path is not a directory [0.05ms]
+
+src/auth/oauth-flow.test.ts:
+(pass) runAuthFlow > exchanges the code and writes a 0600 token [9.18ms]
+(pass) runAuthFlow > uses loginHint to prefill the consent account [2.24ms]
+(pass) runAuthFlow > rejects when the callback has no code [1.79ms]
+(pass) runAuthFlow > rejects a callback whose state does not match (CSRF guard) [1.65ms]
+(pass) runAuthFlow > passes the PKCE verifier to the token exchange [1.49ms]
+(pass) runAuthFlow > recreates a pre-existing loose token file at 0600 [1.48ms]
+(pass) runAuthFlow > answers an unparseable absolute-form request target with 400 instead of crashing [3.86ms]
+(pass) runAuthFlow > answers non-callback paths with 404 and keeps the flow alive [1.94ms]
+(pass) runAuthFlow > refuses to start when no PKCE challenge can be generated [0.34ms]
+(pass) runAuthFlow > prefers port 3000 when called with no options [2.13ms]
+(pass) runAuthFlow > rejects when the callback port is already in use [1.07ms]
+(pass) runAuthFlow > times out an abandoned consent and frees the port [103.46ms]
+(pass) runAuthFlow > falls back from an occupied preferred port and uses the bound port in the redirect URI [2.53ms]
+(pass) runAuthFlow > never falls back for a web client, whose redirect ports are registered [1.39ms]
+(pass) runAuthFlow > refuses port 0 for a web client before binding or opening a browser [0.18ms]
+(pass) runAuthFlow > surfaces other listen errors without opening a browser [0.20ms]
+(pass) runAuthFlow > logs a failed browser open and keeps waiting for the callback [1.50ms]
+(pass) runAuthFlow > refuses a second consent flow while one waits, and frees the lock when it ends [1.87ms]
+(pass) runAuthFlow > frees the lock when the flow fails [51.38ms]
+(pass) runAuthFlow > answers a second callback with 409 while the first exchanges its code [2.16ms]
+(pass) runAuthFlow > writes no token when the flow times out during the exchange [301.99ms]
+(pass) runAuthFlow > rejects when the token exchange fails [1.85ms]
+
+src/auth/oauth.test.ts:
+(pass) resolves an authorized client from a stored token [0.49ms]
+(pass) throws on an invalid client secret file [0.28ms]
+(pass) isInvalidGrant certifies the token-endpoint invalid_grant shape [0.32ms]
+(pass) isInvalidGrant rejects other token-endpoint errors [0.02ms]
+(pass) isInvalidGrant never matches on message text alone [0.04ms]
+
+src/calendar/access-role.test.ts:
+(pass) calendar access-role vocabulary > renders the effective roles as every role except none [0.02ms]
+(pass) calendar access-role vocabulary > enumerates the effective roles on the calendar-list entry [0.08ms]
+(pass) calendar access-role vocabulary > enumerates every role on event instances [0.02ms]
+(pass) calendar access-role vocabulary > glosses every role, in order, on the grant input [0.02ms]
+(pass) calendar access-role vocabulary > names every role in the grant operation description
+(pass) calendar access-role vocabulary > preserves writerWithoutPrivateAccess through the calendar-list projection [0.56ms]
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) calendar operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [12.17ms]
+(pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) calendar operations > cites the matching reference page on every operation [0.05ms]
+(pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) calendar operations > marks exactly the read-only operations [0.04ms]
+(pass) calendar operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) calendar operations > marks exactly the destructive operations [0.03ms]
+(pass) calendar operations > marks exactly the open-world operations [0.01ms]
+(pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.14ms]
+
+src/calendar/service.test.ts:
+(pass) calendar service definition > names the service and carries its merged operations and instructions [0.03ms]
+(pass) calendar service definition > builds the Calendar client for an account from its stored token [0.59ms]
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts)
+(pass) docs operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [11.42ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.05ms]
+(pass) docs operations > cites the matching reference page on every operation [0.03ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.01ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) docs operations > marks exactly the destructive operations [0.01ms]
+(pass) docs operations > marks exactly the open-world operations
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.10ms]
+(pass) curated revision controls > add_document_tab forwards exactly one revision control beside requests [1.32ms]
+(pass) curated revision controls > create_footer forwards exactly one revision control beside requests [0.58ms]
+(pass) curated revision controls > create_footnote forwards exactly one revision control beside requests [0.41ms]
+(pass) curated revision controls > create_header forwards exactly one revision control beside requests [0.31ms]
+(pass) curated revision controls > create_named_range forwards exactly one revision control beside requests [0.72ms]
+(pass) curated revision controls > create_paragraph_bullets forwards exactly one revision control beside requests [0.54ms]
+(pass) curated revision controls > delete_content_range forwards exactly one revision control beside requests [0.37ms]
+(pass) curated revision controls > delete_footer forwards exactly one revision control beside requests [0.36ms]
+(pass) curated revision controls > delete_header forwards exactly one revision control beside requests [0.34ms]
+(pass) curated revision controls > delete_named_range forwards exactly one revision control beside requests [0.36ms]
+(pass) curated revision controls > delete_paragraph_bullets forwards exactly one revision control beside requests [0.24ms]
+(pass) curated revision controls > delete_positioned_object forwards exactly one revision control beside requests [0.29ms]
+(pass) curated revision controls > delete_tab forwards exactly one revision control beside requests [0.24ms]
+(pass) curated revision controls > delete_table_column forwards exactly one revision control beside requests [0.52ms]
+(pass) curated revision controls > delete_table_row forwards exactly one revision control beside requests [0.18ms]
+(pass) curated revision controls > insert_date forwards exactly one revision control beside requests [0.61ms]
+(pass) curated revision controls > insert_inline_image forwards exactly one revision control beside requests [0.61ms]
+(pass) curated revision controls > insert_page_break forwards exactly one revision control beside requests [0.14ms]
+(pass) curated revision controls > insert_person forwards exactly one revision control beside requests [0.37ms]
+(pass) curated revision controls > insert_rich_link forwards exactly one revision control beside requests [0.40ms]
+(pass) curated revision controls > insert_section_break forwards exactly one revision control beside requests [0.25ms]
+(pass) curated revision controls > insert_table forwards exactly one revision control beside requests [0.33ms]
+(pass) curated revision controls > insert_table_column forwards exactly one revision control beside requests [0.36ms]
+(pass) curated revision controls > insert_table_row forwards exactly one revision control beside requests [0.29ms]
+(pass) curated revision controls > insert_text forwards exactly one revision control beside requests [0.27ms]
+(pass) curated revision controls > merge_table_cells forwards exactly one revision control beside requests [0.46ms]
+(pass) curated revision controls > pin_table_header_rows forwards exactly one revision control beside requests [0.30ms]
+(pass) curated revision controls > replace_all_text forwards exactly one revision control beside requests [0.51ms]
+(pass) curated revision controls > replace_image forwards exactly one revision control beside requests [0.29ms]
+(pass) curated revision controls > replace_named_range_content forwards exactly one revision control beside requests [0.28ms]
+(pass) curated revision controls > unmerge_table_cells forwards exactly one revision control beside requests [0.19ms]
+(pass) curated revision controls > update_document_style forwards exactly one revision control beside requests [0.62ms]
+(pass) curated revision controls > update_document_tab_properties forwards exactly one revision control beside requests [0.40ms]
+(pass) curated revision controls > update_named_style forwards exactly one revision control beside requests [0.81ms]
+(pass) curated revision controls > update_paragraph_style forwards exactly one revision control beside requests [0.94ms]
+(pass) curated revision controls > update_section_style forwards exactly one revision control beside requests [0.61ms]
+(pass) curated revision controls > update_table_cell_style forwards exactly one revision control beside requests [0.72ms]
+(pass) curated revision controls > update_table_column_properties forwards exactly one revision control beside requests [0.54ms]
+(pass) curated revision controls > update_table_row_style forwards exactly one revision control beside requests [0.46ms]
+(pass) curated revision controls > update_text_style forwards exactly one revision control beside requests [0.43ms]
+
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its methods-only operations and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.39ms]
+
+src/doctor/auth.test.ts:
+(pass) selectTargets > maps explicit names through the roster (ad-hoc allowed) [0.26ms]
+(pass) selectTargets > returns the whole roster for --all [0.06ms]
+(pass) selectTargets > throws on --all with an empty roster [0.08ms]
+(pass) selectTargets > defaults to the accounts that are not fresh [0.37ms]
+(pass) selectTargets > selects a revoked grant but ignores unrelated errors [0.19ms]
+(pass) runAuth > reports nothing due when every token is fresh [0.51ms]
+(pass) runAuth > authorizes each target, prefilling login hint for emails only [0.20ms]
+(pass) runAuth > accepts the re-authorization command the servers print [0.21ms]
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+(pass) runAuth > passes --port separately from account selection, including --all [0.16ms]
+(pass) runAuth > rejects invalid or missing ports before starting auth [0.17ms]
+Authorizing: plain
+
+→ plain
+(pass) runAuth > fails clearly when an explicit --port is occupied [1.06ms]
+
+src/doctor/browser.test.ts:
+(pass) detectWsl > is true via WSL_DISTRO_NAME [0.04ms]
+(pass) detectWsl > is true when /proc/version names a Microsoft kernel [0.01ms]
+(pass) detectWsl > is false on a plain kernel
+(pass) detectWsl > is false when /proc/version is unreadable [0.01ms]
+(pass) detectWsl > reads the real environment with its defaults [0.04ms]
+(pass) browserCommand > uses PowerShell Start-Process on WSL, preserving & [0.05ms]
+(pass) browserCommand > uses open on macOS
+(pass) browserCommand > uses xdg-open on Linux
+(pass) openInBrowser > spawns the command, wires the error handler, and unrefs [0.07ms]
+(pass) openInBrowser > swallows a spawn failure [0.02ms]
+
+src/doctor/diagnose.test.ts:
+(pass) diagnose > flags missing provisioning and scope drift, and points to provisioning [0.72ms]
+(pass) diagnose > flags scopes declared but not in the canonical union [0.17ms]
+(pass) diagnose > reports per-account scope coverage and probes services [0.38ms]
+(pass) diagnose > flags only the account rejected by a live probe regardless of age [0.28ms]
+(pass) diagnose > shows a countdown only while a fixed lifetime remains [0.28ms]
+(pass) diagnose > notes when there is no authorized account to probe [0.15ms]
+(pass) diagnose > names a fresh account missing scopes as the next action and tells agents to run auth [0.17ms]
+(pass) diagnose > skips probes and reports all-set when fresh with --no-probe [0.17ms]
+(pass) renderScopes > prints the APIs and scopes to enable [0.06ms]
+
+src/doctor/index.test.ts:
+(pass) doctor usage stream split > an unknown command sends usage to stderr, leaves stdout clean, and exits 1 [72.47ms]
+(pass) doctor usage stream split > help sends usage to stdout, leaves stderr clean, and exits 0 [51.98ms]
+
+src/doctor/services.probe.test.ts:
+(pass) gmail probe > returns the profile email address [0.59ms]
+(pass) gmail probe > falls back to a reachable marker when no email is returned [0.15ms]
+(pass) sheets probe > returns the public sample spreadsheet title [0.20ms]
+(pass) sheets probe > falls back to a reachable marker when the title is absent [0.12ms]
+(pass) drive probe > returns the authenticated user's email address [0.17ms]
+(pass) drive probe > falls back to a reachable marker when no email is returned [0.14ms]
+(pass) docs probe > treats a clean 404 on the sentinel as reachable [0.29ms]
+(pass) docs probe > reports reachable if the sentinel somehow resolves [0.12ms]
+(pass) docs probe > rethrows non-404 failures (auth, disabled API) [0.18ms]
+(pass) calendar probe > returns the primary calendar summary [0.21ms]
+(pass) calendar probe > falls back to the time zone when there is no summary [0.17ms]
+(pass) calendar probe > falls back to a reachable marker when the calendar is bare [0.15ms]
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.05ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.02ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.01ms]
+(pass) SERVICES registration > every implemented service has a live probe [0.03ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.04ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.01ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.04ms]
+
+src/doctor/status.test.ts:
+(pass) statusFor > is missing without a token file [0.11ms]
+(pass) statusFor > is fresh well before expiry [0.14ms]
+(pass) statusFor > is due-soon within 48h of expiry [0.06ms]
+(pass) statusFor > is expired past 7 days [0.04ms]
+(pass) statusFor > honors refresh_token_expires_in when present [0.05ms]
+(pass) statusFor > has no countdown without a fixed lifetime, even after seven days [0.06ms]
+(pass) statusFor > treats unreadable token JSON as missing [0.06ms]
+(pass) grantedScopes > splits the scope string [0.05ms]
+(pass) grantedScopes > returns [] when there is no scope [0.03ms]
+(pass) grantedScopes > returns null when there is no token [0.02ms]
+(pass) allStatuses > maps every roster account [0.13ms]
+(pass) humanizeRemaining > formats edges and units [0.03ms]
+(pass) renderStatus > reports when there are no accounts [0.09ms]
+(pass) renderStatus > prints a table and flags due accounts [0.15ms]
+(pass) renderStatus > prints a table with no due note when all fresh [0.09ms]
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.01ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.02ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [2.59ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.03ms]
+(pass) drive operations > cites the matching reference page on every operation [0.02ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) drive operations > marks exactly the read-only operations [0.02ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) drive operations > marks exactly the destructive operations
+(pass) drive operations > marks exactly the open-world operations
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.07ms]
+
+src/drive/service.test.ts:
+(pass) drive service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) drive service definition > builds the Drive client for an account from its stored token [0.33ms]
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > exposes the full surface (pinned counts)
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [5.03ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.03ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.03ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) gmail operations > marks exactly the read-only operations [0.02ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) gmail operations > marks exactly the destructive operations
+(pass) gmail operations > marks exactly the open-world operations
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.06ms]
+
+src/gmail/service.test.ts:
+(pass) gmail service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) gmail service definition > builds the Gmail client for an account from its stored token [0.29ms]
+
+src/host/cli.test.ts:
+(pass) parse > defaults to loopback, the default port, and the roster [0.08ms]
+(pass) parse > reads every flag, with --account repeatable [0.05ms]
+(pass) parse > takes the token from the environment when the flag is absent [0.01ms]
+(pass) parse > prefers the flag over the environment
+(pass) parse > returns the usage text on --help and -h [0.02ms]
+(pass) parse > rejects a non-integer or negative port and idle [0.10ms]
+(pass) parse > requires at least one idle minute while allowing an ephemeral port [0.03ms]
+(pass) parse > rejects unknown flags and positionals [0.02ms]
+(pass) parse > documents every flag and the path shape [0.03ms]
+
+src/host/host.test.ts:
+(pass) route > parses /<account>/<service>, decoding each segment [0.09ms]
+(pass) route > misses on any other depth, and on no URL at all [0.02ms]
+(pass) readBody > settles on stream errors and aborts without waiting for end [0.96ms]
+(pass) allowedHosts > names the three loopback spellings for a loopback bind [0.02ms]
+(pass) allowedHosts > is undefined (guard off) for any other bind
+(pass) host > serves one session per client under /<account>/<service>, bound to that account [29.62ms]
+(pass) host > rejects a session on another account or service path [7.32ms]
+(pass) host > rejects a listen failure and reports an occupied port from the CLI [339.37ms]
+(pass) host > requires a nonempty token for a non-loopback bind, including the CLI [372.98ms]
+(pass) host > hands the account label to the service factory [4.32ms]
+(pass) host > answers 404 for unknown accounts, services, and path shapes [2.87ms]
+(pass) host > answers 404 for a session id it does not know [2.26ms]
+(pass) host > answers 405 for methods the transport does not define [1.71ms]
+(pass) host > answers 400 when there is no session and the request is not an initialize [2.09ms]
+(pass) host > answers 400 for a body that is not JSON [1.70ms]
+(pass) host > answers 413 past the body limit [2.06ms]
+(pass) host > closes an overflowing stream before the client finishes sending [4.77ms]
+(pass) host > keeps serving after a client aborts a partial body [26.59ms]
+(pass) host > requires the bearer token when one is configured [5.45ms]
+(pass) host > accepts any bearer scheme casing but compares the token exactly [11.94ms]
+(pass) host > rejects a Host header that is not this machine (DNS rebinding) [3.67ms]
+(pass) host > validates Host and Origin before authentication, routing, methods, and body parsing [5.35ms]
+(pass) host > accepts each loopback origin through initialization and session requests [7.89ms]
+(pass) host > turns the rebinding guard off on a non-loopback bind, where the token is the guard [4.20ms]
+(pass) host > reaps sessions idle past the limit, and the client then sees 404 [24.80ms]
+(pass) host > surfaces a factory failure as a 500 with the message, and keeps serving [4.55ms]
+(pass) host > logs to stderr by default and reports its listening line [2.13ms]
+(pass) host > close() ends every session and stops listening [2.28ms]
+
+src/host/services.test.ts:
+(pass) services > serves exactly the services the suite dispatches [0.02ms]
+(pass) dependency direction > limits host imports to service definitions, auth, lib, and the dispatch drift test [0.95ms]
+(pass) dependency direction > prevents services from importing host [20.02ms]
+(pass) factory > builds a Server for the account it is given, through the definition client [0.46ms]
+
+src/lib/capabilities.test.ts:
+(pass) writeCapabilities > writes CAPABILITIES.md beside the bootstrap module and logs the count [0.38ms]
+(pass) renderCapabilities > renders a Markdown table, marking only destructive operations [0.03ms]
+(pass) renderCapabilities > describes a single-source surface without claiming the other source [0.01ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.04ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.05ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.01ms]
+(pass) assertWithinCap > applies the limit it is given [0.02ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/lib/operation.test.ts:
+(pass) operation > returns its definition unchanged (identity at runtime) [0.03ms]
+(pass) operation > passes annotations through [0.02ms]
+(pass) operation > infers Client from the handler and I/O from the schema [0.07ms]
+(pass) mergeOperations > merges groups into one registry keyed by wire name [0.04ms]
+(pass) mergeOperations > throws on a duplicate wire name across groups [0.02ms]
+
+src/lib/optionality.test.ts:
+(pass) forGoogle > drops undefined-valued keys and keeps everything else, null included [0.02ms]
+(pass) forGoogle > passes an already-exact object through unchanged
+
+src/lib/server.test.ts:
+(pass) callOperation > validates input, runs the handler, and returns structuredContent [0.30ms]
+(pass) callOperation > returns an error result for an unknown operation [0.04ms]
+(pass) callOperation > treats inherited Object keys as unknown operations, not dispatch targets [0.07ms]
+(pass) callOperation > returns a prettified error result for invalid input [0.19ms]
+(pass) callOperation > returns a prettified error result for invalid handler output [0.13ms]
+(pass) callOperation > returns an error result when the handler throws [0.07ms]
+(pass) toolDefinitions > emits input and output JSON Schema and the declared annotations [0.20ms]
+(pass) toolDefinitions > emits the source citation under the namespaced _meta key [0.05ms]
+(pass) toolDefinitions > emits declared tool annotations verbatim [0.05ms]
+(pass) server > serves operations over a transport: lists and dispatches through the protocol [2.00ms]
+(pass) server > serves identity metadata and instructions through the initialize result [0.47ms]
+(pass) server > runs the auth flow and exits on the `auth` subcommand [0.12ms]
+(pass) server > exits with an error when the auth subcommand has no flow configured [0.06ms]
+(pass) reauthCommand > names the bound account, or a placeholder when none is bound [0.01ms]
+(pass) stale-credential healing > rebuilds from disk and retries a read-only call once on certified stale credentials [0.51ms]
+(pass) stale-credential healing > returns the envelope after a single retry when the rebuilt client is still stale [0.44ms]
+(pass) stale-credential healing > rebuilds but never re-executes a non-idempotent destructive operation [0.46ms]
+(pass) stale-credential healing > retries a destructive operation when its annotations declare it idempotent [0.61ms]
+(pass) stale-credential healing > returns the rebuild error inside the envelope when the token cannot be reloaded [0.44ms]
+(pass) stale-credential healing > does not rebuild for errors the predicate does not certify [0.41ms]
+(pass) stale-credential healing > does not rebuild when an error merely mentions invalid_grant in its message [0.46ms]
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > exposes the full surface (pinned counts)
+(pass) sheets operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [19.52ms]
+(pass) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.05ms]
+(pass) sheets operations > cites the matching reference page on every operation [0.07ms]
+(pass) sheets operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) sheets operations > marks exactly the read-only operations [0.02ms]
+(pass) sheets operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) sheets operations > marks exactly the destructive operations [0.01ms]
+(pass) sheets operations > marks exactly the open-world operations [0.03ms]
+(pass) sheets operations > CAPABILITIES.md is the current render of these registries [0.10ms]
+
+src/sheets/service.test.ts:
+(pass) sheets service definition > names the service and carries its methods-only operations and instructions [0.03ms]
+(pass) sheets service definition > builds the Sheets client for an account from its stored token [0.36ms]
+
+src/suite/bins.test.ts:
+(pass) markBinsExecutable > marks every bin in the package bin map 0755, resolved against the root [0.26ms]
+(pass) markBinsExecutable > fails when a bin target was never emitted [0.08ms]
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.02ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.13ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.02ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.06ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.01ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/suite/dispatch.test.ts:
+(pass) published bins > the dispatchable names mirror the published bins [0.03ms]
+(pass) published bins > each dispatch target is that bin entry point, relative to dist/suite/ [0.05ms]
+(pass) resolve > maps every service to its entry module [0.01ms]
+(pass) resolve > maps the peer CLIs to their entry modules
+(pass) resolve > misses on unknown names
+(pass) resolve > misses on inherited object keys
+(pass) usage > names every dispatchable target and the account variable [0.02ms]
+
+src/calendar/lib/acl.test.ts:
+(pass) AclScope > accepts exactly the scope types the projection narrows against [0.06ms]
+(pass) projectAclRule > projects a rule, dropping the REST-only fields [0.56ms]
+(pass) projectAclRule > keeps the public scope, which carries no value [0.01ms]
+(pass) projectAclRule > cleans nulls to undefined and falls back to a sentinel id
+(pass) projectAclRule > projects writerWithoutPrivateAccess, which the bundled client types omit [0.03ms]
+(pass) projectAclRule > drops a value Google echoes back on the public scope [0.08ms]
+(pass) projectAclRule > drops a named scope that arrives without a value, rather than emitting one that fails its schema [0.02ms]
+(pass) projectAclRule > drops an unknown role rather than passing it through [0.03ms]
+(pass) projectAclRule > drops the whole scope when its type is unknown, never a scope without a type [0.02ms]
+
+src/calendar/lib/attendees.test.ts:
+(pass) applyAttendeeDeltas > returns the guest list unchanged when there are no deltas [0.06ms]
+(pass) applyAttendeeDeltas > appends added addresses as bare attendees [0.02ms]
+(pass) applyAttendeeDeltas > drops removed addresses, comparing case-insensitively [0.01ms]
+(pass) applyAttendeeDeltas > applies adds and removes together [0.01ms]
+(pass) applyAttendeeDeltas > skips an added address that is already on the list
+(pass) applyAttendeeDeltas > adds a repeated new address only once
+(pass) applyAttendeeDeltas > keeps an attendee with no email address (a room resource) through a removal
+(pass) respondAsSelf > rewrites the self attendee's responseStatus, leaving every other attendee untouched [0.04ms]
+(pass) respondAsSelf > sets the comment when one is given [0.04ms]
+(pass) respondAsSelf > keeps an existing comment when none is given
+(pass) respondAsSelf > throws when no attendee is marked self [0.01ms]
+(pass) respondAsSelf > throws on an empty guest list
+
+src/calendar/lib/calendar.test.ts:
+(pass) projectCalendar > projects every documented field [0.37ms]
+(pass) projectCalendar > distinguishes disabled working hours from unavailable hours [0.17ms]
+(pass) projectCalendar > cleans nulls and absences to undefined [0.03ms]
+(pass) projectCalendarListEntry > projects every documented field [0.21ms]
+(pass) projectCalendarListEntry > cleans nulls and absences to undefined [0.03ms]
+
+src/calendar/lib/datetime.test.ts:
+(pass) buildEventDateTime > builds the timed form from an ISO timestamp [0.02ms]
+(pass) buildEventDateTime > carries the IANA time zone when given
+(pass) buildEventDateTime > collapses an all-day midnight-UTC timestamp to its calendar date
+(pass) buildEventDateTime > keeps the time zone on the all-day form, for recurring expansion
+(pass) buildEventDateTime > drops an explicitly undefined time zone key entirely
+(pass) projectEventDateTime > projects the timed form [0.02ms]
+(pass) projectEventDateTime > projects the all-day form, dropping null members [0.01ms]
+(pass) EventDateTime tri-state > accepts the all-day date form [0.19ms]
+(pass) EventDateTime tri-state > accepts the timed form with a zone [0.01ms]
+(pass) EventDateTime tri-state > rejects date and dateTime together [0.04ms]
+(pass) EventDateTime tri-state > rejects an empty object: one of date or dateTime is required [0.01ms]
+
+src/calendar/lib/event.test.ts:
+(pass) projectEvent > projects the full documented surface, applying the MCP renames [1.27ms]
+(pass) projectEvent > defaults a bare event: empty id, everything else absent [0.04ms]
+(pass) projectEvent > falls back to hangoutLink when conference data has no video entry point [0.01ms]
+(pass) projectEvent > falls back to hangoutLink when conference data carries no entry points at all
+(pass) projectEvent > cleans nulls to undefined across the projection [0.05ms]
+(pass) projectEvent > leaves overrideReminders unset when reminders carry no overrides
+(pass) projectReminder > keeps the email method
+(pass) projectReminder > keeps the popup method and defaults absent minutes to zero [0.03ms]
+(pass) projectReminder > drops absent or unknown methods instead of coercing them to popup
+
+src/calendar/lib/freebusy.test.ts:
+(pass) busyPeriods > keeps well-formed periods and drops those missing either bound [0.04ms]
+(pass) projectFreeBusyCalendar > projects busy periods and errors, cleaning nulls [0.02ms]
+(pass) projectFreeBusyCalendar > leaves errors unset when the expansion carries none
+
+src/calendar/lib/meet.test.ts:
+(pass) meetConferenceData > attaches an existing Meet URL as a video entry point, winning over addGoogleMeetUrl [0.03ms]
+(pass) meetConferenceData > mints a new Meet link via a conference create request [0.02ms]
+(pass) meetConferenceData > returns no payload when neither Meet input is given
+
+src/calendar/lib/notifications.test.ts:
+(pass) toSendUpdates > maps NONE to none [0.01ms]
+(pass) toSendUpdates > maps EXTERNAL_ONLY to externalOnly
+(pass) toSendUpdates > maps ALL to all
+(pass) toSendUpdates > defaults an unset level to none
+
+src/calendar/lib/suggest.test.ts:
+(pass) suggestSlots > fills an empty window with consecutive slots of exactly the duration [3.86ms]
+(pass) suggestSlots > rejects a malformed working-hour bound instead of silently ignoring it [0.08ms]
+(pass) suggestSlots > returns no slots when the whole window is busy [0.10ms]
+(pass) suggestSlots > skips a gap shorter than the duration [0.05ms]
+(pass) suggestSlots > emits only slots that end within the window [0.03ms]
+(pass) suggestSlots > resumes after a busy period overlapping the window start [0.04ms]
+(pass) suggestSlots > handles busy periods given out of order [0.04ms]
+(pass) suggestSlots > merges adjacent busy periods into one block [0.04ms]
+(pass) suggestSlots > merges overlapping busy periods, extending the block [0.03ms]
+(pass) suggestSlots > absorbs a busy period contained in another [0.03ms]
+(pass) suggestSlots > clamps slots to the working hours [0.04ms]
+(pass) suggestSlots > rolls past closing time to the next day's opening [0.04ms]
+(pass) suggestSlots > interprets working hours in the given time zone [0.05ms]
+(pass) suggestSlots > skips Saturdays and Sundays when weekends are excluded [0.06ms]
+(pass) suggestSlots > judges the weekend by the slot's start: a Friday slot may end on Saturday [0.03ms]
+(pass) suggestSlots > judges the weekend in the given time zone [0.03ms]
+(pass) suggestSlots > caps the slot count at five by default [0.04ms]
+(pass) suggestSlots > caps the slot count at the requested page size [0.03ms]
+(pass) suggestSlots > returns no slots for an inverted window [0.02ms]
+(pass) suggestSlots > returns no slots when the window is shorter than the duration [0.04ms]
+(pass) suggestSlots scan cap > throws rather than walking an arbitrarily wide window day by day [7.27ms]
+
+src/docs/lib/address.test.ts:
+(pass) range and location > drop an undefined segmentId and keep a provided one [2.25ms]
+(pass) range and location > pass undefined through for the optional-location operations [0.05ms]
+(pass) tableCellLocation > reconciles the nested table start location [0.03ms]
+(pass) tableCellLocation > passes undefined through
+(pass) tableRange > reconciles the nested cell location two levels down [0.02ms]
+(pass) tableRange > passes undefined through
+
+src/docs/lib/batch.test.ts:
+(pass) applyUpdate > wraps exactly one request and surfaces identity and revision [0.14ms]
+(pass) applyUpdate > falls back to the requested id and omits an unreported revision [0.04ms]
+(pass) propagates a stale revision error without retrying [0.07ms]
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.09ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.03ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.01ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [0.71ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.02ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.05ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.06ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included) [0.01ms]
+
+src/drive/lib/comment.test.ts:
+(pass) projectUser > projects the documented fields and cleans nulls [0.02ms]
+(pass) projectReply > projects a reply with its author and action [0.48ms]
+(pass) projectReply > drops unknown actions and falls back to the id sentinel [0.03ms]
+(pass) projectComment > projects a comment with its quoted content and reply thread [0.45ms]
+(pass) projectComment > cleans an empty comment to the id sentinel [0.03ms]
+(pass) fields selections > request exactly what the projections consume [0.01ms]
+
+src/drive/lib/content.test.ts:
+(pass) isGoogleNative > recognizes Workspace editor and other native types [0.02ms]
+(pass) textExportMime > maps the three editor types onto their text representations [0.02ms]
+(pass) textExportMime > has no representation for non-exportable native types
+(pass) isTextLike > accepts text, JSON, XML, and SVG blob types [0.02ms]
+(pass) isTextLike > rejects binary types
+(pass) mediaBuffer > returns the arraybuffer body as a Buffer [0.04ms]
+(pass) MAX_DOWNLOAD_BYTES > is the 25 MiB base64 boundary
+
+src/drive/lib/file.test.ts:
+(pass) projectFile > maps the REST resource onto the toolset vocabulary [0.60ms]
+(pass) projectFile > cleans nulls and absences to undefined and falls back to the id sentinel [0.03ms]
+(pass) projectFile > requests exactly what the projections consume
+(pass) projectPermission > projects the documented fields [0.21ms]
+(pass) projectPermission > drops unknown enum values rather than coercing them [0.02ms]
+
+src/drive/lib/query.test.ts:
+(pass) tokenize > splits words, operators, quoted values, and parentheses [0.14ms]
+(pass) tokenize > splits operators glued to their term and value [0.02ms]
+(pass) tokenize > honors \' escapes inside quoted values [0.01ms]
+(pass) tokenize > passes an unterminated quote through to the end of the string
+(pass) translateQuery > renames title to name, preserving the operator [0.07ms]
+(pass) translateQuery > rewrites parentId equality as parents containment [0.02ms]
+(pass) translateQuery > rewrites owner equality as owners containment [0.01ms]
+(pass) translateQuery > passes v3-native terms, booleans, and connectives through [0.03ms]
+(pass) translateQuery > translates inside parenthesized groups [0.02ms]
+(pass) translateQuery > never rewrites term words inside quoted values
+(pass) translateQuery > leaves undocumented operator shapes for v3 to reject [0.03ms]
+
+src/drive/lib/revision.test.ts:
+(pass) projectRevision > projects the documented fields with the last modifying user [0.42ms]
+(pass) projectRevision > cleans an empty revision to the id sentinel [0.02ms]
+(pass) REVISION_FIELDS > requests exactly what the projection consumes
+
+src/drive/lib/shared-drive.test.ts:
+(pass) projectSharedDrive > projects the documented fields with restrictions [0.41ms]
+(pass) projectSharedDrive > cleans an empty drive to the id sentinel [0.02ms]
+(pass) SHARED_DRIVE_FIELDS > requests exactly what the projection consumes
+
+src/gmail/lib/attachment.test.ts:
+(pass) mimeTypeForExtension > maps known extensions, case-insensitively [0.05ms]
+(pass) mimeTypeForExtension > falls back to octet-stream for unknown or missing extensions
+(pass) mimeTypeForExtension > misses soft on prototype-shaped extensions
+(pass) foldBase64 > folds to 76-character CRLF-separated lines [0.04ms]
+(pass) foldBase64 > returns an empty string for empty input
+(pass) loadAttachments > returns undefined when there is nothing to attach [0.18ms]
+(pass) loadAttachments > reads the file, defaults filename and mime type, and encodes folded base64 [0.72ms]
+(pass) loadAttachments > infers the type from the path's extension even when filename carries none [0.33ms]
+(pass) loadAttachments > honors explicit filename and mimeType, sanitized for header placement [0.26ms]
+(pass) loadAttachments > falls back to stubs when filename or mimeType sanitize to nothing [0.22ms]
+(pass) loadAttachments > refuses combined encoded attachments over the Gmail message limit [42.77ms]
+(pass) loadAttachments > loads a file over 25 MiB whose encoded message still fits the cap [99.11ms]
+(pass) loadAttachments > refuses an oversize file on its stat size, before buffering it [0.77ms]
+(pass) loadAttachments > refuses a path that is not a regular file [0.20ms]
+(pass) loadAttachments > surfaces a missing file as a loud error [0.11ms]
+(pass) ATTACHMENTS_PARAM_DESCRIPTION > states the cap with the shared label, derived from the constant [0.02ms]
+
+src/gmail/lib/base64url.test.ts:
+(pass) base64url > accepts padded and unpadded base64url [0.17ms]
+(pass) base64url > rejects empty strings, impossible lengths, bad padding, and the standard alphabet [0.10ms]
+
+src/gmail/lib/headers.test.ts:
+(pass) headerSafe > accepts a clean header value [0.05ms]
+(pass) headerSafe > rejects line breaks and control characters [0.02ms]
+(pass) stripBreaks > removes control characters and line breaks, keeping the rest [0.02ms]
+(pass) headerParamSafe > strips control characters, quotes, and backslashes [0.01ms]
+
+src/gmail/lib/message.property.test.ts:
+(pass) projectMessage (property) > never throws and always yields a schema-valid Message [9.82ms]
+(pass) projectMessage (property) > recovers a top-level text/plain body verbatim, including non-ASCII [0.55ms]
+(pass) projectMessage (property) > surfaces every attachment id in the tree [0.72ms]
+(pass) projectMessage address projection (property) > every recipient has a non-empty address and never an empty name [7.92ms]
+
+src/gmail/lib/message.test.ts:
+(pass) plainTextToHtml > converts "" to "" [0.08ms]
+(pass) plainTextToHtml > converts " \t\r\n \n" to "" [0.02ms]
+(pass) plainTextToHtml > converts "a\n\nb" to "<div>a<br>\n<br>\nb</div>" [0.07ms]
+(pass) plainTextToHtml > converts "a\nb" to "<div>a<br>\nb</div>"
+(pass) plainTextToHtml > converts "\n\na\n\n\nb\n\n" to "<div>a<br>\n<br>\n<br>\nb</div>"
+(pass) plainTextToHtml > converts "a\r\nb\r\n\r\nc\rd" to "<div>a<br>\nb<br>\n<br>\nc<br>\nd</div>"
+(pass) plainTextToHtml > converts "a\n \t\nb" to "<div>a<br>\n&nbsp;<span style=\"white-space:pre\">\t</span><br>\nb</div>" [0.04ms]
+(pass) plainTextToHtml > converts "\n    indented" to "<div>&nbsp;&nbsp;&nbsp;&nbsp;indented</div>"
+(pass) plainTextToHtml > converts "one two  three   four" to "<div>one two&nbsp; three&nbsp; &nbsp;four</div>"
+(pass) plainTextToHtml > converts "trailing  " to "<div>trailing&nbsp;&nbsp;</div>"
+(pass) plainTextToHtml > converts "a\tb \t c" to "<div>a<span style=\"white-space:pre\">\t</span>b&nbsp;<span style=\"white-space:pre\">\t</span>&nbsp;c</div>"
+(pass) plainTextToHtml > converts "<&\"'> &amp;" to "<div>&lt;&amp;&quot;&#39;&gt; &amp;amp;</div>"
+(pass) plainTextToHtml > renders indentation exactly as the plain text [0.16ms]
+(pass) plainTextToHtml > renders aligned columns exactly as the plain text [0.03ms]
+(pass) plainTextToHtml > renders tabs exactly as the plain text [0.06ms]
+(pass) plainTextToHtml > renders runs of spaces exactly as the plain text [0.01ms]
+(pass) plainTextToHtml > renders blank inner lines exactly as the plain text [0.02ms]
+(pass) plainTextToHtml > drops only blank outer lines, keeping the first line indented [0.03ms]
+(pass) plainTextToHtml > renders any text as written, apart from blank outer lines [5.13ms]
+(pass) buildMessageBytes > derives an HTML alternative from body, with From and To [0.40ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a single 5,000-character paragraph with spaces [0.39ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a long line with no spaces (a URL) [0.28ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: indentation [0.10ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: aligned columns [0.12ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: tabs [0.09ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: non-ASCII text [1.38ms]
+(pass) buildMessageBytes > keeps a long supplied htmlBody within 76 octets per line [0.14ms]
+(pass) buildMessageBytes > keeps an omitted body as a single empty plain-text part [0.06ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "" [0.13ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "<p title=\"a & b\">  Hello &amp; goodbye\n</p>" [0.06ms]
+(pass) buildMessageBytes > adds an HTML alternative for an explicitly empty body [0.08ms]
+(pass) buildMessageBytes > HTML only [0.06ms]
+(pass) buildMessageBytes > multipart/alternative when both bodies given, with cc/bcc and reply headers [0.24ms]
+(pass) buildMessageBytes > RFC 2047-encodes a non-ASCII subject (the hand-rolled builder could not) [0.14ms]
+(pass) buildMessageBytes > multipart/mixed with an attachment part, bodies intact [0.14ms]
+(pass) buildMessageBytes > wraps the derived alternative in multipart/mixed with attachments [0.18ms]
+(pass) buildMessageBytes > strips CR/LF from header fields to block header injection [0.15ms]
+(pass) projectMessage > walks nested parts for both bodies and collects attachment ids [0.12ms]
+(pass) projectMessage body extraction > extracts an html-only message with no plaintext part [0.03ms]
+(pass) projectMessage body extraction > collects attachment ids with no text body present [0.02ms]
+(pass) projectMessage body extraction > treats an empty body as no body
+(pass) projectMessage body extraction > ignores a part whose mimeType is absent [0.01ms]
+(pass) projectMessage body extraction > finds a text/plain part nested several levels deep [0.01ms]
+(pass) projectMessage body extraction > round-trips a non-ASCII body through base64url decoding [0.02ms]
+(pass) projectMessage body extraction > handles a message with no payload [0.02ms]
+(pass) projectMessage hostile-input guards > bounds an oversized address header instead of parsing all of it [81.13ms]
+(pass) projectMessage hostile-input guards > stops flattening pathologically nested address groups [1.87ms]
+(pass) projectMessage hostile-input guards > stops walking a pathologically deep MIME tree [0.07ms]
+(pass) projectMessage address parsing > keeps a comma in a quoted display name as one address [0.05ms]
+(pass) projectMessage address parsing > keeps the sender display name alongside the address [0.02ms]
+(pass) projectMessage address parsing > flattens an RFC 5322 group into its member addresses [0.02ms]
+(pass) projectMessage address parsing > yields empty recipient lists for absent headers [0.01ms]
+(pass) projectDraft > handles a missing message gracefully [0.07ms]
+(pass) message upload limit > accepts exactly the limit in complete encoded MIME bytes and refuses one more [482.21ms]
+(pass) preserves message history checkpoints and omits null or absent IDs [0.36ms]
+(pass) resolveReplyContext > reads the thread id and Message-ID of the original, matching the header name in any case [0.26ms]
+(pass) resolveReplyContext > leaves inReplyTo undefined when the original carries no Message-ID header [0.06ms]
+
+src/gmail/lib/profile.test.ts:
+(pass) senderAddress > returns the account email [1.06ms]
+(pass) senderAddress > memoizes per client: one getProfile across repeated calls on the same client [0.05ms]
+(pass) senderAddress > does not share the cache across different clients [0.07ms]
+
+src/gmail/lib/quoted-printable.test.ts:
+(pass) encodeQuotedPrintable > encodes "" as "" [0.02ms]
+(pass) encodeQuotedPrintable > encodes "plain words stay literal" as "plain words stay literal"
+(pass) encodeQuotedPrintable > encodes "a=b" as "a=3Db"
+(pass) encodeQuotedPrintable > encodes "trailing space " as "trailing space=20"
+(pass) encodeQuotedPrintable > encodes "trailing tab\t" as "trailing tab=09"
+(pass) encodeQuotedPrintable > encodes "inner\ttab and  spaces" as "inner\ttab and  spaces"
+(pass) encodeQuotedPrintable > encodes "é" as "=C3=A9"
+(pass) encodeQuotedPrintable > encodes "a\nb\r\nc\rd" as "a\r\nb\r\nc\r\nd"
+(pass) encodeQuotedPrintable > encodes "line \nnext" as "line=20\r\nnext"
+(pass) encodeQuotedPrintable > encodes "\u0000" as "=00=7F"
+(pass) encodeQuotedPrintable > soft-breaks a long line at 76 characters, counting the `=` [0.02ms]
+(pass) encodeQuotedPrintable > keeps a 76-character line whole [0.01ms]
+(pass) encodeQuotedPrintable > never splits an escape across a soft break (escape at 74) [0.15ms]
+(pass) encodeQuotedPrintable > never splits an escape across a soft break (escape at 73) [0.01ms]
+(pass) encodeQuotedPrintable > round-trips any text, with every line at most 76 printable characters [13.58ms]
+(pass) encodeQuotedPrintable > round-trips long single lines with escapes at every fold position [14.10ms]
+
+src/lib/testing/surface-pins.test.ts:
+(pass) nonStrictObjectPaths > names every loose object node, at any depth [0.29ms]
+(pass) nonStrictObjectPaths > returns nothing for a strict tree [0.05ms]
+
+src/lib/utils/error.test.ts:
+(pass) errorMessage > renders an Error by its message and anything else by String() [0.03ms]
+
+src/lib/utils/json.test.ts:
+(pass) readJsonFile > parses and validates in one step [0.35ms]
+(pass) readJsonFile > throws on a missing file and on a shape mismatch [0.18ms]
+
+src/lib/utils/lookup.test.ts:
+(pass) ownLookup > resolves own keys [0.01ms]
+(pass) ownLookup > misses absent and inherited keys [0.02ms]
+
+src/lib/utils/narrow.test.ts:
+(pass) narrow > keeps allowed values [0.01ms]
+(pass) narrow > drops unknown, unspecified, null, and undefined values [0.02ms]
+(pass) narrow > narrows numeric closed sets the same way
+
+src/sheets/lib/cells.test.ts:
+(pass) toExtendedValue > carries each kind alone [0.07ms]
+(pass) toExtendedValue > carries an empty value, the documented way to clear a cell
+(pass) toExtendedValue > refuses two kinds [0.01ms]
+(pass) toTextFormatRun > requires the start index at the schema, per the REST write contract [0.51ms]
+(pass) toTextFormatRun > carries the start index and format, including a link [0.05ms]
+(pass) toCellData > carries value, note, format, and runs together [0.09ms]
+(pass) toCellData > carries an empty cell as an empty object [0.01ms]
+
+src/sheets/lib/charts.test.ts:
+(pass) toChartSpec > carries a basic chart with axes, domain, and series [0.16ms]
+(pass) toChartSpec > carries a bare basic chart [0.02ms]
+(pass) toChartSpec > carries a pie chart [0.03ms]
+(pass) toChartSpec > carries a bare pie chart [0.03ms]
+(pass) toChartSpec > carries common chart presentation fields [0.09ms]
+(pass) toChartSpec > carries every histogram option [0.04ms]
+(pass) toChartSpec > carries the candlestick domain and all four series [0.06ms]
+(pass) toChartSpec > carries every bubble option and enforces the bubble-size dependency [0.08ms]
+(pass) toChartSpec > carries a bare bubble chart with no optional keys [0.04ms]
+(pass) toChartSpec > carries every org-chart option [0.05ms]
+(pass) toChartSpec > carries a bare org chart with no optional keys [0.03ms]
+(pass) toChartSpec > carries every scorecard option [0.08ms]
+(pass) toChartSpec > carries a bare scorecard and empty scorecard formats with no optional keys [0.05ms]
+(pass) toChartSpec > carries every treemap option [0.07ms]
+(pass) toChartSpec > carries a bare treemap and an empty color scale with no optional keys [0.05ms]
+(pass) toChartSpec > carries waterfall data, styles, options, and custom subtotals [0.10ms]
+(pass) toChartSpec > carries a bare waterfall series with no styles or custom subtotals [0.03ms]
+(pass) toEmbeddedObjectPosition > carries an overlay position [0.03ms]
+(pass) toEmbeddedObjectPosition > carries a new-sheet position
+(pass) toEmbeddedObjectPosition > carries an explicit sheet id and a partial overlay [0.01ms]
+(pass) projectEmbeddedObjectPosition > projects write-only newSheet only when true and tolerates a bare overlay [0.02ms]
+
+src/sheets/lib/filtering.test.ts:
+(pass) filter write carriers > carries every basic-filter field and condition level [0.11ms]
+(pass) filter write carriers > carries a named-range view and foreground criteria, including absent optionals [0.05ms]
+(pass) filter write carriers > enforces filter view and color restrictions at the carrier [0.03ms]
+(pass) filter read projections > projects a complete view and narrows known values [0.17ms]
+(pass) filter read projections > falls back from deprecated criteria and color fields without dropping the view [0.05ms]
+(pass) filter read projections > projects bare filter pieces and missing criteria [0.04ms]
+
+src/sheets/lib/filters.test.ts:
+(pass) toGoogleDataFilter > passes an A1 filter through and drops absent selectors [0.04ms]
+(pass) toGoogleDataFilter > strips undefined keys at every nesting level [0.05ms]
+(pass) toGoogleDataFilter > enforces the data-filter and metadata-location oneofs [0.03ms]
+(pass) projectDataFilter > cleans nulls and narrows enums on the echo path [0.08ms]
+(pass) projectDataFilter > drops unknown strategies and visibilities
+
+src/sheets/lib/formats.test.ts:
+(pass) toColorStyle > carries an RGB color
+(pass) toColorStyle > carries a theme color
+(pass) toColorStyle > refuses an empty color and a both-set color, the oneof Google rejects [0.01ms]
+(pass) toTextFormat > carries the provided run properties [0.01ms]
+(pass) toTextFormat > carries an empty format
+(pass) toTextFormat > carries a link destination
+(pass) projectTextFormat > cleans nulls, carries links, and falls back to the deprecated foreground color [0.03ms]
+(pass) toCellFormat > carries the provided format fields [0.02ms]
+(pass) toCellFormat > carries an empty format
+(pass) toBorder > carries the style and color [0.01ms]
+(pass) toBorder > carries a bare style
+
+src/sheets/lib/metadata.test.ts:
+(pass) toDeveloperMetadata > carries every writable field [0.03ms]
+(pass) projectDeveloperMetadata > projects a full metadata entry [0.04ms]
+(pass) projectDeveloperMetadata > cleans nulls, drops unknown visibilities, and defaults a missing id [0.01ms]
+
+src/sheets/lib/requests.test.ts:
+(pass) applyRequest > sends the single request and returns its reply [0.13ms]
+(pass) applyRequest > returns an empty reply when the response carries none [0.02ms]
+(pass) fieldPaths > emits one path per defined key, skipping undefined [0.05ms]
+(pass) fieldPaths > expands named keys into per-subkey paths, skipping undefined subkeys [0.01ms]
+(pass) fieldPaths > returns the empty mask when nothing is provided
+(pass) cellFieldPaths > unions the fields across every cell, expanding format per subkey [0.05ms]
+(pass) cellFieldPaths > unions format paths across cells without widening to the whole format [0.02ms]
+(pass) cellFieldPaths > returns empty when no cell provides anything
+
+src/sheets/lib/rules.test.ts:
+(pass) toConditionValue > carries a literal value [0.02ms]
+(pass) toConditionValue > carries a relative date
+(pass) toConditionValue > refuses both set and neither set [0.02ms]
+(pass) toConditionalFormatRule > carries a boolean rule with condition values [0.06ms]
+(pass) toConditionalFormatRule > carries a gradient rule, dropping the absent midpoint [0.04ms]
+(pass) toConditionalFormatRule > refuses a rule with both or neither of booleanRule and gradientRule [0.02ms]
+(pass) toDataValidationRule > carries the condition and the optional flags provided [0.02ms]
+(pass) toEditors > drops absent fields [0.01ms]
+(pass) toEditors > carries groups and domain access
+(pass) projectProtectedRange > cleans nulls to undefined at every level [0.03ms]
+
+src/sheets/lib/spreadsheet.test.ts:
+(pass) projectSheetProperties > projects the curated fields and cleans nulls [0.09ms]
+(pass) projectSheetProperties > drops unknown sheet types and defaults a missing id [0.01ms]
+(pass) projectSheetProperties > carries the tab color and drops unknown theme colors [0.02ms]
+(pass) projectSpreadsheet > flattens sheets to their properties and skips property-less sheets [0.08ms]
+(pass) projectSpreadsheet > drops unknown recalc intervals and survives a bare resource [0.01ms]
+(pass) projectSpreadsheet > carries named ranges [0.02ms]
+(pass) projectSpreadsheet > projects drawings and embedded images only on their own sheet [0.05ms]
+(pass) projectSpreadsheet > carries each sheet's filters, protected ranges, rules, banding, groups, slicers, and merges [0.28ms]
+(pass) projectSpreadsheet > leaves absent band colors and an absent slicer background undefined [0.04ms]
+(pass) projectConditionalFormatRule > keeps an unrecognized condition type instead of dropping the rule [0.01ms]
+(pass) projectConditionalFormatRule > projects a gradient rule, reading the deprecated color field for old sheets [0.03ms]
+(pass) projectConditionalFormatRule > survives a bare rule
+(pass) projectConditionalFormatRule > falls back to the deprecated boolean-rule color fields for old sheets [0.01ms]
+(pass) projectConditionalFormatRule > leaves a boolean rule without a condition, colors, or text format sparse [0.02ms]
+(pass) projectConditionalFormatRule > leaves absent gradient points and a colorless point sparse [0.02ms]
+(pass) projectNamedRange > projects the fields and cleans nulls
+(pass) projectNamedRange > survives a bare resource
+
+src/sheets/lib/values.test.ts:
+(pass) projectValueRange > projects range, dimension, and the value grid [0.03ms]
+(pass) projectValueRange > drops an unspecified dimension and omits values for an empty range
+
+src/calendar/methods/add_acl_rule/handler.test.ts:
+(pass) add_acl_rule > grants a role to a user on the primary calendar by default [0.15ms]
+(pass) add_acl_rule > suppresses the notification email when asked [0.03ms]
+(pass) add_acl_rule > grants writerWithoutPrivateAccess, a role the bundled client types omit [0.02ms]
+(pass) add_acl_rule > rejects a public scope carrying a value, which Google would silently ignore [0.31ms]
+(pass) add_acl_rule > rejects a named scope with no value [0.03ms]
+(pass) add_acl_rule > advertises the scope pairing on the wire, not just at runtime [0.19ms]
+(pass) add_acl_rule > omits the scope value for the public scope, which takes none [0.05ms]
+
+src/calendar/methods/add_calendar_entry/handler.test.ts:
+(pass) add_calendar_entry > subscribes the calendar id and returns the new entry [0.13ms]
+
+src/calendar/methods/clear_calendar/handler.test.ts:
+(pass) clear_calendar > clears the primary calendar by default and confirms the id [0.16ms]
+(pass) clear_calendar > passes an explicit calendar id through [0.03ms]
+
+src/calendar/methods/create_calendar/handler.test.ts:
+(pass) create_calendar > creates a calendar from the title alone [0.11ms]
+(pass) create_calendar > passes the full body through [0.03ms]
+
+src/calendar/methods/delete_acl_rule/handler.test.ts:
+(pass) delete_acl_rule > revokes the rule on the primary calendar by default and confirms it [0.19ms]
+(pass) delete_acl_rule > confirms the named calendar it revoked from [0.03ms]
+
+src/calendar/methods/delete_calendar/handler.test.ts:
+(pass) delete_calendar > deletes the named calendar and confirms its id [0.10ms]
+
+src/calendar/methods/get_acl_rule/handler.test.ts:
+(pass) get_acl_rule > gets the rule from the primary calendar by default [0.09ms]
+(pass) get_acl_rule > gets the rule from a named calendar [0.03ms]
+
+src/calendar/methods/get_calendar/handler.test.ts:
+(pass) get_calendar > gets the primary calendar by default [0.10ms]
+(pass) get_calendar > returns working hours on a Workspace primary calendar [0.22ms]
+(pass) get_calendar > gets an explicit calendar [0.05ms]
+
+src/calendar/methods/get_calendar_entry/handler.test.ts:
+(pass) get_calendar_entry > gets the primary calendar's entry by default [0.13ms]
+(pass) get_calendar_entry > gets an explicit calendar entry [0.04ms]
+
+src/calendar/methods/get_colors/handler.test.ts:
+(pass) get_colors > projects both palettes keyed by color ID [0.37ms]
+(pass) get_colors > tolerates an empty response and missing definition fields [0.05ms]
+
+src/calendar/methods/get_setting/handler.test.ts:
+(pass) get_setting > gets the named setting [0.18ms]
+(pass) get_setting > cleans absent fields to empty strings [0.03ms]
+
+src/calendar/methods/import_event/handler.test.ts:
+(pass) import_event > requires iCalUID [0.27ms]
+(pass) import_event > requires start [0.01ms]
+(pass) import_event > requires end
+(pass) import_event > imports the supplied UID and times and projects the assigned Google ID [0.22ms]
+(pass) import_event > imports all-day dates on the primary calendar by default [0.06ms]
+
+src/calendar/methods/list_acl_rules/handler.test.ts:
+(pass) list_acl_rules > lists the primary calendar by default and projects each rule [0.25ms]
+(pass) list_acl_rules > passes the calendar, paging, and showDeleted through [0.04ms]
+(pass) list_acl_rules > returns an empty list when the calendar has no rules [0.04ms]
+
+src/calendar/methods/list_calendar_entries/handler.test.ts:
+(pass) list_calendar_entries > projects per-user fields for a page in one request [0.57ms]
+(pass) list_calendar_entries > forwards paging and filters and distinguishes hidden and deleted entries [0.26ms]
+(pass) list_calendar_entries > handles an empty organization-only response [0.04ms]
+(pass) list_calendar_entries > rejects invalid page sizes and the ACL-only none role [0.06ms]
+
+src/calendar/methods/list_event_instances/handler.test.ts:
+(pass) list_event_instances > expands the series on the primary calendar by default and projects the page [0.41ms]
+(pass) list_event_instances > passes the filters and paging through against an explicit calendar [0.04ms]
+(pass) list_event_instances > returns an empty page when the response carries nothing [0.04ms]
+
+src/calendar/methods/list_settings/handler.test.ts:
+(pass) list_settings > lists the settings with no parameters by default [0.24ms]
+(pass) list_settings > resumes from the last page and returns a fresh token even when nothing changed [0.17ms]
+(pass) list_settings > passes paging through and tolerates an empty response [0.04ms]
+
+src/calendar/methods/move_event/handler.test.ts:
+(pass) move_event > moves the event from the primary calendar by default [0.11ms]
+(pass) move_event > moves from an explicit source calendar with the given notification audience [0.03ms]
+
+src/calendar/methods/patch_acl_rule/handler.test.ts:
+(pass) patch_acl_rule > changes only the role, leaving the scope unstated [0.10ms]
+(pass) patch_acl_rule > passes the calendar, scope, and notification suppression through [0.03ms]
+(pass) patch_acl_rule > sends an empty body when nothing is being changed [0.02ms]
+
+src/calendar/methods/patch_event/handler.test.ts:
+(pass) patch_event > sends the label version as a query parameter and projects the assigned label [0.66ms]
+(pass) patch_event > patches only the given scalar fields on the primary calendar by default [0.05ms]
+(pass) patch_event > patches the fields the update_event tool omits [0.05ms]
+(pass) patch_event > replaces the whole guest list with full REST attendee shapes [0.05ms]
+(pass) patch_event > patches the timed and all-day datetime forms as given [0.03ms]
+(pass) patch_event > passes the notification audience and conference data version through [0.03ms]
+
+src/calendar/methods/query_free_busy/handler.test.ts:
+(pass) query_free_busy > queries the window and projects busy intervals per calendar [0.51ms]
+(pass) query_free_busy > drops busy periods missing either bound and tolerates an empty response [0.07ms]
+
+src/calendar/methods/quick_add_event/handler.test.ts:
+(pass) quick_add_event > creates the event on the primary calendar by default [0.15ms]
+(pass) quick_add_event > creates on an explicit calendar with the given notification audience [0.03ms]
+
+src/calendar/methods/remove_calendar_entry/handler.test.ts:
+(pass) remove_calendar_entry > removes the named entry and confirms its id [0.10ms]
+
+src/calendar/methods/update_acl_rule/handler.test.ts:
+(pass) update_acl_rule > replaces the rule on the primary calendar by default [0.11ms]
+(pass) update_acl_rule > omits role, which the discovery document requires for insert only [0.03ms]
+(pass) update_acl_rule > downgrades a grant silently when sendNotifications is false [0.02ms]
+
+src/calendar/methods/update_calendar/handler.test.ts:
+(pass) update_calendar > replaces the label list and returns generated IDs [0.60ms]
+(pass) update_calendar > preserves an explicit empty list to clear labels [0.04ms]
+(pass) update_calendar > replaces or clears working hours as a whole [0.24ms]
+(pass) update_calendar > rejects incomplete or inconsistent working hours [0.09ms]
+(pass) update_calendar > patches only the given fields on the primary calendar by default [0.06ms]
+(pass) update_calendar > patches an explicit calendar with the full field set [0.03ms]
+
+src/calendar/methods/update_calendar_entry/handler.test.ts:
+(pass) update_calendar_entry > patches only the given view fields on the primary entry by default [0.13ms]
+(pass) update_calendar_entry > writes palette colors without the RGB flag [0.03ms]
+(pass) update_calendar_entry > sends colorRgbFormat when writing hex colors [0.02ms]
+
+src/calendar/tools/create_event/handler.test.ts:
+(pass) create_event > creates a timed event on the primary calendar with no notifications by default [0.15ms]
+(pass) create_event > builds the all-day date forms when allDay is set, keeping the time zone [0.04ms]
+(pass) create_event > passes the documented optional fields through to the REST body [0.06ms]
+(pass) create_event > replaces the default reminders when overrideReminders is set [0.04ms]
+(pass) create_event > mints a Google Meet link via a conference create request [0.04ms]
+(pass) create_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.03ms]
+
+src/calendar/tools/delete_event/handler.test.ts:
+(pass) delete_event > fetches the event before deleting and returns its projection [0.12ms]
+(pass) delete_event > deletes from an explicit calendar with the mapped notification level [0.05ms]
+
+src/calendar/tools/get_event/handler.test.ts:
+(pass) get_event > gets the event from the primary calendar by default and projects it [0.12ms]
+(pass) get_event > passes an explicit calendarId through [0.04ms]
+
+src/calendar/tools/list_calendars/handler.test.ts:
+(pass) list_calendars > lists with the documented default page size of 100 [0.20ms]
+(pass) list_calendars > passes the page size and page token through to the REST params [0.03ms]
+(pass) list_calendars > projects each entry to the documented four fields [0.22ms]
+(pass) list_calendars > cleans null fields to undefined and an absent id to the empty string [0.04ms]
+
+src/calendar/tools/list_events/handler.test.ts:
+(pass) list_events > lists with the documented defaults: primary calendar, 250 events, stable order [0.23ms]
+(pass) list_events > passes the documented filters through to the REST params [0.04ms]
+(pass) list_events > omits the REST orderBy for the explicit default ordering [0.02ms]
+(pass) list_events > orders by start time ascending, expanding recurring events [0.03ms]
+(pass) list_events > serves startTimeDesc by reversing the ascending page [0.03ms]
+(pass) list_events > maps lastModified onto the REST updated ordering, without expansion [0.04ms]
+(pass) list_events > projects the calendar metadata, default reminders, and page token [0.05ms]
+
+src/calendar/tools/respond_to_event/handler.test.ts:
+(pass) respond_to_event > accepts the invitation by rewriting the self attendee on the primary calendar [0.17ms]
+(pass) respond_to_event > declines with a comment on an explicit calendar, mapping the notification level [0.08ms]
+(pass) respond_to_event > rejects when the user is not on the guest list [0.04ms]
+(pass) respond_to_event > rejects when the event has no guest list at all [0.02ms]
+
+src/calendar/tools/suggest_time/handler.test.ts:
+(pass) suggest_time > queries freebusy over the window, passing 'primary' and attendee emails straight through [0.63ms]
+(pass) suggest_time > rejects when any attendee calendar is unreadable, naming the culprits [0.06ms]
+(pass) suggest_time > rejects when a requested calendar is missing from the response entirely [0.03ms]
+(pass) suggest_time > passes the time zone through to the freebusy query [0.11ms]
+(pass) suggest_time > flattens every calendar's busy periods before suggesting [0.11ms]
+(pass) suggest_time > treats a calendar without busy data as fully free [0.06ms]
+(pass) suggest_time > skips a busy period missing either bound [0.05ms]
+(pass) suggest_time > applies the duration and the scheduling preferences [0.08ms]
+
+src/calendar/tools/update_event/handler.test.ts:
+(pass) update_event > patches only the given fields, without reading the event [0.19ms]
+(pass) update_event > builds timed start and end forms from the new times [0.03ms]
+(pass) update_event > adds attendees to the current guest list [0.05ms]
+(pass) update_event > removes attendees from the current guest list [0.03ms]
+(pass) update_event > applies adds and removes together against an explicit calendar [0.03ms]
+(pass) update_event > treats a missing guest list as empty when applying deltas [0.02ms]
+(pass) update_event > replaces all reminders when overrideReminders is set [0.03ms]
+(pass) update_event > mints a Google Meet link via a conference create request [0.03ms]
+(pass) update_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.03ms]
+(pass) update_event > passes the remaining documented fields through with the mapped notification level [0.05ms]
+
+src/docs/methods/add_document_tab/handler.test.ts:
+(pass) add_document_tab > passes initial properties and returns the created ID [0.18ms]
+(pass) add_document_tab > allows defaults and handles a missing reply [0.04ms]
+(pass) add_document_tab > rejects invalid positions and output-only depth [0.07ms]
+
+src/docs/methods/create_document/handler.test.ts:
+(pass) create_document > creates a blank document with the title [0.36ms]
+
+src/docs/methods/create_footer/handler.test.ts:
+(pass) create_footer > creates a document-wide footer and projects the created footerId [0.10ms]
+(pass) create_footer > sends the section break location when sectionBreakIndex is given [0.03ms]
+(pass) create_footer > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+
+src/docs/methods/create_footnote/handler.test.ts:
+(pass) create_footnote > creates at an explicit index and projects the created footnoteId [0.08ms]
+(pass) create_footnote > appends the reference at the end of the body when no index is given [0.03ms]
+
+src/docs/methods/create_header/handler.test.ts:
+(pass) create_header > creates a document-wide header and projects the created headerId [0.07ms]
+(pass) create_header > sends the section break location when sectionBreakIndex is given [0.03ms]
+(pass) create_header > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+
+src/docs/methods/create_named_range/handler.test.ts:
+(pass) create_named_range > sends the name and range, and projects the created namedRangeId from the reply [0.08ms]
+(pass) create_named_range > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+(pass) create_named_range > rejects an empty and an over-long name at the schema [0.08ms]
+
+src/docs/methods/create_paragraph_bullets/handler.test.ts:
+(pass) create_paragraph_bullets > applies the preset to the range [0.09ms]
+(pass) create_paragraph_bullets > rejects an unknown preset at the schema [0.04ms]
+
+src/docs/methods/delete_content_range/handler.test.ts:
+(pass) delete_content_range > deletes the range [0.08ms]
+(pass) delete_content_range > falls back to the requested id on a bare response [0.03ms]
+
+src/docs/methods/delete_footer/handler.test.ts:
+(pass) delete_footer > deletes by footerId [0.08ms]
+(pass) delete_footer > rejects an empty footerId at the schema [0.02ms]
+(pass) delete_footer > targets a specific tab at the request level [0.05ms]
+(pass) delete_footer > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_header/handler.test.ts:
+(pass) delete_header > deletes by headerId [0.08ms]
+(pass) delete_header > rejects an empty headerId at the schema [0.02ms]
+(pass) delete_header > targets a specific tab at the request level [0.04ms]
+(pass) delete_header > rejects malformed tabId [0.02ms]
+
+src/docs/methods/delete_named_range/handler.test.ts:
+(pass) delete_named_range > deletes by id, sending only the id [0.08ms]
+(pass) delete_named_range > deletes by name, sending only the name [0.03ms]
+(pass) delete_named_range > rejects neither and both at the schema (exactly one selector) [0.04ms]
+(pass) delete_named_range > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.17ms]
+(pass) delete_named_range > preserves {"name":"summary"} when targeting multiple tabs [0.02ms]
+(pass) delete_named_range > rejects malformed tabsCriteria [0.08ms]
+
+src/docs/methods/delete_paragraph_bullets/handler.test.ts:
+(pass) delete_paragraph_bullets > removes bullets from the range [0.09ms]
+(pass) delete_paragraph_bullets > falls back to the requested id on a bare response [0.04ms]
+
+src/docs/methods/delete_positioned_object/handler.test.ts:
+(pass) delete_positioned_object > deletes by object id [0.07ms]
+(pass) delete_positioned_object > rejects an empty objectId at the schema [0.02ms]
+(pass) delete_positioned_object > targets a specific tab at the request level [0.05ms]
+(pass) delete_positioned_object > rejects malformed tabId [0.03ms]
+
+src/docs/methods/delete_tab/handler.test.ts:
+(pass) delete_tab > deletes by tabId [0.09ms]
+(pass) delete_tab > rejects an empty tabId at the schema [0.02ms]
+
+src/docs/methods/delete_table_column/handler.test.ts:
+(pass) delete_table_column > sends the reference cell location [0.09ms]
+(pass) delete_table_column > rejects a non-integer column index at the schema [0.05ms]
+
+src/docs/methods/delete_table_row/handler.test.ts:
+(pass) delete_table_row > sends the reference cell location [0.09ms]
+(pass) delete_table_row > rejects a missing table start location at the schema [0.03ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.18ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.20ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.01ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.03ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.08ms]
+(pass) get_document > survives a bare document [0.05ms]
+
+src/docs/methods/insert_date/handler.test.ts:
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":7}} [0.47ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":0,"segmentId":"header"}} [0.03ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{"segmentId":"footer"}} [0.02ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":1,"segmentId":""}} [0.01ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{}} [0.01ms]
+(pass) insert_date > rejects missing, invalid, and output-only date properties [0.21ms]
+(pass) insert_date > rejects index zero for both omitted and empty body segment IDs [0.04ms]
+
+src/docs/methods/insert_inline_image/handler.test.ts:
+(pass) insert_inline_image > inserts at an index with a PT size and projects the created objectId [0.12ms]
+(pass) insert_inline_image > appends at the end of a segment with no size when only uri and segmentId are given [0.05ms]
+(pass) insert_inline_image > rejects an over-long uri and a body index of 0 at the schema [0.06ms]
+
+src/docs/methods/insert_page_break/handler.test.ts:
+(pass) insert_page_break > appends at the end of the body when no index is given [0.08ms]
+(pass) insert_page_break > inserts at an explicit index [0.03ms]
+(pass) insert_page_break > rejects index 0 at the schema (body content starts at 1) [0.03ms]
+
+src/docs/methods/insert_person/handler.test.ts:
+(pass) insert_person > inserts inside a paragraph [0.18ms]
+(pass) insert_person > inserts at the start of a header [0.02ms]
+(pass) insert_person > inserts at the end of a footnote [0.09ms]
+(pass) insert_person > inserts at the end of the body by default
+(pass) insert_person > rejects missing or invalid identifiers and malformed or conflicting addresses [0.08ms]
+
+src/docs/methods/insert_rich_link/handler.test.ts:
+(pass) insert_rich_link > inserts inside a paragraph [0.12ms]
+(pass) insert_rich_link > inserts at the start of a header [0.02ms]
+(pass) insert_rich_link > inserts at the end of a footnote [0.01ms]
+(pass) insert_rich_link > inserts at the end of the body by default
+(pass) insert_rich_link > rejects missing or invalid identifiers and malformed or conflicting addresses [0.10ms]
+
+src/docs/methods/insert_section_break/handler.test.ts:
+(pass) insert_section_break > inserts at an explicit index via location [0.08ms]
+(pass) insert_section_break > appends at the end of the body when index is omitted [0.03ms]
+
+src/docs/methods/insert_table/handler.test.ts:
+(pass) insert_table > inserts at a location when an index is given [0.08ms]
+(pass) insert_table > appends at the end of the body when the index is omitted [0.03ms]
+(pass) insert_table > targets the header segment [0.08ms]
+(pass) insert_table > targets the footer segment [0.01ms]
+(pass) insert_table > rejects body index zero and negative indices in any segment [0.05ms]
+(pass) insert_table > rejects a zero-row table at the schema [0.01ms]
+
+src/docs/methods/insert_table_column/handler.test.ts:
+(pass) insert_table_column > sends the reference cell and direction [0.09ms]
+(pass) insert_table_column > rejects an unknown key inside the cell location at the schema [0.05ms]
+
+src/docs/methods/insert_table_row/handler.test.ts:
+(pass) insert_table_row > sends the reference cell and direction [0.08ms]
+(pass) insert_table_row > rejects a negative row index at the schema [0.03ms]
+
+src/docs/methods/insert_text/handler.test.ts:
+(pass) insert_text > appends at the end of the body when no index is given [0.08ms]
+(pass) insert_text > inserts at an explicit index [0.05ms]
+(pass) insert_text > inserts into a segment at index 0 (header, footer, and footnote content starts at 0) [0.03ms]
+(pass) insert_text > appends at the end of a segment when only segmentId is given [0.02ms]
+(pass) insert_text > rejects index 0 without a segmentId at the schema (body content starts at 1) [0.03ms]
+
+src/docs/methods/merge_table_cells/handler.test.ts:
+(pass) merge_table_cells > sends the table range [0.08ms]
+(pass) merge_table_cells > rejects a zero row span at the schema [0.04ms]
+
+src/docs/methods/pin_table_header_rows/handler.test.ts:
+(pass) pin_table_header_rows > sends the table start location and pin count [0.08ms]
+(pass) pin_table_header_rows > accepts a count of 0 (unpin all rows) [0.03ms]
+(pass) pin_table_header_rows > rejects a negative count at the schema [0.03ms]
+
+src/docs/methods/replace_all_text/handler.test.ts:
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} unchanged and reports the count and revision [0.15ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true,"searchByRegex":false} unchanged and reports the count and revision [0.02ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true} unchanged and reports the count and revision [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to "true" [0.05ms]
+(pass) replace_all_text > rejects searchByRegex set to 1 [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to null
+(pass) replace_all_text > reports zero when nothing matches and an empty reply comes back [0.05ms]
+(pass) replace_all_text > limits {"text":"old","matchCase":true} to the requested tabs [0.06ms]
+(pass) replace_all_text > limits {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} to the requested tabs [0.01ms]
+(pass) replace_all_text > rejects malformed tabsCriteria [0.05ms]
+
+src/docs/methods/replace_image/handler.test.ts:
+(pass) replace_image > replaces by object id with an explicit method [0.09ms]
+(pass) replace_image > omits the method from the wire when not provided [0.04ms]
+(pass) replace_image > rejects an empty imageObjectId at the schema [0.03ms]
+(pass) replace_image > targets a specific tab at the request level [0.04ms]
+(pass) replace_image > rejects malformed tabId [0.03ms]
+
+src/docs/methods/replace_named_range_content/handler.test.ts:
+(pass) replace_named_range_content > replaces by id, sending only the id and text [0.08ms]
+(pass) replace_named_range_content > replaces by name, sending only the name and text (empty text allowed) [0.03ms]
+(pass) replace_named_range_content > rejects neither and both selectors at the schema [0.04ms]
+(pass) replace_named_range_content > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.05ms]
+(pass) replace_named_range_content > preserves {"namedRangeName":"summary"} when targeting multiple tabs [0.01ms]
+(pass) replace_named_range_content > rejects malformed tabsCriteria [0.04ms]
+
+src/docs/methods/unmerge_table_cells/handler.test.ts:
+(pass) unmerge_table_cells > sends the table range [0.08ms]
+(pass) unmerge_table_cells > rejects an unknown key inside the table range at the schema [0.03ms]
+
+src/docs/methods/update_document_style/handler.test.ts:
+(pass) update_document_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_document_style > builds PT dimensions for margins and page size and derives the mask [0.11ms]
+(pass) update_document_style > passes background and page numbering through unconverted [0.06ms]
+(pass) update_document_style > rejects an empty style object at the schema [0.04ms]
+(pass) update_document_style > targets a specific tab at the request level [0.06ms]
+(pass) update_document_style > rejects malformed tabId [0.02ms]
+
+src/docs/methods/update_document_tab_properties/handler.test.ts:
+(pass) update_document_tab_properties > targets one tab and masks only the edited fields, including zero and empty values [0.11ms]
+(pass) update_document_tab_properties > rejects missing targets, empty edits, and attempts to change the ID [0.06ms]
+
+src/docs/methods/update_named_style/handler.test.ts:
+(pass) update_named_style > updates text only with a relative mask [0.15ms]
+(pass) update_named_style > updates paragraph only with a relative mask [0.53ms]
+(pass) update_named_style > updates both groups with a relative mask [0.04ms]
+(pass) update_named_style > rejects missing or invalid selectors, empty groups, and unknown fields [0.11ms]
+
+src/docs/methods/update_paragraph_style/handler.test.ts:
+(pass) update_paragraph_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+(pass) update_paragraph_style > derives the field mask from the provided keys [0.11ms]
+(pass) update_paragraph_style > sends a lone line spacing change with a single-field mask [0.05ms]
+(pass) update_paragraph_style > builds PT dimensions for spacing and indents [0.09ms]
+(pass) update_paragraph_style > builds borders and shading with nested PT dimensions [0.07ms]
+(pass) update_paragraph_style > rejects an empty style object at the schema [0.05ms]
+(pass) update_paragraph_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.20ms]
+(pass) update_paragraph_style > includes alignment only in the mask to reset it [0.09ms]
+(pass) update_paragraph_style > rejects invalid reset fields and conflicting edits [0.07ms]
+
+src/docs/methods/update_section_style/handler.test.ts:
+(pass) update_section_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_section_style > builds column properties and margins with PT dimensions and derives the mask [0.11ms]
+(pass) update_section_style > sends a lone content direction change with a single-field mask [0.04ms]
+(pass) update_section_style > rejects an empty style object at the schema [0.05ms]
+(pass) update_section_style > rejects more than three columns at the schema [0.05ms]
+
+src/docs/methods/update_table_cell_style/handler.test.ts:
+(pass) update_table_cell_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_table_cell_style > styles a table range, building colors, borders, and PT dimensions [0.14ms]
+(pass) update_table_cell_style > styles the whole table via the table start location [0.08ms]
+(pass) update_table_cell_style > rejects both targets, no target, and an empty style at the schema [0.11ms]
+(pass) update_table_cell_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.16ms]
+(pass) update_table_cell_style > includes paddingTop only in the mask to reset it [0.08ms]
+(pass) update_table_cell_style > rejects invalid reset fields and conflicting edits [0.06ms]
+
+src/docs/methods/update_table_column_properties/handler.test.ts:
+(pass) update_table_column_properties > entity keys are REST field names (the mask is built from them) [0.01ms]
+(pass) update_table_column_properties > derives the field mask from the provided keys and builds the PT dimension [0.09ms]
+(pass) update_table_column_properties > omits columnIndices entirely to update every column [0.04ms]
+(pass) update_table_column_properties > rejects FIXED_WIDTH without a width at the schema [0.05ms]
+(pass) update_table_column_properties > rejects an empty properties object at the schema [0.02ms]
+
+src/docs/methods/update_table_row_style/handler.test.ts:
+(pass) update_table_row_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+(pass) update_table_row_style > derives the field mask from the provided keys and builds the PT dimension [0.09ms]
+(pass) update_table_row_style > omits rowIndices entirely to style every row [0.04ms]
+(pass) update_table_row_style > rejects an empty style object at the schema [0.04ms]
+
+src/docs/methods/update_text_style/handler.test.ts:
+(pass) update_text_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_text_style > derives the field mask from the provided keys and builds the PT dimension [0.10ms]
+(pass) update_text_style > passes colors and font family through with the mask (no conversion needed) [0.05ms]
+(pass) update_text_style > rejects a font weight that is not a multiple of 100 in range [0.24ms]
+(pass) update_text_style > keeps explicit false in the mask (turning a style off) [0.05ms]
+(pass) update_text_style > addresses a segment when the range carries a segmentId [0.04ms]
+(pass) update_text_style > rejects a body range starting at index 0 at the schema [0.03ms]
+(pass) update_text_style > rejects an empty style object at the schema [0.01ms]
+(pass) update_text_style > includes link only in the mask to reset it [0.06ms]
+(pass) update_text_style > rejects invalid reset fields and conflicting edits [0.08ms]
+
+src/drive/methods/create_comment/handler.test.ts:
+(pass) create_comment > creates the comment with content and anchor [0.14ms]
+(pass) create_comment > omits the anchor for unanchored comments [0.03ms]
+
+src/drive/methods/create_reply/handler.test.ts:
+(pass) create_reply > creates a reply with content [0.12ms]
+(pass) create_reply > resolves a comment with a bare action [0.04ms]
+(pass) create_reply > refuses a reply with neither content nor action at the schema [0.30ms]
+
+src/drive/methods/create_shared_drive/handler.test.ts:
+(pass) create_shared_drive > creates the shared drive with an explicit requestId [0.13ms]
+(pass) create_shared_drive > defaults the requestId to a random UUID [0.05ms]
+
+src/drive/methods/delete_comment/handler.test.ts:
+(pass) delete_comment > deletes the comment and confirms the ids [0.21ms]
+
+src/drive/methods/delete_file/handler.test.ts:
+(pass) delete_file > deletes the file and confirms the id [0.16ms]
+
+src/drive/methods/delete_reply/handler.test.ts:
+(pass) delete_reply > deletes the reply and confirms the ids [0.22ms]
+
+src/drive/methods/delete_revision/handler.test.ts:
+(pass) delete_revision > deletes the revision and confirms the ids [0.19ms]
+
+src/drive/methods/delete_shared_drive/handler.test.ts:
+(pass) delete_shared_drive > deletes the shared drive and confirms the id [0.16ms]
+
+src/drive/methods/empty_trash/handler.test.ts:
+(pass) empty_trash > empties the user's trash and confirms [0.18ms]
+(pass) empty_trash > targets a shared drive's trash when driveId is set [0.03ms]
+
+src/drive/methods/get_about/handler.test.ts:
+(pass) get_about > requests the explicit fields selection and projects the response [0.41ms]
+(pass) get_about > serves a sparse response with absent fields [0.04ms]
+
+src/drive/methods/get_comment/handler.test.ts:
+(pass) get_comment > gets and projects the comment [0.10ms]
+
+src/drive/methods/get_reply/handler.test.ts:
+(pass) get_reply > gets and projects the reply [0.10ms]
+
+src/drive/methods/get_revision/handler.test.ts:
+(pass) get_revision > gets and projects the revision [0.12ms]
+
+src/drive/methods/get_shared_drive/handler.test.ts:
+(pass) get_shared_drive > gets and projects the shared drive [0.10ms]
+
+src/drive/methods/hide_shared_drive/handler.test.ts:
+(pass) hide_shared_drive > hides the shared drive and projects it [0.08ms]
+
+src/drive/methods/list_comments/handler.test.ts:
+(pass) list_comments > lists and projects the comments with their replies [0.26ms]
+(pass) list_comments > serves an empty thread as an empty list [0.05ms]
+
+src/drive/methods/list_replies/handler.test.ts:
+(pass) list_replies > lists and projects the replies [0.25ms]
+(pass) list_replies > serves an empty thread as an empty list [0.03ms]
+
+src/drive/methods/list_revisions/handler.test.ts:
+(pass) list_revisions > lists and projects the revisions [0.27ms]
+(pass) list_revisions > serves an empty history as an empty list [0.03ms]
+
+src/drive/methods/list_shared_drives/handler.test.ts:
+(pass) list_shared_drives > lists and projects the shared drives [0.24ms]
+(pass) list_shared_drives > serves no shared drives as an empty list [0.03ms]
+
+src/drive/methods/trash_file/handler.test.ts:
+(pass) trash_file > sets exactly the trashed flag and projects the trashed file [0.13ms]
+
+src/drive/methods/unhide_shared_drive/handler.test.ts:
+(pass) unhide_shared_drive > unhides the shared drive and projects it [0.09ms]
+
+src/drive/methods/untrash_file/handler.test.ts:
+(pass) untrash_file > clears exactly the trashed flag and projects the restored file [0.10ms]
+
+src/drive/methods/update_comment/handler.test.ts:
+(pass) update_comment > patches the content and projects the comment [0.09ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.12ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.03ms]
+
+src/drive/methods/update_reply/handler.test.ts:
+(pass) update_reply > patches the content and projects the reply [0.10ms]
+
+src/drive/methods/update_revision/handler.test.ts:
+(pass) update_revision > patches exactly the populated flags and projects the revision [0.10ms]
+
+src/drive/methods/update_shared_drive/handler.test.ts:
+(pass) update_shared_drive > patches exactly the populated fields and projects the result [0.12ms]
+
+src/drive/tools/copy_file/handler.test.ts:
+(pass) copy_file > copies with a new title and parent [0.11ms]
+(pass) copy_file > defaults title and parent to Google's behavior by omitting them [0.03ms]
+
+src/drive/tools/create_file/handler.test.ts:
+(pass) create_file > uploads text content, converting text/plain to a Google Doc [0.16ms]
+(pass) create_file > retains the content type when conversion is disabled [0.04ms]
+(pass) create_file > decodes base64 content into the upload stream [0.82ms]
+(pass) create_file > creates Google-native and metadata-only files without media [0.05ms]
+(pass) create_file > does not resolve inherited keys as conversions [0.02ms]
+(pass) create_file > rejects ambiguous and underspecified content at the schema [0.30ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [11.26ms]
+(pass) download_file_content > downloads a blob as base64 [0.47ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.10ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, citing the media issue [0.03ms]
+
+src/drive/tools/get_file_metadata/handler.test.ts:
+(pass) get_file_metadata > requests the toolset projection fields and projects the file [0.16ms]
+
+src/drive/tools/get_file_permissions/handler.test.ts:
+(pass) get_file_permissions > walks every page and projects the permissions [0.36ms]
+(pass) get_file_permissions > serves an empty grant list as an empty array [0.05ms]
+
+src/drive/tools/list_recent_files/handler.test.ts:
+(pass) list_recent_files > defaults to recency ordering with a page of 10 [0.29ms]
+(pass) list_recent_files > maps the lastModified sort order onto REST orderBy [0.06ms]
+(pass) list_recent_files > maps the lastModifiedByMe sort order onto REST orderBy
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.31ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.05ms]
+(pass) read_file_content > refuses native types with no text representation [0.03ms]
+(pass) read_file_content > refuses binary blobs with guidance toward download_file_content [0.02ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [11.64ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.11ms]
+
+src/drive/tools/search_files/handler.test.ts:
+(pass) search_files > translates the documented query vocabulary into v3 q and projects the files [0.60ms]
+(pass) search_files > passes pagination through and serves an empty page as an empty list [0.12ms]
+
+src/gmail/methods/add_smime_info/handler.test.ts:
+(pass) add_smime_info > passes exact account parameters and projects documented output [0.63ms]
+(pass) add_smime_info > omits optional inputs and normalizes absent or null output fields [0.15ms]
+(pass) add_smime_info > accepts padded and unpadded base64url and rejects invalid key encoding [0.25ms]
+
+src/gmail/methods/batch_delete_messages/handler.test.ts:
+(pass) batch_delete_messages > permanently deletes the given messages [0.22ms]
+
+src/gmail/methods/batch_modify_messages/handler.test.ts:
+(pass) batch_modify_messages > applies label changes across messages and confirms them [0.28ms]
+
+src/gmail/methods/create_cse_identity/handler.test.ts:
+(pass) create_cse_identity > passes exact account parameters and projects documented output [0.50ms]
+(pass) create_cse_identity > omits optional inputs and normalizes absent or null output fields [0.11ms]
+(pass) create_cse_identity > accepts separate signing and encryption keys and rejects conflicting configurations [0.17ms]
+
+src/gmail/methods/create_cse_keypair/handler.test.ts:
+(pass) create_cse_keypair > passes exact account parameters and projects documented output [0.87ms]
+(pass) create_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.12ms]
+(pass) create_cse_keypair > rejects missing or conflicting metadata variants and output-only inputs [0.14ms]
+
+src/gmail/methods/create_filter/handler.test.ts:
+(pass) create_filter > creates a filter and projects it [1.29ms]
+
+src/gmail/methods/delete_cse_identity/handler.test.ts:
+(pass) delete_cse_identity > passes exact account parameters and projects documented output [4.01ms]
+(pass) delete_cse_identity > omits optional inputs and normalizes absent or null output fields [0.15ms]
+
+src/gmail/methods/delete_draft/handler.test.ts:
+(pass) delete_draft > deletes the draft and confirms the id [0.21ms]
+
+src/gmail/methods/delete_filter/handler.test.ts:
+(pass) delete_filter > deletes the filter and confirms the id [0.17ms]
+
+src/gmail/methods/delete_label/handler.test.ts:
+(pass) delete_label > deletes the label and confirms the id [0.18ms]
+
+src/gmail/methods/delete_message/handler.test.ts:
+(pass) delete_message > is marked destructive and permanently deletes the message [0.19ms]
+
+src/gmail/methods/delete_smime_info/handler.test.ts:
+(pass) delete_smime_info > passes exact account parameters and projects documented output [0.28ms]
+(pass) delete_smime_info > omits optional inputs and normalizes absent or null output fields [0.09ms]
+
+src/gmail/methods/delete_thread/handler.test.ts:
+(pass) delete_thread > permanently deletes the thread [0.17ms]
+
+src/gmail/methods/disable_cse_keypair/handler.test.ts:
+(pass) disable_cse_keypair > passes exact account parameters and projects documented output [0.29ms]
+(pass) disable_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.09ms]
+
+src/gmail/methods/download_attachment/handler.test.ts:
+(pass) download_attachment > returns the attachment id, size, and data [0.37ms]
+(pass) download_attachment > refuses an attachment over the 25 MiB ceiling [0.11ms]
+(pass) download_attachment > writes bytes to savePath, creates parent dirs, and omits data [0.54ms]
+
+src/gmail/methods/enable_cse_keypair/handler.test.ts:
+(pass) enable_cse_keypair > passes exact account parameters and projects documented output [0.23ms]
+(pass) enable_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.10ms]
+
+src/gmail/methods/get_auto_forwarding/handler.test.ts:
+(pass) get_auto_forwarding > passes the account parameters and projects the settings [0.29ms]
+(pass) get_auto_forwarding > drops null and absent fields [0.11ms]
+(pass) get_auto_forwarding > drops unknown enum values [0.05ms]
+
+src/gmail/methods/get_cse_identity/handler.test.ts:
+(pass) get_cse_identity > passes exact account parameters and projects documented output [0.17ms]
+(pass) get_cse_identity > omits optional inputs and normalizes absent or null output fields [0.08ms]
+(pass) get_cse_identity > drops null and missing nested key IDs [0.06ms]
+
+src/gmail/methods/get_cse_keypair/handler.test.ts:
+(pass) get_cse_keypair > passes exact account parameters and projects documented output [0.18ms]
+(pass) get_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.08ms]
+(pass) get_cse_keypair > narrows states and projects empty, null, and unknown private metadata [0.15ms]
+
+src/gmail/methods/get_draft/handler.test.ts:
+(pass) get_draft > projects the draft [0.45ms]
+
+src/gmail/methods/get_filter/handler.test.ts:
+(pass) get_filter > projects the filter [0.13ms]
+
+src/gmail/methods/get_forwarding_address/handler.test.ts:
+(pass) get_forwarding_address > passes exact account parameters and projects the resource [0.33ms]
+(pass) get_forwarding_address > drops null and absent resource fields [0.10ms]
+(pass) get_forwarding_address > drops unknown and unspecified verification enums [0.08ms]
+
+src/gmail/methods/get_imap/handler.test.ts:
+(pass) get_imap > passes the account parameters and projects the settings [0.30ms]
+(pass) get_imap > drops null and absent fields [0.09ms]
+(pass) get_imap > drops unknown enum values [0.04ms]
+(pass) get_imap > drops an off-list folder size rather than failing the output [0.03ms]
+
+src/gmail/methods/get_label/handler.test.ts:
+(pass) get_label > projects the label with counts [0.32ms]
+
+src/gmail/methods/get_language/handler.test.ts:
+(pass) get_language > passes the account parameters and projects the settings [0.18ms]
+(pass) get_language > drops null and absent fields [0.07ms]
+
+src/gmail/methods/get_message/handler.test.ts:
+(pass) get_message > extracts both the plain-text and HTML bodies [0.22ms]
+
+src/gmail/methods/get_pop/handler.test.ts:
+(pass) get_pop > passes the account parameters and projects the settings [0.23ms]
+(pass) get_pop > drops null and absent fields [0.08ms]
+(pass) get_pop > drops unknown enum values [0.03ms]
+
+src/gmail/methods/get_profile/handler.test.ts:
+(pass) get_profile > passes exact account parameters and projects the documented profile [0.27ms]
+(pass) get_profile > omits missing and null fields while preserving zero counts [0.10ms]
+(pass) get_profile > fetches fresh checkpoints despite the compose sender cache [0.08ms]
+
+src/gmail/methods/get_send_as/handler.test.ts:
+(pass) get_send_as > passes exact account parameters and projects the resource [0.57ms]
+(pass) get_send_as > drops null and absent resource fields [0.09ms]
+(pass) get_send_as > drops unknown and unspecified verification enums [0.07ms]
+(pass) get_send_as > omits write-only SMTP credentials and narrows transport enums [0.17ms]
+
+src/gmail/methods/get_smime_info/handler.test.ts:
+(pass) get_smime_info > passes exact account parameters and projects documented output [0.19ms]
+(pass) get_smime_info > omits optional inputs and normalizes absent or null output fields [0.08ms]
+
+src/gmail/methods/get_vacation/handler.test.ts:
+(pass) get_vacation > passes the account parameters and projects the settings [0.36ms]
+(pass) get_vacation > drops null and absent fields [0.08ms]
+
+src/gmail/methods/import_message/handler.test.ts:
+(pass) import_message > passes exact account parameters and projects documented output [0.52ms]
+(pass) import_message > omits optional inputs and normalizes absent or null output fields [0.12ms]
+(pass) import_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [15.13ms]
+(pass) import_message > requires one message source and an absolute file path [0.27ms]
+(pass) import_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [13.38ms]
+(pass) import_message > validates raw base64url, date sources, and optional false flags [0.48ms]
+
+src/gmail/methods/insert_message/handler.test.ts:
+(pass) insert_message > passes exact account parameters and projects documented output [0.45ms]
+(pass) insert_message > omits optional inputs and normalizes absent or null output fields [0.12ms]
+(pass) insert_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [14.03ms]
+(pass) insert_message > requires one message source and an absolute file path [0.15ms]
+(pass) insert_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [70.07ms]
+(pass) insert_message > validates raw base64url, date sources, and optional false flags [0.68ms]
+
+src/gmail/methods/list_cse_identities/handler.test.ts:
+(pass) list_cse_identities > passes exact account parameters and projects documented output [0.59ms]
+(pass) list_cse_identities > omits optional inputs and normalizes absent or null output fields [0.13ms]
+
+src/gmail/methods/list_cse_keypairs/handler.test.ts:
+(pass) list_cse_keypairs > passes exact account parameters and projects documented output [0.44ms]
+(pass) list_cse_keypairs > omits optional inputs and normalizes absent or null output fields [0.11ms]
+
+src/gmail/methods/list_filters/handler.test.ts:
+(pass) list_filters > lists and projects filters [0.25ms]
+
+src/gmail/methods/list_forwarding_addresses/handler.test.ts:
+(pass) list_forwarding_addresses > passes exact account parameters and projects the resource [0.22ms]
+(pass) list_forwarding_addresses > normalizes absent, null, and empty collections [0.08ms]
+(pass) list_forwarding_addresses > drops unknown and unspecified verification enums [0.07ms]
+
+src/gmail/methods/list_history/handler.test.ts:
+(pass) list_history > passes exact account parameters and projects documented output [1.06ms]
+(pass) list_history > omits optional inputs and normalizes absent or null output fields [0.13ms]
+(pass) list_history > normalizes incomplete change records and stubs without extra fetches [0.11ms]
+(pass) list_history > propagates an expired checkpoint 404 for the caller to perform a full sync [0.05ms]
+(pass) list_history > rejects invalid pagination and unknown history types [0.17ms]
+
+src/gmail/methods/list_messages/handler.test.ts:
+(pass) list_messages > lists and projects messages [0.34ms]
+
+src/gmail/methods/list_send_as/handler.test.ts:
+(pass) list_send_as > passes exact account parameters and projects the resource [0.26ms]
+(pass) list_send_as > normalizes absent, null, and empty collections [0.08ms]
+(pass) list_send_as > drops unknown and unspecified verification enums [0.08ms]
+(pass) list_send_as > omits write-only SMTP credentials and narrows transport enums [0.21ms]
+
+src/gmail/methods/list_smime_info/handler.test.ts:
+(pass) list_smime_info > passes exact account parameters and projects documented output [0.32ms]
+(pass) list_smime_info > omits optional inputs and normalizes absent or null output fields [0.09ms]
+
+src/gmail/methods/obliterate_cse_keypair/handler.test.ts:
+(pass) obliterate_cse_keypair > passes exact account parameters and projects documented output [0.18ms]
+(pass) obliterate_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.10ms]
+
+src/gmail/methods/send_draft/handler.test.ts:
+(pass) send_draft > sends the draft [0.13ms]
+
+src/gmail/methods/send_message/handler.test.ts:
+(pass) send_message > is destructive, builds the MIME media, and sends it [0.62ms]
+(pass) send_message > reads attachments from disk into the MIME media [0.64ms]
+(pass) send_message > threads a reply: fetches the original for thread + In-Reply-To [0.36ms]
+(pass) send_message > rejects oversize MIME before calling the compose endpoint [82.76ms]
+(pass) send_message through the real Gmail client > uploads the message as multipart media with the thread metadata [19.00ms]
+(pass) send_message through the real Gmail client > surfaces a 503 without sending the message again [5.29ms]
+
+src/gmail/methods/set_default_smime_info/handler.test.ts:
+(pass) set_default_smime_info > passes exact account parameters and projects documented output [0.33ms]
+(pass) set_default_smime_info > omits optional inputs and normalizes absent or null output fields [0.11ms]
+
+src/gmail/methods/trash_message/handler.test.ts:
+(pass) trash_message > is reversible (not destructive) and trashes the message [0.20ms]
+
+src/gmail/methods/trash_thread/handler.test.ts:
+(pass) trash_thread > is reversible and trashes the thread [0.35ms]
+
+src/gmail/methods/untrash_message/handler.test.ts:
+(pass) untrash_message > removes the message from the trash [0.14ms]
+
+src/gmail/methods/untrash_thread/handler.test.ts:
+(pass) untrash_thread > removes the thread from the trash [0.12ms]
+
+src/gmail/methods/update_cse_identity/handler.test.ts:
+(pass) update_cse_identity > passes exact account parameters and projects documented output [0.27ms]
+(pass) update_cse_identity > omits optional inputs and normalizes absent or null output fields [0.10ms]
+(pass) update_cse_identity > accepts separate signing and encryption keys and rejects conflicting configurations [0.17ms]
+
+src/gmail/methods/update_draft/handler.test.ts:
+(pass) update_draft > replaces the draft content and projects it [7.77ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.27ms]
+(pass) update_draft > reads attachments from disk into the MIME media [0.74ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [63.85ms]
+(pass) update_draft through the real Gmail client > uploads the message as multipart media with the draft metadata [13.39ms]
+(pass) update_draft through the real Gmail client > surfaces a 503 rather than resending the consumed body [3.83ms]
+
+src/gmail/methods/update_imap/handler.test.ts:
+(pass) update_imap > passes the account parameters and projects the settings [0.21ms]
+(pass) update_imap > drops null and absent fields [0.10ms]
+(pass) update_imap > drops unknown enum values [0.04ms]
+(pass) update_imap > rejects unknown fields [0.08ms]
+(pass) update_imap > rejects unspecified and unknown expungeBehavior [0.10ms]
+(pass) update_imap > accepts documented folder sizes and rejects other limits [0.06ms]
+
+src/gmail/methods/update_label/handler.test.ts:
+(pass) update_label > patches the label and projects it [0.18ms]
+
+src/gmail/methods/update_language/handler.test.ts:
+(pass) update_language > passes the account parameters and projects the settings [0.12ms]
+(pass) update_language > drops null and absent fields [0.08ms]
+(pass) update_language > rejects unknown fields [0.04ms]
+(pass) update_language > returns the language saved by Gmail rather than the requested variant [0.04ms]
+
+src/gmail/methods/update_pop/handler.test.ts:
+(pass) update_pop > passes the account parameters and projects the settings [0.13ms]
+(pass) update_pop > drops null and absent fields [0.07ms]
+(pass) update_pop > drops unknown enum values [0.04ms]
+(pass) update_pop > rejects unknown fields [0.03ms]
+(pass) update_pop > rejects unspecified and unknown accessWindow [0.04ms]
+(pass) update_pop > rejects unspecified and unknown disposition [0.04ms]
+
+src/gmail/methods/update_send_as/handler.test.ts:
+(pass) update_send_as > passes exact account parameters and projects the resource [0.46ms]
+(pass) update_send_as > drops null and absent resource fields [0.13ms]
+(pass) update_send_as > drops unknown and unspecified verification enums [0.11ms]
+(pass) update_send_as > omits write-only SMTP credentials and narrows transport enums [0.24ms]
+(pass) update_send_as > sends only supplied writable fields and keeps the path out of the body [0.08ms]
+(pass) update_send_as > rejects read-only fields, custom alias settings, and false isDefault [0.12ms]
+
+src/gmail/methods/update_vacation/handler.test.ts:
+(pass) update_vacation > passes the account parameters and projects the settings [0.16ms]
+(pass) update_vacation > drops null and absent fields [0.08ms]
+(pass) update_vacation > rejects unknown fields [0.03ms]
+
+src/gmail/tools/create_draft/handler.test.ts:
+(pass) create_draft > builds a MIME media, creates the draft, and projects it [0.48ms]
+(pass) create_draft > reads attachments from disk into the MIME media [0.62ms]
+(pass) create_draft > threads a reply: fetches the original for thread + In-Reply-To [0.32ms]
+(pass) create_draft > rejects oversize MIME before calling the compose endpoint [73.67ms]
+(pass) create_draft through the real Gmail client > uploads the message as multipart media with the thread metadata [7.90ms]
+(pass) create_draft through the real Gmail client > surfaces a 503 without sending the message again [5.09ms]
+
+src/gmail/tools/create_label/handler.test.ts:
+(pass) create_label > creates a label from displayName and projects it [0.19ms]
+
+src/gmail/tools/get_thread/handler.test.ts:
+(pass) get_thread > projects the thread messages, decoding the plaintext body [0.48ms]
+(pass) omits null or absent thread history IDs [0.13ms]
+
+src/gmail/tools/label_message/handler.test.ts:
+(pass) label_message > adds labels and confirms the applied labels [0.27ms]
+
+src/gmail/tools/label_thread/handler.test.ts:
+(pass) label_thread > adds labels to a thread and confirms them [0.24ms]
+
+src/gmail/tools/list_drafts/handler.test.ts:
+(pass) list_drafts > fetches and projects each draft [0.38ms]
+
+src/gmail/tools/list_labels/handler.test.ts:
+(pass) list_labels > projects REST labels onto the documented shape (id -> labelId) [0.38ms]
+
+src/gmail/tools/search_threads/handler.test.ts:
+(pass) search_threads > returns thread ids and snippets in one call, with no per-thread fetch [0.28ms]
+(pass) search_threads > omits null or absent thread history IDs [0.12ms]
+
+src/gmail/tools/unlabel_message/handler.test.ts:
+(pass) unlabel_message > removes labels and confirms the removed labels [0.16ms]
+
+src/gmail/tools/unlabel_thread/handler.test.ts:
+(pass) unlabel_thread > removes labels from a thread and confirms them [0.19ms]
+
+src/sheets/methods/add_banding/handler.test.ts:
+(pass) add_banding > adds row banding with exact request parameters and projects its required ID [1.01ms]
+(pass) add_banding > adds column banding with column bounds and keeps an omitted zero ID total [0.14ms]
+(pass) add_banding > refuses missing band properties and an empty add reply [0.07ms]
+
+src/sheets/methods/add_chart/handler.test.ts:
+(pass) add_chart > adds an overlay chart and returns its id [0.33ms]
+(pass) add_chart > adds a new-sheet chart and returns the sheet it landed on [0.08ms]
+(pass) add_chart > adds a chart on an object sheet with an explicit new sheet ID [0.06ms]
+(pass) add_chart > refuses to fabricate a chart ID from a bare reply [0.03ms]
+(pass) add_chart > refuses a spec with no chart or both charts [0.06ms]
+(pass) add_chart > refuses a position that is empty or doubled; the schema rejects newSheet: false [1.52ms]
+
+src/sheets/methods/add_conditional_format_rule/handler.test.ts:
+(pass) add_conditional_format_rule > adds a gradient rule at the given index [0.31ms]
+(pass) add_conditional_format_rule > omits an absent index and reports insertion at 0 [0.08ms]
+(pass) add_conditional_format_rule > refuses a rule that is both boolean and gradient before calling Google [0.04ms]
+
+src/sheets/methods/add_dimension_group/handler.test.ts:
+(pass) add_dimension_group > adds a group and projects the complete resulting group list [0.52ms]
+(pass) add_dimension_group > refuses an invalid range and a missing reply [0.06ms]
+
+src/sheets/methods/add_filter_view/handler.test.ts:
+(pass) add_filter_view > refuses both range and namedRangeId, and neither [0.12ms]
+(pass) add_filter_view > adds an omitted-ID view and projects the generated ID [0.36ms]
+(pass) add_filter_view > refuses a missing add reply [0.06ms]
+
+src/sheets/methods/add_named_range/handler.test.ts:
+(pass) add_named_range > defines the name over the range [0.27ms]
+(pass) add_named_range > fails loud when the reply carries no named range [0.04ms]
+
+src/sheets/methods/add_protected_range/handler.test.ts:
+(pass) add_protected_range > protects a range with editors and projects the reply [0.56ms]
+(pass) add_protected_range > protects a whole sheet with unprotected input ranges [0.07ms]
+(pass) add_protected_range > protects a named range and passes a caller-assigned id through [0.04ms]
+(pass) add_protected_range > fails loud when the reply carries no protected range [0.03ms]
+(pass) add_protected_range > refuses both range and namedRangeId, and neither [0.03ms]
+
+src/sheets/methods/add_sheet/handler.test.ts:
+(pass) add_sheet > adds a sheet with the provided properties [0.60ms]
+(pass) add_sheet > adds a bare sheet and survives a bare reply [0.07ms]
+
+src/sheets/methods/add_slicer/handler.test.ts:
+(pass) add_slicer > adds a fully specified slicer and projects the reply [1.20ms]
+(pass) add_slicer > keeps an omitted zero ID total and fails loud on an empty reply [0.10ms]
+(pass) add_slicer > refuses an object-sheet position and an overlay without an anchor [0.04ms]
+
+src/sheets/methods/append_dimension/handler.test.ts:
+(pass) append_dimension > appends columns to the end of a sheet [0.20ms]
+
+src/sheets/methods/append_values/handler.test.ts:
+(pass) append_values > appends after the detected table [0.48ms]
+(pass) append_values > survives a response with no table found [0.06ms]
+
+src/sheets/methods/auto_fill/handler.test.ts:
+(pass) auto_fill > fills an explicit source and destination with every carrier field [0.16ms]
+(pass) auto_fill > fills a detected range and rejects both or neither areas [0.08ms]
+
+src/sheets/methods/auto_resize_dimensions/handler.test.ts:
+(pass) auto_resize_dimensions > auto-resizes the columns [0.14ms]
+
+src/sheets/methods/batch_clear_values/handler.test.ts:
+(pass) batch_clear_values > clears multiple ranges in one call [0.22ms]
+(pass) batch_clear_values > falls back to the requested id on a bare response [0.04ms]
+
+src/sheets/methods/batch_clear_values_by_data_filter/handler.test.ts:
+(pass) batch_clear_values_by_data_filter > clears every filter-matched range [0.17ms]
+(pass) batch_clear_values_by_data_filter > falls back to the requested id on a bare response [0.06ms]
+
+src/sheets/methods/batch_get_values/handler.test.ts:
+(pass) batch_get_values > reads multiple ranges in request order [0.40ms]
+(pass) batch_get_values > passes options through and falls back to the requested id on a bare response [0.07ms]
+
+src/sheets/methods/batch_get_values_by_data_filter/handler.test.ts:
+(pass) batch_get_values_by_data_filter > reads ranges matched by filters and echoes the matching filters [0.42ms]
+(pass) batch_get_values_by_data_filter > survives an empty match set [0.06ms]
+
+src/sheets/methods/batch_update_values/handler.test.ts:
+(pass) batch_update_values > writes multiple ranges in one call [0.39ms]
+(pass) batch_update_values > passes the response options through [0.06ms]
+
+src/sheets/methods/batch_update_values_by_data_filter/handler.test.ts:
+(pass) batch_update_values_by_data_filter > writes to filter-matched ranges and projects per-range responses [0.46ms]
+(pass) batch_update_values_by_data_filter > passes the major dimension and response options through [0.08ms]
+
+src/sheets/methods/clear_basic_filter/handler.test.ts:
+(pass) clear_basic_filter > clears the filter from the sheet [0.13ms]
+
+src/sheets/methods/clear_data_validation/handler.test.ts:
+(pass) clear_data_validation > sends a setDataValidation request with no rule [0.13ms]
+(pass) clear_data_validation > carries filteredRowsIncluded when provided [0.04ms]
+
+src/sheets/methods/clear_values/handler.test.ts:
+(pass) clear_values > clears the range and reports the cleared extent [0.22ms]
+(pass) clear_values > falls back to the requested id on a bare response [0.04ms]
+
+src/sheets/methods/copy_paste/handler.test.ts:
+(pass) copy_paste > copies every request field exactly [0.18ms]
+
+src/sheets/methods/copy_sheet/handler.test.ts:
+(pass) copy_sheet > copies the sheet to the destination spreadsheet [0.12ms]
+(pass) copy_sheet > survives a bare response [0.04ms]
+
+src/sheets/methods/create_developer_metadata/handler.test.ts:
+(pass) create_developer_metadata > creates row metadata and projects its assigned ID [0.53ms]
+(pass) create_developer_metadata > keeps an omitted zero ID total and fails loud on an empty reply [0.09ms]
+(pass) create_developer_metadata > creates sheet-scoped metadata with the exact location shape [0.07ms]
+(pass) create_developer_metadata > refuses an invalid association target or dimension span [0.04ms]
+
+src/sheets/methods/create_spreadsheet/handler.test.ts:
+(pass) create_spreadsheet > creates with a title only [0.47ms]
+(pass) create_spreadsheet > creates with locale, time zone, and named sheets [0.50ms]
+
+src/sheets/methods/cut_paste/handler.test.ts:
+(pass) cut_paste > cuts every source field and pastes at a coordinate [0.15ms]
+
+src/sheets/methods/delete_banding/handler.test.ts:
+(pass) delete_banding > deletes a banded range by ID [0.21ms]
+
+src/sheets/methods/delete_conditional_format_rule/handler.test.ts:
+(pass) delete_conditional_format_rule > deletes the rule at an index in a sheet [0.14ms]
+
+src/sheets/methods/delete_developer_metadata/handler.test.ts:
+(pass) delete_developer_metadata > uses the REST dataFilter name and projects every deleted entry [0.23ms]
+(pass) delete_developer_metadata > returns an empty list when no metadata matches [0.04ms]
+
+src/sheets/methods/delete_dimension/handler.test.ts:
+(pass) delete_dimension > deletes the dimension range [0.13ms]
+
+src/sheets/methods/delete_dimension_group/handler.test.ts:
+(pass) delete_dimension_group > deletes grouping and returns all resulting groups [0.17ms]
+(pass) delete_dimension_group > refuses an invalid range and a missing reply [0.04ms]
+
+src/sheets/methods/delete_duplicates/handler.test.ts:
+(pass) delete_duplicates > deletes duplicates using selected columns and projects the count [0.24ms]
+(pass) delete_duplicates > omits comparison columns, defaults the reply count, and rejects rows [0.07ms]
+
+src/sheets/methods/delete_embedded_object/handler.test.ts:
+(pass) delete_embedded_object > deletes the object and confirms the ids [0.21ms]
+
+src/sheets/methods/delete_filter_view/handler.test.ts:
+(pass) delete_filter_view > sends the REST filterId verbatim [0.12ms]
+
+src/sheets/methods/delete_named_range/handler.test.ts:
+(pass) delete_named_range > deletes the named range and confirms the ids [0.19ms]
+
+src/sheets/methods/delete_protected_range/handler.test.ts:
+(pass) delete_protected_range > deletes the protected range by id [0.18ms]
+
+src/sheets/methods/delete_range/handler.test.ts:
+(pass) delete_range > deletes and shifts cells [0.13ms]
+
+src/sheets/methods/delete_sheet/handler.test.ts:
+(pass) delete_sheet > deletes the sheet and confirms the ids [0.18ms]
+
+src/sheets/methods/duplicate_filter_view/handler.test.ts:
+(pass) duplicate_filter_view > duplicates and projects the new view [0.12ms]
+(pass) duplicate_filter_view > refuses a missing duplicate reply [0.02ms]
+
+src/sheets/methods/duplicate_sheet/handler.test.ts:
+(pass) duplicate_sheet > duplicates with a name and position [0.12ms]
+(pass) duplicate_sheet > duplicates bare and survives a bare reply [0.04ms]
+
+src/sheets/methods/find_replace/handler.test.ts:
+(pass) find_replace > finds formulas over a range and projects every count [0.37ms]
+(pass) find_replace > supports sheet and all-sheet scopes and defaults a bare reply [0.07ms]
+(pass) find_replace > refuses both a doubled and missing scope [0.04ms]
+
+src/sheets/methods/get_developer_metadata/handler.test.ts:
+(pass) get_developer_metadata > gets a metadata entry by id and projects it [0.10ms]
+(pass) get_developer_metadata > survives a bare response [0.03ms]
+
+src/sheets/methods/get_spreadsheet/handler.test.ts:
+(pass) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.48ms]
+(pass) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.24ms]
+(pass) get_spreadsheet > survives a bare spreadsheet [0.04ms]
+
+src/sheets/methods/get_values/handler.test.ts:
+(pass) get_values > reads a range and projects the value grid [0.11ms]
+(pass) get_values > passes render options through and survives an empty range [0.04ms]
+
+src/sheets/methods/insert_dimension/handler.test.ts:
+(pass) insert_dimension > inserts rows with inheritance [0.14ms]
+(pass) insert_dimension > refuses a reversed or empty range [0.05ms]
+(pass) insert_dimension > refuses inheritFromBefore at the start of the sheet [0.02ms]
+(pass) insert_dimension > inserts columns bare [0.03ms]
+
+src/sheets/methods/insert_range/handler.test.ts:
+(pass) insert_range > inserts and shifts cells [0.12ms]
+
+src/sheets/methods/merge_cells/handler.test.ts:
+(pass) merge_cells > merges the range with the requested merge type [0.12ms]
+
+src/sheets/methods/move_conditional_format_rule/handler.test.ts:
+(pass) move_conditional_format_rule > moves a rule and reports the reply indexes [0.24ms]
+(pass) move_conditional_format_rule > falls back to the input indexes when the reply is empty [0.03ms]
+
+src/sheets/methods/move_dimension/handler.test.ts:
+(pass) move_dimension > moves rows using before-removal indexes [0.13ms]
+(pass) move_dimension > refuses an empty source range [0.03ms]
+
+src/sheets/methods/randomize_range/handler.test.ts:
+(pass) randomize_range > randomizes the requested range [0.12ms]
+
+src/sheets/methods/repeat_cell/handler.test.ts:
+(pass) repeat_cell > applies a currency format with a mask of exactly the provided fields [0.26ms]
+(pass) repeat_cell > masks textFormat per subkey so untouched run properties survive [0.06ms]
+(pass) repeat_cell > refuses an empty format instead of sending an empty mask [0.03ms]
+
+src/sheets/methods/search_developer_metadata/handler.test.ts:
+(pass) search_developer_metadata > searches by lookup and projects the matches [0.46ms]
+(pass) search_developer_metadata > projects a match that carries only its data filters [0.07ms]
+(pass) search_developer_metadata > returns an empty match list for a bare response [0.06ms]
+
+src/sheets/methods/set_basic_filter/handler.test.ts:
+(pass) set_basic_filter > sets the filter with every collection [0.14ms]
+
+src/sheets/methods/set_data_validation/handler.test.ts:
+(pass) set_data_validation > sets a dropdown rule over a range [0.16ms]
+(pass) set_data_validation > carries filteredRowsIncluded when provided [0.04ms]
+
+src/sheets/methods/sort_range/handler.test.ts:
+(pass) sort_range > sorts with every carried sort-spec field [0.15ms]
+
+src/sheets/methods/text_to_columns/handler.test.ts:
+(pass) text_to_columns > splits with a custom delimiter [0.15ms]
+(pass) text_to_columns > supports a standard delimiter and rejects mismatched custom fields [0.07ms]
+
+src/sheets/methods/trim_whitespace/handler.test.ts:
+(pass) trim_whitespace > trims and projects the changed count [0.23ms]
+
+src/sheets/methods/unmerge_cells/handler.test.ts:
+(pass) unmerge_cells > unmerges every merge in the range [0.12ms]
+
+src/sheets/methods/update_banding/handler.test.ts:
+(pass) update_banding > updates selected range and color fields with an expanded mask [0.30ms]
+(pass) update_banding > updates band colors alone without sending a range [0.08ms]
+(pass) update_banding > refuses an empty update [0.04ms]
+
+src/sheets/methods/update_borders/handler.test.ts:
+(pass) update_borders > sets the provided borders and omits the rest [0.20ms]
+(pass) update_borders > erases a border with style NONE on every side [0.05ms]
+(pass) update_borders > refuses an empty update instead of sending a no-op request [0.02ms]
+
+src/sheets/methods/update_cells/handler.test.ts:
+(pass) update_cells > writes values, notes, and runs from a start coordinate with the union mask [0.22ms]
+(pass) update_cells > writes formats over a range [0.07ms]
+(pass) update_cells > refuses both start and range, and neither [0.04ms]
+(pass) update_cells > refuses rows whose cells provide nothing instead of sending an empty mask [0.02ms]
+
+src/sheets/methods/update_chart_spec/handler.test.ts:
+(pass) update_chart_spec > replaces the spec and confirms the ids [0.24ms]
+(pass) update_chart_spec > refuses a spec with no chart or both charts [0.03ms]
+
+src/sheets/methods/update_conditional_format_rule/handler.test.ts:
+(pass) update_conditional_format_rule > replaces the rule at an index and reports the reply index [0.18ms]
+(pass) update_conditional_format_rule > falls back to the input index when the reply omits oldIndex [0.04ms]
+
+src/sheets/methods/update_developer_metadata/handler.test.ts:
+(pass) update_developer_metadata > updates every filter match behind a derived field mask and projects the reply [0.24ms]
+(pass) update_developer_metadata > returns an empty list for no matches and refuses an empty update [0.06ms]
+(pass) update_developer_metadata > refuses an unbounded or multi-dimension metadata location [0.03ms]
+
+src/sheets/methods/update_dimension_group/handler.test.ts:
+(pass) update_dimension_group > collapses the range-and-depth addressed group [0.32ms]
+
+src/sheets/methods/update_dimension_properties/handler.test.ts:
+(pass) update_dimension_properties > sets exact column width and visibility with a derived mask [0.49ms]
+(pass) update_dimension_properties > refuses an empty property update [0.04ms]
+
+src/sheets/methods/update_embedded_object_border/handler.test.ts:
+(pass) update_embedded_object_border > updates the object border color with a derived mask [0.24ms]
+(pass) update_embedded_object_border > refuses an empty border update [0.03ms]
+
+src/sheets/methods/update_embedded_object_position/handler.test.ts:
+(pass) update_embedded_object_position > moves and resizes an object, then projects the returned position [0.21ms]
+(pass) update_embedded_object_position > updates only the width with an exact one-field mask [0.07ms]
+(pass) update_embedded_object_position > moves an object to explicit and generated object sheets [0.07ms]
+(pass) update_embedded_object_position > refuses invalid positions and a missing reply [0.06ms]
+
+src/sheets/methods/update_filter_view/handler.test.ts:
+(pass) update_filter_view > derives a leaf range mask and replaces the lists [0.27ms]
+(pass) update_filter_view > refuses empty and conflicting updates [0.05ms]
+
+src/sheets/methods/update_named_range/handler.test.ts:
+(pass) update_named_range > renames and retargets with one mask path per provided range coordinate [0.28ms]
+(pass) update_named_range > refuses an empty update [0.03ms]
+
+src/sheets/methods/update_protected_range/handler.test.ts:
+(pass) update_protected_range > updates the provided fields with a mask of exactly those fields [0.30ms]
+(pass) update_protected_range > moves the protection and rewrites the unprotected ranges [0.06ms]
+(pass) update_protected_range > switches the protection to a named range backing [0.03ms]
+(pass) update_protected_range > refuses switching to both a range and a named range at once [0.02ms]
+(pass) update_protected_range > refuses an empty update instead of sending an empty mask [0.02ms]
+
+src/sheets/methods/update_sheet_properties/handler.test.ts:
+(pass) update_sheet_properties > renames, moves, and colors with a mask of exactly the provided properties [0.29ms]
+(pass) update_sheet_properties > resizes the grid, the destructive path [0.05ms]
+(pass) update_sheet_properties > masks gridProperties per subkey so untouched counts survive [0.03ms]
+(pass) update_sheet_properties > refuses an empty update instead of sending an empty mask [0.03ms]
+
+src/sheets/methods/update_slicer_spec/handler.test.ts:
+(pass) update_slicer_spec > masks structured spec fields per provided subkey [0.28ms]
+(pass) update_slicer_spec > refuses an empty spec [0.03ms]
+(pass) update_slicer_spec > clears the filter with an explicitly empty filterCriteria [0.04ms]
+
+src/sheets/methods/update_spreadsheet_properties/handler.test.ts:
+(pass) update_spreadsheet_properties > updates with a mask of exactly the provided properties [0.15ms]
+(pass) update_spreadsheet_properties > refuses an empty update instead of sending an empty mask [0.03ms]
+
+src/sheets/methods/update_values/handler.test.ts:
+(pass) update_values > writes the grid with the required valueInputOption [0.12ms]
+(pass) update_values > passes the response options and echoes updated data [0.06ms]
+
+ 1338 pass
+ 0 fail
+ 20229 expect() calls
+Ran 1338 tests across 327 files. [3.18s]
+exit 0

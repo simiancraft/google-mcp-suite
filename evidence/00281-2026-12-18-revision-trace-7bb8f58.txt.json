@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/**"
+  ],
+  "capture_commit": "7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead",
+  "capture_method": "bun - with embedded stdin script",
+  "content_hash": "sha256:0798171a2f85883f7e28e0730a7725436c8cc6a11484cfdac3adf16eb065c713"
+}

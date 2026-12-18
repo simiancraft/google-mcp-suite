@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/**",
+    "bunfig.toml"
+  ],
+  "capture_commit": "7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:6dd7f99dcd2d5cb9d3e11533d95d08128f38f7d313c49d67f24e52d6e1cf75a5"
+}

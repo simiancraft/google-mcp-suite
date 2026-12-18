@@ -1,0 +1,79 @@
+7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead
+$ bun -
+<<'EOF'
+import assert from 'node:assert/strict'
+import {methods} from './src/docs/methods/registry.ts'
+const source = await Bun.file('src/docs/operations.test.ts').text()
+const edits = Function(source.slice(source.indexOf('  const range ='),source.indexOf(' satisfies Record'))+';return edits')()
+assert.deepEqual(Object.keys(edits).sort(),Object.keys(methods).filter(n=>!['create_document','get_document'].includes(n)).sort())
+for(const [name,fields] of Object.entries(edits)){
+ const {handler,schema}=methods[name]
+ const input={documentId:'D',...fields}
+ const required={requiredRevisionId:'r1'}, target={targetRevisionId:'r1'}
+ for(const writeControl of [{}, {...required,...target},{targetRevisionId:''},{requiredRevisionId:''}])
+   assert.equal(schema.input.safeParse({...input,writeControl}).success,false)
+ let baseline
+ for(const writeControl of [undefined,required,target]){
+   const calls=[]
+   const docs={documents:{batchUpdate:async p=>{
+     calls.push(structuredClone(p))
+     return {data:{documentId:'D',writeControl:{requiredRevisionId:'r2'},replies:[3,99].map(occurrencesChanged=>({replaceAllText:{occurrencesChanged}}))}}
+   }}}
+   const result=schema.output.parse(await handler(docs,schema.input.parse(writeControl?{...input,writeControl}:input)))
+   assert.equal(result.revisionId,'r2')
+   assert.equal(calls.length,1)
+   const body=calls[0].requestBody
+   if(!writeControl){ assert(!('writeControl' in body)); baseline=body.requests }
+   assert.equal(baseline.length,1)
+   assert.deepEqual(calls,[{documentId:'D',requestBody:{requests:baseline,...(writeControl && {writeControl})}}])
+   if(name==='replace_all_text'){ assert.equal(result.occurrencesChanged,3); console.log(JSON.stringify({body,result})) }
+ }
+ console.log('PASS',name)
+}
+console.log(Object.keys(edits).length,'writers passed')
+EOF
+PASS add_document_tab
+PASS create_footer
+PASS create_footnote
+PASS create_header
+PASS create_named_range
+PASS create_paragraph_bullets
+PASS delete_content_range
+PASS delete_footer
+PASS delete_header
+PASS delete_named_range
+PASS delete_paragraph_bullets
+PASS delete_positioned_object
+PASS delete_tab
+PASS delete_table_column
+PASS delete_table_row
+PASS insert_date
+PASS insert_inline_image
+PASS insert_page_break
+PASS insert_person
+PASS insert_rich_link
+PASS insert_section_break
+PASS insert_table
+PASS insert_table_column
+PASS insert_table_row
+PASS insert_text
+PASS merge_table_cells
+PASS pin_table_header_rows
+{"body":{"requests":[{"replaceAllText":{"containsText":{"text":"a"},"replaceText":"b"}}]},"result":{"documentId":"D","revisionId":"r2","occurrencesChanged":3}}
+{"body":{"requests":[{"replaceAllText":{"containsText":{"text":"a"},"replaceText":"b"}}],"writeControl":{"requiredRevisionId":"r1"}},"result":{"documentId":"D","revisionId":"r2","occurrencesChanged":3}}
+{"body":{"requests":[{"replaceAllText":{"containsText":{"text":"a"},"replaceText":"b"}}],"writeControl":{"targetRevisionId":"r1"}},"result":{"documentId":"D","revisionId":"r2","occurrencesChanged":3}}
+PASS replace_all_text
+PASS replace_image
+PASS replace_named_range_content
+PASS unmerge_table_cells
+PASS update_document_style
+PASS update_document_tab_properties
+PASS update_named_style
+PASS update_paragraph_style
+PASS update_section_style
+PASS update_table_cell_style
+PASS update_table_column_properties
+PASS update_table_row_style
+PASS update_text_style
+40 writers passed
+exit 0
