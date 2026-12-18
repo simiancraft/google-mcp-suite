@@ -1,3 +1,9 @@
+## [1.82.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.0...v1.82.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** align get_thread formats and thread responses ([20d883f](https://github.com/simiancraft/google-mcp-suite/commit/20d883fb4b7dcfc90050b7c58cc5d3ebc9e5659c))
+
 ## [1.82.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.81.0...v1.82.0) (2026-12-18)
 
 ### Features

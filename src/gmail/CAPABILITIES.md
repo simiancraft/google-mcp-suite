@@ -7,7 +7,7 @@
 | Operation | Source | Description |
 | --- | --- | --- |
 | [`search_threads`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads) | MCP Tool | Search threads. Returns thread ids and snippets; use get_thread for messages. |
-| [`get_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread) | MCP Tool | Get a thread by id with message metadata and, by default, bodies and attachment details. |
+| [`get_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread) | MCP Tool | Get a thread by ID with plain text and attachment details by default. Use FULL_CONTENT for HTML. |
 | [`list_drafts`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts) | MCP Tool | List draft metadata with optional Gmail query filtering. Request DRAFT_VIEW_FULL for subjects and bodies. |
 | [`create_draft`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft) | MCP Tool | Create a draft email, optionally attaching local files. Return the draft ID, thread ID, and Gmail link. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
 | [`reply`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/reply) | MCP Tool | Send a threaded reply to the sender or reply to all. Use get_thread to find the latest message ID. Supply body, htmlBody, or both. Returns the sent message ID, thread ID, and view URL when available. |
