@@ -32,15 +32,16 @@ describe('search_threads', () => {
     expect(result.nextPageToken).toBe('next');
     expect(() => schema.output.parse(result)).not.toThrow();
   });
-});
 
-it('omits null or absent thread history IDs', async () => {
-  for (const data of [{}, { historyId: null }]) {
-    const gmail = {
-      users: { threads: { list: async () => ({ data: { threads: [data] } }) } },
-    } as unknown as gmail_v1.Gmail;
-    const result = await handler(gmail, {});
-    expect(result.threads[0]!.historyId).toBeUndefined();
-    expect(() => schema.output.parse(result)).not.toThrow();
-  }
+  it('omits null or absent thread history IDs', async () => {
+    for (const data of [{}, { historyId: null }]) {
+      const gmail = {
+        users: { threads: { list: async () => ({ data: { threads: [data] } }) } },
+      } as unknown as gmail_v1.Gmail;
+      const result = await handler(gmail, {});
+      expect(result.threads).toHaveLength(1);
+      expect(result.threads[0]?.historyId).toBeUndefined();
+      expect(() => schema.output.parse(result)).not.toThrow();
+    }
+  });
 });
