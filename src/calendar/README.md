@@ -52,7 +52,7 @@ front-loaded union in [`auth`](../auth) (`config.ts` `SCOPES`).
 
 Tool vocabulary is lifted from Google's MCP reference pages
 (`https://developers.google.com/workspace/calendar/api/v3/reference/mcp`,
-Developer Preview), used for discovery only; the handlers reimplement over the
+GA), used for discovery only; the handlers reimplement over the
 Calendar REST API.
 
 ## Run

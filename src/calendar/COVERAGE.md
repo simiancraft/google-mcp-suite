@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 Two reference surfaces: the **MCP toolset** (Google's curated tool list,
-Developer Preview) and the **discovery document** (every REST method).
+[GA since 2026-11-24](https://developers.google.com/workspace/release-notes)) and the **discovery document** (every REST method).
 
 - MCP reference: `https://developers.google.com/workspace/calendar/api/v3/reference/mcp`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest`
@@ -86,6 +86,10 @@ required for `acl.insert` alone, so `add_acl_rule` requires it and the two
 edit methods do not. `calendarList.list` with the full per-user view is a real
 gap (the `list_calendars` tool returns the 4-field MCP projection); tracked as
 issue #24.
+
+**Also not exposed.** [`calendars.transferOwnership`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/transferOwnership)
+requires `useAdminAccess=true` and a Google Workspace administrator with the
+Manage Calendars privilege.
 
 ## The MCP Event projection and its gap-filler
 
