@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["gmail","api","flow","tests"],
+  "covered_paths": ["src/gmail/tools/mark_message_spam/","src/gmail/tools/unmark_message_spam/","src/gmail/tools/registry.ts","src/gmail/operations.test.ts","src/lib/server.ts","src/host/services.ts","README.md","src/gmail/README.md"],
+  "capture_commit": "50e89185b310195077ca8fe9884249b26160080f",
+  "capture_method": "bun test src/gmail and bun test --coverage --coverage-reporter=lcov excerpts, service.operations key counts, MCP SDK in-memory tools/list and tools/call against Gmail with messages.insert, messages.get after each step, messages.delete, and messages.get",
+  "content_hash": "sha256:04df3fa521a18a7e1c9d6c2af764f4998efb74e87cb54eb637d21a87d0c7fbdb"
+}
