@@ -1,3 +1,10 @@
+## [1.72.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.0...v1.72.1) (2026-12-18)
+
+### Documentation
+
+* **drive:** explain why request_access is omitted ([230b35a](https://github.com/simiancraft/google-mcp-suite/commit/230b35accb88525a9602601ad24ffdf0cb563190))
+* **drive:** keep request_access rationale separate from tool counts ([476cff5](https://github.com/simiancraft/google-mcp-suite/commit/476cff5e2e2fefe1f69e7276e8b51f99e84efc93))
+
 ## [1.72.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.71.0...v1.72.0) (2026-12-18)
 
 ### Features
