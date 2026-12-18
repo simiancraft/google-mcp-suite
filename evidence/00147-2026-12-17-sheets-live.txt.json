@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "api",
+    "flow"
+  ],
+  "covered_paths": [
+    "src/sheets/README.md",
+    "src/sheets/entities/Drawing.ts",
+    "src/sheets/entities/EmbeddedImage.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/sheets/lib/spreadsheet.test.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts",
+    "src/sheets/methods/get_spreadsheet/handler.ts",
+    "src/sheets/methods/update_embedded_object_position/handler.ts",
+    "src/sheets/lib/charts.ts"
+  ],
+  "capture_commit": "9eb5dc9c5c59210c26d94a094609c52fddfcd961",
+  "capture_method": "Import XLSX with a text box at G8 and floating PNG at C4. Run get_spreadsheet and update_embedded_object_position handlers with schema parsing. Read after each offset change, restore, delete, and verify 404.",
+  "content_hash": "sha256:fe4558715b9bc2c0ef2a2243afe807c06ffad2628e0d9097d2dfda72be87ae0e"
+}
