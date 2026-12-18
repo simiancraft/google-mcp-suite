@@ -244,8 +244,9 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
 ## Security
 
 - Binds `127.0.0.1` by default; the OS limits callers to this machine.
-- `--token <secret>` (or `GOOGLE_MCP_HOST_TOKEN`) requires
-  `Authorization: Bearer <secret>` on every request. Anything on the machine can
+- `--token <secret>` (or `GOOGLE_MCP_HOST_TOKEN`, or a file named by
+  `GOOGLE_MCP_HOST_TOKEN_FILE`, such as a Docker secret; one source only)
+  requires `Authorization: Bearer <secret>` on every request. Anything on the machine can
   otherwise reach your mailbox through the port, so set one on shared hosts,
   and always when binding any other interface. A non-loopback bind without
   a nonempty token is refused, and so is a token that is set but empty. Use

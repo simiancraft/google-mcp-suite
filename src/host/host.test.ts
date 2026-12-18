@@ -209,7 +209,7 @@ describe('host', () => {
     );
     expect(await empty.exited).toBe(1);
     expect(await new Response(empty.stderr).text()).toStartWith(
-      'the bearer token is empty; set a nonempty --token or GOOGLE_MCP_HOST_TOKEN\n',
+      'the bearer token is empty; set a nonempty --token, GOOGLE_MCP_HOST_TOKEN, or GOOGLE_MCP_HOST_TOKEN_FILE\n',
     );
     const h = await start({ hostname: '0.0.0.0', token: 'secret' });
     const res = await fetch(`http://127.0.0.1:${h.port}/personal/echo`, {

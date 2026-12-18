@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { DEFAULT_IDLE_MINUTES, DEFAULT_PORT, parse, usage } from './cli.js';
 
 describe('parse', () => {
@@ -91,6 +94,41 @@ describe('parse', () => {
     });
   });
 
+  describe('GOOGLE_MCP_HOST_TOKEN_FILE', () => {
+    let dir: string;
+    beforeAll(() => {
+      dir = mkdtempSync(path.join(os.tmpdir(), 'host-token-'));
+      writeFileSync(path.join(dir, 'token'), 'from-file\n');
+      writeFileSync(path.join(dir, 'blank'), '\n');
+    });
+    afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+    it('reads the token from the file, dropping the trailing newline', () => {
+      const cli = parse([], { GOOGLE_MCP_HOST_TOKEN_FILE: path.join(dir, 'token') });
+      expect('token' in cli && cli.token).toBe('from-file');
+    });
+
+    it('refuses a second source alongside it', () => {
+      const env = { GOOGLE_MCP_HOST_TOKEN_FILE: path.join(dir, 'token') };
+      expect(() => parse(['--token', 'flag'], env)).toThrow(/use one source/);
+      expect(() => parse([], { ...env, GOOGLE_MCP_HOST_TOKEN: 'env' })).toThrow(/use one source/);
+    });
+
+    it('refuses a file that is missing or blank', () => {
+      expect(() => parse([], { GOOGLE_MCP_HOST_TOKEN_FILE: path.join(dir, 'absent') })).toThrow(
+        /cannot read GOOGLE_MCP_HOST_TOKEN_FILE \(ENOENT/,
+      );
+      expect(() => parse([], { GOOGLE_MCP_HOST_TOKEN_FILE: path.join(dir, 'blank') })).toThrow(
+        'the bearer token is empty',
+      );
+    });
+
+    it('treats a blank variable as unset', () => {
+      const cli = parse([], { GOOGLE_MCP_HOST_TOKEN_FILE: ' ', GOOGLE_MCP_HOST_TOKEN: 'env' });
+      expect('token' in cli && cli.token).toBe('env');
+    });
+  });
+
   it('returns the usage text on --help and -h', () => {
     expect(parse(['--help'], {})).toEqual({ help: usage });
     expect(parse(['-h'], {})).toEqual({ help: usage });
@@ -128,5 +166,6 @@ describe('parse', () => {
     }
     expect(usage).toContain('/<account>/<service>');
     expect(usage).toContain('GOOGLE_MCP_HOST_TOKEN');
+    expect(usage).toContain('GOOGLE_MCP_HOST_TOKEN_FILE');
   });
 });

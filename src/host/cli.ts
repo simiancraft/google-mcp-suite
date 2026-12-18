@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
+import { errorMessage } from '../lib/utils/error.js';
 
 export type HostCli =
   | {
@@ -32,7 +34,8 @@ it and may repeat.
   --port            TCP port (default ${DEFAULT_PORT})
   --host            interface to bind (default 127.0.0.1; bind anything else only with --token)
   --idle            minutes before an idle session is closed (minimum 1; default ${DEFAULT_IDLE_MINUTES})
-  --token           bearer token every request must carry (default: $GOOGLE_MCP_HOST_TOKEN)
+  --token           bearer token every request must carry (default: $GOOGLE_MCP_HOST_TOKEN,
+                    or the contents of the file named by $GOOGLE_MCP_HOST_TOKEN_FILE)
   --account         serve only this account label (repeatable)
   --allow-origin    a browser origin (scheme://host[:port]) allowed to call the host
                     (repeatable); requests carrying any other Origin are refused, and on
@@ -55,6 +58,26 @@ function origin(raw: string): string {
     );
   }
   return raw;
+}
+
+/**
+ * The bearer token from exactly one source: --token, GOOGLE_MCP_HOST_TOKEN, or
+ * the file GOOGLE_MCP_HOST_TOKEN_FILE names (a Docker or systemd secret; the
+ * surrounding whitespace, such as a trailing newline, is dropped).
+ */
+function bearerToken(flag: string | undefined, env: NodeJS.ProcessEnv): string | undefined {
+  const file = env['GOOGLE_MCP_HOST_TOKEN_FILE']?.trim();
+  if (!file) return flag ?? env['GOOGLE_MCP_HOST_TOKEN'];
+  if (flag !== undefined || env['GOOGLE_MCP_HOST_TOKEN'] !== undefined) {
+    throw new Error(
+      'GOOGLE_MCP_HOST_TOKEN_FILE is set alongside --token or GOOGLE_MCP_HOST_TOKEN; use one source',
+    );
+  }
+  try {
+    return readFileSync(file, 'utf8').trim();
+  } catch (error) {
+    throw new Error(`cannot read GOOGLE_MCP_HOST_TOKEN_FILE (${errorMessage(error)})`);
+  }
 }
 
 function nonNegativeInt(name: string, raw: string): number {
@@ -97,10 +120,12 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
       'GOOGLE_MCP_TOKEN is set; the host serves each account from tokens/<account>.json, so unset it',
     );
   }
-  const token = values.token ?? env['GOOGLE_MCP_HOST_TOKEN'];
+  const token = bearerToken(values.token, env);
   // A set but empty token would accept `Authorization: Bearer ` with nothing after it.
   if (token?.trim() === '') {
-    throw new Error('the bearer token is empty; set a nonempty --token or GOOGLE_MCP_HOST_TOKEN');
+    throw new Error(
+      'the bearer token is empty; set a nonempty --token, GOOGLE_MCP_HOST_TOKEN, or GOOGLE_MCP_HOST_TOKEN_FILE',
+    );
   }
   return {
     port,
