@@ -1,3 +1,9 @@
+## [1.54.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.53.0...v1.54.0) (2026-12-18)
+
+### Features
+
+* **gmail:** project GA message metadata and attachment details ([c82ed91](https://github.com/simiancraft/google-mcp-suite/commit/c82ed91da2d80920c71845e885798efe771725a7))
+
 ## [1.53.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.52.0...v1.53.0) (2026-12-18)
 
 ### Features
