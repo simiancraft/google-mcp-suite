@@ -12,9 +12,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request supersedes its older run; pushes to main
+# queue instead, so a release job is never cancelled partway through.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
