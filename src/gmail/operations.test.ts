@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 11, methods: 57 },
+    counts: { tools: 13, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -58,6 +58,7 @@ describe('gmail operations', () => {
       'delete_smime_info',
       'delete_thread',
       'disable_cse_keypair',
+      'mark_message_spam',
       'obliterate_cse_keypair',
       'send_draft',
       'send_message',
@@ -105,12 +106,14 @@ it('advertises optional GA message fields on get_thread', () => {
   expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
 });
 
-it('advertises empty outputs for label and unlabel operations', () => {
+it('advertises empty outputs for label and spam operations', () => {
   for (const tool of [
     tools.label_message,
     tools.unlabel_message,
     tools.label_thread,
     tools.unlabel_thread,
+    tools.mark_message_spam,
+    tools.unmark_message_spam,
   ]) {
     expect(Object.keys(tool.schema.output.shape)).toEqual([]);
   }

@@ -7,10 +7,12 @@ import { label_message } from './label_message/index.js';
 import { label_thread } from './label_thread/index.js';
 import { list_drafts } from './list_drafts/index.js';
 import { list_labels } from './list_labels/index.js';
+import { mark_message_spam } from './mark_message_spam/index.js';
 import { reply } from './reply/index.js';
 import { search_threads } from './search_threads/index.js';
 import { unlabel_message } from './unlabel_message/index.js';
 import { unlabel_thread } from './unlabel_thread/index.js';
+import { unmark_message_spam } from './unmark_message_spam/index.js';
 
 /**
  * The tool registry: keys are the wire tool names. Each tool is imported from
@@ -28,4 +30,6 @@ export const tools = {
   label_thread,
   unlabel_message,
   unlabel_thread,
+  mark_message_spam,
+  unmark_message_spam,
 } satisfies Record<string, AnyOperation<gmail_v1.Gmail>>;
