@@ -17,6 +17,7 @@ import { delete_tab } from './delete_tab/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
+import { insert_date } from './insert_date/index.js';
 import { insert_inline_image } from './insert_inline_image/index.js';
 import { insert_page_break } from './insert_page_break/index.js';
 import { insert_person } from './insert_person/index.js';
@@ -48,9 +49,8 @@ import { update_text_style } from './update_text_style/index.js';
  * The Docs server shipped before Google's Docs MCP toolset was available.
  * The toolset reached GA on 2026-11-24. This server remains methods-only,
  * so this registry is its whole wire surface.
- * The curated editing and styling
- * operations each wrap `documents.batchUpdate` with exactly one request type;
- * the rest of the 40-variant union is issue #35.
+ * Each editing operation wraps one `documents.batchUpdate` request type.
+ * See COVERAGE.md for the supported requests and deferred fields.
  */
 export const methods = {
   // documents
@@ -62,6 +62,7 @@ export const methods = {
   delete_tab,
   // text editing (curated batchUpdate requests)
   insert_text,
+  insert_date,
   replace_all_text,
   delete_content_range,
   insert_person,

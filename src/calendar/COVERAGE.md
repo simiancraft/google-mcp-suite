@@ -23,13 +23,13 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
-## Methods: REST reference (`methods/`, 24)
+## Methods: REST reference (`methods/`, 25)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
 | Resource | Implemented |
 |----------|-------------|
-| events | `list_event_instances`, `move_event`, `quick_add_event`, `patch_event` |
+| events | `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event` |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
@@ -162,5 +162,5 @@ Tracked as issues, not missing by accident:
 
 - **Watch channels** (events.watch, calendarList.watch, settings.watch,
   channels.stop): issue #20.
-- **Niche / specialized** (events.import, event and ACL incremental sync via
+- **Niche / specialized** (event and ACL incremental sync via
   syncToken/nextSyncToken): issue #21.

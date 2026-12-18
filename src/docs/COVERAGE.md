@@ -11,24 +11,20 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 41)
+## Methods: REST reference (`methods/`, 42)
 
-The API has 3 methods; the third, `documents.batchUpdate`, is a union of 40
-request types (per the Discovery doc; the reference page previews comment and
-suggestion requests beyond it) and **is the entire editing surface**, so
-unlike Sheets it cannot be deferred whole. The shipped posture: curated
-request types as first-class operations, each wrapping `batchUpdate` with
-exactly one request (`lib/batch.ts` is the shared wrapper): the three tab operations, the text-editing
-trio, the two smart chip insertions, the styling five, the document-and-section-layout three, the table
-eleven, the named-range three, the header-and-footer four, and the
-break-footnote-and-object five.
+The server exposes `documents.get` and `documents.create` directly and
+wraps 40 request types from `documents.batchUpdate` as separate operations.
+Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
+The Google client also defines comment, suggestion, and dropdown requests
+outside this set.
 
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
-| documents.batchUpdate (text editing) | `insert_text`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
+| documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
 | documents.batchUpdate (document and section layout) | `update_document_style`, `insert_section_break`, `update_section_style` |
 | documents.batchUpdate (tables) | `insert_table`, `insert_table_row`, `insert_table_column`, `delete_table_row` ⚠️, `delete_table_column` ⚠️, `update_table_row_style`, `update_table_column_properties`, `update_table_cell_style`, `merge_table_cells` ⚠️, `unmerge_table_cells` ⚠️, `pin_table_header_rows` |
@@ -82,9 +78,9 @@ tab. Other writes accept request-level selectors.
   accept `tabsCriteria.tabIds` and default to all tabs.
 
 Ranges and locations accept a `segmentId` to address a header, footer, or
-footnote. Segment content starts at index 0. `insert_table` supports indexed
-insertion and appending in the body, headers, and footers. A leading newline
-puts the table one index past the insertion point.
+footnote. Segment content starts at index 0. `insert_date` and `insert_table`
+support indexed insertion and appending in the body, headers, and footers.
+A leading newline puts the table one index past the insertion point.
 
 ## The Document projection
 
@@ -102,8 +98,14 @@ element of an unknown structural kind keeps its indices and drops the rest.
 The document's header, footer, and footnote segments project the same way,
 keyed by the segmentId that writes address them with (their indices are
 segment-relative and start at 0); empty segment maps stay absent.
-Those index ranges are exactly what the editing operations target; they shift
-on every edit, so agents re-read before computing new ranges.
+
+`get_document` accepts `suggestionsViewMode` to read suggestions inline or
+preview all suggestions accepted or rejected. Omission preserves Google's
+access-based default. Text and indices reflect the requested view, and
+the projection omits suggestion metadata.
+For edits, read with `SUGGESTIONS_INLINE` before computing ranges.
+[Preview indices can differ](https://developers.google.com/workspace/docs/api/how-tos/suggestions),
+and indices shift as the document changes.
 
 The Docs API also has **no delete and no list**: both are Drive's
 (`files.delete`, `files.list`), outside this server's surface, and
@@ -122,19 +124,19 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **The remaining `batchUpdate` request type** is `insertDate` (issue #35).
-  `writeControl` (optimistic concurrency) and text tab stops ride with it.
+- **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
+  for reading only. No batch request sets tab stops (issue #251).
 - **Multi-tab reads and the rest of the recursive document tree.**
   `get_document` serves the first tab's body and segments. It does not expose
-  `includeTabsContent` or `suggestionsViewMode`, or project styles, inline
-  objects, or positioned objects. See issue #36.
+  `includeTabsContent` or project styles, inline objects, or positioned
+  objects. See issue #36.
 
 ## Deferred
 
 Tracked as issues, not missing by accident:
 
-- **Curated `batchUpdate` expansion** (the remaining request type,
-  write control, and the ambiguous section fields): issue #35.
-- **Rich document structure in reads** (tabs, styles, suggestions): issue
+- **Additional `batchUpdate` fields** include `writeControl` for optimistic
+  concurrency and the section fields tracked in issue #35.
+- **Rich document structure in reads** (tabs, styles, and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
