@@ -1,3 +1,9 @@
+## [1.66.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.1...v1.66.0) (2026-12-18)
+
+### Features
+
+* **gmail:** implement and register the forward MCP tool ([2cdf8e6](https://github.com/simiancraft/google-mcp-suite/commit/2cdf8e62f0fc8f1b4e2d75c2233eb8f40fdeeb4d))
+
 ## [1.65.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.0...v1.65.1) (2026-12-18)
 
 ### Documentation
