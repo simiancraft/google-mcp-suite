@@ -1,0 +1,128 @@
+4992f88fa52586e5381f14f845c0deca2b4533e3
+$ bun test --coverage --coverage-reporter=lcov (summary)
+bun test v1.4.4 (38afee6c8)
+
+ 1708 pass
+ 0 fail
+ 24614 expect() calls
+Ran 1708 tests across 379 files. [3.80s]
+exit 0
+$ bun test src/photos
+bun test v1.4.4 (38afee6c8)
+
+src/photos/service.test.ts:
+(pass) serves the Photos session methods with shared auth recovery [25.39ms]
+(pass) isolates authenticated Picker requests by account [2.08ms]
+
+src/photos/operations.test.ts:
+(pass) photos operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) photos operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively) [0.64ms]
+(pass) photos operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.07ms]
+(pass) photos operations > cites the matching reference page on every operation [0.04ms]
+(pass) photos operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) photos operations > marks exactly the read-only operations [0.03ms]
+(pass) photos operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) photos operations > marks exactly the destructive operations
+(pass) photos operations > marks exactly the open-world operations
+(pass) photos operations > CAPABILITIES.md is the current render of these registries [0.10ms]
+
+src/photos/methods/create_picker_session/handler.test.ts:
+(pass) creates one pending session with default or explicit selection settings [2.77ms]
+(pass) surfaces quota failures without repeating creation [0.09ms]
+(pass) prevents OAuth refresh from replaying a forbidden creation [0.68ms]
+
+src/photos/methods/get_session/handler.test.ts:
+(pass) reads the same session once per poll through readiness [0.19ms]
+(pass) reports missing and expired sessions instead of returning pending [0.07ms]
+
+ 18 pass
+ 0 fail
+ 53 expect() calls
+Ran 18 tests across 4 files. [111.00ms]
+$ bun .proof223/probe.ts
+{"name":"create_picker_session","annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/photos/picker/reference/rest/v1/sessions/create"}}
+{"name":"get_session","annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/photos/picker/reference/rest/v1/sessions/get"}}
+POST https://photospicker.googleapis.com/v1/sessions
+{"id":"p/223","pickerUri":"https://photos.google.com/picker/demo","expireTime":"2099-01-01T00:00:00Z","mediaItemsSet":false,"pollingConfig":{"pollInterval":"2s","timeoutIn":"60s"}}
+GET https://photospicker.googleapis.com/v1/sessions/p%2F223
+{"id":"p/223","pickerUri":"https://photos.google.com/picker/demo","expireTime":"2099-01-01T00:00:00Z","mediaItemsSet":false,"pollingConfig":{"pollInterval":"2s","timeoutIn":"60s"}}
+GET https://photospicker.googleapis.com/v1/sessions/p%2F223
+{"id":"p/223","pickerUri":"https://photos.google.com/picker/demo","expireTime":"2099-01-01T00:00:00Z","mediaItemsSet":true}
+exit 0
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (54 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (0 operations)
+ea522f383d6e7287bad5b04ca72d2bfc79d0dd74d8fd544c400347d98c1dd234  src/calendar/CAPABILITIES.md
+005bc663085b7d08af0d76c75ac13df73a243e3160ad248c8a8275ec3b7c866f  src/chat/CAPABILITIES.md
+706e5e42844d581f6c8fa7673598e24864a92970495c7ca48606e89f69b158dd  src/docs/CAPABILITIES.md
+743ab104545e42bc9f13ce17e4f308ba7b8e1b32b3faba41daaa4118a8f82bfc  src/drive/CAPABILITIES.md
+ed22497968691b911c6932b0a8afe961ad6de842f0162ab8e9787bf160aa25e7  src/gmail/CAPABILITIES.md
+621c55ff000da499e821f6dc6b57aeae9fe6615d0d70c9228e4db24e00115fe6  src/photos/CAPABILITIES.md
+64eb7787a4601415c8d3d12fbe90380eac3e714a4361a644967fec751e0a64db  src/sheets/CAPABILITIES.md
+e32cf761ed342901894d4af740f516645933a1193f8c7dde345fabac6b5a2858  src/slides/CAPABILITIES.md
+5e0b732b875032a718189001be753afc95bdcfef3c8d86c72af1cc1ef85f111b  src/tasks/CAPABILITIES.md
+git diff --exit-code returned 0. src/tasks/CAPABILITIES.md untracked.
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (54 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (0 operations)
+ea522f383d6e7287bad5b04ca72d2bfc79d0dd74d8fd544c400347d98c1dd234  src/calendar/CAPABILITIES.md
+005bc663085b7d08af0d76c75ac13df73a243e3160ad248c8a8275ec3b7c866f  src/chat/CAPABILITIES.md
+706e5e42844d581f6c8fa7673598e24864a92970495c7ca48606e89f69b158dd  src/docs/CAPABILITIES.md
+743ab104545e42bc9f13ce17e4f308ba7b8e1b32b3faba41daaa4118a8f82bfc  src/drive/CAPABILITIES.md
+ed22497968691b911c6932b0a8afe961ad6de842f0162ab8e9787bf160aa25e7  src/gmail/CAPABILITIES.md
+621c55ff000da499e821f6dc6b57aeae9fe6615d0d70c9228e4db24e00115fe6  src/photos/CAPABILITIES.md
+64eb7787a4601415c8d3d12fbe90380eac3e714a4361a644967fec751e0a64db  src/sheets/CAPABILITIES.md
+e32cf761ed342901894d4af740f516645933a1193f8c7dde345fabac6b5a2858  src/slides/CAPABILITIES.md
+5e0b732b875032a718189001be753afc95bdcfef3c8d86c72af1cc1ef85f111b  src/tasks/CAPABILITIES.md
+git diff --exit-code returned 0. src/tasks/CAPABILITIES.md untracked.
+MCP probe source
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { createServer } from '../src/lib/server.ts'
+import { service } from '../src/photos/service.ts'
+import assert from 'node:assert/strict'
+const calls=[]
+const session={id:'p/223',pickerUri:'https://photos.google.com/picker/demo',expireTime:'2099-01-01T00:00:00Z'}
+const client={request:async ({method,url})=>{
+ calls.push([method,url])
+ console.log(method,url)
+ return {data:{...session,...(calls.length===3?{mediaItemsSet:true}:{pollingConfig:{pollInterval:'2s',timeoutIn:'60s'}})}}
+}}
+const server=await createServer({...service,client:async()=>client},'stub')
+const mcp=new Client({name:'probe',version:'1'})
+const [a,b]=InMemoryTransport.createLinkedPair()
+await server.connect(b)
+await mcp.connect(a)
+try {
+ const {tools}=await mcp.listTools()
+ assert.equal(tools.length,2)
+ for(const {name,annotations,_meta} of tools) console.log(JSON.stringify({name,annotations,_meta}))
+ const call=async(name,args)=>{
+ const r=await mcp.callTool({name,arguments:args})
+ console.log(JSON.stringify(r.structuredContent))
+ assert.ok(!r.isError)
+ return r.structuredContent
+ }
+ const created=await call('create_picker_session',{})
+ for(const ready of [false,true]) assert.equal((await call('get_session',{sessionId:created.id})).mediaItemsSet,ready)
+ const url='https://photospicker.googleapis.com/v1/sessions'
+ const get=['GET',url+'/p%2F223']
+ assert.deepEqual(calls,[['POST',url],get,get])
+} finally {await mcp.close()}
