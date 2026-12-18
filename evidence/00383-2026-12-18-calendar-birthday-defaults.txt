@@ -1,0 +1,68 @@
+b7370075c2c8b83971c80c51c595b2dd40742b8e
+$ bun test src/calendar/tools/create_event
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/create_event/handler.test.ts:
+(pass) create_event > returns the rich event through the output schema [3.86ms]
+(pass) create_event > returns the cancelled event through the output schema [0.07ms]
+(pass) create_event > creates a timed event on the primary calendar with no notifications by default [0.13ms]
+(pass) create_event > builds the all-day date forms when allDay is set, keeping the time zone [0.07ms]
+(pass) create_event > passes the documented optional fields through to the REST body [0.16ms]
+(pass) create_event > replaces the default reminders when overrideReminders is set [0.06ms]
+(pass) create_event > mints a Google Meet link via a conference create request [0.10ms]
+(pass) create_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.04ms]
+(pass) GA event creation > combines structured and legacy guests and returns the rich event [1.85ms]
+(pass) GA event creation > translates {"eventType":"DEFAULT"} [0.13ms]
+(pass) GA event creation > translates {"useDefaultReminders":true,"availability":"AVAILABILITY_BUSY"} [0.04ms]
+(pass) GA event creation > translates {"useDefaultReminders":false,"overrideReminders":[]} [0.03ms]
+(pass) GA event creation > translates {"eventType":"WORKING_LOCATION"} [0.03ms]
+(pass) GA event creation > translates {"eventType":"WORKING_LOCATION","workingLocationProperties":{"type":"CUSTOM_LOCATION","customLocationLabel":"Library"}} [0.03ms]
+(pass) GA event creation > translates {"eventType":"FOCUS_TIME"} [0.02ms]
+(pass) GA event creation > translates {"eventType":"OUT_OF_OFFICE"} [0.03ms]
+(pass) GA event creation > translates {"eventType":"EVENT_TYPE_UNSPECIFIED","availability":"AVAILABILITY_UNSPECIFIED","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"} [0.11ms]
+(pass) GA event creation > creates an annual all-day birthday [0.12ms]
+(pass) GA event creation > rejects incompatible fields before inserting [0.43ms]
+(pass) GA event creation > requires writable nested fields and creatable event types [0.25ms]
+
+ 20 pass
+ 0 fail
+ 47 expect() calls
+Ran 20 tests across 1 file. [34.00ms]
+Exit 0
+$ bun test --coverage --coverage-reporter=lcov (summary)
+bun test v1.4.4 (38afee6c8)
+ 1674 pass
+ 0 fail
+ 24323 expect() calls
+Ran 1674 tests across 375 files. [3.67s]
+Exit 0
+LCOV totals
+LF 26209
+LH 26209
+FNH 936
+FNF 936
+Offline birthday probe. Run from repository root with bun -e using this script as the argument.
+import { handler } from "./src/calendar/tools/create_event/handler.ts";
+import { schema } from "./src/calendar/tools/create_event/schema.ts";
+import assert from "node:assert/strict";
+const input = {summary:"Birthday",eventType:"BIRTHDAY",allDay:true,startTime:"2026-06-15",endTime:"2026-06-16",recurrenceData:["RRULE:FREQ=YEARLY"]};
+for (const visibility of [undefined,"public"]) {
+  for (const availability of [undefined,"AVAILABILITY_BUSY"]) {
+    let params;
+    const calendar = {events:{insert:async p => {params=p; return {data:{id:"B"}}}}};
+    const fields = JSON.parse(JSON.stringify({visibility,availability}));
+    const result = await handler(calendar,schema.input.parse({...input,...fields}));
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(schema.output.parse(result))),{id:"B"});
+    assert.deepStrictEqual(params,{calendarId:"primary",sendUpdates:"none",requestBody:{
+      summary:"Birthday",eventType:"birthday",visibility:visibility ?? "private",
+      transparency:availability ? "opaque" : "transparent",start:{date:input.startTime},
+      end:{date:input.endTime},recurrence:input.recurrenceData}});
+    console.log(JSON.stringify({fields,params}));
+  }
+}
+Captured requests
+{"fields":{},"params":{"calendarId":"primary","sendUpdates":"none","requestBody":{"summary":"Birthday","start":{"date":"2026-06-15"},"end":{"date":"2026-06-16"},"recurrence":["RRULE:FREQ=YEARLY"],"eventType":"birthday","visibility":"private","transparency":"transparent"}}}
+{"fields":{"availability":"AVAILABILITY_BUSY"},"params":{"calendarId":"primary","sendUpdates":"none","requestBody":{"summary":"Birthday","start":{"date":"2026-06-15"},"end":{"date":"2026-06-16"},"recurrence":["RRULE:FREQ=YEARLY"],"eventType":"birthday","visibility":"private","transparency":"opaque"}}}
+{"fields":{"visibility":"public"},"params":{"calendarId":"primary","sendUpdates":"none","requestBody":{"summary":"Birthday","start":{"date":"2026-06-15"},"end":{"date":"2026-06-16"},"recurrence":["RRULE:FREQ=YEARLY"],"eventType":"birthday","visibility":"public","transparency":"transparent"}}}
+{"fields":{"visibility":"public","availability":"AVAILABILITY_BUSY"},"params":{"calendarId":"primary","sendUpdates":"none","requestBody":{"summary":"Birthday","start":{"date":"2026-06-15"},"end":{"date":"2026-06-16"},"recurrence":["RRULE:FREQ=YEARLY"],"eventType":"birthday","visibility":"public","transparency":"opaque"}}}
+Exit 0

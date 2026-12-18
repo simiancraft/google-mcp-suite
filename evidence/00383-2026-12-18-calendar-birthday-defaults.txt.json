@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "calendar",
+    "unit",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/entities/EventWrite.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/create_event/handler.test.ts",
+    "src/calendar/tools/create_event/handler.ts",
+    "src/calendar/tools/create_event/schema.ts",
+    ".github/workflows/ci.yml",
+    "bunfig.toml"
+  ],
+  "capture_commit": "b7370075c2c8b83971c80c51c595b2dd40742b8e",
+  "capture_method": "bun test src/calendar/tools/create_event, bun test --coverage --coverage-reporter=lcov (summary), LCOV totals, and bun -e with included stub",
+  "content_hash": "sha256:09eacededab7b091d362bb26598a24efdcf1a098a5d456690624dc10a42dcd21"
+}
