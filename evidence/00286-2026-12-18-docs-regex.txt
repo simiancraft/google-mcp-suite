@@ -1,0 +1,88 @@
+50fd8f792a7661916a935288692e5c52b78e4564
+$ bun test src/docs/methods/replace_all_text src/docs/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [12.47ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.10ms]
+(pass) docs operations > cites the matching reference page on every operation [0.06ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.05ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+
+src/docs/methods/replace_all_text/handler.test.ts:
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} unchanged and reports the count and revision [1.82ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true,"searchByRegex":false} unchanged and reports the count and revision [0.06ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true} unchanged and reports the count and revision [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to "true" [0.31ms]
+(pass) replace_all_text > rejects searchByRegex set to 1 [0.03ms]
+(pass) replace_all_text > rejects searchByRegex set to null [0.02ms]
+(pass) replace_all_text > reports zero when nothing matches and an empty reply comes back [0.07ms]
+
+ 18 pass
+ 0 fail
+ 468 expect() calls
+Ran 18 tests across 2 files. [69.00ms]
+exit 0
+$ bun test --coverage --coverage-reporter=lcov (summary excerpt)
+bun test v1.4.4 (38afee6c8)
+
+ 1251 pass
+ 0 fail
+ 19531 expect() calls
+Ran 1251 tests across 322 files. [3.08s]
+exit 0
+bun - <<'EOF'
+import assert from 'node:assert/strict';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { service } from './src/docs/service.ts';
+import { server } from './src/lib/server.ts';
+const [local, transport] = InMemoryTransport.createLinkedPair();
+const calls = [];
+const batchUpdate = async params => {
+  calls.push(JSON.parse(JSON.stringify(params)));
+  return {data:{documentId:'D1',replies:[{replaceAllText:{occurrencesChanged:3}}],
+    writeControl:{requiredRevisionId:'rev-9'}}};
+};
+await server({...service,transport,client:async()=>({documents:{batchUpdate}})});
+const client = new Client({name:'probe',version:'1'});
+await client.connect(local);
+const name = 'replace_all_text';
+const criteria = (await client.listTools()).tools.find(t=>t.name===name).inputSchema.properties.containsText;
+console.log(JSON.stringify(criteria));
+assert.equal(criteria.properties.searchByRegex.type,'boolean');
+assert(!criteria.required.includes('searchByRegex'));
+for (const flag of [true,false,undefined,'true',1,null]) {
+  const containsText = {text:String.raw`Item\s+\d+\.\d+`,matchCase:false};
+  if (flag !== undefined) containsText.searchByRegex = flag;
+  const before = calls.length;
+  const reply = await client.callTool({name,arguments:{documentId:'D1',containsText,replaceText:'item'}});
+  if (flag !== undefined && typeof flag !== 'boolean') {
+    assert(reply.isError);
+    assert.equal(calls.length,before);
+    console.log(JSON.stringify({flag,isError:reply.isError,newCalls:calls.length-before}));
+    continue;
+  }
+  assert.equal(calls.length,before+1);
+  const request = calls.at(-1).requestBody.requests[0].replaceAllText;
+  assert.deepEqual(request.containsText,containsText);
+  const result = reply.structuredContent;
+  console.log(JSON.stringify({request,result}));
+  assert.deepEqual(result,{documentId:'D1',occurrencesChanged:3,revisionId:'rev-9'});
+}
+await client.close();
+EOF
+{"type":"object","properties":{"text":{"type":"string","minLength":1,"description":"The literal text or regular expression to search for."},"matchCase":{"description":"Whether the search respects case. Defaults to false (case-insensitive).","type":"boolean"},"searchByRegex":{"description":"Set to true to interpret text as a regular expression. Defaults to literal matching.","type":"boolean"}},"required":["text"],"additionalProperties":false,"description":"Finds text matching a literal substring or regular expression."}
+{"request":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true},"replaceText":"item"},"result":{"documentId":"D1","revisionId":"rev-9","occurrencesChanged":3}}
+{"request":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":false},"replaceText":"item"},"result":{"documentId":"D1","revisionId":"rev-9","occurrencesChanged":3}}
+{"request":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":false},"replaceText":"item"},"result":{"documentId":"D1","revisionId":"rev-9","occurrencesChanged":3}}
+{"flag":"true","isError":true,"newCalls":0}
+{"flag":1,"isError":true,"newCalls":0}
+{"flag":null,"isError":true,"newCalls":0}
+exit 0

@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "docs",
+    "mcp",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/docs/CAPABILITIES.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/entities/SubstringMatchCriteria.ts",
+    "src/docs/methods/replace_all_text/handler.test.ts",
+    "src/docs/methods/replace_all_text/index.ts",
+    "src/docs/methods/replace_all_text/schema.ts",
+    "src/docs/methods/replace_all_text/handler.ts",
+    "src/docs/operations.test.ts",
+    "src/lib/server.ts",
+    "bunfig.toml"
+  ],
+  "capture_commit": "50fd8f792a7661916a935288692e5c52b78e4564",
+  "capture_method": "bun test src/docs/methods/replace_all_text src/docs/operations.test.ts, bun test --coverage --coverage-reporter=lcov, and the embedded bun - MCP probe",
+  "content_hash": "sha256:5b7eff632636f6d734843b73a6321422b91aee911143e5f985fa5eab2319f62b"
+}
