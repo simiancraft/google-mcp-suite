@@ -1,3 +1,9 @@
+## [1.84.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.83.0...v1.84.0) (2026-12-18)
+
+### Features
+
+* **drive:** support pregenerated IDs and file creation options ([7f7084c](https://github.com/simiancraft/google-mcp-suite/commit/7f7084c7f26192656dd831ec30b07efc96319f92))
+
 ## [1.83.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.1...v1.83.0) (2026-12-18)
 
 ### Features
