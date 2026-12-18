@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "code",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/docs",
+    "src/lib"
+  ],
+  "capture_commit": "ae3aa46fb76c9a591b7ef1be9c32f7c3d175d8dd",
+  "capture_method": "bun - < probe.ts (source included)",
+  "content_hash": "sha256:ef1e8853f6daedf25c72e5c61dbf4b2a437beeabd4e06fb0e840cccadc7f7897"
+}
