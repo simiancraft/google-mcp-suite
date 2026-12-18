@@ -1,3 +1,9 @@
+## [1.50.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.49.0...v1.50.0) (2026-12-18)
+
+### Features
+
+* **docs:** report per-request suggestion outcomes in batch receipts ([7996e17](https://github.com/simiancraft/google-mcp-suite/commit/7996e17bd4654fa06ba789b58064488fb927a0f2))
+
 ## [1.49.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.48.0...v1.49.0) (2026-12-18)
 
 ### Features
