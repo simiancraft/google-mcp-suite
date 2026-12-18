@@ -169,12 +169,12 @@ describe('host', () => {
   it('rejects a listen failure and reports an occupied port from the CLI', async () => {
     const h = await start();
     await expect(start({ port: h.port })).rejects.toMatchObject({ code: 'EADDRINUSE' });
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('GOOGLE_MCP_')),
+    );
     const child = Bun.spawn(
       ['node', 'dist/host/index.js', '--port', String(h.port), '--account', 'test'],
-      {
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+      { env, stdout: 'pipe', stderr: 'pipe' },
     );
     expect(await child.exited).toBe(1);
     expect(await new Response(child.stderr).text()).toBe(
@@ -191,17 +191,25 @@ describe('host', () => {
         'a non-loopback --host requires',
       );
     }
+    // Other test files leave credential variables set; the CLI refuses some of them.
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('GOOGLE_MCP_')),
+    );
     const child = Bun.spawn(
       ['node', 'dist/host/index.js', '--host', '0.0.0.0', '--account', 'test'],
-      {
-        env: { ...process.env, GOOGLE_MCP_HOST_TOKEN: '' },
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+      { env, stdout: 'pipe', stderr: 'pipe' },
     );
     expect(await child.exited).toBe(1);
     expect(await new Response(child.stderr).text()).toBe(
       'google-mcp-host: a non-loopback --host requires --token or GOOGLE_MCP_HOST_TOKEN\n',
+    );
+    const empty = Bun.spawn(
+      ['node', 'dist/host/index.js', '--host', '0.0.0.0', '--account', 'test'],
+      { env: { ...env, GOOGLE_MCP_HOST_TOKEN: '' }, stdout: 'pipe', stderr: 'pipe' },
+    );
+    expect(await empty.exited).toBe(1);
+    expect(await new Response(empty.stderr).text()).toStartWith(
+      'the bearer token is empty; set a nonempty --token or GOOGLE_MCP_HOST_TOKEN\n',
     );
     const h = await start({ hostname: '0.0.0.0', token: 'secret' });
     const res = await fetch(`http://127.0.0.1:${h.port}/personal/echo`, {

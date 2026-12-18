@@ -59,11 +59,23 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
   const idle =
     values.idle === undefined ? DEFAULT_IDLE_MINUTES : nonNegativeInt('idle', values.idle);
   if (idle < 1) throw new Error('--idle must be at least 1 minute');
+  // GOOGLE_MCP_TOKEN names one token file for every account, so each account
+  // the host serves would act through that single grant.
+  if (env['GOOGLE_MCP_TOKEN']?.trim()) {
+    throw new Error(
+      'GOOGLE_MCP_TOKEN is set; the host serves each account from tokens/<account>.json, so unset it',
+    );
+  }
+  const token = values.token ?? env['GOOGLE_MCP_HOST_TOKEN'];
+  // A set but empty token would accept `Authorization: Bearer ` with nothing after it.
+  if (token?.trim() === '') {
+    throw new Error('the bearer token is empty; set a nonempty --token or GOOGLE_MCP_HOST_TOKEN');
+  }
   return {
     port,
     hostname: values.host ?? '127.0.0.1',
     idleMs: idle * 60_000,
-    token: values.token ?? env['GOOGLE_MCP_HOST_TOKEN'],
+    token,
     accounts: values.account,
   };
 }

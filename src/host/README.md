@@ -238,7 +238,10 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
   `Authorization: Bearer <secret>` on every request. Anything on the machine can
   otherwise reach your mailbox through the port, so set one on shared hosts,
   and always when binding any other interface. A non-loopback bind without
-  a nonempty token is refused. Use the per-client token settings above.
+  a nonempty token is refused, and so is a token that is set but empty. Use
+  the per-client token settings above.
+- `GOOGLE_MCP_TOKEN` is refused: it names one token file for every account,
+  and the host serves each account from its own `tokens/<account>.json`.
 - DNS-rebinding protection is on for loopback binds (the `Host` header must be
   an allowed loopback authority, and any `Origin` must be a loopback HTTP
   origin on the bound port). Both checks run before routing; on other binds,

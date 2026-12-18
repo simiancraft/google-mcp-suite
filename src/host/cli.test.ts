@@ -50,6 +50,18 @@ describe('parse', () => {
     expect('token' in cli && cli.token).toBe('flag');
   });
 
+  it('refuses an empty or blank bearer token from the flag or the environment', () => {
+    expect(() => parse(['--token', ''], {})).toThrow('the bearer token is empty');
+    expect(() => parse([], { GOOGLE_MCP_HOST_TOKEN: '   ' })).toThrow('the bearer token is empty');
+  });
+
+  it('refuses GOOGLE_MCP_TOKEN, which would serve every account from one token file', () => {
+    expect(() => parse([], { GOOGLE_MCP_TOKEN: '/tmp/one.json' })).toThrow(
+      /GOOGLE_MCP_TOKEN is set/,
+    );
+    expect(parse([], { GOOGLE_MCP_TOKEN: ' ' })).toMatchObject({ token: undefined });
+  });
+
   it('returns the usage text on --help and -h', () => {
     expect(parse(['--help'], {})).toEqual({ help: usage });
     expect(parse(['-h'], {})).toEqual({ help: usage });
