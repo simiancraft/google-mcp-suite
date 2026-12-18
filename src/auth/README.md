@@ -98,5 +98,8 @@ exchange still running when the flow times out writes no token.
 A consent flow holds `tokens/.auth.lock` from before it binds the callback
 until it ends, so a second flow under the same config directory fails at once
 with `Another authorization is in progress` rather than opening a second
-account chooser. A lock whose process has exited, or which is older than its
-flow's timeout plus a minute, is stale, and the next flow replaces it.
+account chooser. A lock older than its flow's timeout plus a minute is stale,
+and so is one whose process has exited on this host; the next flow replaces
+it. The lock records the host name, because a pid means nothing in another
+container's pid namespace: a lock written under another host name (a second
+container sharing the config volume) is stale only by age.

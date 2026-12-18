@@ -451,7 +451,7 @@ describe('runAuthFlow', () => {
         (e) => e,
       );
       expect((await second)?.message).toStartWith(
-        `Another authorization is in progress (pid ${process.pid}, since `,
+        `Another authorization is in progress (pid ${process.pid} on ${os.hostname()}, since `,
       );
       expect(secondBrowser).not.toHaveBeenCalled();
       const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
