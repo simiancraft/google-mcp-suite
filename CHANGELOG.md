@@ -1,3 +1,9 @@
+## [1.56.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.1...v1.56.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add the reply tool for threaded messages ([bb1bad7](https://github.com/simiancraft/google-mcp-suite/commit/bb1bad7e38331e30ecd3c5abe662c235cd93f75a))
+
 ## [1.55.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.0...v1.55.1) (2026-12-18)
 
 ### Documentation
