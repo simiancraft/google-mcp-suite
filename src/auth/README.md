@@ -44,14 +44,42 @@ All are read lazily, so a host can set them before calling:
 
 ## Authorize an account
 
-A service exposes the flow through its `auth` subcommand (it calls `runAuthFlow`):
+The agent runs `google-mcp-doctor auth <account>` itself, and the person only
+approves consent; see [Agents run this](../doctor/README.md#agents-run-this).
+
+A service also exposes the flow through its `auth` subcommand (it calls `runAuthFlow`):
 
 ```sh
 GOOGLE_MCP_ACCOUNT=you@example.com google-mcp-gmail auth
 ```
 
-This opens a browser consent screen and stores the token; re-run once per account.
+This prints the consent URL, tries to open a browser on it, and stores the token;
+re-run once per account.
 Adding a service's scopes later forces re-consent of every account (Google issues a
 refresh token only on a fresh grant), which is why `SCOPES` is front-loaded.
 
 Credentials never live in the repo; `.gitignore` blocks the common filenames.
+
+### The callback port
+
+The callback binds to `127.0.0.1` and prefers port 3000. With an `installed`
+(Desktop app) client secret, a busy 3000 falls back to an OS-assigned free
+port, since Google accepts any loopback port for a Desktop client. A `web`
+client secret never falls back: Google accepts only the redirect URIs
+registered for it, so a busy port fails with `Callback port <n> is already in
+use; choose another --port.` `google-mcp-doctor auth --port <n>` requires that
+port to be free, whatever the client kind; `--port 0` asks the OS for one,
+which only a Desktop client can use, so a web client is refused before
+anything binds. The bound port is printed before browser consent starts.
+
+Only one callback completes a flow. Once a request with the right `state`
+starts exchanging its code, any later request to the callback gets 409, and an
+exchange still running when the flow times out writes no token.
+
+### One flow at a time
+
+A consent flow holds `tokens/.auth.lock` from before it binds the callback
+until it ends, so a second flow under the same config directory fails at once
+with `Another authorization is in progress` rather than opening a second
+account chooser. A lock whose process has exited, or which is older than its
+flow's timeout plus a minute, is stale, and the next flow replaces it.
