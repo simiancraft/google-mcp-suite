@@ -1,3 +1,9 @@
+## [1.43.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.42.0...v1.43.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA filter creation and paged listing ([1b162eb](https://github.com/simiancraft/google-mcp-suite/commit/1b162eb9928a3f7c26e3859c4bd28aceaecd4af3))
+
 ## [1.42.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.41.0...v1.42.0) (2026-12-18)
 
 ### Features
