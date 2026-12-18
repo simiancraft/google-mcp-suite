@@ -10,12 +10,12 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const segment = forGoogle({ segmentId: args.segmentId });
   const table = { rows: args.rows, columns: args.columns };
-  const { documentId, revisionId } = await applyUpdate(
+  const { reply: _reply, ...receipt } = await applyUpdate(
     docs,
     args,
     args.index === undefined
       ? { insertTable: { endOfSegmentLocation: segment, ...table } }
       : { insertTable: { location: { index: args.index, ...segment }, ...table } },
   );
-  return { documentId, revisionId };
+  return receipt;
 }

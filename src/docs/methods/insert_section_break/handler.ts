@@ -7,7 +7,7 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { documentId, revisionId } = await applyUpdate(
+  const { reply: _reply, ...receipt } = await applyUpdate(
     docs,
     args,
     args.index === undefined
@@ -19,5 +19,5 @@ export async function handler(
           },
         },
   );
-  return { documentId, revisionId };
+  return receipt;
 }
