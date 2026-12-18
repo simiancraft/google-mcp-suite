@@ -18,6 +18,14 @@ calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
 
+On primary Google Workspace calendars, `get_calendar` returns `workingHours`
+when available. With `update_calendar`, omit the field to keep the schedule,
+or send the entire schedule with `workingHoursEnabled: true` and a nonempty
+`availableTimes` list. Each period uses a lowercase weekday (`dayOfWeek`) and
+minutes from midnight (`periodStart` inclusive, `periodEnd` exclusive).
+To clear the schedule, send `workingHoursEnabled: false` inside `workingHours`
+and omit `availableTimes` or pass `[]`.
+
 Every operation carries the four MCP annotation hints. Marked destructive
 (`destructiveHint`) are the removals (`delete_event`, `delete_calendar`,
 `clear_calendar`, `remove_calendar_entry`, `delete_acl_rule`) and the three

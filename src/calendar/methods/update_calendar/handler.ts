@@ -14,6 +14,7 @@ export async function handler(
       labelProperties: args.labelProperties && {
         eventLabels: args.labelProperties.eventLabels.map((label) => forGoogle(label)),
       },
+      workingHours: args.workingHours && forGoogle(args.workingHours),
       summary: args.summary,
       description: args.description,
       location: args.location,
