@@ -1,0 +1,157 @@
+Head 7996e17bd4654fa06ba789b58064488fb927a0f2
+Test summaries and selected passing assertions
+
+bun test src/docs
+(pass) applyUpdate > wraps exactly one request and surfaces identity and revision [0.10ms]
+(pass) applyUpdate > projects all five suggestion lists alongside the first reply [0.06ms]
+(pass) applyUpdate > preserves empty outcomes and lists independently of replies [0.07ms]
+(pass) applyUpdate > falls back to the requested id and omits an unreported revision [0.03ms]
+(pass) create_header > creates a document-wide header and projects the created headerId [0.34ms]
+(pass) create_header > sends the section break location when sectionBreakIndex is given [0.05ms]
+(pass) create_header > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+(pass) insert_text > appends at the end of the body when no index is given [0.11ms]
+(pass) insert_text > inserts at an explicit index [0.05ms]
+(pass) insert_text > inserts into a segment at index 0 (header, footer, and footnote content starts at 0) [0.03ms]
+(pass) insert_text > appends at the end of a segment when only segmentId is given [0.02ms]
+(pass) insert_text > rejects index 0 without a segmentId at the schema (body content starts at 1) [0.03ms]
+ 251 pass
+ 0 fail
+ 1543 expect() calls
+Ran 251 tests across 48 files. [186.00ms]
+exit 0
+
+bun test --coverage --coverage-reporter=lcov
+ 1388 pass
+ 0 fail
+ 20529 expect() calls
+Ran 1388 tests across 338 files. [3.51s]
+exit 0
+
+Run from the source root with bun audit.ts using the script below. Each row shows the full outcome case.
+add_document_tab {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"tabId":"T"}
+create_footer {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"footerId":"F"}
+create_footnote {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"footnoteId":"N"}
+create_header {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"headerId":"H"}
+create_named_range {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"namedRangeId":"R"}
+create_paragraph_bullets {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_content_range {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_footer {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_header {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_named_range {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_paragraph_bullets {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_positioned_object {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_tab {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_table_column {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+delete_table_row {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_date {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_inline_image {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"objectId":"I"}
+insert_page_break {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_person {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_rich_link {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_section_break {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_table {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_table_column {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_table_row {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+insert_text {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+merge_table_cells {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+pin_table_header_rows {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+replace_all_text {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]},"occurrencesChanged":7}
+replace_image {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+replace_named_range_content {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+unmerge_table_cells {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_document_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_document_tab_properties {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_named_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_paragraph_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_section_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_table_cell_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_table_column_properties {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_table_row_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+update_text_style {"documentId":"D","revisionId":"rev2","suggestionResponse":{"createdSuggestionIds":["2","1"],"updatedSummarySuggestionIds":["3"],"deletedSuggestionIds":["4"],"acceptedSuggestionIds":["5"],"rejectedSuggestionIds":["6"]}}
+40 edits, 160 parsed receipts passed
+
+--- audit.ts ---
+import assert from "node:assert/strict";
+const {methods} = await import(process.cwd()+"/src/docs/methods/registry.ts");
+  const range = { startIndex: 1, endIndex: 3 };
+  const tableStartLocation = { index: 1 };
+  const tableCellLocation = { tableStartLocation, rowIndex: 0, columnIndex: 0 };
+  const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
+  const uri = 'https://example.com/image.png';
+  const edits = {
+    add_document_tab: {},
+    create_footer: { type: 'DEFAULT' },
+    create_footnote: {},
+    create_header: { type: 'DEFAULT' },
+    create_named_range: { name: 'test', range },
+    create_paragraph_bullets: { range, bulletPreset: 'BULLET_DISC_CIRCLE_SQUARE' },
+    delete_content_range: { range },
+    delete_footer: { footerId: 'f' },
+    delete_header: { headerId: 'h' },
+    delete_named_range: { namedRangeId: 'n' },
+    delete_paragraph_bullets: { range },
+    delete_positioned_object: { objectId: 'o' },
+    delete_tab: { tabId: 't.1' },
+    delete_table_column: { tableCellLocation },
+    delete_table_row: { tableCellLocation },
+    insert_date: { dateElementProperties: { timestamp: '2028-02-29T00:00:00Z' } },
+    insert_inline_image: { uri },
+    insert_page_break: {},
+    insert_person: { email: 'person@example.com' },
+    insert_rich_link: { uri },
+    insert_section_break: { sectionType: 'NEXT_PAGE' },
+    insert_table: { rows: 2, columns: 2 },
+    insert_table_column: { tableCellLocation, insertRight: true },
+    insert_table_row: { tableCellLocation, insertBelow: true },
+    insert_text: { text: 'hi' },
+    merge_table_cells: { tableRange },
+    pin_table_header_rows: { tableStartLocation, pinnedHeaderRowsCount: 1 },
+    replace_all_text: { containsText: { text: 'a' }, replaceText: 'b' },
+    replace_image: { uri, imageObjectId: 'o' },
+    replace_named_range_content: { namedRangeId: 'n', text: 'new' },
+    unmerge_table_cells: { tableRange },
+    update_document_style: { documentStyle: { marginTop: 20 } },
+    update_document_tab_properties: { tabId: 't.1', tabProperties: { title: 'Notes' } },
+    update_named_style: { namedStyleType: 'HEADING_1', textStyle: { bold: true } },
+    update_paragraph_style: { range, paragraphStyle: { alignment: 'CENTER' } },
+    update_section_style: { range, sectionStyle: { marginTop: 20 } },
+    update_table_cell_style: { tableRange, tableCellStyle: { paddingTop: 2 } },
+    update_table_column_properties: {
+      tableStartLocation,
+      columnIndices: [0],
+      tableColumnProperties: { widthType: 'EVENLY_DISTRIBUTED' },
+    },
+    update_table_row_style: {
+      tableStartLocation,
+      rowIndices: [0],
+      tableRowStyle: { tableHeader: true },
+    },
+    update_text_style: { range, textStyle: { bold: true } },
+  } satisfies Record<Exclude<keyof typeof methods, 'get_document' | 'create_document'>, object>;
+assert.deepEqual(Object.keys(edits).sort(), Object.keys(methods).filter(n=>!["create_document","get_document"].includes(n)).sort());
+const full = {createdSuggestionIds:["2","1"],updatedSummarySuggestionIds:["3"],deletedSuggestionIds:["4"],acceptedSuggestionIds:["5"],rejectedSuggestionIds:["6"]};
+const reply = {createHeader:{headerId:"H"},createFooter:{footerId:"F"},createFootnote:{footnoteId:"N"},createNamedRange:{namedRangeId:"R"},addDocumentTab:{tabProperties:{tabId:"T"}},insertInlineImage:{objectId:"I"},replaceAllText:{occurrencesChanged:7}};
+let count=0;
+for (const [name,input] of Object.entries(edits)) {
+  const {schema,handler}=methods[name];
+  let baseline,request;
+  for(const outcome of [undefined,full,{}, {createdSuggestionIds:[]}]){
+    const data={documentId:"D",writeControl:{requiredRevisionId:"rev2"},replies:[reply,{}],...(outcome && {suggestionResponses:[structuredClone(outcome),{createdSuggestionIds:["wrong"]}]})};
+    const calls=[];
+    const result=await handler({documents:{batchUpdate:async p=>{calls.push(p);return {data}}}},schema.input.parse({documentId:"D",...input}));
+    const parsed=JSON.parse(JSON.stringify(schema.output.parse(result)));
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].requestBody.requests.length,1);
+    assert.equal(parsed.documentId,"D");
+    assert.equal(parsed.revisionId,"rev2");
+    assert.deepEqual(parsed.suggestionResponse,outcome);
+    if(!outcome){baseline=parsed;request=calls}
+    else {
+      assert.deepEqual(calls,request);
+      assert.deepEqual(parsed,{...baseline,suggestionResponse:outcome});
+    }
+    if(outcome===full) console.log(name,JSON.stringify(parsed));
+    count++;
+  }
+}
+console.log(Object.keys(edits).length,"edits,",count,"parsed receipts passed");
