@@ -1,3 +1,9 @@
+## [1.47.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.0...v1.47.1) (2026-12-18)
+
+### Documentation
+
+* **photos:** add the Photos service plan ([68ba074](https://github.com/simiancraft/google-mcp-suite/commit/68ba0742aa0e8c1ce0b835adce45ee439b80bfc6))
+
 ## [1.47.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.1...v1.47.0) (2026-12-18)
 
 ### Features
