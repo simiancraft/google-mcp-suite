@@ -1,3 +1,9 @@
+## [1.34.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.33.0...v1.34.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert person and rich-link smart chips ([97093eb](https://github.com/simiancraft/google-mcp-suite/commit/97093eb113f65109c0a7e14ef51fd76c062705e2))
+
 ## [1.33.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.32.0...v1.33.0) (2026-12-18)
 
 ### Features
