@@ -178,8 +178,15 @@ as follows.
 ## Intentionally not exposed
 
 - `teamdrives.*`: deprecated; `drives.*` is the replacement and is shipped.
-- `files.generateIds`: useful only for the resumable-upload flows deferred in
-  #38.
+- [`files.generateIds`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/generateIds)
+  remains external. Both [`create_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/create_file)
+  and [`copy_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/copy_file)
+  accept a caller-supplied Drive ID as `pregeneratedId` for blobs, including
+  ordinary uploads with conversion disabled. Creation also accepts IDs for
+  folders. Drive checks copy source eligibility, avoiding a separate metadata
+  read. Callers can reserve IDs via REST before a retryable write. Without
+  a reservation, Drive assigns an ID during the write, so neither tool
+  requires a separate allocation operation.
 - `files.export` as a standalone method: `download_file_content`'s
   `exportMimeType` covers the format-choice path within the base64 boundary;
   the rest rides with #38.
