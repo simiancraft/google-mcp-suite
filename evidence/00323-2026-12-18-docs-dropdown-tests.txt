@@ -1,0 +1,112 @@
+e99d53c251f9616997bc85f3f25870bb81508c61
+Test transcript excerpts (summaries and selected Docs cases)
++ bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1464 files in 141ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+
+ 1427 pass
+ 0 fail
+ 21849 expect() calls
+Ran 1427 tests across 347 files. [3.48s]
+$ knip
+exit 0
++ bun run lint
+$ biome check
+Checked 1464 files in 125ms. No fixes applied.
++ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
++ bun run typecheck
+$ tsc --noEmit
++ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+(pass) calendar service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) calendar service definition > builds the Calendar client for an account from its stored token [0.55ms]
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.43ms]
+(pass) docs operations > exposes the full surface (pinned counts)
+(pass) docs operations > every operation has a description, a schema, and a handler [0.02ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [15.36ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.07ms]
+(pass) docs operations > cites the matching reference page on every operation [0.04ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.02ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) docs operations > marks exactly the destructive operations [0.01ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.12ms]
+(pass) curated write controls > delete_dropdown_definition forwards write controls beside requests [2.08ms]
+(pass) curated write controls > update_dropdown_definition_properties forwards write controls beside requests [0.80ms]
+(pass) curated write controls > create_dropdown_definition forwards write controls beside requests [1.13ms]
+(pass) manages a dropdown option set in one tab using the returned definition ID [0.77ms]
+(pass) drive service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) drive service definition > builds the Drive client for an account from its stored token [0.21ms]
+(pass) gmail service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) gmail service definition > builds the Gmail client for an account from its stored token [0.20ms]
+(pass) dependency direction > limits host imports to service definitions, auth, lib, and the dispatch drift test [0.97ms]
+(pass) factory > builds a Server for the account it is given, through the definition client [0.60ms]
+(pass) operation > returns its definition unchanged (identity at runtime) [0.05ms]
+(pass) sheets service definition > names the service and carries its methods-only operations and instructions [0.02ms]
+(pass) sheets service definition > builds the Sheets client for an account from its stored token [0.37ms]
+(pass) keeps definitions without suggestions scoped to their child tab [0.09ms]
+(pass) get_colors > tolerates an empty response and missing definition fields [0.05ms]
+(pass) get_document > gets the document and projects body blocks to text with indices [0.17ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.19ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [0.62ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.08ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.01ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.08ms]
+(pass) get_document > survives a bare document [0.05ms]
+(pass) reads definitions and suggested changes alongside indexed tab content [0.61ms]
+(pass) create_dropdown_definition defaults to the first tab [0.18ms]
+(pass) update_dropdown_definition_properties defaults to the first tab [0.10ms]
+(pass) delete_dropdown_definition defaults to the first tab [0.07ms]
+ 1427 pass
+ 0 fail
+ 21886 expect() calls
+Ran 1427 tests across 347 files. [3.09s]
++ bun run check:knip
+$ knip
++ bun test src/docs
+bun test v1.4.4 (38afee6c8)
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [2.09ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [2.52ms]
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [16.62ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.04ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.15ms]
+(pass) curated write controls > delete_dropdown_definition forwards write controls beside requests [1.67ms]
+(pass) curated write controls > update_dropdown_definition_properties forwards write controls beside requests [0.71ms]
+(pass) curated write controls > create_dropdown_definition forwards write controls beside requests [1.16ms]
+(pass) manages a dropdown option set in one tab using the returned definition ID [0.73ms]
+(pass) keeps definitions without suggestions scoped to their child tab [0.08ms]
+(pass) get_document > gets the document and projects body blocks to text with indices [0.16ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.21ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [0.61ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.08ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.19ms]
+(pass) get_document > survives a bare document [0.05ms]
+(pass) reads definitions and suggested changes alongside indexed tab content [0.61ms]
+(pass) create_dropdown_definition defaults to the first tab [0.13ms]
+(pass) update_dropdown_definition_properties defaults to the first tab [0.09ms]
+(pass) delete_dropdown_definition defaults to the first tab [0.06ms]
+ 265 pass
+ 0 fail
+ 2603 expect() calls
+Ran 265 tests across 52 files. [178.00ms]
+exit 0
