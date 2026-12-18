@@ -83,17 +83,21 @@ also includes `suggestionResponse` alongside any edit-specific fields such as
 and `rejectedSuggestionIds`. An empty list stays empty. An omitted list means
 Docs did not report it.
 
-## Revision controls
+## Write modes and revision controls
 
-Every curated edit accepts an optional `writeControl`. Use the `revisionId`
-from `get_document` or a previous edit. Choose one mode.
+Every curated edit accepts an optional `writeControl`. Pass
+`{"writeControl":{"writeMode":"SUGGEST"}}` to propose changes. Omitting
+`writeMode` or setting it to `EDIT` or `WRITE_MODE_UNSPECIFIED` applies normal edits.
+
+With or without a write mode, you can supply one revision ID in the same
+`writeControl` object. Use the `revisionId` from `get_document` or a previous edit.
 
 - `{"writeControl":{"requiredRevisionId":"rev-1"}}` rejects the edit if the
   document has changed. Use this when indices depend on what you read.
 - `{"writeControl":{"targetRevisionId":"rev-1"}}` lets Docs merge your edit
   with intervening changes. Docs can reject a target that is too old.
 
-Omit `writeControl` to edit the latest revision. If Docs rejects a revision,
+Omit both revision IDs to edit the latest revision. If Docs rejects a revision,
 read the document again and recompute any ranges before retrying.
 
 ## Layout (`src/docs/`)

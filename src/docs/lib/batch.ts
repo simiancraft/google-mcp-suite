@@ -1,4 +1,5 @@
 import type { docs_v1 } from '@googleapis/docs';
+import { forGoogle } from '../../lib/optionality.js';
 import type { BatchUpdateInput } from '../entities/BatchUpdateInput.js';
 import type { BatchUpdateReceipt } from '../entities/BatchUpdateReceipt.js';
 
@@ -21,7 +22,10 @@ export async function applyUpdate(
 > {
   const { data } = await docs.documents.batchUpdate({
     documentId,
-    requestBody: { requests: [request], ...(writeControl && { writeControl }) },
+    requestBody: {
+      requests: [request],
+      ...(writeControl && { writeControl: forGoogle(writeControl) }),
+    },
   });
   const outcome = data.suggestionResponses?.[0];
   return {

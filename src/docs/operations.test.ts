@@ -62,7 +62,7 @@ describe('docs operations', () => {
   });
 });
 
-describe('curated revision controls', () => {
+describe('curated write controls', () => {
   const range = { startIndex: 1, endIndex: 3 };
   const tableStartLocation = { index: 1 };
   const tableCellLocation = { tableStartLocation, rowIndex: 0, columnIndex: 0 };
@@ -133,15 +133,31 @@ describe('curated revision controls', () => {
   >;
 
   for (const name of Object.keys(edits) as (keyof typeof edits)[]) {
-    it(`${name} forwards exactly one revision control beside requests`, async () => {
+    it(`${name} forwards write controls beside requests`, async () => {
       const { schema, handler } = methods[name];
       const input = { documentId: 'D1', ...edits[name] };
       const required = { requiredRevisionId: 'rev-1' };
       const target = { targetRevisionId: 'rev-1' };
-      for (const writeControl of [{}, { ...required, ...target }, { requiredRevisionId: '' }]) {
+      for (const writeControl of [
+        {},
+        { ...required, ...target },
+        { requiredRevisionId: '' },
+        { writeMode: 'INVALID' },
+        { ...required, ...target, writeMode: 'SUGGEST' },
+      ]) {
         expect(schema.input.safeParse({ ...input, writeControl }).success).toBe(false);
       }
-      for (const writeControl of [undefined, required, target]) {
+      let requests: docs_v1.Schema$Request[] = [];
+      for (const writeControl of [
+        undefined,
+        required,
+        target,
+        { writeMode: 'WRITE_MODE_UNSPECIFIED' },
+        { writeMode: 'EDIT' },
+        { writeMode: 'SUGGEST' },
+        { ...required, writeMode: 'SUGGEST' },
+        { ...target, writeMode: 'SUGGEST' },
+      ]) {
         const args = schema.input.parse(writeControl ? { ...input, writeControl } : input);
         const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
         const docs = {
@@ -157,8 +173,11 @@ describe('curated revision controls', () => {
         expect(calls).toHaveLength(1);
         const body = calls[0]?.requestBody;
         expect(body?.requests).toHaveLength(1);
-        if (writeControl) expect(body?.writeControl).toEqual(writeControl);
-        else expect(body).not.toHaveProperty('writeControl');
+        if (!writeControl && body?.requests) requests = body.requests;
+        expect(calls[0]).toStrictEqual({
+          documentId: 'D1',
+          requestBody: { requests, ...(writeControl && { writeControl }) },
+        });
       }
     });
   }
