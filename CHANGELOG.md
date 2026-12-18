@@ -1,3 +1,9 @@
+## [1.68.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.67.0...v1.68.0) (2026-12-18)
+
+### Features
+
+* **docs:** target ranges and insertion locations by tab ([45275a4](https://github.com/simiancraft/google-mcp-suite/commit/45275a402185fb637e3814ddc0461d4474a5af68))
+
 ## [1.67.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.66.0...v1.67.0) (2026-12-18)
 
 ### Features
