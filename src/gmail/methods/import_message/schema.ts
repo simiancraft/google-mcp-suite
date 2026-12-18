@@ -2,21 +2,13 @@ import { z } from 'zod';
 import { MIB_LABEL } from '../../../lib/limits.js';
 import { InternalDateSource } from '../../entities/InternalDateSource.js';
 import { Message } from '../../entities/Message.js';
+import { base64url } from '../../lib/base64url.js';
 
 export const schema = {
   input: z.strictObject({
-    raw: z
-      .string()
-      .min(1)
-      .regex(/^[A-Za-z0-9_-]+={0,2}$/)
-      .refine(
-        (raw) =>
-          raw.replace(/=+$/, '').length % 4 !== 1 && (!raw.includes('=') || raw.length % 4 === 0),
-        { message: 'Expected base64url encoding.' },
-      )
-      .describe(
-        `Whole RFC 822 message, base64url encoded, sent through the JSON raw field; decoded content is capped at ${MIB_LABEL}.`,
-      ),
+    raw: base64url.describe(
+      `Whole RFC 822 message, base64url encoded, sent through the JSON raw field; decoded content is capped at ${MIB_LABEL}.`,
+    ),
     labelIds: z
       .array(z.string())
       .optional()
