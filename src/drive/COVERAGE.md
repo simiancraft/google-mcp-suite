@@ -2,8 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 39 operations, including 11 of Google's 18 Drive MCP
-tools and 28 REST methods.
+This server exposes 39 operations across 11 Drive MCP tools and 28 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
