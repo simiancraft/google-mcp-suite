@@ -1,3 +1,9 @@
+## [1.61.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.60.0...v1.61.0) (2026-12-18)
+
+### Features
+
+* **drive:** add comment replies and thread resolution tools ([2760248](https://github.com/simiancraft/google-mcp-suite/commit/27602486570acf55cddd9a88bd35235222170b27))
+
 ## [1.60.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.59.0...v1.60.0) (2026-12-18)
 
 ### Features
