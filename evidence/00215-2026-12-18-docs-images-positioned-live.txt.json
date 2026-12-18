@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/insert_inline_image/**",
+    "src/docs/methods/replace_image/**",
+    "src/docs/methods/delete_positioned_object/**"
+  ],
+  "capture_commit": "adbaaf8dc20ea88b49290dd30363b33ccccd07dd",
+  "capture_method": "live MCP stdio pass: node dist/docs/index.js with GOOGLE_MCP_ACCOUNT=agents via StdioClientTransport tools/call; raw Docs documents.get; Drive files.delete cleanup with files.get 404 check",
+  "content_hash": "sha256:db9c4e4854966c53e601495bf9a4d5023b9dad8f60f272e61fcf5d78da0dc339"
+}

@@ -1,0 +1,31 @@
+Head adbaaf8dc20ea88b49290dd30363b33ccccd07dd
+Live pass for #215, rows of #100: A28 insert_inline_image, A29 replace_image, A30 delete_positioned_object. Date 2026-12-18, account alias agents.
+Method: node dist/docs/index.js spawned over stdio with GOOGLE_MCP_ACCOUNT=agents through the MCP SDK StdioClientTransport; every operation is called with tools/call and the exact arguments shown on its line. Raw reads are Docs documents.get with the same account. Cleanup is Drive files.delete on the pass's own document followed by Drive files.get, outside the Docs surface. No token, secret, or header is recorded.
+Fixture: a .docx built for this pass holding one 64 by 64 PNG anchored with wrapSquare text wrapping (sha256 below), uploaded with Drive files.create converting to a Google Doc. The Docs API cannot create positioned objects, so Drive conversion is the fixture route; the converted document is this pass's disposable document for all three rows.
+Image contentUri values are signed Google URLs; they are recorded only as a sha256 prefix and host.
+Selected output, final run:
+2026-12-18T15:28:50.358Z account alias agents
+fixture positioned-215.docx sha256:b1e9373081347ba17cd1edfc75d10b313834bc3adbb138e2acc1b28d366b666e
+drive files.create (upload with conversion) -> 200 id 1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY mimeType application/vnd.google-apps.document
+tools/call get_document {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY"}
+get_document body: [0,1) sectionBreak | [1,56) paragraph "POSITIONED-215 anchor paragraph with a wrapped image. \n" | [56,91) paragraph "IMAGE-215 inline target paragraph.\n"
+A30 raw positioned objects before: {"positionedObjects":[{"objectId":"z.251658240.i.0","layout":"WRAP_TEXT","leftOffset":{"magnitude":-9,"unit":"PT"},"topOffset":{"unit":"PT"},"size":{"height":{"magnitude":72,"unit":"PT"},"width":{"magnitude":72,"unit":"PT"}},"contentUri":"sha256:62289305889b host=docs.google.com"}],"anchors":[{"paragraph":[1,56],"positionedObjectIds":["z.251658240.i.0"]}]}
+tools/call insert_inline_image {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY","uri":"https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png","index":90,"width":136}
+  -> objectId kix.7zbm2zwzwi64 revisionId present true
+tools/call get_document {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY"}
+A28 get_document body after insert: [0,1) sectionBreak | [1,56) paragraph "POSITIONED-215 anchor paragraph with a wrapped image. \n" | [56,92) paragraph "IMAGE-215 inline target paragraph.￼\n"
+A28 raw inlineObjects[kix.7zbm2zwzwi64]: {"objectId":"kix.7zbm2zwzwi64","sourceUri":"https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png","contentUri":"sha256:bf4895e58351 host=docs.google.com","size":{"height":{"magnitude":46,"unit":"PT"},"width":{"magnitude":136,"unit":"PT"}}}
+A28 raw inlineObjectElement in body: [{"startIndex":90,"endIndex":91,"inlineObjectId":"kix.7zbm2zwzwi64"}]
+tools/call replace_image {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY","imageObjectId":"kix.7zbm2zwzwi64","uri":"https://www.gstatic.com/webp/gallery/1.jpg","imageReplaceMethod":"CENTER_CROP"}
+A29 raw inlineObjects[kix.7zbm2zwzwi64] after replace: {"objectId":"kix.7zbm2zwzwi64","sourceUri":"https://www.gstatic.com/webp/gallery/1.jpg","contentUri":"sha256:71bee614b3eb host=docs.google.com","size":{"height":{"magnitude":46,"unit":"PT"},"width":{"magnitude":136,"unit":"PT"}}}
+A29 inlineObjects keys after replace: ["kix.7zbm2zwzwi64"]; sourceUri changed true; contentUri changed true; size kept true
+tools/call delete_positioned_object {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY","objectId":"z.251658240.i.0"}
+A30 raw positioned objects after delete of z.251658240.i.0: {"positionedObjects":[],"anchors":[]}
+tools/call get_document {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY"}
+A30 get_document body after delete (anchor text kept): [0,1) sectionBreak | [1,56) paragraph "POSITIONED-215 anchor paragraph with a wrapped image. \n" | [56,92) paragraph "IMAGE-215 inline target paragraph.￼\n"
+tools/call delete_positioned_object {"documentId":"1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY","objectId":"kix.nonexistent215"}
+  isError: Error: Invalid requests[0].deletePositionedObject: The object with ID kix.nonexistent215 could not be found.
+A30 rejection path (nonexistent ID, labelled rejection, not a delete): "Error: Invalid requests[0].deletePositionedObject: The object with ID kix.nonexistent215 could not be found."
+drive files.delete 1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY -> 204
+drive files.get 1yrcVIIAnZVul0iNTa4Z8uKpM0icJUvVeKlGmR35MsRY -> 404
+Account check after all five passes (#215 to #219): Drive files.get returned 404 for all ten documents the passes created, and Drive files.list for names containing "google-mcp-suite live" returned no files, trashed or untrashed.
