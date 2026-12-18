@@ -1,3 +1,9 @@
+## [1.79.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.78.0...v1.79.0) (2026-12-18)
+
+### Features
+
+* **docs:** reply to threads, edit posts, and delete individual replies ([ae3aa46](https://github.com/simiancraft/google-mcp-suite/commit/ae3aa46fb76c9a591b7ef1be9c32f7c3d175d8dd))
+
 ## [1.78.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.77.0...v1.78.0) (2026-12-18)
 
 ### Features
