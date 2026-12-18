@@ -1,0 +1,87 @@
+Drive #186 230b35accb88525a9602601ad24ffdf0cb563190 2026-12-18 UTC
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access
+Required fileId and role (writer, commenter, reader), optional emailMessage. Returns fileId and role.
+Distinct GA tool links: 18 add_comment_reply copy_file create_file download_file_content get_file_metadata get_file_permissions get_shared_drive_metadata list_file_revisions list_recent_files list_shared_drives read_file_content request_access resolve_comment_thread search_files share_file trash_file update_file upload_file_revision
+https://developers.google.com/workspace/drive/api/reference/rest/v3/accessproposals
+https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create
+https://www.googleapis.com/discovery/v1/apis/drive/v3/rest revision 20261215
+drive.accessproposals.list GET files/{fileId}/accessproposals
+drive.accessproposals.resolve POST files/{fileId}/accessproposals/{proposalId}:resolve
+drive.accessproposals.get GET files/{fileId}/accessproposals/{proposalId}
+drive.channels.stop POST channels/stop
+drive.permissions.get GET files/{fileId}/permissions/{permissionId}
+drive.permissions.delete DELETE files/{fileId}/permissions/{permissionId}
+drive.permissions.list GET files/{fileId}/permissions
+drive.permissions.update PATCH files/{fileId}/permissions/{permissionId}
+drive.permissions.create POST files/{fileId}/permissions
+drive.teamdrives.list GET teamdrives
+drive.teamdrives.create POST teamdrives
+drive.teamdrives.update PATCH teamdrives/{teamDriveId}
+drive.teamdrives.get GET teamdrives/{teamDriveId}
+drive.teamdrives.delete DELETE teamdrives/{teamDriveId}
+drive.revisions.update PATCH files/{fileId}/revisions/{revisionId}
+drive.revisions.list GET files/{fileId}/revisions
+drive.revisions.get GET files/{fileId}/revisions/{revisionId}
+drive.revisions.delete DELETE files/{fileId}/revisions/{revisionId}
+drive.comments.delete DELETE files/{fileId}/comments/{commentId}
+drive.comments.list GET files/{fileId}/comments
+drive.comments.get GET files/{fileId}/comments/{commentId}
+drive.comments.update PATCH files/{fileId}/comments/{commentId}
+drive.comments.create POST files/{fileId}/comments
+drive.drives.delete DELETE drives/{driveId}
+drive.drives.list GET drives
+drive.drives.get GET drives/{driveId}
+drive.drives.create POST drives
+drive.drives.unhide POST drives/{driveId}/unhide
+drive.drives.hide POST drives/{driveId}/hide
+drive.drives.update PATCH drives/{driveId}
+drive.about.get GET about
+drive.apps.get GET apps/{appId}
+drive.apps.list GET apps
+drive.changes.watch POST changes/watch
+drive.changes.getStartPageToken GET changes/startPageToken
+drive.changes.list GET changes
+drive.operations.get GET operations/{name}
+drive.approvals.comment POST files/{fileId}/approvals/{approvalId}:comment
+drive.approvals.approve POST files/{fileId}/approvals/{approvalId}:approve
+drive.approvals.cancel POST files/{fileId}/approvals/{approvalId}:cancel
+drive.approvals.start POST files/{fileId}/approvals:start
+drive.approvals.list GET files/{fileId}/approvals
+drive.approvals.get GET files/{fileId}/approvals/{approvalId}
+drive.approvals.reassign POST files/{fileId}/approvals/{approvalId}:reassign
+drive.approvals.decline POST files/{fileId}/approvals/{approvalId}:decline
+drive.files.listLabels GET files/{fileId}/listLabels
+drive.files.list GET files
+drive.files.emptyTrash DELETE files/trash
+drive.files.modifyLabels POST files/{fileId}/modifyLabels
+drive.files.create POST files
+drive.files.generateIds GET files/generateIds
+drive.files.generateCseToken GET files/generateCseToken
+drive.files.download POST files/{fileId}/download
+drive.files.copy POST files/{fileId}/copy
+drive.files.update PATCH files/{fileId}
+drive.files.export GET files/{fileId}/export
+drive.files.delete DELETE files/{fileId}
+drive.files.get GET files/{fileId}
+drive.files.watch POST files/{fileId}/watch
+drive.replies.create POST files/{fileId}/comments/{commentId}/replies
+drive.replies.update PATCH files/{fileId}/comments/{commentId}/replies/{replyId}
+drive.replies.list GET files/{fileId}/comments/{commentId}/replies
+drive.replies.delete DELETE files/{fileId}/comments/{commentId}/replies/{replyId}
+drive.replies.get GET files/{fileId}/comments/{commentId}/replies/{replyId}
+Sorted Object.keys(service.operations) from src/drive/service.ts match all operation links in src/drive/CAPABILITIES.md
+8 MCP tools + 27 REST methods = 35, request_access absent from both
+copy_file create_comment create_file create_reply create_shared_drive delete_comment delete_file delete_reply delete_revision delete_shared_drive download_file_content empty_trash get_about get_comment get_file_metadata get_file_permissions get_reply get_revision get_shared_drive hide_shared_drive list_comments list_recent_files list_replies list_revisions list_shared_drives read_file_content search_files trash_file unhide_shared_drive untrash_file update_comment update_file update_reply update_revision update_shared_drive
+Bun 1.4.4
+$ bun test src/drive
+ 119 pass
+ 0 fail
+ 682 expect() calls
+Ran 119 tests across 44 files. [151.00ms]
+exit 0
+$ bun test --coverage --coverage-reporter=lcov
+ 1477 pass
+ 0 fail
+ 22174 expect() calls
+Ran 1477 tests across 352 files. [3.21s]
+exit 0
