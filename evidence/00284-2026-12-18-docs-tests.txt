@@ -1,0 +1,31 @@
+97093eb113f65109c0a7e14ef51fd76c062705e2
+bun test src/docs
+Selected output
+bun test v1.4.4 (38afee6c8)
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [12.18ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+(pass) docs operations > cites the matching reference page on every operation [0.06ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.29ms]
+(pass) insert_person > inserts inside a paragraph [0.50ms]
+(pass) insert_person > inserts at the start of a header [0.03ms]
+(pass) insert_person > inserts at the end of a footnote [0.11ms]
+(pass) insert_person > inserts at the end of the body by default [0.03ms]
+(pass) insert_person > rejects missing or invalid identifiers and malformed or conflicting addresses [0.12ms]
+(pass) insert_rich_link > inserts inside a paragraph [0.46ms]
+(pass) insert_rich_link > inserts at the start of a header [0.03ms]
+(pass) insert_rich_link > inserts at the end of a footnote [0.02ms]
+(pass) insert_rich_link > inserts at the end of the body by default [0.01ms]
+(pass) insert_rich_link > rejects missing or invalid identifiers and malformed or conflicting addresses [0.12ms]
+
+ 150 pass
+ 0 fail
+ 730 expect() calls
+Ran 150 tests across 43 files. [148.00ms]
+exit 0

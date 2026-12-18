@@ -1,0 +1,41 @@
+97093eb113f65109c0a7e14ef51fd76c062705e2
+bun .proof255/capture.ts
+insert_person {"location":{"index":7}} [{"documentId":"D1","requestBody":{"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"location":{"index":7}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_person {"endOfSegmentLocation":{"segmentId":"footnote"}} [{"documentId":"D1","requestBody":{"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"endOfSegmentLocation":{"segmentId":"footnote"}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_person {} [{"documentId":"D1","requestBody":{"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"endOfSegmentLocation":{}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_person rejected {"documentId":"D1"}
+insert_person rejected {"email":"person@example.com"}
+insert_person rejected {"documentId":"D1","email":"invalid"}
+insert_person rejected {"documentId":"D1","email":"person@example.com","location":{"index":0}}
+insert_person rejected {"documentId":"D1","email":"person@example.com","location":{"index":1,"unknown":true}}
+insert_person rejected {"documentId":"D1","email":"person@example.com","endOfSegmentLocation":{"segmentId":42}}
+insert_person rejected {"documentId":"D1","email":"person@example.com","location":{"index":1},"endOfSegmentLocation":{}}
+insert_rich_link {"location":{"index":7}} [{"documentId":"D1","requestBody":{"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/D2/edit"},"location":{"index":7}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_rich_link {"endOfSegmentLocation":{"segmentId":"footnote"}} [{"documentId":"D1","requestBody":{"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/D2/edit"},"endOfSegmentLocation":{"segmentId":"footnote"}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_rich_link {} [{"documentId":"D1","requestBody":{"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/D2/edit"},"endOfSegmentLocation":{}}}]}}] {"documentId":"D1","revisionId":"rev-2"}
+insert_rich_link rejected {"documentId":"D1"}
+insert_rich_link rejected {"uri":"https://docs.google.com/document/d/D2/edit"}
+insert_rich_link rejected {"documentId":"D1","uri":"invalid"}
+insert_rich_link rejected {"documentId":"D1","uri":"https://docs.google.com/document/d/D2/edit","location":{"index":0}}
+insert_rich_link rejected {"documentId":"D1","uri":"https://docs.google.com/document/d/D2/edit","location":{"index":1,"unknown":true}}
+insert_rich_link rejected {"documentId":"D1","uri":"https://docs.google.com/document/d/D2/edit","endOfSegmentLocation":{"segmentId":42}}
+insert_rich_link rejected {"documentId":"D1","uri":"https://docs.google.com/document/d/D2/edit","location":{"index":1},"endOfSegmentLocation":{}}
+
+Reproduction script for .proof255/capture.ts
+import {methods} from '../src/docs/methods/registry'
+import assert from 'node:assert/strict'
+for(const [name,key,field,value] of [['insert_person','insertPerson','email','person@example.com'],['insert_rich_link','insertRichLink','uri','https://docs.google.com/document/d/D2/edit']]){
+const {schema,handler}=methods[name]
+const base={documentId:'D1',[field]:value}
+for(const address of [{location:{index:7}},{endOfSegmentLocation:{segmentId:'footnote'}},{}]){
+const calls=[]
+const result=schema.output.parse(await handler({documents:{batchUpdate:async params=>{calls.push(params);return {data:{documentId:'D1',writeControl:{requiredRevisionId:'rev-2'}}}}}},schema.input.parse({...base,...address})))
+assert.deepEqual(calls,[{documentId:'D1',requestBody:{requests:[{[key]:{[key.slice(6,7).toLowerCase()+key.slice(7)+'Properties']:{[field]:value},...Object.keys(address).length?address:{endOfSegmentLocation:{}}}}]}}])
+assert.deepEqual(result,{documentId:'D1',revisionId:'rev-2'})
+console.log(name,JSON.stringify(address),JSON.stringify(calls),JSON.stringify(result))
+}
+for(const input of [{documentId:'D1'},{[field]:value},{...base,[field]:'invalid'},{...base,location:{index:0}},{...base,location:{index:1,unknown:true}},{...base,endOfSegmentLocation:{segmentId:42}},{...base,location:{index:1},endOfSegmentLocation:{}}]){
+assert(!schema.input.safeParse(input).success)
+console.log(name,'rejected',JSON.stringify(input))
+}
+}

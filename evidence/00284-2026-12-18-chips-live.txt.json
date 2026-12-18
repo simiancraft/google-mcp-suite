@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "docs",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/insert_person/",
+    "src/docs/methods/insert_rich_link/",
+    "src/docs/entities/ChipInsertion.ts",
+    "src/docs/entities/Location.ts",
+    "src/docs/lib/address.ts",
+    "src/docs/lib/batch.ts",
+    "src/docs/methods/registry.ts",
+    "src/lib/server.ts",
+    "src/docs/service.ts"
+  ],
+  "capture_commit": "97093eb113f65109c0a7e14ef51fd76c062705e2",
+  "capture_method": "node .proof255/live.mjs",
+  "content_hash": "sha256:5871fa2d3dadee5959164fc3fb689c67d65c1c90301687b062ecc1eb74d06b4d"
+}

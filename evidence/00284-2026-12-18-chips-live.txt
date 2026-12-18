@@ -1,0 +1,57 @@
+97093eb113f65109c0a7e14ef51fd76c062705e2
+node .proof255/live.mjs
+Docs tools 38
+insert_person {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false} {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertPersonRequest"}
+insert_rich_link {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false} {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertRichLinkRequest"}
+created destination 1-5womyZBzoB8OAQ3dC4uE_lg4tSv5iZYypVmnKAcSvI
+created resource 1E19b_vilmo1hSqWg0dXlSSATsKt5rLy-EydEXAz_JwQ
+insert_person {"location":{"index":1}} revision returned, matches GET: true self person indices [ 1 ] target rich link indices []
+insert_person {"endOfSegmentLocation":{}} revision returned, matches GET: true self person indices [ 1, 2 ] target rich link indices []
+insert_rich_link {"location":{"index":1}} revision returned, matches GET: true self person indices [ 2, 3 ] target rich link indices [ 1 ]
+insert_rich_link {"endOfSegmentLocation":{}} revision returned, matches GET: true self person indices [ 2, 3 ] target rich link indices [ 1, 4 ]
+1-5womyZBzoB8OAQ3dC4uE_lg4tSv5iZYypVmnKAcSvI cleanup GET 404
+1E19b_vilmo1hSqWg0dXlSSATsKt5rLy-EydEXAz_JwQ cleanup GET 404
+
+Reproduction script for .proof255/live.mjs
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js'
+import {service as drive} from '../dist/drive/service.js'
+import {service as docs} from '../dist/docs/service.js'
+import {loadAccounts} from '../dist/auth/accounts.js'
+import assert from 'node:assert/strict'
+const account='agents', d=await drive.client(account), g=await docs.client(account)
+const email=loadAccounts().find(a=>a.label===account).email
+assert(email && email===(await d.about.get({fields:'user(emailAddress)'})).data.user.emailAddress)
+const c=new Client({name:'docs-test',version:'1'}), ids=[]
+async function call(name,args){
+ const r=await c.callTool({name,arguments:args})
+ if(r.isError) throw Error(name+' '+r.content[0].text.replaceAll(email,'[self]').slice(0,220))
+ return r.structuredContent
+}
+try {
+ await c.connect(new StdioClientTransport({command:'node',args:['dist/docs/index.js'],env:{...process.env,GOOGLE_MCP_ACCOUNT:account},stderr:'ignore'}))
+ const {tools}=await c.listTools()
+ console.log('Docs tools',tools.length)
+ for(const t of tools.filter(t=>['insert_person','insert_rich_link'].includes(t.name))) console.log(t.name,JSON.stringify(t.annotations),JSON.stringify(t._meta))
+ for(const role of ['destination','resource']){
+ const {documentId}=await call('create_document',{title:'255 '+role+' '+crypto.randomUUID()})
+ assert(documentId); ids.push(documentId); console.log('created',role,documentId)
+ }
+ const [documentId,target]=ids,uri='https://docs.google.com/document/d/'+target+'/edit'
+ for(const [name,prop] of [['insert_person',{email}],['insert_rich_link',{uri}]]){
+ for(const address of [{location:{index:1}},{endOfSegmentLocation:{}}]){
+ const receipt=await call(name,{documentId,...prop,...address})
+ assert(receipt.documentId===documentId && receipt.revisionId)
+ const {data}=await g.documents.get({documentId})
+ const parts=data.body.content.flatMap(p=>p.paragraph?.elements??[])
+ console.log(name,JSON.stringify(address),'revision returned, matches GET:',receipt.revisionId===data.revisionId,'self person indices',parts.filter(p=>p.person?.personProperties?.email===email).map(p=>p.startIndex),'target rich link indices',parts.filter(p=>p.richLink?.richLinkProperties?.uri?.includes(target)).map(p=>p.startIndex))
+ }
+ }
+} catch(e){console.log(e.message);process.exitCode=1}
+finally{
+ for(const fileId of ids){
+ try{await d.files.delete({fileId});await d.files.get({fileId});process.exitCode=1}
+ catch(e){console.log(fileId,'cleanup GET',e.response?.status);if(e.response?.status!==404)process.exitCode=1}
+ }
+ await c.close()
+}

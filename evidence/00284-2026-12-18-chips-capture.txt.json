@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "docs",
+    "capture"
+  ],
+  "covered_paths": [
+    "src/docs/methods/insert_person/",
+    "src/docs/methods/insert_rich_link/",
+    "src/docs/entities/ChipInsertion.ts",
+    "src/docs/entities/Location.ts",
+    "src/docs/lib/address.ts",
+    "src/docs/lib/batch.ts",
+    "src/docs/methods/registry.ts"
+  ],
+  "capture_commit": "97093eb113f65109c0a7e14ef51fd76c062705e2",
+  "capture_method": "bun .proof255/capture.ts",
+  "content_hash": "sha256:66b52cbc08f0094ec549d3621cc777dd3ecc5b859abf208b4914f579a2bce6ed"
+}
