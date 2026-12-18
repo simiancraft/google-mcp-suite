@@ -64,7 +64,12 @@ export function mimeTypeForExtension(filename: string): string {
  * lines because the builder emits the string verbatim and an unfolded
  * multi-megabyte line breaks the RFC 5322 line-length limit.
  */
-export type MimeAttachment = { filename: string; contentType: string; data: string };
+export type MimeAttachment = {
+  filename: string;
+  contentType: string;
+  data: string;
+  inline?: boolean;
+};
 
 /** Fold a base64 string to 76-character CRLF-separated lines (RFC 2045 §6.8). */
 export function foldBase64(base64: string): string {

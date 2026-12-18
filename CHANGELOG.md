@@ -1,3 +1,14 @@
+## [1.43.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.0...v1.43.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** classify MIME parts by disposition to prevent duplicate files ([61d23cb](https://github.com/simiancraft/google-mcp-suite/commit/61d23cbaa5d68de76b1daa510b003978f99b9f88))
+* **gmail:** skip profile reads for unsigned thread replies and check image sources ([499cb8e](https://github.com/simiancraft/google-mcp-suite/commit/499cb8ee5e1fec94bdba5723bf9e97ee8a0c8497))
+
+### Refactoring
+
+* **gmail:** stage GA send_message for the joint tool switch ([bf79546](https://github.com/simiancraft/google-mcp-suite/commit/bf7954656921fbe7464a8ddad73ec1d490f7a713)), references [#303](https://github.com/simiancraft/google-mcp-suite/issues/303)
+
 ## [1.43.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.42.0...v1.43.0) (2026-12-18)
 
 ### Features
