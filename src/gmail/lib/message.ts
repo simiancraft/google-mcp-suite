@@ -16,7 +16,7 @@ import { encodeQuotedPrintable } from './quoted-printable.js';
  * sender controls header names, and `__proto__` must land as plain data, not a
  * prototype write.
  */
-function headerMap(payload?: gmail_v1.Schema$MessagePart): Record<string, string> {
+export function headerMap(payload?: gmail_v1.Schema$MessagePart): Record<string, string> {
   const map: Record<string, string> = Object.create(null);
   for (const header of payload?.headers ?? []) {
     if (header.name && header.value) {
@@ -256,6 +256,7 @@ export function buildMessageBytes(args: {
   body?: Optional<string>;
   htmlBody?: Optional<string>;
   inReplyTo?: Optional<string>;
+  references?: Optional<string>;
   attachments?: Optional<MimeAttachment[]>;
 }): Buffer {
   // Strip CR/LF and control characters from every header-bound field: a line
@@ -273,9 +274,11 @@ export function buildMessageBytes(args: {
   // Subject is a required header for the builder; default to empty when omitted.
   msg.setSubject(stripBreaks(args.subject ?? ''));
   if (args.inReplyTo) {
-    const inReplyTo = stripBreaks(args.inReplyTo);
-    msg.setHeader('In-Reply-To', inReplyTo);
-    msg.setHeader('References', inReplyTo);
+    msg.setHeader('In-Reply-To', stripBreaks(args.inReplyTo));
+  }
+  const references = args.references ?? args.inReplyTo;
+  if (references) {
+    msg.setHeader('References', stripBreaks(references));
   }
   // The builder emits part data verbatim, so text parts arrive here already
   // quoted-printable: an unencoded body line longer than RFC 5322's 998
