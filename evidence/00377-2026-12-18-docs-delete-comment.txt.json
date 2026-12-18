@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "backend",
+    "tests",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/**",
+    "README.md",
+    "ADOPTING.md",
+    ".github/workflows/**",
+    "src/**/*.test.ts"
+  ],
+  "capture_commit": "3da18d87326b7f7a6660c5664fa25cf5e296a092",
+  "capture_method": "Run embedded registry probe with bun -e, then compare excerpts from bun test src/docs and bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:e3b4608cd938ed68f2ead418e7706efeabeb8713f31bd3e4f58a6b9b9bdd63eb"
+}
