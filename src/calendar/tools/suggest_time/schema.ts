@@ -10,10 +10,14 @@ export const schema = {
       ),
     startTime: z
       .string()
-      .describe('The start of the interval for the query, as an ISO 8601 timestamp.'),
+      .describe(
+        'The start of the interval for the query, as an ISO 8601 timestamp with an offset or Z.',
+      ),
     endTime: z
       .string()
-      .describe('The end of the interval for the query, as an ISO 8601 timestamp.'),
+      .describe(
+        'The end of the interval for the query, as an ISO 8601 timestamp with an offset or Z.',
+      ),
     timeZone: z
       .string()
       .optional()
