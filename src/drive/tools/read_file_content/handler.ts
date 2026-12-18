@@ -98,8 +98,7 @@ async function listThreads(drive: drive_v3.Drive, fileId: string) {
       const headPost = post(comment);
       threads.push({
         commentId: headPost.postId,
-        status:
-          comment.resolved == null ? 'STATUS_UNSPECIFIED' : comment.resolved ? 'RESOLVED' : 'OPEN',
+        status: comment.resolved ? 'RESOLVED' : 'OPEN',
         headPost,
         replies: (comment.replies ?? []).filter((reply) => !reply.deleted).map(post),
       });

@@ -136,7 +136,7 @@ describe('read_file_content', () => {
           replies: [{ postId: 'R1', content: 'Today', authorName: 'Sam', modifiedTime }],
         },
         { commentId: 'C2', status: 'RESOLVED', headPost: { postId: 'C2' }, replies: [] },
-        { commentId: 'C3', status: 'STATUS_UNSPECIFIED', headPost: { postId: 'C3' }, replies: [] },
+        { commentId: 'C3', status: 'OPEN', headPost: { postId: 'C3' }, replies: [] },
       ],
     });
   });

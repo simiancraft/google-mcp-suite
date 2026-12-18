@@ -54,6 +54,8 @@ its contracts through REST v3, which cannot do everything those backends do:
   so `[comment:ID]` references follow the text in thread order. Each ID
   matches a thread's `commentId` and initial `postId`. The head post uses
   the REST comment's `modifiedTime`, which can include reply activity.
+  A missing or false `resolved` flag means `OPEN`. Resolve and reopen actions
+  remain in `replies` even when they carry no text.
   Other types return `commentsNotSupported: true` only when requested.
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
