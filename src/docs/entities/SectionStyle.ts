@@ -16,7 +16,7 @@ export const SectionStyle = z.strictObject({
     .max(3)
     .optional()
     .describe(
-      'The columns the section contains, one entry per column (an empty object per column lets Docs compute equal widths). Sections can have at most three columns; when updating, providing an empty list restores the single-column layout, and omitting the field leaves the columns unchanged (the update mask is derived from the provided keys).',
+      'Provide up to three columns. Docs requires paddingEnd on each column. For equal widths, set paddingEnd on every entry and omit width. An empty list restores the single-column layout. Omit columnProperties to leave the columns unchanged.',
     ),
   columnSeparatorStyle: z
     .enum(['NONE', 'BETWEEN_EACH_COLUMN'])

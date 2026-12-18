@@ -23,7 +23,7 @@ export const schema = {
         { message: 'A widthType of FIXED_WIDTH requires the width field.' },
       )
       .describe(
-        'The table column properties to update. At least one field must be provided; the update mask is derived from the provided keys, so only those fields change.',
+        'The table column properties to update. Provide at least one field. The supplied keys determine the update mask.',
       ),
   }),
   output: BatchUpdateReceipt,
