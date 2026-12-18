@@ -17,6 +17,7 @@ import { delete_tab } from './delete_tab/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
+import { insert_comment } from './insert_comment/index.js';
 import { insert_date } from './insert_date/index.js';
 import { insert_inline_image } from './insert_inline_image/index.js';
 import { insert_page_break } from './insert_page_break/index.js';
@@ -60,6 +61,8 @@ export const methods = {
   add_document_tab,
   update_document_tab_properties,
   delete_tab,
+  // comments
+  insert_comment,
   // text editing (curated batchUpdate requests)
   insert_text,
   insert_date,

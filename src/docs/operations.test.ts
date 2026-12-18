@@ -11,7 +11,7 @@ describe('docs operations', () => {
     instructions,
     groups: [{ kind: 'REST Method', operations: methods }],
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 42 },
+    counts: { methods: 43 },
     readOnly: ['get_document'],
     destructive: [
       'delete_tab',
@@ -40,6 +40,7 @@ describe('docs operations', () => {
       'delete_content_range',
       'delete_table_column',
       'delete_table_row',
+      'insert_comment',
       'insert_date',
       'insert_inline_image',
       'insert_page_break',
@@ -77,6 +78,7 @@ describe('curated revision controls', () => {
     delete_tab: { tabId: 't.1' },
     delete_table_column: { tableCellLocation },
     delete_table_row: { tableCellLocation },
+    insert_comment: { content: 'Review', range },
     insert_date: { dateElementProperties: { timestamp: '2028-02-29T00:00:00Z' } },
     insert_inline_image: { uri },
     insert_page_break: {},
@@ -128,12 +130,18 @@ describe('curated revision controls', () => {
           documents: {
             batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
               calls.push(params);
-              return { data: { writeControl: { requiredRevisionId: 'rev-2' } } };
+              return {
+                data: {
+                  commentUpdateState: 'NO_UPDATES_REQUESTED',
+                  writeControl: { requiredRevisionId: 'rev-2' },
+                },
+              };
             },
           },
         } as unknown as docs_v1.Docs;
         const result = await handler(docs, args as never);
         expect(schema.output.parse(result).revisionId).toBe('rev-2');
+        if (name !== 'insert_comment') expect(result).not.toHaveProperty('commentUpdateState');
         expect(calls).toHaveLength(1);
         const body = calls[0]?.requestBody;
         expect(body?.requests).toHaveLength(1);

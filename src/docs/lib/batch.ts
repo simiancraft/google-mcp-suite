@@ -14,6 +14,7 @@ export async function applyUpdate(
   { documentId, writeControl }: BatchUpdateInput,
   request: docs_v1.Schema$Request,
 ): Promise<{
+  commentUpdateState: string | undefined;
   reply: docs_v1.Schema$Response | undefined;
   documentId: string;
   revisionId: string | undefined;
@@ -23,6 +24,7 @@ export async function applyUpdate(
     requestBody: { requests: [request], ...(writeControl && { writeControl }) },
   });
   return {
+    commentUpdateState: data.commentUpdateState ?? undefined,
     reply: data.replies?.[0],
     documentId: data.documentId ?? documentId,
     revisionId: data.writeControl?.requiredRevisionId ?? undefined,

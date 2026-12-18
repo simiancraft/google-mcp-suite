@@ -11,7 +11,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-42 operations cover document reads and creation (`get_document`,
+43 operations cover document reads and creation (`get_document`,
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -26,7 +26,14 @@ and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
 read each tab's body and segments under `documentTab`.
 
-Edits by range or location use the first tab. To target
+Use `insert_comment` with `documentId`, plain-text `content`, and a UTF-16
+`range` such as `{"tabId":"t.2","startIndex":1,"endIndex":6}`. Omit `tabId`
+for the first tab or add `segmentId` for a header, footer, or footnote.
+Supply `assigneeEmailAddress` to assign the comment. Check `commentUpdateState`
+when present. Google can report `ALL_FAILED_UNKNOWN_REASON` without returning
+a `commentThread`. A returned thread includes the head post and ordered replies.
+
+Other edits by range or location use the first tab. To target
 another tab, pass `tabId` to `update_document_style`, `update_named_style`,
 `delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
 

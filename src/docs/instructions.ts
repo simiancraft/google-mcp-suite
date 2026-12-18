@@ -27,7 +27,8 @@ export const instructions =
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
   'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
   'childTabs with tabId, title, and indexed content under documentTab. ' +
-  'Edits by range or location use the first tab. ' +
+  'Use insert_comment with content and a range (optional range.tabId). Check commentUpdateState. ' +
+  'Other edits by range or location use the first tab. ' +
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +

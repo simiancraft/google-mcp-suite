@@ -11,12 +11,12 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 42)
+## Methods: REST reference (`methods/`, 43)
 
 The server exposes `documents.get` and `documents.create` directly and
-wraps 40 request types from `documents.batchUpdate` as separate operations.
+wraps 41 request types from `documents.batchUpdate` as separate operations.
 Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client also defines comment, suggestion, and dropdown requests
+The Google client defines additional comment, suggestion, and dropdown requests
 outside this set.
 
 Each edit accepts an optional `writeControl` with exactly one of
@@ -27,6 +27,7 @@ an unguarded retry. Successful edits return the new `revisionId` when supplied.
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
+| documents.batchUpdate (comments) | `insert_comment` (`insertComment`) |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
@@ -73,8 +74,8 @@ style updates remain set-only.
 ## Targeting tabs and segments
 
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
-or delete it and its children. Edits by range or location target the first
-tab. Other writes accept request-level selectors.
+or delete it and its children. Only `insert_comment` accepts `range.tabId`.
+Other edits by range or location target the first tab. Other writes accept request-level selectors.
 
 - `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
   `replace_image`, and `delete_positioned_object` accept `tabId` and default
