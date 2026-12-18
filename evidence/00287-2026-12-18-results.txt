@@ -1,0 +1,27 @@
+005286eb70da5347595c701d9f6abf40201120bc
+$ bun - < 00287-2026-12-18-capture.js
+{"documentId":"D1","requestBody":{"requests":[{"updateDocumentStyle":{"documentStyle":{"marginTop":{"magnitude":72,"unit":"PT"},"marginBottom":{"magnitude":36,"unit":"PT"}},"fields":"marginTop,marginBottom"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"updateDocumentStyle":{"tabId":"t2","documentStyle":{"marginTop":{"magnitude":72,"unit":"PT"},"marginBottom":{"magnitude":36,"unit":"PT"}},"fields":"marginTop,marginBottom"}}]}}
+update_document_style 4 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"deleteHeader":{"headerId":"h1"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteHeader":{"tabId":"t2","headerId":"h1"}}]}}
+delete_header 4 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"deleteFooter":{"footerId":"f1"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteFooter":{"tabId":"t2","footerId":"f1"}}]}}
+delete_footer 4 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"replaceImage":{"imageObjectId":"i1","uri":"https://example.test/i.png"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceImage":{"tabId":"t2","imageObjectId":"i1","uri":"https://example.test/i.png"}}]}}
+replace_image 4 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"deletePositionedObject":{"objectId":"p1"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deletePositionedObject":{"tabId":"t2","objectId":"p1"}}]}}
+delete_positioned_object 4 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"replaceAllText":{"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceAllText":{"tabsCriteria":{"tabIds":["t2","t3"]},"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}]}}
+replace_all_text 7 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"namedRangeId":"n1"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"tabsCriteria":{"tabIds":["t2","t3"]},"namedRangeId":"n1"}}]}}
+delete_named_range 7 malformed selectors rejected
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"namedRangeName":"summary","text":"new"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"tabsCriteria":{"tabIds":["t2","t3"]},"namedRangeName":"summary","text":"new"}}]}}
+replace_named_range_content 7 malformed selectors rejected
+exit 0

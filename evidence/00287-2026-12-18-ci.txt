@@ -1,0 +1,16 @@
+005286eb70da5347595c701d9f6abf40201120bc
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+(pass) delete_footer > rejects malformed tabId [0.04ms]
+(pass) delete_header > rejects malformed tabId [0.04ms]
+(pass) delete_named_range > rejects malformed tabsCriteria [0.10ms]
+(pass) delete_positioned_object > rejects malformed tabId [0.04ms]
+(pass) replace_all_text > rejects malformed tabsCriteria [0.06ms]
+(pass) replace_image > rejects malformed tabId [0.03ms]
+(pass) replace_named_range_content > rejects malformed tabsCriteria [0.06ms]
+(pass) update_document_style > rejects malformed tabId [0.03ms]
+ 1262 pass
+ 0 fail
+ 19384 expect() calls
+Ran 1262 tests across 322 files. [3.26s]
+exit 0
