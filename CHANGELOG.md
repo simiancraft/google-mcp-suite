@@ -1,3 +1,9 @@
+## [1.33.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.32.0...v1.33.0) (2026-12-18)
+
+### Features
+
+* **docs:** reset selected text, paragraph, and table cell styles ([57af71b](https://github.com/simiancraft/google-mcp-suite/commit/57af71b285936a18a1eed2c7af5ee2199fa48cb8))
+
 ## [1.32.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.31.0...v1.32.0) (2026-12-18)
 
 ### Features
