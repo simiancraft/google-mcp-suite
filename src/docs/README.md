@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 46 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 47 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,11 +9,11 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-47 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
+48 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
-tabs, tables, and named ranges, and work with headers, footers, footnotes,
+tabs, dropdown definitions, tables, and named ranges, and work with headers, footers, footnotes,
 and images.
 
 Use `read_doc` with a `documentId` for document JSON under `content`, including
@@ -28,6 +28,18 @@ and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
 read each tab's body and segments under `documentTab`.
 
+Use `insert_comment` with `documentId`, plain-text `content`, and a UTF-16
+`range` such as `{"tabId":"t.2","startIndex":1,"endIndex":6}`. Omit `tabId`
+for the first tab or add `segmentId` for a header, footer, or footnote.
+Supply `assigneeEmailAddress` to assign the comment. Check `commentUpdateState`
+when present. Google can report `ALL_FAILED_UNKNOWN_REASON` without returning
+a `commentThread`. A returned thread can include a head post and ordered replies.
+
+Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
+paragraph keeps its flattened `text` and exposes `paragraphStyle` and
+`textRuns`. Use each run's UTF-16 range to target its `content`. A missing
+`textStyle` means Docs supplied no run formatting.
+
 With `includeTabsContent` enabled, each tab's `documentTab.dropdownDefinitions`
 maps definition IDs to titles, options, and suggested property changes.
 Use `create_dropdown_definition` with 2 to 50 options. Pass its
@@ -36,8 +48,15 @@ Use `create_dropdown_definition` with 2 to 50 options. Pass its
 To change options, supply the complete list and use `selectedOptionIdReplacements`
 to map removed selections to surviving option IDs.
 
-Edits by range or location use the first tab. To target
-another tab, pass `tabId` to `update_document_style`, `update_named_style`,
+Edits by range or location default to the first tab. To target another tab,
+set `tabId` inside the range or location, including
+`tableStartLocation` and `endOfSegmentLocation`. For methods with an optional
+`index`, pass `tabId` alongside `documentId` even when appending. For example,
+`insert_text` with `{"documentId":"D","tabId":"t.2","text":"Notes"}` appends
+to the body of tab `t.2`. For `create_header` and `create_footer`, supply
+`sectionBreakIndex` with `tabId`.
+
+You can also pass `tabId` to `update_document_style`, `update_named_style`,
 `delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
 
 `replace_all_text`, `delete_named_range`, and `replace_named_range_content`

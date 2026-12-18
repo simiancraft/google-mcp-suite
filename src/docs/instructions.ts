@@ -31,9 +31,13 @@ export const instructions =
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
   'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
   'childTabs with tabId, title, and indexed content under documentTab. ' +
+  'Use insert_comment with content and a range (optional range.tabId). Check commentUpdateState. ' +
   'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
   'with update_dropdown_definition_properties or delete_dropdown_definition on the same tabId (default first tab). ' +
-  'Edits by range or location use the first tab. ' +
+  'Ranges and locations default to the first tab. ' +
+  'Set tabId inside the range, tableStartLocation, location, or endOfSegmentLocation. ' +
+  'For inserts with an optional index, pass tabId alongside documentId even when appending. ' +
+  'create_header and create_footer require sectionBreakIndex with tabId. ' +
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +

@@ -24,13 +24,13 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 46)
+## Methods: REST reference (`methods/`, 47)
 
-The server exposes `documents.get` and `documents.create` directly and
-wraps 43 request types from `documents.batchUpdate` as separate operations.
-Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client also defines comment, suggestion, and dropdown chip requests
-outside this set.
+Two methods use `documents.get` to read document content or suggestion threads.
+One uses `documents.create` to create a document. The other 44 methods each send
+one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
+The Google client defines additional comment, suggestion, and dropdown chip
+requests outside this set.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
@@ -38,10 +38,17 @@ default (`EDIT` or `WRITE_MODE_UNSPECIFIED`). For revision control, choose eithe
 `requiredRevisionId` (require the latest revision) or `targetRevisionId`
 (merge changes since a recent revision). Revision errors propagate without
 an unguarded retry. Successful edits return the new `revisionId` when supplied.
+Each edit can also return the request's `suggestionResponse`.
+
+`insert_comment` anchors plain text to a UTF-16 range and accepts an optional
+`assigneeEmailAddress`. Only this edit reports `commentUpdateState` when supplied.
+Check it even if Docs returns no `commentThread`, since the batch can report
+a comment failure without a reply.
 
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `get_document_suggestions`, `create_document` |
+| documents.batchUpdate (comments) | `insert_comment` (`insertComment`) |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
@@ -89,8 +96,15 @@ style updates remain set-only.
 ## Targeting tabs and segments
 
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
-or delete it and its children. Edits by range or location target the first
-tab. Other writes accept request-level selectors.
+or delete it and its children. Ranges and locations default to the first tab.
+Set `tabId` inside the range, table start, or chip location to select another tab.
+For `insert_text`, `insert_date`, `insert_inline_image`, `insert_table`,
+`insert_page_break`, `insert_section_break`, and `create_footnote`, a top-level
+`tabId` goes into `location` with an index or `endOfSegmentLocation` without one.
+`create_header` and `create_footer` require `sectionBreakIndex` with `tabId`
+so both reach `sectionBreakLocation`.
+
+Other writes accept request-level selectors.
 
 - `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
   `replace_image`, and `delete_positioned_object` accept `tabId` and default
@@ -126,6 +140,12 @@ first tab's content at the document root. With `includeTabsContent: true`,
 `tabId`, title, and the same body and segment projection under `documentTab`
 when present. Body indices are local to each tab.
 
+Both views expose `documentStyle` and `namedStyles.styles` when supplied.
+Paragraphs in bodies, nested cells, and segments carry `paragraphStyle`
+and ordered `textRuns` with `startIndex`, `endIndex`, `content`, and optional
+`textStyle`. Non-text elements occupy space in flattened text only. Dimensions
+are in points. Reads preserve supplied styles without resolving inheritance.
+
 `get_document` accepts `suggestionsViewMode` to read suggestions inline or
 preview all suggestions accepted or rejected. Omission preserves Google's
 access-based default. Text and indices reflect the requested view, and
@@ -158,7 +178,7 @@ content).
   do not appear in the curated write entity.
 - **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
   for reading only. No batch request sets tab stops (issue #251).
-- **Styles and objects.** `get_document` omits styles, inline objects, and
+- **Objects.** `get_document` omits inline objects and
   positioned objects in both views. See issue #36.
 
 ## Deferred
@@ -166,6 +186,6 @@ content).
 Tracked as issues, not missing by accident:
 
 - **Section style fields** with unclear write support remain in issue #35.
-- **Rich document structure in reads** (styles and objects): issue
+- **Inline and positioned objects in reads** remain in issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).

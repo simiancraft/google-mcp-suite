@@ -1,10 +1,12 @@
 import { z } from 'zod';
 import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
+import { Location } from '../../entities/Location.js';
 
 export const schema = {
   input: z.strictObject({
     ...BatchUpdateInput.shape,
+    tabId: Location.shape.tabId,
     sectionType: z
       .enum(['NEXT_PAGE', 'CONTINUOUS'])
       .describe(

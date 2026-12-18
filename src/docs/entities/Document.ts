@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DropdownDefinition } from './DropdownDefinition.js';
+import { NamedStyles, ReadDocumentStyle } from './ReadStyle.js';
 import { StructuralElement } from './StructuralElement.js';
 
 /**
@@ -23,6 +24,8 @@ export type SegmentContent = z.infer<typeof SegmentContent>;
 
 /** Indexed body and segments shared by the first-tab view and each DocumentTab. */
 const DocumentContent = z.object({
+  documentStyle: ReadDocumentStyle.optional().describe('Page and layout properties for this tab.'),
+  namedStyles: NamedStyles.optional().describe('Named styles defined for this tab.'),
   dropdownDefinitions: z
     .record(z.string(), DropdownDefinition)
     .optional()

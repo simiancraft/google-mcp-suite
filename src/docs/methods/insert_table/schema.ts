@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
+import { Location } from '../../entities/Location.js';
 
 export const schema = {
   input: z
     .strictObject({
       ...BatchUpdateInput.shape,
+      tabId: Location.shape.tabId,
       rows: z.number().int().min(1).describe('The number of rows in the table.'),
       columns: z.number().int().min(1).describe('The number of columns in the table.'),
       index: z
