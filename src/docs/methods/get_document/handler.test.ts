@@ -198,3 +198,68 @@ describe('get_document', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 });
+
+it('reads definitions and suggested changes alongside indexed tab content', async () => {
+  const captured: Captured = {};
+  const params = {
+    documentId: 'D1',
+    includeTabsContent: true,
+    suggestionsViewMode: 'SUGGESTIONS_INLINE',
+  };
+  const dropdownDefinitions = {
+    'kix.status': {
+      dropdownDefinitionId: 'kix.status',
+      dropdownDefinitionProperties: {
+        title: 'Status',
+        options: [
+          {
+            optionId: 'dropdownItem.open',
+            displayValue: 'Open',
+            textStyle: { backgroundColor: { color: { rgbColor: { red: 1 } } } },
+          },
+          { optionId: 'dropdownItem.done', displayValue: 'Done' },
+        ],
+      },
+      suggestedInsertionId: 'insert',
+      suggestedDeletionId: 'delete',
+      suggestedDropdownDefinitionPropertiesChanges: {
+        s1: {
+          dropdownDefinitionProperties: { title: 'Stage' },
+          dropdownDefinitionPropertiesSuggestionState: {
+            titleSuggested: true,
+            optionsSuggested: false,
+          },
+        },
+      },
+    },
+  };
+  const block = {
+    startIndex: 1,
+    endIndex: 2,
+    paragraph: { elements: [{ textRun: { content: 'A' } }] },
+  };
+  const docs = fakeDocs(captured, {
+    documentId: 'D1',
+    tabs: [
+      {
+        documentTab: {
+          dropdownDefinitions,
+          body: { content: [block] },
+          headers: { h: { content: [block] } },
+        },
+      },
+      { documentTab: { body: { content: [] } } },
+    ],
+  });
+  const result = schema.output.parse(await handler(docs, schema.input.parse(params)));
+  expect(captured.params).toStrictEqual(params);
+  const content: StructuralElement[] = [
+    { startIndex: 1, endIndex: 2, type: 'paragraph', text: 'A' },
+  ];
+  expect(result.tabs?.[0]?.documentTab).toEqual({
+    dropdownDefinitions,
+    content,
+    headers: { h: { content } },
+  });
+  expect(result.tabs?.[1]?.documentTab).not.toHaveProperty('dropdownDefinitions');
+});

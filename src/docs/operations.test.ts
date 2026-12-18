@@ -16,9 +16,10 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 43 },
+    counts: { tools: 1, methods: 46 },
     readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'delete_dropdown_definition',
       'delete_tab',
       'delete_content_range',
       'delete_footer',
@@ -38,6 +39,7 @@ describe('docs operations', () => {
     nonIdempotent: [
       'add_document_tab',
       'create_document',
+      'create_dropdown_definition',
       'create_footer',
       'create_footnote',
       'create_header',
@@ -67,6 +69,16 @@ describe('curated revision controls', () => {
   const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
   const uri = 'https://example.com/image.png';
   const edits = {
+    delete_dropdown_definition: { dropdownDefinitionId: 'kix.ab' },
+    update_dropdown_definition_properties: {
+      dropdownDefinitionId: 'kix.ab',
+      dropdownDefinitionProperties: { title: 'Status' },
+    },
+    create_dropdown_definition: {
+      dropdownDefinition: {
+        dropdownDefinitionProperties: { options: [{ displayValue: 'A' }, { displayValue: 'B' }] },
+      },
+    },
     add_document_tab: {},
     create_footer: { type: 'DEFAULT' },
     create_footnote: {},
@@ -150,4 +162,76 @@ describe('curated revision controls', () => {
       }
     });
   }
+});
+
+it('manages a dropdown option set in one tab using the returned definition ID', async () => {
+  const documentId = 'doc';
+  const tabId = 't.2';
+  const dropdownDefinitionId = 'kix.created_207';
+  const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
+  const docs = {
+    documents: {
+      batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
+        calls.push(params);
+        return {
+          data: {
+            replies:
+              calls.length === 1
+                ? [{ createDropdownDefinition: { dropdownDefinition: { dropdownDefinitionId } } }]
+                : [{}],
+            writeControl: { requiredRevisionId: `rev-${calls.length}` },
+          },
+        };
+      },
+    },
+  } as unknown as docs_v1.Docs;
+  const create = methods.create_dropdown_definition;
+  const keep = {
+    optionId: 'dropdownItem.done',
+    displayValue: 'Done',
+    textStyle: { foregroundColor: { color: { rgbColor: { green: 1 } } } },
+  };
+  const dropdownDefinition = {
+    dropdownDefinitionProperties: {
+      title: 'Status',
+      options: [{ optionId: 'dropdownItem.open', displayValue: 'Open' }, keep],
+    },
+  };
+  const created = create.schema.output.parse(
+    await create.handler(
+      docs,
+      create.schema.input.parse({ documentId, tabId, dropdownDefinition }),
+    ),
+  );
+  expect(created).toStrictEqual({ documentId, revisionId: 'rev-1', dropdownDefinitionId });
+  const target = { tabId, dropdownDefinitionId: created.dropdownDefinitionId };
+  const update = methods.update_dropdown_definition_properties;
+  const changes = {
+    dropdownDefinitionProperties: { options: [keep, { displayValue: 'Closed' }] },
+    selectedOptionIdReplacements: { 'dropdownItem.open': 'dropdownItem.done' },
+  };
+  const updated = update.schema.output.parse(
+    await update.handler(docs, update.schema.input.parse({ documentId, ...target, ...changes })),
+  );
+  expect(updated).toStrictEqual({ documentId, revisionId: 'rev-2' });
+  const remove = methods.delete_dropdown_definition;
+  const deleted = remove.schema.output.parse(
+    await remove.handler(docs, remove.schema.input.parse({ documentId, ...target })),
+  );
+  expect(deleted).toStrictEqual({ documentId, revisionId: 'rev-3' });
+  expect(calls).toStrictEqual([
+    {
+      documentId,
+      requestBody: { requests: [{ createDropdownDefinition: { tabId, dropdownDefinition } }] },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          { updateDropdownDefinitionProperties: { ...target, ...changes, fields: 'options' } },
+        ],
+      },
+    },
+    { documentId, requestBody: { requests: [{ deleteDropdownDefinition: target }] } },
+  ]);
 });

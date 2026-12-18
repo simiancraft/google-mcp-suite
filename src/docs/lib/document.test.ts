@@ -179,3 +179,42 @@ describe('projectDocument', () => {
     expect(projected.footnotes).toBeUndefined();
   });
 });
+
+it('keeps definitions without suggestions scoped to their child tab', () => {
+  const result = projectDocument({
+    tabs: [
+      {
+        childTabs: [
+          {
+            documentTab: {
+              dropdownDefinitions: {
+                'kix.child': {
+                  dropdownDefinitionId: 'kix.child',
+                  dropdownDefinitionProperties: {
+                    title: null,
+                    options: [
+                      { displayValue: 'Yes', textStyle: { backgroundColor: {} } },
+                      { displayValue: 'No' },
+                    ],
+                  },
+                  suggestedDropdownDefinitionPropertiesChanges: null,
+                },
+              },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  expect(result.tabs?.[0]?.childTabs?.[0]?.documentTab?.dropdownDefinitions).toEqual({
+    'kix.child': {
+      dropdownDefinitionId: 'kix.child',
+      dropdownDefinitionProperties: {
+        options: [
+          { displayValue: 'Yes', textStyle: { backgroundColor: {} } },
+          { displayValue: 'No' },
+        ],
+      },
+    },
+  });
+});

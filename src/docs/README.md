@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 43 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 46 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-44 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
+47 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -27,6 +27,14 @@ and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `get_document` reads the first tab by default. Set `includeTabsContent` to
 `true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
 read each tab's body and segments under `documentTab`.
+
+With `includeTabsContent` enabled, each tab's `documentTab.dropdownDefinitions`
+maps definition IDs to titles, options, and suggested property changes.
+Use `create_dropdown_definition` with 2 to 50 options. Pass its
+`dropdownDefinitionId` to `update_dropdown_definition_properties` or
+`delete_dropdown_definition`. Use the same `tabId` throughout (default first tab).
+To change options, supply the complete list and use `selectedOptionIdReplacements`
+to map removed selections to surviving option IDs.
 
 Edits by range or location use the first tab. To target
 another tab, pass `tabId` to `update_document_style`, `update_named_style`,

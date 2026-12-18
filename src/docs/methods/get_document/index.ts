@@ -7,11 +7,11 @@ import { schema } from './schema.js';
  * text plus UTF-16 index ranges, which is what edit targeting needs, and the
  * header, footer, and footnote segments keyed by the segmentId writes
  * address them with. The selected view affects the returned text and
- * indices. The projection omits suggestion metadata.
+ * indices. Dropdown definitions include their suggested changes.
  */
 export const get_document = docsOperation({
   description:
-    'Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges, and its headers, footers, and footnotes keyed by the segmentId that addresses them. Set includeTabsContent to true for the full tab tree with per-tab indices. The default reads the first tab. Set suggestionsViewMode to SUGGESTIONS_INLINE for edit indices. Preview indices can differ.',
+    'Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges, and its headers, footers, and footnotes keyed by the segmentId that addresses them. Set includeTabsContent to true for the full tab tree with per-tab indices and dropdownDefinitions keyed by ID. The default reads the first tab. Set suggestionsViewMode to SUGGESTIONS_INLINE for edit indices. Preview indices can differ.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,
