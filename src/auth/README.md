@@ -100,6 +100,19 @@ Only one callback completes a flow. Once a request with the right `state`
 starts exchanging its code, any later request to the callback gets 409, and an
 exchange still running when the flow times out writes no token.
 
+### Which account consented
+
+Before a token is saved, the consent reads the granted address with Gmail's
+`users.getProfile` (`identity.ts`) and holds it to the label's pin: its email
+in `accounts.json`, the label itself when it is an email, or an explicit login
+hint. A different address is refused with `<label> is pinned to <expected>,
+but consent was given as <granted>; nothing was saved`, so picking the wrong
+account in Google's chooser cannot bind another mailbox to the label. An alias
+with no pin is pinned to the granted address in the roster. When the address
+cannot be read (the Gmail API not enabled for the project, say), a pinned
+label is refused and an unpinned alias is saved unpinned. A response without
+a refresh token is refused too, and the previous token stays in place.
+
 ### One flow at a time
 
 A consent flow holds `tokens/.auth.lock` from before it binds the callback

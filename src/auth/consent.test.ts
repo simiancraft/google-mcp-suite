@@ -31,6 +31,18 @@ afterEach(() => {
 });
 
 const redirect = async () => 'http://127.0.0.1:8766/oauth2callback';
+
+/** Answer the granted-address read with `address`, or fail it when undefined. */
+function grantAs(address: string | undefined) {
+  return spyOn(OAuth2Client.prototype, 'request').mockImplementation((async () => {
+    if (address === undefined) throw new Error('Gmail API has not been used in project 1');
+    return { data: { emailAddress: address } };
+  }) as never);
+}
+
+function exchangeReturns(tokens: Record<string, string>) {
+  return spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({ tokens } as never);
+}
 const lockFile = () => path.join(dir, 'tokens', '.auth.lock');
 const tokenFile = (account: string) => path.join(dir, 'tokens', `${account}.json`);
 
@@ -65,9 +77,8 @@ describe('startConsent', () => {
   });
 
   it('saves the token once; a second completion is busy', async () => {
-    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
-      tokens: { access_token: 'a', refresh_token: 'r' },
-    } as never);
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    const profile = grantAs('X@Y.z');
     try {
       const consent = await startConsent({ account: 'alias', redirect, loginHint: 'x@y.z' });
       expect(new URL(consent.authUrl).searchParams.get('login_hint')).toBe('x@y.z');
@@ -81,13 +92,13 @@ describe('startConsent', () => {
       expect(existsSync(lockFile())).toBe(false);
     } finally {
       spy.mockRestore();
+      profile.mockRestore();
     }
   });
 
   it('writes through GOOGLE_MCP_TOKEN without a roster entry', async () => {
-    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
-      tokens: { access_token: 'a', refresh_token: 'r' },
-    } as never);
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    const profile = grantAs('x@y.z');
     process.env['GOOGLE_MCP_TOKEN'] = path.join(dir, 'single.json');
     try {
       const consent = await startConsent({ account: 'alias', redirect, loginHint: 'x@y.z' });
@@ -98,13 +109,86 @@ describe('startConsent', () => {
       expect(existsSync(path.join(dir, 'accounts.json'))).toBe(false);
     } finally {
       spy.mockRestore();
+      profile.mockRestore();
+    }
+  });
+
+  it('pins an alias seen for the first time to the granted address', async () => {
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    const profile = grantAs('granted@example.com');
+    try {
+      const consent = await startConsent({ account: 'work', redirect });
+      expect(await consent.complete('code')).toBe('saved');
+      expect(JSON.parse(readFileSync(path.join(dir, 'accounts.json'), 'utf8'))).toEqual([
+        { label: 'work', email: 'granted@example.com' },
+      ]);
+    } finally {
+      spy.mockRestore();
+      profile.mockRestore();
+    }
+  });
+
+  it('saves an unpinned alias unpinned when the address cannot be read', async () => {
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    const profile = grantAs(undefined);
+    try {
+      const consent = await startConsent({ account: 'work', redirect });
+      expect(await consent.complete('code')).toBe('saved');
+      expect(existsSync(tokenFile('work'))).toBe(true);
+      expect(existsSync(path.join(dir, 'accounts.json'))).toBe(false);
+    } finally {
+      spy.mockRestore();
+      profile.mockRestore();
+    }
+  });
+
+  it('refuses a pinned label whose granted address cannot be read or differs', async () => {
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    writeFileSync(
+      path.join(dir, 'accounts.json'),
+      JSON.stringify([{ label: 'work', email: 'pinned@example.com' }]),
+    );
+    const unreadable = grantAs(undefined);
+    try {
+      const consent = await startConsent({ account: 'work', redirect });
+      await expect(consent.complete('code')).rejects.toThrow(
+        'Could not confirm that work was authorized as pinned@example.com (Gmail API has not been used in project 1); nothing was saved.',
+      );
+    } finally {
+      unreadable.mockRestore();
+    }
+    const other = grantAs('other@example.com');
+    try {
+      const consent = await startConsent({ account: 'work', redirect });
+      await expect(consent.complete('code')).rejects.toThrow(
+        'work is pinned to pinned@example.com, but consent was given as other@example.com; nothing was saved. Authorize again and choose pinned@example.com.',
+      );
+      expect(existsSync(tokenFile('work'))).toBe(false);
+    } finally {
+      spy.mockRestore();
+      other.mockRestore();
+    }
+  });
+
+  it('saves nothing when the consent ends while the address is read', async () => {
+    const spy = exchangeReturns({ access_token: 'a', refresh_token: 'r' });
+    let consent: Awaited<ReturnType<typeof startConsent>> | undefined;
+    const profile = spyOn(OAuth2Client.prototype, 'request').mockImplementation((async () => {
+      consent?.cancel();
+      return { data: { emailAddress: 'me@example.com' } };
+    }) as never);
+    try {
+      consent = await startConsent({ account: 'me@example.com', redirect });
+      expect(await consent.complete('code')).toBe('expired');
+      expect(existsSync(tokenFile('me@example.com'))).toBe(false);
+    } finally {
+      spy.mockRestore();
+      profile.mockRestore();
     }
   });
 
   it('refuses a response without a refresh token and keeps the previous token', async () => {
-    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
-      tokens: { access_token: 'a' },
-    } as never);
+    const spy = exchangeReturns({ access_token: 'a' });
     try {
       const consent = await startConsent({ account: 'alias', redirect });
       writeFileSync(path.join(dir, 'tokens', 'alias.json'), '{"refresh_token":"old"}');

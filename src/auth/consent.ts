@@ -3,15 +3,18 @@
  * shared by every surface that runs one (the doctor's loopback callback, the
  * host's setup page). The surface owns how the redirect reaches it; this
  * module owns the consent lock, the authorization parameters, state, PKCE,
- * the timeout, the code exchange, the token write, and the roster entry.
+ * the timeout, the code exchange, the identity check, the token write, and
+ * the roster entry.
  */
 import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync } from 'node:fs';
-import { CodeChallengeMethod } from 'google-auth-library';
+import { CodeChallengeMethod, type Credentials } from 'google-auth-library';
+import { errorMessage } from '../lib/utils/error.js';
 import { writeJsonFile } from '../lib/utils/json.js';
-import { saveAccount } from './accounts.js';
+import { loadAccounts, saveAccount } from './accounts.js';
 import { type ClientSecret, loadClientSecret, oauthClient } from './client.js';
 import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
+import { grantedEmail } from './identity.js';
 import { acquireAuthLock } from './lock.js';
 
 export const AUTH_TIMEOUT_MS = 5 * 60 * 1000;
@@ -121,6 +124,42 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
     else rejectDone(error);
   }
 
+  /**
+   * The address the label is pinned to: its roster email, the label itself
+   * when it is an email, or an explicit login hint. Undefined for an alias
+   * seen for the first time, which the granted address then pins.
+   */
+  function pinnedEmail(): string | undefined {
+    const listed = loadAccounts().find((entry) => entry.label === account)?.email;
+    return listed ?? (account.includes('@') ? account : options.loginHint);
+  }
+
+  /**
+   * Read the granted Gmail address and hold it to the pin, so a mis-picked
+   * account in Google's chooser is refused instead of bound to the label.
+   * Returns the address to record, or undefined when an unpinned alias's
+   * address cannot be read (it is saved unpinned).
+   */
+  async function confirmIdentity(tokens: Credentials): Promise<string | undefined> {
+    const expected = pinnedEmail();
+    client.setCredentials(tokens);
+    let granted: string;
+    try {
+      granted = await grantedEmail(client);
+    } catch (error) {
+      if (expected === undefined) return undefined;
+      throw new Error(
+        `Could not confirm that ${account} was authorized as ${expected} (${errorMessage(error)}); nothing was saved.`,
+      );
+    }
+    if (expected !== undefined && granted.toLowerCase() !== expected.toLowerCase()) {
+      throw new Error(
+        `${account} is pinned to ${expected}, but consent was given as ${granted}; nothing was saved. Authorize again and choose ${expected}.`,
+      );
+    }
+    return expected ?? granted;
+  }
+
   async function complete(code: string): Promise<Completion> {
     if (settled || exchanging) return 'busy';
     exchanging = true;
@@ -137,6 +176,8 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
           `Google returned no refresh token for ${account}; nothing was saved. Authorize it again.`,
         );
       }
+      const granted = await confirmIdentity(tokens);
+      if (settled) return 'expired';
       mkdirSync(config.tokensDir, { recursive: true, mode: 0o700 });
       // mkdir's mode applies only on create; tighten a pre-existing dir so
       // token filenames (account labels) stay unreadable to other users.
@@ -148,7 +189,7 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
       // GOOGLE_MCP_TOKEN file lives outside tokens/, so it is no roster entry.
       if (config.tokenOverride === undefined) {
         saveAccount(
-          loginHint === undefined ? { label: account } : { label: account, email: loginHint },
+          granted === undefined ? { label: account } : { label: account, email: granted },
         );
       }
       settle();
