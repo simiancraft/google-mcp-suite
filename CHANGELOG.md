@@ -1,3 +1,9 @@
+## [1.54.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.0...v1.54.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** return empty results for label and unlabel operations ([681d150](https://github.com/simiancraft/google-mcp-suite/commit/681d150cde4312fbdf4a8b480a180c14512e49ea))
+
 ## [1.54.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.53.0...v1.54.0) (2026-12-18)
 
 ### Features
