@@ -1,3 +1,9 @@
+## [1.69.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.0...v1.69.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** align draft output and listing views with GA ([1007bfd](https://github.com/simiancraft/google-mcp-suite/commit/1007bfdd75b7bb8ad9041a2fc0921556a1832194))
+
 ## [1.69.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.68.0...v1.69.0) (2026-12-18)
 
 ### Features
