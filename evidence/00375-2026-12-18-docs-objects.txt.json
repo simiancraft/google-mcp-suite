@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "src/docs/CAPABILITIES.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/entities/Document.ts",
+    "src/docs/entities/ReadObject.ts",
+    "src/docs/entities/StructuralElement.ts",
+    "src/docs/lib/document.test.ts",
+    "src/docs/lib/document.ts",
+    "src/docs/lib/readObject.ts",
+    "src/docs/methods/get_document/handler.test.ts",
+    "src/docs/methods/get_document/index.ts"
+  ],
+  "capture_commit": "01d7f23144cf883714296b5deb68367350ef6b7b",
+  "capture_method": "bun test src/docs/methods/get_document src/docs/lib/document.test.ts and included preload observer",
+  "content_hash": "sha256:879485f126f6005bf629822da2f754b915dd358faca25faec3fe17d55876f7cd"
+}

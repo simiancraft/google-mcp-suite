@@ -1,0 +1,69 @@
+01d7f23144cf883714296b5deb68367350ef6b7b
+$ bun test src/docs/methods/get_document src/docs/lib/document.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.19ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.02ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.01ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [2.25ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.03ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.10ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.06ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included) [0.01ms]
+(pass) keeps definitions without suggestions scoped to their child tab [0.09ms]
+(pass) reads partial page layout, paragraph borders, tab stops, and linked text [1.92ms]
+(pass) keeps unresolved references in a segment without object maps [0.19ms]
+(pass) preserves chart links, border dimensions, and crop offsets while dropping unknown enums [0.11ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.81ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.28ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [1.26ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.13ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.04ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.30ms]
+(pass) get_document > survives a bare document [0.06ms]
+(pass) reads definitions and suggested changes alongside indexed tab content [0.87ms]
+(pass) reads legacy styles without merging runs or shifting UTF-16 offsets [0.84ms]
+(pass) keeps child styles local to the tab, nested cell, and header [0.32ms]
+(pass) resolves inline spans and paragraph anchors in the first tab and a nested tab cell [1.33ms]
+
+src/docs/methods/get_document_suggestions/handler.test.ts:
+(pass) get_document_suggestions > requests inline suggestions across tabs and preserves thread and reply order [0.87ms]
+(pass) get_document_suggestions > returns an empty list for omitted or empty suggestions [0.08ms]
+
+ 28 pass
+ 0 fail
+ 80 expect() calls
+Ran 28 tests across 3 files. [39.00ms]
+
+Parsed values with ID lookups (null means unresolved)
+bun test v1.4.4 (38afee6c8)
+{"location":"header","block":{"startIndex":0,"endIndex":2,"type":"paragraph","inlineObjectElements":[{"inlineObjectId":"i","startIndex":1,"endIndex":2}],"positionedObjectIds":["p"],"textRuns":[{"startIndex":0,"endIndex":1,"content":"a"}],"text":"a\uFFFC"},"inline":null,"anchors":[null]}
+{"location":"legacy body","block":{"startIndex":9,"endIndex":15,"type":"paragraph","inlineObjectElements":[{"inlineObjectId":"i","startIndex":11,"endIndex":13}],"positionedObjectIds":["p","missing"],"textRuns":[{"startIndex":9,"endIndex":11,"content":"😀"},{"startIndex":13,"endIndex":15,"content":"x\n"}],"text":"😀\uFFFC\uFFFCx\n"},"inline":{"objectId":"i","inlineObjectProperties":{"embeddedObject":{"title":"Photo","imageProperties":{"sourceUri":"https://example.org/photo","brightness":0},"size":{"width":72}}}},"anchors":[{"objectId":"p","positionedObjectProperties":{"embeddedObject":{"title":"Drawing","embeddedDrawingProperties":{}},"positioning":{"layout":"WRAP_TEXT","leftOffset":-4,"topOffset":0}}},null]}
+{"location":"child cell","block":{"startIndex":9,"endIndex":15,"type":"paragraph","inlineObjectElements":[{"inlineObjectId":"i","startIndex":11,"endIndex":13}],"positionedObjectIds":["p","missing"],"textRuns":[{"startIndex":9,"endIndex":11,"content":"😀"},{"startIndex":13,"endIndex":15,"content":"x\n"}],"text":"😀\uFFFC\uFFFCx\n"},"inline":{"objectId":"i","inlineObjectProperties":{"embeddedObject":{"title":"Photo","imageProperties":{"sourceUri":"https://example.org/photo","brightness":0},"size":{"width":72}}}},"anchors":[{"objectId":"p","positionedObjectProperties":{"embeddedObject":{"title":"Drawing","embeddedDrawingProperties":{}},"positioning":{"layout":"WRAP_TEXT","leftOffset":-4,"topOffset":0}}},null]}
+
+Reproduce with bun test --preload ./.proof/observe.ts src/docs/methods/get_document src/docs/lib/document.test.ts
+Contents of .proof/observe.ts
+import { schema } from '../src/docs/methods/get_document/schema.ts'
+import { StructuralElement } from '../src/docs/entities/StructuralElement.ts'
+for (const type of [schema.output, StructuralElement]) {
+  const parse = type.parse
+  type.parse = (...args) => {
+    const doc = parse(...args)
+    const child = doc.tabs?.[0]?.childTabs?.[0]?.documentTab
+    const view = child ?? doc
+    const block = child?.content?.[0]?.tableRows?.[0]?.cells[0]?.content[0] ?? doc.content?.[0] ?? doc
+    const id = block.inlineObjectElements?.[0]?.inlineObjectId
+    if (id === 'i') console.log(JSON.stringify({
+      location: child ? 'child cell' : doc.content ? 'legacy body' : 'header',
+      block, inline: view.inlineObjects?.[id] ?? null,
+      anchors: block.positionedObjectIds.map(key => view.positionedObjects?.[key] ?? null)
+    }).replaceAll('\uFFFC','\\uFFFC'))
+    return doc
+  }
+}
