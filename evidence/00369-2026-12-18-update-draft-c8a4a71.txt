@@ -1,0 +1,255 @@
+c8a4a7105c919de6b7f389aa930c7b2c81430277
+ src/gmail/tools/update_draft/handler.test.ts | 231 +++++++++++++++++++++++++++
+ src/gmail/tools/update_draft/handler.ts      |  75 +++++++++
+ src/gmail/tools/update_draft/index.ts        |  17 ++
+ src/gmail/tools/update_draft/schema.ts       |  26 +++
+ 4 files changed, 349 insertions(+)
+$ bun test --coverage --coverage-reporter=lcov (excerpt)
+bun test v1.4.4 (38afee6c8)
+src/gmail/tools/update_draft/handler.test.ts:
+(pass) matches the staged update_draft contract with no compose defaults [0.39ms]
+(pass) updates one list, preserves reply metadata and both bodies, and returns the refreshed GA Draft [0.79ms]
+(pass) keeps a plain-only draft plain when all fields are omitted [0.28ms]
+(pass) replaces with plain text alone and leaves quoted Drive links in history only [0.28ms]
+(pass) replaces with HTML alone, retaining active links and dropping stale ones [0.21ms]
+(pass) uses supplied plain text as the alternative and replaces subject, to, and bcc [0.30ms]
+(pass) surfaces a failed upload after stream consumption without retry or refresh [0.21ms]
+
+ 1609 pass
+ 0 fail
+ 23801 expect() calls
+Ran 1609 tests across 367 files. [3.27s]
+$ bun test src/gmail (excerpt)
+(pass) gmail operations > exposes the full surface (pinned counts) [0.09ms]
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.14ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [12.32ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.10ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.07ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) gmail operations > marks exactly the read-only operations [0.07ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) gmail operations > marks exactly the destructive operations [0.03ms]
+(pass) gmail operations > marks exactly the open-world operations [0.02ms]
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.28ms]
+
+ 391 pass
+ 0 fail
+ 13248 expect() calls
+Ran 391 tests across 97 files. [1324.00ms]
+$ bun test src/gmail/tools/update_draft (200 consecutive invocations, run number and totals)
+1  7 pass  0 fail
+2  7 pass  0 fail
+3  7 pass  0 fail
+4  7 pass  0 fail
+5  7 pass  0 fail
+6  7 pass  0 fail
+7  7 pass  0 fail
+8  7 pass  0 fail
+9  7 pass  0 fail
+10  7 pass  0 fail
+11  7 pass  0 fail
+12  7 pass  0 fail
+13  7 pass  0 fail
+14  7 pass  0 fail
+15  7 pass  0 fail
+16  7 pass  0 fail
+17  7 pass  0 fail
+18  7 pass  0 fail
+19  7 pass  0 fail
+20  7 pass  0 fail
+21  7 pass  0 fail
+22  7 pass  0 fail
+23  7 pass  0 fail
+24  7 pass  0 fail
+25  7 pass  0 fail
+26  7 pass  0 fail
+27  7 pass  0 fail
+28  7 pass  0 fail
+29  7 pass  0 fail
+30  7 pass  0 fail
+31  7 pass  0 fail
+32  7 pass  0 fail
+33  7 pass  0 fail
+34  7 pass  0 fail
+35  7 pass  0 fail
+36  7 pass  0 fail
+37  7 pass  0 fail
+38  7 pass  0 fail
+39  7 pass  0 fail
+40  7 pass  0 fail
+41  7 pass  0 fail
+42  7 pass  0 fail
+43  7 pass  0 fail
+44  7 pass  0 fail
+45  7 pass  0 fail
+46  7 pass  0 fail
+47  7 pass  0 fail
+48  7 pass  0 fail
+49  7 pass  0 fail
+50  7 pass  0 fail
+51  7 pass  0 fail
+52  7 pass  0 fail
+53  7 pass  0 fail
+54  7 pass  0 fail
+55  7 pass  0 fail
+56  7 pass  0 fail
+57  7 pass  0 fail
+58  7 pass  0 fail
+59  7 pass  0 fail
+60  7 pass  0 fail
+61  7 pass  0 fail
+62  7 pass  0 fail
+63  7 pass  0 fail
+64  7 pass  0 fail
+65  7 pass  0 fail
+66  7 pass  0 fail
+67  7 pass  0 fail
+68  7 pass  0 fail
+69  7 pass  0 fail
+70  7 pass  0 fail
+71  7 pass  0 fail
+72  7 pass  0 fail
+73  7 pass  0 fail
+74  7 pass  0 fail
+75  7 pass  0 fail
+76  7 pass  0 fail
+77  7 pass  0 fail
+78  7 pass  0 fail
+79  7 pass  0 fail
+80  7 pass  0 fail
+81  7 pass  0 fail
+82  7 pass  0 fail
+83  7 pass  0 fail
+84  7 pass  0 fail
+85  7 pass  0 fail
+86  7 pass  0 fail
+87  7 pass  0 fail
+88  7 pass  0 fail
+89  7 pass  0 fail
+90  7 pass  0 fail
+91  7 pass  0 fail
+92  7 pass  0 fail
+93  7 pass  0 fail
+94  7 pass  0 fail
+95  7 pass  0 fail
+96  7 pass  0 fail
+97  7 pass  0 fail
+98  7 pass  0 fail
+99  7 pass  0 fail
+100  7 pass  0 fail
+101  7 pass  0 fail
+102  7 pass  0 fail
+103  7 pass  0 fail
+104  7 pass  0 fail
+105  7 pass  0 fail
+106  7 pass  0 fail
+107  7 pass  0 fail
+108  7 pass  0 fail
+109  7 pass  0 fail
+110  7 pass  0 fail
+111  7 pass  0 fail
+112  7 pass  0 fail
+113  7 pass  0 fail
+114  7 pass  0 fail
+115  7 pass  0 fail
+116  7 pass  0 fail
+117  7 pass  0 fail
+118  7 pass  0 fail
+119  7 pass  0 fail
+120  7 pass  0 fail
+121  7 pass  0 fail
+122  7 pass  0 fail
+123  7 pass  0 fail
+124  7 pass  0 fail
+125  7 pass  0 fail
+126  7 pass  0 fail
+127  7 pass  0 fail
+128  7 pass  0 fail
+129  7 pass  0 fail
+130  7 pass  0 fail
+131  7 pass  0 fail
+132  7 pass  0 fail
+133  7 pass  0 fail
+134  7 pass  0 fail
+135  7 pass  0 fail
+136  7 pass  0 fail
+137  7 pass  0 fail
+138  7 pass  0 fail
+139  7 pass  0 fail
+140  7 pass  0 fail
+141  7 pass  0 fail
+142  7 pass  0 fail
+143  7 pass  0 fail
+144  7 pass  0 fail
+145  7 pass  0 fail
+146  7 pass  0 fail
+147  7 pass  0 fail
+148  7 pass  0 fail
+149  7 pass  0 fail
+150  7 pass  0 fail
+151  7 pass  0 fail
+152  7 pass  0 fail
+153  7 pass  0 fail
+154  7 pass  0 fail
+155  7 pass  0 fail
+156  7 pass  0 fail
+157  7 pass  0 fail
+158  7 pass  0 fail
+159  7 pass  0 fail
+160  7 pass  0 fail
+161  7 pass  0 fail
+162  7 pass  0 fail
+163  7 pass  0 fail
+164  7 pass  0 fail
+165  7 pass  0 fail
+166  7 pass  0 fail
+167  7 pass  0 fail
+168  7 pass  0 fail
+169  7 pass  0 fail
+170  7 pass  0 fail
+171  7 pass  0 fail
+172  7 pass  0 fail
+173  7 pass  0 fail
+174  7 pass  0 fail
+175  7 pass  0 fail
+176  7 pass  0 fail
+177  7 pass  0 fail
+178  7 pass  0 fail
+179  7 pass  0 fail
+180  7 pass  0 fail
+181  7 pass  0 fail
+182  7 pass  0 fail
+183  7 pass  0 fail
+184  7 pass  0 fail
+185  7 pass  0 fail
+186  7 pass  0 fail
+187  7 pass  0 fail
+188  7 pass  0 fail
+189  7 pass  0 fail
+190  7 pass  0 fail
+191  7 pass  0 fail
+192  7 pass  0 fail
+193  7 pass  0 fail
+194  7 pass  0 fail
+195  7 pass  0 fail
+196  7 pass  0 fail
+197  7 pass  0 fail
+198  7 pass  0 fail
+199  7 pass  0 fail
+200  7 pass  0 fail
+Final invocation
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/update_draft/handler.test.ts:
+(pass) matches the staged update_draft contract with no compose defaults [1.46ms]
+(pass) updates one list, preserves reply metadata and both bodies, and returns the refreshed GA Draft [5.36ms]
+(pass) keeps a plain-only draft plain when all fields are omitted [0.59ms]
+(pass) replaces with plain text alone and leaves quoted Drive links in history only [0.43ms]
+(pass) replaces with HTML alone, retaining active links and dropping stale ones [0.35ms]
+(pass) uses supplied plain text as the alternative and replaces subject, to, and bcc [0.45ms]
+(pass) surfaces a failed upload after stream consumption without retry or refresh [0.35ms]
+
+ 7 pass
+ 0 fail
+ 63 expect() calls
+Ran 7 tests across 1 file. [30.00ms]

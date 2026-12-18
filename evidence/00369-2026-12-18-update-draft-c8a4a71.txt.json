@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gmail",
+    "unit",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/update_draft/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/update_draft/index.ts",
+    "src/gmail/tools/update_draft/schema.ts"
+  ],
+  "capture_commit": "c8a4a7105c919de6b7f389aa930c7b2c81430277",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/gmail, and 200 consecutive runs of bun test src/gmail/tools/update_draft",
+  "content_hash": "sha256:4f681efad3e8839481adc5e47d224ab260185b52b31a8d87d6ce76da843a7fe9"
+}
