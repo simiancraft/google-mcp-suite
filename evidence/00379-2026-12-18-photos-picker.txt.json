@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "auth",
+    "photos",
+    "doctor",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/photos/",
+    "src/auth/",
+    "src/doctor/",
+    "src/lib/",
+    "package.json",
+    "bunfig.toml",
+    "src/"
+  ],
+  "capture_commit": "dc64f3c10de755e559ef96adf7ecb49f45aa0535",
+  "capture_method": "bun test src/photos src/auth/config.test.ts src/doctor/services.test.ts && bun test --coverage --coverage-reporter=lcov && bun .proof221/probe.ts (embedded script)",
+  "content_hash": "sha256:d375e41e12b435ef98e805ca605b440f444c8fb2e298e603155115cb7e157512"
+}

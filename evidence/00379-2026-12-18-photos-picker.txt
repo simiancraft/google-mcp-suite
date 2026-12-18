@@ -1,0 +1,116 @@
+dc64f3c10de755e559ef96adf7ecb49f45aa0535
+$ bun test src/photos src/auth/config.test.ts src/doctor/services.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/auth/config.test.ts:
+(pass) loadConfig > defaults the dir and derives paths under it [1.36ms]
+(pass) loadConfig > honors a dir override and threads it through derived paths [0.04ms]
+(pass) loadConfig > treats empty/whitespace values as unset [0.02ms]
+(pass) loadConfig > surfaces the token override and account when set [0.01ms]
+(pass) loadConfig > ignores unrelated environment keys
+(pass) resolveAccount > returns the explicit account [0.18ms]
+(pass) resolveAccount > falls back to GOOGLE_MCP_ACCOUNT [0.02ms]
+(pass) resolveAccount > throws when no account is available [0.05ms]
+(pass) resolveAccount > rejects path-traversal and separator characters [0.13ms]
+(pass) resolveAccount > accepts emails and simple slugs [0.02ms]
+(pass) tokenPath > honors the GOOGLE_MCP_TOKEN override [0.02ms]
+(pass) tokenPath > derives a per-account path by default [0.02ms]
+(pass) includes Slides read and write access in the shared grant
+(pass) includes Tasks read and write access in the shared grant
+(pass) limits Photos access to the Picker grant [0.02ms]
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.10ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.02ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.01ms]
+(pass) SERVICES registration > attributes the presentations scope to the planned Slides API [0.02ms]
+(pass) SERVICES registration > attributes only the Picker grant to the planned Photos service
+(pass) SERVICES registration > attributes the tasks scope to the planned Tasks API
+(pass) SERVICES registration > every implemented service has a live probe [0.02ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.05ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.01ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.03ms]
+
+src/photos/service.test.ts:
+(pass) serves an empty Photos registry with shared auth recovery [10.77ms]
+(pass) isolates authenticated Picker requests by account [1.59ms]
+
+ 27 pass
+ 0 fail
+ 57 expect() calls
+Ran 27 tests across 3 files. [96.00ms]
+$ bun test --coverage --coverage-reporter=lcov
+Summary (exit 0)
+ 1634 pass
+ 0 fail
+ 23895 expect() calls
+Ran 1634 tests across 372 files. [3.10s]
+coverage/lcov.info
+SF:src/photos/methods/registry.ts
+FNF:0
+FNH:0
+DA:4,1
+LF:1
+LH:1
+end_of_record
+SF:src/photos/service.ts
+FNF:0
+FNH:0
+DA:1,1
+DA:2,1
+DA:5,1
+DA:7,1
+DA:8,1
+DA:9,1
+DA:10,1
+DA:11,1
+DA:12,1
+DA:13,1
+DA:14,1
+DA:15,1
+LF:12
+LH:12
+end_of_record
+Save the following script as .proof221/probe.ts and run bun .proof221/probe.ts
+import assert from 'node:assert/strict';
+import {fakeCredentials} from '../src/lib/testing/fake-credentials';
+import {service} from '../src/photos/service';
+import {SCOPES} from '../src/auth/config';
+import {SERVICES} from '../src/doctor/services';
+import {bin} from '../package.json';
+import {execFileSync} from 'node:child_process';
+const old = execFileSync('git',['show','HEAD^:src/auth/config.ts'],{encoding:'utf8'});
+const prior = [...old.split('export const SCOPES = [')[1].split(']')[0].matchAll(/'(https:[^']+)'/g)].map(m=>m[1]);
+const picker = 'https://www.googleapis.com/auth/photospicker.mediaitems.readonly';
+assert.deepEqual(SCOPES.filter(s=>s!==picker),prior);
+assert.equal(SCOPES.length,prior.length+1);
+console.log('Existing grants preserved:',prior.length,'Added:',picker);
+console.log(JSON.stringify(SERVICES.find(s=>s.name==='photos')));
+assert(!JSON.stringify(bin).includes('photos'));
+console.log('Photos bin absent');
+const restore = fakeCredentials('sample');
+try {
+  const client = await service.client('sample');
+  for (const [method,path,responseType] of [['POST','sessions','json'],['GET','mediaItems','json'],['GET','bytes','arraybuffer']] as const) {
+    const data = responseType==='json' ? {ok:true} : [0,128,255];
+    let called = false;
+    const result = await client.request({
+      method,url:'https://example.invalid/'+path,responseType,
+      fetchImplementation:async (_,opts)=>{
+        assert.equal(new Headers(opts?.headers).get('authorization'),'Bearer fake-access');
+        called = true;
+        return Array.isArray(data) ? new Response(new Uint8Array(data)) : Response.json(data);
+      }
+    });
+    assert(called);
+    assert.deepEqual(responseType==='json'? result.data : Array.from(new Uint8Array(result.data as ArrayBuffer)),data);
+    console.log('Stub',method,path,responseType,'account and response verified');
+  }
+} finally {restore()}
+Output
+Existing grants preserved: 11 Added: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+{"name":"photos","api":"photospicker.googleapis.com","scopes":["https://www.googleapis.com/auth/photospicker.mediaitems.readonly"],"implemented":false}
+Photos bin absent
+Stub POST sessions json account and response verified
+Stub GET mediaItems json account and response verified
+Stub GET bytes arraybuffer account and response verified
