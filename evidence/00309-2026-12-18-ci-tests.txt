@@ -1,0 +1,29 @@
+f5ccaa0f6591eef10e2ac18db178a9e39dda6c14
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+Selected passing tests
+(pass) gmail operations > exposes the full surface (pinned counts)
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [4.42ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.03ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.03ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) gmail operations > marks exactly the read-only operations [0.02ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) gmail operations > marks exactly the destructive operations [0.01ms]
+(pass) gmail operations > marks exactly the open-world operations
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.05ms]
+(pass) transcribes the trash_message contract [0.09ms]
+(pass) calls messages.trash and returns an empty response [0.13ms]
+(pass) transcribes the trash_thread contract [0.09ms]
+(pass) calls threads.trash and returns an empty response [0.11ms]
+(pass) transcribes the untrash_message contract [0.08ms]
+(pass) calls messages.untrash and returns an empty response [0.10ms]
+(pass) transcribes the untrash_thread contract [0.09ms]
+(pass) calls threads.untrash and returns an empty response [0.11ms]
+
+ 1367 pass
+ 0 fail
+ 20532 expect() calls
+Ran 1367 tests across 334 files. [3.44s]
+Exit code 0
