@@ -11,7 +11,7 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 35)
+## Methods: REST reference (`methods/`, 36)
 
 The API has 3 methods; the third, `documents.batchUpdate`, is a union of 40
 request types (per the Discovery doc; the reference page previews comment and
@@ -19,7 +19,7 @@ suggestion requests beyond it) and **is the entire editing surface**, so
 unlike Sheets it cannot be deferred whole. The shipped posture: curated
 request types as first-class operations, each wrapping `batchUpdate` with
 exactly one request (`lib/batch.ts` is the shared wrapper): the text-editing
-trio, the styling four, the document-and-section-layout three, the table
+trio, the styling five, the document-and-section-layout three, the table
 eleven, the named-range three, the header-and-footer four, and the
 break-footnote-and-object five.
 
@@ -27,7 +27,7 @@ break-footnote-and-object five.
 |----------|-------------|
 | documents | `get_document`, `create_document` |
 | documents.batchUpdate (text editing) | `insert_text`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
-| documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
+| documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
 | documents.batchUpdate (document and section layout) | `update_document_style`, `insert_section_break`, `update_section_style` |
 | documents.batchUpdate (tables) | `insert_table`, `insert_table_row`, `insert_table_column`, `delete_table_row` ⚠️, `delete_table_column` ⚠️, `update_table_row_style`, `update_table_column_properties`, `update_table_cell_style`, `merge_table_cells` ⚠️, `unmerge_table_cells` ⚠️, `pin_table_header_rows` |
 | documents.batchUpdate (named ranges) | `create_named_range`, `delete_named_range` ⚠️, `replace_named_range_content` ⚠️ |
@@ -48,7 +48,7 @@ same cell location addresses a different row or column after each deletion —
 and the merge pair is destructive with the API's own idempotence:
 `merge_table_cells` concatenates cell text into the head cell, and
 `unmerge_table_cells` leaves already-unmerged cells untouched. The styling
-and layout updates (`update_text_style`, `update_paragraph_style`,
+and layout updates (`update_text_style`, `update_paragraph_style`, `update_named_style`,
 `update_document_style`, `update_section_style`, `update_table_row_style`,
 `update_table_column_properties`, `update_table_cell_style`,
 `pin_table_header_rows`) are idempotent: re-applying the same style, preset,
@@ -97,10 +97,10 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **The other 7 `batchUpdate` request types** (smart chips and dates —
-  `insertPerson`, `insertRichLink`, `insertDate`; the tab operations —
-  `addDocumentTab`, `deleteTab`, `updateDocumentTabProperties`; and
-  `updateNamedStyle`): issue #35 tracks the curated expansion.
+- **The other 6 `batchUpdate` request types** include smart chips and dates
+  (`insertPerson`, `insertRichLink`, and `insertDate`) and tab operations
+  (`addDocumentTab`, `deleteTab`, and `updateDocumentTabProperties`).
+  Issue #35 tracks the curated expansion.
   `writeControl` (optimistic concurrency), `searchByRegex` on the replace
   criteria, and text tab stops ride with it.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`

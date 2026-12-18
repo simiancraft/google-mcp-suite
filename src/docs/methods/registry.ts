@@ -29,6 +29,7 @@ import { replace_image } from './replace_image/index.js';
 import { replace_named_range_content } from './replace_named_range_content/index.js';
 import { unmerge_table_cells } from './unmerge_table_cells/index.js';
 import { update_document_style } from './update_document_style/index.js';
+import { update_named_style } from './update_named_style/index.js';
 import { update_paragraph_style } from './update_paragraph_style/index.js';
 import { update_section_style } from './update_section_style/index.js';
 import { update_table_cell_style } from './update_table_cell_style/index.js';
@@ -57,6 +58,7 @@ export const methods = {
   // styling (curated batchUpdate requests)
   update_text_style,
   update_paragraph_style,
+  update_named_style,
   create_paragraph_bullets,
   delete_paragraph_bullets,
   // document and section layout (curated batchUpdate requests)
