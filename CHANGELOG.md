@@ -1,3 +1,9 @@
+## [1.29.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.28.0...v1.29.0) (2026-12-18)
+
+### Features
+
+* **calendar:** expose working hours on primary Workspace calendars ([3092ccd](https://github.com/simiancraft/google-mcp-suite/commit/3092ccd143afb31dc3c25c155fcfd50187a429a7))
+
 ## [1.28.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.27.0...v1.28.0) (2026-12-18)
 
 ### Features
