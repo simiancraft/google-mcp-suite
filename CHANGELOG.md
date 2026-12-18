@@ -1,3 +1,9 @@
+## [1.58.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.57.0...v1.58.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add update_message_labels for atomic label changes ([b2e6b08](https://github.com/simiancraft/google-mcp-suite/commit/b2e6b08e8689a08fa8ee46d74a68d9d8f6489ecf))
+
 ## [1.57.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.56.0...v1.57.0) (2026-12-18)
 
 ### Features
