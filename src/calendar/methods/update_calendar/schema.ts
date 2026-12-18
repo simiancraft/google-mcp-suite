@@ -7,6 +7,7 @@ export const schema = {
       .string()
       .optional()
       .describe("The calendar ID to update. The default is the user's primary calendar."),
+    labelProperties: Calendar.shape.labelProperties,
     summary: z.string().optional().describe('The new title of the calendar.'),
     description: z.string().optional().describe('The new description of the calendar.'),
     location: z

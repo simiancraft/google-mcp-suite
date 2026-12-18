@@ -7,7 +7,7 @@ import { schema } from './schema.js';
  */
 export const update_calendar = calendarOperation({
   description:
-    "Update a calendar's title, description, location, and/or time zone; unset fields are left unchanged.",
+    "Update a calendar's title, description, location, time zone, or event labels. Supplied labels replace the entire list.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

@@ -83,6 +83,7 @@ export function projectEvent(data: calendar_v3.Schema$Event): Event {
     attendees: data.attendees ? data.attendees.map(projectAttendee) : undefined,
     eventType: data.eventType ?? undefined,
     conferenceUrl: conferenceUrl(data),
+    eventLabelId: data.eventLabelId ?? undefined,
     colorId: data.colorId ?? undefined,
     overrideReminders: data.reminders?.overrides
       ? data.reminders.overrides.map(projectReminder)
