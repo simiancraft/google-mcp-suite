@@ -1,0 +1,93 @@
+e134fd139f9b54a7071562248839cf1abffcd07e
+2026-12-18
+bun test src/drive (excerpt)
+bun test v1.4.4 (38afee6c8)
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.47ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.96ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [29.09ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [37.11ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.23ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.13ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.15ms]
+
+ 127 pass
+ 0 fail
+ 725 expect() calls
+Ran 127 tests across 45 files. [235.00ms]
+exit=0
+bun test --coverage --coverage-reporter=lcov (excerpt)
+bun test v1.4.4 (38afee6c8)
+
+ 1485 pass
+ 0 fail
+ 22460 expect() calls
+Ran 1485 tests across 353 files. [3.57s]
+exit=0
+bun .proof/live.mjs
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/upload_file_revision {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true} 36
+created 1Vi6bNul9-sEihhHsC17_zDHDviBSQeNP
+list_revisions ["0B2Sxpd5E3gqUa1NQYUE2T2lqS2hESHpkOGtwYm84cDk3dlRjPQ"] download hex 6265666f7265
+Drive REST v3 cannot enforce the upload precondition. Omit etag.
+unchanged head 0B2Sxpd5E3gqUa1NQYUE2T2lqS2hESHpkOGtwYm84cDk3dlRjPQ hex 6265666f7265
+text revision 0B2Sxpd5E3gqUYzE5dFIxK0oyNWZEVnpPNCs1eFZIUzcySUdJPQ text/plain false true ETag present false
+list_revisions ["0B2Sxpd5E3gqUa1NQYUE2T2lqS2hESHpkOGtwYm84cDk3dlRjPQ","0B2Sxpd5E3gqUYzE5dFIxK0oyNWZEVnpPNCs1eFZIUzcySUdJPQ"] download hex 616674657220e29c93
+binary revision 0B2Sxpd5E3gqUYjhFVUFKNkgyc3o3R1hFWkxJRzl3TmZ2Y3Q0PQ text/plain ETag present false
+list_revisions ["0B2Sxpd5E3gqUa1NQYUE2T2lqS2hESHpkOGtwYm84cDk3dlRjPQ","0B2Sxpd5E3gqUYzE5dFIxK0oyNWZEVnpPNCs1eFZIUzcySUdJPQ","0B2Sxpd5E3gqUYjhFVUFKNkgyc3o3R1hFWkxJRzl3TmZ2Y3Q0PQ"] download hex 00ff8001
+delete 204
+GET after delete 404
+exit=0
+Reproduction script for the dedicated test account (.proof/live.mjs)
+import {service} from '../src/drive/service.ts'
+import assert from 'node:assert/strict'
+async function main(){
+const drive=await service.client('agents')
+const op=service.operations.upload_file_revision
+console.log(op.source, JSON.stringify(op.annotations),Object.keys(service.operations).length)
+async function call(name,args){
+const o=service.operations[name]
+return o.schema.output.parse(await o.handler(drive,o.schema.input.parse(args)))
+}
+const contentMimeType='text/plain'
+const {id:fileId}=await call('create_file',{title:'proof185-'+crypto.randomUUID(),textContent:'before',contentMimeType,disableConversionToGoogleType:true})
+assert(fileId)
+console.log('created',fileId)
+try{
+const ids=[]
+async function verify(bytes,id){
+const list=(await call('list_revisions',{fileId})).revisions.map(x=>x.id)
+const got=Buffer.from((await call('download_file_content',{fileId})).content,'base64')
+console.log('list_revisions',JSON.stringify(list),'download hex',got.toString('hex'))
+assert.deepEqual(got,bytes)
+assert(!ids.includes(id??list[0]))
+ids.push(id??list[0])
+assert.deepEqual(list,ids)
+}
+await verify(Buffer.from('before'))
+await assert.rejects(call('upload_file_revision',{fileId,contentMimeType,textContent:'blocked',etag:'negative-test'}),e=>{
+console.log(e.message)
+return /cannot enforce the upload precondition/.test(e.message)
+})
+assert.deepEqual((await call('list_revisions',{fileId})).revisions.map(x=>x.id),ids)
+assert.equal((await drive.files.get({fileId,fields:'headRevisionId'})).data.headRevisionId,ids[0])
+const unchanged=Buffer.from((await call('download_file_content',{fileId})).content,'base64')
+assert.deepEqual(unchanged,Buffer.from('before'))
+console.log('unchanged head',ids[0],'hex',unchanged.toString('hex'))
+const first=await call('upload_file_revision',{fileId,contentMimeType,textContent:'after ✓'})
+console.log('text revision',first.id,first.mimeType,first.pinned,first.canDownload,'ETag present',!!first.fileEtag)
+await verify(Buffer.from('after ✓'),first.id)
+assert(!('fileEtag' in first))
+const binary=Buffer.from([0,255,128,1])
+const second=await call('upload_file_revision',{fileId,contentMimeType:'application/octet-stream',base64Content:binary.toString('base64')})
+console.log('binary revision',second.id,second.mimeType,'ETag present',!!second.fileEtag)
+await verify(binary,second.id)
+assert(!('fileEtag' in second))
+}finally{
+const deleted=(await drive.files.delete({fileId})).status;console.log('delete',deleted);assert.equal(deleted,204)
+const status=await drive.files.get({fileId,fields:'id'}).then(()=>200,e=>e.response?.status)
+console.log('GET after delete',status)
+assert.equal(status,404)
+}
+}
+main().catch(e=>{console.log('failure',e.name,e.response?.status,e.response?.data?.error?.errors?.[0]?.reason,e.stack?.split('\n').filter(s=>s.includes('live.mjs')&&s.includes(' at ')));process.exitCode=1})

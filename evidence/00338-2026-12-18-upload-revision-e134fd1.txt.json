@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "drive",
+    "unit",
+    "live",
+    "coverage"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "AGENTS.md",
+    "README.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/instructions.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/tools/upload_file_revision/handler.test.ts",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/tools/upload_file_revision/index.ts",
+    "src/drive/tools/upload_file_revision/schema.ts"
+  ],
+  "capture_commit": "e134fd139f9b54a7071562248839cf1abffcd07e",
+  "capture_method": "bun test src/drive, bun test --coverage --coverage-reporter=lcov, bun .proof/live.mjs",
+  "content_hash": "sha256:220e8b84badbf9948e8d713a8da0522004b5f7406b95f05641292a42e78066b9"
+}
