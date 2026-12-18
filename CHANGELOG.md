@@ -1,3 +1,9 @@
+## [1.38.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.37.0...v1.38.0) (2026-12-18)
+
+### Features
+
+* **docs:** support suggestionsViewMode in get_document ([8469a2d](https://github.com/simiancraft/google-mcp-suite/commit/8469a2d5ca7ef7022f7b51abc75085b44f758db8))
+
 ## [1.37.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.36.0...v1.37.0) (2026-12-18)
 
 ### Features
