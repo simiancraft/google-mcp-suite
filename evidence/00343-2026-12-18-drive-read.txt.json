@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "drive",
+    "api",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/read_file_content/handler.test.ts",
+    "src/drive/tools/read_file_content/index.ts",
+    "src/drive/tools/read_file_content/schema.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md"
+  ],
+  "capture_commit": "1f87ed9bdd2483ca6064b2f6ee458c0410c31b0e",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov and bun test src/drive excerpts, then live Drive v3 read_file_content handler with input and output schema parsing on disposable fixtures",
+  "content_hash": "sha256:344a74bb4fc0e261553eb53b48d743438fd13b99fc57d2accede0112fa8d9b2f"
+}
