@@ -75,7 +75,11 @@ describe('create_draft', () => {
     await handler(fakeGmail(captured), {
       to: ['x@example.com'],
       body: 'see attached',
-      attachments: [{ path }],
+      htmlBody: '<img src="cid:att1">',
+      attachments: [
+        { path },
+        { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
+      ],
     });
 
     const decoded = captured.bytes?.toString('utf8');
@@ -83,6 +87,58 @@ describe('create_draft', () => {
     expect(decoded).toContain('Content-Disposition: attachment; filename="packet.pdf"');
     expect(decoded).toContain('Content-Type: application/pdf; name="packet.pdf"');
     expect(decoded).toContain(bytes.toString('base64'));
+    expect(decoded).toContain('Content-Type: multipart/related');
+    expect(decoded).toContain('Content-Type: multipart/alternative');
+    expect(decoded).toContain('see attached');
+    expect(decoded).toContain('cid:att1');
+    expect(decoded).toContain('Content-ID: <att1>');
+    expect(decoded).toContain('Content-Disposition: inline; filename="dot.png"');
+    expect(decoded).toContain('YWJj');
+  });
+
+  it('appends the configured HTML signature to supplied or derived HTML only on request', async () => {
+    for (const htmlBody of [undefined, '<p>Custom</p>']) {
+      const captured: { bytes?: Buffer } = {};
+      const gmail = fakeGmail(captured);
+      let calls = 0;
+      Object.assign(gmail.users, {
+        settings: {
+          sendAs: {
+            get: async (params: unknown) => {
+              calls++;
+              expect(params).toEqual({ userId: 'me', sendAsEmail: 'me@example.com' });
+              return { data: { signature: '<b>Jane</b>' } };
+            },
+          },
+        },
+      });
+      const args = schema.input.parse({
+        to: ['x@example.com'],
+        body: 'A & B',
+        htmlBody,
+        includeSignature: true,
+        attachments: [{ content: 'YQ==' }],
+      });
+      schema.output.parse(await handler(gmail, args));
+      expect(calls).toBe(1);
+      const mime = captured.bytes?.toString();
+      expect(mime).toContain(`${htmlBody ?? '<div>A &amp; B</div>'}<br><b>Jane</b>`);
+      expect(mime).toContain('Content-Disposition: attachment; filename="attachment"');
+      expect(mime).toContain('Content-Type: application/octet-stream');
+    }
+  });
+
+  it('rejects malformed, ambiguous, and header-unsafe attachments', () => {
+    for (const entry of [
+      { content: 'bad!' },
+      { content: 'YQ==', path: '/file' },
+      { content: 'YQ==', filename: 'x\r\nBcc: y' },
+      { content: 'YQ==', mimeType: 'invalid' },
+    ]) {
+      expect(schema.input.safeParse({ to: ['x@example.com'], attachments: [entry] }).success).toBe(
+        false,
+      );
+    }
   });
 
   it('threads a reply: fetches the original for thread + In-Reply-To', async () => {

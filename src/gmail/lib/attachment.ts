@@ -2,6 +2,7 @@ import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { assertWithinCap, capLabel } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
+import type { Attachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
 import { headerParamSafe } from './headers.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
@@ -42,8 +43,8 @@ const MIME_TYPES: Record<string, string> = {
 const FALLBACK_MIME_TYPE = 'application/octet-stream';
 
 /**
- * The `attachments` parameter description, shared by the three compose
- * schemas (create_draft, update_draft, send_message) so the wording and the
+ * The `attachments` parameter description, shared by the path-only compose
+ * schemas (update_draft, send_message) so the wording and the
  * interpolated cap cannot drift between them or from the constant.
  */
 export const ATTACHMENTS_PARAM_DESCRIPTION =
@@ -64,7 +65,12 @@ export function mimeTypeForExtension(filename: string): string {
  * lines because the builder emits the string verbatim and an unfolded
  * multi-megabyte line breaks the RFC 5322 line-length limit.
  */
-export type MimeAttachment = { filename: string; contentType: string; data: string };
+export type MimeAttachment = {
+  filename: string;
+  contentType: string;
+  data: string;
+  inline?: boolean;
+};
 
 /** Fold a base64 string to 76-character CRLF-separated lines (RFC 2045 §6.8). */
 export function foldBase64(base64: string): string {
@@ -84,20 +90,45 @@ function encodedSize(size: number): number {
 }
 
 /**
- * Read regular files into MIME-ready parts. Check the encoded attachment total
+ * Load base64 content and regular files into MIME-ready parts. Check the encoded attachment total
  * before each read and again after it, in case the file grew. This is a lower
  * bound; the message builder checks the complete MIME bytes, including headers
  * and bodies. Returns undefined when there is nothing to attach.
  */
 export async function loadAttachments(
-  specs: AttachmentFile[] | undefined,
+  specs: (AttachmentFile | Attachment)[] | undefined,
+  decodedLimit?: number,
 ): Promise<MimeAttachment[] | undefined> {
   if (!specs?.length) {
     return undefined;
   }
   let total = 0;
+  let decoded = 0;
+  function checkSize(size: number) {
+    if (decodedLimit !== undefined) {
+      assertWithinCap(decoded + size, {
+        limit: decodedLimit,
+        subject: 'The decoded attachment total',
+        action: 'draft attachments',
+      });
+    }
+    assertWithinCap(total + encodedSize(size), CAP_OPTIONS);
+  }
   const out: MimeAttachment[] = [];
   for (const spec of specs) {
+    if ('content' in spec) {
+      const size = Buffer.byteLength(spec.content, 'base64');
+      checkSize(size);
+      decoded += size;
+      total += encodedSize(size);
+      out.push({
+        filename: headerParamSafe(spec.filename ?? '') || 'attachment',
+        contentType: spec.mimeType ?? FALLBACK_MIME_TYPE,
+        data: foldBase64(spec.content),
+        inline: spec.inline ?? false,
+      });
+      continue;
+    }
     const file = await open(spec.path, 'r');
     let bytes: Buffer;
     try {
@@ -105,13 +136,13 @@ export async function loadAttachments(
       if (!stats.isFile()) {
         throw new Error(`Attachment path ${spec.path} is not a regular file.`);
       }
-      total += encodedSize(stats.size);
-      assertWithinCap(total, CAP_OPTIONS);
+      checkSize(stats.size);
       bytes = await file.readFile();
       // Re-check what actually arrived: a file that grew between stat and
       // read must not slip past the ceiling the stat check enforced.
-      total += encodedSize(bytes.byteLength) - encodedSize(stats.size);
-      assertWithinCap(total, CAP_OPTIONS);
+      checkSize(bytes.byteLength);
+      decoded += bytes.byteLength;
+      total += encodedSize(bytes.byteLength);
     } finally {
       await file.close();
     }

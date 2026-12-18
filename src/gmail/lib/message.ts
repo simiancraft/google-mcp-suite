@@ -1,6 +1,6 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import addressparser from 'addressparser';
-import { createMimeMessage } from 'mail-mime-builder';
+import { MIMEMessage, type MIMEMessageContent } from 'mail-mime-builder';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import type { Optional } from '../../lib/optionality.js';
 import type { Draft } from '../entities/Draft.js';
@@ -241,6 +241,31 @@ export function plainTextToHtml(body: string): string {
   return `<div>${html}</div>`;
 }
 
+// mail-mime-builder 1.0.4 drops plain text when inline parts are present.
+// Keep both alternatives as the first part of multipart/related.
+class ComposeMessage extends MIMEMessage {
+  override dumpTextContent(
+    plain: MIMEMessageContent | undefined,
+    html: MIMEMessageContent | undefined,
+    boundary: string,
+  ): string {
+    if (!plain || !html || !this.hasInlineAttachments()) {
+      return super.dumpTextContent(plain, html, boundary);
+    }
+    const { alt } = this.boundaries;
+    return [
+      `--${boundary}`,
+      `Content-Type: multipart/alternative; boundary=${alt}`,
+      '',
+      super.dumpTextContent(plain, undefined, alt),
+      '',
+      super.dumpTextContent(undefined, html, alt),
+      '',
+      `--${alt}--`,
+    ].join('\r\n');
+  }
+}
+
 /**
  * Build RFC 822 bytes for Gmail media upload, via
  * mail-mime-builder (RFC 2822/2045/2049 compliant: encoded-word headers,
@@ -262,7 +287,7 @@ export function buildMessageBytes(args: {
   // Strip CR/LF and control characters from every header-bound field: a line
   // break in an address or subject would otherwise inject a new header (e.g. a
   // silent Bcc). Schemas reject these too; this is the choke-point guarantee.
-  const msg = createMimeMessage();
+  const msg = new ComposeMessage();
   msg.setSender(stripBreaks(args.from));
   msg.setTo(args.to.map(stripBreaks));
   if (args.cc?.length) {
@@ -305,11 +330,12 @@ export function buildMessageBytes(args: {
   // header-bound, so the choke-point guarantee applies to them too: sanitize
   // here regardless of what the producer did. Their presence switches the
   // builder to a multipart/mixed structure.
-  for (const attachment of args.attachments ?? []) {
+  for (const [index, attachment] of (args.attachments ?? []).entries()) {
     msg.addAttachment({
       filename: headerParamSafe(attachment.filename) || 'attachment',
       contentType: headerParamSafe(attachment.contentType) || 'application/octet-stream',
       data: attachment.data,
+      ...(attachment.inline ? { inline: true, headers: { 'Content-ID': `att${index}` } } : {}),
     });
   }
   const bytes = Buffer.from(msg.asRaw());

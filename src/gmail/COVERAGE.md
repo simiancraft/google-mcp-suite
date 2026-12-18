@@ -238,13 +238,16 @@ means sending the new `body` without that `htmlBody`.
 
 The compose operations (`create_draft`, `update_draft`, `send_message`) accept
 an optional `attachments` array (`AttachmentFile`: `path`, `filename?`,
-`mimeType?`), a suite extension: Google's `create_draft` page documents the
-same key with a different shape (inline `Attachment` objects with base64
-`content`), while each entry here names a local file. The server reads each
-path and assembles the MIME message itself (issue #101); transcribing the
-page's inline entries and its `includeSignature` flag is issue #138.
-Attachments are delivered
-as downloads, not inline images. All compose calls upload `message/rfc822`
+`mimeType?`), a suite extension. The server reads each local file (issue #101).
+`create_draft` also accepts base64 `Attachment` entries (`content`, `filename?`,
+`mimeType?`, and `inline?`) in the same array, with a combined decoded limit
+of 25 MiB across both forms. For inline images, use `src="cid:attN"` in
+`htmlBody`, counting all entries from zero. Other entries are downloads.
+With `includeSignature: true`, `create_draft` appends the sender's Gmail web
+signature to the supplied or derived HTML, leaving plain text unchanged.
+The default is false.
+
+All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete
 MIME-encoded message, including headers, bodies, and attachments, is capped at
 36,700,160 bytes (35 MiB). Attachment base64 encoding and line folding count
@@ -309,5 +312,3 @@ Tracked as issues, not missing by accident:
   `/upload` media paths, up to 150 MiB): issue #137.
 - **Push notifications** (`users.watch` and `users.stop`, which start and
   stop mailbox change notifications to a Cloud Pub/Sub topic): issue #136.
-- **`create_draft` inline attachments and `includeSignature`** (documented on
-  Google's toolset page, not yet transcribed): issue #138.
