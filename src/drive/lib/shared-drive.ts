@@ -1,5 +1,5 @@
 import type { drive_v3 } from '@googleapis/drive';
-import type { SharedDrive } from '../entities/SharedDrive.js';
+import type { SharedDrive, SharedDriveMetadata } from '../entities/SharedDrive.js';
 
 /** The `fields` selection backing the SharedDrive projection. */
 export const SHARED_DRIVE_FIELDS =
@@ -25,6 +25,35 @@ export function projectSharedDrive(data: drive_v3.Schema$Drive): SharedDrive {
           driveMembersOnly: data.restrictions.driveMembersOnly ?? undefined,
           sharingFoldersRequiresOrganizerPermission:
             data.restrictions.sharingFoldersRequiresOrganizerPermission ?? undefined,
+        }
+      : undefined,
+  };
+}
+
+export const SHARED_DRIVE_METADATA_FIELDS =
+  'id,name,createdTime,hidden,capabilities(canAddChildren,canDownload),' +
+  'restrictions(domainUsersOnly,driveMembersOnly,copyRequiresWriterPermission,sharingFoldersRequiresOrganizerPermission)';
+
+export function projectSharedDriveMetadata(data: drive_v3.Schema$Drive): SharedDriveMetadata {
+  const { id, name, createdTime, hidden, restrictions } = projectSharedDrive(data);
+  return {
+    id,
+    name,
+    createTime: createdTime,
+    hidden,
+    capabilities: data.capabilities
+      ? {
+          canAddChildren: data.capabilities.canAddChildren,
+          canDownloadFiles: data.capabilities.canDownload,
+        }
+      : undefined,
+    restrictions: restrictions
+      ? {
+          domainUsersOnly: restrictions.domainUsersOnly,
+          driveMembersOnly: restrictions.driveMembersOnly,
+          copyRequiresWriterPermission: restrictions.copyRequiresWriterPermission,
+          sharingFoldersRequiresOrganizerPermission:
+            restrictions.sharingFoldersRequiresOrganizerPermission,
         }
       : undefined,
   };

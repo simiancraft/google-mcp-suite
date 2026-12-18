@@ -2,15 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-Drive is MCP-supported: Google publishes a toolset reference (8 tools), and
-this server transcribes all 8, plus 27 REST methods the toolset omits; 35
-operations total.
+The server exposes 9 of Google’s 18 MCP tools and 27 REST methods for a total of 36 operations.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 8 of 8)
+## Tools: the MCP toolset (`tools/`, 9 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -18,6 +16,7 @@ operations total.
 | `list_recent_files` | `files.list` (`recency`/`lastModified`/`lastModifiedByMe` orderings) |
 | `get_file_metadata` | `files.get` |
 | `get_file_permissions` | `permissions.list` (every page walked; the contract has no page token) |
+| `get_shared_drive_metadata` | `drives.get` (`sharedDriveId` maps to `driveId`) |
 | `read_file_content` | `files.export` / `files.get alt=media` |
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
@@ -54,6 +53,29 @@ its contracts through REST v3, which cannot do everything those backends do:
 - **`create_file`'s deprecated parameters** (`mimeType`, `content`,
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
+
+### Shared drive metadata and staged list migration
+
+Both MCP projections omit the optional `creator` email because the
+[REST Drive resource](https://developers.google.com/workspace/drive/api/reference/rest/v3/drives)
+does not expose it. The REST `get_shared_drive` method remains available with its own fields.
+
+The public `list_shared_drives` remains a REST method until #189 registers the
+[GA tool](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_shared_drives)
+under the same name. The staged definition makes these changes.
+
+- Inputs retain `pageSize` and `pageToken`, rename `q` to `query`, and remove
+  `useDomainAdminAccess`. The handler forwards `query` to REST as `q` without
+  elevating access. Google's [query terms](https://developers.google.com/workspace/drive/api/guides/ref-search-terms)
+  mark `name` as admin-only, while its [search guide](https://developers.google.com/workspace/drive/api/guides/search-shareddrives)
+  shows a name query without admin access. Verify filtered results at the switch.
+- Output retains `nextPageToken` and renames `drives` to `sharedDrives`.
+  Each item keeps `id`, `name`, and `hidden`, renames `createdTime` to `createTime`,
+  and drops `colorRgb`, `themeId`, and `backgroundImageLink`.
+- Items add optional `creator` (unavailable as above), `capabilities.canAddChildren`,
+  and `capabilities.canDownloadFiles` (REST `capabilities.canDownload`).
+  Restrictions retain `domainUsersOnly`, `driveMembersOnly`, `copyRequiresWriterPermission`,
+  and `sharingFoldersRequiresOrganizerPermission` and drop `adminManagedRestrictions`.
 
 ## Methods: REST reference (`methods/`, 27)
 

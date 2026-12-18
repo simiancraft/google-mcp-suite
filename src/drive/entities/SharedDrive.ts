@@ -79,3 +79,32 @@ export const SharedDrive = z.object({
 });
 
 export type SharedDrive = z.infer<typeof SharedDrive>;
+
+/** Shared drive metadata returned by the Drive MCP tools. */
+export const SharedDriveMetadata = SharedDrive.pick({ id: true, name: true, hidden: true }).extend({
+  createTime: z.string().optional().describe('Time the shared drive was created (RFC 3339).'),
+  creator: z
+    .string()
+    .optional()
+    .describe("The creator's email address, unavailable through REST v3."),
+  capabilities: z
+    .object({
+      canAddChildren: z
+        .boolean()
+        .optional()
+        .describe('Whether the requester can add children to this shared drive.'),
+      canDownloadFiles: z
+        .boolean()
+        .optional()
+        .describe('Whether the requester can download files from this shared drive.'),
+    })
+    .optional()
+    .describe('Shared drive capabilities for the requester.'),
+  restrictions: SharedDrive.shape.restrictions
+    .unwrap()
+    .omit({ adminManagedRestrictions: true })
+    .optional()
+    .describe('Restrictions on the shared drive.'),
+});
+
+export type SharedDriveMetadata = z.infer<typeof SharedDriveMetadata>;

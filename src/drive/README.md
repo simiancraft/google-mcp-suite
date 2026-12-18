@@ -1,6 +1,6 @@
 # Drive server
 
-The Drive MCP server: Google's curated MCP toolset (all 8 tools, annotations
+The Drive MCP server: Google's curated MCP toolset (9 tools, annotations
 transcribed verbatim) plus the broader REST surface, in the same canary shape
 proven by [Gmail](../gmail/README.md) for the
 [google-mcp-suite](../../README.md) pattern: verbs over `entities/` (nouns),
@@ -9,9 +9,9 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-35 operations: the toolset's search, listing, metadata, permissions read,
+36 operations: the toolset's search, listing, metadata, permissions read,
 text and base64 content, creation, and copying (`search_files`,
-`list_recent_files`, `get_file_metadata`, `get_file_permissions`,
+`list_recent_files`, `get_file_metadata`, `get_file_permissions`, `get_shared_drive_metadata`,
 `read_file_content`, `download_file_content`, `create_file`, `copy_file`),
 plus REST methods for file metadata and trash (`update_file`, `trash_file`,
 `untrash_file`, `delete_file`, `empty_trash`), comments and replies (full

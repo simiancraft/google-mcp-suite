@@ -5,6 +5,7 @@ import { create_file } from './create_file/index.js';
 import { download_file_content } from './download_file_content/index.js';
 import { get_file_metadata } from './get_file_metadata/index.js';
 import { get_file_permissions } from './get_file_permissions/index.js';
+import { get_shared_drive_metadata } from './get_shared_drive_metadata/index.js';
 import { list_recent_files } from './list_recent_files/index.js';
 import { read_file_content } from './read_file_content/index.js';
 import { search_files } from './search_files/index.js';
@@ -19,6 +20,7 @@ export const tools = {
   list_recent_files,
   get_file_metadata,
   get_file_permissions,
+  get_shared_drive_metadata,
   read_file_content,
   download_file_content,
   create_file,
