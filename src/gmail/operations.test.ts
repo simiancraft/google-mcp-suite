@@ -91,7 +91,7 @@ describe('gmail operations', () => {
   });
 });
 
-it('advertises thread links and counts and keeps previews specific to search', () => {
+it('advertises thread links and counts and limits search previews to messages', () => {
   const thread = tools.get_thread.schema.output;
   expect(thread.shape).not.toHaveProperty('snippet');
   const value = {
@@ -101,8 +101,15 @@ it('advertises thread links and counts and keeps previews specific to search', (
     messageCount: 0,
   };
   expect(thread.parse(value)).toEqual(value);
-  const preview = { id: 'T', messages: [], snippet: 'preview' };
-  expect(tools.search_threads.schema.output.shape.threads.element.parse(preview)).toEqual(preview);
+  const search = tools.search_threads.schema.output.shape.threads.element;
+  expect(search.shape).not.toHaveProperty('snippet');
+  expect(search.parse({ id: 'T' })).toEqual({ id: 'T' });
+  const preview = {
+    ...value,
+    messageCount: 1,
+    messages: [{ id: 'M', subject: 'Hi', snippet: 'preview' }],
+  };
+  expect(search.parse(preview)).toEqual(preview);
 });
 
 it('advertises optional GA message fields on get_thread', () => {

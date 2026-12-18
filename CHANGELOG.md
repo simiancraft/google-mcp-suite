@@ -1,3 +1,9 @@
+## [1.88.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.0...v1.88.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** hydrate search_threads views and retire thread snippets ([10465e0](https://github.com/simiancraft/google-mcp-suite/commit/10465e0d4a60704b5db7de4855e06bf2281031c0))
+
 ## [1.88.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.87.0...v1.88.0) (2026-12-18)
 
 ### Features
