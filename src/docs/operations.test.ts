@@ -10,7 +10,7 @@ describe('docs operations', () => {
     instructions,
     groups: [{ kind: 'REST Method', operations: methods }],
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 36 },
+    counts: { methods: 37 },
     readOnly: ['get_document'],
     destructive: [
       'delete_content_range',
@@ -37,6 +37,7 @@ describe('docs operations', () => {
       'delete_content_range',
       'delete_table_column',
       'delete_table_row',
+      'insert_date',
       'insert_inline_image',
       'insert_page_break',
       'insert_section_break',

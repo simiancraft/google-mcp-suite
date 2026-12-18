@@ -19,6 +19,8 @@ export const instructions =
   'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'insert_date takes dateElementProperties.timestamp in UTC. Use timeZoneId inside dateElementProperties for local display. ' +
+  'Supply an index inside a paragraph or omit it to append to the body, header, or footer selected by segmentId. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +

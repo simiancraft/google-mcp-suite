@@ -15,6 +15,7 @@ import { delete_positioned_object } from './delete_positioned_object/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
+import { insert_date } from './insert_date/index.js';
 import { insert_inline_image } from './insert_inline_image/index.js';
 import { insert_page_break } from './insert_page_break/index.js';
 import { insert_section_break } from './insert_section_break/index.js';
@@ -53,6 +54,7 @@ export const methods = {
   create_document,
   // text editing (curated batchUpdate requests)
   insert_text,
+  insert_date,
   replace_all_text,
   delete_content_range,
   // styling (curated batchUpdate requests)
