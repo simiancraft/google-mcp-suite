@@ -213,27 +213,46 @@ describe('runAuthFlow', () => {
     spy.mockRestore();
   });
 
-  it('defaults to the port 3000 redirect when called with no options', async () => {
+  it('prefers port 3000 when called with no options', async () => {
     const original = OAuth2Client.prototype.generateAuthUrl;
     let authUrl = '';
-    // Stop at the consent URL: past it the defaults would bind port 3000 and
-    // open a real browser.
-    const spy = spyOn(OAuth2Client.prototype, 'generateAuthUrl').mockImplementation(function (
+    const requested: unknown[] = [];
+    // Record the preferred port, then bind a free one instead, so the test does
+    // not depend on whether something on this machine already owns 3000.
+    const listen = Server.prototype.listen;
+    const binding = spyOn(Server.prototype, 'listen').mockImplementation(function (
+      this: Server,
+      ...args: unknown[]
+    ) {
+      requested.push(args[0]);
+      if (args[0] === 3000) args[0] = 0;
+      return Reflect.apply(listen, this, args);
+    });
+    // Stop at the consent URL: past it the defaults would open a real browser.
+    const consent = spyOn(OAuth2Client.prototype, 'generateAuthUrl').mockImplementation(function (
       this: OAuth2Client,
       opts,
     ) {
       authUrl = original.call(this, opts);
-      throw new Error('stopped before listening');
+      throw new Error('stopped at the consent URL');
     });
-    const rejection = runAuthFlow('acct').then<Error | undefined>(
-      () => undefined,
-      (e) => e,
-    );
-    expect((await rejection)?.message).toBe('stopped before listening');
-    expect(new URL(authUrl).searchParams.get('redirect_uri')).toBe(
-      'http://127.0.0.1:3000/oauth2callback',
-    );
-    spy.mockRestore();
+    try {
+      const rejection = runAuthFlow('acct').then<Error | undefined>(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe('stopped at the consent URL');
+      expect(requested).toEqual([3000]);
+      const redirect = new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '');
+      expect(redirect.hostname).toBe('127.0.0.1');
+      expect(redirect.pathname).toBe('/oauth2callback');
+      expect(errSpy).toHaveBeenCalledWith(
+        `OAuth callback listening on 127.0.0.1:${redirect.port}.`,
+      );
+    } finally {
+      consent.mockRestore();
+      binding.mockRestore();
+    }
   });
 
   it('rejects when the callback port is already in use', async () => {
