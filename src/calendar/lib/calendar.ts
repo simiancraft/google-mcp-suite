@@ -7,6 +7,15 @@ import { projectReminder } from './event.js';
 export function projectCalendar(data: calendar_v3.Schema$Calendar): Calendar {
   return {
     id: data.id ?? '',
+    labelProperties: data.labelProperties
+      ? {
+          eventLabels: (data.labelProperties.eventLabels ?? []).map((label) => ({
+            id: label.id ?? undefined,
+            name: label.name ?? undefined,
+            backgroundColor: label.backgroundColor ?? '',
+          })),
+        }
+      : undefined,
     summary: data.summary ?? undefined,
     description: data.description ?? undefined,
     location: data.location ?? undefined,

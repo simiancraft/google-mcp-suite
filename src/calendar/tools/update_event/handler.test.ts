@@ -159,16 +159,20 @@ describe('update_event', () => {
       notificationLevel: 'EXTERNAL_ONLY',
       visibility: 'public',
       colorId: '3',
+      eventLabelId: 'L1',
+      eventLabelVersion: 1,
     });
     expect(captured.patchParams).toEqual({
       calendarId: 'primary',
       eventId: 'E2',
       sendUpdates: 'externalOnly',
+      eventLabelVersion: 1,
       requestBody: {
         description: 'Updated agenda.',
         location: 'Norman, OK',
         visibility: 'public',
         colorId: '3',
+        eventLabelId: 'L1',
       },
     });
     expect(() => schema.output.parse(result)).not.toThrow();

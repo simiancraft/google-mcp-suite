@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Event } from '../../entities/Event.js';
+import { Event, EventLabelVersion } from '../../entities/Event.js';
 import { NotificationLevel } from '../../entities/NotificationLevel.js';
 import { Reminder } from '../../entities/Reminder.js';
 
@@ -55,6 +55,8 @@ export const schema = {
       .enum(['default', 'public', 'private'])
       .optional()
       .describe('Visibility of the event: default, public, or private.'),
+    eventLabelId: Event.shape.eventLabelId,
+    eventLabelVersion: EventLabelVersion,
     colorId: z
       .string()
       .optional()

@@ -1,5 +1,19 @@
 import { z } from 'zod';
 
+const EventLabel = z.strictObject({
+  id: z
+    .string()
+    .optional()
+    .describe(
+      'Calendar-unique UUID. Omit to generate an ID for a new label. Keep the ID when updating a label.',
+    ),
+  name: z.string().max(50).optional().describe('Display name of the label.'),
+  backgroundColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .describe('Hex background color for events with this label, such as #039be5.'),
+});
+
 /**
  * A calendar's own metadata: its title, description, geographic location, and
  * time zone. Distinct from the user's calendar list entry, which layers a
@@ -12,6 +26,19 @@ import { z } from 'zod';
  */
 export const Calendar = z.object({
   id: z.string().describe('Identifier of the calendar.'),
+  labelProperties: z
+    .strictObject({
+      eventLabels: z
+        .array(EventLabel)
+        .max(200)
+        .describe(
+          'Complete list of event labels. Include existing labels to keep them, or send [] to remove all labels.',
+        ),
+    })
+    .optional()
+    .describe(
+      'Label definitions for this calendar. Supplying this field replaces the existing definitions.',
+    ),
   summary: z.string().optional().describe('Title of the calendar.'),
   description: z.string().optional().describe('Description of the calendar.'),
   location: z

@@ -17,6 +17,20 @@ function fakeCalendar(captured: Captured, patched: calendar_v3.Schema$Event): ca
 }
 
 describe('patch_event', () => {
+  it('sends the label version as a query parameter and projects the assigned label', async () => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ eventId: 'E1', eventLabelId: 'L1', eventLabelVersion: 1 });
+    const result = await handler(fakeCalendar(captured, { id: 'E1', eventLabelId: 'L1' }), args);
+    expect(captured.params).toEqual({
+      calendarId: 'primary',
+      eventId: 'E1',
+      eventLabelVersion: 1,
+      requestBody: { eventLabelId: 'L1' },
+    });
+    expect(schema.output.parse(result).eventLabelId).toBe('L1');
+    expect(schema.input.safeParse({ ...args, eventLabelVersion: 2 }).success).toBe(false);
+  });
+
   it('patches only the given scalar fields on the primary calendar by default', async () => {
     const captured: Captured = {};
     const result = await handler(fakeCalendar(captured, { id: 'E1', summary: 'New title' }), {

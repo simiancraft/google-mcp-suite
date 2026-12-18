@@ -45,6 +45,7 @@ describe('projectEvent', () => {
         ],
       },
       hangoutLink: 'https://meet.google.com/legacy-link',
+      eventLabelId: 'L1',
       colorId: '5',
       reminders: { useDefault: false, overrides: [{ method: 'email', minutes: 30 }] },
     };
@@ -85,6 +86,7 @@ describe('projectEvent', () => {
       ],
       eventType: 'default',
       conferenceUrl: 'https://meet.google.com/abc-defg-hij',
+      eventLabelId: 'L1',
       colorId: '5',
       overrideReminders: [{ method: 'email', minutes: 30 }],
     });

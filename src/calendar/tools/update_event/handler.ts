@@ -41,6 +41,7 @@ export async function handler(
       calendarId,
       eventId: args.eventId,
       sendUpdates: toSendUpdates(args.notificationLevel),
+      eventLabelVersion: args.eventLabelVersion,
       conferenceDataVersion: conferenceData === undefined ? undefined : 1,
       requestBody: forGoogle({
         summary: args.summary,
@@ -61,6 +62,7 @@ export async function handler(
           : undefined,
         conferenceData,
         visibility: args.visibility,
+        eventLabelId: args.eventLabelId,
         colorId: args.colorId,
       }),
     }),

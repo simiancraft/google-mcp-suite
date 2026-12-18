@@ -13,6 +13,7 @@ export async function handler(
       calendarId: args.calendarId ?? 'primary',
       eventId: args.eventId,
       sendUpdates: args.sendUpdates,
+      eventLabelVersion: args.eventLabelVersion,
       conferenceDataVersion: args.conferenceDataVersion,
       requestBody: forGoogle({
         summary: args.summary,
@@ -30,6 +31,7 @@ export async function handler(
         guestsCanInviteOthers: args.guestsCanInviteOthers,
         guestsCanModify: args.guestsCanModify,
         guestsCanSeeOtherGuests: args.guestsCanSeeOtherGuests,
+        eventLabelId: args.eventLabelId,
         colorId: args.colorId,
       }),
     }),
