@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "request",
+    "stub"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/",
+    "bun.lock"
+  ],
+  "capture_commit": "031b44f8cc312a5f5a3ddb68b17c834595c6d42f",
+  "capture_method": "bun .proof245/capture.mjs",
+  "content_hash": "sha256:598f95a0f9e3562b280b067c6c14b3d545f5e310f872a5ed01363c4c49d521f8"
+}

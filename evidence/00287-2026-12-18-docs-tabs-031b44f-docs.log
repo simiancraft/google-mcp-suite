@@ -1,0 +1,304 @@
+031b44f8cc312a5f5a3ddb68b17c834595c6d42f bun test src/docs
+bun test v1.4.4 (38afee6c8)
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts) [0.04ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.07ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.51ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.13ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.26ms]
+
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its methods-only operations and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [2.22ms]
+
+src/docs/lib/address.test.ts:
+(pass) range and location > drop an undefined segmentId and keep a provided one [0.05ms]
+(pass) range and location > pass undefined through for the optional-location operations
+(pass) tableCellLocation > reconciles the nested table start location [0.02ms]
+(pass) tableCellLocation > passes undefined through
+(pass) tableRange > reconciles the nested cell location two levels down [0.02ms]
+(pass) tableRange > passes undefined through
+
+src/docs/lib/batch.test.ts:
+(pass) applyUpdate > wraps exactly one request and surfaces identity and revision [0.12ms]
+(pass) applyUpdate > falls back to the requested id and omits an unreported revision [0.03ms]
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.07ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.02ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.02ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [0.85ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.02ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.04ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.05ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included)
+
+src/docs/methods/add_document_tab/handler.test.ts:
+(pass) add_document_tab > passes initial properties and returns the created ID [0.72ms]
+(pass) add_document_tab > allows defaults and handles a missing reply [0.08ms]
+(pass) add_document_tab > rejects invalid positions and output-only depth [0.10ms]
+
+src/docs/methods/create_document/handler.test.ts:
+(pass) create_document > creates a blank document with the title [0.47ms]
+
+src/docs/methods/create_footer/handler.test.ts:
+(pass) create_footer > creates a document-wide footer and projects the created footerId [0.30ms]
+(pass) create_footer > sends the section break location when sectionBreakIndex is given [0.05ms]
+(pass) create_footer > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+
+src/docs/methods/create_footnote/handler.test.ts:
+(pass) create_footnote > creates at an explicit index and projects the created footnoteId [0.87ms]
+(pass) create_footnote > appends the reference at the end of the body when no index is given [0.07ms]
+
+src/docs/methods/create_header/handler.test.ts:
+(pass) create_header > creates a document-wide header and projects the created headerId [0.36ms]
+(pass) create_header > sends the section break location when sectionBreakIndex is given [0.05ms]
+(pass) create_header > falls back to the empty-string sentinel when the reply carries no id [0.03ms]
+
+src/docs/methods/create_named_range/handler.test.ts:
+(pass) create_named_range > sends the name and range, and projects the created namedRangeId from the reply [3.06ms]
+(pass) create_named_range > falls back to the empty-string sentinel when the reply carries no id [0.06ms]
+(pass) create_named_range > rejects an empty and an over-long name at the schema [0.49ms]
+
+src/docs/methods/create_paragraph_bullets/handler.test.ts:
+(pass) create_paragraph_bullets > applies the preset to the range [0.28ms]
+(pass) create_paragraph_bullets > rejects an unknown preset at the schema [0.25ms]
+
+src/docs/methods/delete_content_range/handler.test.ts:
+(pass) delete_content_range > deletes the range [0.13ms]
+(pass) delete_content_range > falls back to the requested id on a bare response [0.04ms]
+
+src/docs/methods/delete_footer/handler.test.ts:
+(pass) delete_footer > deletes by footerId [0.13ms]
+(pass) delete_footer > rejects an empty footerId at the schema [0.24ms]
+(pass) delete_footer > targets a specific tab at the request level [0.08ms]
+(pass) delete_footer > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_header/handler.test.ts:
+(pass) delete_header > deletes by headerId [0.14ms]
+(pass) delete_header > rejects an empty headerId at the schema [0.20ms]
+(pass) delete_header > targets a specific tab at the request level [0.06ms]
+(pass) delete_header > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_named_range/handler.test.ts:
+(pass) delete_named_range > deletes by id, sending only the id [0.15ms]
+(pass) delete_named_range > deletes by name, sending only the name [0.04ms]
+(pass) delete_named_range > rejects neither and both at the schema (exactly one selector) [0.29ms]
+(pass) delete_named_range > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.20ms]
+(pass) delete_named_range > preserves {"name":"summary"} when targeting multiple tabs [0.03ms]
+(pass) delete_named_range > rejects malformed tabsCriteria [0.14ms]
+
+src/docs/methods/delete_paragraph_bullets/handler.test.ts:
+(pass) delete_paragraph_bullets > removes bullets from the range [0.13ms]
+(pass) delete_paragraph_bullets > falls back to the requested id on a bare response [0.04ms]
+
+src/docs/methods/delete_positioned_object/handler.test.ts:
+(pass) delete_positioned_object > deletes by object id [0.10ms]
+(pass) delete_positioned_object > rejects an empty objectId at the schema [0.20ms]
+(pass) delete_positioned_object > targets a specific tab at the request level [0.07ms]
+(pass) delete_positioned_object > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_tab/handler.test.ts:
+(pass) delete_tab > deletes by tabId [0.13ms]
+(pass) delete_tab > rejects an empty tabId at the schema [0.17ms]
+
+src/docs/methods/delete_table_column/handler.test.ts:
+(pass) delete_table_column > sends the reference cell location [0.13ms]
+(pass) delete_table_column > rejects a non-integer column index at the schema [0.45ms]
+
+src/docs/methods/delete_table_row/handler.test.ts:
+(pass) delete_table_row > sends the reference cell location [0.13ms]
+(pass) delete_table_row > rejects a missing table start location at the schema [0.13ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.24ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.28ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.01ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.36ms]
+(pass) get_document > survives a bare document [0.05ms]
+
+src/docs/methods/insert_date/handler.test.ts:
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":7}} [4.77ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":0,"segmentId":"header"}} [0.07ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{"segmentId":"footer"}} [0.03ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":1,"segmentId":""}} [0.02ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{}} [0.01ms]
+(pass) insert_date > rejects missing, invalid, and output-only date properties [0.27ms]
+(pass) insert_date > rejects index zero for both omitted and empty body segment IDs [0.06ms]
+
+src/docs/methods/insert_inline_image/handler.test.ts:
+(pass) insert_inline_image > inserts at an index with a PT size and projects the created objectId [0.42ms]
+(pass) insert_inline_image > appends at the end of a segment with no size when only uri and segmentId are given [0.06ms]
+(pass) insert_inline_image > rejects an over-long uri and a body index of 0 at the schema [0.32ms]
+
+src/docs/methods/insert_page_break/handler.test.ts:
+(pass) insert_page_break > appends at the end of the body when no index is given [0.12ms]
+(pass) insert_page_break > inserts at an explicit index [0.03ms]
+(pass) insert_page_break > rejects index 0 at the schema (body content starts at 1) [0.16ms]
+
+src/docs/methods/insert_person/handler.test.ts:
+(pass) insert_person > inserts inside a paragraph [0.45ms]
+(pass) insert_person > inserts at the start of a header [0.03ms]
+(pass) insert_person > inserts at the end of a footnote [0.12ms]
+(pass) insert_person > inserts at the end of the body by default [0.02ms]
+(pass) insert_person > rejects missing or invalid identifiers and malformed or conflicting addresses [0.15ms]
+
+src/docs/methods/insert_rich_link/handler.test.ts:
+(pass) insert_rich_link > inserts inside a paragraph [0.48ms]
+(pass) insert_rich_link > inserts at the start of a header [0.03ms]
+(pass) insert_rich_link > inserts at the end of a footnote [0.02ms]
+(pass) insert_rich_link > inserts at the end of the body by default [0.01ms]
+(pass) insert_rich_link > rejects missing or invalid identifiers and malformed or conflicting addresses [0.11ms]
+
+src/docs/methods/insert_section_break/handler.test.ts:
+(pass) insert_section_break > inserts at an explicit index via location [0.15ms]
+(pass) insert_section_break > appends at the end of the body when index is omitted [0.04ms]
+
+src/docs/methods/insert_table/handler.test.ts:
+(pass) insert_table > inserts at a location when an index is given [0.13ms]
+(pass) insert_table > appends at the end of the body when the index is omitted [0.04ms]
+(pass) insert_table > targets the header segment [0.36ms]
+(pass) insert_table > targets the footer segment [0.02ms]
+(pass) insert_table > rejects body index zero and negative indices in any segment [0.10ms]
+(pass) insert_table > rejects a zero-row table at the schema [0.02ms]
+
+src/docs/methods/insert_table_column/handler.test.ts:
+(pass) insert_table_column > sends the reference cell and direction [0.15ms]
+(pass) insert_table_column > rejects an unknown key inside the cell location at the schema [0.26ms]
+
+src/docs/methods/insert_table_row/handler.test.ts:
+(pass) insert_table_row > sends the reference cell and direction [0.15ms]
+(pass) insert_table_row > rejects a negative row index at the schema [0.22ms]
+
+src/docs/methods/insert_text/handler.test.ts:
+(pass) insert_text > appends at the end of the body when no index is given [0.14ms]
+(pass) insert_text > inserts at an explicit index [0.05ms]
+(pass) insert_text > inserts into a segment at index 0 (header, footer, and footnote content starts at 0) [0.03ms]
+(pass) insert_text > appends at the end of a segment when only segmentId is given [0.03ms]
+(pass) insert_text > rejects index 0 without a segmentId at the schema (body content starts at 1) [0.22ms]
+
+src/docs/methods/merge_table_cells/handler.test.ts:
+(pass) merge_table_cells > sends the table range [0.14ms]
+(pass) merge_table_cells > rejects a zero row span at the schema [0.33ms]
+
+src/docs/methods/pin_table_header_rows/handler.test.ts:
+(pass) pin_table_header_rows > sends the table start location and pin count [0.13ms]
+(pass) pin_table_header_rows > accepts a count of 0 (unpin all rows) [0.04ms]
+(pass) pin_table_header_rows > rejects a negative count at the schema [0.20ms]
+
+src/docs/methods/replace_all_text/handler.test.ts:
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} unchanged and reports the count and revision [0.60ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true,"searchByRegex":false} unchanged and reports the count and revision [0.03ms]
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true} unchanged and reports the count and revision [0.01ms]
+(pass) replace_all_text > rejects searchByRegex set to "true" [0.11ms]
+(pass) replace_all_text > rejects searchByRegex set to 1 [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to null [0.01ms]
+(pass) replace_all_text > reports zero when nothing matches and an empty reply comes back [0.07ms]
+(pass) replace_all_text > limits {"text":"old","matchCase":true} to the requested tabs [0.07ms]
+(pass) replace_all_text > limits {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} to the requested tabs [0.02ms]
+(pass) replace_all_text > rejects malformed tabsCriteria [0.06ms]
+
+src/docs/methods/replace_image/handler.test.ts:
+(pass) replace_image > replaces by object id with an explicit method [0.16ms]
+(pass) replace_image > omits the method from the wire when not provided [0.04ms]
+(pass) replace_image > rejects an empty imageObjectId at the schema [0.24ms]
+(pass) replace_image > targets a specific tab at the request level [0.07ms]
+(pass) replace_image > rejects malformed tabId [0.03ms]
+
+src/docs/methods/replace_named_range_content/handler.test.ts:
+(pass) replace_named_range_content > replaces by id, sending only the id and text [0.13ms]
+(pass) replace_named_range_content > replaces by name, sending only the name and text (empty text allowed) [0.03ms]
+(pass) replace_named_range_content > rejects neither and both selectors at the schema [0.26ms]
+(pass) replace_named_range_content > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.07ms]
+(pass) replace_named_range_content > preserves {"namedRangeName":"summary"} when targeting multiple tabs [0.02ms]
+(pass) replace_named_range_content > rejects malformed tabsCriteria [0.05ms]
+
+src/docs/methods/unmerge_table_cells/handler.test.ts:
+(pass) unmerge_table_cells > sends the table range [0.13ms]
+(pass) unmerge_table_cells > rejects an unknown key inside the table range at the schema [0.12ms]
+
+src/docs/methods/update_document_style/handler.test.ts:
+(pass) update_document_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_document_style > builds PT dimensions for margins and page size and derives the mask [0.26ms]
+(pass) update_document_style > passes background and page numbering through unconverted [0.08ms]
+(pass) update_document_style > rejects an empty style object at the schema [0.54ms]
+(pass) update_document_style > targets a specific tab at the request level [0.10ms]
+(pass) update_document_style > rejects malformed tabId [0.03ms]
+
+src/docs/methods/update_document_tab_properties/handler.test.ts:
+(pass) update_document_tab_properties > targets one tab and masks only the edited fields, including zero and empty values [0.41ms]
+(pass) update_document_tab_properties > rejects missing targets, empty edits, and attempts to change the ID [0.08ms]
+
+src/docs/methods/update_named_style/handler.test.ts:
+(pass) update_named_style > updates text only with a relative mask [0.88ms]
+(pass) update_named_style > updates paragraph only with a relative mask [0.55ms]
+(pass) update_named_style > updates both groups with a relative mask [0.06ms]
+(pass) update_named_style > rejects missing or invalid selectors, empty groups, and unknown fields [0.15ms]
+
+src/docs/methods/update_paragraph_style/handler.test.ts:
+(pass) update_paragraph_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+(pass) update_paragraph_style > derives the field mask from the provided keys [0.18ms]
+(pass) update_paragraph_style > sends a lone line spacing change with a single-field mask [0.05ms]
+(pass) update_paragraph_style > builds PT dimensions for spacing and indents [0.06ms]
+(pass) update_paragraph_style > builds borders and shading with nested PT dimensions [0.07ms]
+(pass) update_paragraph_style > rejects an empty style object at the schema [1.05ms]
+(pass) update_paragraph_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.44ms]
+(pass) update_paragraph_style > includes alignment only in the mask to reset it [0.22ms]
+(pass) update_paragraph_style > rejects invalid reset fields and conflicting edits [0.16ms]
+
+src/docs/methods/update_section_style/handler.test.ts:
+(pass) update_section_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_section_style > builds column properties and margins with PT dimensions and derives the mask [0.33ms]
+(pass) update_section_style > sends a lone content direction change with a single-field mask [0.06ms]
+(pass) update_section_style > rejects an empty style object at the schema [1.07ms]
+(pass) update_section_style > rejects more than three columns at the schema [0.30ms]
+
+src/docs/methods/update_table_cell_style/handler.test.ts:
+(pass) update_table_cell_style > entity keys are REST field names (the mask is built from them) [0.03ms]
+(pass) update_table_cell_style > styles a table range, building colors, borders, and PT dimensions [0.34ms]
+(pass) update_table_cell_style > styles the whole table via the table start location [0.07ms]
+(pass) update_table_cell_style > rejects both targets, no target, and an empty style at the schema [0.83ms]
+(pass) update_table_cell_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.15ms]
+(pass) update_table_cell_style > includes paddingTop only in the mask to reset it [0.17ms]
+(pass) update_table_cell_style > rejects invalid reset fields and conflicting edits [0.13ms]
+
+src/docs/methods/update_table_column_properties/handler.test.ts:
+(pass) update_table_column_properties > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_table_column_properties > derives the field mask from the provided keys and builds the PT dimension [0.17ms]
+(pass) update_table_column_properties > omits columnIndices entirely to update every column [0.05ms]
+(pass) update_table_column_properties > rejects FIXED_WIDTH without a width at the schema [0.41ms]
+(pass) update_table_column_properties > rejects an empty properties object at the schema [0.02ms]
+
+src/docs/methods/update_table_row_style/handler.test.ts:
+(pass) update_table_row_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+(pass) update_table_row_style > derives the field mask from the provided keys and builds the PT dimension [0.16ms]
+(pass) update_table_row_style > omits rowIndices entirely to style every row [0.05ms]
+(pass) update_table_row_style > rejects an empty style object at the schema [0.34ms]
+
+src/docs/methods/update_text_style/handler.test.ts:
+(pass) update_text_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+(pass) update_text_style > derives the field mask from the provided keys and builds the PT dimension [0.16ms]
+(pass) update_text_style > passes colors and font family through with the mask (no conversion needed) [0.07ms]
+(pass) update_text_style > rejects a font weight that is not a multiple of 100 in range [0.53ms]
+(pass) update_text_style > keeps explicit false in the mask (turning a style off) [0.06ms]
+(pass) update_text_style > addresses a segment when the range carries a segmentId [0.04ms]
+(pass) update_text_style > rejects a body range starting at index 0 at the schema [0.03ms]
+(pass) update_text_style > rejects an empty style object at the schema [0.02ms]
+(pass) update_text_style > includes link only in the mask to reset it [0.07ms]
+(pass) update_text_style > rejects invalid reset fields and conflicting edits [0.09ms]
+
+ 202 pass
+ 0 fail
+ 903 expect() calls
+Ran 202 tests across 47 files. [165.00ms]
+exit 0
