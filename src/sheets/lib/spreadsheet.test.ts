@@ -330,6 +330,36 @@ describe('projectSpreadsheet', () => {
       ],
     });
   });
+
+  it('leaves absent band colors and an absent slicer background undefined', () => {
+    const [sheet] =
+      projectSpreadsheet({
+        spreadsheetId: 'S1',
+        sheets: [
+          {
+            properties: { sheetId: 4 },
+            bandedRanges: [
+              {
+                bandedRangeId: 9,
+                rowProperties: { headerColorStyle: { themeColor: 'ACCENT1' } },
+              },
+            ],
+            slicers: [{ slicerId: 5, spec: { title: 'Region', columnIndex: 2 } }],
+          },
+        ],
+      }).sheets ?? [];
+    expect(sheet).toEqual({
+      sheetId: 4,
+      bandedRanges: [
+        { bandedRangeId: 9, rowProperties: { headerColorStyle: { themeColor: 'ACCENT1' } } },
+      ],
+      slicers: [{ slicerId: 5, spec: { title: 'Region', columnIndex: 2 } }],
+    });
+    const rowProperties = sheet?.bandedRanges?.[0]?.rowProperties;
+    expect(rowProperties?.firstBandColorStyle).toBeUndefined();
+    expect(rowProperties?.secondBandColorStyle).toBeUndefined();
+    expect(sheet?.slicers?.[0]?.spec?.backgroundColorStyle).toBeUndefined();
+  });
 });
 
 describe('projectConditionalFormatRule', () => {
@@ -395,6 +425,36 @@ describe('projectConditionalFormatRule', () => {
         },
       },
     });
+  });
+
+  it('leaves a boolean rule without a condition, colors, or text format sparse', () => {
+    const bare = projectConditionalFormatRule({ booleanRule: { format: {} } });
+    expect(bare).toEqual({ booleanRule: { format: {} } });
+    expect(bare.booleanRule?.condition).toBeUndefined();
+    expect(bare.booleanRule?.format?.backgroundColorStyle).toBeUndefined();
+    expect(bare.booleanRule?.format?.textFormat).toBeUndefined();
+
+    const colorless = projectConditionalFormatRule({
+      booleanRule: { format: { textFormat: { italic: true, strikethrough: null } } },
+    });
+    expect(colorless).toEqual({ booleanRule: { format: { textFormat: { italic: true } } } });
+    expect(colorless.booleanRule?.format?.textFormat?.foregroundColorStyle).toBeUndefined();
+  });
+
+  it('leaves absent gradient points and a colorless point sparse', () => {
+    const empty = projectConditionalFormatRule({ gradientRule: {} });
+    expect(empty).toEqual({ gradientRule: {} });
+    expect(empty.gradientRule?.minpoint).toBeUndefined();
+    expect(empty.gradientRule?.midpoint).toBeUndefined();
+    expect(empty.gradientRule?.maxpoint).toBeUndefined();
+
+    const colorless = projectConditionalFormatRule({
+      gradientRule: { minpoint: { type: 'MIN' }, maxpoint: { type: 'NUMBER', value: '10' } },
+    });
+    expect(colorless).toEqual({
+      gradientRule: { minpoint: { type: 'MIN' }, maxpoint: { type: 'NUMBER', value: '10' } },
+    });
+    expect(colorless.gradientRule?.minpoint?.colorStyle).toBeUndefined();
   });
 });
 

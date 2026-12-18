@@ -434,6 +434,17 @@ describe('host', () => {
     }
   });
 
+  it('turns the rebinding guard off on a non-loopback bind, where the token is the guard', async () => {
+    const h = await start({ hostname: '0.0.0.0', token: 'secret' });
+    // On a loopback bind this Origin is a 403; here only the token decides.
+    const { mcp } = await connect(`http://127.0.0.1:${h.port}/personal/echo`, {
+      headers: { authorization: 'Bearer secret', origin: 'https://elsewhere.example' },
+    });
+    expect((await mcp.listTools()).tools).toHaveLength(1);
+    expect(h.sessions()).toBe(1);
+    await mcp.close();
+  });
+
   it('reaps sessions idle past the limit, and the client then sees 404', async () => {
     let clock = 1_000_000;
     const h = await start({ idleMs: 1000, now: () => clock });
