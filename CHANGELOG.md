@@ -1,3 +1,9 @@
+## [1.48.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.1...v1.48.0) (2026-12-18)
+
+### Features
+
+* **sheets:** read comment threads and cell anchors on request ([5866787](https://github.com/simiancraft/google-mcp-suite/commit/5866787bc7c0be98fabc4148d8c4521d405c93d2))
+
 ## [1.47.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.0...v1.47.1) (2026-12-18)
 
 ### Documentation
