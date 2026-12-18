@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "drive",
+    "mcp",
+    "unit",
+    "live",
+    "coverage"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "AGENTS.md",
+    "README.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/operations.test.ts",
+    "src/drive/tools/list_file_revisions/handler.test.ts",
+    "src/drive/tools/list_file_revisions/handler.ts",
+    "src/drive/tools/list_file_revisions/index.ts",
+    "src/drive/tools/list_file_revisions/schema.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/lib/revision.ts",
+    "src/drive/methods/list_revisions/handler.ts",
+    "src/drive/methods/get_revision/handler.ts"
+  ],
+  "capture_commit": "94d275162237f6d867416db8c1cc4ee08d26c30c",
+  "capture_method": "Bun Drive tests, CI coverage, and MCP stdio against Drive with a disposable text file",
+  "content_hash": "sha256:d2ed14392676cc057f71cb03feda26dd3835dc5255753860fdfaf722df543fd0"
+}
