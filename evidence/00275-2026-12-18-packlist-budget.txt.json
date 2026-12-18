@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "code",
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "scripts/check-pack.ts",
+    "scripts/packlist.ts",
+    "scripts/packlist.test.ts",
+    "src/",
+    "tsconfig.build.json",
+    "bun.lock"
+  ],
+  "capture_commit": "d31147ed12b8b55cfca887ebd206d7ead75287f4",
+  "capture_method": "bun run build, bun run check:pack, npm pack --dry-run --json, and bun test scripts/packlist.test.ts. Repeat check:pack separately with dist/example.test.js, 434 empty dist/probe-{1..434}.js files, and a 700000-byte dist/extra.bin. Remove each probe before the next. Rebuild and recheck.",
+  "content_hash": "sha256:a98871cbe865f344129f652ee986ebca55fb6a5285649a7ffd0201775b40f212"
+}

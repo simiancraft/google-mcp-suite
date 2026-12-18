@@ -1,0 +1,57 @@
+d31147ed12b8b55cfca887ebd206d7ead75287f4
+$ bun --version
+1.4.4
+exit 0
+$ npm --version
+9.2.0
+exit 0
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+exit 0
+$ npm pack --dry-run --json (summary)
+{
+  "files": 3967,
+  "unpackedSize": 5867775
+}
+$ bun test scripts/packlist.test.ts
+bun test v1.4.4 (38afee6c8)
+
+scripts/packlist.test.ts:
+(pass) accepts a package at both limits and rejects either overage [4.41ms]
+(pass) reports every prohibited package path [0.06ms]
+(pass) rejects incomplete npm output [0.32ms]
+
+ 3 pass
+ 0 fail
+ 5 expect() calls
+Ran 3 tests across 1 file. [23.00ms]
+exit 0
+$ touch dist/example.test.js
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/example.test.js
+error: script "check:pack" exited with code 1
+exit 1
+$ touch dist/probe-{1..434}.js
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+4401 files exceed the limit of 4400
+error: script "check:pack" exited with code 1
+exit 1
+$ truncate -s 700000 dist/extra.bin
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+6567775 unpacked bytes exceed the limit of 6500000
+error: script "check:pack" exited with code 1
+exit 1
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+exit 0
