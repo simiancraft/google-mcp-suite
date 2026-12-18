@@ -73,8 +73,15 @@ style updates remain set-only.
 ## Targeting tabs and segments
 
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
-or delete it and its children. Edits by range or location target the first
-tab. Other writes accept request-level selectors.
+or delete it and its children. Ranges and locations default to the first tab.
+Set `tabId` inside the range, table start, or chip location to select another tab.
+For `insert_text`, `insert_date`, `insert_inline_image`, `insert_table`,
+`insert_page_break`, `insert_section_break`, and `create_footnote`, a top-level
+`tabId` goes into `location` with an index or `endOfSegmentLocation` without one.
+`create_header` and `create_footer` require `sectionBreakIndex` with `tabId`
+so both reach `sectionBreakLocation`.
+
+Other writes accept request-level selectors.
 
 - `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
   `replace_image`, and `delete_positioned_object` accept `tabId` and default

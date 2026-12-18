@@ -9,7 +9,7 @@ import { schema } from './schema.js';
  */
 export const insert_section_break = docsOperation({
   description:
-    'Insert a section break (new-page or continuous) into the document body, splitting the document into sections that update_section_style can style independently; a newline character is inserted before the break.',
+    'Insert a section break (new-page or continuous) into the document body, splitting the document into sections that update_section_style can style independently; a newline character is inserted before the break. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

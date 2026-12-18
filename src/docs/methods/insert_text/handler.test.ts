@@ -20,6 +20,25 @@ function fakeDocs(
 }
 
 describe('insert_text', () => {
+  it.each([
+    [
+      { tabId: 't.2', segmentId: 'h1', index: 0 },
+      { location: { tabId: 't.2', segmentId: 'h1', index: 0 } },
+    ],
+    [
+      { tabId: 't.2', segmentId: 'h1' },
+      { endOfSegmentLocation: { tabId: 't.2', segmentId: 'h1' } },
+    ],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ documentId: 'D1', text: 'Hello', ...address });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([
+      { insertText: { text: 'Hello', ...expected } },
+    ]);
+    schema.output.parse(result);
+  });
+
   it('appends at the end of the body when no index is given', async () => {
     const captured: Captured = {};
     const result = await handler(

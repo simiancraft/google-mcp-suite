@@ -1,5 +1,5 @@
 import type { docs_v1 } from '@googleapis/docs';
-import { forGoogle } from '../../lib/optionality.js';
+import { forGoogle, type Optional } from '../../lib/optionality.js';
 import type { Location } from '../entities/Location.js';
 import type { Range } from '../entities/Range.js';
 import type { TableCellLocation } from '../entities/TableCellLocation.js';
@@ -8,7 +8,7 @@ import type { TableRange } from '../entities/TableRange.js';
 /**
  * The wire adapters for the addressing entities, shared by every handler
  * that sends a Range or Location (or the table shapes nesting one). Their
- * `segmentId` is explicitly optional (`Optional<string>`), and `forGoogle`
+ * `segmentId` and `tabId` are optional, and `forGoogle`
  * is shallow, so each nesting depth reconciles here once instead of at
  * every call site; like `pt()` and `optionalColor()`, undefined passes
  * through for the optional-location operations.
@@ -25,6 +25,17 @@ export function location(value: undefined): undefined;
 export function location(value: Location | undefined): docs_v1.Schema$Location | undefined;
 export function location(value: Location | undefined): docs_v1.Schema$Location | undefined {
   return value === undefined ? undefined : forGoogle(value);
+}
+
+/** Flat insertion inputs select exactly one Docs address by the presence of an index. */
+export function insertion({
+  index,
+  segmentId,
+  tabId,
+}: Omit<Location, 'index'> & { index?: Optional<number> }) {
+  return index === undefined
+    ? { endOfSegmentLocation: forGoogle({ segmentId, tabId }) }
+    : { location: location({ index, segmentId, tabId }) };
 }
 
 export function tableCellLocation(value: TableCellLocation): docs_v1.Schema$TableCellLocation;

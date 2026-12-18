@@ -22,8 +22,15 @@ Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `update_document_tab_properties`. `delete_tab` removes the tab and its children.
 
-`get_document` and edits by range or location use the first tab. To target
-another tab, pass `tabId` to `update_document_style`, `update_named_style`,
+`get_document` reads the first tab. Edits by range or location default to that tab. To target
+another tab, include `tabId` inside the range or location, including
+`tableStartLocation` and `endOfSegmentLocation`. For methods with an optional
+`index`, pass `tabId` alongside `documentId` even when appending. For example,
+`insert_text` with `{"documentId":"D","tabId":"t.2","text":"Notes"}` appends
+to the body of tab `t.2`. For `create_header` and `create_footer`, supply
+`sectionBreakIndex` with `tabId`.
+
+You can also pass `tabId` to `update_document_style`, `update_named_style`,
 `delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
 
 `replace_all_text`, `delete_named_range`, and `replace_named_range_content`

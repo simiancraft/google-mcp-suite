@@ -25,7 +25,10 @@ export const instructions =
   'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
   'Use the tabId from add_document_tab with update_document_tab_properties ' +
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
-  'get_document and edits by range or location use the first tab. ' +
+  'get_document reads the first tab. Ranges and locations default to the first tab. ' +
+  'Set tabId inside the range, tableStartLocation, location, or endOfSegmentLocation. ' +
+  'For inserts with an optional index, pass tabId alongside documentId even when appending. ' +
+  'create_header and create_footer require sectionBreakIndex with tabId. ' +
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +
