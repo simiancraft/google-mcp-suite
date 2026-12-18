@@ -15,8 +15,13 @@ the shared [`lib`](../lib) and served by `server()` over an
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, apply styles, update named styles, change page and section layout, manage tables and named
 ranges, and work with headers, footers, footnotes, and images.
-The styling updates change only the fields you provide (the update mask is
-derived from the keys).
+
+For `update_text_style`, `update_paragraph_style`, and `update_table_cell_style`,
+use the style object to set values and the optional `resetFields` list to
+restore inherited or default values. For example, pass `"resetFields": ["link"]`
+with the document ID and range to remove a hyperlink. Add `"textStyle": {"bold": false}`
+to turn off bold in the same edit. Omit a field from both to leave it out
+of the update mask. Set or reset at least one field and name each field only once.
 
 Documents read as **text with indices**: body blocks carry zero-based UTF-16
 index ranges, which are exactly what the editing operations target; the
