@@ -1,3 +1,53 @@
+## [1.22.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.22.0...v1.22.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** derive an HTML alternative when compose gets body alone ([88caa74](https://github.com/simiancraft/google-mcp-suite/commit/88caa742b75bfbfe0dc307b03df9cf523554d2b4))
+* **gmail:** keep plain-text whitespace in the derived HTML alternative ([4344a7e](https://github.com/simiancraft/google-mcp-suite/commit/4344a7e0554ce7c6bdf506946777b49eabd5051e))
+* **gmail:** say to drop the read-back htmlBody when revising a draft ([ea336b2](https://github.com/simiancraft/google-mcp-suite/commit/ea336b25c4669a0bba412220fa6c1bfa26f8b2bf))
+* **gmail:** send compose text parts quoted-printable ([523e2ef](https://github.com/simiancraft/google-mcp-suite/commit/523e2ef4a5ecc78d7c824d98d9e76766716d21fa))
+
+### Documentation
+
+* **gmail:** record the derived HTML alternative as a compose extension ([e24d6bd](https://github.com/simiancraft/google-mcp-suite/commit/e24d6bd41f3335ca0568802315be8c75e5d0c309))
+
+## [1.22.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.7...v1.22.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add account-settings methods ([7380d00](https://github.com/simiancraft/google-mcp-suite/commit/7380d007f346b63d1a27db583f7faeac817acb24))
+
+### Bug Fixes
+
+* **gmail:** drop unknown IMAP folder sizes at projection ([5839056](https://github.com/simiancraft/google-mcp-suite/commit/5839056f9f9f72022d26a8ee839de8ccad0e0ac4))
+* **gmail:** mark update_imap and update_pop destructive ([94a2544](https://github.com/simiancraft/google-mcp-suite/commit/94a25446dad32eab1e339ef5906b17f8cb96ec4e))
+* **gmail:** name account settings in the server description ([933f928](https://github.com/simiancraft/google-mcp-suite/commit/933f928605fb24c9f97782a872585795e29f89d4))
+
+### Documentation
+
+* **gmail:** argue update_vacation's hints at its definition ([a10e7d1](https://github.com/simiancraft/google-mcp-suite/commit/a10e7d15e2999b7f7bb678cfb53be7d67214738d))
+* **gmail:** record the live round trips of the three settings updates ([f364a3c](https://github.com/simiancraft/google-mcp-suite/commit/f364a3cc4adc34d2c9c15525c64d95b61b13b45e))
+* **gmail:** separate observed from assumed PUT semantics for settings ([89dfae2](https://github.com/simiancraft/google-mcp-suite/commit/89dfae227b5b34745502581ee2213b8508e61416))
+
+## [1.21.7](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.6...v1.21.7) (2026-12-18)
+
+### Bug Fixes
+
+* **auth:** fall back to a free callback port only for Desktop clients ([c138dcd](https://github.com/simiancraft/google-mcp-suite/commit/c138dcd250a09150cfe8610bd6733d4d66b8dabc))
+* **auth:** keep waiting for the callback when the browser opener fails ([ea930e4](https://github.com/simiancraft/google-mcp-suite/commit/ea930e4801fd46c3eef4d95f7cd4063bfe982d0d))
+* **auth:** let only one callback complete a consent flow ([f671091](https://github.com/simiancraft/google-mcp-suite/commit/f671091f9d85f1ac3d9f1bb42fa6160b1c2ab42e))
+* **auth:** refuse a second consent flow while one is in progress ([d8a2578](https://github.com/simiancraft/google-mcp-suite/commit/d8a2578fe95c1d017c87345b694849545168b0da))
+* **auth:** refuse port 0 for a web client before binding ([e5c749d](https://github.com/simiancraft/google-mcp-suite/commit/e5c749d86d436f6b615360581f51d617fe9a38f1))
+* **doctor:** accept only plain decimal digits for --port ([91086ab](https://github.com/simiancraft/google-mcp-suite/commit/91086abc3c385bc538d80b6f7694f4f8e3f8b3d5))
+* **doctor:** fall back to a free callback port and tell agents to run auth ([f945b5a](https://github.com/simiancraft/google-mcp-suite/commit/f945b5a8a39a2c03980027e0da3798a17a03f635))
+* **doctor:** name accounts missing scopes as the next action ([a1caad1](https://github.com/simiancraft/google-mcp-suite/commit/a1caad1edf500a6247d928e102181e7a6a525a15))
+* **doctor:** say a browser is being opened, not that it opened ([c65404e](https://github.com/simiancraft/google-mcp-suite/commit/c65404ee8f735d9e9edff711c9e250110fe9f085))
+* **lib:** name the account in every stale-credentials recovery hint ([85c82f9](https://github.com/simiancraft/google-mcp-suite/commit/85c82f96c7fd1fbe95fa9a258f17c90d9dc565b7))
+
+### Documentation
+
+* keep one copy of the agent auth paragraph and link to it ([217f555](https://github.com/simiancraft/google-mcp-suite/commit/217f55559a8c083f48081a9f328a62e66fdeebd3))
+
 ## [1.21.6](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.5...v1.21.6) (2026-12-14)
 
 ## [1.21.5](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.4...v1.21.5) (2026-11-28)

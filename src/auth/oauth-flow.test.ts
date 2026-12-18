@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { connect } from 'node:net';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer, Server } from 'node:http';
+import { type AddressInfo, connect } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { OAuth2Client } from 'google-auth-library';
@@ -60,6 +60,26 @@ async function hitCallback(port: number, query: string): Promise<number> {
     }
   }
   throw new Error('callback server never came up');
+}
+
+/**
+ * A token exchange held open until `release()`; `started` resolves once the
+ * flow has called it, so a test can act while the exchange is in flight.
+ */
+function heldExchange() {
+  let release = () => {};
+  let markStarted = () => {};
+  const started = new Promise<void>((resolve) => {
+    markStarted = resolve;
+  });
+  const spy = spyOn(OAuth2Client.prototype, 'getToken').mockImplementation(
+    (() =>
+      new Promise((resolve) => {
+        release = () => resolve({ tokens: { access_token: 'a', refresh_token: 'r' } });
+        markStarted();
+      })) as never,
+  );
+  return { spy, started, release: () => release() };
 }
 
 describe('runAuthFlow', () => {
@@ -213,41 +233,65 @@ describe('runAuthFlow', () => {
     spy.mockRestore();
   });
 
-  it('defaults to the port 3000 redirect when called with no options', async () => {
+  it('prefers port 3000 when called with no options', async () => {
     const original = OAuth2Client.prototype.generateAuthUrl;
     let authUrl = '';
-    // Stop at the consent URL: past it the defaults would bind port 3000 and
-    // open a real browser.
-    const spy = spyOn(OAuth2Client.prototype, 'generateAuthUrl').mockImplementation(function (
+    const requested: unknown[] = [];
+    // Record the preferred port, then bind a free one instead, so the test does
+    // not depend on whether something on this machine already owns 3000.
+    const listen = Server.prototype.listen;
+    const binding = spyOn(Server.prototype, 'listen').mockImplementation(function (
+      this: Server,
+      ...args: unknown[]
+    ) {
+      requested.push(args[0]);
+      if (args[0] === 3000) args[0] = 0;
+      return Reflect.apply(listen, this, args);
+    });
+    // Stop at the consent URL: past it the defaults would open a real browser.
+    const consent = spyOn(OAuth2Client.prototype, 'generateAuthUrl').mockImplementation(function (
       this: OAuth2Client,
       opts,
     ) {
       authUrl = original.call(this, opts);
-      throw new Error('stopped before listening');
+      throw new Error('stopped at the consent URL');
     });
-    const rejection = runAuthFlow('acct').then<Error | undefined>(
-      () => undefined,
-      (e) => e,
-    );
-    expect((await rejection)?.message).toBe('stopped before listening');
-    expect(new URL(authUrl).searchParams.get('redirect_uri')).toBe(
-      'http://127.0.0.1:3000/oauth2callback',
-    );
-    spy.mockRestore();
+    try {
+      const rejection = runAuthFlow('acct').then<Error | undefined>(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe('stopped at the consent URL');
+      expect(requested).toEqual([3000]);
+      const redirect = new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '');
+      expect(redirect.hostname).toBe('127.0.0.1');
+      expect(redirect.pathname).toBe('/oauth2callback');
+      expect(errSpy).toHaveBeenCalledWith(
+        `OAuth callback listening on 127.0.0.1:${redirect.port}.`,
+      );
+    } finally {
+      consent.mockRestore();
+      binding.mockRestore();
+    }
   });
 
   it('rejects when the callback port is already in use', async () => {
     const blocker = createServer(() => {});
-    await new Promise<void>((r) => blocker.listen(31738, r));
-    const rejection = runAuthFlow('acct', { port: 31738, openBrowser: () => {} }).then<
-      Error | undefined
-    >(
-      () => undefined,
-      (e) => e,
-    );
-    // Node says "EADDRINUSE: address already in use"; Bun says "Is port N in use?".
-    expect((await rejection)?.message).toMatch(/in use/i);
-    blocker.close();
+    await new Promise<void>((r) => blocker.listen(0, '127.0.0.1', r));
+    const port = (blocker.address() as AddressInfo).port;
+    try {
+      const rejection = runAuthFlow('acct', { port, openBrowser: () => {} }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe(
+        `Callback port ${port} is already in use; choose another --port.`,
+      );
+    } finally {
+      blocker.close();
+    }
   });
 
   it('times out an abandoned consent and frees the port', async () => {
@@ -257,6 +301,221 @@ describe('runAuthFlow', () => {
       (e) => e,
     );
     expect((await rejection)?.message).toMatch(/timed out/);
+    const probe = createServer();
+    await new Promise<void>((resolve) => probe.listen(31737, '127.0.0.1', resolve));
+    probe.close();
+  });
+
+  it('falls back from an occupied preferred port and uses the bound port in the redirect URI', async () => {
+    const blocker = createServer();
+    await new Promise<void>((resolve) => blocker.listen(0, '127.0.0.1', resolve));
+    const occupiedPort = (blocker.address() as AddressInfo).port;
+    // Exercise a real bind failure without depending on whether a dev server owns 3000.
+    const listen = Server.prototype.listen;
+    const binding = spyOn(Server.prototype, 'listen').mockImplementation(function (
+      this: Server,
+      ...args: unknown[]
+    ) {
+      if (args[0] === 3000) args[0] = occupiedPort;
+      return Reflect.apply(listen, this, args);
+    });
+    try {
+      const { url, openBrowser } = captureAuthUrl();
+      const flow = runAuthFlow('acct', { openBrowser });
+      const rejection = flow.catch((error: Error) => error);
+      const authUrl = new URL(await url);
+      const redirect = new URL(authUrl.searchParams.get('redirect_uri') ?? '');
+      expect(redirect.hostname).toBe('127.0.0.1');
+      expect(redirect.pathname).toBe('/oauth2callback');
+      expect(Number(redirect.port)).toBeGreaterThan(0);
+      expect(Number(redirect.port)).not.toBe(occupiedPort);
+      expect(errSpy).toHaveBeenCalledWith(
+        `OAuth callback listening on 127.0.0.1:${redirect.port}.`,
+      );
+      expect(await hitCallback(Number(redirect.port), '?state=wrong')).toBe(403);
+      expect(await rejection).toBeInstanceOf(Error);
+    } finally {
+      binding.mockRestore();
+      blocker.close();
+    }
+  });
+
+  it('never falls back for a web client, whose redirect ports are registered', async () => {
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ web: { client_id: 'id', client_secret: 'secret' } }),
+    );
+    const blocker = createServer();
+    await new Promise<void>((resolve) => blocker.listen(0, '127.0.0.1', resolve));
+    const occupiedPort = (blocker.address() as AddressInfo).port;
+    const requested: unknown[] = [];
+    const listen = Server.prototype.listen;
+    const binding = spyOn(Server.prototype, 'listen').mockImplementation(function (
+      this: Server,
+      ...args: unknown[]
+    ) {
+      requested.push(args[0]);
+      if (args[0] === 3000) args[0] = occupiedPort;
+      return Reflect.apply(listen, this, args);
+    });
+    const openBrowser = mock(() => {});
+    try {
+      const rejection = runAuthFlow('acct', { openBrowser }).then<Error | undefined>(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe(
+        'Callback port 3000 is already in use; choose another --port.',
+      );
+      expect(requested).toEqual([3000]);
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      binding.mockRestore();
+      blocker.close();
+    }
+  });
+
+  it('refuses port 0 for a web client before binding or opening a browser', async () => {
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ web: { client_id: 'id', client_secret: 'secret' } }),
+    );
+    const binding = spyOn(Server.prototype, 'listen');
+    const openBrowser = mock(() => {});
+    try {
+      await expect(runAuthFlow('acct', { port: 0, openBrowser })).rejects.toThrow(
+        'Port 0 picks a random callback port, which only a Desktop (installed) OAuth client accepts; pass a port registered as a redirect URI of this web client.',
+      );
+      expect(binding).not.toHaveBeenCalled();
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      binding.mockRestore();
+    }
+  });
+
+  it('surfaces other listen errors without opening a browser', async () => {
+    const spy = spyOn(Server.prototype, 'listen').mockImplementation(function (this: Server) {
+      queueMicrotask(() =>
+        this.emit('error', Object.assign(new Error('listen denied'), { code: 'EACCES' })),
+      );
+      return this;
+    });
+    const openBrowser = mock(() => {});
+    try {
+      await expect(runAuthFlow('acct', { openBrowser })).rejects.toThrow('listen denied');
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('logs a failed browser open and keeps waiting for the callback', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    const { url, openBrowser: capture } = captureAuthUrl();
+    try {
+      const flow = runAuthFlow('acct', {
+        port: 0,
+        openBrowser: async (u) => {
+          capture(u);
+          throw new Error('browser failed');
+        },
+      });
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      expect(await hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`)).toBe(200);
+      await flow;
+      expect(errSpy).toHaveBeenCalledWith(
+        'Could not open a browser (browser failed); open the URL above instead.',
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('refuses a second consent flow while one waits, and frees the lock when it ends', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    const lock = path.join(dir, 'tokens', '.auth.lock');
+    try {
+      const { url, openBrowser } = captureAuthUrl();
+      const first = runAuthFlow('one', { port: 0, openBrowser });
+      const authUrl = await url;
+      const secondBrowser = mock(() => {});
+      const second = runAuthFlow('two', { port: 0, openBrowser: secondBrowser }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await second)?.message).toStartWith(
+        `Another authorization is in progress (pid ${process.pid}, since `,
+      );
+      expect(secondBrowser).not.toHaveBeenCalled();
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      expect(await hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`)).toBe(200);
+      await first;
+      expect(existsSync(lock)).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('frees the lock when the flow fails', async () => {
+    const rejection = runAuthFlow('acct', { port: 0, openBrowser: () => {}, timeoutMs: 50 }).then<
+      Error | undefined
+    >(
+      () => undefined,
+      (e) => e,
+    );
+    expect((await rejection)?.message).toMatch(/timed out/);
+    expect(existsSync(path.join(dir, 'tokens', '.auth.lock'))).toBe(false);
+  });
+
+  it('answers a second callback with 409 while the first exchanges its code', async () => {
+    const held = heldExchange();
+    const { url, openBrowser } = captureAuthUrl();
+    try {
+      const flow = runAuthFlow('acct', { port: 0, openBrowser });
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      const first = hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`);
+      await held.started;
+      expect(await hitCallback(port, '?code=attacker&state=wrong')).toBe(409);
+      held.release();
+      expect(await first).toBe(200);
+      await flow;
+      expect(JSON.parse(readFileSync(path.join(dir, 'token.json'), 'utf8')).refresh_token).toBe(
+        'r',
+      );
+    } finally {
+      held.spy.mockRestore();
+    }
+  });
+
+  it('writes no token when the flow times out during the exchange', async () => {
+    const held = heldExchange();
+    const { url, openBrowser } = captureAuthUrl();
+    try {
+      const rejection = runAuthFlow('acct', { port: 0, openBrowser, timeoutMs: 300 }).then<
+        Error | undefined
+      >(
+        () => undefined,
+        (e) => e,
+      );
+      const authUrl = await url;
+      const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);
+      const callback = hitCallback(port, `?code=fake&state=${stateOf(authUrl)}`);
+      await held.started;
+      expect((await rejection)?.message).toMatch(/timed out/);
+      held.release();
+      expect(await callback).toBe(410);
+      expect(existsSync(path.join(dir, 'token.json'))).toBe(false);
+    } finally {
+      held.spy.mockRestore();
+    }
   });
 
   it('rejects when the token exchange fails', async () => {

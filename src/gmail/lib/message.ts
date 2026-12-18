@@ -7,6 +7,7 @@ import type { EmailAddress } from '../entities/EmailAddress.js';
 import type { Message } from '../entities/Message.js';
 import type { MimeAttachment } from './attachment.js';
 import { headerParamSafe, stripBreaks } from './headers.js';
+import { encodeQuotedPrintable } from './quoted-printable.js';
 
 /**
  * Lowercased header name -> value, from a message payload. Null-prototype: a
@@ -164,6 +165,63 @@ export function projectDraft(draft: gmail_v1.Schema$Draft): Draft {
   };
 }
 
+/** A line holding nothing but whitespace. */
+const BLANK_LINE = /^\s*$/;
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * One run of spaces and tabs, kept visible under HTML's whitespace collapsing.
+ * A single space between words stays an ordinary, breakable space. Longer
+ * interior runs alternate `&nbsp;` and spaces, so no two collapsible spaces
+ * touch and the line can still wrap. Runs at either end of the line, or with
+ * a tab in them, use `&nbsp;` throughout, since a collapsible space there
+ * would be dropped. Tabs sit in a `white-space:pre` span, which keeps their
+ * tab stops.
+ */
+function whitespaceRunToHtml(run: string, offset: number, line: string): string {
+  const interior = offset > 0 && offset + run.length < line.length;
+  if (interior && run === ' ') {
+    return ' ';
+  }
+  const alternate = interior && !run.includes('\t');
+  return run.replace(/\t+| /g, (match, at: number) => {
+    if (match !== ' ') {
+      return `<span style="white-space:pre">${match}</span>`;
+    }
+    return alternate && at % 2 === 1 ? ' ' : '&nbsp;';
+  });
+}
+
+/**
+ * Derive an HTML alternative that renders plain text as written: each line
+ * break becomes `<br>`, and indentation, runs of spaces, and tabs stay
+ * visible. Only whitespace-only lines before the first line of text and after
+ * the last are dropped. The source keeps one line per plain-text line; the
+ * transfer encoding, not the markup, bounds the emitted line length.
+ */
+export function plainTextToHtml(body: string): string {
+  const lines = body.split(/\r\n|\r|\n/);
+  const hasText = (line: string) => !BLANK_LINE.test(line);
+  const first = lines.findIndex(hasText);
+  if (first === -1) {
+    return '';
+  }
+  const end = lines.length - [...lines].reverse().findIndex(hasText);
+  const html = lines
+    .slice(first, end)
+    .map((line) => escapeHtml(line).replace(/[\t ]+/g, whitespaceRunToHtml))
+    .join('<br>\n');
+  return `<div>${html}</div>`;
+}
+
 /**
  * Build an RFC 822 message and base64url-encode it for the Gmail API, via
  * mail-mime-builder (RFC 2822/2045/2049 compliant: encoded-word headers,
@@ -200,14 +258,25 @@ export function buildRawMessage(args: {
     msg.setHeader('In-Reply-To', inReplyTo);
     msg.setHeader('References', inReplyTo);
   }
+  // The builder emits part data verbatim, so text parts arrive here already
+  // quoted-printable: an unencoded body line longer than RFC 5322's 998
+  // octets would otherwise go out as is.
+  const addText = (contentType: 'text/plain' | 'text/html', text: string) =>
+    msg.addMessage({
+      contentType,
+      encoding: 'quoted-printable',
+      data: encodeQuotedPrintable(text),
+    });
   if (args.body !== undefined) {
-    msg.addMessage({ contentType: 'text/plain', data: args.body });
+    addText('text/plain', args.body);
   }
   if (args.htmlBody !== undefined) {
-    msg.addMessage({ contentType: 'text/html', data: args.htmlBody });
+    addText('text/html', args.htmlBody);
+  } else if (args.body !== undefined) {
+    addText('text/html', plainTextToHtml(args.body));
   }
   if (args.body === undefined && args.htmlBody === undefined) {
-    msg.addMessage({ contentType: 'text/plain', data: '' });
+    addText('text/plain', '');
   }
   // Attachments arrive pre-encoded (lib/attachment.ts owns reading, sizing,
   // and folding) and pre-sanitized, but filename and contentType are
