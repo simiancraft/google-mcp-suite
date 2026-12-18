@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "calendar",
+    "unit",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/entities/EventWrite.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/create_event/handler.test.ts",
+    "src/calendar/tools/create_event/handler.ts",
+    "src/calendar/tools/create_event/schema.ts",
+    "src/lib/testing/calendar-event.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "266be7733dfd28289c79ee502bf9aa9d4e481377",
+  "capture_method": "bun run check && bun test src/calendar/tools/create_event && bun run lint && bun run build && bun run typecheck && bun test --coverage --coverage-reporter=lcov && bun run check:knip",
+  "content_hash": "sha256:e770c66c787f9773b776eb6d6533ac8d609d65853ec31a881cfe8d05475a92ef"
+}
