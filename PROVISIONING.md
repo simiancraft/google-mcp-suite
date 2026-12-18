@@ -207,8 +207,9 @@ GOOGLE_MCP_ACCOUNT=<account> node ./dist/gmail/index.js auth
   registration (Phase 6).
 - On WSL2 the browser may not auto-open; the URL is printed to stderr. Copy it
   into your browser. The callback uses `http://127.0.0.1:<port>/oauth2callback`,
-  preferring port 3000 and choosing a free port if it is busy. An explicit
-  `google-mcp-doctor auth --port <n>` fails if that port is busy.
+  preferring port 3000; with the Desktop client created above, a busy 3000
+  falls back to a free port. An explicit `google-mcp-doctor auth --port <n>`
+  fails if that port is busy.
 - Verify the granted scope:
 
   ```sh

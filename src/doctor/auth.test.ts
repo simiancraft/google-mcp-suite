@@ -118,6 +118,10 @@ describe('runAuth', () => {
   });
 
   it('fails clearly when an explicit --port is occupied', async () => {
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ installed: { client_id: 'id', client_secret: 'secret' } }),
+    );
     const blocker = createServer();
     await new Promise<void>((resolve) => blocker.listen(0, '127.0.0.1', resolve));
     const port = (blocker.address() as AddressInfo).port;

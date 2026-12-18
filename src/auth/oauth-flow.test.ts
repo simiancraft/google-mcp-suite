@@ -320,6 +320,41 @@ describe('runAuthFlow', () => {
     }
   });
 
+  it('never falls back for a web client, whose redirect ports are registered', async () => {
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ web: { client_id: 'id', client_secret: 'secret' } }),
+    );
+    const blocker = createServer();
+    await new Promise<void>((resolve) => blocker.listen(0, '127.0.0.1', resolve));
+    const occupiedPort = (blocker.address() as AddressInfo).port;
+    const requested: unknown[] = [];
+    const listen = Server.prototype.listen;
+    const binding = spyOn(Server.prototype, 'listen').mockImplementation(function (
+      this: Server,
+      ...args: unknown[]
+    ) {
+      requested.push(args[0]);
+      if (args[0] === 3000) args[0] = occupiedPort;
+      return Reflect.apply(listen, this, args);
+    });
+    const openBrowser = mock(() => {});
+    try {
+      const rejection = runAuthFlow('acct', { openBrowser }).then<Error | undefined>(
+        () => undefined,
+        (e) => e,
+      );
+      expect((await rejection)?.message).toBe(
+        'Callback port 3000 is already in use; choose another --port.',
+      );
+      expect(requested).toEqual([3000]);
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      binding.mockRestore();
+      blocker.close();
+    }
+  });
+
   it('surfaces other listen errors without opening a browser', async () => {
     const spy = spyOn(Server.prototype, 'listen').mockImplementation(function (this: Server) {
       queueMicrotask(() =>

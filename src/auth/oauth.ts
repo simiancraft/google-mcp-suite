@@ -28,7 +28,12 @@ const ClientSecretFile = z.object({
   web: ClientKeys.optional(),
 });
 
-type ClientSecret = { client_id: string; client_secret: string };
+/**
+ * `kind` records which console shape the keys came from: an `installed`
+ * (Desktop app) client accepts any loopback port, while a `web` client accepts
+ * only the redirect URIs registered for it.
+ */
+type ClientSecret = { kind: 'installed' | 'web'; client_id: string; client_secret: string };
 
 function loadClientSecret(): ClientSecret {
   const secretPath = loadConfig().clientSecretPath;
@@ -43,13 +48,14 @@ function loadClientSecret(): ClientSecret {
     }
     throw err;
   }
+  const kind = raw.installed ? 'installed' : 'web';
   const keys = raw.installed ?? raw.web;
   if (!keys?.client_id || !keys.client_secret) {
     throw new Error(
       `Invalid OAuth client secret at ${secretPath} (expected "installed" or "web").`,
     );
   }
-  return { client_id: keys.client_id, client_secret: keys.client_secret };
+  return { kind, client_id: keys.client_id, client_secret: keys.client_secret };
 }
 
 /**
@@ -61,9 +67,8 @@ const StoredToken = z.looseObject({
   refresh_token: z.string().optional(),
 });
 
-function newClient(port = 3000): OAuth2Client {
-  const { client_id, client_secret } = loadClientSecret();
-  return new OAuth2Client(client_id, client_secret, redirectUri(port));
+function newClient(port = 3000, secret: ClientSecret = loadClientSecret()): OAuth2Client {
+  return new OAuth2Client(secret.client_id, secret.client_secret, redirectUri(port));
 }
 
 /**
@@ -111,12 +116,14 @@ export function isInvalidGrant(error: unknown): boolean {
  * requests at the loopback port, since CORS blocks reads, not sends, so only
  * the redirect Google issued for this flow is accepted) and PKCE (RFC 8252
  * section 8.1: a local process that wins a race for the port cannot exchange
- * an intercepted code without the verifier). The default port falls back to a
- * free loopback port if busy; an explicit `port` must be free. The bound port
- * determines the redirect URI. A failed browser open is logged, and the flow
- * keeps waiting, since the consent URL is printed first. `port`, `openBrowser`,
- * and `timeoutMs` are injectable for testing; the callback server is closed on
- * every exit path, including an abandoned consent. `loginHint` prefills the
+ * an intercepted code without the verifier). With an `installed` client
+ * secret, a busy default port falls back to a free loopback port; a `web`
+ * client never falls back (its redirect ports are registered), and an
+ * explicit `port` must be free. The bound port determines the redirect URI.
+ * A failed browser open is logged, and the flow keeps waiting, since the
+ * consent URL is printed first. `port`, `openBrowser`, and `timeoutMs` are
+ * injectable for testing; the callback server is closed on every exit path,
+ * including an abandoned consent. `loginHint` prefills the
  * Google account chooser when the account label is not itself an email
  * (e.g. a short alias like `personal`).
  */
@@ -134,6 +141,8 @@ export async function runAuthFlow(
   const timeoutMs = options.timeoutMs ?? AUTH_TIMEOUT_MS;
   const config = loadConfig();
   const acct = resolveAccount(account, config);
+  // Read before binding: the secret's kind decides whether a busy port may fall back.
+  const secret = loadClientSecret();
   const server = createServer();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listen = (preferred: number) =>
@@ -156,14 +165,14 @@ export async function runAuthFlow(
       await listen(port);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;
-      if (options.port !== undefined) {
+      if (options.port !== undefined || secret.kind !== 'installed') {
         throw new Error(`Callback port ${port} is already in use; choose another --port.`);
       }
       await listen(0);
     }
     port = (server.address() as AddressInfo).port;
     console.error(`OAuth callback listening on 127.0.0.1:${port}.`);
-    const client = newClient(port);
+    const client = newClient(port, secret);
     const loginHint = options.loginHint ?? (acct.includes('@') ? acct : undefined);
     const { codeVerifier, codeChallenge } = await client.generateCodeVerifierAsync();
     if (!codeChallenge) {

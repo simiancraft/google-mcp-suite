@@ -41,12 +41,9 @@ against silent drift.
 `--no-probe` skips the live service health checks (offline/fast). Dev aliases:
 `bun run doctor`, `bun run tokens`, `bun run reauth`.
 
-The callback binds to `127.0.0.1`, preferring port 3000 and falling back to an
-OS-assigned free port if 3000 is busy. `google-mcp-doctor auth --port <n>`
-requires that specific port to be free; `--port 0` requests a free port.
-The bound port is printed before browser consent starts. This fallback assumes
-the documented Desktop OAuth client. A Web application client requires its
-redirect URIs to be registered, including the callback port.
+`auth --port <n>` picks the consent callback port; how the default port is
+chosen, and when it falls back, is in
+[the auth README](../auth/README.md#the-callback-port).
 
 ## The onboarding flow it drives
 

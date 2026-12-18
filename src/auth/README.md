@@ -59,11 +59,16 @@ This opens a browser consent screen and stores the token; re-run once per accoun
 Adding a service's scopes later forces re-consent of every account (Google issues a
 refresh token only on a fresh grant), which is why `SCOPES` is front-loaded.
 
-The callback binds to `127.0.0.1`, preferring port 3000 and falling back to an
-OS-assigned free port if 3000 is busy. `google-mcp-doctor auth --port <n>`
-requires that specific port to be free; `--port 0` requests a free port.
-The bound port is printed before browser consent starts. This fallback assumes
-the documented Desktop OAuth client. A Web application client requires its
-redirect URIs to be registered, including the callback port.
-
 Credentials never live in the repo; `.gitignore` blocks the common filenames.
+
+### The callback port
+
+The callback binds to `127.0.0.1` and prefers port 3000. With an `installed`
+(Desktop app) client secret, a busy 3000 falls back to an OS-assigned free
+port, since Google accepts any loopback port for a Desktop client. A `web`
+client secret never falls back: Google accepts only the redirect URIs
+registered for it, so a busy port fails with `Callback port <n> is already in
+use; choose another --port.` `google-mcp-doctor auth --port <n>` requires that
+port to be free, whatever the client kind; `--port 0` asks the OS for one,
+which only a Desktop client can use. The bound port is printed before browser
+consent starts.
