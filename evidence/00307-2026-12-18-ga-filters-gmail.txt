@@ -1,0 +1,453 @@
+1b162eb9928a3f7c26e3859c4bd28aceaecd4af3
+Fri Dec 18 09:29:33 UTC 2026
+bun test src/gmail
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [10.80ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.07ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) gmail operations > marks exactly the read-only operations [0.06ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) gmail operations > marks exactly the destructive operations [0.02ms]
+(pass) gmail operations > marks exactly the open-world operations [0.01ms]
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.23ms]
+
+src/gmail/service.test.ts:
+(pass) gmail service definition > names the service and carries its merged operations and instructions [0.02ms]
+(pass) gmail service definition > builds the Gmail client for an account from its stored token [1.95ms]
+
+src/gmail/lib/attachment.test.ts:
+(pass) mimeTypeForExtension > maps known extensions, case-insensitively [0.04ms]
+(pass) mimeTypeForExtension > falls back to octet-stream for unknown or missing extensions
+(pass) mimeTypeForExtension > misses soft on prototype-shaped extensions
+(pass) foldBase64 > folds to 76-character CRLF-separated lines [0.03ms]
+(pass) foldBase64 > returns an empty string for empty input
+(pass) loadAttachments > returns undefined when there is nothing to attach [0.15ms]
+(pass) loadAttachments > reads the file, defaults filename and mime type, and encodes folded base64 [0.69ms]
+(pass) loadAttachments > infers the type from the path's extension even when filename carries none [0.33ms]
+(pass) loadAttachments > honors explicit filename and mimeType, sanitized for header placement [0.65ms]
+(pass) loadAttachments > falls back to stubs when filename or mimeType sanitize to nothing [0.21ms]
+(pass) loadAttachments > refuses combined encoded attachments over the Gmail message limit [40.36ms]
+(pass) loadAttachments > loads a file over 25 MiB whose encoded message still fits the cap [114.20ms]
+(pass) loadAttachments > refuses an oversize file on its stat size, before buffering it [1.63ms]
+(pass) loadAttachments > refuses a path that is not a regular file [0.30ms]
+(pass) loadAttachments > surfaces a missing file as a loud error [0.12ms]
+(pass) ATTACHMENTS_PARAM_DESCRIPTION > states the cap with the shared label, derived from the constant [0.02ms]
+
+src/gmail/lib/base64url.test.ts:
+(pass) base64url > accepts padded and unpadded base64url [0.25ms]
+(pass) base64url > rejects empty strings, impossible lengths, bad padding, and the standard alphabet [0.18ms]
+
+src/gmail/lib/headers.test.ts:
+(pass) headerSafe > accepts a clean header value [0.04ms]
+(pass) headerSafe > rejects line breaks and control characters [0.03ms]
+(pass) stripBreaks > removes control characters and line breaks, keeping the rest [0.02ms]
+(pass) headerParamSafe > strips control characters, quotes, and backslashes [0.01ms]
+
+src/gmail/lib/message.property.test.ts:
+(pass) projectMessage (property) > never throws and always yields a schema-valid Message [9.41ms]
+(pass) projectMessage (property) > recovers a top-level text/plain body verbatim, including non-ASCII [0.54ms]
+(pass) projectMessage (property) > surfaces every attachment id in the tree [0.77ms]
+(pass) projectMessage address projection (property) > every recipient has a non-empty address and never an empty name [8.68ms]
+
+src/gmail/lib/message.test.ts:
+(pass) plainTextToHtml > converts "" to "" [0.05ms]
+(pass) plainTextToHtml > converts " \t\r\n \n" to "" [0.02ms]
+(pass) plainTextToHtml > converts "a\n\nb" to "<div>a<br>\n<br>\nb</div>" [0.05ms]
+(pass) plainTextToHtml > converts "a\nb" to "<div>a<br>\nb</div>"
+(pass) plainTextToHtml > converts "\n\na\n\n\nb\n\n" to "<div>a<br>\n<br>\n<br>\nb</div>"
+(pass) plainTextToHtml > converts "a\r\nb\r\n\r\nc\rd" to "<div>a<br>\nb<br>\n<br>\nc<br>\nd</div>"
+(pass) plainTextToHtml > converts "a\n \t\nb" to "<div>a<br>\n&nbsp;<span style=\"white-space:pre\">\t</span><br>\nb</div>" [0.04ms]
+(pass) plainTextToHtml > converts "\n    indented" to "<div>&nbsp;&nbsp;&nbsp;&nbsp;indented</div>"
+(pass) plainTextToHtml > converts "one two  three   four" to "<div>one two&nbsp; three&nbsp; &nbsp;four</div>"
+(pass) plainTextToHtml > converts "trailing  " to "<div>trailing&nbsp;&nbsp;</div>"
+(pass) plainTextToHtml > converts "a\tb \t c" to "<div>a<span style=\"white-space:pre\">\t</span>b&nbsp;<span style=\"white-space:pre\">\t</span>&nbsp;c</div>"
+(pass) plainTextToHtml > converts "<&\"'> &amp;" to "<div>&lt;&amp;&quot;&#39;&gt; &amp;amp;</div>"
+(pass) plainTextToHtml > renders indentation exactly as the plain text [0.12ms]
+(pass) plainTextToHtml > renders aligned columns exactly as the plain text [0.02ms]
+(pass) plainTextToHtml > renders tabs exactly as the plain text [0.04ms]
+(pass) plainTextToHtml > renders runs of spaces exactly as the plain text
+(pass) plainTextToHtml > renders blank inner lines exactly as the plain text [0.01ms]
+(pass) plainTextToHtml > drops only blank outer lines, keeping the first line indented [0.02ms]
+(pass) plainTextToHtml > renders any text as written, apart from blank outer lines [4.42ms]
+(pass) buildMessageBytes > derives an HTML alternative from body, with From and To [0.34ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a single 5,000-character paragraph with spaces [0.35ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a long line with no spaces (a URL) [0.26ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: indentation [0.08ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: aligned columns [0.08ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: tabs [0.07ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: non-ASCII text [1.66ms]
+(pass) buildMessageBytes > keeps a long supplied htmlBody within 76 octets per line [0.18ms]
+(pass) buildMessageBytes > keeps an omitted body as a single empty plain-text part [0.06ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "" [0.07ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "<p title=\"a & b\">  Hello &amp; goodbye\n</p>" [0.05ms]
+(pass) buildMessageBytes > adds an HTML alternative for an explicitly empty body [0.05ms]
+(pass) buildMessageBytes > HTML only [0.04ms]
+(pass) buildMessageBytes > multipart/alternative when both bodies given, with cc/bcc and reply headers [0.24ms]
+(pass) buildMessageBytes > RFC 2047-encodes a non-ASCII subject (the hand-rolled builder could not) [0.10ms]
+(pass) buildMessageBytes > multipart/mixed with an attachment part, bodies intact [0.13ms]
+(pass) buildMessageBytes > wraps the derived alternative in multipart/mixed with attachments [0.17ms]
+(pass) buildMessageBytes > strips CR/LF from header fields to block header injection [0.10ms]
+(pass) projectMessage > walks nested parts for both bodies and collects attachment ids [0.11ms]
+(pass) projectMessage body extraction > extracts an html-only message with no plaintext part [0.03ms]
+(pass) projectMessage body extraction > collects attachment ids with no text body present [0.01ms]
+(pass) projectMessage body extraction > treats an empty body as no body
+(pass) projectMessage body extraction > ignores a part whose mimeType is absent [0.02ms]
+(pass) projectMessage body extraction > finds a text/plain part nested several levels deep [0.01ms]
+(pass) projectMessage body extraction > round-trips a non-ASCII body through base64url decoding
+(pass) projectMessage body extraction > handles a message with no payload [0.03ms]
+(pass) projectMessage hostile-input guards > bounds an oversized address header instead of parsing all of it [65.42ms]
+(pass) projectMessage hostile-input guards > stops flattening pathologically nested address groups [1.59ms]
+(pass) projectMessage hostile-input guards > stops walking a pathologically deep MIME tree [0.06ms]
+(pass) projectMessage address parsing > keeps a comma in a quoted display name as one address [0.04ms]
+(pass) projectMessage address parsing > keeps the sender display name alongside the address [0.02ms]
+(pass) projectMessage address parsing > flattens an RFC 5322 group into its member addresses [0.02ms]
+(pass) projectMessage address parsing > yields empty recipient lists for absent headers [0.01ms]
+(pass) projectDraft > handles a missing message gracefully [0.06ms]
+(pass) message upload limit > accepts exactly the limit in complete encoded MIME bytes and refuses one more [431.39ms]
+(pass) preserves message history checkpoints and omits null or absent IDs [0.42ms]
+(pass) resolveReplyContext > reads the thread id and Message-ID of the original, matching the header name in any case [0.22ms]
+(pass) resolveReplyContext > leaves inReplyTo undefined when the original carries no Message-ID header [0.05ms]
+
+src/gmail/lib/profile.test.ts:
+(pass) senderAddress > returns the account email [0.16ms]
+(pass) senderAddress > memoizes per client: one getProfile across repeated calls on the same client [0.09ms]
+(pass) senderAddress > does not share the cache across different clients [0.03ms]
+
+src/gmail/lib/quoted-printable.test.ts:
+(pass) encodeQuotedPrintable > encodes "" as "" [0.02ms]
+(pass) encodeQuotedPrintable > encodes "plain words stay literal" as "plain words stay literal"
+(pass) encodeQuotedPrintable > encodes "a=b" as "a=3Db"
+(pass) encodeQuotedPrintable > encodes "trailing space " as "trailing space=20"
+(pass) encodeQuotedPrintable > encodes "trailing tab\t" as "trailing tab=09"
+(pass) encodeQuotedPrintable > encodes "inner\ttab and  spaces" as "inner\ttab and  spaces"
+(pass) encodeQuotedPrintable > encodes "é" as "=C3=A9"
+(pass) encodeQuotedPrintable > encodes "a\nb\r\nc\rd" as "a\r\nb\r\nc\r\nd"
+(pass) encodeQuotedPrintable > encodes "line \nnext" as "line=20\r\nnext"
+(pass) encodeQuotedPrintable > encodes "\u0000" as "=00=7F"
+(pass) encodeQuotedPrintable > soft-breaks a long line at 76 characters, counting the `=` [0.02ms]
+(pass) encodeQuotedPrintable > keeps a 76-character line whole
+(pass) encodeQuotedPrintable > never splits an escape across a soft break (escape at 74) [0.14ms]
+(pass) encodeQuotedPrintable > never splits an escape across a soft break (escape at 73) [0.02ms]
+(pass) encodeQuotedPrintable > round-trips any text, with every line at most 76 printable characters [9.96ms]
+(pass) encodeQuotedPrintable > round-trips long single lines with escapes at every fold position [14.12ms]
+
+src/gmail/methods/add_smime_info/handler.test.ts:
+(pass) add_smime_info > passes exact account parameters and projects documented output [0.92ms]
+(pass) add_smime_info > omits optional inputs and normalizes absent or null output fields [0.17ms]
+(pass) add_smime_info > accepts padded and unpadded base64url and rejects invalid key encoding [0.59ms]
+
+src/gmail/methods/batch_delete_messages/handler.test.ts:
+(pass) batch_delete_messages > permanently deletes the given messages [0.26ms]
+
+src/gmail/methods/batch_modify_messages/handler.test.ts:
+(pass) batch_modify_messages > applies label changes across messages and confirms them [0.32ms]
+
+src/gmail/methods/create_cse_identity/handler.test.ts:
+(pass) create_cse_identity > passes exact account parameters and projects documented output [0.66ms]
+(pass) create_cse_identity > omits optional inputs and normalizes absent or null output fields [0.13ms]
+(pass) create_cse_identity > accepts separate signing and encryption keys and rejects conflicting configurations [0.19ms]
+
+src/gmail/methods/create_cse_keypair/handler.test.ts:
+(pass) create_cse_keypair > passes exact account parameters and projects documented output [1.02ms]
+(pass) create_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.14ms]
+(pass) create_cse_keypair > rejects missing or conflicting metadata variants and output-only inputs [0.18ms]
+
+src/gmail/methods/create_filter/handler.test.ts:
+(pass) create_filter > creates a filter and projects it [0.65ms]
+
+src/gmail/methods/delete_cse_identity/handler.test.ts:
+(pass) delete_cse_identity > passes exact account parameters and projects documented output [0.23ms]
+(pass) delete_cse_identity > omits optional inputs and normalizes absent or null output fields [0.07ms]
+
+src/gmail/methods/delete_draft/handler.test.ts:
+(pass) delete_draft > deletes the draft and confirms the id [0.18ms]
+
+src/gmail/methods/delete_filter/handler.test.ts:
+(pass) delete_filter > deletes the filter and confirms the id [0.16ms]
+
+src/gmail/methods/delete_label/handler.test.ts:
+(pass) delete_label > deletes the label and confirms the id [0.17ms]
+
+src/gmail/methods/delete_message/handler.test.ts:
+(pass) delete_message > is marked destructive and permanently deletes the message [0.15ms]
+
+src/gmail/methods/delete_smime_info/handler.test.ts:
+(pass) delete_smime_info > passes exact account parameters and projects documented output [0.24ms]
+(pass) delete_smime_info > omits optional inputs and normalizes absent or null output fields [0.08ms]
+
+src/gmail/methods/delete_thread/handler.test.ts:
+(pass) delete_thread > permanently deletes the thread [0.14ms]
+
+src/gmail/methods/disable_cse_keypair/handler.test.ts:
+(pass) disable_cse_keypair > passes exact account parameters and projects documented output [0.22ms]
+(pass) disable_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.08ms]
+
+src/gmail/methods/download_attachment/handler.test.ts:
+(pass) download_attachment > returns the attachment id, size, and data [0.33ms]
+(pass) download_attachment > refuses an attachment over the 25 MiB ceiling [0.08ms]
+(pass) download_attachment > writes bytes to savePath, creates parent dirs, and omits data [0.54ms]
+
+src/gmail/methods/enable_cse_keypair/handler.test.ts:
+(pass) enable_cse_keypair > passes exact account parameters and projects documented output [0.19ms]
+(pass) enable_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.08ms]
+
+src/gmail/methods/get_auto_forwarding/handler.test.ts:
+(pass) get_auto_forwarding > passes the account parameters and projects the settings [0.28ms]
+(pass) get_auto_forwarding > drops null and absent fields [0.08ms]
+(pass) get_auto_forwarding > drops unknown enum values [0.03ms]
+
+src/gmail/methods/get_cse_identity/handler.test.ts:
+(pass) get_cse_identity > passes exact account parameters and projects documented output [0.16ms]
+(pass) get_cse_identity > omits optional inputs and normalizes absent or null output fields [0.08ms]
+(pass) get_cse_identity > drops null and missing nested key IDs [0.06ms]
+
+src/gmail/methods/get_cse_keypair/handler.test.ts:
+(pass) get_cse_keypair > passes exact account parameters and projects documented output [0.21ms]
+(pass) get_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.09ms]
+(pass) get_cse_keypair > narrows states and projects empty, null, and unknown private metadata [0.14ms]
+
+src/gmail/methods/get_draft/handler.test.ts:
+(pass) get_draft > projects the draft [0.37ms]
+
+src/gmail/methods/get_filter/handler.test.ts:
+(pass) get_filter > projects the filter [0.10ms]
+
+src/gmail/methods/get_forwarding_address/handler.test.ts:
+(pass) get_forwarding_address > passes exact account parameters and projects the resource [0.31ms]
+(pass) get_forwarding_address > drops null and absent resource fields [0.08ms]
+(pass) get_forwarding_address > drops unknown and unspecified verification enums [0.06ms]
+
+src/gmail/methods/get_imap/handler.test.ts:
+(pass) get_imap > passes the account parameters and projects the settings [0.28ms]
+(pass) get_imap > drops null and absent fields [0.08ms]
+(pass) get_imap > drops unknown enum values [0.04ms]
+(pass) get_imap > drops an off-list folder size rather than failing the output [0.03ms]
+
+src/gmail/methods/get_label/handler.test.ts:
+(pass) get_label > projects the label with counts [0.30ms]
+
+src/gmail/methods/get_language/handler.test.ts:
+(pass) get_language > passes the account parameters and projects the settings [0.18ms]
+(pass) get_language > drops null and absent fields [0.06ms]
+
+src/gmail/methods/get_message/handler.test.ts:
+(pass) get_message > extracts both the plain-text and HTML bodies [0.16ms]
+
+src/gmail/methods/get_pop/handler.test.ts:
+(pass) get_pop > passes the account parameters and projects the settings [0.20ms]
+(pass) get_pop > drops null and absent fields [0.08ms]
+(pass) get_pop > drops unknown enum values [0.03ms]
+
+src/gmail/methods/get_profile/handler.test.ts:
+(pass) get_profile > passes exact account parameters and projects the documented profile [0.28ms]
+(pass) get_profile > omits missing and null fields while preserving zero counts [0.10ms]
+(pass) get_profile > fetches fresh checkpoints despite the compose sender cache [0.08ms]
+
+src/gmail/methods/get_send_as/handler.test.ts:
+(pass) get_send_as > passes exact account parameters and projects the resource [0.65ms]
+(pass) get_send_as > drops null and absent resource fields [0.11ms]
+(pass) get_send_as > drops unknown and unspecified verification enums [0.08ms]
+(pass) get_send_as > omits write-only SMTP credentials and narrows transport enums [0.17ms]
+
+src/gmail/methods/get_smime_info/handler.test.ts:
+(pass) get_smime_info > passes exact account parameters and projects documented output [0.18ms]
+(pass) get_smime_info > omits optional inputs and normalizes absent or null output fields [0.08ms]
+
+src/gmail/methods/get_vacation/handler.test.ts:
+(pass) get_vacation > passes the account parameters and projects the settings [0.34ms]
+(pass) get_vacation > drops null and absent fields [0.08ms]
+
+src/gmail/methods/import_message/handler.test.ts:
+(pass) import_message > passes exact account parameters and projects documented output [0.57ms]
+(pass) import_message > omits optional inputs and normalizes absent or null output fields [0.13ms]
+(pass) import_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [16.52ms]
+(pass) import_message > requires one message source and an absolute file path [0.21ms]
+(pass) import_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [17.03ms]
+(pass) import_message > validates raw base64url, date sources, and optional false flags [3.77ms]
+
+src/gmail/methods/insert_message/handler.test.ts:
+(pass) insert_message > passes exact account parameters and projects documented output [0.54ms]
+(pass) insert_message > omits optional inputs and normalizes absent or null output fields [0.15ms]
+(pass) insert_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [17.27ms]
+(pass) insert_message > requires one message source and an absolute file path [0.14ms]
+(pass) insert_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [65.60ms]
+(pass) insert_message > validates raw base64url, date sources, and optional false flags [0.78ms]
+
+src/gmail/methods/list_cse_identities/handler.test.ts:
+(pass) list_cse_identities > passes exact account parameters and projects documented output [0.67ms]
+(pass) list_cse_identities > omits optional inputs and normalizes absent or null output fields [0.13ms]
+
+src/gmail/methods/list_cse_keypairs/handler.test.ts:
+(pass) list_cse_keypairs > passes exact account parameters and projects documented output [0.39ms]
+(pass) list_cse_keypairs > omits optional inputs and normalizes absent or null output fields [0.11ms]
+
+src/gmail/methods/list_filters/handler.test.ts:
+(pass) list_filters > lists and projects filters [0.27ms]
+
+src/gmail/methods/list_forwarding_addresses/handler.test.ts:
+(pass) list_forwarding_addresses > passes exact account parameters and projects the resource [0.21ms]
+(pass) list_forwarding_addresses > normalizes absent, null, and empty collections [0.07ms]
+(pass) list_forwarding_addresses > drops unknown and unspecified verification enums [0.07ms]
+
+src/gmail/methods/list_history/handler.test.ts:
+(pass) list_history > passes exact account parameters and projects documented output [1.04ms]
+(pass) list_history > omits optional inputs and normalizes absent or null output fields [0.11ms]
+(pass) list_history > normalizes incomplete change records and stubs without extra fetches [0.13ms]
+(pass) list_history > propagates an expired checkpoint 404 for the caller to perform a full sync [0.05ms]
+(pass) list_history > rejects invalid pagination and unknown history types [0.26ms]
+
+src/gmail/methods/list_messages/handler.test.ts:
+(pass) list_messages > lists and projects messages [0.33ms]
+
+src/gmail/methods/list_send_as/handler.test.ts:
+(pass) list_send_as > passes exact account parameters and projects the resource [0.32ms]
+(pass) list_send_as > normalizes absent, null, and empty collections [0.08ms]
+(pass) list_send_as > drops unknown and unspecified verification enums [0.10ms]
+(pass) list_send_as > omits write-only SMTP credentials and narrows transport enums [0.18ms]
+
+src/gmail/methods/list_smime_info/handler.test.ts:
+(pass) list_smime_info > passes exact account parameters and projects documented output [0.28ms]
+(pass) list_smime_info > omits optional inputs and normalizes absent or null output fields [0.09ms]
+
+src/gmail/methods/obliterate_cse_keypair/handler.test.ts:
+(pass) obliterate_cse_keypair > passes exact account parameters and projects documented output [0.15ms]
+(pass) obliterate_cse_keypair > omits optional inputs and normalizes absent or null output fields [0.07ms]
+
+src/gmail/methods/send_draft/handler.test.ts:
+(pass) send_draft > sends the draft [0.10ms]
+
+src/gmail/methods/send_message/handler.test.ts:
+(pass) send_message > is destructive, builds the MIME media, and sends it [0.64ms]
+(pass) send_message > reads attachments from disk into the MIME media [1.69ms]
+(pass) send_message > threads a reply: fetches the original for thread + In-Reply-To [0.43ms]
+(pass) send_message > rejects oversize MIME before calling the compose endpoint [66.71ms]
+(pass) send_message through the real Gmail client > uploads the message as multipart media with the thread metadata [17.05ms]
+(pass) send_message through the real Gmail client > surfaces a 503 without sending the message again [4.37ms]
+
+src/gmail/methods/set_default_smime_info/handler.test.ts:
+(pass) set_default_smime_info > passes exact account parameters and projects documented output [0.31ms]
+(pass) set_default_smime_info > omits optional inputs and normalizes absent or null output fields [0.11ms]
+
+src/gmail/methods/trash_message/handler.test.ts:
+(pass) trash_message > is reversible (not destructive) and trashes the message [0.14ms]
+
+src/gmail/methods/trash_thread/handler.test.ts:
+(pass) trash_thread > is reversible and trashes the thread [0.34ms]
+
+src/gmail/methods/untrash_message/handler.test.ts:
+(pass) untrash_message > removes the message from the trash [0.11ms]
+
+src/gmail/methods/untrash_thread/handler.test.ts:
+(pass) untrash_thread > removes the thread from the trash [0.11ms]
+
+src/gmail/methods/update_cse_identity/handler.test.ts:
+(pass) update_cse_identity > passes exact account parameters and projects documented output [0.27ms]
+(pass) update_cse_identity > omits optional inputs and normalizes absent or null output fields [0.11ms]
+(pass) update_cse_identity > accepts separate signing and encryption keys and rejects conflicting configurations [0.17ms]
+
+src/gmail/methods/update_draft/handler.test.ts:
+(pass) update_draft > replaces the draft content and projects it [8.02ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.32ms]
+(pass) update_draft > reads attachments from disk into the MIME media [0.73ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [71.51ms]
+(pass) update_draft through the real Gmail client > uploads the message as multipart media with the draft metadata [5.60ms]
+(pass) update_draft through the real Gmail client > surfaces a 503 rather than resending the consumed body [3.49ms]
+
+src/gmail/methods/update_imap/handler.test.ts:
+(pass) update_imap > passes the account parameters and projects the settings [0.17ms]
+(pass) update_imap > drops null and absent fields [0.10ms]
+(pass) update_imap > drops unknown enum values [0.04ms]
+(pass) update_imap > rejects unknown fields [0.11ms]
+(pass) update_imap > rejects unspecified and unknown expungeBehavior [0.04ms]
+(pass) update_imap > accepts documented folder sizes and rejects other limits [0.06ms]
+
+src/gmail/methods/update_label/handler.test.ts:
+(pass) update_label > patches the label and projects it [0.12ms]
+
+src/gmail/methods/update_language/handler.test.ts:
+(pass) update_language > passes the account parameters and projects the settings [0.11ms]
+(pass) update_language > drops null and absent fields [0.09ms]
+(pass) update_language > rejects unknown fields [0.05ms]
+(pass) update_language > returns the language saved by Gmail rather than the requested variant [0.05ms]
+
+src/gmail/methods/update_pop/handler.test.ts:
+(pass) update_pop > passes the account parameters and projects the settings [0.13ms]
+(pass) update_pop > drops null and absent fields [0.08ms]
+(pass) update_pop > drops unknown enum values [0.04ms]
+(pass) update_pop > rejects unknown fields [0.03ms]
+(pass) update_pop > rejects unspecified and unknown accessWindow [0.04ms]
+(pass) update_pop > rejects unspecified and unknown disposition [0.03ms]
+
+src/gmail/methods/update_send_as/handler.test.ts:
+(pass) update_send_as > passes exact account parameters and projects the resource [0.46ms]
+(pass) update_send_as > drops null and absent resource fields [0.12ms]
+(pass) update_send_as > drops unknown and unspecified verification enums [0.10ms]
+(pass) update_send_as > omits write-only SMTP credentials and narrows transport enums [0.23ms]
+(pass) update_send_as > sends only supplied writable fields and keeps the path out of the body [0.07ms]
+(pass) update_send_as > rejects read-only fields, custom alias settings, and false isDefault [0.09ms]
+
+src/gmail/methods/update_vacation/handler.test.ts:
+(pass) update_vacation > passes the account parameters and projects the settings [0.17ms]
+(pass) update_vacation > drops null and absent fields [0.08ms]
+(pass) update_vacation > rejects unknown fields [0.03ms]
+
+src/gmail/tools/create_draft/handler.test.ts:
+(pass) create_draft > builds a MIME media, creates the draft, and projects it [0.49ms]
+(pass) create_draft > reads attachments from disk into the MIME media [0.66ms]
+(pass) create_draft > threads a reply: fetches the original for thread + In-Reply-To [0.34ms]
+(pass) create_draft > rejects oversize MIME before calling the compose endpoint [77.64ms]
+(pass) create_draft through the real Gmail client > uploads the message as multipart media with the thread metadata [7.61ms]
+(pass) create_draft through the real Gmail client > surfaces a 503 without sending the message again [4.44ms]
+
+src/gmail/tools/create_label/handler.test.ts:
+(pass) create_label > creates a label from displayName and projects it [0.17ms]
+
+src/gmail/tools/get_thread/handler.test.ts:
+(pass) get_thread > projects the thread messages, decoding the plaintext body [0.53ms]
+(pass) omits null or absent thread history IDs [0.12ms]
+
+src/gmail/tools/label_message/handler.test.ts:
+(pass) label_message > adds labels and confirms the applied labels [0.28ms]
+
+src/gmail/tools/label_thread/handler.test.ts:
+(pass) label_thread > adds labels to a thread and confirms them [0.23ms]
+
+src/gmail/tools/list_drafts/handler.test.ts:
+(pass) list_drafts > fetches and projects each draft [0.36ms]
+
+src/gmail/tools/list_labels/handler.test.ts:
+(pass) list_labels > projects REST labels onto the documented shape (id -> labelId) [0.40ms]
+
+src/gmail/tools/search_threads/handler.test.ts:
+(pass) search_threads > returns thread ids and snippets in one call, with no per-thread fetch [0.27ms]
+(pass) search_threads > omits null or absent thread history IDs [0.11ms]
+
+src/gmail/tools/unlabel_message/handler.test.ts:
+(pass) unlabel_message > removes labels and confirms the removed labels [0.16ms]
+
+src/gmail/tools/unlabel_thread/handler.test.ts:
+(pass) unlabel_thread > removes labels from a thread and confirms them [0.14ms]
+
+src/gmail/tools/create_filter/handler.test.ts:
+(pass) transcribes create_filter and rejects incompatible criteria and REST-only fields [0.86ms]
+(pass) translates word lists and size comparisons and returns the created filter [0.51ms]
+(pass) passes a Gmail query through with other criteria [0.14ms]
+(pass) round-trips an explicit unspecified size comparison [0.09ms]
+
+src/gmail/tools/list_filters/handler.test.ts:
+(pass) transcribes list_filters and validates pagination [0.33ms]
+(pass) returns an empty page without a token [0.19ms]
+(pass) traverses every filter once with a default page and changing page sizes [0.34ms]
+(pass) projects REST searches and omits REST-only fields [0.08ms]
+(pass) preserves a braced Gmail query with non-JSON escapes [0.10ms]
+
+ 287 pass
+ 0 fail
+ 12630 expect() calls
+Ran 287 tests across 78 files. [1274.00ms]
+exit 0

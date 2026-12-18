@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "code",
+    "tests",
+    "gmail"
+  ],
+  "covered_paths": [
+    "src/gmail/",
+    "src/lib/"
+  ],
+  "capture_commit": "1b162eb9928a3f7c26e3859c4bd28aceaecd4af3",
+  "capture_method": "bun test src/gmail",
+  "content_hash": "sha256:88c5c65d911fba3dfbc2153c511ae58f2b2b0cfed43dd443611db99bd006a9be"
+}
