@@ -1,0 +1,30 @@
+{
+  "scope_tags": [
+    "gmail",
+    "contract",
+    "tests",
+    "docs"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/entities/LabelOption.ts",
+    "src/gmail/lib/apply-sensitive-label.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/apply_sensitive_message_label/handler.test.ts",
+    "src/gmail/tools/apply_sensitive_message_label/handler.ts",
+    "src/gmail/tools/apply_sensitive_message_label/index.ts",
+    "src/gmail/tools/apply_sensitive_message_label/schema.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/handler.test.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/handler.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/index.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/schema.ts",
+    "src/gmail/tools/registry.ts"
+  ],
+  "capture_commit": "ab0e61c5ff554d4f9dee5dc0520f0c460ccb6adf",
+  "capture_method": "HTTP GET of Gmail MCP references, issue #7 checkbox count, comparison with pinned tools/list, bun test src/gmail, and bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:f3687eeddb01d5fdc295df2d41c312dc3f7a011bc70ca917dfe68e687cb31458"
+}
