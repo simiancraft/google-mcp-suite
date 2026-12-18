@@ -1,0 +1,112 @@
+f5a29b005fd0499951f52b712e9653b155c43586
+Selected command output. All commands exited 0.
+$ bun install --frozen-lockfile
+bun install v1.4.4 (38afee6c8)
+
+Checked 457 installs across 627 packages (no changes) [6.00ms]
+$ bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1399 files in 136ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ src/gmail/entities/ToolLabel.ts                                  |  100.00 |  100.00 | 
+ src/gmail/tools/update_label/handler.ts                          |  100.00 |  100.00 | 
+ src/gmail/tools/update_label/index.ts                            |  100.00 |  100.00 | 
+ src/gmail/tools/update_label/schema.ts                           |  100.00 |  100.00 | 
+
+ 1363 pass
+ 0 fail
+ 20454 expect() calls
+Ran 1363 tests across 331 files. [3.38s]
+$ knip
+$ bun run lint
+$ biome check
+Checked 1399 files in 124ms. No fixes applied.
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1363 pass
+ 0 fail
+ 20676 expect() calls
+Ran 1363 tests across 331 files. [3.47s]
+$ bun test src/gmail
+(pass) gmail operations > exposes the full surface (pinned counts) [0.04ms]
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.10ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [12.90ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.07ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) gmail operations > marks exactly the read-only operations [0.08ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.05ms]
+(pass) gmail operations > marks exactly the destructive operations [0.03ms]
+(pass) gmail operations > marks exactly the open-world operations [0.02ms]
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.28ms]
+
+ 303 pass
+ 0 fail
+ 12664 expect() calls
+Ran 303 tests across 80 files. [1403.00ms]
+$ bun test src/gmail/tools/update_label
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/update_label/handler.test.ts:
+(pass) transcribes update_label and rejects legacy name and invalid enum inputs [1.25ms]
+(pass) patches display settings and projects the returned label and counts [1.18ms]
+(pass) patches only visibility and recognizes the existing color from Gmail [0.15ms]
+(pass) preserves deprecated custom colors and drops unknown REST enum values [0.11ms]
+
+ 4 pass
+ 0 fail
+ 17 expect() calls
+Ran 4 tests across 1 file. [21.00ms]
+$ bun - <<'EOF'
+import assert from 'node:assert/strict'
+import {update_label as op} from './src/gmail/tools/update_label/index.ts'
+const names='BLACK DARK_GRAY GRAY LIGHT_GRAY WHITE RED ORANGE YELLOW GREEN MINT TEAL BLUE PURPLE PINK DARK_RED DARK_ORANGE DARK_GREEN DARK_BLUE DARK_PURPLE DARK_PINK BROWN'.split(' ')
+const bg='000000 434343 666666 cccccc ffffff fb4c2f ffad47 fad165 16a765 43d692 2da2bb 4a86e8 a479e2 f691b2 822111 a46a21 076239 1c4587 41236d 83334c 7a4706'.split(' ')
+const labelId='Label_42'
+async function check(fields,expected) {
+ const calls=[]
+ const patch=async p=>{calls.push(p);return {data:{id:labelId,name:'Work',...p.requestBody}}}
+ const args=op.schema.input.parse({labelId,...fields})
+ const out=op.schema.output.parse(await op.handler({users:{labels:{patch}}},args))
+ assert.deepEqual(calls,[{id:labelId,userId:'me',requestBody:expected}])
+ for(const key of Object.keys(fields)) if(key!=='color' && key!=='displayName') assert.equal(out[key],fields[key])
+ console.log(JSON.stringify({args,patch:calls[0],out}))
+}
+for(const [i,name] of names.entries()) {
+ const color={backgroundColor:'#'+bg[i],textColor:[3,4,6,7,9,13].includes(i)?'#000000':'#ffffff'}
+ await check({colorPreset:'LABEL_COLOR_PRESET_'+name,color:{textColor:'#cccccc',backgroundColor:'#000000'}},{color})
+}
+for(const [key,values] of Object.entries({messageListVisibility:{SHOW:'show',HIDE:'hide'},labelListVisibility:{LABEL_SHOW:'labelShow',LABEL_SHOW_IF_UNREAD:'labelShowIfUnread',LABEL_HIDE:'labelHide'}}))
+ for(const [input,rest] of Object.entries(values)) await check({[key]:input},{[key]:rest})
+await check({displayName:'Work'},{name:'Work'})
+EOF
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_BLACK"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#000000","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_BLACK"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_GRAY"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#434343","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#434343"},"colorPreset":"LABEL_COLOR_PRESET_DARK_GRAY"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_GRAY"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#666666","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#666666"},"colorPreset":"LABEL_COLOR_PRESET_GRAY"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_LIGHT_GRAY"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#cccccc","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#cccccc"},"colorPreset":"LABEL_COLOR_PRESET_LIGHT_GRAY"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_WHITE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#ffffff","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#ffffff"},"colorPreset":"LABEL_COLOR_PRESET_WHITE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_RED"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#fb4c2f","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#fb4c2f"},"colorPreset":"LABEL_COLOR_PRESET_RED"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_ORANGE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#ffad47","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#ffad47"},"colorPreset":"LABEL_COLOR_PRESET_ORANGE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_YELLOW"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#fad165","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#fad165"},"colorPreset":"LABEL_COLOR_PRESET_YELLOW"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_GREEN"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#16a765","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#16a765"},"colorPreset":"LABEL_COLOR_PRESET_GREEN"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_MINT"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#43d692","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#43d692"},"colorPreset":"LABEL_COLOR_PRESET_MINT"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_TEAL"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#2da2bb","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#2da2bb"},"colorPreset":"LABEL_COLOR_PRESET_TEAL"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_BLUE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#4a86e8","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#4a86e8"},"colorPreset":"LABEL_COLOR_PRESET_BLUE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_PURPLE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#a479e2","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#a479e2"},"colorPreset":"LABEL_COLOR_PRESET_PURPLE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_PINK"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#f691b2","textColor":"#000000"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#000000","backgroundColor":"#f691b2"},"colorPreset":"LABEL_COLOR_PRESET_PINK"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_RED"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#822111","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#822111"},"colorPreset":"LABEL_COLOR_PRESET_DARK_RED"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_ORANGE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#a46a21","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#a46a21"},"colorPreset":"LABEL_COLOR_PRESET_DARK_ORANGE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_GREEN"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#076239","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#076239"},"colorPreset":"LABEL_COLOR_PRESET_DARK_GREEN"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_BLUE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#1c4587","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#1c4587"},"colorPreset":"LABEL_COLOR_PRESET_DARK_BLUE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_PURPLE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#41236d","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#41236d"},"colorPreset":"LABEL_COLOR_PRESET_DARK_PURPLE"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_DARK_PINK"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#83334c","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#83334c"},"colorPreset":"LABEL_COLOR_PRESET_DARK_PINK"}}
+{"args":{"labelId":"Label_42","color":{"textColor":"#cccccc","backgroundColor":"#000000"},"colorPreset":"LABEL_COLOR_PRESET_BROWN"},"patch":{"userId":"me","id":"Label_42","requestBody":{"color":{"backgroundColor":"#7a4706","textColor":"#ffffff"}}},"out":{"labelId":"Label_42","name":"Work","color":{"textColor":"#ffffff","backgroundColor":"#7a4706"},"colorPreset":"LABEL_COLOR_PRESET_BROWN"}}
+{"args":{"labelId":"Label_42","messageListVisibility":"SHOW"},"patch":{"userId":"me","id":"Label_42","requestBody":{"messageListVisibility":"show"}},"out":{"labelId":"Label_42","name":"Work","messageListVisibility":"SHOW"}}
+{"args":{"labelId":"Label_42","messageListVisibility":"HIDE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"messageListVisibility":"hide"}},"out":{"labelId":"Label_42","name":"Work","messageListVisibility":"HIDE"}}
+{"args":{"labelId":"Label_42","labelListVisibility":"LABEL_SHOW"},"patch":{"userId":"me","id":"Label_42","requestBody":{"labelListVisibility":"labelShow"}},"out":{"labelId":"Label_42","name":"Work","labelListVisibility":"LABEL_SHOW"}}
+{"args":{"labelId":"Label_42","labelListVisibility":"LABEL_SHOW_IF_UNREAD"},"patch":{"userId":"me","id":"Label_42","requestBody":{"labelListVisibility":"labelShowIfUnread"}},"out":{"labelId":"Label_42","name":"Work","labelListVisibility":"LABEL_SHOW_IF_UNREAD"}}
+{"args":{"labelId":"Label_42","labelListVisibility":"LABEL_HIDE"},"patch":{"userId":"me","id":"Label_42","requestBody":{"labelListVisibility":"labelHide"}},"out":{"labelId":"Label_42","name":"Work","labelListVisibility":"LABEL_HIDE"}}
+{"args":{"labelId":"Label_42","displayName":"Work"},"patch":{"userId":"me","id":"Label_42","requestBody":{"name":"Work"}},"out":{"labelId":"Label_42","name":"Work"}}
