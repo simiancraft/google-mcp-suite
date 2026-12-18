@@ -21,6 +21,7 @@ import { delete_tab } from './delete_tab/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
+import { get_document_comments } from './get_document_comments/index.js';
 import { get_document_suggestions } from './get_document_suggestions/index.js';
 import { insert_comment } from './insert_comment/index.js';
 import { insert_date } from './insert_date/index.js';
@@ -60,6 +61,7 @@ import { update_text_style } from './update_text_style/index.js';
 export const methods = {
   // documents
   get_document,
+  get_document_comments,
   get_document_suggestions,
   create_document,
   // tabs
