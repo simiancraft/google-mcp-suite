@@ -1,3 +1,13 @@
+## [1.69.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.68.0...v1.69.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert anchored comments and report comment update state ([33b8e2f](https://github.com/simiancraft/google-mcp-suite/commit/33b8e2f6b417e14ee84bedb6187d3d7688eef68a))
+
+### Bug Fixes
+
+* **docs:** use the shared tab-aware range for anchored comments ([ebc0178](https://github.com/simiancraft/google-mcp-suite/commit/ebc017816999644748fbf3c89ee5a1fc2eb17f9a))
+
 ## [1.68.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.67.0...v1.68.0) (2026-12-18)
 
 ### Features
