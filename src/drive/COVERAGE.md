@@ -152,3 +152,35 @@ own output.
   file work.
 - `approvals.*` / `accessproposals.*`: Workspace approval workflows.
 - `operations.get` / `channels.stop`: ride with #38 and #40 respectively.
+
+## Staged update_file migration (#182, switch in #189)
+
+The [GA update_file](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/update_file)
+definition in `tools/update_file` is unregistered. The public REST method keeps the
+same operation name until the joint switch. The replacement is destructive,
+non-idempotent, and open-world. Both definitions write to Drive.
+
+| Input today | GA input | Effect |
+| --- | --- | --- |
+| `fileId`, `description`, `starred`, `folderColorRgb`, `writersCanShare` | Same names | Empty description clears it. Folder color requires `#RRGGBB`. |
+| `name` | `title` | Nonempty new name. |
+| `addParents`, `removeParents` | `parentId` | One nonempty destination replaces the current parent. No separate removal or comma-separated list. |
+| `copyRequiresWriterPermission` | Removed | Use `downloadRestriction.restrictedReader` for reader and commenter restrictions. `restrictedWriter` also covers editors. |
+| New | `upsertAppProperties`, `removeAppProperties` | Identify by `name` and `isPublic` (default private). An omitted upsert value creates an empty tag. Removal ignores the value and sends null. |
+| New | `readOnly`, `readOnlyReason`, `inheritedPermissionsDisabled` | Lock or unlock content, give a reason when locking, or change folder inheritance. |
+| New | `etag` | Forward the exact token in `If-Match`. A stale write fails without an unconditional retry. |
+
+The output remains a flat File. Keep `id`, `title`, `parentId`, `mimeType`,
+`fileSize`, `description`, `fileExtension`, `contentSnippet`, `viewUrl`,
+`sharedWithMeTime`, `createdTime`, `modifiedTime`, `viewedByMeTime`, `owner`,
+`canAddChildren` (deprecated), `starred`, `trashed`, and `writersCanShare`.
+Drop `folderColorRgb` and `copyRequiresWriterPermission`. Add `appProperties`,
+`readOnly`, `readOnlyReason`, `inheritedPermissionsDisabled`, `downloadRestriction`,
+`sharedDriveId`, `shortcutDetails`, `capabilities` (including `canAddChildren`),
+and `etag` when returned in the response headers.
+
+The GA schema also allows `followUps`, `labels`, `resourceUri`, `folderProperties`,
+`projectMetadata`, `ownerName`, `lastModifyingUserName`, `lastModifyingUserEmail`,
+`visibility`, `lastCommentedTime`, `externalityState`, and `publishMetadata`.
+The REST update projection omits these optional hosted or separately requested
+details, `shortcutDetails.targetUrl`, and the existing `contentSnippet`.

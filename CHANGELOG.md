@@ -1,3 +1,9 @@
+## [1.59.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.58.0...v1.59.0) (2026-12-18)
+
+### Features
+
+* **drive:** stage the GA update_file contract ([eb449af](https://github.com/simiancraft/google-mcp-suite/commit/eb449afe79f3198f51c228b4126c39af1563f476))
+
 ## [1.58.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.57.0...v1.58.0) (2026-12-18)
 
 ### Features
