@@ -116,10 +116,9 @@ content).
   projected (table cell trees and the header, footer, and footnote segments
   now are). Ranges and locations now carry `segmentId`, so writes can
   address a header, footer, or footnote segment (whose content starts at
-  index 0, not 1) — except `insert_table`, whose location does not yet carry
-  it, so a table can be created only in the body even though the API allows
-  header and footer tables (the existing table styling operations can reach
-  one via `tableStartLocation.segmentId`). Issue #36. The `tabsCriteria` on
+  index 0). `insert_table` supports indexed insertion and appending in
+  the body, headers, and footers. A leading newline puts the table one
+  index past the insertion point. Issue #36. The `tabsCriteria` on
   the named-range requests and the `tabId` on the image and
   positioned-object requests ride with the same tab work.
 
