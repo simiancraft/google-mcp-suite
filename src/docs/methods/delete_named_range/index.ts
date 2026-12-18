@@ -12,7 +12,7 @@ import { schema } from './schema.js';
  */
 export const delete_named_range = docsOperation({
   description:
-    'Delete a named range by its ID, or every named range with a given name; the text the range covered is preserved, only the name is removed.',
+    'Delete a named range by its ID, or every named range with a given name; the text the range covered is preserved, only the name is removed. Use tabsCriteria.tabIds to limit the request to specific tabs. The default is all tabs.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

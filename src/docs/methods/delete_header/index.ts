@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const delete_header = docsOperation({
   description:
-    "Delete a header and its content by headerId. A document-wide header is removed from the first section; a section header is removed and that section continues the previous section's header.",
+    "Delete a header and its content by headerId. A document-wide header is removed from the first section; a section header is removed and that section continues the previous section's header. Use tabId to target a tab. The default is the first tab.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

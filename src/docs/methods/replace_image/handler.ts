@@ -10,6 +10,7 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
     replaceImage: forGoogle({
+      tabId: args.tabId,
       imageObjectId: args.imageObjectId,
       uri: args.uri,
       imageReplaceMethod: args.imageReplaceMethod,

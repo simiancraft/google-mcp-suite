@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const delete_footer = docsOperation({
   description:
-    "Delete a footer and its content by footerId. A document-wide footer is removed from the first section; a section footer is removed and that section continues the previous section's footer.",
+    "Delete a footer and its content by footerId. A document-wide footer is removed from the first section; a section footer is removed and that section continues the previous section's footer. Use tabId to target a tab. The default is the first tab.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

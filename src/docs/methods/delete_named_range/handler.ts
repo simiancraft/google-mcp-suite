@@ -9,7 +9,11 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
-    deleteNamedRange: forGoogle({ namedRangeId: args.namedRangeId, name: args.name }),
+    deleteNamedRange: forGoogle({
+      tabsCriteria: args.tabsCriteria,
+      namedRangeId: args.namedRangeId,
+      name: args.name,
+    }),
   });
   return { documentId, revisionId };
 }

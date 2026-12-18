@@ -9,10 +9,11 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { reply, documentId, revisionId } = await applyUpdate(docs, args.documentId, {
-    replaceAllText: {
+    replaceAllText: forGoogle({
+      tabsCriteria: args.tabsCriteria,
       containsText: forGoogle(args.containsText),
       replaceText: args.replaceText,
-    },
+    }),
   });
   return {
     documentId,

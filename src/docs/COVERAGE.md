@@ -65,6 +65,23 @@ to restore inheritance or the default (including removing a text link).
 Omitted fields stay outside the mask. Document, section, row, and named
 style updates remain set-only.
 
+## Targeting tabs and segments
+
+Use the `tabId` returned by `add_document_tab` to update the tab's properties
+or delete it and its children. Edits by range or location target the first
+tab. Other writes accept request-level selectors.
+
+- `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
+  `replace_image`, and `delete_positioned_object` accept `tabId` and default
+  to the first tab.
+- `replace_all_text`, `delete_named_range`, and `replace_named_range_content`
+  accept `tabsCriteria.tabIds` and default to all tabs.
+
+Ranges and locations accept a `segmentId` to address a header, footer, or
+footnote. Segment content starts at index 0. `insert_date` and `insert_table`
+support indexed insertion and appending in the body, headers, and footers.
+A leading newline puts the table one index past the insertion point.
+
 ## The Document projection
 
 `get_document` and `create_document` return **text with indices**: the
@@ -109,18 +126,10 @@ content).
   do not appear in the curated write entity.
 - **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
   for reading only. No batch request sets tab stops (issue #251).
-- **Tabs and the rest of the recursive document tree.** `get_document` returns
-  the legacy single-tab body view and omits `includeTabsContent` on
-  `documents.get`. Tab management and `update_named_style` support tab IDs.
-  Other edits lack tab selectors. The projection omits styles, inline objects,
-  and positioned objects but includes table cell trees, headers, footers,
-  and footnotes. Ranges and locations carry `segmentId`, so writes can
-  address a header, footer, or footnote segment (whose content starts at
-  index 0). `insert_date` and `insert_table` support indexed insertion and
-  appending in the body, headers, and footers. A leading newline puts the table one
-  index past the insertion point. Issue #36. The `tabsCriteria` on
-  the named-range requests and the `tabId` on the image and
-  positioned-object requests ride with the same tab work.
+- **Multi-tab reads and the rest of the recursive document tree.**
+  `get_document` serves the first tab's body and segments. It does not expose
+  `includeTabsContent` or project styles, inline objects, or positioned
+  objects. See issue #36.
 
 ## Deferred
 

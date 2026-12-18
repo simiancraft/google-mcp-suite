@@ -5,6 +5,7 @@ import { DocumentStyle } from '../../entities/DocumentStyle.js';
 export const schema = {
   input: z.strictObject({
     documentId: z.string().describe('The ID of the document to update.'),
+    tabId: z.string().min(1).optional().describe('The tab to update. Defaults to the first tab.'),
     documentStyle: DocumentStyle.refine((style) => Object.keys(style).length > 0, {
       message: 'At least one style field must be provided.',
     }).describe(
