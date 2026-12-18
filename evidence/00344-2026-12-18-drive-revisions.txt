@@ -1,0 +1,111 @@
+e9ac66a0be5b35eec23e215282bd58ef5478f9c0
+Fri Dec 18 13:56:15 UTC 2026
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+ 1496 pass
+ 0 fail
+ 22466 expect() calls
+Ran 1496 tests across 355 files. [3.35s]
+exit 0
+$ bun test src/drive
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [11.78ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) drive operations > cites the matching reference page on every operation [0.05ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) drive operations > marks exactly the read-only operations [0.06ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.03ms]
+--
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [12.34ms]
+(pass) download_file_content > downloads a blob as base64 [0.39ms]
+(pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.26ms]
+(pass) download_file_content > checks both the revision size before transfer and the received bytes [14.48ms]
+(pass) download_file_content > never substitutes the latest native export for a requested revision [0.27ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.13ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, citing the media issue [0.03ms]
+
+
+ 138 pass
+ 0 fail
+ 770 expect() calls
+Ran 138 tests across 47 files. [231.00ms]
+exit 0
+$ bun .proof180/live.ts
+["files.create",{"id":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","headRevisionId":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ"}]
+["files.update",{"id":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","headRevisionId":"0B2Sxpd5E3gqUT0tDRTJBTkFveERHUlh2L1hsSDhvNC9rVkhJPQ"}]
+["revisions.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","revisionId":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ","fields":"id,keepForever,size,mimeType"},200]
+[{"id":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ","mimeType":"text/plain","keepForever":true,"size":"9"}]
+["download_file_content",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","revisionId":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ"}]
+["files.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","fields":"id,name,mimeType,size","supportsAllDrives":true},200]
+["revisions.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","revisionId":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ","fields":"mimeType,size"},200]
+["revisions.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","revisionId":"0B2Sxpd5E3gqUeldiOHNTL3QxN0lQall2SHVxUnFKelQ4U1FRPQ","alt":"media"},200]
+[{"id":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","title":"proof180-c2ebe0a4-2c2b-4628-aa71-2ead829f7df1-current","mimeType":"text/plain","content":"Zmlyc3QtMTgw"},"first-180"]
+["download_file_content",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS"}]
+["files.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","fields":"id,name,mimeType,size","supportsAllDrives":true},200]
+["files.get",{"fileId":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","alt":"media","supportsAllDrives":true},200]
+[{"id":"1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS","title":"proof180-c2ebe0a4-2c2b-4628-aa71-2ead829f7df1-current","mimeType":"text/plain","content":"c2Vjb25kLTE4MC1uZXc="},"second-180-new"]
+["files.create",{"id":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo"}]
+["revisions.list","1"]
+["download_file_content",{"fileId":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo"}]
+["files.get",{"fileId":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo","fields":"id,name,mimeType,size","supportsAllDrives":true},200]
+["files.export",{"fileId":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo","mimeType":"text/plain"},200]
+[{"id":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo","title":"proof180-c2ebe0a4-2c2b-4628-aa71-2ead829f7df1","mimeType":"text/plain","content":"77u/bmF0aXZlLTE4MA=="},"﻿native-180"]
+["download_file_content",{"fileId":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo","revisionId":"1"}]
+["files.get",{"fileId":"1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo","fields":"id,name,mimeType,size","supportsAllDrives":true},200]
+["Drive files.export cannot select a revision of a Google native file."]
+["files.delete","1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS",204]
+["files.get","1EvmNGDUbETbcoF6lgcMfGrWYVSGuA5CS",404]
+["files.delete","1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo",204]
+["files.get","1FRC3aS8S1czZh6cD0FykAIgNyIYlzt1dFDdhPP__TPo",404]
+exit 0
+Capture script (.proof180/live.ts)
+import {service} from '../src/drive/service'
+import assert from 'node:assert/strict'
+import {Readable} from 'node:stream'
+const d=await service.client('agents'), ids=[], name='proof180-'+crypto.randomUUID()
+const op=service.operations.download_file_content
+const media=(s)=>({mimeType:'text/plain',body:Readable.from([Buffer.from(s)])})
+const log=(...x)=>console.log(JSON.stringify(x))
+for(const [obj,key] of [[d.files,'get'],[d.files,'export'],[d.revisions,'get']]){
+ const fn=obj[key].bind(obj)
+ obj[key]=async(p,...rest)=>{const r=await fn(p,...rest);log(obj===d.files?'files.'+key:'revisions.get',p,r.status);return r}
+}
+async function read(args){
+ log('download_file_content',args)
+ const out=op.schema.output.parse(await op.handler(d,op.schema.input.parse(args)))
+ const decoded=Buffer.from(out.content,'base64').toString()
+ log(out,decoded)
+ assert.equal(out.id,args.fileId)
+ return {decoded,...out}
+}
+try{
+ const {data:a}=await d.files.create({requestBody:{name},media:media('first-180'),keepRevisionForever:true,fields:'id,headRevisionId'})
+ ids.push(a.id);log('files.create',a)
+ const fileId=a.id,revisionId=a.headRevisionId
+ assert.ok(revisionId)
+ const {data:b}=await d.files.update({fileId,requestBody:{name:name+'-current'},media:media('second-180-new'),fields:'id,headRevisionId'})
+ log('files.update',b);assert.ok(b.headRevisionId && b.headRevisionId!==revisionId)
+ const pin=(await d.revisions.get({fileId,revisionId,fields:'id,keepForever,size,mimeType'})).data
+ log(pin);assert.equal(pin.keepForever,true)
+ for(const [args,s] of [[{fileId,revisionId},'first-180'],[{fileId},'second-180-new']]){
+ const r=await read(args);assert.equal(r.decoded,s);assert.equal(r.title,name+'-current');assert.equal(r.mimeType,'text/plain')
+ }
+ const {data:n}=await d.files.create({requestBody:{name,mimeType:'application/vnd.google-apps.document'},media:media('native-180'),fields:'id'})
+ ids.push(n.id);log('files.create',n)
+ const rev=(await d.revisions.list({fileId:n.id,fields:'revisions(id)'})).data.revisions[0].id
+ log('revisions.list',rev);assert.ok(rev)
+ assert.ok((await read({fileId:n.id})).decoded.includes('native-180'))
+ await assert.rejects(read({fileId:n.id,revisionId:rev}),e=>{log(e.message);return /cannot select a revision/.test(e.message)})
+}catch(e){console.log('failure',e.code,e.message);process.exitCode=1}
+finally{
+ for(const fileId of ids){
+ try{log('files.delete',fileId,(await d.files.delete({fileId})).status)
+ await assert.rejects(d.files.get({fileId,fields:'id'}),e=>{log('files.get',fileId,e.response?.status);return e.response?.status===404})}
+ catch(e){log('cleanup failure',fileId,e.code);process.exitCode=1}
+ }
+}
