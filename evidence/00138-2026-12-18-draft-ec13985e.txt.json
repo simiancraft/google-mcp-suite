@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "gmail",
+    "unit",
+    "ci",
+    "signature-preflight"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/entities/Attachment.ts",
+    "src/gmail/entities/AttachmentFile.ts",
+    "src/gmail/lib/attachment.test.ts",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/create_draft/handler.test.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/tools/create_draft/index.ts",
+    "src/gmail/tools/create_draft/schema.ts"
+  ],
+  "capture_commit": "ec13985e057e686660a91b6f930469314e57bc9d",
+  "capture_method": "bun run check and bun test --coverage --coverage-reporter=lcov excerpts, focused Bun tests, and read-only Gmail sendAs.get for the authenticated sender",
+  "content_hash": "sha256:b46f0b1c733fe9195f837f6c4dba1784814e4c0429062c155a1f54b8a1b5b935"
+}

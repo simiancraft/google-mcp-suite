@@ -1,0 +1,118 @@
+ec13985e057e686660a91b6f930469314e57bc9d
+$ bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1337 files in 127ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ 1211 pass
+ 0 fail
+ 19332 expect() calls
+Ran 1211 tests across 318 files. [2.94s]
+$ knip
+exit 0
+$ bun test --coverage --coverage-reporter=lcov
+src/gmail/tools/create_draft/handler.test.ts:
+ 1211 pass
+ 0 fail
+ 19297 expect() calls
+Ran 1211 tests across 318 files. [3.15s]
+exit 0
+$ bun test src/gmail/tools/create_draft src/gmail/lib/attachment.test.ts src/gmail/lib/message.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/lib/attachment.test.ts:
+(pass) mimeTypeForExtension > maps known extensions, case-insensitively [0.05ms]
+(pass) mimeTypeForExtension > falls back to octet-stream for unknown or missing extensions
+(pass) mimeTypeForExtension > misses soft on prototype-shaped extensions
+(pass) foldBase64 > folds to 76-character CRLF-separated lines [0.07ms]
+(pass) foldBase64 > returns an empty string for empty input
+(pass) loadAttachments > returns undefined when there is nothing to attach [0.40ms]
+(pass) loadAttachments > reads the file, defaults filename and mime type, and encodes folded base64 [0.91ms]
+(pass) loadAttachments > infers the type from the path's extension even when filename carries none [0.30ms]
+(pass) loadAttachments > honors explicit filename and mimeType, sanitized for header placement [0.18ms]
+(pass) loadAttachments > falls back to stubs when filename or mimeType sanitize to nothing [0.13ms]
+(pass) loadAttachments > counts file and base64 bytes together against the decoded draft limit [0.37ms]
+(pass) loadAttachments > refuses combined encoded attachments over the Gmail message limit [40.70ms]
+(pass) loadAttachments > loads a file over 25 MiB whose encoded message still fits the cap [106.33ms]
+(pass) loadAttachments > refuses an oversize file on its stat size, before buffering it [0.67ms]
+(pass) loadAttachments > refuses a path that is not a regular file [0.18ms]
+(pass) loadAttachments > surfaces a missing file as a loud error [1.01ms]
+(pass) ATTACHMENTS_PARAM_DESCRIPTION > states the cap with the shared label, derived from the constant [0.02ms]
+
+src/gmail/lib/message.test.ts:
+(pass) plainTextToHtml > converts "" to "" [0.06ms]
+(pass) plainTextToHtml > converts " \t\r\n \n" to "" [0.02ms]
+(pass) plainTextToHtml > converts "a\n\nb" to "<div>a<br>\n<br>\nb</div>" [0.06ms]
+(pass) plainTextToHtml > converts "a\nb" to "<div>a<br>\nb</div>"
+(pass) plainTextToHtml > converts "\n\na\n\n\nb\n\n" to "<div>a<br>\n<br>\n<br>\nb</div>"
+(pass) plainTextToHtml > converts "a\r\nb\r\n\r\nc\rd" to "<div>a<br>\nb<br>\n<br>\nc<br>\nd</div>"
+(pass) plainTextToHtml > converts "a\n \t\nb" to "<div>a<br>\n&nbsp;<span style=\"white-space:pre\">\t</span><br>\nb</div>" [0.03ms]
+(pass) plainTextToHtml > converts "\n    indented" to "<div>&nbsp;&nbsp;&nbsp;&nbsp;indented</div>"
+(pass) plainTextToHtml > converts "one two  three   four" to "<div>one two&nbsp; three&nbsp; &nbsp;four</div>"
+(pass) plainTextToHtml > converts "trailing  " to "<div>trailing&nbsp;&nbsp;</div>"
+(pass) plainTextToHtml > converts "a\tb \t c" to "<div>a<span style=\"white-space:pre\">\t</span>b&nbsp;<span style=\"white-space:pre\">\t</span>&nbsp;c</div>"
+(pass) plainTextToHtml > converts "<&\"'> &amp;" to "<div>&lt;&amp;&quot;&#39;&gt; &amp;amp;</div>"
+(pass) plainTextToHtml > renders indentation exactly as the plain text [0.10ms]
+(pass) plainTextToHtml > renders aligned columns exactly as the plain text [0.03ms]
+(pass) plainTextToHtml > renders tabs exactly as the plain text [0.04ms]
+(pass) plainTextToHtml > renders runs of spaces exactly as the plain text
+(pass) plainTextToHtml > renders blank inner lines exactly as the plain text [0.02ms]
+(pass) plainTextToHtml > drops only blank outer lines, keeping the first line indented [0.04ms]
+(pass) plainTextToHtml > renders any text as written, apart from blank outer lines [6.59ms]
+(pass) buildMessageBytes > derives an HTML alternative from body, with From and To [0.34ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a single 5,000-character paragraph with spaces [0.35ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a long line with no spaces (a URL) [0.34ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: indentation [0.12ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: aligned columns [0.13ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: tabs [0.08ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: non-ASCII text [1.42ms]
+(pass) buildMessageBytes > keeps a long supplied htmlBody within 76 octets per line [0.14ms]
+(pass) buildMessageBytes > keeps an omitted body as a single empty plain-text part [0.05ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "" [0.07ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "<p title=\"a & b\">  Hello &amp; goodbye\n</p>" [0.08ms]
+(pass) buildMessageBytes > adds an HTML alternative for an explicitly empty body [0.08ms]
+(pass) buildMessageBytes > HTML only [0.03ms]
+(pass) buildMessageBytes > multipart/alternative when both bodies given, with cc/bcc and reply headers [0.20ms]
+(pass) buildMessageBytes > RFC 2047-encodes a non-ASCII subject (the hand-rolled builder could not) [0.17ms]
+(pass) buildMessageBytes > multipart/mixed with an attachment part, bodies intact [0.15ms]
+(pass) buildMessageBytes > wraps the derived alternative in multipart/mixed with attachments [0.19ms]
+(pass) buildMessageBytes > strips CR/LF from header fields to block header injection [0.15ms]
+(pass) projectMessage > walks nested parts for both bodies and collects attachment ids [0.40ms]
+(pass) projectMessage body extraction > extracts an html-only message with no plaintext part [0.03ms]
+(pass) projectMessage body extraction > collects attachment ids with no text body present [0.02ms]
+(pass) projectMessage body extraction > treats an empty body as no body
+(pass) projectMessage body extraction > ignores a part whose mimeType is absent
+(pass) projectMessage body extraction > finds a text/plain part nested several levels deep [0.01ms]
+(pass) projectMessage body extraction > round-trips a non-ASCII body through base64url decoding [0.01ms]
+(pass) projectMessage body extraction > handles a message with no payload
+(pass) projectMessage hostile-input guards > bounds an oversized address header instead of parsing all of it [67.89ms]
+(pass) projectMessage hostile-input guards > stops flattening pathologically nested address groups [1.61ms]
+(pass) projectMessage hostile-input guards > stops walking a pathologically deep MIME tree [0.12ms]
+(pass) projectMessage address parsing > keeps a comma in a quoted display name as one address [0.09ms]
+(pass) projectMessage address parsing > keeps the sender display name alongside the address [0.03ms]
+(pass) projectMessage address parsing > flattens an RFC 5322 group into its member addresses [0.02ms]
+(pass) projectMessage address parsing > yields empty recipient lists for absent headers [0.01ms]
+(pass) projectDraft > handles a missing message gracefully [0.08ms]
+(pass) message upload limit > accepts exactly the limit in complete encoded MIME bytes and refuses one more [507.27ms]
+(pass) preserves message history checkpoints and omits null or absent IDs [2.01ms]
+(pass) resolveReplyContext > reads the thread id and Message-ID of the original, matching the header name in any case [0.20ms]
+(pass) resolveReplyContext > leaves inReplyTo undefined when the original carries no Message-ID header [0.04ms]
+
+src/gmail/tools/create_draft/handler.test.ts:
+(pass) create_draft > builds a MIME media, creates the draft, and projects it [2.26ms]
+(pass) create_draft > reads attachments from disk into the MIME media [0.86ms]
+(pass) create_draft > appends the configured HTML signature to supplied or derived HTML only on request [1.75ms]
+(pass) create_draft > rejects malformed, ambiguous, and header-unsafe attachments [0.58ms]
+(pass) create_draft > threads a reply: fetches the original for thread + In-Reply-To [0.35ms]
+(pass) create_draft > rejects oversize MIME before calling the compose endpoint [81.99ms]
+(pass) create_draft through the real Gmail client > uploads the message as multipart media with the thread metadata [15.59ms]
+(pass) create_draft through the real Gmail client > surfaces a 503 without sending the message again [5.65ms]
+
+ 82 pass
+ 0 fail
+ 3195 expect() calls
+Ran 82 tests across 3 files. [920.00ms]
+exit 0
+{"utc":"2026-12-18T05:48:14.912Z","method":"users.settings.sendAs.get","status":200,"signaturePresent":false}
