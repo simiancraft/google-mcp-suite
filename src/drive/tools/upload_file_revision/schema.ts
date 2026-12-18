@@ -16,7 +16,7 @@ export const schema = {
         .min(1)
         .optional()
         .describe(
-          'Pass the exact File.etag or Revision.fileEtag to reject concurrent changes. Omit if unavailable.',
+          'Included for GA schema compatibility. Omit this field. The server refuses it because Drive REST v3 ignores If-Match on uploads.',
         ),
     })
     .refine((args) => (args.textContent === undefined) !== (args.base64Content === undefined), {
@@ -32,7 +32,10 @@ export const schema = {
       .optional()
       .describe('Whether the revision is protected from automatic purging.'),
     canDownload: z.boolean().optional().describe('Whether the caller can download this revision.'),
-    fileEtag: z.string().optional().describe('Opaque version token for the file after upload.'),
+    fileEtag: z
+      .string()
+      .optional()
+      .describe('Always absent because Drive REST v3 returns no ETag for uploads.'),
     publishMetadata: z
       .object({
         publishedUrl: z.string().optional().describe('Link to the published revision.'),

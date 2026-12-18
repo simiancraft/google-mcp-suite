@@ -10,6 +10,9 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { fileId, contentMimeType, textContent, base64Content, etag } = args;
+  if (etag !== undefined) {
+    throw new Error('Drive REST v3 cannot enforce the upload precondition. Omit etag.');
+  }
   const bytes =
     textContent !== undefined
       ? Buffer.from(textContent)
@@ -31,16 +34,12 @@ export async function handler(
   }
 
   // A stream keeps even a zero-byte replacement on the media upload path.
-  const params = {
+  const { data } = await drive.files.update({
     fileId,
     supportsAllDrives: true,
     fields: 'headRevisionId,capabilities(canDownload)',
     media: { mimeType: contentMimeType, body: Readable.from(bytes) },
-  };
-  const { data, headers } =
-    etag === undefined
-      ? await drive.files.update(params)
-      : await drive.files.update(params, { headers: { 'If-Match': etag } });
+  });
   const id = data.headRevisionId;
   if (!id) throw new Error('Drive accepted the upload but returned no head revision ID.');
 
@@ -60,6 +59,5 @@ export async function handler(
     lastModifyingUserName: revision.lastModifyingUser?.displayName ?? undefined,
     pinned: revision.keepForever ?? undefined,
     canDownload: data.capabilities?.canDownload ?? undefined,
-    fileEtag: headers instanceof Headers ? (headers.get('etag') ?? undefined) : headers.etag,
   };
 }

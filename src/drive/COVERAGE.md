@@ -20,7 +20,7 @@ This server exposes 36 operations across 9 Drive MCP tools and 27 REST methods.
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
-| `upload_file_revision` | `files.get` (blob check), `files.update` (media with optional If-Match), and `revisions.get` (returned head ID) |
+| `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
 
 The MCP pages mark `create_file`, `copy_file`, and `upload_file_revision`
 as open-world. Revision uploads are also destructive and non-idempotent.
@@ -46,8 +46,10 @@ its contracts through REST v3, which cannot do everything those backends do:
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
-- **Revision uploads target blobs only.** `fileEtag` comes from the upload
-  response when available. Drive only supports revision publishing for
+- **Revision uploads target blobs only.** Drive REST v3 returns no ETag and
+  ignores `If-Match` on media uploads. The tool refuses requests that supply
+  `etag` before contacting Drive and never populates `fileEtag`.
+  Drive only supports revision publishing for
   editor files, so blob revisions omit `publishMetadata`.
 - **`create_file`'s deprecated parameters** (`mimeType`, `content`,
   superseded on the page itself by `contentMimeType` and

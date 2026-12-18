@@ -23,7 +23,6 @@ function stub(mimeType = 'text/plain') {
       ..._options: unknown[]
     ) => ({
       data: { headRevisionId: 'R', capabilities: { canDownload: false } },
-      headers: new Headers({ etag: '"new"' }),
     }),
   );
   const revision = mock(async (..._args: unknown[]) => ({
@@ -66,13 +65,10 @@ describe('upload_file_revision', () => {
     }
   });
 
-  it('sends UTF-8 with the unaltered precondition and reads the returned head by ID', async () => {
+  it('sends UTF-8 and reads the returned head by ID', async () => {
     const { drive, get, update, revision } = stub();
     const textContent = 'café';
-    const result = await handler(
-      drive,
-      schema.input.parse({ ...base, textContent, etag: '"old"' }),
-    );
+    const result = await handler(drive, schema.input.parse({ ...base, textContent }));
     expect(get.mock.calls).toEqual([
       [{ fileId: 'F', fields: 'mimeType', supportsAllDrives: true }],
     ]);
@@ -86,7 +82,6 @@ describe('upload_file_revision', () => {
           fields: 'headRevisionId,capabilities(canDownload)',
           media: { mimeType: 'text/plain', body },
         },
-        { headers: { 'If-Match': '"old"' } },
       ],
     ]);
     expect(await buffer(body)).toEqual(Buffer.from(textContent));
@@ -106,7 +101,6 @@ describe('upload_file_revision', () => {
       lastModifyingUserName: 'A',
       pinned: false,
       canDownload: false,
-      fileEtag: '"new"',
     });
   });
 
@@ -159,13 +153,14 @@ describe('upload_file_revision', () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
-  it('propagates stale preconditions without retrying or reading a revision', async () => {
-    const { drive, update, revision } = stub();
-    update.mockRejectedValueOnce(new Error('412'));
-    await expect(handler(drive, { ...base, textContent: 'a', etag: '"stale"' })).rejects.toThrow(
-      '412',
+  it('refuses a supplied etag before contacting Drive', async () => {
+    const { drive, get, update, revision } = stub();
+    const input = schema.input.parse({ ...base, textContent: 'a', etag: '"stale"' });
+    await expect(handler(drive, input)).rejects.toThrow(
+      'Drive REST v3 cannot enforce the upload precondition. Omit etag.',
     );
-    expect(update).toHaveBeenCalledTimes(1);
+    expect(get).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
     expect(revision).not.toHaveBeenCalled();
   });
 });
