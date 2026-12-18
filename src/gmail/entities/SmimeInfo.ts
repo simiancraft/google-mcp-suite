@@ -1,8 +1,14 @@
 import { z } from 'zod';
 
 /**
- * An S/MIME email configuration, excluding the uploaded private key and password.
- * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs.smimeInfo
+ * A digital certificate uploaded to a specific send-as alias. These
+ * certificates let you send encrypted and digitally signed emails, ensuring
+ * message security and sender authenticity.
+ *
+ * The projection excludes the uploaded private key and password. Field docs
+ * use `.describe()` so they reach the wire JSON Schema an MCP client reads.
+ *
+ * @see https://developers.google.com/workspace/gmail/api/guides
  */
 export const SmimeInfo = z.object({
   id: z.string().optional().describe('The immutable S/MIME configuration ID.'),
