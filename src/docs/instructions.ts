@@ -22,6 +22,11 @@ export const instructions =
   'For edits, pass the revisionId from get_document as writeControl.requiredRevisionId ' +
   'to reject stale edits, or as writeControl.targetRevisionId to let Docs merge ' +
   'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
+  'Use the tabId from add_document_tab with update_document_tab_properties ' +
+  'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
+  'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
+  'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
+  'to a segment. Omit both to append to the body. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +
@@ -34,6 +39,10 @@ export const instructions =
   'update_document_style, update_section_style, and the table styling ' +
   'operations) change only the style fields ' +
   'you provide, and point-valued fields take plain numbers of points. ' +
+  'Use resetFields on update_text_style, update_paragraph_style, or update_table_cell_style ' +
+  'to restore inherited or default values. Omit those fields from the style object. ' +
+  'Use update_named_style to change a style definition such as HEADING_1 ' +
+  'on a tab (the first by default). Use update_paragraph_style to apply it to a range. ' +
   "A table element carries its cell tree (tableRows of cells, each cell's " +
   'content holding the same text blocks), so target text inside a cell by ' +
   'the paragraph indices within it, a table by its start index, and a cell ' +

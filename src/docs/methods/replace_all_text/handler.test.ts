@@ -20,7 +20,12 @@ function fakeDocs(
 }
 
 describe('replace_all_text', () => {
-  it('replaces matches and reports the count', async () => {
+  const text = String.raw`Item\s+\d+\.\d+`;
+  it.each([
+    { text, matchCase: false, searchByRegex: true },
+    { text, matchCase: true, searchByRegex: false },
+    { text, matchCase: true },
+  ])('forwards %j unchanged and reports the count and revision', async (containsText) => {
     const captured: Captured = {};
     const result = await handler(
       fakeDocs(captured, {
@@ -28,22 +33,22 @@ describe('replace_all_text', () => {
         replies: [{ replaceAllText: { occurrencesChanged: 3 } }],
         writeControl: { requiredRevisionId: 'rev-9' },
       }),
-      {
+      schema.input.parse({
         documentId: 'D1',
         writeControl: { targetRevisionId: 'rev-7' },
-        containsText: { text: 'colour', matchCase: true },
-        replaceText: 'color',
-      },
+        containsText,
+        replaceText: 'item',
+      }),
     );
-    expect(captured.params).toEqual({
+    expect(JSON.parse(JSON.stringify(captured.params))).toStrictEqual({
       documentId: 'D1',
       requestBody: {
         writeControl: { targetRevisionId: 'rev-7' },
         requests: [
           {
             replaceAllText: {
-              containsText: { text: 'colour', matchCase: true },
-              replaceText: 'color',
+              containsText,
+              replaceText: 'item',
             },
           },
         ],
@@ -51,6 +56,16 @@ describe('replace_all_text', () => {
     });
     expect(result).toEqual({ documentId: 'D1', occurrencesChanged: 3, revisionId: 'rev-9' });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it.each(['true', 1, null])('rejects searchByRegex set to %j', (searchByRegex) => {
+    expect(() =>
+      schema.input.parse({
+        documentId: 'D1',
+        containsText: { text, searchByRegex },
+        replaceText: 'item',
+      }),
+    ).toThrow();
   });
 
   it('reports zero when nothing matches and an empty reply comes back', async () => {

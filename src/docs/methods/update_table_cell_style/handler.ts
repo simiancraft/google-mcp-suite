@@ -6,6 +6,7 @@ import { location, tableRange } from '../../lib/address.js';
 import { applyUpdate } from '../../lib/batch.js';
 import { optionalColor } from '../../lib/color.js';
 import { pt } from '../../lib/dimension.js';
+import { styleMask } from '../../lib/styleMask.js';
 import type { schema } from './schema.js';
 
 /** Build the wire border: the width becomes a PT Dimension. */
@@ -23,17 +24,11 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { tableCellStyle } = args;
+  const { tableCellStyle = {} } = args;
   const { documentId, revisionId } = await applyUpdate(docs, args, {
     updateTableCellStyle: forGoogle({
       tableRange: tableRange(args.tableRange),
       tableStartLocation: location(args.tableStartLocation),
-      // One source object feeds both mask and values: the spread carries
-      // every entity field through, and only the color, border, and
-      // point-valued fields are overridden (to their wire nesting). A future
-      // TableCellStyle field flows into both automatically; a mask key with
-      // no value would make Google RESET that property, which is exactly the
-      // desync this shape makes unrepresentable.
       tableCellStyle: forGoogle({
         ...tableCellStyle,
         backgroundColor: optionalColor(tableCellStyle.backgroundColor),
@@ -46,9 +41,7 @@ export async function handler(
         paddingLeft: pt(tableCellStyle.paddingLeft),
         paddingRight: pt(tableCellStyle.paddingRight),
       }),
-      // Derived from the provided keys (the REST JSON field names), so mask
-      // and values cannot desync.
-      fields: Object.keys(tableCellStyle).join(','),
+      fields: styleMask(tableCellStyle, args.resetFields),
     }),
   });
   return { documentId, revisionId };
