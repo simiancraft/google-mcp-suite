@@ -1,0 +1,145 @@
+a212e4d65475ed206509fef56c9bb53853b58ec9
+bun test v1.4.4 (38afee6c8)
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1489 pass
+ 0 fail
+ 22348 expect() calls
+Ran 1489 tests across 354 files. [3.17s]
+Exit 0. LCOV excerpts
+SF:src/drive/tools/list_file_revisions/handler.ts
+FNF:1
+FNH:1
+LF:45
+LH:45
+SF:src/drive/tools/list_file_revisions/index.ts
+FNF:0
+FNH:0
+LF:17
+LH:17
+SF:src/drive/tools/list_file_revisions/schema.ts
+FNF:0
+FNH:0
+LF:37
+LH:37
+$ bun test src/drive
+src/drive/tools/list_file_revisions/handler.test.ts:
+(pass) list_file_revisions > exposes the GA source, hints, and fileId-only contract [1.28ms]
+(pass) list_file_revisions > finds the known head across pages and distinguishes pinned history [0.68ms]
+(pass) list_file_revisions > only includes publishing details for published revisions [0.22ms]
+(pass) list_file_revisions > returns an empty list for missing revisions [0.04ms]
+
+ 131 pass
+ 0 fail
+ 746 expect() calls
+Ran 131 tests across 46 files. [215.00ms]
+Exit 0. MCP stdio, controlled agents account, display name redacted
+tools/list 37 {
+  "name": "list_file_revisions",
+  "description": "List revisions of a Drive file. If the file is missing, try search_files to locate it.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "fileId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "ID of the file whose revisions to list."
+      }
+    },
+    "required": [
+      "fileId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "revisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Output only. The ID of the revision."
+            },
+            "mimeType": {
+              "description": "Output only. The MIME type of the revision.",
+              "type": "string"
+            },
+            "modifiedTime": {
+              "description": "The last time the revision was modified (RFC 3339 date-time).",
+              "type": "string"
+            },
+            "lastModifyingUserName": {
+              "description": "Display name of the last user to modify this revision.",
+              "type": "string"
+            },
+            "pinned": {
+              "description": "Whether the revision is protected from automatic purging.",
+              "type": "boolean"
+            },
+            "canDownload": {
+              "description": "Whether the caller can download this revision.",
+              "type": "boolean"
+            },
+            "fileEtag": {
+              "description": "Opaque file version from the file metadata ETag, when available.",
+              "type": "string"
+            },
+            "publishMetadata": {
+              "description": "Only present for revisions published to the web.",
+              "type": "object",
+              "properties": {
+                "publishedUrl": {
+                  "description": "Link to the published revision.",
+                  "type": "string"
+                },
+                "autoPublishEnabled": {
+                  "description": "Whether updates publish automatically.",
+                  "type": "boolean"
+                },
+                "publishedOutsideDomain": {
+                  "description": "Whether publication extends outside the domain.",
+                  "type": "boolean"
+                },
+                "publishedRevisionId": {
+                  "description": "ID of the published revision.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Revisions returned across all Drive pages."
+      }
+    },
+    "required": [
+      "revisions"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_file_revisions"
+  }
+}
+create_file 1trMVM1l32Idgd02-t6n936rmgozRdWmO text/plain
+list_revisions [ '0B2Sxpd5E3gqUZEdmSjJPNSt4UjB6VmtDL2VDRThYN3p4N0ZvPQ' ]
+get_revision 0B2Sxpd5E3gqUZEdmSjJPNSt4UjB6VmtDL2VDRThYN3p4N0ZvPQ text/plain 2026-12-18T13:33:40.145Z false
+list_file_revisions {"fileId":"1trMVM1l32Idgd02-t6n936rmgozRdWmO"} {"revisions":[{"id":"0B2Sxpd5E3gqUZEdmSjJPNSt4UjB6VmtDL2VDRThYN3p4N0ZvPQ","mimeType":"text/plain","modifiedTime":"2026-12-18T13:33:40.145Z","lastModifyingUserName":"[redacted]","pinned":false,"canDownload":true}]}
+revision comparisons PASS
+delete_file { fileId: '1trMVM1l32Idgd02-t6n936rmgozRdWmO' }
+get_file_metadata Error: File not found: 1trMVM1l32Idgd02-t6n936rmgozRdWmO.
