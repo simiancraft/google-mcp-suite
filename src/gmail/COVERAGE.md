@@ -31,7 +31,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | messages | `get_message`, `list_messages`, `insert_message`, `import_message`, `send_message` ⚠️, `trash_message` ⚠️, `untrash_message`, `delete_message` ⚠️, `download_attachment`, `batch_modify_messages` ⚠️, `batch_delete_messages` ⚠️ |
 | users | `get_profile` |
 | history | `list_history` |
-| sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `insert_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
+| sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `add_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
 | cse.identities | `create_cse_identity`, `get_cse_identity`, `list_cse_identities`, `update_cse_identity`, `delete_cse_identity` ⚠️ |
 | cse.keypairs | `create_cse_keypair`, `get_cse_keypair`, `list_cse_keypairs`, `enable_cse_keypair`, `disable_cse_keypair` ⚠️, `obliterate_cse_keypair` ⚠️ |
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |

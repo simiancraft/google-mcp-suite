@@ -25,7 +25,7 @@ function fakeGmail(
   } as unknown as gmail_v1.Gmail;
 }
 
-describe('insert_smime_info', () => {
+describe('add_smime_info', () => {
   it('passes exact account parameters and projects documented output', async () => {
     const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Smimeinfo$Insert } =
       {};

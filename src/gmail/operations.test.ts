@@ -71,7 +71,7 @@ describe('gmail operations', () => {
     ],
     openWorld: ['send_draft', 'send_message', 'update_vacation'],
     nonIdempotent: [
-      'insert_smime_info',
+      'add_smime_info',
       'create_cse_identity',
       'create_cse_keypair',
       'insert_message',

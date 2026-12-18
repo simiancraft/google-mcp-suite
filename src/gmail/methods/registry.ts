@@ -1,5 +1,6 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { AnyOperation } from '../../lib/operation.js';
+import { add_smime_info } from './add_smime_info/index.js';
 import { batch_delete_messages } from './batch_delete_messages/index.js';
 import { batch_modify_messages } from './batch_modify_messages/index.js';
 import { create_cse_identity } from './create_cse_identity/index.js';
@@ -32,7 +33,6 @@ import { get_smime_info } from './get_smime_info/index.js';
 import { get_vacation } from './get_vacation/index.js';
 import { import_message } from './import_message/index.js';
 import { insert_message } from './insert_message/index.js';
-import { insert_smime_info } from './insert_smime_info/index.js';
 import { list_cse_identities } from './list_cse_identities/index.js';
 import { list_cse_keypairs } from './list_cse_keypairs/index.js';
 import { list_filters } from './list_filters/index.js';
@@ -70,7 +70,7 @@ export const methods = {
   // specialized Gmail methods
   get_smime_info,
   list_smime_info,
-  insert_smime_info,
+  add_smime_info,
   set_default_smime_info,
   delete_smime_info,
   create_cse_identity,
