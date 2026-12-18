@@ -17,15 +17,20 @@ function fakeDrive(captured: Captured, data: drive_v3.Schema$File): drive_v3.Dri
 }
 
 describe('copy_file', () => {
-  it('copies with a new title and parent', async () => {
+  it('copies to a pregenerated ID with a new title and parent', async () => {
     const captured: Captured = {};
     const result = await handler(
       fakeDrive(captured, { id: 'F2', name: 'Plan (fork)', parents: ['P9'] }),
-      { fileId: 'F1', title: 'Plan (fork)', parentId: 'P9' },
+      schema.input.parse({
+        fileId: 'F1',
+        pregeneratedId: 'F2',
+        title: 'Plan (fork)',
+        parentId: 'P9',
+      }),
     );
     expect(captured.params).toMatchObject({
       fileId: 'F1',
-      requestBody: { name: 'Plan (fork)', parents: ['P9'] },
+      requestBody: { id: 'F2', name: 'Plan (fork)', parents: ['P9'] },
       supportsAllDrives: true,
     });
     expect(result).toEqual({ id: 'F2', title: 'Plan (fork)', parentId: 'P9' });
