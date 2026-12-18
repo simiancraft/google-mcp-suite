@@ -127,10 +127,10 @@ Google's MCP toolsets for Gmail, Calendar, Drive, Docs, Sheets, Slides, Tasks,
 and Chat reached [general availability](https://developers.google.com/workspace/release-notes)
 on 2026-11-24. People remains in Developer Preview.
 
-Docs combines the MCP tool `read_doc` with REST methods. Sheets remains
-**methods-only** in this suite. It has no `tools/` folder, `service.ts` defines
-`mergeOperations(methods)`, and `capabilities.ts` renders a single
-`REST Method` section. The service's COVERAGE.md leads with why.
+Docs combines the MCP tool `read_doc` with REST methods. Sheets uses
+`mergeOperations(tools, methods)` and pins both counts. Its `tools/` registry
+is empty, so `capabilities.ts` lists only REST methods. See the
+[planned GA mapping](./src/sheets/COVERAGE.md).
 
 **Method names.** A method's wire name is a snake_case verb and noun built
 from its REST method (`labels.get` is `get_label`), and its parameters keep
