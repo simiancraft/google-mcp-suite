@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/create_header/**",
+    "src/docs/methods/create_footer/**",
+    "src/docs/methods/delete_header/**",
+    "src/docs/methods/delete_footer/**",
+    "src/docs/methods/create_footnote/**",
+    "src/docs/methods/insert_text/**",
+    "src/docs/methods/get_document/**"
+  ],
+  "capture_commit": "adbaaf8dc20ea88b49290dd30363b33ccccd07dd",
+  "capture_method": "live MCP stdio pass: node dist/docs/index.js with GOOGLE_MCP_ACCOUNT=agents via StdioClientTransport tools/call; raw Docs documents.get; Drive files.delete cleanup with files.get 404 check",
+  "content_hash": "sha256:bcedea63fe7a0e189f089789e3c584dfb1cfa86933d3495c1533c2960a676d30"
+}

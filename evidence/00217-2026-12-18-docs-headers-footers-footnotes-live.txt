@@ -1,0 +1,38 @@
+Head adbaaf8dc20ea88b49290dd30363b33ccccd07dd
+Live pass for #217, rows of #100: A21 create_header, A22 create_footer, A23 delete_header, A24 delete_footer, A25 segmentId write and segment projection read-back, A27 create_footnote. Date 2026-12-18, account alias agents.
+Method: node dist/docs/index.js spawned over stdio with GOOGLE_MCP_ACCOUNT=agents through the MCP SDK StdioClientTransport; every operation is called with tools/call and the exact arguments shown on its line. Raw reads are Docs documents.get with the same account. Cleanup is Drive files.delete on the pass's own document followed by Drive files.get, outside the Docs surface. No token, secret, or header is recorded.
+Selected output, final run:
+2026-12-18T15:24:25.862Z account alias agents
+tools/call create_document {"title":"google-mcp-suite live 217 headers footers footnotes"}
+created document 1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI
+tools/call insert_text {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","text":"Body 217 anchor here.\n"}
+tools/call get_document {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI"}
+get_document headers {} footers {}
+raw documentStyle defaultHeaderId=undefined defaultFooterId=undefined; raw headers keys [] footers keys []
+tools/call create_header {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","type":"DEFAULT"}
+  -> headerId kix.2mmuhton2t4l
+tools/call create_footer {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","type":"DEFAULT"}
+  -> footerId kix.qk00smhl5nvt
+tools/call insert_text {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","segmentId":"kix.2mmuhton2t4l","index":0,"text":"HEADER-217-MARKER"}
+tools/call insert_text {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","segmentId":"kix.qk00smhl5nvt","index":0,"text":"FOOTER-217-MARKER"}
+tools/call get_document {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI"}
+get_document headers {"kix.2mmuhton2t4l":"HEADER-217-MARKER\n"}
+get_document headers[kix.2mmuhton2t4l].content [0,18) paragraph "HEADER-217-MARKER\n"
+get_document footers {"kix.qk00smhl5nvt":"FOOTER-217-MARKER\n"}
+raw documentStyle defaultHeaderId=kix.2mmuhton2t4l defaultFooterId=kix.qk00smhl5nvt
+raw headers[kix.2mmuhton2t4l] text "HEADER-217-MARKER\n"; raw footers[kix.qk00smhl5nvt] text "FOOTER-217-MARKER\n"
+tools/call create_footnote {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","index":16}
+  -> footnoteId kix.an6aeu9tjg43
+tools/call insert_text {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","segmentId":"kix.an6aeu9tjg43","index":0,"text":"FOOTNOTE-217-TEXT"}
+tools/call get_document {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI"}
+get_document body [0,1) sectionBreak | [1,24) paragraph "Body 217 anchor￼ here.\n" | [24,25) paragraph "\n"
+get_document footnotes {"kix.an6aeu9tjg43":"FOOTNOTE-217-TEXT \n"}
+raw body footnoteReference elements [{"startIndex":16,"endIndex":17,"footnoteId":"kix.an6aeu9tjg43","footnoteNumber":"1"}]; raw footnotes keys ["kix.an6aeu9tjg43"]; raw footnotes[kix.an6aeu9tjg43] text "FOOTNOTE-217-TEXT \n"
+tools/call delete_header {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","headerId":"kix.2mmuhton2t4l"}
+tools/call delete_footer {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI","footerId":"kix.qk00smhl5nvt"}
+tools/call get_document {"documentId":"1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI"}
+get_document after deletes: headers {} footers {} footnotes {"kix.an6aeu9tjg43":"FOOTNOTE-217-TEXT \n"}
+raw after deletes: documentStyle defaultHeaderId=undefined defaultFooterId=undefined; headers keys [] footers keys []
+drive files.delete 1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI -> 204
+drive files.get 1Z_hK_EAwkUYTaVSJSNNxmb9OoOfzYzWC4p97L6teFPI -> 404
+Account check after all five passes (#215 to #219): Drive files.get returned 404 for all ten documents the passes created, and Drive files.list for names containing "google-mcp-suite live" returned no files, trashed or untrashed.
