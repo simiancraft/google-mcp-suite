@@ -1,0 +1,69 @@
+bf7954656921fbe7464a8ddad73ec1d490f7a713
+bun test src/gmail/tools/send_message
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/send_message/handler.test.ts:
+(pass) matches the send_message reference, hints, and defaults [3.70ms]
+(pass) sends a draft unchanged, ignoring compose fields and signature [1.23ms]
+(pass) composes with regular and inline files, keeping only matching images [3.67ms]
+(pass) uses the supplied thread without reading messages and appends the web signature [0.57ms]
+(pass) resolves a message reply and preserves its reply headers [0.45ms]
+(pass) rejects invalid sends before delivery [1.26ms]
+(pass) omits the view URL and labels for a sparse draft response [0.10ms]
+
+ 7 pass
+ 0 fail
+ 51 expect() calls
+Ran 7 tests across 1 file. [36.00ms]
+exit 0
+bf7954656921fbe7464a8ddad73ec1d490f7a713
+bun test src/gmail
+bun test v1.4.4 (38afee6c8)
+
+ 285 pass
+ 0 fail
+ 12706 expect() calls
+Ran 285 tests across 77 files. [1406.00ms]
+exit 0
+bf7954656921fbe7464a8ddad73ec1d490f7a713
+bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+ 1345 pass
+ 0 fail
+ 20290 expect() calls
+Ran 1345 tests across 328 files. [3.43s]
+exit 0
+bun .proof297/probe.js
+import {send_message as op} from '../src/gmail/tools/send_message/index.ts'
+import {text} from 'node:stream/consumers'
+const args={to:['user@example.com'],body:'hello',replyThreadId:'T'}
+for(const restricted of [true,false]){
+ const calls=[]
+ const users={
+  getProfile:async()=>{calls.push('getProfile');if(restricted)throw Error('simulated 403 insufficient scope');return {data:{emailAddress:'me@example.com'}}},
+  messages:{send:async p=>{calls.push('messages.send');const raw=await text(p.media.body);console.log(raw.split('\n').filter(l=>l.includes('img')||l.includes('Encoding')));return {data:{id:'M',threadId:'T'}}}}
+ }
+ const input=op.schema.input.parse(restricted?args:{...args,attachments:[{inline:true,content:'YQ=='}],htmlBody:`<img alt='example src="cid:att0" here' src="https://example.com/pixel">`})
+ try{console.log(op.schema.output.parse(await op.handler({users},input)))}catch(e){console.log(e.message)}
+ console.log({restricted,calls})
+}
+Observed output
+simulated 403 insufficient scope
+{
+  restricted: true,
+  calls: [ "getProfile" ],
+}
+[ "Content-Transfer-Encoding: quoted-printable\r", "Content-Transfer-Encoding: quoted-printable\r",
+  "<img alt=3D'example src=3D\"cid:att0\" here' src=3D\"https://example.com/pixel=\r", "Content-Transfer-Encoding: base64\r",
+  "Content-Transfer-Encoding: base64\r"
+]
+{
+  id: "M",
+  threadId: "T",
+  viewUrl: "https://mail.google.com/mail/#all/M",
+}
+{
+  restricted: false,
+  calls: [ "getProfile", "messages.send" ],
+}
