@@ -3,12 +3,13 @@
  * shared by every surface that runs one (the doctor's loopback callback, the
  * host's setup page). The surface owns how the redirect reaches it; this
  * module owns the consent lock, the authorization parameters, state, PKCE,
- * the timeout, the code exchange, and the token write.
+ * the timeout, the code exchange, the token write, and the roster entry.
  */
 import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync } from 'node:fs';
 import { CodeChallengeMethod } from 'google-auth-library';
 import { writeJsonFile } from '../lib/utils/json.js';
+import { saveAccount } from './accounts.js';
 import { type ClientSecret, loadClientSecret, oauthClient } from './client.js';
 import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
 import { acquireAuthLock } from './lock.js';
@@ -143,6 +144,13 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
       // Replace atomically: a crash mid-write leaves the previous token,
       // and the new file is 0600 from its first byte.
       writeJsonFile(tokenPath(account, config), tokens);
+      // List the account where the doctor and the host read the roster; a
+      // GOOGLE_MCP_TOKEN file lives outside tokens/, so it is no roster entry.
+      if (config.tokenOverride === undefined) {
+        saveAccount(
+          loginHint === undefined ? { label: account } : { label: account, email: loginHint },
+        );
+      }
       settle();
       return 'saved';
     } catch (error) {

@@ -74,8 +74,28 @@ describe('startConsent', () => {
       expect(await consent.complete('code')).toBe('saved');
       await consent.done;
       expect(JSON.parse(readFileSync(tokenFile('alias'), 'utf8')).refresh_token).toBe('r');
+      expect(JSON.parse(readFileSync(path.join(dir, 'accounts.json'), 'utf8'))).toEqual([
+        { label: 'alias', email: 'x@y.z' },
+      ]);
       expect(await consent.complete('code')).toBe('busy');
       expect(existsSync(lockFile())).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('writes through GOOGLE_MCP_TOKEN without a roster entry', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    process.env['GOOGLE_MCP_TOKEN'] = path.join(dir, 'single.json');
+    try {
+      const consent = await startConsent({ account: 'alias', redirect, loginHint: 'x@y.z' });
+      expect(await consent.complete('code')).toBe('saved');
+      expect(JSON.parse(readFileSync(path.join(dir, 'single.json'), 'utf8')).refresh_token).toBe(
+        'r',
+      );
+      expect(existsSync(path.join(dir, 'accounts.json'))).toBe(false);
     } finally {
       spy.mockRestore();
     }

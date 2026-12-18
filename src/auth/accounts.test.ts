@@ -1,8 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { accountsFile, loadAccounts, toAccount } from './accounts.js';
+import { accountsFile, loadAccounts, saveAccount, toAccount } from './accounts.js';
 
 const ENV = [
   'GOOGLE_MCP_DIR',
@@ -88,5 +96,60 @@ describe('loadAccounts', () => {
 
   it('returns [] when neither roster nor tokens dir exist', () => {
     expect(loadAccounts()).toEqual([]);
+  });
+});
+
+describe('saveAccount', () => {
+  const roster = () => JSON.parse(readFileSync(accountsFile(), 'utf8'));
+  const tokens = (...labels: string[]) => {
+    mkdirSync(path.join(dir, 'tokens'), { recursive: true });
+    for (const label of labels) writeFileSync(path.join(dir, 'tokens', `${label}.json`), '{}');
+  };
+
+  it('writes no file for a bare email label or an alias without an email', () => {
+    saveAccount({ label: 'me@gmail.com', email: 'me@gmail.com' });
+    saveAccount({ label: 'personal' });
+    expect(existsSync(accountsFile())).toBe(false);
+  });
+
+  it('creates the file for an alias with an email, seeded from the token files, mode 0600', () => {
+    tokens('old@gmail.com', 'work');
+    saveAccount({ label: 'personal', email: 'me@gmail.com' });
+    const written: { label: string; email?: string }[] = roster();
+    expect(written.at(-1)).toEqual({ label: 'personal', email: 'me@gmail.com' });
+    expect(written.map((entry) => entry.label).sort((a, b) => a.localeCompare(b))).toEqual([
+      'old@gmail.com',
+      'personal',
+      'work',
+    ]);
+    expect(statSync(accountsFile()).mode & 0o777).toBe(0o600);
+  });
+
+  it('upserts into an existing file, keeping other entries and a listed email', () => {
+    writeFileSync(
+      accountsFile(),
+      JSON.stringify([{ label: 'work', email: 'w@x.com' }, { label: 'personal' }]),
+    );
+    saveAccount({ label: 'new@gmail.com', email: 'new@gmail.com' });
+    saveAccount({ label: 'personal', email: 'me@gmail.com' });
+    saveAccount({ label: 'work' });
+    expect(roster()).toEqual([
+      { label: 'work', email: 'w@x.com' },
+      { label: 'personal', email: 'me@gmail.com' },
+      { label: 'new@gmail.com', email: 'new@gmail.com' },
+    ]);
+  });
+
+  it('leaves an unchanged entry untouched', () => {
+    writeFileSync(accountsFile(), '[{"label":"work","email":"w@x.com"}]');
+    saveAccount({ label: 'work', email: 'w@x.com' });
+    expect(readFileSync(accountsFile(), 'utf8')).toBe('[{"label":"work","email":"w@x.com"}]');
+  });
+
+  it('refuses to rewrite a malformed roster', () => {
+    writeFileSync(accountsFile(), '{"not":"a list"}');
+    expect(() => saveAccount({ label: 'work', email: 'w@x.com' })).toThrow(
+      'accounts.json must be an array of { label, email? }.',
+    );
   });
 });

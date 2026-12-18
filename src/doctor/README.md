@@ -86,7 +86,9 @@ and shares it with the HTTP host:
 
 `label` is the `GOOGLE_MCP_ACCOUNT` value and token filename; `email` is the
 consent `login_hint`. Single-account `auth <email>` needs no roster. When absent,
-the roster is inferred from existing token files.
+the roster is inferred from existing token files. Once the file exists, every
+successful `auth` adds its account to it (an existing entry keeps its email),
+so the host serves a newly authorized email label without a hand edit.
 
 ## How the expiry countdown works
 

@@ -19,6 +19,9 @@ imports this module instead of reimplementing auth.
   doctor and host. Auth owns account identity: each entry has a `label` and an
   optional consent login-hint `email`. It reads `accounts.json` from the config
   directory, or infers labels from token files when the roster is absent.
+  Every consent records its account with `saveAccount()`: it upserts into an
+  existing `accounts.json` (0600), and creates one, seeded from the token
+  files, only for an alias with an email; a bare email label needs no roster.
 
 ## Credential layout
 
