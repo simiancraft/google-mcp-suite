@@ -126,6 +126,12 @@ export const SERVICES: ServiceInfo[] = [
     implemented: false,
   },
   {
+    name: 'photos',
+    api: 'photospicker.googleapis.com',
+    scopes: [`${S}photospicker.mediaitems.readonly`],
+    implemented: false,
+  },
+  {
     name: 'tasks',
     api: 'tasks.googleapis.com',
     scopes: [`${S}tasks`],

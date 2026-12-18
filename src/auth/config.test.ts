@@ -96,3 +96,9 @@ it('includes Slides read and write access in the shared grant', () => {
 it('includes Tasks read and write access in the shared grant', () => {
   expect(SCOPES).toContain('https://www.googleapis.com/auth/tasks');
 });
+
+it('limits Photos access to the Picker grant', () => {
+  expect(SCOPES.filter((scope) => scope.includes('/auth/photos'))).toEqual([
+    'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',
+  ]);
+});

@@ -1,3 +1,9 @@
+## [1.81.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.80.0...v1.81.0) (2026-12-18)
+
+### Features
+
+* **photos:** bootstrap the account-bound Picker service ([dc64f3c](https://github.com/simiancraft/google-mcp-suite/commit/dc64f3c10de755e559ef96adf7ecb49f45aa0535))
+
 ## [1.80.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.79.0...v1.80.0) (2026-12-18)
 
 ### Features
