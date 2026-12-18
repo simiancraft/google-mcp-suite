@@ -1,0 +1,63 @@
+PR 343 | 3f2624fe609f50e2610d6d34cfe1ec81780bc075 | 2026-12-18 UTC
+Drive v3 | toolDefinitions and callOperation structuredContent | author names redacted
+drives.list reports count and whether another page exists. The Doc was imported from plain text.
+["2026-12-18T13:47:05.209Z",{"name":"read_file_content","description":"Fetch a natural language representation of a Drive file: Google Docs, Sheets, and Slides export as text, and text-like files (text, JSON, XML, SVG) return as UTF-8. Set includeComments for discussion threads on Docs, Sheets, and Slides. Other types need download_file_content. If a file is not found, use search_files to locate it by keywords.","inputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileId":{"type":"string","description":"The ID of the file to retrieve."},"includeComments":{"description":"Include threads for Docs, Sheets, and Slides. Use for feedback, action items, or discussion, and before replying or resolving.","type":"boolean"}},"required":["fileId"],"additionalProperties":false},"outputSchema":{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","properties":{"fileContent":{"type":"string","description":"Text representation with optional comment references. Empty when unsupported."},"commentThreads":{"description":"Threads keyed by the comment IDs referenced in the text.","type":"array","items":{"type":"object","properties":{"commentId":{"type":"string","description":"The ID of the initial comment."},"status":{"type":"string","enum":["STATUS_UNSPECIFIED","OPEN","RESOLVED"],"description":"The thread status."},"headPost":{"type":"object","properties":{"postId":{"type":"string","description":"The ID of the post."},"content":{"description":"The text of the post.","type":"string"},"authorName":"[redacted]","modifiedTime":{"description":"When the post was last modified (RFC 3339).","type":"string"}},"required":["postId"],"additionalProperties":false,"description":"The initial comment."},"replies":{"type":"array","items":{"type":"object","properties":{"postId":{"type":"string","description":"The ID of the post."},"content":{"description":"The text of the post.","type":"string"},"authorName":"[redacted]","modifiedTime":{"description":"When the post was last modified (RFC 3339).","type":"string"}},"required":["postId"],"additionalProperties":false},"description":"Replies in chronological order."}},"required":["commentId","status","headPost","replies"],"additionalProperties":false}},"textFormattingNotSupported":{"type":"boolean","description":"True when this file has no supported text representation."},"commentsNotSupported":{"description":"Present only when comments were requested but are unsupported.","type":"boolean"},"viewUrl":{"description":"URL to open the file.","type":"string"},"title":{"description":"The file name.","type":"string"},"sharedDriveId":{"description":"The containing shared drive ID, if any.","type":"string"}},"required":["fileContent","textFormattingNotSupported"],"additionalProperties":false},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/read_file_content"}}]
+["drives.list",0,false]
+["files.create",{"id":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","name":"Proof 179 Doc","mimeType":"application/vnd.google-apps.document","webViewLink":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk"}]
+["comments.create","doco.yFEtXIOzPvPOvYWqEyC8ZA"]
+["replies.create",{"id":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179"}]
+["comments.list",{"replies":[{"id":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179"}],"id":"doco.yFEtXIOzPvPOvYWqEyC8ZA"}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k"},{"fileContent":"﻿Proof 179","textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","includeComments":false},{"fileContent":"﻿Proof 179","textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","includeComments":true},{"fileContent":"﻿Proof 179\n[comment:doco.yFEtXIOzPvPOvYWqEyC8ZA]","commentThreads":[{"commentId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","status":"OPEN","headPost":{"postId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","content":"Review 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:09.897Z"},"replies":[{"postId":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:09.897Z"}]}],"textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["replies.create",{"id":"doco.25k0figjl8YV9u1n1eZ1og","content":"","action":"resolve"}]
+["comments.list",{"replies":[{"id":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179"},{"id":"doco.25k0figjl8YV9u1n1eZ1og","content":"","action":"resolve"}],"id":"doco.yFEtXIOzPvPOvYWqEyC8ZA","resolved":true}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k"},{"fileContent":"﻿Proof 179","textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","includeComments":true},{"fileContent":"﻿Proof 179\n[comment:doco.yFEtXIOzPvPOvYWqEyC8ZA]","commentThreads":[{"commentId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","status":"RESOLVED","headPost":{"postId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","content":"Review 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:12.104Z"},"replies":[{"postId":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:09.897Z"},{"postId":"doco.25k0figjl8YV9u1n1eZ1og","content":"","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:12.104Z"}]}],"textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["replies.create",{"id":"doco.g7wP53TkAb5IDqlMjAgjOg","content":"","action":"reopen"}]
+["comments.list",{"replies":[{"id":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179"},{"id":"doco.25k0figjl8YV9u1n1eZ1og","content":"","action":"resolve"},{"id":"doco.g7wP53TkAb5IDqlMjAgjOg","content":"","action":"reopen"}],"id":"doco.yFEtXIOzPvPOvYWqEyC8ZA","resolved":false}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k"},{"fileContent":"﻿Proof 179","textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["read_file_content",{"fileId":"1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","includeComments":true},{"fileContent":"﻿Proof 179\n[comment:doco.yFEtXIOzPvPOvYWqEyC8ZA]","commentThreads":[{"commentId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","status":"OPEN","headPost":{"postId":"doco.yFEtXIOzPvPOvYWqEyC8ZA","content":"Review 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:13.432Z"},"replies":[{"postId":"doco.i4daE1-uxKwwFRpcrDx1KA","content":"Reply 179","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:09.897Z"},{"postId":"doco.25k0figjl8YV9u1n1eZ1og","content":"","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:12.104Z"},{"postId":"doco.g7wP53TkAb5IDqlMjAgjOg","content":"","authorName":"[redacted]","modifiedTime":"2026-12-18T13:47:13.432Z"}]}],"textFormattingNotSupported":false,"viewUrl":"https://docs.google.com/document/d/1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k/edit?usp=drivesdk","title":"Proof 179 Doc"}]
+["1pxw1mTiBh9ZKFc3TCro9zNASvhqX11Wq6153x4key5k","files.delete",204,"files.get",404]
+["files.create",{"id":"1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4","name":"Proof 179 Text","mimeType":"text/plain","webViewLink":"https://drive.google.com/file/d/1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4/view?usp=drivesdk"}]
+["read_file_content",{"fileId":"1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4"},{"fileContent":"Proof 179","textFormattingNotSupported":false,"viewUrl":"https://drive.google.com/file/d/1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4/view?usp=drivesdk","title":"Proof 179 Text"}]
+["read_file_content",{"fileId":"1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4","includeComments":true},{"fileContent":"Proof 179","textFormattingNotSupported":false,"commentsNotSupported":true,"viewUrl":"https://drive.google.com/file/d/1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4/view?usp=drivesdk","title":"Proof 179 Text"}]
+["1OckhIPKJ-zLnWNRZx92mXk8AtPZxN1t4","files.delete",204,"files.get",404]
+["files.create",{"id":"1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B","name":"Proof 179 PDF","mimeType":"application/pdf","webViewLink":"https://drive.google.com/file/d/1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B/view?usp=drivesdk"}]
+["read_file_content",{"fileId":"1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B"},{"fileContent":"","textFormattingNotSupported":true,"viewUrl":"https://drive.google.com/file/d/1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B/view?usp=drivesdk","title":"Proof 179 PDF"}]
+["read_file_content",{"fileId":"1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B","includeComments":true},{"fileContent":"","textFormattingNotSupported":true,"commentsNotSupported":true,"viewUrl":"https://drive.google.com/file/d/1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B/view?usp=drivesdk","title":"Proof 179 PDF"}]
+["1h9zV6sjZ3xJTsUN31T8Tsj0S9wD0ur9B","files.delete",204,"files.get",404]
+["PASS"]
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+ 1490 pass
+ 0 fail
+ 22152 expect() calls
+Ran 1490 tests across 355 files. [3.62s]
+$ bun test src/drive
+bun test v1.4.4 (38afee6c8)
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [10.25ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.11ms]
+(pass) drive operations > cites the matching reference page on every operation [0.06ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) drive operations > marks exactly the read-only operations [0.08ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.60ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.08ms]
+(pass) read_file_content > reads every page of threads only on request and links posts by ID [0.77ms]
+(pass) read_file_content > flags unsupported representations without fetching media or comments [0.08ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [17.44ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.24ms]
+
+ 132 pass
+ 0 fail
+ 762 expect() calls
+Ran 132 tests across 47 files. [248.00ms]
