@@ -10,8 +10,8 @@ import { parseArgs } from 'node:util';
 import { type Account, loadAccounts, toAccount } from '../auth/accounts.js';
 import { AUTH_TIMEOUT_MS } from '../auth/consent.js';
 import { runAuthFlow } from '../auth/oauth.js';
+import { statusFor } from '../auth/status.js';
 import { openInBrowser } from './browser.js';
-import { statusFor } from './status.js';
 
 export function selectTargets(
   args: string[],

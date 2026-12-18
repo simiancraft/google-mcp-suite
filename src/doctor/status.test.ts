@@ -2,13 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {
-  allStatuses,
-  grantedScopes,
-  humanizeRemaining,
-  renderStatus,
-  statusFor,
-} from './status.js';
+import { renderStatus } from './status.js';
 
 const ENV = [
   'GOOGLE_MCP_DIR',
@@ -56,78 +50,6 @@ function token(
     utimesSync(file, t, t);
   }
 }
-
-describe('statusFor', () => {
-  it('is missing without a token file', () => {
-    expect(statusFor({ label: 'nope' }, Date.now()).state).toBe('missing');
-  });
-
-  it('is fresh well before expiry', () => {
-    token('a', { ageMs: DAY });
-    const s = statusFor({ label: 'a' }, Date.now());
-    expect(s.state).toBe('fresh');
-    expect(s.authorizedAt).toBeInstanceOf(Date);
-    expect(s.expiresAt).toBeInstanceOf(Date);
-  });
-
-  it('is due-soon within 48h of expiry', () => {
-    token('b', { ageMs: 6.5 * DAY });
-    expect(statusFor({ label: 'b' }, Date.now()).state).toBe('due-soon');
-  });
-
-  it('is expired past 7 days', () => {
-    token('c', { ageMs: 8 * DAY });
-    expect(statusFor({ label: 'c' }, Date.now()).state).toBe('expired');
-  });
-
-  it('honors refresh_token_expires_in when present', () => {
-    token('d', { refreshExpiresIn: 100, ageMs: 0 });
-    expect(statusFor({ label: 'd' }, Date.now()).state).toBe('due-soon');
-  });
-
-  it('falls back to 7 days when the token JSON is unreadable', () => {
-    token('e', { raw: 'not json', ageMs: DAY });
-    expect(statusFor({ label: 'e' }, Date.now()).state).toBe('fresh');
-  });
-});
-
-describe('grantedScopes', () => {
-  it('splits the scope string', () => {
-    token('a', { scope: 'x y z' });
-    expect(grantedScopes('a')).toEqual(['x', 'y', 'z']);
-  });
-
-  it('returns [] when there is no scope', () => {
-    token('b', {});
-    expect(grantedScopes('b')).toEqual([]);
-  });
-
-  it('returns null when there is no token', () => {
-    expect(grantedScopes('none')).toBeNull();
-  });
-});
-
-describe('allStatuses', () => {
-  it('maps every roster account', () => {
-    writeFileSync(
-      path.join(dir, 'accounts.json'),
-      JSON.stringify([{ label: 'a' }, { label: 'b' }]),
-    );
-    token('a', { ageMs: DAY });
-    const all = allStatuses(Date.now());
-    expect(all.map((s) => s.account.label)).toEqual(['a', 'b']);
-    expect(all.find((s) => s.account.label === 'b')?.state).toBe('missing');
-  });
-});
-
-describe('humanizeRemaining', () => {
-  it('formats edges and units', () => {
-    expect(humanizeRemaining(undefined)).toBe('-');
-    expect(humanizeRemaining(0)).toBe('expired');
-    expect(humanizeRemaining(6 * DAY + 23 * 3600 * 1000)).toBe('6d 23h');
-    expect(humanizeRemaining(5 * 3600 * 1000)).toBe('5h');
-  });
-});
 
 describe('renderStatus', () => {
   it('reports when there are no accounts', () => {

@@ -96,7 +96,9 @@ In an External + Testing OAuth app, refresh tokens expire 7 days after issuance.
 Google returns no issuance timestamp, so the token file's mtime (written at the
 end of the consent flow) is the "authorized at" signal; consumer tokens that carry
 `refresh_token_expires_in` use that instead. `status` and `check` surface the
-countdown so re-auth is a scheduled chore, not a surprise mid-task.
+countdown so re-auth is a scheduled chore, not a surprise mid-task. The
+countdown itself lives in `src/auth/status.ts`, so any surface over the same
+config directory reports the same states.
 
 ## Adding a service to doctor's knowledge
 
@@ -112,7 +114,7 @@ with `src/auth/config.ts`, or the drift test fails.
 src/doctor/
   index.ts      # bin entry + subcommand dispatch
   diagnose.ts   # the `check` diagnostic and `scopes`
-  status.ts     # token countdown + grantedScopes
+  status.ts     # the `status` table over src/auth/status.ts (token countdown, grantedScopes)
   auth.ts       # the `auth` runner (target selection -> runAuthFlow)
   services.ts   # the service registry doctor checks
   browser.ts    # WSL-safe URL opener
