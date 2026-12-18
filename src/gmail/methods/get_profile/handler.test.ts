@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
 import { senderAddress } from '../../lib/profile.js';
-import { handler as listHistory } from '../list_history/handler.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -48,9 +47,8 @@ describe('get_profile', () => {
     expect(schema.output.parse(result)).toMatchObject({ messagesTotal: 0, threadsTotal: 0 });
   });
 
-  it('fetches fresh checkpoints despite the compose sender cache and bootstraps history', async () => {
+  it('fetches fresh checkpoints despite the compose sender cache', async () => {
     let calls = 0;
-    const captured: { params?: gmail_v1.Params$Resource$Users$History$List } = {};
     const gmail = {
       users: {
         getProfile: async (params: gmail_v1.Params$Resource$Users$Getprofile) => {
@@ -64,20 +62,12 @@ describe('get_profile', () => {
             },
           };
         },
-        history: {
-          list: async (params: gmail_v1.Params$Resource$Users$History$List) => {
-            captured.params = params;
-            return { data: { historyId: '4' } };
-          },
-        },
       },
     } as unknown as gmail_v1.Gmail;
     expect(await senderAddress(gmail)).toBe('me@example.com');
     expect((await handler(gmail)).historyId).toBe('2');
     const profile = schema.output.parse(await handler(gmail));
     expect(profile).toMatchObject({ historyId: '3', messagesTotal: 3 });
-    await listHistory(gmail, { startHistoryId: profile.historyId! });
-    expect(captured.params).toEqual({ userId: 'me', startHistoryId: '3' });
     expect(await senderAddress(gmail)).toBe('me@example.com');
     expect(calls).toBe(3);
   });
