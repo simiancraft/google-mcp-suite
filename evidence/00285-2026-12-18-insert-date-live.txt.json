@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "docs",
+    "insert_date",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/CAPABILITIES.md",
+    "src/docs/entities/DateElementProperties.ts",
+    "src/docs/instructions.ts",
+    "src/docs/methods/insert_date/handler.test.ts",
+    "src/docs/methods/insert_date/handler.ts",
+    "src/docs/methods/insert_date/index.ts",
+    "src/docs/methods/insert_date/schema.ts",
+    "src/docs/methods/registry.ts",
+    "src/docs/operations.test.ts"
+  ],
+  "capture_commit": "fcad47ed197495be99d1f9927948094a3a5eab93",
+  "capture_method": "bun .proof256/live.ts",
+  "content_hash": "sha256:404e63d1fc949b2aa128b14502892b4bcb0344c9a034b8aa8d255a1f507b3bce"
+}

@@ -1,0 +1,30 @@
+fcad47ed197495be99d1f9927948094a3a5eab93
+$ bun test src/docs/methods/insert_date src/docs/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [11.82ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.11ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.04ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.22ms]
+
+src/docs/methods/insert_date/handler.test.ts:
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":7}} [5.61ms]
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":0,"segmentId":"header"}} [0.06ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{"segmentId":"footer"}} [0.03ms]
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{}} [0.02ms]
+(pass) insert_date > rejects missing, invalid, and output-only date properties [0.36ms]
+(pass) insert_date > rejects index zero in the body [0.05ms]
+
+ 17 pass
+ 0 fail
+ 462 expect() calls
+Ran 17 tests across 2 files. [71.00ms]
+exit 0

@@ -1,0 +1,44 @@
+fcad47ed197495be99d1f9927948094a3a5eab93
+$ bun .proof256/live.ts
+37 https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertDateRequest {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}
+created 107Uw1qLr_4WfxRekoifMHX-POGzmO3L8i2lDJg3DwvE
+batchUpdate {"documentId":"107Uw1qLr_4WfxRekoifMHX-POGzmO3L8i2lDJg3DwvE","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z","timeZoneId":"America/New_York","locale":"en-GB","dateFormat":"DATE_FORMAT_ISO8601","timeFormat":"TIME_FORMAT_HOUR_MINUTE_TIMEZONE"},"location":{"index":1}}}]}}
+GET [[1,{"timestamp":"2028-02-29T00:01:02.123456789Z","timeZoneId":"America/New_York","locale":"en-GB","dateFormat":"DATE_FORMAT_ISO8601","timeFormat":"TIME_FORMAT_HOUR_MINUTE_TIMEZONE","displayText":"2028-02-28 19:01 GMT-5"}]]
+receipt matches GET document and revision, cumulative calls 1
+batchUpdate {"documentId":"107Uw1qLr_4WfxRekoifMHX-POGzmO3L8i2lDJg3DwvE","requestBody":{"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T15:30:00Z"},"endOfSegmentLocation":{}}}]}}
+GET [[1,{"timestamp":"2028-02-29T00:01:02.123456789Z","timeZoneId":"America/New_York","locale":"en-GB","dateFormat":"DATE_FORMAT_ISO8601","timeFormat":"TIME_FORMAT_HOUR_MINUTE_TIMEZONE","displayText":"2028-02-28 19:01 GMT-5"}],[2,{"timestamp":"2028-02-29T15:30:00Z","locale":"en","dateFormat":"DATE_FORMAT_MONTH_DAY_YEAR_ABBREVIATED","timeFormat":"TIME_FORMAT_DISABLED","displayText":"Feb 29, 2028"}]]
+receipt matches GET document and revision, cumulative calls 2
+delete 204
+post-delete GET 404
+exit 0
+
+Capture script
+import {service} from '../src/docs/service.ts'
+import {service as drive} from '../src/drive/service.ts'
+import assert from 'node:assert/strict'
+try {
+const d=await service.client('agents'), f=await drive.client('agents')
+const op=service.operations.insert_date
+console.log(Object.keys(service.operations).length,op.source,JSON.stringify(op.annotations))
+const {data:{documentId}}=await d.documents.create({requestBody:{title:'Disposable insert_date 256'}})
+console.log('created',documentId)
+try {
+let calls=0
+const client={documents:{batchUpdate(p){calls++;console.log('batchUpdate',JSON.stringify(p));return d.documents.batchUpdate(p)}}}
+for(const index of [1,undefined]){
+const dateElementProperties=index?{timestamp:'2028-02-29T00:01:02.123456789Z',timeZoneId:'America/New_York',locale:'en-GB',dateFormat:'DATE_FORMAT_ISO8601',timeFormat:'TIME_FORMAT_HOUR_MINUTE_TIMEZONE'}:{timestamp:'2028-02-29T15:30:00Z'}
+const r=op.schema.output.parse(await op.handler(client,op.schema.input.parse({documentId,index,dateElementProperties})))
+const {data}=await d.documents.get({documentId})
+const dates=data.body.content.flatMap(x=>x.paragraph?.elements??[]).filter(e=>e.dateElement).map(e=>[e.startIndex,e.dateElement.dateElementProperties])
+console.log('GET',JSON.stringify(dates))
+assert(r.revisionId && r.revisionId===data.revisionId && r.documentId===documentId)
+assert.equal(calls,index?1:2)
+assert.equal(dates.length,calls)
+console.log('receipt matches GET document and revision, cumulative calls',calls)
+}
+} finally {
+console.log('delete',(await f.files.delete({fileId:documentId})).status)
+const status=await f.files.get({fileId:documentId}).then(r=>r.status,e=>e.response?.status)
+console.log('post-delete GET',status);assert.equal(status,404)
+}
+} catch(e){console.log(e.name,e.response?.status,e.response?.data?.error?.message??e.message.slice(0,180));process.exitCode=1}
