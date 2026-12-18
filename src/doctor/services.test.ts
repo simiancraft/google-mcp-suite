@@ -32,6 +32,15 @@ describe('SERVICES registration', () => {
     });
   });
 
+  it('attributes only the Picker grant to the planned Photos service', () => {
+    expect(SERVICES.find((service) => service.name === 'photos')).toEqual({
+      name: 'photos',
+      api: 'photospicker.googleapis.com',
+      scopes: ['https://www.googleapis.com/auth/photospicker.mediaitems.readonly'],
+      implemented: false,
+    });
+  });
+
   it('attributes the tasks scope to the planned Tasks API', () => {
     expect(SERVICES.find((service) => service.name === 'tasks')).toEqual({
       name: 'tasks',
