@@ -39,6 +39,29 @@ describe('insert_text', () => {
     schema.output.parse(result);
   });
 
+  it('keeps suggestion mode on the batch when appending to a specific tab', async () => {
+    const captured: Captured = {};
+    const suggestionResponse = { createdSuggestionIds: ['s1'] };
+    const args = schema.input.parse({
+      documentId: 'D1',
+      text: 'Notes',
+      tabId: 't.2',
+      writeControl: { writeMode: 'SUGGEST' },
+    });
+    const result = await handler(
+      fakeDocs(captured, { suggestionResponses: [suggestionResponse] }),
+      args,
+    );
+    expect(captured.params).toEqual({
+      documentId: 'D1',
+      requestBody: {
+        writeControl: { writeMode: 'SUGGEST' },
+        requests: [{ insertText: { text: 'Notes', endOfSegmentLocation: { tabId: 't.2' } } }],
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({ documentId: 'D1', suggestionResponse });
+  });
+
   it('appends at the end of the body when no index is given', async () => {
     const captured: Captured = {};
     const suggestionResponse = { createdSuggestionIds: ['s1'], deletedSuggestionIds: [] };
