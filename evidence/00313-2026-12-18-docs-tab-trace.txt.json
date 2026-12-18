@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "trace"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "45275a402185fb637e3814ddc0461d4474a5af68",
+  "capture_method": "bun test --preload ./.proof244/trace.ts src/docs",
+  "content_hash": "sha256:1e688512c9d9a9eb80bfcebfbbd9d9e07f3325c57cdb335afe2868214fce8ea5"
+}

@@ -1,0 +1,494 @@
+45275a402185fb637e3814ddc0461d4474a5af68
+$ bun test --preload ./.proof244/trace.ts src/docs
+Preload source (.proof244/trace.ts)
+Bun.plugin({name:"capture",setup(build){
+  build.onLoad({filter:/\/docs\/methods\/.*\/handler\.test\.ts$/},async ({path})=>({
+    loader:"ts",contents:(await Bun.file(path).text()).replaceAll( "batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {",'$& console.log("BODY", JSON.stringify(params.requestBody));')
+  }))
+}})
+
+Captured stub request bodies and test results
+bun test v1.4.4 (38afee6c8)
+
+src/docs/operations.test.ts:
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.10ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) docs operations > marks exactly the read-only operations [0.05ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.06ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.43ms]
+(pass) curated revision controls > add_document_tab forwards exactly one revision control beside requests [2.22ms]
+(pass) curated revision controls > create_footer forwards exactly one revision control beside requests [0.66ms]
+(pass) curated revision controls > create_footnote forwards exactly one revision control beside requests [0.50ms]
+(pass) curated revision controls > create_header forwards exactly one revision control beside requests [0.36ms]
+(pass) curated revision controls > create_named_range forwards exactly one revision control beside requests [0.82ms]
+(pass) curated revision controls > create_paragraph_bullets forwards exactly one revision control beside requests [0.49ms]
+(pass) curated revision controls > delete_content_range forwards exactly one revision control beside requests [0.39ms]
+(pass) curated revision controls > delete_footer forwards exactly one revision control beside requests [0.36ms]
+(pass) curated revision controls > delete_header forwards exactly one revision control beside requests [0.32ms]
+(pass) curated revision controls > delete_named_range forwards exactly one revision control beside requests [0.37ms]
+(pass) curated revision controls > delete_paragraph_bullets forwards exactly one revision control beside requests [0.25ms]
+(pass) curated revision controls > delete_positioned_object forwards exactly one revision control beside requests [0.32ms]
+(pass) curated revision controls > delete_tab forwards exactly one revision control beside requests [0.25ms]
+(pass) curated revision controls > delete_table_column forwards exactly one revision control beside requests [0.55ms]
+(pass) curated revision controls > delete_table_row forwards exactly one revision control beside requests [0.19ms]
+(pass) curated revision controls > insert_date forwards exactly one revision control beside requests [1.13ms]
+(pass) curated revision controls > insert_inline_image forwards exactly one revision control beside requests [0.83ms]
+(pass) curated revision controls > insert_page_break forwards exactly one revision control beside requests [2.59ms]
+(pass) curated revision controls > insert_person forwards exactly one revision control beside requests [0.45ms]
+(pass) curated revision controls > insert_rich_link forwards exactly one revision control beside requests [0.42ms]
+(pass) curated revision controls > insert_section_break forwards exactly one revision control beside requests [0.29ms]
+(pass) curated revision controls > insert_table forwards exactly one revision control beside requests [0.34ms]
+(pass) curated revision controls > insert_table_column forwards exactly one revision control beside requests [0.39ms]
+(pass) curated revision controls > insert_table_row forwards exactly one revision control beside requests [0.31ms]
+(pass) curated revision controls > insert_text forwards exactly one revision control beside requests [0.28ms]
+(pass) curated revision controls > merge_table_cells forwards exactly one revision control beside requests [0.41ms]
+(pass) curated revision controls > pin_table_header_rows forwards exactly one revision control beside requests [0.30ms]
+(pass) curated revision controls > replace_all_text forwards exactly one revision control beside requests [0.50ms]
+(pass) curated revision controls > replace_image forwards exactly one revision control beside requests [0.33ms]
+(pass) curated revision controls > replace_named_range_content forwards exactly one revision control beside requests [0.31ms]
+(pass) curated revision controls > unmerge_table_cells forwards exactly one revision control beside requests [0.24ms]
+(pass) curated revision controls > update_document_style forwards exactly one revision control beside requests [0.64ms]
+(pass) curated revision controls > update_document_tab_properties forwards exactly one revision control beside requests [0.43ms]
+(pass) curated revision controls > update_named_style forwards exactly one revision control beside requests [0.83ms]
+(pass) curated revision controls > update_paragraph_style forwards exactly one revision control beside requests [0.98ms]
+(pass) curated revision controls > update_section_style forwards exactly one revision control beside requests [0.64ms]
+(pass) curated revision controls > update_table_cell_style forwards exactly one revision control beside requests [0.69ms]
+(pass) curated revision controls > update_table_column_properties forwards exactly one revision control beside requests [0.55ms]
+(pass) curated revision controls > update_table_row_style forwards exactly one revision control beside requests [0.42ms]
+(pass) curated revision controls > update_text_style forwards exactly one revision control beside requests [0.41ms]
+
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its methods-only operations and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [1.26ms]
+
+src/docs/lib/address.test.ts:
+(pass) range and location > preserves both IDs through ranges and nested table locations [0.23ms]
+(pass) range and location > rejects invalid tab IDs and keeps body indices positive on every tab [0.21ms]
+(pass) range and location > drop an undefined segmentId and keep a provided one [0.03ms]
+(pass) range and location > pass undefined through for the optional-location operations
+(pass) tableCellLocation > reconciles the nested table start location [0.02ms]
+(pass) tableCellLocation > passes undefined through
+(pass) tableRange > reconciles the nested cell location two levels down [0.01ms]
+(pass) tableRange > passes undefined through
+
+src/docs/lib/batch.test.ts:
+(pass) applyUpdate > wraps exactly one request and surfaces identity and revision [0.11ms]
+(pass) applyUpdate > falls back to the requested id and omits an unreported revision [0.03ms]
+(pass) propagates a stale revision error without retrying [0.07ms]
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.06ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.02ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.01ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [0.66ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.02ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.04ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.04ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included)
+
+src/docs/methods/add_document_tab/handler.test.ts:
+BODY {"requests":[{"addDocumentTab":{"tabProperties":{"title":"Notes","parentTabId":"t.1","index":0,"iconEmoji":"📝"}}}]}
+(pass) add_document_tab > passes initial properties and returns the created ID [0.22ms]
+BODY {"requests":[{"addDocumentTab":{"tabProperties":{}}}]}
+(pass) add_document_tab > allows defaults and handles a missing reply [0.06ms]
+(pass) add_document_tab > rejects invalid positions and output-only depth [0.06ms]
+
+src/docs/methods/create_document/handler.test.ts:
+(pass) create_document > creates a blank document with the title [0.38ms]
+
+src/docs/methods/create_footer/handler.test.ts:
+BODY {"requests":[{"createFooter":{"type":"DEFAULT","sectionBreakLocation":{"index":40,"tabId":"t.2"}}}]}
+(pass) create_footer > requires a section break to target another tab [0.14ms]
+BODY {"requests":[{"createFooter":{"type":"DEFAULT"}}]}
+(pass) create_footer > creates a document-wide footer and projects the created footerId [0.07ms]
+BODY {"requests":[{"createFooter":{"type":"DEFAULT","sectionBreakLocation":{"index":40}}}]}
+(pass) create_footer > sends the section break location when sectionBreakIndex is given [0.03ms]
+BODY {"requests":[{"createFooter":{"type":"DEFAULT"}}]}
+(pass) create_footer > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+
+src/docs/methods/create_footnote/handler.test.ts:
+BODY {"requests":[{"createFootnote":{"location":{"index":3,"tabId":"t.2"}}}]}
+(pass) create_footnote > targets a tab with {"tabId":"t.2","index":3} [0.11ms]
+BODY {"requests":[{"createFootnote":{"endOfSegmentLocation":{"tabId":"t.2"}}}]}
+(pass) create_footnote > targets a tab with {"tabId":"t.2"} [0.02ms]
+BODY {"requests":[{"createFootnote":{"location":{"index":12}}}]}
+(pass) create_footnote > creates at an explicit index and projects the created footnoteId [0.07ms]
+BODY {"requests":[{"createFootnote":{"endOfSegmentLocation":{}}}]}
+(pass) create_footnote > appends the reference at the end of the body when no index is given [0.03ms]
+
+src/docs/methods/create_header/handler.test.ts:
+BODY {"requests":[{"createHeader":{"type":"DEFAULT","sectionBreakLocation":{"index":40,"tabId":"t.2"}}}]}
+(pass) create_header > requires a section break to target another tab [0.12ms]
+BODY {"requests":[{"createHeader":{"type":"DEFAULT"}}]}
+(pass) create_header > creates a document-wide header and projects the created headerId [0.05ms]
+BODY {"requests":[{"createHeader":{"type":"DEFAULT","sectionBreakLocation":{"index":40}}}]}
+(pass) create_header > sends the section break location when sectionBreakIndex is given [0.03ms]
+BODY {"requests":[{"createHeader":{"type":"DEFAULT"}}]}
+(pass) create_header > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+
+src/docs/methods/create_named_range/handler.test.ts:
+BODY {"requests":[{"createNamedRange":{"name":"summary","range":{"startIndex":5,"endIndex":42}}}]}
+(pass) create_named_range > sends the name and range, and projects the created namedRangeId from the reply [0.10ms]
+BODY {"requests":[{"createNamedRange":{"name":"n","range":{"startIndex":1,"endIndex":2}}}]}
+(pass) create_named_range > falls back to the empty-string sentinel when the reply carries no id [0.02ms]
+(pass) create_named_range > rejects an empty and an over-long name at the schema [0.09ms]
+
+src/docs/methods/create_paragraph_bullets/handler.test.ts:
+BODY {"requests":[{"createParagraphBullets":{"range":{"startIndex":1,"endIndex":30},"bulletPreset":"NUMBERED_DECIMAL_ALPHA_ROMAN"}}]}
+(pass) create_paragraph_bullets > applies the preset to the range [0.10ms]
+(pass) create_paragraph_bullets > rejects an unknown preset at the schema [0.04ms]
+
+src/docs/methods/delete_content_range/handler.test.ts:
+BODY {"requests":[{"deleteContentRange":{"range":{"startIndex":5,"endIndex":12}}}]}
+(pass) delete_content_range > deletes the range [0.09ms]
+BODY {"requests":[{"deleteContentRange":{"range":{"startIndex":1,"endIndex":2}}}]}
+(pass) delete_content_range > falls back to the requested id on a bare response [0.04ms]
+
+src/docs/methods/delete_footer/handler.test.ts:
+BODY {"requests":[{"deleteFooter":{"footerId":"kix.f1"}}]}
+(pass) delete_footer > deletes by footerId [0.09ms]
+(pass) delete_footer > rejects an empty footerId at the schema [0.02ms]
+BODY {"requests":[{"deleteFooter":{"tabId":"t.1","footerId":"f1"}}]}
+(pass) delete_footer > targets a specific tab at the request level [0.05ms]
+(pass) delete_footer > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_header/handler.test.ts:
+BODY {"requests":[{"deleteHeader":{"headerId":"kix.h1"}}]}
+(pass) delete_header > deletes by headerId [0.08ms]
+(pass) delete_header > rejects an empty headerId at the schema [0.02ms]
+BODY {"requests":[{"deleteHeader":{"tabId":"t.1","headerId":"h1"}}]}
+(pass) delete_header > targets a specific tab at the request level [0.05ms]
+(pass) delete_header > rejects malformed tabId [0.03ms]
+
+src/docs/methods/delete_named_range/handler.test.ts:
+BODY {"requests":[{"deleteNamedRange":{"namedRangeId":"nr-1"}}]}
+(pass) delete_named_range > deletes by id, sending only the id [0.09ms]
+BODY {"requests":[{"deleteNamedRange":{"name":"summary"}}]}
+(pass) delete_named_range > deletes by name, sending only the name [0.03ms]
+(pass) delete_named_range > rejects neither and both at the schema (exactly one selector) [0.03ms]
+BODY {"requests":[{"deleteNamedRange":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeId":"nr-1"}}]}
+(pass) delete_named_range > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.16ms]
+BODY {"requests":[{"deleteNamedRange":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"name":"summary"}}]}
+(pass) delete_named_range > preserves {"name":"summary"} when targeting multiple tabs [0.02ms]
+(pass) delete_named_range > rejects malformed tabsCriteria [0.07ms]
+
+src/docs/methods/delete_paragraph_bullets/handler.test.ts:
+BODY {"requests":[{"deleteParagraphBullets":{"range":{"startIndex":1,"endIndex":30}}}]}
+(pass) delete_paragraph_bullets > removes bullets from the range [0.08ms]
+BODY {"requests":[{"deleteParagraphBullets":{"range":{"startIndex":1,"endIndex":2}}}]}
+(pass) delete_paragraph_bullets > falls back to the requested id on a bare response [0.03ms]
+
+src/docs/methods/delete_positioned_object/handler.test.ts:
+BODY {"requests":[{"deletePositionedObject":{"objectId":"kix.po1"}}]}
+(pass) delete_positioned_object > deletes by object id [0.09ms]
+(pass) delete_positioned_object > rejects an empty objectId at the schema [0.03ms]
+BODY {"requests":[{"deletePositionedObject":{"tabId":"t.1","objectId":"po1"}}]}
+(pass) delete_positioned_object > targets a specific tab at the request level [0.05ms]
+(pass) delete_positioned_object > rejects malformed tabId [0.04ms]
+
+src/docs/methods/delete_tab/handler.test.ts:
+BODY {"requests":[{"deleteTab":{"tabId":"t.1"}}]}
+(pass) delete_tab > deletes by tabId [0.08ms]
+(pass) delete_tab > rejects an empty tabId at the schema [0.03ms]
+
+src/docs/methods/delete_table_column/handler.test.ts:
+BODY {"requests":[{"deleteTableColumn":{"tableCellLocation":{"tableStartLocation":{"index":3},"rowIndex":0,"columnIndex":4}}}]}
+(pass) delete_table_column > sends the reference cell location [0.08ms]
+(pass) delete_table_column > rejects a non-integer column index at the schema [0.06ms]
+
+src/docs/methods/delete_table_row/handler.test.ts:
+BODY {"requests":[{"deleteTableRow":{"tableCellLocation":{"tableStartLocation":{"index":8},"rowIndex":2,"columnIndex":1}}}]}
+(pass) delete_table_row > sends the reference cell location [0.09ms]
+(pass) delete_table_row > rejects a missing table start location at the schema [0.03ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.17ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.25ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.01ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.20ms]
+(pass) get_document > survives a bare document [0.05ms]
+
+src/docs/methods/insert_date/handler.test.ts:
+BODY {"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z","timeZoneId":"America/New_York","locale":"en-GB","dateFormat":"DATE_FORMAT_ISO8601","timeFormat":"TIME_FORMAT_HOUR_MINUTE_TIMEZONE"},"location":{"index":7}}}]}
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":7}} [3.67ms]
+BODY {"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"location":{"index":0,"segmentId":"header","tabId":"t.2"}}}]}
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":0,"segmentId":"header","tabId":"t.2"}} [0.05ms]
+BODY {"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"endOfSegmentLocation":{"segmentId":"footer","tabId":"t.2"}}}]}
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{"segmentId":"footer","tabId":"t.2"}} [0.02ms]
+BODY {"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"location":{"index":1,"segmentId":""}}}]}
+(pass) insert_date > preserves the instant and display settings at {"location":{"index":1,"segmentId":""}} [0.01ms]
+BODY {"requests":[{"insertDate":{"dateElementProperties":{"timestamp":"2028-02-29T00:01:02.123456789Z"},"endOfSegmentLocation":{}}}]}
+(pass) insert_date > preserves the instant and display settings at {"endOfSegmentLocation":{}} [0.01ms]
+(pass) insert_date > rejects missing, invalid, and output-only date properties [0.21ms]
+(pass) insert_date > rejects index zero for both omitted and empty body segment IDs [0.04ms]
+
+src/docs/methods/insert_inline_image/handler.test.ts:
+BODY {"requests":[{"insertInlineImage":{"uri":"https://example.com/image.png","location":{"index":0,"segmentId":"h1","tabId":"t.2"}}}]}
+(pass) insert_inline_image > targets a tab with {"tabId":"t.2","segmentId":"h1","index":0} [0.13ms]
+BODY {"requests":[{"insertInlineImage":{"uri":"https://example.com/image.png","endOfSegmentLocation":{"segmentId":"h1","tabId":"t.2"}}}]}
+(pass) insert_inline_image > targets a tab with {"tabId":"t.2","segmentId":"h1"} [0.02ms]
+BODY {"requests":[{"insertInlineImage":{"uri":"https://example.test/logo.png","objectSize":{"width":{"magnitude":320,"unit":"PT"}},"location":{"index":7}}}]}
+(pass) insert_inline_image > inserts at an index with a PT size and projects the created objectId [0.07ms]
+BODY {"requests":[{"insertInlineImage":{"uri":"https://example.test/mark.gif","endOfSegmentLocation":{"segmentId":"kix.header1"}}}]}
+(pass) insert_inline_image > appends at the end of a segment with no size when only uri and segmentId are given [0.04ms]
+(pass) insert_inline_image > rejects an over-long uri and a body index of 0 at the schema [0.04ms]
+
+src/docs/methods/insert_page_break/handler.test.ts:
+BODY {"requests":[{"insertPageBreak":{"location":{"index":3,"tabId":"t.2"}}}]}
+(pass) insert_page_break > targets a tab with {"tabId":"t.2","index":3} [0.13ms]
+BODY {"requests":[{"insertPageBreak":{"endOfSegmentLocation":{"tabId":"t.2"}}}]}
+(pass) insert_page_break > targets a tab with {"tabId":"t.2"} [0.02ms]
+BODY {"requests":[{"insertPageBreak":{"endOfSegmentLocation":{}}}]}
+(pass) insert_page_break > appends at the end of the body when no index is given [0.06ms]
+BODY {"requests":[{"insertPageBreak":{"location":{"index":7}}}]}
+(pass) insert_page_break > inserts at an explicit index [0.03ms]
+(pass) insert_page_break > rejects index 0 at the schema (body content starts at 1) [0.03ms]
+
+src/docs/methods/insert_person/handler.test.ts:
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"location":{"tabId":"t.2","index":2}}}]}
+(pass) insert_person > inserts inside another tab [0.15ms]
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"endOfSegmentLocation":{"segmentId":"f1","tabId":"t.2"}}}]}
+(pass) insert_person > inserts in another tab footer [0.15ms]
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"location":{"index":7}}}]}
+(pass) insert_person > inserts inside a paragraph [0.02ms]
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"location":{"segmentId":"header","index":0}}}]}
+(pass) insert_person > inserts at the start of a header [0.02ms]
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"endOfSegmentLocation":{"segmentId":"footnote"}}}]}
+(pass) insert_person > inserts at the end of a footnote [0.01ms]
+BODY {"requests":[{"insertPerson":{"personProperties":{"email":"person@example.com"},"endOfSegmentLocation":{}}}]}
+(pass) insert_person > inserts at the end of the body by default [0.01ms]
+(pass) insert_person > rejects missing or invalid identifiers and malformed or conflicting addresses [0.10ms]
+
+src/docs/methods/insert_rich_link/handler.test.ts:
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"location":{"tabId":"t.2","index":2}}}]}
+(pass) insert_rich_link > inserts inside another tab [0.13ms]
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"endOfSegmentLocation":{"segmentId":"f1","tabId":"t.2"}}}]}
+(pass) insert_rich_link > inserts in another tab footer [0.03ms]
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"location":{"index":7}}}]}
+(pass) insert_rich_link > inserts inside a paragraph [0.01ms]
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"location":{"segmentId":"header","index":0}}}]}
+(pass) insert_rich_link > inserts at the start of a header [0.01ms]
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"endOfSegmentLocation":{"segmentId":"footnote"}}}]}
+(pass) insert_rich_link > inserts at the end of a footnote
+BODY {"requests":[{"insertRichLink":{"richLinkProperties":{"uri":"https://docs.google.com/document/d/abc/edit"},"endOfSegmentLocation":{}}}]}
+(pass) insert_rich_link > inserts at the end of the body by default
+(pass) insert_rich_link > rejects missing or invalid identifiers and malformed or conflicting addresses [0.07ms]
+
+src/docs/methods/insert_section_break/handler.test.ts:
+BODY {"requests":[{"insertSectionBreak":{"sectionType":"CONTINUOUS","location":{"index":3,"tabId":"t.2"}}}]}
+(pass) insert_section_break > targets a tab with {"tabId":"t.2","index":3} [0.13ms]
+BODY {"requests":[{"insertSectionBreak":{"sectionType":"CONTINUOUS","endOfSegmentLocation":{"tabId":"t.2"}}}]}
+(pass) insert_section_break > targets a tab with {"tabId":"t.2"} [0.02ms]
+BODY {"requests":[{"insertSectionBreak":{"sectionType":"NEXT_PAGE","location":{"index":25}}}]}
+(pass) insert_section_break > inserts at an explicit index via location [0.05ms]
+BODY {"requests":[{"insertSectionBreak":{"sectionType":"CONTINUOUS","endOfSegmentLocation":{}}}]}
+(pass) insert_section_break > appends at the end of the body when index is omitted [0.03ms]
+
+src/docs/methods/insert_table/handler.test.ts:
+BODY {"requests":[{"insertTable":{"rows":3,"columns":2,"location":{"index":25}}}]}
+(pass) insert_table > inserts at a location when an index is given [0.10ms]
+BODY {"requests":[{"insertTable":{"rows":1,"columns":4,"endOfSegmentLocation":{}}}]}
+(pass) insert_table > appends at the end of the body when the index is omitted [0.03ms]
+BODY {"requests":[{"insertTable":{"rows":2,"columns":3,"location":{"index":0,"segmentId":"h1","tabId":"t.2"}}}]}
+(pass) insert_table > targets the tab header segment [0.07ms]
+BODY {"requests":[{"insertTable":{"rows":2,"columns":3,"endOfSegmentLocation":{"segmentId":"f1","tabId":"t.2"}}}]}
+(pass) insert_table > targets the tab footer segment [0.02ms]
+BODY {"requests":[{"insertTable":{"rows":2,"columns":3,"location":{"index":0,"segmentId":"h1"}}}]}
+(pass) insert_table > targets the header segment [0.03ms]
+BODY {"requests":[{"insertTable":{"rows":2,"columns":3,"endOfSegmentLocation":{"segmentId":"f1"}}}]}
+(pass) insert_table > targets the footer segment [0.01ms]
+(pass) insert_table > rejects body index zero and negative indices in any segment [0.05ms]
+(pass) insert_table > rejects a zero-row table at the schema [0.01ms]
+
+src/docs/methods/insert_table_column/handler.test.ts:
+BODY {"requests":[{"insertTableColumn":{"tableCellLocation":{"tableStartLocation":{"index":12},"rowIndex":0,"columnIndex":2},"insertRight":false}}]}
+(pass) insert_table_column > sends the reference cell and direction [0.10ms]
+(pass) insert_table_column > rejects an unknown key inside the cell location at the schema [0.04ms]
+
+src/docs/methods/insert_table_row/handler.test.ts:
+BODY {"requests":[{"insertTableRow":{"tableCellLocation":{"tableStartLocation":{"index":5},"rowIndex":1,"columnIndex":0},"insertBelow":true}}]}
+(pass) insert_table_row > sends the reference cell and direction [0.09ms]
+(pass) insert_table_row > rejects a negative row index at the schema [0.03ms]
+
+src/docs/methods/insert_text/handler.test.ts:
+BODY {"requests":[{"insertText":{"text":"Hello","location":{"index":0,"segmentId":"h1","tabId":"t.2"}}}]}
+(pass) insert_text > targets a tab with {"tabId":"t.2","segmentId":"h1","index":0} [0.10ms]
+BODY {"requests":[{"insertText":{"text":"Hello","endOfSegmentLocation":{"segmentId":"h1","tabId":"t.2"}}}]}
+(pass) insert_text > targets a tab with {"tabId":"t.2","segmentId":"h1"} [0.02ms]
+BODY {"requests":[{"insertText":{"text":"Hello.\n","endOfSegmentLocation":{}}}]}
+(pass) insert_text > appends at the end of the body when no index is given [0.05ms]
+BODY {"requests":[{"insertText":{"text":"mid","location":{"index":7}}}]}
+(pass) insert_text > inserts at an explicit index [0.03ms]
+BODY {"requests":[{"insertText":{"text":"Page header","location":{"index":0,"segmentId":"kix.header1"}}}]}
+(pass) insert_text > inserts into a segment at index 0 (header, footer, and footnote content starts at 0) [0.03ms]
+BODY {"requests":[{"insertText":{"text":" - drafted","endOfSegmentLocation":{"segmentId":"kix.footer1"}}}]}
+(pass) insert_text > appends at the end of a segment when only segmentId is given [0.02ms]
+(pass) insert_text > rejects index 0 without a segmentId at the schema (body content starts at 1) [0.04ms]
+
+src/docs/methods/merge_table_cells/handler.test.ts:
+BODY {"requests":[{"mergeTableCells":{"tableRange":{"tableCellLocation":{"tableStartLocation":{"index":5,"segmentId":"h1","tabId":"t.2"},"rowIndex":0,"columnIndex":0},"rowSpan":2,"columnSpan":3}}}]}
+(pass) merge_table_cells > sends the table range [0.10ms]
+(pass) merge_table_cells > rejects a zero row span at the schema [0.07ms]
+
+src/docs/methods/pin_table_header_rows/handler.test.ts:
+BODY {"requests":[{"pinTableHeaderRows":{"tableStartLocation":{"index":5},"pinnedHeaderRowsCount":2}}]}
+(pass) pin_table_header_rows > sends the table start location and pin count [0.09ms]
+BODY {"requests":[{"pinTableHeaderRows":{"tableStartLocation":{"index":5},"pinnedHeaderRowsCount":0}}]}
+(pass) pin_table_header_rows > accepts a count of 0 (unpin all rows) [0.03ms]
+(pass) pin_table_header_rows > rejects a negative count at the schema [0.05ms]
+
+src/docs/methods/replace_all_text/handler.test.ts:
+BODY {"requests":[{"replaceAllText":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true},"replaceText":"item"}}],"writeControl":{"targetRevisionId":"rev-7"}}
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} unchanged and reports the count and revision [0.18ms]
+BODY {"requests":[{"replaceAllText":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":true,"searchByRegex":false},"replaceText":"item"}}],"writeControl":{"targetRevisionId":"rev-7"}}
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true,"searchByRegex":false} unchanged and reports the count and revision [0.03ms]
+BODY {"requests":[{"replaceAllText":{"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":true},"replaceText":"item"}}],"writeControl":{"targetRevisionId":"rev-7"}}
+(pass) replace_all_text > forwards {"text":"Item\\s+\\d+\\.\\d+","matchCase":true} unchanged and reports the count and revision [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to "true" [0.08ms]
+(pass) replace_all_text > rejects searchByRegex set to 1 [0.02ms]
+(pass) replace_all_text > rejects searchByRegex set to null [0.01ms]
+BODY {"requests":[{"replaceAllText":{"containsText":{"text":"absent"},"replaceText":""}}]}
+(pass) replace_all_text > reports zero when nothing matches and an empty reply comes back [0.06ms]
+BODY {"requests":[{"replaceAllText":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}]}
+(pass) replace_all_text > limits {"text":"old","matchCase":true} to the requested tabs [0.07ms]
+BODY {"requests":[{"replaceAllText":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"containsText":{"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true},"replaceText":"new"}}]}
+(pass) replace_all_text > limits {"text":"Item\\s+\\d+\\.\\d+","matchCase":false,"searchByRegex":true} to the requested tabs [0.02ms]
+(pass) replace_all_text > rejects malformed tabsCriteria [0.10ms]
+
+src/docs/methods/replace_image/handler.test.ts:
+BODY {"requests":[{"replaceImage":{"imageObjectId":"kix.img1","uri":"https://example.test/new.png","imageReplaceMethod":"CENTER_CROP"}}]}
+(pass) replace_image > replaces by object id with an explicit method [0.10ms]
+BODY {"requests":[{"replaceImage":{"imageObjectId":"kix.img2","uri":"https://example.test/new.gif"}}]}
+(pass) replace_image > omits the method from the wire when not provided [0.03ms]
+(pass) replace_image > rejects an empty imageObjectId at the schema [0.03ms]
+BODY {"requests":[{"replaceImage":{"tabId":"t.1","imageObjectId":"img1","uri":"https://example.test/new.png"}}]}
+(pass) replace_image > targets a specific tab at the request level [0.05ms]
+(pass) replace_image > rejects malformed tabId [0.02ms]
+
+src/docs/methods/replace_named_range_content/handler.test.ts:
+BODY {"requests":[{"replaceNamedRangeContent":{"namedRangeId":"nr-1","text":"Q3 summary"}}]}
+(pass) replace_named_range_content > replaces by id, sending only the id and text [0.11ms]
+BODY {"requests":[{"replaceNamedRangeContent":{"namedRangeName":"summary","text":""}}]}
+(pass) replace_named_range_content > replaces by name, sending only the name and text (empty text allowed) [0.03ms]
+(pass) replace_named_range_content > rejects neither and both selectors at the schema [0.04ms]
+BODY {"requests":[{"replaceNamedRangeContent":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeId":"nr-1","text":"new"}}]}
+(pass) replace_named_range_content > preserves {"namedRangeId":"nr-1"} when targeting multiple tabs [0.06ms]
+BODY {"requests":[{"replaceNamedRangeContent":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeName":"summary","text":"new"}}]}
+(pass) replace_named_range_content > preserves {"namedRangeName":"summary"} when targeting multiple tabs [0.02ms]
+(pass) replace_named_range_content > rejects malformed tabsCriteria [0.05ms]
+
+src/docs/methods/unmerge_table_cells/handler.test.ts:
+BODY {"requests":[{"unmergeTableCells":{"tableRange":{"tableCellLocation":{"tableStartLocation":{"index":5},"rowIndex":1,"columnIndex":1},"rowSpan":1,"columnSpan":2}}}]}
+(pass) unmerge_table_cells > sends the table range [0.09ms]
+(pass) unmerge_table_cells > rejects an unknown key inside the table range at the schema [0.03ms]
+
+src/docs/methods/update_document_style/handler.test.ts:
+(pass) update_document_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+BODY {"requests":[{"updateDocumentStyle":{"documentStyle":{"marginTop":{"magnitude":72,"unit":"PT"},"marginBottom":{"magnitude":72,"unit":"PT"},"pageSize":{"height":{"magnitude":792,"unit":"PT"},"width":{"magnitude":612,"unit":"PT"}},"flipPageOrientation":true},"fields":"marginTop,marginBottom,pageSize,flipPageOrientation"}}]}
+(pass) update_document_style > builds PT dimensions for margins and page size and derives the mask [0.14ms]
+BODY {"requests":[{"updateDocumentStyle":{"documentStyle":{"background":{"color":{"color":{"rgbColor":{"red":1,"green":1,"blue":0.9}}}},"pageNumberStart":3,"useEvenPageHeaderFooter":true},"fields":"background,pageNumberStart,useEvenPageHeaderFooter"}}]}
+(pass) update_document_style > passes background and page numbering through unconverted [0.07ms]
+(pass) update_document_style > rejects an empty style object at the schema [0.05ms]
+BODY {"requests":[{"updateDocumentStyle":{"tabId":"t.1","documentStyle":{"pageNumberStart":3},"fields":"pageNumberStart"}}]}
+(pass) update_document_style > targets a specific tab at the request level [0.07ms]
+(pass) update_document_style > rejects malformed tabId [0.03ms]
+
+src/docs/methods/update_document_tab_properties/handler.test.ts:
+BODY {"requests":[{"updateDocumentTabProperties":{"tabProperties":{"tabId":"t.2","parentTabId":"","index":0,"iconEmoji":""},"fields":"parentTabId,index,iconEmoji"}}]}
+(pass) update_document_tab_properties > targets one tab and masks only the edited fields, including zero and empty values [0.13ms]
+(pass) update_document_tab_properties > rejects missing targets, empty edits, and attempts to change the ID [0.05ms]
+
+src/docs/methods/update_named_style/handler.test.ts:
+BODY {"requests":[{"updateNamedStyle":{"namedStyle":{"namedStyleType":"HEADING_2","textStyle":{"bold":false,"fontSize":{"magnitude":16,"unit":"PT"}}},"fields":"namedStyleType,textStyle,textStyle.bold,textStyle.fontSize"}}]}
+(pass) update_named_style > updates text only with a relative mask [0.16ms]
+BODY {"requests":[{"updateNamedStyle":{"tabId":"t.1","namedStyle":{"namedStyleType":"HEADING_2","paragraphStyle":{"spaceAbove":{"magnitude":0,"unit":"PT"},"keepWithNext":false}},"fields":"namedStyleType,paragraphStyle,paragraphStyle.spaceAbove,paragraphStyle.keepWithNext"}}]}
+(pass) update_named_style > updates paragraph only with a relative mask [0.58ms]
+BODY {"requests":[{"updateNamedStyle":{"namedStyle":{"namedStyleType":"HEADING_2","textStyle":{"italic":false},"paragraphStyle":{"indentStart":{"magnitude":12,"unit":"PT"}}},"fields":"namedStyleType,textStyle,textStyle.italic,paragraphStyle,paragraphStyle.indentStart"}}]}
+(pass) update_named_style > updates both groups with a relative mask [0.05ms]
+(pass) update_named_style > rejects missing or invalid selectors, empty groups, and unknown fields [0.11ms]
+
+src/docs/methods/update_paragraph_style/handler.test.ts:
+(pass) update_paragraph_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+BODY {"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":20},"paragraphStyle":{"namedStyleType":"HEADING_2","alignment":"CENTER"},"fields":"namedStyleType,alignment"}}]}
+(pass) update_paragraph_style > derives the field mask from the provided keys [0.13ms]
+BODY {"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":2},"paragraphStyle":{"lineSpacing":150},"fields":"lineSpacing"}}]}
+(pass) update_paragraph_style > sends a lone line spacing change with a single-field mask [0.05ms]
+BODY {"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":30},"paragraphStyle":{"spaceAbove":{"magnitude":12,"unit":"PT"},"spaceBelow":{"magnitude":6,"unit":"PT"},"indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"indentEnd":{"magnitude":0,"unit":"PT"},"spacingMode":"COLLAPSE_LISTS","direction":"LEFT_TO_RIGHT","keepWithNext":true},"fields":"spaceAbove,spaceBelow,indentFirstLine,indentStart,indentEnd,spacingMode,direction,keepWithNext"}}]}
+(pass) update_paragraph_style > builds PT dimensions for spacing and indents [0.06ms]
+BODY {"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":10},"paragraphStyle":{"borderLeft":{"color":{"color":{"rgbColor":{"red":0.2,"green":0.2,"blue":0.2}}},"width":{"magnitude":1.5,"unit":"PT"},"padding":{"magnitude":6,"unit":"PT"},"dashStyle":"SOLID"},"borderTop":{"dashStyle":"DOT"},"shading":{"backgroundColor":{"color":{"rgbColor":{"red":1,"green":0.9,"blue":0.6}}}}},"fields":"borderLeft,borderTop,shading"}}]}
+(pass) update_paragraph_style > builds borders and shading with nested PT dimensions [0.07ms]
+(pass) update_paragraph_style > rejects an empty style object at the schema [0.06ms]
+(pass) update_paragraph_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.20ms]
+BODY {"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":3},"paragraphStyle":{"spaceAbove":{"magnitude":0,"unit":"PT"}},"fields":"spaceAbove,alignment"}}]}
+(pass) update_paragraph_style > includes alignment only in the mask to reset it [0.09ms]
+(pass) update_paragraph_style > rejects invalid reset fields and conflicting edits [0.11ms]
+
+src/docs/methods/update_section_style/handler.test.ts:
+(pass) update_section_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+BODY {"requests":[{"updateSectionStyle":{"range":{"startIndex":1,"endIndex":40},"sectionStyle":{"columnProperties":[{"width":{"magnitude":216,"unit":"PT"},"paddingEnd":{"magnitude":18,"unit":"PT"}},{}],"columnSeparatorStyle":"BETWEEN_EACH_COLUMN","marginLeft":{"magnitude":36,"unit":"PT"}},"fields":"columnProperties,columnSeparatorStyle,marginLeft"}}]}
+(pass) update_section_style > builds column properties and margins with PT dimensions and derives the mask [0.13ms]
+BODY {"requests":[{"updateSectionStyle":{"range":{"startIndex":1,"endIndex":5},"sectionStyle":{"contentDirection":"RIGHT_TO_LEFT"},"fields":"contentDirection"}}]}
+(pass) update_section_style > sends a lone content direction change with a single-field mask [0.04ms]
+(pass) update_section_style > rejects an empty style object at the schema [0.05ms]
+(pass) update_section_style > rejects more than three columns at the schema [0.08ms]
+
+src/docs/methods/update_table_cell_style/handler.test.ts:
+(pass) update_table_cell_style > entity keys are REST field names (the mask is built from them) [0.02ms]
+BODY {"requests":[{"updateTableCellStyle":{"tableRange":{"tableCellLocation":{"tableStartLocation":{"index":5},"rowIndex":0,"columnIndex":0},"rowSpan":1,"columnSpan":2},"tableCellStyle":{"backgroundColor":{"color":{"rgbColor":{"red":1,"green":0.9,"blue":0.8}}},"borderTop":{"color":{"color":{"rgbColor":{"red":0}}},"width":{"magnitude":1.5,"unit":"PT"},"dashStyle":"DASH"},"paddingLeft":{"magnitude":6,"unit":"PT"},"contentAlignment":"MIDDLE"},"fields":"backgroundColor,borderTop,paddingLeft,contentAlignment"}}]}
+(pass) update_table_cell_style > styles a table range, building colors, borders, and PT dimensions [0.14ms]
+BODY {"requests":[{"updateTableCellStyle":{"tableStartLocation":{"index":11},"tableCellStyle":{"contentAlignment":"TOP"},"fields":"contentAlignment"}}]}
+(pass) update_table_cell_style > styles the whole table via the table start location [0.05ms]
+(pass) update_table_cell_style > rejects both targets, no target, and an empty style at the schema [0.11ms]
+(pass) update_table_cell_style > rejects an empty border object at the schema (an empty mask value would reset the border) [0.16ms]
+BODY {"requests":[{"updateTableCellStyle":{"tableStartLocation":{"index":5},"tableCellStyle":{"paddingLeft":{"magnitude":0,"unit":"PT"}},"fields":"paddingLeft,paddingTop"}}]}
+(pass) update_table_cell_style > includes paddingTop only in the mask to reset it [0.08ms]
+(pass) update_table_cell_style > rejects invalid reset fields and conflicting edits [0.06ms]
+
+src/docs/methods/update_table_column_properties/handler.test.ts:
+(pass) update_table_column_properties > entity keys are REST field names (the mask is built from them) [0.01ms]
+BODY {"requests":[{"updateTableColumnProperties":{"tableStartLocation":{"index":7},"columnIndices":[1,2],"tableColumnProperties":{"widthType":"FIXED_WIDTH","width":{"magnitude":120,"unit":"PT"}},"fields":"widthType,width"}}]}
+(pass) update_table_column_properties > derives the field mask from the provided keys and builds the PT dimension [0.13ms]
+BODY {"requests":[{"updateTableColumnProperties":{"tableStartLocation":{"index":4},"tableColumnProperties":{"widthType":"EVENLY_DISTRIBUTED"},"fields":"widthType"}}]}
+(pass) update_table_column_properties > omits columnIndices entirely to update every column [0.04ms]
+(pass) update_table_column_properties > rejects FIXED_WIDTH without a width at the schema [0.04ms]
+(pass) update_table_column_properties > rejects an empty properties object at the schema [0.01ms]
+
+src/docs/methods/update_table_row_style/handler.test.ts:
+(pass) update_table_row_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+BODY {"requests":[{"updateTableRowStyle":{"tableStartLocation":{"index":5},"rowIndices":[0],"tableRowStyle":{"minRowHeight":{"magnitude":24,"unit":"PT"},"tableHeader":true},"fields":"minRowHeight,tableHeader"}}]}
+(pass) update_table_row_style > derives the field mask from the provided keys and builds the PT dimension [0.10ms]
+BODY {"requests":[{"updateTableRowStyle":{"tableStartLocation":{"index":9},"tableRowStyle":{"preventOverflow":false},"fields":"preventOverflow"}}]}
+(pass) update_table_row_style > omits rowIndices entirely to style every row [0.04ms]
+(pass) update_table_row_style > rejects an empty style object at the schema [0.03ms]
+
+src/docs/methods/update_text_style/handler.test.ts:
+(pass) update_text_style > entity keys are REST field names (the mask is built from them) [0.01ms]
+BODY {"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":10},"textStyle":{"bold":true,"fontSize":{"magnitude":14,"unit":"PT"},"link":{"url":"https://example.test/"}},"fields":"bold,fontSize,link"}}]}
+(pass) update_text_style > derives the field mask from the provided keys and builds the PT dimension [0.11ms]
+BODY {"requests":[{"updateTextStyle":{"range":{"startIndex":3,"endIndex":9},"textStyle":{"foregroundColor":{"color":{"rgbColor":{"red":0.8,"green":0.2,"blue":0.1}}},"backgroundColor":{},"weightedFontFamily":{"fontFamily":"Roboto","weight":700}},"fields":"foregroundColor,backgroundColor,weightedFontFamily"}}]}
+(pass) update_text_style > passes colors and font family through with the mask (no conversion needed) [0.07ms]
+(pass) update_text_style > rejects a font weight that is not a multiple of 100 in range [0.26ms]
+BODY {"requests":[{"updateTextStyle":{"range":{"startIndex":2,"endIndex":5},"textStyle":{"bold":false,"baselineOffset":"SUPERSCRIPT"},"fields":"bold,baselineOffset"}}]}
+(pass) update_text_style > keeps explicit false in the mask (turning a style off) [0.05ms]
+BODY {"requests":[{"updateTextStyle":{"range":{"startIndex":0,"endIndex":11,"segmentId":"kix.header1","tabId":"t.2"},"textStyle":{"bold":true},"fields":"bold"}}]}
+(pass) update_text_style > addresses a segment when the range carries a segmentId [0.04ms]
+(pass) update_text_style > rejects a body range starting at index 0 at the schema [0.03ms]
+(pass) update_text_style > rejects an empty style object at the schema [0.06ms]
+BODY {"requests":[{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{},"fields":"link"}}]}
+(pass) update_text_style > includes link only in the mask to reset it [0.06ms]
+(pass) update_text_style > rejects invalid reset fields and conflicting edits [0.06ms]
+
+ 263 pass
+ 0 fail
+ 1542 expect() calls
+Ran 263 tests across 47 files. [158.00ms]
+exit 0

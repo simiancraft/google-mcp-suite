@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "45275a402185fb637e3814ddc0461d4474a5af68",
+  "capture_method": "bun test src/docs",
+  "content_hash": "sha256:c4d979fd6a687b44941fa05e7b87f4f64c51069bb0e1a8185adb87e9ea987396"
+}
