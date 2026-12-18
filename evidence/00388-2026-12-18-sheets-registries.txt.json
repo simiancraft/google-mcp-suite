@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "code",
+    "tests",
+    "docs"
+  ],
+  "covered_paths": [
+    "ADDING-A-SERVICE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "README.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/capabilities.ts",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/service.ts",
+    "src/sheets/tools/registry.ts",
+    "src/suite/counts.test.ts",
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "3b57d85f99cfaedaab8b966d6aceb6a65a4d7163",
+  "capture_method": "Run the embedded Bash inventory and guidance check, bun test src/sheets src/suite/counts.test.ts, and bun test --coverage --coverage-reporter=lcov.",
+  "content_hash": "sha256:1cbd7fe3876ff2741d222345b28eca5ac38b624e18635b6b4fe8fe08a79bd409"
+}
