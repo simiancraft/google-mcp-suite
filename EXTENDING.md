@@ -240,11 +240,12 @@ guides **Concepts** page (Google's own definition of the noun) with an `@see`
 link.
 
 A **suite-native** entity (a noun the suite invents where Google's surface
-has none, like Gmail's `AttachmentFile` over the `raw` field) cannot cite a
-Concepts page. Instead its TSDoc must say plainly that it is a suite
-extension, cite the tracking issue that motivated it, and `@see` the nearest
-documented API field it targets; record the extension in the service's
-COVERAGE.md extension section.
+has none or shapes it differently, like Gmail's `AttachmentFile`, local file
+paths the server uploads as RFC 822 media) cannot cite a Concepts page.
+Instead its TSDoc must say plainly that it is a suite extension, cite the
+tracking issue that motivated it, and `@see` the nearest documented API field
+or guide it targets; record the extension in the service's COVERAGE.md
+extension section.
 
 Put **field-level** docs in `.describe()`, not JSDoc: the server emits the
 schema with `z.toJSONSchema`, which carries `.describe()` text into the wire JSON

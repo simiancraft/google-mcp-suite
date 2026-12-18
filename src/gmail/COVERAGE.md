@@ -72,9 +72,12 @@ means sending the new `body` without that `htmlBody`.
 
 The compose operations (`create_draft`, `update_draft`, `send_message`) accept
 an optional `attachments` array (`AttachmentFile`: `path`, `filename?`,
-`mimeType?`), a suite-native input with no Google-page counterpart: the API
-takes attachments inside RFC 822 media, so the server reads each local path
-and assembles the MIME message itself (issue #101). Attachments are delivered
+`mimeType?`), a suite extension: Google's `create_draft` page documents the
+same key with a different shape (inline `Attachment` objects with base64
+`content`), while each entry here names a local file. The server reads each
+path and assembles the MIME message itself (issue #101); transcribing the
+page's inline entries and its `includeSignature` flag is issue #138.
+Attachments are delivered
 as downloads, not inline images. All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete
 MIME-encoded message, including headers, bodies, and attachments, is capped at
@@ -95,3 +98,5 @@ Tracked as issues, not missing by accident:
 - **Niche / specialized** (history, S/MIME, CSE, message insert/import): issue #5.
 - **Identity and access** (send-as aliases, forwarding addresses, delegates;
   security-sensitive): issue #6.
+- **`create_draft` inline attachments and `includeSignature`** (documented on
+  Google's toolset page, not yet transcribed): issue #138.
