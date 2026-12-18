@@ -35,6 +35,9 @@ break-footnote-and-object five.
 | documents.batchUpdate (headers and footers) | `create_header`, `create_footer`, `delete_header` ⚠️, `delete_footer` ⚠️ |
 | documents.batchUpdate (page breaks, footnotes, and objects) | `insert_page_break`, `create_footnote`, `insert_inline_image`, `replace_image` ⚠️, `delete_positioned_object` ⚠️ |
 
+`replace_all_text` matches literal text by default. Set
+`containsText.searchByRegex` to `true` to use a regular expression.
+
 ⚠️ = destructive (`destructiveHint`): replaced and deleted text is gone (the
 API has no undo), and `delete_paragraph_bullets` is a removal (the unlabel
 precedent; the text itself is preserved). The text-editing writes are not
@@ -105,8 +108,7 @@ content).
   (`insertDate`) and tab operations
   (`addDocumentTab`, `deleteTab`, and `updateDocumentTabProperties`).
   Issue #35 tracks the curated expansion.
-  `writeControl` (optimistic concurrency), `searchByRegex` on the replace
-  criteria, and text tab stops ride with it.
+  `writeControl` (optimistic concurrency) and text tab stops ride with it.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
   and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
   single-tab body view is served, writes omit `tabId` (Google applies them
@@ -125,8 +127,8 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Curated `batchUpdate` expansion** (the remaining request types, regex
-  replace, write control, the ambiguous section fields): issue #35.
+- **Curated `batchUpdate` expansion** (the remaining request types,
+  write control, and the ambiguous section fields): issue #35.
 - **Rich document structure in reads** (tabs, styles, suggestions): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
