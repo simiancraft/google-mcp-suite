@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "dropdown"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/"
+  ],
+  "capture_commit": "8712e0d1efe166e347d961cc86ff3b949bbeb08c",
+  "capture_method": "bun test src/docs/lib/document.test.ts src/docs/operations.test.ts",
+  "content_hash": "sha256:690ea5fafbb3c40d362db352850d0e6cb9ecc9051e7a7fb4075f93cf815a80c3"
+}

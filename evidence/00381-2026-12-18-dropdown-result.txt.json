@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "dropdown"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/"
+  ],
+  "capture_commit": "8712e0d1efe166e347d961cc86ff3b949bbeb08c",
+  "capture_method": "bun -e (script included)",
+  "content_hash": "sha256:46021e449ac3d077949b1b690600d1ae4a3992f5590b1259a52f2433171b8f78"
+}

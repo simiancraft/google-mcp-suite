@@ -1,0 +1,72 @@
+8712e0d1efe166e347d961cc86ff3b949bbeb08c
+Bun 1.4.4
+$ bun -e (script included)
+import {methods} from "./src/docs/methods/registry.ts";
+import {tools} from "./src/docs/tools/registry.ts";
+const dropdown = {dropdownId:"chip",dropdownProperties:{selectedOptionId:"open",displayValue:"In progress"},suggestedDropdownPropertiesChanges:{s1:{dropdownProperties:{selectedOptionId:"done",displayValue:"Done"},dropdownPropertiesSuggestionState:{selectedOptionIdSuggested:true}}}};
+const elements = [{startIndex:10,endIndex:12,textRun:{content:"👌"}},{startIndex:12,endIndex:14,dropdown},{startIndex:14,endIndex:18,textRun:{content:"end\n"}}];
+const body = {content:[{startIndex:10,endIndex:18,paragraph:{elements}}]};
+const docs = {documents:{get:async params=>({data:{documentId:"D",tabs:[{tabId:"t.2",documentTab:{body}}]}})}};
+const op = methods.get_document;
+const result = op.schema.output.parse(await op.handler(docs,op.schema.input.parse({documentId:"D",includeTabsContent:true})));
+console.log(Object.keys({...tools,...methods}).length,"operations",Object.keys(methods).filter(k=>k.includes("dropdown")));
+console.log(JSON.stringify(result,null,2));
+
+Output
+54 operations [ "create_dropdown_definition", "update_dropdown_definition_properties",
+  "delete_dropdown_definition", "insert_dropdown", "update_dropdown_properties"
+]
+{
+  "documentId": "D",
+  "tabs": [
+    {
+      "documentTab": {
+        "content": [
+          {
+            "startIndex": 10,
+            "endIndex": 18,
+            "type": "paragraph",
+            "dropdowns": [
+              {
+                "dropdownId": "chip",
+                "dropdownProperties": {
+                  "selectedOptionId": "open",
+                  "displayValue": "In progress"
+                },
+                "suggestedDropdownPropertiesChanges": {
+                  "s1": {
+                    "dropdownProperties": {
+                      "selectedOptionId": "done",
+                      "displayValue": "Done"
+                    },
+                    "dropdownPropertiesSuggestionState": {
+                      "selectedOptionIdSuggested": true
+                    }
+                  }
+                },
+                "startIndex": 12,
+                "endIndex": 14
+              }
+            ],
+            "textRuns": [
+              {
+                "startIndex": 10,
+                "endIndex": 12,
+                "content": "👌"
+              },
+              {
+                "startIndex": 14,
+                "endIndex": 18,
+                "content": "end\n"
+              }
+            ],
+            "text": "👌￼￼end\n"
+          }
+        ]
+      }
+    }
+  ]
+}
+
+$ grep -l 'applyUpdate(' src/docs/methods/*/handler.ts | wc -l
+49
