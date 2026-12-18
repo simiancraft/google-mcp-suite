@@ -19,6 +19,8 @@ export const instructions =
   'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'Use the tabId from add_document_tab with update_document_tab_properties ' +
+  'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
   'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
   'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
   'to a segment. Omit both to append to the body. ' +
