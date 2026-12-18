@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 38 operations across 11 Drive MCP tools and 27 REST methods.
+This server exposes 39 operations across 11 Drive MCP tools and 28 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -74,11 +74,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 27)
+## Methods: REST reference (`methods/`, 28)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
@@ -92,7 +92,10 @@ count, Gmail's `trash_message` precedent), while `delete_file`,
 `hide_shared_drive`/`unhide_shared_drive` toggle a view flag and are
 classified as updates (Calendar's `hidden` precedent).
 
-Naming notes, both anti-misreading measures:
+Naming notes:
+
+- `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
+  carry over open comments. Google's `copy_file` tool omits this option.
 
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
   `files.update` page is transcribed three times: `update_file`

@@ -1,3 +1,9 @@
+## [1.63.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.62.0...v1.63.0) (2026-12-18)
+
+### Features
+
+* **drive:** add copy_file_with_comments for unresolved comments ([ab32e8a](https://github.com/simiancraft/google-mcp-suite/commit/ab32e8a75127f8cc44d00878be7bbc15a7a88be5))
+
 ## [1.62.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.3...v1.62.0) (2026-12-18)
 
 ### Features
