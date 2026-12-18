@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "api",
+    "live"
+  ],
+  "covered_paths": [
+    "src/docs/methods/create_named_range/**",
+    "src/docs/methods/delete_named_range/**",
+    "src/docs/methods/replace_named_range_content/**"
+  ],
+  "capture_commit": "adbaaf8dc20ea88b49290dd30363b33ccccd07dd",
+  "capture_method": "live MCP stdio pass: node dist/docs/index.js with GOOGLE_MCP_ACCOUNT=agents via StdioClientTransport tools/call; raw Docs documents.get; Drive files.delete cleanup with files.get 404 check",
+  "content_hash": "sha256:7802c35a4e6608544d36e541950a2f6ef4ebfe3845c1b988189f65b4b3d0b23c"
+}

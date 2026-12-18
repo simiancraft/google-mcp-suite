@@ -1,0 +1,31 @@
+Head adbaaf8dc20ea88b49290dd30363b33ccccd07dd
+Live pass for #219, rows of #100: A18 create_named_range, A19 delete_named_range, A20 replace_named_range_content. Date 2026-12-18, account alias agents.
+Method: node dist/docs/index.js spawned over stdio with GOOGLE_MCP_ACCOUNT=agents through the MCP SDK StdioClientTransport; every operation is called with tools/call and the exact arguments shown on its line. Raw reads are Docs documents.get with the same account. Cleanup is Drive files.delete on the pass's own document followed by Drive files.get, outside the Docs surface. No token, secret, or header is recorded.
+Selected output, final run:
+2026-12-18T15:24:02.076Z account alias agents
+tools/call create_document {"title":"google-mcp-suite live 219 named ranges"}
+created document 1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg
+tools/call insert_text {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg","text":"ALPHA-219 stays BETA-219\n"}
+tools/call get_document {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg"}
+get_document body: [0,1) sectionBreak | [1,26) paragraph "ALPHA-219 stays BETA-219\n" | [26,27) paragraph "\n"
+tools/call create_named_range {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg","name":"r219-alpha","range":{"startIndex":1,"endIndex":10}}
+  -> namedRangeId kix.v7f9kp2c3ari over [1,10)
+tools/call create_named_range {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg","name":"r219-beta","range":{"startIndex":17,"endIndex":25}}
+  -> namedRangeId kix.xo84izrqhhkw over [17,25)
+raw documents.get namedRanges: {"r219-beta":[{"id":"kix.xo84izrqhhkw","ranges":[{"startIndex":17,"endIndex":25}]}],"r219-alpha":[{"id":"kix.v7f9kp2c3ari","ranges":[{"startIndex":1,"endIndex":10}]}]}
+tools/call get_document {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg"}
+text before replace: "ALPHA-219 stays BETA-219\n\n"
+tools/call replace_named_range_content {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg","namedRangeId":"kix.v7f9kp2c3ari","text":"GAMMA-REPLACED"}
+tools/call get_document {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg"}
+text after replace: "GAMMA-REPLACED stays BETA-219\n\n"
+raw documents.get namedRanges after replace: {"r219-beta":[{"id":"kix.xo84izrqhhkw","ranges":[{"startIndex":22,"endIndex":30}]}],"r219-alpha":[{"id":"kix.v7f9kp2c3ari","ranges":[{"startIndex":1,"endIndex":15}]}]}
+tools/call delete_named_range {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg","namedRangeId":"kix.xo84izrqhhkw"}
+raw documents.get namedRanges after delete: {"r219-alpha":[{"id":"kix.v7f9kp2c3ari","ranges":[{"startIndex":1,"endIndex":15}]}]}
+beta id kix.xo84izrqhhkw present after delete: false; alpha id kix.v7f9kp2c3ari present: true
+tools/call get_document {"documentId":"1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg"}
+text after delete (range name removed, text kept): "GAMMA-REPLACED stays BETA-219\n\n"
+drive files.delete 1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg -> 204
+drive files.get 1rVyZhnnmX2oHjrOQ_i-qqGtXMN_NE2iv8WPZujW67hg -> 404
+Earlier run on its own disposable document, deleted and confirmed gone:
+- 1wdE2fCy4ohR0nQW2S39VCfAK5-6CXkx4CNrRSQo2zAw: the pass script computed null indices from the section break block, and create_named_range refused the call at input validation ("Invalid input: expected number, received null" at range.startIndex and range.endIndex) before dispatch; no named range was created. Drive files.delete 204, files.get 404.
+Account check after all five passes (#215 to #219): Drive files.get returned 404 for all ten documents the passes created, and Drive files.list for names containing "google-mcp-suite live" returned no files, trashed or untrashed.
