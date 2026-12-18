@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "gmail",
+    "wire",
+    "live",
+    "tests"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/lib/message.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/tools/reply/handler.test.ts",
+    "src/gmail/tools/reply/handler.ts",
+    "src/gmail/tools/reply/index.ts",
+    "src/gmail/tools/reply/schema.ts",
+    "src/gmail/tools/send_message/handler.ts"
+  ],
+  "capture_commit": "bb1bad7e38331e30ecd3c5abe662c235cd93f75a",
+  "capture_method": "bun test src/gmail and bun test --coverage --coverage-reporter=lcov excerpts, MCP tools/list and tools/call with Gmail metadata and cleanup checks",
+  "content_hash": "sha256:513acce43b43b5e7fbb8bea5847bc687cd8d6daa51c50b7e668721e2b26dc117"
+}

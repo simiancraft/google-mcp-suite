@@ -1,0 +1,292 @@
+Fri Dec 18 12:40:19 UTC 2026
+bb1bad7e38331e30ecd3c5abe662c235cd93f75a
+bun test src/gmail (excerpt)
+src/gmail/tools/reply/handler.test.ts:
+(pass) requires an original and content and accepts only plain recipient addresses [0.42ms]
+(pass) threads a plain reply to the sender alone using the RFC message ID [0.77ms]
+(pass) honors Reply-To, extends References, and excludes self and duplicate recipients on reply-all [0.41ms]
+(pass) overrides recipients and supports HTML alone with inline attachments and a signature [0.39ms]
+(pass) refuses to send without threading information or recipients [0.11ms]
+(pass) omits the account from default reply-all recipients on a sent message [0.22ms]
+
+ 326 pass
+ 0 fail
+ 12868 expect() calls
+Ran 326 tests across 86 files. [1477.00ms]
+bun test --coverage --coverage-reporter=lcov (excerpt)
+
+ 1463 pass
+ 0 fail
+ 22136 expect() calls
+Ran 1463 tests across 348 files. [3.51s]
+MCP stdio, self-addressed send_message then reply with messageId and body, Gmail messages.get metadata before and after, messages.delete followed by messages.get
+tools/list 68 tools 11 methods 57
+{
+  "name": "reply",
+  "description": "Send a threaded reply to the sender or reply to all. Use get_thread to find the latest message ID. Supply body, htmlBody, or both. Returns the sent message ID, thread ID, and view URL when available.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Gmail message ID to reply to."
+      },
+      "body": {
+        "description": "Plain text without Markdown, used as the alternative when htmlBody is present.",
+        "type": "string"
+      },
+      "htmlBody": {
+        "description": "Rich HTML content. Only images referencing inline attachments are retained.",
+        "type": "string"
+      },
+      "replyAll": {
+        "default": false,
+        "description": "Include the other To and Cc recipients.",
+        "type": "boolean"
+      },
+      "to": {
+        "description": "Plain email addresses overriding the default reply recipients.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "cc": {
+        "description": "Plain email addresses overriding the default Cc recipients.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "bcc": {
+        "description": "Plain email addresses for blind carbon copies.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "attachments": {
+        "description": "Reply attachments, up to 25 MiB combined.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "description": "Filename shown to recipients.",
+              "type": "string"
+            },
+            "mimeType": {
+              "default": "application/octet-stream",
+              "description": "IANA media type.",
+              "type": "string",
+              "pattern": "^[\\w.+-]+\\/[\\w.+-]+$"
+            },
+            "content": {
+              "type": "string",
+              "format": "base64",
+              "contentEncoding": "base64",
+              "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
+              "description": "Base64-encoded file bytes."
+            },
+            "inline": {
+              "default": false,
+              "description": "Display inline using cid:attN in htmlBody, where N indexes all attachments from zero.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "includeSignature": {
+        "default": false,
+        "description": "Append the Gmail web signature.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The unique identifier of the message."
+      },
+      "historyId": {
+        "description": "The ID of the last history record modifying this message; use as startHistoryId for list_history.",
+        "type": "string"
+      },
+      "snippet": {
+        "description": "A short excerpt of the message body.",
+        "type": "string"
+      },
+      "subject": {
+        "description": "The subject, from headers.",
+        "type": "string"
+      },
+      "sender": {
+        "description": "Sender email address.",
+        "type": "string"
+      },
+      "toRecipients": {
+        "description": "Primary email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ccRecipients": {
+        "description": "Cc email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bccRecipients": {
+        "description": "Bcc email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "addressDisplayNames": {
+        "description": "Names supplied in address headers.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emailAddress": {
+              "type": "string",
+              "description": "Email address."
+            },
+            "displayName": {
+              "type": "string",
+              "description": "Display name from the header."
+            }
+          },
+          "required": [
+            "emailAddress",
+            "displayName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "labelIds": {
+        "description": "Labels on the message.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "raw": {
+        "description": "Raw MIME content.",
+        "type": "string"
+      },
+      "threadId": {
+        "description": "Containing thread ID.",
+        "type": "string"
+      },
+      "internalDate": {
+        "description": "Creation time in epoch milliseconds.",
+        "type": "string"
+      },
+      "sizeEstimate": {
+        "description": "Estimated size in bytes.",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "viewUrl": {
+        "description": "Message URL in Gmail.",
+        "type": "string"
+      },
+      "originalMessageId": {
+        "description": "Original forwarded message ID.",
+        "type": "string"
+      },
+      "date": {
+        "description": "Message date in RFC 3339 UTC.",
+        "type": "string"
+      },
+      "plaintextBody": {
+        "description": "The plain-text body (FULL_CONTENT only).",
+        "type": "string"
+      },
+      "htmlBody": {
+        "description": "The HTML body (FULL_CONTENT only), extracted alongside the plain-text body. Untrusted sender-supplied HTML; clients must sanitize before rendering.",
+        "type": "string"
+      },
+      "attachments": {
+        "description": "Attachment metadata.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Attachment ID.",
+              "type": "string"
+            },
+            "mimeType": {
+              "description": "Attachment media type.",
+              "type": "string"
+            },
+            "filename": {
+              "description": "Attachment filename.",
+              "type": "string"
+            },
+            "partId": {
+              "description": "MIME part ID.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "attachmentIds": {
+        "description": "Attachment identifiers (FULL_CONTENT only).",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/reply"
+  }
+}
+send_message 1a2892a85393b3de thread 1a2892a85393b3de
+reply 1a2892a8bab48cb9 thread 1a2892a85393b3de
+GET both thread IDs agree, subjects identical. SHA-256 of original Message-ID, reply In-Reply-To, and reply References respectively
+5dbe16424258127c9992c8c6b14a81cd0d4c4f94ec5a4f6131d152da67381144
+5dbe16424258127c9992c8c6b14a81cd0d4c4f94ec5a4f6131d152da67381144
+5dbe16424258127c9992c8c6b14a81cd0d4c4f94ec5a4f6131d152da67381144
+DELETE succeeded 1a2892a8bab48cb9
+cleanup 1a2892a8bab48cb9 404
+DELETE succeeded 1a2892a85393b3de
+cleanup 1a2892a85393b3de 404
