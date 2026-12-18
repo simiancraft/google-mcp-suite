@@ -1,0 +1,29 @@
+{
+  "capture_commit": "60eec87301018131d673eb8ab3cb637812ebea49",
+  "content_hash": "sha256:71f706e1c7168bac2d757379400233422a5e01d84bf8915268fce346a67d00fc",
+  "scope_tags": [
+    "code",
+    "calendar",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/COVERAGE.md",
+    "src/calendar/entities/Event.ts",
+    "src/calendar/entities/EventConferenceData.ts",
+    "src/calendar/lib/conference.ts",
+    "src/calendar/lib/event.test.ts",
+    "src/calendar/lib/event.ts",
+    "src/calendar/methods/list_event_instances/handler.test.ts",
+    "src/calendar/methods/move_event/handler.test.ts",
+    "src/calendar/methods/patch_event/handler.test.ts",
+    "src/calendar/methods/quick_add_event/handler.test.ts",
+    "src/calendar/tools/create_event/handler.test.ts",
+    "src/calendar/tools/delete_event/handler.test.ts",
+    "src/calendar/tools/get_event/handler.test.ts",
+    "src/calendar/tools/list_events/handler.test.ts",
+    "src/calendar/tools/respond_to_event/handler.test.ts",
+    "src/calendar/tools/update_event/handler.test.ts",
+    "src/lib/testing/calendar-event.ts"
+  ],
+  "capture_method": "Selected output from bun run check, bun run lint, bun test --coverage --coverage-reporter=lcov, and bun test src/calendar"
+}

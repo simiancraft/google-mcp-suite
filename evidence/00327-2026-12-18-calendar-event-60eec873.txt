@@ -1,0 +1,60 @@
+60eec87301018131d673eb8ab3cb637812ebea49
+$ bun run check (selected output)
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1467 files in 140ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+ src/calendar/lib/conference.ts                                    |  100.00 |  100.00 | 
+ src/calendar/lib/event.ts                                         |  100.00 |  100.00 | 
+ 1455 pass
+ 0 fail
+ 22026 expect() calls
+Ran 1455 tests across 347 files. [3.53s]
+$ knip
+$ bun run lint
+$ biome check
+Checked 1467 files in 132ms. No fixes applied.
+$ bun test --coverage --coverage-reporter=lcov (selected output)
+bun test v1.4.4 (38afee6c8)
+
+ 1455 pass
+ 0 fail
+ 21979 expect() calls
+Ran 1455 tests across 347 files. [3.50s]
+$ bun test src/calendar (selected output)
+(pass) projectEvent > projects the rich event without inventing missing fields [2.22ms]
+(pass) projectEvent > projects the cancelled event without inventing missing fields [0.03ms]
+(pass) projectEvent > maps home office and leaves unknown location types unset [0.02ms]
+(pass) projectEvent > preserves partial permissions, defaults, and custom locations [0.02ms]
+(pass) projectEvent > projects the full documented surface, applying the MCP renames [0.58ms]
+(pass) projectEvent > defaults a bare event: empty id, everything else absent [0.04ms]
+(pass) projectEvent > falls back to hangoutLink when conference data has no video entry point [0.02ms]
+(pass) projectEvent > falls back to hangoutLink when conference data carries no entry points at all
+(pass) projectEvent > cleans nulls to undefined across the projection [0.06ms]
+(pass) projectEvent > leaves overrideReminders unset when reminders carry no overrides
+(pass) list_event_instances > returns the rich event through the output schema [0.63ms]
+(pass) list_event_instances > returns the cancelled event through the output schema [0.03ms]
+(pass) move_event > returns the rich event through the output schema [0.22ms]
+(pass) move_event > returns the cancelled event through the output schema [0.02ms]
+(pass) patch_event > returns the rich event through the output schema [0.24ms]
+(pass) patch_event > returns the cancelled event through the output schema [0.02ms]
+(pass) quick_add_event > returns the rich event through the output schema [0.16ms]
+(pass) quick_add_event > returns the cancelled event through the output schema [0.02ms]
+(pass) create_event > returns the rich event through the output schema [0.26ms]
+(pass) create_event > returns the cancelled event through the output schema [0.03ms]
+(pass) delete_event > returns the rich event through the output schema [0.22ms]
+(pass) delete_event > returns the cancelled event through the output schema [0.03ms]
+(pass) get_event > returns the rich event through the output schema [0.20ms]
+(pass) get_event > returns the cancelled event through the output schema [0.02ms]
+(pass) list_events > returns the rich event through the output schema [0.34ms]
+(pass) list_events > returns the cancelled event through the output schema [0.03ms]
+(pass) respond_to_event > returns the rich event through the output schema [0.27ms]
+(pass) respond_to_event > returns the cancelled event through the output schema [0.10ms]
+(pass) update_event > returns the rich event through the output schema [0.27ms]
+(pass) update_event > returns the cancelled event through the output schema [0.02ms]
+
+ 235 pass
+ 0 fail
+ 786 expect() calls
+Ran 235 tests across 45 files. [171.00ms]
