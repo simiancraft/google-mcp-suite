@@ -70,6 +70,13 @@ with the document ID and range to remove a hyperlink. Add `"textStyle": {"bold":
 to turn off bold in the same edit. Omit a field from both to leave it out
 of the update mask. Set or reset at least one field and name each field only once.
 
+For `update_section_style`, supply a body range and a `sectionStyle` such as
+`{"pageNumberStart": 17, "flipPageOrientation": true, "useFirstPageHeaderFooter": false}`.
+This starts numbering at 17, swaps the page width and height, and disables
+distinct first-page headers and footers in every overlapping section.
+Omit a setting to leave it unchanged. These settings cannot be cleared and
+have no visible effect in pageless mode.
+
 Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
 statuses, summaries, head posts, and ordered replies. The `suggestions` array
 is empty when Docs returns no threads.

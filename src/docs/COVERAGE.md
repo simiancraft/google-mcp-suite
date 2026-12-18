@@ -93,6 +93,10 @@ to restore inheritance or the default (including removing a text link).
 Omitted fields stay outside the mask. Document, section, row, and named
 style updates remain set-only.
 
+`update_section_style` accepts `pageNumberStart`, `flipPageOrientation`, and
+`useFirstPageHeaderFooter` for each section the body range overlaps. Docs
+rejects clearing these fields. They have no visible effect in pageless mode.
+
 ## Targeting tabs and segments
 
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
@@ -170,9 +174,7 @@ content).
   and footer ids and `useCustomHeaderFooterMargins` are read-only (writing
   `marginHeader` or `marginFooter` flips the latter implicitly), and
   SectionStyle's `sectionType` is set at insertion, so none appear in the
-  curated write entities. SectionStyle's `pageNumberStart`,
-  `flipPageOrientation`, and `useFirstPageHeaderFooter`, whose updatability
-  the reference leaves ambiguous, stay with issue #35.
+  curated write entities.
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
@@ -185,7 +187,6 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Section style fields** with unclear write support remain in issue #35.
 - **Inline and positioned objects in reads** remain in issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
