@@ -1,3 +1,31 @@
+## [1.25.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.24.0...v1.25.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add history, profile, message import, S/MIME, and CSE methods ([8b43b29](https://github.com/simiancraft/google-mcp-suite/commit/8b43b29a086653d4541e88b139f7862f3be6ec1c))
+
+### Bug Fixes
+
+* **gmail:** cite the media-upload deferral in the insert/import cap ([6299abf](https://github.com/simiancraft/google-mcp-suite/commit/6299abf213572a0f8f5e283d62f4286d0262e1e1)), closes [#137](https://github.com/simiancraft/google-mcp-suite/issues/137)
+* **gmail:** qualify the S/MIME configuration id as smimeInfoId ([06abc7a](https://github.com/simiancraft/google-mcp-suite/commit/06abc7aa1dde9517ea6aec41c4374f86d4bef0f1))
+* **gmail:** rename insert_smime_info to add_smime_info ([95bcd81](https://github.com/simiancraft/google-mcp-suite/commit/95bcd8150bcff333bd1a4195793f075e28dac7be))
+* **gmail:** rename patch_cse_identity to update_cse_identity ([5591d11](https://github.com/simiancraft/google-mcp-suite/commit/5591d11843ded2d48d7a9afd3f17c499ae4e79c5))
+
+### Refactoring
+
+* **gmail:** group the method registry by REST resource ([bcf4446](https://github.com/simiancraft/google-mcp-suite/commit/bcf4446a0f6999a5ce945fa6eec5028de1f8bb0b))
+* **gmail:** share the base64url field and the raw-message cap ([564cdd0](https://github.com/simiancraft/google-mcp-suite/commit/564cdd0300c17bbfc3f60a4f7466e848e4e37796))
+
+### Documentation
+
+* **auth:** name the S/MIME and CSE uses of settings.basic ([c5bb104](https://github.com/simiancraft/google-mcp-suite/commit/c5bb10420784a3d529f598774c6f243e770102bd))
+* **gmail:** argue insert_message's REST verb at its definition ([77b4fe9](https://github.com/simiancraft/google-mcp-suite/commit/77b4fe9032ad098a1b0580e279203bf391a30cd4))
+* **gmail:** defer users.watch and users.stop to issue [#136](https://github.com/simiancraft/google-mcp-suite/issues/136) ([9f3cd3c](https://github.com/simiancraft/google-mcp-suite/commit/9f3cd3c5c8a563cd5caa4223cd1f3b62a8e9cfaf))
+* **gmail:** drop the Workspace edition lists from the served instructions ([58e8b05](https://github.com/simiancraft/google-mcp-suite/commit/58e8b0508444c75c09cacf5f2d371ed705ae3671))
+* **gmail:** name REST's cseEmailAddress where the CSE identity input renames it ([d086344](https://github.com/simiancraft/google-mcp-suite/commit/d086344a8d2f010508c59f01a2770be6a8224a0a))
+* **gmail:** source SmimeInfo TSDoc from the guides glossary ([95f64e3](https://github.com/simiancraft/google-mcp-suite/commit/95f64e3847caf2d8a9299b170e91a322782a200d))
+* **gmail:** state each method's internalDateSource default ([c9e4c5e](https://github.com/simiancraft/google-mcp-suite/commit/c9e4c5e471f5939c7a8a74a26eeb9d49cf478912))
+
 ## [1.24.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.23.0...v1.24.0) (2026-12-18)
 
 ### Features
