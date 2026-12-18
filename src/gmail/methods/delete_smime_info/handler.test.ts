@@ -31,12 +31,12 @@ describe('delete_smime_info', () => {
       {};
     const result = await handler(
       fakeGmail({}, captured),
-      schema.input.parse({ sendAsEmail: 'me@example.com', id: 'cert-1' }),
+      schema.input.parse({ sendAsEmail: 'me@example.com', smimeInfoId: 'cert-1' }),
     );
     expect(captured.params).toEqual({ userId: 'me', sendAsEmail: 'me@example.com', id: 'cert-1' });
     expect(JSON.parse(JSON.stringify(result))).toEqual({
       sendAsEmail: 'me@example.com',
-      id: 'cert-1',
+      smimeInfoId: 'cert-1',
     });
     expect(() => schema.output.parse(result)).not.toThrow();
     expect(JSON.stringify(result)).not.toContain('write-only');
@@ -48,7 +48,7 @@ describe('delete_smime_info', () => {
         {};
       const result = await handler(
         fakeGmail(data, captured),
-        schema.input.parse({ sendAsEmail: 'me@example.com', id: 'cert-1' }),
+        schema.input.parse({ sendAsEmail: 'me@example.com', smimeInfoId: 'cert-1' }),
       );
       expect(captured.params).toEqual({
         userId: 'me',
@@ -57,7 +57,7 @@ describe('delete_smime_info', () => {
       });
       expect(JSON.parse(JSON.stringify(result))).toEqual({
         sendAsEmail: 'me@example.com',
-        id: 'cert-1',
+        smimeInfoId: 'cert-1',
       });
       expect(() => schema.output.parse(result)).not.toThrow();
     }

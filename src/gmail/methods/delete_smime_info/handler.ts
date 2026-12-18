@@ -10,7 +10,7 @@ export async function handler(
   await gmail.users.settings.sendAs.smimeInfo.delete({
     userId: 'me',
     sendAsEmail: args.sendAsEmail,
-    id: args.id,
+    id: args.smimeInfoId,
   });
-  return { sendAsEmail: args.sendAsEmail, id: args.id };
+  return { sendAsEmail: args.sendAsEmail, smimeInfoId: args.smimeInfoId };
 }

@@ -10,7 +10,7 @@ export async function handler(
   const { data } = await gmail.users.settings.sendAs.smimeInfo.get({
     userId: 'me',
     sendAsEmail: args.sendAsEmail,
-    id: args.id,
+    id: args.smimeInfoId,
   });
   return projectSmimeInfo(data);
 }

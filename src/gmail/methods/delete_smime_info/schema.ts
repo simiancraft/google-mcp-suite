@@ -5,10 +5,10 @@ export const schema = {
     sendAsEmail: z
       .string()
       .describe('The primary sending address; custom alias writes require gmail.settings.sharing.'),
-    id: z.string().describe('The immutable S/MIME configuration ID.'),
+    smimeInfoId: z.string().describe('The immutable S/MIME configuration ID.'),
   }),
   output: z.object({
     sendAsEmail: z.string().describe('The primary sending address.'),
-    id: z.string().describe('The affected configuration ID.'),
+    smimeInfoId: z.string().describe('The affected configuration ID.'),
   }),
 };
