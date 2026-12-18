@@ -35,7 +35,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
-| settings | `list_settings`, `get_setting` |
+| settings | `list_settings` (including incremental sync), `get_setting` |
 
 ⚠️ = destructive (`destructiveHint`), which on this surface covers two of the
 rubric's clusters in EXTENDING.md. Most are removals: `remove_calendar_entry`
@@ -162,5 +162,5 @@ Tracked as issues, not missing by accident:
 
 - **Watch channels** (events.watch, calendarList.watch, settings.watch,
   channels.stop): issue #20.
-- **Niche / specialized** (events.import, incremental sync via
+- **Niche / specialized** (events.import, event and ACL incremental sync via
   syncToken/nextSyncToken): issue #21.
