@@ -1,0 +1,442 @@
+34cb7626cf3c1d0ea0ec227cd22042b5c4241652
+2026-12-18 UTC. Bun 1.4.4. Exit 0 for each command. Output excerpts.
+$ bun install --frozen-lockfile
++ @googleapis/chat@51.7.0
+
+1 package installed [7.00ms]
+$ bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1612 files in 156ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ 1688 pass
+ 0 fail
+ 24281 expect() calls
+Ran 1688 tests across 376 files. [3.66s]
+$ knip
+$ bun run lint
+$ biome check
+Checked 1612 files in 147ms. No fixes applied.
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1688 pass
+ 0 fail
+ 24518 expect() calls
+Ran 1688 tests across 376 files. [3.76s]
+$ bun test src/drive
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.21ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.13ms]
+(pass) drive operations > cites the matching reference page on every operation [0.07ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) get_file_metadata > requests the toolset projection fields and projects the file [0.28ms]
+(pass) get_file_metadata > selects owner and editor details without forwarding hosted options [0.51ms]
+(pass) get_file_metadata > validates snippet selection even though REST has no snippets [0.15ms]
+(pass) list_recent_files > defaults to recency ordering with a page of 10 [0.35ms]
+(pass) list_recent_files > maps the lastModified sort order onto REST orderBy [0.07ms]
+(pass) list_recent_files > maps the lastModifiedByMe sort order onto REST orderBy [0.03ms]
+(pass) list_recent_files > falls back to recency for unsupported strings and returns the next token [0.33ms]
+(pass) search_files > translates the documented query vocabulary into v3 q and projects the files [0.54ms]
+(pass) search_files > passes pagination through and serves an empty page as an empty list [0.12ms]
+(pass) search_files > maps orderBy modifiedTime and preserves explicit trash selection [0.44ms]
+(pass) search_files > maps orderBy viewedByMeTime desc and preserves explicit trash selection [0.03ms]
+(pass) search_files > maps orderBy modifiedTime asc and preserves explicit trash selection [0.01ms]
+(pass) search_files > maps orderBy  and preserves explicit trash selection [0.04ms]
+(pass) search_files > allows an omitted query and rejects invalid sort clauses [0.08ms]
+(pass) search_files > requests rich fields and keeps the default trash filter outside disjunctions [0.15ms]
+
+ 156 pass
+ 0 fail
+ 849 expect() calls
+Ran 156 tests across 49 files. [270.00ms]
+Drive v3, agents account. Created text/plain A, B, C in root with private sample properties, set viewedByMeTime in reverse order, trashed C. Called service.operations handlers with parsed inputs and parsed outputs. Columns are label, modifiedTime, viewedByMeTime, trashed, populated rich keys, capabilities, appProperties, externalityState, and contentSnippet. Null indicates absent. Final boolean indicates next token. previous means use page one token. equal compares serialized search and get File. Cleanup by delete then get.
+A 1IEirT7BxuqqCFQ6Tw8xlzhipbGaJVfBU
+B 1n73IGS87Eq3eJayx1MD779AUd23tDYnc
+C 1GEdKlAisHr6Byfzykflr3NpGzZZ58RMa
+search_files {"query":"title contains 'proof178-31a96688' and parentId = 'root'","orderBy":"modifiedTime"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null],["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-31a96688' and parentId = 'root'","orderBy":"modifiedTime asc"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null],["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-31a96688' and parentId = 'root'","orderBy":"viewedByMeTime"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null],["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-31a96688' and parentId = 'root'","orderBy":"viewedByMeTime asc"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null],["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+search_files {"query":"title contains 'proof178-31a96688' and parentId = 'root' and trashed = true"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] false
+search_files {"query":"title = 'proof178-31a96688A'"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+get_file_metadata {"fileId":"1IEirT7BxuqqCFQ6Tw8xlzhipbGaJVfBU"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+equal true
+search_files {"query":"title = 'proof178-31a96688A'","includeRichMetadata":true,"includeExternalityState":true,"snippetVerbosity":"BRIEF"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,["ownerName","lastModifyingUserName","lastModifyingUserEmail"],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+get_file_metadata {"fileId":"1IEirT7BxuqqCFQ6Tw8xlzhipbGaJVfBU","includeRichMetadata":true,"includeExternalityState":true,"snippetVerbosity":"BRIEF"} [["A","2026-12-18T19:52:13.566Z","2026-12-18T18:52:13.926Z",false,["ownerName","lastModifyingUserName","lastModifyingUserEmail"],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"A","isPublic":false}],null,null]] false
+equal true
+list_recent_files {"pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM","pageToken":"previous"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"unknown","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"unknown","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM","pageToken":"previous"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"recency","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"recency","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM","pageToken":"previous"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModified","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModified","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM","pageToken":"previous"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModifiedByMe","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM"} [["C","2026-12-18T19:52:15.493Z","2026-12-18T16:52:15.820Z",true,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"C","isPublic":false}],null,null]] true
+list_recent_files {"orderBy":"lastModifiedByMe","pageSize":1,"includeExternalityState":true,"snippetVerbosity":"MEDIUM","pageToken":"previous"} [["B","2026-12-18T19:52:14.475Z","2026-12-18T17:52:14.821Z",false,[],{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},[{"name":"sample","value":"B","isPublic":false}],null,null]] true
+cleanup A 404
+cleanup B 404
+cleanup C 404
+https://www.googleapis.com/discovery/v1/apis/drive/v3/rest
+A comma-separated list of sort keys. Valid keys are: * `createdTime`: When the file was created. Avoid using this key for queries on large item collections as it might result in timeouts or other issues. For time-related sorting on large item collections, use `modifiedTime desc` instead. * `folder`: The folder ID. This field is sorted using alphabetical ordering. * `modifiedByMeTime`: The last time the file was modified by the user. * `modifiedTime`: The last time the file was modified by anyone. * `name`: The name of the file. This field is sorted using alphabetical ordering, so 1, 12, 2, 22. * `name_natural`: The name of the file. This field is sorted using natural sort ordering, so 1, 2, 12, 22. * `quotaBytesUsed`: The number of storage quota bytes used by the file. * `recency`: The most recent timestamp from the file's date-time fields. * `sharedWithMeTime`: When the file was shared with the user, if applicable. * `starred`: Whether the user has starred the file. * `viewedByMeTime`: The last time the file was viewed by the user. Each key sorts ascending by default, but can be reversed with the `desc` modifier. Example usage: `?orderBy=folder,modifiedTime desc,name`.
+appProperties, capabilities, clientEncryptionDetails, contentHints, contentRestrictions, copyRequiresWriterPermission, createdTime, description, downloadRestrictions, driveId, explicitlyTrashed, exportLinks, fileExtension, folderColorRgb, fullFileExtension, hasAugmentedPermissions, hasThumbnail, headRevisionId, iconLink, id, imageMediaMetadata, inheritedPermissionsDisabled, isAppAuthorized, kind, labelInfo, lastModifyingUser, linkShareMetadata, md5Checksum, mimeType, modifiedByMe, modifiedByMeTime, modifiedTime, name, originalFilename, ownedByMe, owners, parents, permissionIds, permissions, properties, quotaBytesUsed, resourceKey, sha1Checksum, sha256Checksum, shared, sharedWithMeTime, sharingUser, shortcutDetails, size, spaces, starred, teamDriveId, thumbnailLink, thumbnailVersion, trashed, trashedTime, trashingUser, version, videoMediaMetadata, viewedByMe, viewedByMeTime, viewersCanCopyContent, webContentLink, webViewLink, writersCanShare
+Recursive field comparison of https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/{tool} with z.toJSONSchema for each registered operation. Requiredness below is local. Pages require fileId and AppProperty.name. Local outputs additionally guarantee files and id. Compared member types and enums. Source resource union members checked individually.
+get_file_metadata all five verbosity values accepted alone and rejected with exclusion
+search_files all five verbosity values accepted alone and rejected with exclusion
+list_recent_files all five verbosity values accepted alone and rejected with exclusion
+search_files
+SearchFilesRequest.query string  optional 
+SearchFilesRequest.pageToken string  optional 
+SearchFilesRequest.pageSize integer  optional 
+SearchFilesRequest.excludeContentSnippets boolean  optional 
+SearchFilesRequest.snippetVerbosity SnippetVerbosity  optional UNSPECIFIED,BRIEF,MEDIUM,DETAILED,MAX_ALLOWED
+SearchFilesRequest.orderBy string  optional 
+SearchFilesRequest.includeRichMetadata boolean  optional 
+SearchFilesRequest.includeExternalityState boolean  optional 
+SearchFilesRequest 8 extra []
+File.id string  required 
+File.title string  optional 
+File.parentId string  optional 
+FollowUp.type Type  optional TYPE_UNSPECIFIED,ASSIGNMENT,SUGGESTION
+FollowUp.commentId string  optional 
+FollowUp 2 extra []
+File.followUps FollowUp [] optional 
+AppProperty.name string  required 
+AppProperty.value string  optional 
+AppProperty.isPublic boolean  optional 
+AppProperty 3 extra []
+File.appProperties AppProperty [] optional 
+Label.id string  optional 
+Field.id string  optional 
+SelectionInfo.id string  optional 
+SelectionInfo.title string  optional 
+SelectionInfo 2 extra []
+Field.selectionValues SelectionInfo [] optional 
+Field.userEmails string [] optional 
+Field.title string  optional 
+Field.dateValue string  optional 
+Field.integerValue string  optional 
+Field.textValue string  optional 
+Field 7 extra []
+Label.fields Field [] optional 
+Label.title string  optional 
+Label.description string  optional 
+Label 4 extra []
+File.labels Label [] optional 
+File.mimeType string  optional 
+File.fileSize string  optional 
+File.description string  optional 
+File.fileExtension string  optional 
+File.contentSnippet string  optional 
+File.viewUrl string  optional 
+File.sharedWithMeTime string  optional 
+File.createdTime string  optional 
+File.modifiedTime string  optional 
+File.viewedByMeTime string  optional 
+File.owner string  optional 
+File.canAddChildren boolean  optional 
+File.resourceUri string  optional 
+File.trashed boolean  optional 
+File.readOnly boolean  optional 
+File.readOnlyReason string  optional 
+File.inheritedPermissionsDisabled boolean  optional 
+File.starred boolean  optional 
+FolderProperties.syncedComputer boolean  optional 
+FolderProperties.syncFolder boolean  optional 
+FolderProperties 2 extra []
+File.folderProperties FolderProperties  optional 
+File.sharedDriveId string  optional 
+ShortcutDetails.targetFileId string  optional 
+ShortcutDetails.targetMimeType string  optional 
+ShortcutDetails.targetUrl string  optional 
+ShortcutDetails 3 extra []
+File.shortcutDetails ShortcutDetails  optional 
+File.writersCanShare boolean  optional 
+DownloadRestriction.restrictedReader boolean  optional 
+DownloadRestriction.restrictedWriter boolean  optional 
+DownloadRestriction 2 extra []
+File.downloadRestriction DownloadRestriction  optional 
+FileCapabilities.canEdit boolean  optional 
+FileCapabilities.canMoveItemWithinDrive boolean  optional 
+FileCapabilities.canAddChildren boolean  optional 
+FileCapabilities.canTrash boolean  optional 
+FileCapabilities 4 extra []
+File.capabilities FileCapabilities  optional 
+File.etag string  optional 
+Source.sourceId string  optional 
+Source.title string  optional 
+Union field resource . What the source links to, with the IDs needed t
+DriveSource.fileId string  optional 
+DriveSource.mimeType string  optional 
+DriveSource 2 extra []
+Source.driveSource DriveSource  optional 
+GmailSource.threadId string  optional 
+GmailSource 1 extra []
+Source.gmailSource GmailSource  optional 
+UrlSource.url string  optional 
+UrlSource 1 extra []
+Source.urlSource UrlSource  optional 
+ChatSource no table object
+Source.chatSource ChatSource  optional 
+CalendarSource no table object
+Source.calendarSource CalendarSource  optional 
+
+Source 7 extra []
+ProjectMetadata.sources Source [] optional 
+ProjectMetadata.missionStatement string  optional 
+ProjectMetadata.emoji string  optional 
+ProjectMetadata.purpose string  optional 
+ProjectMetadata 4 extra []
+File.projectMetadata ProjectMetadata  optional 
+File.ownerName string  optional 
+File.lastModifyingUserName string  optional 
+File.lastModifyingUserEmail string  optional 
+File.visibility Visibility  optional VISIBILITY_UNSPECIFIED,PUBLIC,UNLISTED,PUBLIC_TO_DOMAIN,UNLISTED_TO_DOMAIN,PRIVATE
+File.lastCommentedTime string  optional 
+File.externalityState ExternalityState  optional EXTERNALITY_STATE_UNSPECIFIED,SHARED_EXTERNALLY,OWNED_EXTERNALLY,CREATOR_EXTERNAL,NOT_EXTERNAL,NOT_APPLICABLE
+PublishMetadata.publishedUrl string  optional 
+PublishMetadata.autoPublishEnabled boolean  optional 
+PublishMetadata.publishedOutsideDomain boolean  optional 
+PublishMetadata.publishedRevisionId string  optional 
+PublishMetadata 4 extra []
+File.publishMetadata PublishMetadata  optional 
+File 39 extra ['copyRequiresWriterPermission', 'folderColorRgb']
+SearchFilesResponse.files File [] required 
+SearchFilesResponse.nextPageToken string  optional 
+SearchFilesResponse 2 extra []
+get_file_metadata
+GetFileRequest.fileId string  required 
+GetFileRequest.excludeContentSnippets boolean  optional 
+GetFileRequest.snippetVerbosity SnippetVerbosity  optional UNSPECIFIED,BRIEF,MEDIUM,DETAILED,MAX_ALLOWED
+GetFileRequest.includeRichMetadata boolean  optional 
+GetFileRequest.includeExternalityState boolean  optional 
+GetFileRequest 5 extra []
+File.id string  required 
+File.title string  optional 
+File.parentId string  optional 
+FollowUp.type Type  optional TYPE_UNSPECIFIED,ASSIGNMENT,SUGGESTION
+FollowUp.commentId string  optional 
+FollowUp 2 extra []
+File.followUps FollowUp [] optional 
+AppProperty.name string  required 
+AppProperty.value string  optional 
+AppProperty.isPublic boolean  optional 
+AppProperty 3 extra []
+File.appProperties AppProperty [] optional 
+Label.id string  optional 
+Field.id string  optional 
+SelectionInfo.id string  optional 
+SelectionInfo.title string  optional 
+SelectionInfo 2 extra []
+Field.selectionValues SelectionInfo [] optional 
+Field.userEmails string [] optional 
+Field.title string  optional 
+Field.dateValue string  optional 
+Field.integerValue string  optional 
+Field.textValue string  optional 
+Field 7 extra []
+Label.fields Field [] optional 
+Label.title string  optional 
+Label.description string  optional 
+Label 4 extra []
+File.labels Label [] optional 
+File.mimeType string  optional 
+File.fileSize string  optional 
+File.description string  optional 
+File.fileExtension string  optional 
+File.contentSnippet string  optional 
+File.viewUrl string  optional 
+File.sharedWithMeTime string  optional 
+File.createdTime string  optional 
+File.modifiedTime string  optional 
+File.viewedByMeTime string  optional 
+File.owner string  optional 
+File.canAddChildren boolean  optional 
+File.resourceUri string  optional 
+File.trashed boolean  optional 
+File.readOnly boolean  optional 
+File.readOnlyReason string  optional 
+File.inheritedPermissionsDisabled boolean  optional 
+File.starred boolean  optional 
+FolderProperties.syncedComputer boolean  optional 
+FolderProperties.syncFolder boolean  optional 
+FolderProperties 2 extra []
+File.folderProperties FolderProperties  optional 
+File.sharedDriveId string  optional 
+ShortcutDetails.targetFileId string  optional 
+ShortcutDetails.targetMimeType string  optional 
+ShortcutDetails.targetUrl string  optional 
+ShortcutDetails 3 extra []
+File.shortcutDetails ShortcutDetails  optional 
+File.writersCanShare boolean  optional 
+DownloadRestriction.restrictedReader boolean  optional 
+DownloadRestriction.restrictedWriter boolean  optional 
+DownloadRestriction 2 extra []
+File.downloadRestriction DownloadRestriction  optional 
+FileCapabilities.canEdit boolean  optional 
+FileCapabilities.canMoveItemWithinDrive boolean  optional 
+FileCapabilities.canAddChildren boolean  optional 
+FileCapabilities.canTrash boolean  optional 
+FileCapabilities 4 extra []
+File.capabilities FileCapabilities  optional 
+File.etag string  optional 
+Source.sourceId string  optional 
+Source.title string  optional 
+Union field resource . What the source links to, with the IDs needed t
+DriveSource.fileId string  optional 
+DriveSource.mimeType string  optional 
+DriveSource 2 extra []
+Source.driveSource DriveSource  optional 
+GmailSource.threadId string  optional 
+GmailSource 1 extra []
+Source.gmailSource GmailSource  optional 
+UrlSource.url string  optional 
+UrlSource 1 extra []
+Source.urlSource UrlSource  optional 
+ChatSource no table object
+Source.chatSource ChatSource  optional 
+CalendarSource no table object
+Source.calendarSource CalendarSource  optional 
+
+Source 7 extra []
+ProjectMetadata.sources Source [] optional 
+ProjectMetadata.missionStatement string  optional 
+ProjectMetadata.emoji string  optional 
+ProjectMetadata.purpose string  optional 
+ProjectMetadata 4 extra []
+File.projectMetadata ProjectMetadata  optional 
+File.ownerName string  optional 
+File.lastModifyingUserName string  optional 
+File.lastModifyingUserEmail string  optional 
+File.visibility Visibility  optional VISIBILITY_UNSPECIFIED,PUBLIC,UNLISTED,PUBLIC_TO_DOMAIN,UNLISTED_TO_DOMAIN,PRIVATE
+File.lastCommentedTime string  optional 
+File.externalityState ExternalityState  optional EXTERNALITY_STATE_UNSPECIFIED,SHARED_EXTERNALLY,OWNED_EXTERNALLY,CREATOR_EXTERNAL,NOT_EXTERNAL,NOT_APPLICABLE
+PublishMetadata.publishedUrl string  optional 
+PublishMetadata.autoPublishEnabled boolean  optional 
+PublishMetadata.publishedOutsideDomain boolean  optional 
+PublishMetadata.publishedRevisionId string  optional 
+PublishMetadata 4 extra []
+File.publishMetadata PublishMetadata  optional 
+File 39 extra ['copyRequiresWriterPermission', 'folderColorRgb']
+list_recent_files
+ListFilesRequest.orderBy string  optional 
+ListFilesRequest.pageToken string  optional 
+ListFilesRequest.pageSize integer  optional 
+ListFilesRequest.excludeContentSnippets boolean  optional 
+ListFilesRequest.snippetVerbosity SnippetVerbosity  optional UNSPECIFIED,BRIEF,MEDIUM,DETAILED,MAX_ALLOWED
+ListFilesRequest.includeExternalityState boolean  optional 
+ListFilesRequest 6 extra []
+File.id string  required 
+File.title string  optional 
+File.parentId string  optional 
+FollowUp.type Type  optional TYPE_UNSPECIFIED,ASSIGNMENT,SUGGESTION
+FollowUp.commentId string  optional 
+FollowUp 2 extra []
+File.followUps FollowUp [] optional 
+AppProperty.name string  required 
+AppProperty.value string  optional 
+AppProperty.isPublic boolean  optional 
+AppProperty 3 extra []
+File.appProperties AppProperty [] optional 
+Label.id string  optional 
+Field.id string  optional 
+SelectionInfo.id string  optional 
+SelectionInfo.title string  optional 
+SelectionInfo 2 extra []
+Field.selectionValues SelectionInfo [] optional 
+Field.userEmails string [] optional 
+Field.title string  optional 
+Field.dateValue string  optional 
+Field.integerValue string  optional 
+Field.textValue string  optional 
+Field 7 extra []
+Label.fields Field [] optional 
+Label.title string  optional 
+Label.description string  optional 
+Label 4 extra []
+File.labels Label [] optional 
+File.mimeType string  optional 
+File.fileSize string  optional 
+File.description string  optional 
+File.fileExtension string  optional 
+File.contentSnippet string  optional 
+File.viewUrl string  optional 
+File.sharedWithMeTime string  optional 
+File.createdTime string  optional 
+File.modifiedTime string  optional 
+File.viewedByMeTime string  optional 
+File.owner string  optional 
+File.canAddChildren boolean  optional 
+File.resourceUri string  optional 
+File.trashed boolean  optional 
+File.readOnly boolean  optional 
+File.readOnlyReason string  optional 
+File.inheritedPermissionsDisabled boolean  optional 
+File.starred boolean  optional 
+FolderProperties.syncedComputer boolean  optional 
+FolderProperties.syncFolder boolean  optional 
+FolderProperties 2 extra []
+File.folderProperties FolderProperties  optional 
+File.sharedDriveId string  optional 
+ShortcutDetails.targetFileId string  optional 
+ShortcutDetails.targetMimeType string  optional 
+ShortcutDetails.targetUrl string  optional 
+ShortcutDetails 3 extra []
+File.shortcutDetails ShortcutDetails  optional 
+File.writersCanShare boolean  optional 
+DownloadRestriction.restrictedReader boolean  optional 
+DownloadRestriction.restrictedWriter boolean  optional 
+DownloadRestriction 2 extra []
+File.downloadRestriction DownloadRestriction  optional 
+FileCapabilities.canEdit boolean  optional 
+FileCapabilities.canMoveItemWithinDrive boolean  optional 
+FileCapabilities.canAddChildren boolean  optional 
+FileCapabilities.canTrash boolean  optional 
+FileCapabilities 4 extra []
+File.capabilities FileCapabilities  optional 
+File.etag string  optional 
+Source.sourceId string  optional 
+Source.title string  optional 
+Union field resource . What the source links to, with the IDs needed t
+DriveSource.fileId string  optional 
+DriveSource.mimeType string  optional 
+DriveSource 2 extra []
+Source.driveSource DriveSource  optional 
+GmailSource.threadId string  optional 
+GmailSource 1 extra []
+Source.gmailSource GmailSource  optional 
+UrlSource.url string  optional 
+UrlSource 1 extra []
+Source.urlSource UrlSource  optional 
+ChatSource no table object
+Source.chatSource ChatSource  optional 
+CalendarSource no table object
+Source.calendarSource CalendarSource  optional 
+
+Source 7 extra []
+ProjectMetadata.sources Source [] optional 
+ProjectMetadata.missionStatement string  optional 
+ProjectMetadata.emoji string  optional 
+ProjectMetadata.purpose string  optional 
+ProjectMetadata 4 extra []
+File.projectMetadata ProjectMetadata  optional 
+File.ownerName string  optional 
+File.lastModifyingUserName string  optional 
+File.lastModifyingUserEmail string  optional 
+File.visibility Visibility  optional VISIBILITY_UNSPECIFIED,PUBLIC,UNLISTED,PUBLIC_TO_DOMAIN,UNLISTED_TO_DOMAIN,PRIVATE
+File.lastCommentedTime string  optional 
+File.externalityState ExternalityState  optional EXTERNALITY_STATE_UNSPECIFIED,SHARED_EXTERNALLY,OWNED_EXTERNALLY,CREATOR_EXTERNAL,NOT_EXTERNAL,NOT_APPLICABLE
+PublishMetadata.publishedUrl string  optional 
+PublishMetadata.autoPublishEnabled boolean  optional 
+PublishMetadata.publishedOutsideDomain boolean  optional 
+PublishMetadata.publishedRevisionId string  optional 
+PublishMetadata 4 extra []
+File.publishMetadata PublishMetadata  optional 
+File 39 extra ['copyRequiresWriterPermission', 'folderColorRgb']
+ListFilesResponse.files File [] required 
+ListFilesResponse.nextPageToken string  optional 
+ListFilesResponse 2 extra []
