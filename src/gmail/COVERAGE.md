@@ -198,16 +198,29 @@ restriction.
 
 ### Extension beyond the documented projection
 
-`Message` and `Thread` expose optional REST `historyId` fields because these
-are the documented bootstrap for `history.list`. Missing or null values are
+GA `Message` and the extended `Thread` expose optional REST `historyId` fields
+for bootstrapping `history.list`. Missing or null values are
 omitted. `get_profile` also exposes the current mailbox checkpoint, alongside
 the email address and message and thread counts. Its shared `fetchProfile`
 helper is uncached so checkpoints remain fresh; `senderAddress` retains only
 its existing per-client cache of the stable email address.
 
-The `Message` and `Draft` shapes carry **both** `plaintextBody` and `htmlBody`
-(Google's MCP projection documents only `plaintextBody`). Both are extracted from
-the MIME tree.
+The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread)
+matches all four tool hints. The current MINIMAL view projects metadata and
+snippets. FULL_CONTENT remains the default and adds both body formats and
+attachment details. The additional formats and Thread changes belong to #205.
+Draft also extracts both bodies from MIME.
+
+[REST messages](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+can be sparse, so only the message ID is required. Missing recipient headers
+are omitted, while an explicitly empty list yields `[]`. Attachment metadata
+uses the MIME part fields available, including named inline files without a
+download ID. Only supplied IDs appear in `attachmentIds`. The message link uses
+the same ID-based Gmail URL as `send_message`. We retain the original RFC 5322
+Date header instead of converting to GA UTC to preserve the sender's offset
+and nonstandard dates. No current Message read requests RAW, so `raw` stays
+absent. REST provides no forwarded Gmail `originalMessageId`, which cannot
+be inferred from an Internet Message-ID or reply headers.
 
 `sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
 objects (`{ name?, address }`), not bare strings, so callers can act on the
