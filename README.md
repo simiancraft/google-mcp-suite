@@ -204,6 +204,8 @@ The [`google-mcp-doctor`](./src/doctor/README.md) CLI drives all of it except th
 
 Credentials never live in the repo. Tokens and the client secret live in the ignored `~/.google-mcp/` config directory, and `.gitignore` also blocks common credential filenames.
 
+Gmail reads and writes local files by path (compose `attachments`, `download_attachment`'s `savePath`). Those paths never reach the config directory, the client secret, or a `GOOGLE_MCP_TOKEN` file; set `GOOGLE_MCP_FILES_DIR` to confine them to one directory ([src/auth's README](./src/auth/README.md#file-paths)).
+
 For the full, step-by-step Google Cloud walkthrough (enabling APIs, declaring scopes, consent-screen and test-user setup, and what an agent can automate), see [PROVISIONING.md](./PROVISIONING.md).
 
 ## Development

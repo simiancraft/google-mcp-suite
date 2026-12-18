@@ -49,4 +49,7 @@ export const instructions =
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
   'server process reads when it assembles the outgoing message. ' +
+  "Attachment paths and download_attachment's savePath never reach the " +
+  "suite's config directory; when GOOGLE_MCP_FILES_DIR is set, they must " +
+  'be inside it. ' +
   `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`;

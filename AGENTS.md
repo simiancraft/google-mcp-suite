@@ -9,7 +9,7 @@ This file is for working **on** the repo. To take the suite into service as a cl
 ```
 google-mcp-suite/
 └── src/
-    ├── auth/        # shared OAuth: authorizedClient(account), runAuthFlow(account), SCOPES, and loadAccounts() (account roster)
+    ├── auth/        # shared OAuth: authorizedClient(account), runAuthFlow(account), SCOPES, loadAccounts() (account roster), and permittedFilePath() (local file paths)
     ├── lib/         # the protocol surface: root files are the named domain ideas (operation, server, capabilities, instructions, optionality, limits); utils/ holds mechanisms; testing/ is build-excluded scaffolding
     ├── gmail/       # the canary server; new services mirror it as src/<service>/
     │   ├── service.ts        # the ServiceDefinition: { name, title, description, instructions, operations, client }

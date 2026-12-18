@@ -41,6 +41,23 @@ All are read lazily, so a host can set them before calling:
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
+
+## File paths
+
+Gmail's compose `attachments` read local files, and `download_attachment`'s
+`savePath` writes one. `permittedFilePath()` in `files.ts` checks each path
+before it is touched:
+
+- The config directory (tokens, `accounts.json`, `host.env`, the lock), the
+  client secret, and a `GOOGLE_MCP_TOKEN` file are always refused. Symlinks
+  are resolved first, and a hard link or a second mount of the same file or
+  directory is matched by device and inode.
+- With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that directory,
+  and every path is refused while the directory does not exist.
+
+The operation reads or writes the resolved path, so the file checked is the
+file touched; `download_attachment` returns that path. Paths must be absolute.
 
 ## Authorize an account
 

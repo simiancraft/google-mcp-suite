@@ -2,6 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
+import { permittedFilePath } from '../../../auth/files.js';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import type { schema } from './schema.js';
 
@@ -9,6 +10,9 @@ export async function handler(
   gmail: gmail_v1.Gmail,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
+  // Check the destination before calling Gmail: a refused path fails without
+  // a network round trip. The resolved path is the one written and returned.
+  const target = args.savePath === undefined ? undefined : await permittedFilePath(args.savePath);
   const { data } = await gmail.users.messages.attachments.get({
     userId: 'me',
     messageId: args.messageId,
@@ -27,14 +31,14 @@ export async function handler(
   // Disk path: decode and write the bytes, returning the path instead of a
   // large base64 string, so a caller can persist an attachment without
   // buffering it through the conversation as text.
-  if (args.savePath !== undefined) {
+  if (target !== undefined) {
     const bytes = Buffer.from(base64url, 'base64url');
-    await mkdir(dirname(args.savePath), { recursive: true });
-    await writeFile(args.savePath, bytes);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, bytes);
     return {
       attachmentId: args.attachmentId,
       size: bytes.byteLength,
-      path: args.savePath,
+      path: target,
     };
   }
 

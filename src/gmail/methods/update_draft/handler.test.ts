@@ -1,4 +1,4 @@
-import { describe, expect, it, setSystemTime, spyOn } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,9 +7,19 @@ import { buffer } from 'node:stream/consumers';
 // mock.module for the whole test process, so a root import gets the mock in some file orders.
 import { gmail_v1 } from '@googleapis/gmail/build/v1.js';
 import { OAuth2Client } from 'google-auth-library';
+import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
 import { type StubRequest, stubServer } from '../../../lib/testing/stub-server.js';
 import { buildMessageBytes } from '../../lib/message.js';
 import { handler } from './handler.js';
+
+// Attachment paths are checked against the config directory; point it at a
+// throwaway one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
+
 import { schema } from './schema.js';
 
 function fakeGmail(captured: {

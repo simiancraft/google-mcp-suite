@@ -1,19 +1,29 @@
-import { describe, expect, it } from 'bun:test';
-import { readFile, rm } from 'node:fs/promises';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { gmail_v1 } from '@googleapis/gmail';
+import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-function fakeGmail(size = 12): gmail_v1.Gmail {
+// savePath is checked against the config directory; point it at a throwaway
+// one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
+
+function fakeGmail(size = 12, calls: unknown[] = []): gmail_v1.Gmail {
   return {
     users: {
       messages: {
         attachments: {
-          get: async () => ({
-            data: { size, data: Buffer.from('hello').toString('base64url') },
-          }),
+          get: async (params: unknown) => {
+            calls.push(params);
+            return { data: { size, data: Buffer.from('hello').toString('base64url') } };
+          },
         },
       },
     },
@@ -47,7 +57,7 @@ describe('download_attachment', () => {
         attachmentId: 'A1',
         savePath: dest,
       });
-      expect(result.path).toBe(dest);
+      expect(result.path).toBe(await realpath(dest));
       expect(result.data).toBeUndefined();
       expect(result.size).toBe(5); // decoded 'hello' is 5 bytes
       expect(await readFile(dest, 'utf8')).toBe('hello');
@@ -55,5 +65,22 @@ describe('download_attachment', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('refuses a savePath inside the config directory without calling Gmail', async () => {
+    const calls: unknown[] = [];
+    const token = join(process.env['GOOGLE_MCP_DIR'] ?? '', 'tokens', 'me.json');
+    await expect(
+      handler(fakeGmail(12, calls), { messageId: 'M1', attachmentId: 'A1', savePath: token }),
+    ).rejects.toThrow(/is refused: file paths may not reach the suite's credentials/);
+    expect(calls).toEqual([]);
+    expect(await readFile(token, 'utf8')).toContain('fake-refresh');
+  });
+
+  it('requires an absolute savePath', () => {
+    expect(
+      schema.input.safeParse({ messageId: 'M1', attachmentId: 'A1', savePath: 'rel/out.bin' })
+        .success,
+    ).toBe(false);
   });
 });

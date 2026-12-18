@@ -239,6 +239,11 @@ same key with a different shape (inline `Attachment` objects with base64
 `content`), while each entry here names a local file. The server reads each
 path and assembles the MIME message itself (issue #101); transcribing the
 page's inline entries and its `includeSignature` flag is issue #138.
+Attachment paths, and `download_attachment`'s `savePath` (another suite
+extension, which writes the decoded bytes to a local file instead of returning
+them), never reach the suite's config directory, client secret, or token
+override; with `GOOGLE_MCP_FILES_DIR` set they must resolve inside that
+directory ([File paths](../auth/README.md#file-paths)).
 Attachments are delivered
 as downloads, not inline images. All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete
