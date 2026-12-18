@@ -7,14 +7,19 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 10 of 10)
+## Tools: the MCP toolset (`tools/`, 12 of 30)
 
-Every tool on the MCP reference is implemented (`tools/`). Each `schema.ts` cites
-its page.
+The registry exposes 12 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list).
+Each operation cites its reference page in `index.ts`.
 
 `search_threads`, `get_thread`, `list_drafts`, `create_draft`, `list_labels`,
 `create_label`, `label_message`, `label_thread`, `unlabel_message` ⚠️,
-`unlabel_thread` ⚠️.
+`unlabel_thread` ⚠️, `apply_sensitive_message_label` ⚠️, and
+`apply_sensitive_thread_label` ⚠️.
+
+The sensitive label tools apply `TRASH` via `trash` or `SPAM` via `modify` to
+one message or every current message in a thread. They reject
+`LABEL_OPTION_UNSPECIFIED` before calling Gmail and return `{}` on success.
 
 Each tool also transcribes the Tool Annotations published on its MCP page,
 with one corrected deviation: `list_drafts`' page marks all four hints false
