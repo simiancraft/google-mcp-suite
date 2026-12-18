@@ -43,9 +43,11 @@ google-mcp-suite host                           # same thing via the front door
 ```
 
 Sessions live at `http://127.0.0.1:8765/<account>/<service>`. Accounts come
-from `~/.google-mcp/accounts.json` (or the token files on disk); services are
-`gmail`, `calendar`, `drive`, `docs`, and `sheets`. Run it under a process
-supervisor, such as systemd or launchd.
+from `~/.google-mcp/accounts.json` (or the token files on disk), read again
+whenever a session opens, so an account authorized while the host runs is
+served on its next session without a restart; `--account` fixes the list
+instead. Services are `gmail`, `calendar`, `drive`, `docs`, and `sheets`. Run
+it under a process supervisor, such as systemd or launchd.
 
 ## Run as a user service
 

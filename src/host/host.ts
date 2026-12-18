@@ -16,8 +16,12 @@ export type ServiceFactory = (account: string) => Promise<Server>;
 export type HostOptions = {
   /** Services to serve, keyed by the path segment that names them (`gmail`, `drive`, ...). */
   services: Record<string, ServiceFactory>;
-  /** Account labels to serve; each becomes the first path segment. */
-  accounts: string[];
+  /**
+   * The account labels served; each becomes the first path segment. Called
+   * when a request arrives without a live session (after the bearer check),
+   * so a roster written while the host runs is served on the next session.
+   */
+  accounts: () => readonly string[];
   /** Interface to bind; defaults to the loopback address. */
   hostname?: string;
   /** TCP port; 0 picks a free one (tests). Defaults to 8765. */
@@ -46,12 +50,15 @@ export type Host = {
   sessions: () => number;
   /** Close every session idle longer than `idleMs`; returns how many. Runs on a timer. */
   reap: () => number;
+  /** Close every session bound to `account` (removed from the roster); returns how many. */
+  closeAccount: (account: string) => number;
   /** Close every session and the listener. */
   close: () => Promise<void>;
 };
 
 type Session = {
   transport: StreamableHTTPServerTransport;
+  account: string;
   route: string;
   lastSeen: number;
 };
@@ -138,7 +145,6 @@ export async function host(options: HostOptions): Promise<Host> {
     throw new Error('a non-loopback --host requires --token or GOOGLE_MCP_HOST_TOKEN');
   }
   const sessions = new Map<string, Session>();
-  const accountSet = new Set(accounts);
   // Bound port, known only after listen(); the rebinding allow-list needs it.
   let port = options.port ?? 8765;
 
@@ -158,7 +164,12 @@ export async function host(options: HostOptions): Promise<Host> {
         ? { allowedHosts: hosts, allowedOrigins: origins, enableDnsRebindingProtection: true }
         : {}),
       onsessioninitialized: (id) => {
-        sessions.set(id, { transport, route: routeName, lastSeen: now() });
+        sessions.set(id, {
+          transport,
+          account: target.account,
+          route: routeName,
+          lastSeen: now(),
+        });
         log(`session ${id} opened on /${routeName} (${sessions.size} live)`);
       },
     });
@@ -192,8 +203,16 @@ export async function host(options: HostOptions): Promise<Host> {
       return;
     }
     const target = route(req.url);
+    const sessionId = req.headers['mcp-session-id'];
+    const session = typeof sessionId === 'string' ? sessions.get(sessionId) : undefined;
+    // A live session on this path was admitted when it opened; any other
+    // request reads the roster, so accounts added since startup are served.
+    const served =
+      target !== null &&
+      (session?.route === `${target.account}/${target.service}` ||
+        accounts().includes(target.account));
     const factory =
-      target && Object.hasOwn(services, target.service) && accountSet.has(target.account)
+      target && served && Object.hasOwn(services, target.service)
         ? services[target.service]
         : undefined;
     if (!target || !factory) {
@@ -205,8 +224,6 @@ export async function host(options: HostOptions): Promise<Host> {
       return;
     }
 
-    const sessionId = req.headers['mcp-session-id'];
-    const session = typeof sessionId === 'string' ? sessions.get(sessionId) : undefined;
     if (typeof sessionId === 'string' && !session) {
       reply(res, 404, 'Session not found; initialize a new one');
       return;
@@ -278,8 +295,19 @@ export async function host(options: HostOptions): Promise<Host> {
   const timer = setInterval(reap, Math.min(idleMs, 60_000));
   timer.unref();
 
+  function closeAccount(account: string): number {
+    let count = 0;
+    for (const session of sessions.values()) {
+      if (session.account === account) {
+        count += 1;
+        void session.transport.close();
+      }
+    }
+    return count;
+  }
+
   log(
-    `google-mcp-host: listening on ${url} (accounts: ${accounts.join(', ')}; services: ${Object.keys(services).join(', ')}; idle sessions reaped after ${Math.round(idleMs / 60_000)} min)`,
+    `google-mcp-host: listening on ${url} (accounts: ${accounts().join(', ') || 'none yet'}; services: ${Object.keys(services).join(', ')}; idle sessions reaped after ${Math.round(idleMs / 60_000)} min)`,
   );
 
   return {
@@ -287,6 +315,7 @@ export async function host(options: HostOptions): Promise<Host> {
     port,
     sessions: () => sessions.size,
     reap,
+    closeAccount,
     close: async () => {
       clearInterval(timer);
       await Promise.all([...sessions.values()].map((s) => s.transport.close()));

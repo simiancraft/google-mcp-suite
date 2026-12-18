@@ -17,8 +17,11 @@ if ('help' in cli) {
   process.exit(0);
 }
 
-const accounts = cli.accounts ?? loadAccounts().map((account) => account.label);
-if (accounts.length === 0) {
+// An explicit --account list is fixed; otherwise the roster is read again
+// whenever a session opens, so accounts authorized later are served.
+const accounts = (): readonly string[] =>
+  cli.accounts ?? loadAccounts().map((account) => account.label);
+if (accounts().length === 0) {
   console.error(
     'google-mcp-host: no accounts to serve. Authorize one with `google-mcp-doctor auth <account>` or pass --account.',
   );
@@ -43,7 +46,7 @@ try {
   console.error(`google-mcp-host: ${message}`);
   process.exit(1);
 }
-for (const account of accounts) {
+for (const account of accounts()) {
   for (const service of Object.keys(services)) {
     console.error(`  ${running.url}/${account}/${service}`);
   }

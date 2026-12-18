@@ -52,7 +52,7 @@ async function start(
 ): Promise<Host> {
   const h = await host({
     services: { echo },
-    accounts: ['personal', 'work'],
+    accounts: () => ['personal', 'work'],
     port: 0,
     ...(quiet ? { log: () => {} } : {}),
     ...overrides,
@@ -495,12 +495,50 @@ describe('host', () => {
     await mcp.close();
   });
 
+  it('reads the roster for each new session, not for requests on a live one', async () => {
+    const roster = ['personal'];
+    const accounts = mock(() => roster);
+    const h = await start({ accounts });
+    const missing = await fetch(`${h.url}/work/echo`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(initialize),
+    });
+    expect(missing.status).toBe(404);
+    roster.push('work');
+    const work = await connect(`${h.url}/work/echo`);
+    const calls = accounts.mock.calls.length;
+    expect((await work.mcp.callTool({ name: 'whoami', arguments: {} })).structuredContent).toEqual({
+      account: 'work',
+    });
+    expect(accounts.mock.calls.length).toBe(calls);
+    await work.mcp.close();
+  });
+
+  it('closeAccount closes only the sessions bound to that account', async () => {
+    const h = await start();
+    const personal = await connect(`${h.url}/personal/echo`);
+    await connect(`${h.url}/work/echo`);
+    await connect(`${h.url}/work/echo`);
+    expect(h.sessions()).toBe(3);
+    expect(h.closeAccount('work')).toBe(2);
+    await Bun.sleep(10);
+    expect(h.sessions()).toBe(1);
+    expect(h.closeAccount('nobody')).toBe(0);
+    expect(
+      (await personal.mcp.callTool({ name: 'whoami', arguments: {} })).structuredContent,
+    ).toEqual({ account: 'personal' });
+    await personal.mcp.close();
+  });
+
   it('logs to stderr by default and reports its listening line', async () => {
     const err = spyOn(console, 'error').mockImplementation(() => {});
     try {
       const h = await start({}, { quiet: false });
       expect(err).toHaveBeenCalledWith(expect.stringContaining(`listening on ${h.url}`));
       expect(err).toHaveBeenCalledWith(expect.stringContaining('accounts: personal, work'));
+      await start({ accounts: () => [] }, { quiet: false });
+      expect(err).toHaveBeenCalledWith(expect.stringContaining('accounts: none yet'));
     } finally {
       err.mockRestore();
     }
