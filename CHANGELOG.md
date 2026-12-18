@@ -1,3 +1,13 @@
+## [1.77.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.1...v1.77.0) (2026-12-18)
+
+### Features
+
+* **tasks:** scaffold the tasks service skeleton ([2876139](https://github.com/simiancraft/google-mcp-suite/commit/28761392bfd53d8683ef6b7172639cc2c8ab62c3))
+
+### Documentation
+
+* **tasks:** add the tasks service plan ([dd69562](https://github.com/simiancraft/google-mcp-suite/commit/dd6956206f0cffa19058be984d934a9651a7abed))
+
 ## [1.76.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.0...v1.76.1) (2026-12-18)
 
 ### Documentation
