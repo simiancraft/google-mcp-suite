@@ -21,6 +21,8 @@ export const instructions =
   'create_filter installs a standing rule that keeps acting on future mail. ' +
   'For compose operations, body alone also derives an HTML alternative; ' +
   'htmlBody overrides that alternative and is used unchanged. ' +
+  'To revise a draft with update_draft, send the new body without the ' +
+  'htmlBody read back from get_draft, so the alternative is derived again. ' +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +

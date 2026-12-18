@@ -23,7 +23,11 @@ export const schema = {
     htmlBody: z
       .string()
       .optional()
-      .describe('HTML content, used unchanged instead of the alternative derived from body.'),
+      .describe(
+        'HTML content, used unchanged instead of the alternative derived from body. ' +
+          'When revising body, omit the htmlBody read back from the draft, so the ' +
+          'alternative is derived again from the new text.',
+      ),
     attachments: z.array(AttachmentFile).optional().describe(ATTACHMENTS_PARAM_DESCRIPTION),
   }),
   output: Draft,
