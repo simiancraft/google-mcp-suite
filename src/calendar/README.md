@@ -18,6 +18,16 @@ calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
 
+For `create_event`, use `attendees` with an `email` per guest. Set
+`notificationLevel` to `ALL` to send invitations. The default is `NONE`.
+Pass files as `attachments` with a `fileUrl` and optional `title`.
+Use `guestPermissions` to control guest access and `AVAILABILITY_FREE`
+for `availability` to leave time unblocked. For a working location, set
+`eventType` to `WORKING_LOCATION` and specify `workingLocationProperties`
+for an office or custom location. Omit reminder fields for calendar defaults,
+supply `overrideReminders` with a method and minutes per entry to replace
+them, or set `useDefaultReminders` to false alone to disable reminders.
+
 For `suggest_time`, give the window bounds with a UTC offset or `Z`. Set
 `timeZone` to apply working hours and weekends in a zone other than UTC.
 If any requested calendar is missing or reports an error, the tool names
