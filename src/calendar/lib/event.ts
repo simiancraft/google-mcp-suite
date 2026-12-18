@@ -4,6 +4,7 @@ import type { Attendee } from '../entities/Attendee.js';
 import type { Event } from '../entities/Event.js';
 import type { Principal } from '../entities/Principal.js';
 import { Reminder } from '../entities/Reminder.js';
+import { projectConference } from './conference.js';
 import { projectEventDateTime } from './datetime.js';
 
 /** The REST shape of an event's creator and organizer (structurally identical). */
@@ -42,24 +43,28 @@ export function projectReminder(reminder: calendar_v3.Schema$EventReminder): Rem
   };
 }
 
-/**
- * The Google Meet link: the `conferenceData` video entry point's URI, falling
- * back to the legacy `hangoutLink` when the conference data carries none.
- */
-function conferenceUrl(event: calendar_v3.Schema$Event): Event['conferenceUrl'] {
-  const video = event.conferenceData?.entryPoints?.find(
-    (entryPoint) => entryPoint.entryPointType === 'video',
-  );
-  return video?.uri ?? event.hangoutLink ?? undefined;
+function workingLocation(
+  location: calendar_v3.Schema$EventWorkingLocationProperties,
+): Event['workingLocationProperties'] {
+  const type = location.type;
+  return {
+    type:
+      type === 'homeOffice'
+        ? 'HOME_OFFICE'
+        : type === 'customLocation'
+          ? 'CUSTOM_LOCATION'
+          : type === 'officeLocation'
+            ? 'OFFICE_LOCATION'
+            : undefined,
+    officeLocation: location.officeLocation ?? undefined,
+    customLocationLabel: location.customLocation?.label,
+  };
 }
 
-/**
- * Project a raw REST event onto the documented Event shape: collapse
- * `conferenceData` to `conferenceUrl`, rename attendee `optional` to
- * `optionalAttendee`, surface `reminders.overrides` as `overrideReminders`,
- * and clean nulls to undefined.
- */
+/** Project a REST event onto the shared MCP shape, retaining legacy fields. */
 export function projectEvent(data: calendar_v3.Schema$Event): Event {
+  const conferenceData = projectConference(data);
+  const { guestsCanInviteOthers, guestsCanModify, guestsCanSeeOtherGuests } = data;
   return {
     id: data.id ?? '',
     status: data.status ?? undefined,
@@ -82,7 +87,30 @@ export function projectEvent(data: calendar_v3.Schema$Event): Event {
     visibility: data.visibility ?? undefined,
     attendees: data.attendees ? data.attendees.map(projectAttendee) : undefined,
     eventType: data.eventType ?? undefined,
-    conferenceUrl: conferenceUrl(data),
+    conferenceData,
+    conferenceUrl: conferenceData?.videoEntryPoint?.uri,
+    attachments: data.attachments?.flatMap((file) =>
+      file.fileUrl == null ? [] : [{ fileUrl: file.fileUrl, title: file.title ?? undefined }],
+    ),
+    guestPermissions:
+      guestsCanInviteOthers == null && guestsCanModify == null && guestsCanSeeOtherGuests == null
+        ? undefined
+        : {
+            guestsCanInviteOthers: guestsCanInviteOthers ?? undefined,
+            guestsCanModify: guestsCanModify ?? undefined,
+            guestsCanSeeGuests: guestsCanSeeOtherGuests ?? undefined,
+          },
+    workingLocationProperties: data.workingLocationProperties
+      ? workingLocation(data.workingLocationProperties)
+      : undefined,
+    availability:
+      data.transparency === 'opaque'
+        ? 'AVAILABILITY_BUSY'
+        : data.transparency === 'transparent'
+          ? 'AVAILABILITY_FREE'
+          : undefined,
+    label: data.eventLabelId == null ? undefined : { id: data.eventLabelId },
+    useDefaultReminders: data.reminders?.useDefault ?? undefined,
     eventLabelId: data.eventLabelId ?? undefined,
     colorId: data.colorId ?? undefined,
     overrideReminders: data.reminders?.overrides
