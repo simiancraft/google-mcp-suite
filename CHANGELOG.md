@@ -1,3 +1,9 @@
+## [1.86.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.0...v1.86.1) (2026-12-18)
+
+### Documentation
+
+* **tasks:** document full replacement risks and PATCH alternatives ([d779182](https://github.com/simiancraft/google-mcp-suite/commit/d7791821a6f0487ca8c02f4962f61ec64971cd08))
+
 ## [1.86.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.85.0...v1.86.0) (2026-12-18)
 
 ### Features
