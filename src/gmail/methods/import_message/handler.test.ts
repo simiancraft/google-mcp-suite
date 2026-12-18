@@ -90,7 +90,9 @@ describe('import_message', () => {
     delete captured.params;
     await expect(
       handler(gmail, { raw: Buffer.alloc(MAX_DOWNLOAD_BYTES + 1).toString('base64url') }),
-    ).rejects.toThrow('caps decoded message transfers');
+    ).rejects.toThrow(
+      'Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/137.',
+    );
     expect(captured.params).toBeUndefined();
   });
   it('validates raw base64url, date sources, and optional false flags', async () => {

@@ -118,7 +118,8 @@ only the compose sender address is cached by the shared profile helper.
 Insert and import use the JSON `raw` field for a whole base64url RFC 822 message,
 with labels and documented query parameters. The compose builder is not used.
 The shared 25 MiB ceiling applies to decoded bytes, not the encoded string;
-this is a server transfer ceiling, not a promise of Gmail acceptance. Insert
+this is a server transfer ceiling, not a promise of Gmail acceptance. Both
+methods also accept media upload up to 150 MiB, which is deferred (issue #137). Insert
 bypasses most scanning; import uses delivery classification without SPF checks
 and can extract Calendar meetings. Neither sends mail. Both are additive,
 non-idempotent, and closed-world: even `deleted` applies only to the new message,
@@ -272,3 +273,5 @@ Tracked as issues, not missing by accident:
 
 - **Attachments past the compose cap** (base64 inflation band, resumable
   `/upload` endpoint): issue #103.
+- **Message insert and import past the JSON cap** (the simple and resumable
+  `/upload` media paths, up to 150 MiB): issue #137.

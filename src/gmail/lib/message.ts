@@ -169,12 +169,15 @@ export function projectDraft(draft: gmail_v1.Schema$Draft): Draft {
 /**
  * Refuse a whole base64url RFC 822 message (the JSON `raw` field of
  * `insert_message` and `import_message`) whose decoded size exceeds the
- * suite's shared transfer ceiling, before anything reaches Gmail.
+ * suite's shared transfer ceiling, before anything reaches Gmail. Both REST
+ * methods also accept media upload up to 150 MiB; that path is deferred to
+ * issue #137, which the error cites.
  */
 export function assertRawMessageWithinCap(raw: string): void {
   assertWithinDownloadCap(Buffer.byteLength(raw, 'base64url'), {
     subject: 'RFC 822 message',
     action: 'decoded message transfers',
+    deferral: 'https://github.com/simiancraft/google-mcp-suite/issues/137',
   });
 }
 
