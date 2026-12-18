@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 11, methods: 57 },
+    counts: { tools: 13, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -58,6 +58,7 @@ describe('gmail operations', () => {
       'delete_smime_info',
       'delete_thread',
       'disable_cse_keypair',
+      'mark_thread_spam',
       'obliterate_cse_keypair',
       'send_draft',
       'send_message',
