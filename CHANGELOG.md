@@ -1,3 +1,13 @@
+## [1.42.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.41.0...v1.42.0) (2026-12-18)
+
+### Features
+
+* **docs:** honor revision preconditions on curated edits ([a5fca5b](https://github.com/simiancraft/google-mcp-suite/commit/a5fca5b2ad3c8119b0f33adc7bfae3b944bfdf5b))
+
+### Documentation
+
+* **docs:** keep merged edit guidance scoped to revision controls ([7bb8f58](https://github.com/simiancraft/google-mcp-suite/commit/7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead))
+
 ## [1.41.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.40.0...v1.41.0) (2026-12-18)
 
 ### Features
