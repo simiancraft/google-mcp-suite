@@ -38,8 +38,11 @@ Cell values move as plain 2D arrays of `string | number | boolean | null`
 through the values operations, and `update_cells` writes structured cell
 content (typed values, notes, formats, rich text runs with links);
 spreadsheet metadata is a lean projection that includes banded ranges,
-ordered row and column groups, and slicers (grid data reads and themes
-are deferred, see [`COVERAGE.md`](./COVERAGE.md)). One caution on writes:
+ordered row and column groups, slicers, drawings, and embedded images.
+Use a drawing's `drawingId` or an image's `embeddedImageId` from
+`get_spreadsheet` as the `objectId` for `update_embedded_object_position`.
+Grid data reads and themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
+One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk
 (`IMPORTRANGE` and friends can exfiltrate sheet data when the spreadsheet is

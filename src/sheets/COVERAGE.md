@@ -203,9 +203,12 @@ rule order; the array position is the index the rule operations take),
 `bandedRanges` (each with an optional ID or output-only reference), ordered
 `rowGroups` and `columnGroups` (total range-and-depth readouts with no ID;
 updates select by both while deletes take only a range), `slicers` (each with
-the required `slicerId` used by `update_slicer_spec`), and `merges` (the
-merged ranges), plus
-the spreadsheet's named ranges. The
+the required `slicerId` used by `update_slicer_spec`), `drawings` (each with
+its `drawingId`), `embeddedImages` (each with its `embeddedImageId`), and
+`merges` (the merged ranges), plus the spreadsheet's named ranges.
+Use either `drawingId` or `embeddedImageId` as the `objectId` for
+`update_embedded_object_position`, `update_embedded_object_border`, or
+`delete_embedded_object`. The
 rule readout keeps its type fields as **open strings** rather than narrowed
 enums: rules are addressed by index, so the readout must be total, and
 dropping a rule over an unrecognized upstream value would silently renumber
@@ -214,7 +217,8 @@ is likewise total at the collection level: every upstream view projects with
 its required ID, and a table-backed view is retained while only its `tableId`
 backing detail is omitted. Connected Sheets sort and filter carrier details
 remain outside the write surface. Plain `spreadsheets.get` returns these
-filters, banded ranges, dimension groups, and slicers directly on each Sheet resource;
+filters, banded ranges, dimension groups, slicers, drawings, and embedded images
+directly on each Sheet resource;
 no grid-data flag is required. Grid data
 (per-cell formatting, validation, notes), themes, and the default
 cell format are not carried; cell values flow through the values operations
