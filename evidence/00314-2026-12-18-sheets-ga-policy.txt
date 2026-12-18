@@ -1,0 +1,151 @@
+c8d96fde1e49250ff79c4fa87c0255b04caa5a4b
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov  (exit 0, selected output)
+src/sheets/operations.test.ts:
+(pass) sheets operations > exposes the full surface (pinned counts)
+(pass) sheets operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [21.65ms]
+(pass) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.05ms]
+(pass) sheets operations > cites the matching reference page on every operation [0.07ms]
+(pass) sheets operations > annotates every operation with the four MCP hints, explicitly [0.06ms]
+(pass) sheets operations > marks exactly the read-only operations [0.02ms]
+(pass) sheets operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) sheets operations > marks exactly the destructive operations [0.01ms]
+(pass) sheets operations > marks exactly the open-world operations [0.02ms]
+
+ 1379 pass
+ 0 fail
+ 20648 expect() calls
+Ran 1379 tests across 337 files. [3.40s]
+Google input and output keys from tools_list, 2026-12-18
+append_values {"spreadsheetId":string,"range":string,"values":[array]} => {"content":{object}}
+batch_clear_values {"spreadsheetId":string,"ranges":[string]} => {"content":{object}}
+copy_sheet_to_another_spreadsheet {"spreadsheetId":string,"sheetId":integer,"destinationSpreadsheetId":string} => {"content":{object}}
+get_spreadsheet {"spreadsheetId":string,"includeGridData":boolean,"fields":[string],"ranges":[string],"commentsIncluded":boolean} => {"content":{object}}
+get_values {"spreadsheetId":string,"range":string} => {"range":string,"values":[array]}
+insert_dimension {"spreadsheetId":string,"sheetId":integer,"dimension":enum (Dimension),"startIndex":integer,"endIndex":integer,"inheritFromBefore":boolean} => {"content":{object}}
+update_formulas {"spreadsheetId":string,"range":string,"formulas":[array]} => {"content":{object}}
+update_spreadsheet {"spreadsheetId":string,"requests":[{object}],"writeControl":{object (WriteControl)}} => {"content":{object}}
+update_values {"spreadsheetId":string,"range":string,"values":[array]} => {"content":{object}}
+Registry comparison and stub trace (GA shapes only)
+readOnlyHint destructiveHint idempotentHint openWorldHint
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_values T F T T vs get_values T F T F
+get_values input spreadsheetId,range,majorDimension,valueRenderOption,dateTimeRenderOption output range,majorDimension,values
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet T F T T vs get_spreadsheet T F T F
+get_spreadsheet input spreadsheetId output spreadsheetId,spreadsheetUrl,properties,sheets,namedRanges
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet F F F T vs insert_dimension,delete_dimension F F F F and F T F F
+insert_dimension input spreadsheetId,range,inheritFromBefore output spreadsheetId
+delete_dimension input spreadsheetId,range output spreadsheetId
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values F F F T vs update_values F F T F
+update_values input spreadsheetId,range,values,majorDimension,valueInputOption,includeValuesInResponse,responseValueRenderOption,responseDateTimeRenderOption output spreadsheetId,updatedRange,updatedRows,updatedColumns,updatedCells,updatedData
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas F F F T vs update_values F F T F
+update_values input spreadsheetId,range,values,majorDimension,valueInputOption,includeValuesInResponse,responseValueRenderOption,responseDateTimeRenderOption output spreadsheetId,updatedRange,updatedRows,updatedColumns,updatedCells,updatedData
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension F F F T vs insert_dimension F F F F
+insert_dimension input spreadsheetId,range,inheritFromBefore output spreadsheetId
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values F F F T vs append_values F F F F
+append_values input spreadsheetId,range,values,majorDimension,valueInputOption,insertDataOption,includeValuesInResponse,responseValueRenderOption,responseDateTimeRenderOption output spreadsheetId,tableRange,updates
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values F F F T vs batch_clear_values F T T F
+batch_clear_values input spreadsheetId,ranges output spreadsheetId,clearedRanges
+https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet F F F T vs copy_sheet F F F F
+copy_sheet input spreadsheetId,sheetId,destinationSpreadsheetId output sheetId,title,index,sheetType,gridProperties,hidden,tabColorStyle
+Rejected each duplicate: get_values, get_spreadsheet, update_values, insert_dimension, append_values, batch_clear_values
+Projected keys using GA placeholders: 85 add_banding, add_chart, add_conditional_format_rule, add_dimension_group, add_filter_view, add_named_range, add_protected_range, add_sheet, add_slicer, append_dimension, append_values, auto_fill, auto_resize_dimensions, batch_clear_values, batch_clear_values_by_data_filter, batch_get_values, batch_get_values_by_data_filter, batch_update_values, batch_update_values_by_data_filter, clear_basic_filter, clear_data_validation, clear_values, copy_paste, copy_sheet, copy_sheet_to_another_spreadsheet, create_developer_metadata, create_spreadsheet, cut_paste, delete_banding, delete_conditional_format_rule, delete_developer_metadata, delete_dimension, delete_dimension_group, delete_duplicates, delete_embedded_object, delete_filter_view, delete_named_range, delete_protected_range, delete_range, delete_sheet, duplicate_filter_view, duplicate_sheet, find_replace, get_developer_metadata, get_spreadsheet, get_values, insert_dimension, insert_range, merge_cells, move_conditional_format_rule, move_dimension, randomize_range, repeat_cell, rest_append_values, rest_batch_clear_values, rest_get_spreadsheet, rest_get_values, rest_insert_dimension, rest_update_values, search_developer_metadata, set_basic_filter, set_data_validation, sort_range, text_to_columns, trim_whitespace, unmerge_cells, update_banding, update_borders, update_cells, update_chart_spec, update_conditional_format_rule, update_developer_metadata, update_dimension_group, update_dimension_properties, update_embedded_object_border, update_embedded_object_position, update_filter_view, update_formulas, update_named_range, update_protected_range, update_sheet_properties, update_slicer_spec, update_spreadsheet, update_spreadsheet_properties, update_values
+{
+  "args": {
+    "spreadsheetId": "s",
+    "range": {
+      "sheetId": 7,
+      "dimension": "ROWS",
+      "startIndex": 2,
+      "endIndex": 4
+    }
+  },
+  "call": {
+    "spreadsheetId": "s",
+    "requestBody": {
+      "requests": [
+        {
+          "insertDimension": {
+            "range": {
+              "sheetId": 7,
+              "dimension": "ROWS",
+              "startIndex": 2,
+              "endIndex": 4
+            }
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "spreadsheetId": "s"
+  },
+  "raw": {
+    "spreadsheetId": "s",
+    "requests": [
+      {
+        "insertDimension": {
+          "range": {
+            "sheetId": 7,
+            "dimension": "ROWS",
+            "startIndex": 2,
+            "endIndex": 4
+          }
+        }
+      }
+    ]
+  },
+  "flat": {
+    "spreadsheetId": "s",
+    "sheetId": 7,
+    "dimension": "ROWS",
+    "startIndex": 2,
+    "endIndex": 4
+  }
+}
+Reproduce from the captured head after bun install --frozen-lockfile. Save the TypeScript below as .proof/check.ts and run these commands from the repository root.
+grep -o "https://developers.google.com/[^)]*tools_list/[a-z_]*" src/sheets/COVERAGE.md | while read -r url; do curl -fsSL "$url" > ".proof/${url##*/}"; done
+bun .proof/check.ts
+import assert from 'node:assert/strict'
+import {methods} from '../src/sheets/methods/registry'
+import {mergeOperations} from '../src/lib/operation'
+const doc=await Bun.file('src/sheets/COVERAGE.md').text()
+const tools={}
+const fields=['readOnlyHint','destructiveHint','idempotentHint','openWorldHint']
+console.log(fields.join(' '))
+for(const row of doc.split('\n').filter(x=>x.startsWith('| [')&&x.includes('tools_list/'))){
+ const [,link,ga,rest,expected]=row.split('|').map(s=>s.trim())
+ const url=link.split('(')[1].slice(0,-1), key=url.split('/').pop()
+ assert(link.includes('`'+key+'`'))
+ const html=await Bun.file('.proof/'+key).text()
+ const hints=['Read Only','Destructive','Idempotent','Open World'].map(h=>({'✅':'T','❌':'F'})[html.match(new RegExp(h+' Hint: ([✅❌])'))[1]]).join(' ')
+ assert.equal(hints,ga)
+ const names=[...rest.matchAll(/`(\w+)`/g)].map(m=>m[1]).filter(n=>n!=='USER_ENTERED')
+ const actual=names.map(n=>fields.map(h=>methods[n].annotations[h]?'T':'F').join(' ')).join(' and ')
+ assert.equal(actual,expected)
+ console.log(url,hints,'vs',names.join(','),actual)
+ for(const n of names) console.log(n,'input',Object.keys(methods[n].schema.input.shape).join(','),'output',Object.keys(methods[n].schema.output.shape).join(','))
+ tools[key]={}
+}
+const keys=Object.keys(tools), overlap=keys.filter(k=>k in methods)
+assert.equal(keys.length,9)
+assert.equal(overlap.length,6)
+for(const k of overlap){
+ assert(doc.includes('| `'+k+'` | `rest_'+k+'` |'))
+ assert.throws(()=>mergeOperations({[k]:{}},methods),/Duplicate operation name/)
+}
+console.log('Rejected each duplicate:',overlap.join(', '))
+const renamed=Object.fromEntries(Object.entries(methods).map(([k,v])=>[overlap.includes(k)?'rest_'+k:k,v]))
+const target=Object.keys(mergeOperations(tools,renamed)).sort()
+assert.equal(target.length,85)
+console.log('Projected keys using GA placeholders:',target.length,target.join(', '))
+const range=JSON.parse(doc.match(/let `r` be `(.*?)`/)[1])
+const op=methods.insert_dimension
+let call
+const args=op.schema.input.parse({spreadsheetId:'s',range})
+const result=op.schema.output.parse(await op.handler({spreadsheets:{batchUpdate:async p=>{call=p;return {data:{replies:[{}]}}}}},args))
+assert.deepEqual(result,{spreadsheetId:'s'})
+const raw={spreadsheetId:'s',requests:[{insertDimension:{range}}]}
+assert.deepEqual(JSON.parse(JSON.stringify(call)),{spreadsheetId:'s',requestBody:{requests:raw.requests}})
+assert.equal(range.endIndex-range.startIndex,2)
+console.log(JSON.stringify({args,call,result,raw,flat:{spreadsheetId:'s',...range}},null,2))
