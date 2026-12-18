@@ -20,10 +20,57 @@ function fakeDocs(
 }
 
 describe('insert_text', () => {
+  it.each([
+    [
+      { tabId: 't.2', segmentId: 'h1', index: 0 },
+      { location: { tabId: 't.2', segmentId: 'h1', index: 0 } },
+    ],
+    [
+      { tabId: 't.2', segmentId: 'h1' },
+      { endOfSegmentLocation: { tabId: 't.2', segmentId: 'h1' } },
+    ],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ documentId: 'D1', text: 'Hello', ...address });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([
+      { insertText: { text: 'Hello', ...expected } },
+    ]);
+    schema.output.parse(result);
+  });
+
+  it('keeps suggestion mode on the batch when appending to a specific tab', async () => {
+    const captured: Captured = {};
+    const suggestionResponse = { createdSuggestionIds: ['s1'] };
+    const args = schema.input.parse({
+      documentId: 'D1',
+      text: 'Notes',
+      tabId: 't.2',
+      writeControl: { writeMode: 'SUGGEST' },
+    });
+    const result = await handler(
+      fakeDocs(captured, { suggestionResponses: [suggestionResponse] }),
+      args,
+    );
+    expect(captured.params).toEqual({
+      documentId: 'D1',
+      requestBody: {
+        writeControl: { writeMode: 'SUGGEST' },
+        requests: [{ insertText: { text: 'Notes', endOfSegmentLocation: { tabId: 't.2' } } }],
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({ documentId: 'D1', suggestionResponse });
+  });
+
   it('appends at the end of the body when no index is given', async () => {
     const captured: Captured = {};
+    const suggestionResponse = { createdSuggestionIds: ['s1'], deletedSuggestionIds: [] };
     const result = await handler(
-      fakeDocs(captured, { documentId: 'D1', writeControl: { requiredRevisionId: 'rev-2' } }),
+      fakeDocs(captured, {
+        documentId: 'D1',
+        suggestionResponses: [suggestionResponse],
+        writeControl: { requiredRevisionId: 'rev-2' },
+      }),
       { documentId: 'D1', text: 'Hello.\n' },
     );
     expect(captured.params).toEqual({
@@ -32,8 +79,11 @@ describe('insert_text', () => {
         requests: [{ insertText: { endOfSegmentLocation: {}, text: 'Hello.\n' } }],
       },
     });
-    expect(result).toEqual({ documentId: 'D1', revisionId: 'rev-2' });
-    expect(() => schema.output.parse(result)).not.toThrow();
+    expect(schema.output.parse(result)).toEqual({
+      documentId: 'D1',
+      revisionId: 'rev-2',
+      suggestionResponse,
+    });
   });
 
   it('inserts at an explicit index', async () => {

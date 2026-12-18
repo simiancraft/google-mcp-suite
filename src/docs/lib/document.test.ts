@@ -16,7 +16,16 @@ describe('projectStructuralElement', () => {
           ],
         },
       }),
-    ).toEqual({ startIndex: 1, endIndex: 10, type: 'paragraph', text: 'one \uFFFCtwo\n' });
+    ).toEqual({
+      startIndex: 1,
+      endIndex: 10,
+      type: 'paragraph',
+      text: 'one \uFFFCtwo\n',
+      textRuns: [
+        { startIndex: 1, endIndex: 5, content: 'one ' },
+        { startIndex: 6, endIndex: 10, content: 'two\n' },
+      ],
+    });
   });
 
   it('keeps text length equal to the index span around placeholders', () => {
@@ -98,7 +107,15 @@ describe('projectStructuralElement', () => {
             {
               startIndex: 7,
               endIndex: 12,
-              content: [{ startIndex: 8, endIndex: 12, type: 'paragraph', text: 'one\n' }],
+              content: [
+                {
+                  startIndex: 8,
+                  endIndex: 12,
+                  type: 'paragraph',
+                  text: 'one\n',
+                  textRuns: [{ startIndex: 8, endIndex: 12, content: 'one\n' }],
+                },
+              ],
             },
             {
               startIndex: 12,
@@ -163,12 +180,30 @@ describe('projectDocument', () => {
     });
     expect(projected.headers).toEqual({
       'kix.h1': {
-        content: [{ startIndex: 0, endIndex: 12, type: 'paragraph', text: 'Page header\n' }],
+        content: [
+          {
+            startIndex: 0,
+            endIndex: 12,
+            type: 'paragraph',
+            text: 'Page header\n',
+            textRuns: [{ startIndex: 0, endIndex: 12, content: 'Page header\n' }],
+          },
+        ],
       },
     });
     expect(projected.footers).toEqual({ 'kix.f1': { content: [] } });
     expect(projected.footnotes).toEqual({
-      'kix.fn1': { content: [{ startIndex: 0, endIndex: 2, type: 'paragraph', text: ' \n' }] },
+      'kix.fn1': {
+        content: [
+          {
+            startIndex: 0,
+            endIndex: 2,
+            type: 'paragraph',
+            text: ' \n',
+            textRuns: [{ startIndex: 0, endIndex: 2, content: ' \n' }],
+          },
+        ],
+      },
     });
   });
 
@@ -178,4 +213,80 @@ describe('projectDocument', () => {
     expect(projected.footers).toBeUndefined();
     expect(projected.footnotes).toBeUndefined();
   });
+});
+
+it('keeps definitions without suggestions scoped to their child tab', () => {
+  const result = projectDocument({
+    tabs: [
+      {
+        childTabs: [
+          {
+            documentTab: {
+              dropdownDefinitions: {
+                'kix.child': {
+                  dropdownDefinitionId: 'kix.child',
+                  dropdownDefinitionProperties: {
+                    title: null,
+                    options: [
+                      { displayValue: 'Yes', textStyle: { backgroundColor: {} } },
+                      { displayValue: 'No' },
+                    ],
+                  },
+                  suggestedDropdownDefinitionPropertiesChanges: null,
+                },
+              },
+            },
+          },
+        ],
+      },
+    ],
+  });
+  expect(result.tabs?.[0]?.childTabs?.[0]?.documentTab?.dropdownDefinitions).toEqual({
+    'kix.child': {
+      dropdownDefinitionId: 'kix.child',
+      dropdownDefinitionProperties: {
+        options: [
+          { displayValue: 'Yes', textStyle: { backgroundColor: {} } },
+          { displayValue: 'No' },
+        ],
+      },
+    },
+  });
+});
+
+it('reads partial page layout, paragraph borders, tab stops, and linked text', () => {
+  const textStyle = {
+    weightedFontFamily: { fontFamily: 'Arial', weight: 500 },
+    link: { heading: { id: 'h1', tabId: 't1' } },
+    foregroundColor: { color: { rgbColor: { blue: 1 } } },
+  };
+  const projected = projectDocument({
+    documentStyle: {
+      documentFormat: { documentMode: 'PAGES' },
+      pageSize: { width: { magnitude: 612, unit: 'PT' } },
+    },
+    body: {
+      content: [
+        {
+          paragraph: {
+            paragraphStyle: {
+              borderTop: { width: { magnitude: 1, unit: 'PT' }, dashStyle: 'DOT' },
+              tabStops: [{ alignment: 'END', offset: { magnitude: 72, unit: 'PT' } }],
+            },
+            elements: [{ startIndex: 1, endIndex: 5, textRun: { content: 'Link', textStyle } }],
+          },
+        },
+      ],
+    },
+  });
+  expect(projected.documentStyle).toEqual({
+    documentFormat: { documentMode: 'PAGES' },
+    pageSize: { width: 612 },
+  });
+  const block = StructuralElement.parse(projected.content?.[0]);
+  expect(block.paragraphStyle).toEqual({
+    borderTop: { width: 1, dashStyle: 'DOT' },
+    tabStops: [{ alignment: 'END', offset: 72 }],
+  });
+  expect(block.textRuns?.[0]?.textStyle).toEqual(textStyle);
 });

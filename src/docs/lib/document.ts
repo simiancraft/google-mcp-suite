@@ -5,6 +5,13 @@ import type {
   TableCellElement,
   TableRowElement,
 } from '../entities/StructuralElement.js';
+import {
+  projectColor,
+  projectDocumentStyle,
+  projectNamedStyles,
+  projectParagraphStyle,
+  projectTextStyle,
+} from './readStyle.js';
 
 /**
  * Concatenate a paragraph's elements into index-faithful text: text runs
@@ -13,16 +20,31 @@ import type {
  * `text.length` always equals `endIndex - startIndex` and offsets into the
  * text can be added to `startIndex` to target edits.
  */
-function paragraphText(paragraph: docs_v1.Schema$Paragraph): string {
-  return (paragraph.elements ?? [])
-    .map((element) => {
-      if (element.textRun) {
-        return element.textRun.content ?? '';
-      }
+function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
+  const textRuns: NonNullable<StructuralElement['textRuns']> = [];
+  let text = '';
+  let cursor = start;
+  for (const element of paragraph.elements ?? []) {
+    const startIndex = element.startIndex ?? cursor;
+    if (element.textRun) {
+      const content = element.textRun.content ?? '';
+      const endIndex =
+        element.endIndex ?? (startIndex === undefined ? undefined : startIndex + content.length);
+      textRuns.push({
+        startIndex,
+        endIndex,
+        content,
+        textStyle: projectTextStyle(element.textRun.textStyle),
+      });
+      text += content;
+      cursor = endIndex;
+    } else {
       const span = (element.endIndex ?? 0) - (element.startIndex ?? 0);
-      return span > 0 ? '\uFFFC'.repeat(span) : '';
-    })
-    .join('');
+      if (span > 0) text += '\uFFFC'.repeat(span);
+      cursor = element.endIndex ?? startIndex;
+    }
+  }
+  return { text, textRuns, paragraphStyle: projectParagraphStyle(paragraph.paragraphStyle) };
 }
 
 /** Project one REST table cell: indices plus its content, recursively. */
@@ -59,7 +81,7 @@ export function projectStructuralElement(
     endIndex: element.endIndex ?? undefined,
   };
   if (element.paragraph) {
-    return { ...base, type: 'paragraph', text: paragraphText(element.paragraph) };
+    return { ...base, type: 'paragraph', ...projectParagraph(element.paragraph, base.startIndex) };
   }
   if (element.table) {
     return {
@@ -99,8 +121,62 @@ function projectSegments(
       );
 }
 
+function projectProperties(value?: docs_v1.Schema$DropdownDefinitionProperties) {
+  if (!value) return undefined;
+  return {
+    title: value.title ?? undefined,
+    options: value.options?.map(({ optionId, displayValue, textStyle }) => ({
+      optionId: optionId ?? undefined,
+      displayValue: displayValue ?? undefined,
+      textStyle: textStyle && {
+        foregroundColor: projectColor(textStyle.foregroundColor),
+        backgroundColor: projectColor(textStyle.backgroundColor),
+      },
+    })),
+  };
+}
+
+function projectDefinition(definition: docs_v1.Schema$DropdownDefinition) {
+  const changes = definition.suggestedDropdownDefinitionPropertiesChanges;
+  return {
+    dropdownDefinitionId: definition.dropdownDefinitionId ?? undefined,
+    dropdownDefinitionProperties: projectProperties(definition.dropdownDefinitionProperties),
+    suggestedInsertionId: definition.suggestedInsertionId ?? undefined,
+    suggestedDeletionId: definition.suggestedDeletionId ?? undefined,
+    suggestedDropdownDefinitionPropertiesChanges: changes
+      ? Object.fromEntries(
+          Object.entries(changes).map(([id, change]) => {
+            const state = change.dropdownDefinitionPropertiesSuggestionState;
+            return [
+              id,
+              {
+                dropdownDefinitionProperties: projectProperties(
+                  change.dropdownDefinitionProperties,
+                ),
+                dropdownDefinitionPropertiesSuggestionState: state && {
+                  titleSuggested: state.titleSuggested ?? undefined,
+                  optionsSuggested: state.optionsSuggested ?? undefined,
+                },
+              },
+            ];
+          }),
+        )
+      : undefined,
+  };
+}
+
 function projectContent(data: docs_v1.Schema$DocumentTab): DocumentContent {
   return {
+    documentStyle: projectDocumentStyle(data.documentStyle),
+    namedStyles: projectNamedStyles(data.namedStyles),
+    ...(data.dropdownDefinitions && {
+      dropdownDefinitions: Object.fromEntries(
+        Object.entries(data.dropdownDefinitions).map(([id, definition]) => [
+          id,
+          projectDefinition(definition),
+        ]),
+      ),
+    }),
     content: data.body?.content ? data.body.content.map(projectStructuralElement) : undefined,
     headers: projectSegments(data.headers ?? undefined),
     footers: projectSegments(data.footers ?? undefined),

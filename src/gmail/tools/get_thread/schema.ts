@@ -8,7 +8,7 @@ export const schema = {
       .enum(['MESSAGE_FORMAT_UNSPECIFIED', 'MINIMAL', 'FULL_CONTENT'])
       .optional()
       .describe(
-        'MINIMAL returns headers and snippet only; FULL_CONTENT (the default) adds bodies and attachment ids.',
+        'MINIMAL returns message metadata and snippets. FULL_CONTENT (the default) adds bodies, attachment IDs, and attachment metadata.',
       ),
   }),
   output: Thread,

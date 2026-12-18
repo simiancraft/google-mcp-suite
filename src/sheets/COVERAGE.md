@@ -11,12 +11,13 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Methods: REST reference (`methods/`, 76 operations)
+## Methods: REST reference (`methods/`, 81 operations)
 
 | Resource | Implemented |
 |----------|-------------|
 | spreadsheets | `get_spreadsheet`, `create_spreadsheet`, `update_spreadsheet_properties` |
 | spreadsheets (layout and dimensions) | `insert_dimension`, `delete_dimension` ⚠️, `auto_resize_dimensions`, `update_dimension_properties`, `move_dimension`, `append_dimension`, `add_dimension_group`, `update_dimension_group`, `delete_dimension_group` ⚠️ |
+| spreadsheets (comments) | `insert_comment`, `add_comment_reply`, `update_comment_post`, `delete_comment` ⚠️, `delete_comment_reply` ⚠️ |
 | spreadsheets (named ranges) | `add_named_range`, `update_named_range`, `delete_named_range` ⚠️ |
 | spreadsheets (formatting) | `repeat_cell`, `update_borders` |
 | spreadsheets (banding) | `add_banding`, `update_banding`, `delete_banding` ⚠️ |
@@ -33,13 +34,12 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 | spreadsheets.sheets | `copy_sheet`, `add_sheet`, `delete_sheet` ⚠️, `duplicate_sheet`, `update_sheet_properties` ⚠️ |
 
 The batchUpdate-backed operations (`update_spreadsheet_properties` plus the
-sheet management, layout and dimension, named-range, developer-metadata,
+sheet management, layout and dimension, comment, named-range, developer-metadata,
 formatting, banding,
 cell-content, sorting, filter, data-operation, conditional-format,
 data-validation, protected-range, embedded-object, and slicer rows)
-are a curated subset of `spreadsheets.batchUpdate`'s 69 request types (the
-reference page's request anchors, counted 2026-07-18; issue
-#27): each is one purpose-named operation wrapping exactly one request, cited
+are a curated subset of `spreadsheets.batchUpdate`'s 74 request types.
+Each is one purpose-named operation wrapping exactly one request, cited
 to that request type's anchor on the batchUpdate reference page. Two pages
 split into more than one operation where the halves' annotations differ, the
 same split Drive's `files/update` page gets: `SetDataValidationRequest` is
@@ -206,6 +206,10 @@ updates select by both while deletes take only a range), `slicers` (each with
 the required `slicerId` used by `update_slicer_spec`), `drawings` (each with
 its `drawingId`), `embeddedImages` (each with its `embeddedImageId`), and
 `merges` (the merged ranges), plus the spreadsheet's named ranges.
+Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
+`COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
+holds threads with their head posts, replies, IDs, and authors. Each sheet's
+`commentAnchors` links threads by `anchorId` to a zero-based grid range.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
@@ -233,7 +237,7 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
 ## Intentionally not exposed
 
 - **`spreadsheets.batchUpdate` as a raw passthrough**: one endpoint whose
-  body is a union of 69 request types (sheet management, formatting, charts,
+  body is a union of 74 request types (sheet management, formatting, charts,
   filters, ...). Transcribing the union does not fit the
   documentation-driven pattern; instead a curated subset ships as the
   purpose-named operations above (issue #27). What remains is excluded by
@@ -282,7 +286,7 @@ Tracked as issues, not missing by accident:
 
 ## Planned Sheets MCP integration (#76)
 
-None of the nine GA tools below ships here yet. The baseline is the 76
+None of the nine GA tools below ships here yet. The baseline is the 81
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths

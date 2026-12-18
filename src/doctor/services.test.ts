@@ -23,6 +23,15 @@ describe('scopeRegistryDrift', () => {
 });
 
 describe('SERVICES registration', () => {
+  it('attributes the presentations scope to the planned Slides API', () => {
+    expect(SERVICES.find((service) => service.name === 'slides')).toEqual({
+      name: 'slides',
+      api: 'slides.googleapis.com',
+      scopes: ['https://www.googleapis.com/auth/presentations'],
+      implemented: false,
+    });
+  });
+
   it('every implemented service has a live probe', () => {
     for (const service of SERVICES.filter((s) => s.implemented)) {
       expect(service.probe, `${service.name} is implemented but has no probe`).toBeDefined();

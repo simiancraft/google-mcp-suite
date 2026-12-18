@@ -7,20 +7,25 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 10 of 10)
+## Tools: the MCP toolset (`tools/`, 15 of 30)
 
-Every tool on the MCP reference is implemented (`tools/`). Each `schema.ts` cites
-its page.
+Each registered tool cites its MCP reference page in `index.ts`.
 
-`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `list_labels`,
-`create_label`, `label_message`, `label_thread`, `unlabel_message` ⚠️,
-`unlabel_thread` ⚠️.
+`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `forward`, `list_labels`,
+`create_label`, `label_message`, `update_message_labels`, `label_thread`, `unlabel_message` ⚠️,
+`unlabel_thread` ⚠️, `mark_thread_spam`, and `unmark_thread_spam`.
 
 Each tool also transcribes the Tool Annotations published on its MCP page,
 with one corrected deviation: `list_drafts`' page marks all four hints false
 (not even read-only), contradicting its sibling lists (`list_labels`,
 `search_threads`); a list cannot modify the account, so it is annotated
 read-only here.
+
+`label_message`, `unlabel_message`, `label_thread`, and `unlabel_thread` match
+the GA inputs and all four annotation hints. Their GA responses have no fields,
+so the tools discard the REST `modify` response and return `{}` on success.
+Label IDs pass through to Gmail for validation, including restrictions on
+removing system labels such as `SPAM`.
 
 ## Methods: REST reference (`methods/`, 57)
 
@@ -198,16 +203,29 @@ restriction.
 
 ### Extension beyond the documented projection
 
-`Message` and `Thread` expose optional REST `historyId` fields because these
-are the documented bootstrap for `history.list`. Missing or null values are
+GA `Message` and the extended `Thread` expose optional REST `historyId` fields
+for bootstrapping `history.list`. Missing or null values are
 omitted. `get_profile` also exposes the current mailbox checkpoint, alongside
 the email address and message and thread counts. Its shared `fetchProfile`
 helper is uncached so checkpoints remain fresh; `senderAddress` retains only
 its existing per-client cache of the stable email address.
 
-The `Message` and `Draft` shapes carry **both** `plaintextBody` and `htmlBody`
-(Google's MCP projection documents only `plaintextBody`). Both are extracted from
-the MIME tree.
+The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread)
+matches all four tool hints. The current MINIMAL view projects metadata and
+snippets. FULL_CONTENT remains the default and adds both body formats and
+attachment details. The additional formats and Thread changes belong to #205.
+Draft also extracts both bodies from MIME.
+
+[REST messages](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages)
+can be sparse, so only the message ID is required. Missing recipient headers
+are omitted, while an explicitly empty list yields `[]`. Attachment metadata
+uses the MIME part fields available, including named inline files without a
+download ID. Only supplied IDs appear in `attachmentIds`. The message link uses
+the same ID-based Gmail URL as `send_message`. We retain the original RFC 5322
+Date header instead of converting to GA UTC to preserve the sender's offset
+and nonstandard dates. No current Message read requests RAW, so `raw` stays
+absent. REST provides no forwarded Gmail `originalMessageId`, which cannot
+be inferred from an Internet Message-ID or reply headers.
 
 `sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
 objects (`{ name?, address }`), not bare strings, so callers can act on the

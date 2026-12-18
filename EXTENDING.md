@@ -127,8 +127,8 @@ Google's MCP toolsets for Gmail, Calendar, Drive, Docs, Sheets, Slides, Tasks,
 and Chat reached [general availability](https://developers.google.com/workspace/release-notes)
 on 2026-11-24. People remains in Developer Preview.
 
-Sheets and Docs shipped before their MCP toolsets were available. Both remain
-**methods-only** in this suite. They have no `tools/` folder, `service.ts` defines
+Docs combines the MCP tool `read_doc` with REST methods. Sheets remains
+**methods-only** in this suite. It has no `tools/` folder, `service.ts` defines
 `mergeOperations(methods)`, and `capabilities.ts` renders a single
 `REST Method` section. The service's COVERAGE.md leads with why.
 

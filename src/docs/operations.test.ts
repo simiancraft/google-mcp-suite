@@ -3,17 +3,23 @@ import type { docs_v1 } from '@googleapis/docs';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
+import { tools } from './tools/registry.js';
 
 describe('docs operations', () => {
   pinOperationSurface({
     moduleUrl: import.meta.url,
     capabilitiesTitle: 'Docs capabilities',
     instructions,
-    groups: [{ kind: 'REST Method', operations: methods }],
+    groups: [
+      { kind: 'MCP Tool', operations: tools },
+      { kind: 'REST Method', operations: methods },
+    ],
+    toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 43 },
-    readOnly: ['get_document'],
+    counts: { tools: 1, methods: 47 },
+    readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'delete_dropdown_definition',
       'delete_tab',
       'delete_content_range',
       'delete_footer',
@@ -29,10 +35,11 @@ describe('docs operations', () => {
       'replace_named_range_content',
       'unmerge_table_cells',
     ],
-    openWorld: ['insert_inline_image', 'replace_image'],
+    openWorld: ['insert_inline_image', 'read_doc', 'replace_image'],
     nonIdempotent: [
       'add_document_tab',
       'create_document',
+      'create_dropdown_definition',
       'create_footer',
       'create_footnote',
       'create_header',
@@ -56,13 +63,23 @@ describe('docs operations', () => {
   });
 });
 
-describe('curated revision controls', () => {
+describe('curated write controls', () => {
   const range = { startIndex: 1, endIndex: 3 };
   const tableStartLocation = { index: 1 };
   const tableCellLocation = { tableStartLocation, rowIndex: 0, columnIndex: 0 };
   const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
   const uri = 'https://example.com/image.png';
   const edits = {
+    delete_dropdown_definition: { dropdownDefinitionId: 'kix.ab' },
+    update_dropdown_definition_properties: {
+      dropdownDefinitionId: 'kix.ab',
+      dropdownDefinitionProperties: { title: 'Status' },
+    },
+    create_dropdown_definition: {
+      dropdownDefinition: {
+        dropdownDefinitionProperties: { options: [{ displayValue: 'A' }, { displayValue: 'B' }] },
+      },
+    },
     add_document_tab: {},
     create_footer: { type: 'DEFAULT' },
     create_footnote: {},
@@ -112,18 +129,37 @@ describe('curated revision controls', () => {
       tableRowStyle: { tableHeader: true },
     },
     update_text_style: { range, textStyle: { bold: true } },
-  } satisfies Record<Exclude<keyof typeof methods, 'get_document' | 'create_document'>, object>;
+  } satisfies Record<
+    Exclude<keyof typeof methods, 'get_document' | 'get_document_suggestions' | 'create_document'>,
+    object
+  >;
 
   for (const name of Object.keys(edits) as (keyof typeof edits)[]) {
-    it(`${name} forwards exactly one revision control beside requests`, async () => {
+    it(`${name} forwards write controls beside requests`, async () => {
       const { schema, handler } = methods[name];
       const input = { documentId: 'D1', ...edits[name] };
       const required = { requiredRevisionId: 'rev-1' };
       const target = { targetRevisionId: 'rev-1' };
-      for (const writeControl of [{}, { ...required, ...target }, { requiredRevisionId: '' }]) {
+      for (const writeControl of [
+        {},
+        { ...required, ...target },
+        { requiredRevisionId: '' },
+        { writeMode: 'INVALID' },
+        { ...required, ...target, writeMode: 'SUGGEST' },
+      ]) {
         expect(schema.input.safeParse({ ...input, writeControl }).success).toBe(false);
       }
-      for (const writeControl of [undefined, required, target]) {
+      let requests: docs_v1.Schema$Request[] = [];
+      for (const writeControl of [
+        undefined,
+        required,
+        target,
+        { writeMode: 'WRITE_MODE_UNSPECIFIED' },
+        { writeMode: 'EDIT' },
+        { writeMode: 'SUGGEST' },
+        { ...required, writeMode: 'SUGGEST' },
+        { ...target, writeMode: 'SUGGEST' },
+      ]) {
         const args = schema.input.parse(writeControl ? { ...input, writeControl } : input);
         const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
         const docs = {
@@ -132,7 +168,9 @@ describe('curated revision controls', () => {
               calls.push(params);
               return {
                 data: {
-                  commentUpdateState: 'NO_UPDATES_REQUESTED',
+                  commentUpdateState:
+                    name === 'insert_comment' ? 'ALL_SAVED' : 'NO_UPDATES_REQUESTED',
+                  suggestionResponses: [{ createdSuggestionIds: ['s1'] }],
                   writeControl: { requiredRevisionId: 'rev-2' },
                 },
               };
@@ -140,14 +178,95 @@ describe('curated revision controls', () => {
           },
         } as unknown as docs_v1.Docs;
         const result = await handler(docs, args as never);
-        expect(schema.output.parse(result).revisionId).toBe('rev-2');
-        if (name !== 'insert_comment') expect(result).not.toHaveProperty('commentUpdateState');
+        const receipt = schema.output.parse(result);
+        expect(receipt.revisionId).toBe('rev-2');
+        expect(receipt.suggestionResponse).toEqual({ createdSuggestionIds: ['s1'] });
+        if (name === 'insert_comment') {
+          expect(receipt).toHaveProperty('commentUpdateState', 'ALL_SAVED');
+        } else {
+          expect(result).not.toHaveProperty('commentUpdateState');
+        }
         expect(calls).toHaveLength(1);
         const body = calls[0]?.requestBody;
         expect(body?.requests).toHaveLength(1);
-        if (writeControl) expect(body?.writeControl).toEqual(writeControl);
-        else expect(body).not.toHaveProperty('writeControl');
+        if (!writeControl && body?.requests) requests = body.requests;
+        expect(calls[0]).toStrictEqual({
+          documentId: 'D1',
+          requestBody: { requests, ...(writeControl && { writeControl }) },
+        });
       }
     });
   }
+});
+
+it('manages a dropdown option set in one tab using the returned definition ID', async () => {
+  const documentId = 'doc';
+  const tabId = 't.2';
+  const dropdownDefinitionId = 'kix.created_207';
+  const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
+  const docs = {
+    documents: {
+      batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
+        calls.push(params);
+        return {
+          data: {
+            replies:
+              calls.length === 1
+                ? [{ createDropdownDefinition: { dropdownDefinition: { dropdownDefinitionId } } }]
+                : [{}],
+            writeControl: { requiredRevisionId: `rev-${calls.length}` },
+          },
+        };
+      },
+    },
+  } as unknown as docs_v1.Docs;
+  const create = methods.create_dropdown_definition;
+  const keep = {
+    optionId: 'dropdownItem.done',
+    displayValue: 'Done',
+    textStyle: { foregroundColor: { color: { rgbColor: { green: 1 } } } },
+  };
+  const dropdownDefinition = {
+    dropdownDefinitionProperties: {
+      title: 'Status',
+      options: [{ optionId: 'dropdownItem.open', displayValue: 'Open' }, keep],
+    },
+  };
+  const created = create.schema.output.parse(
+    await create.handler(
+      docs,
+      create.schema.input.parse({ documentId, tabId, dropdownDefinition }),
+    ),
+  );
+  expect(created).toStrictEqual({ documentId, revisionId: 'rev-1', dropdownDefinitionId });
+  const target = { tabId, dropdownDefinitionId: created.dropdownDefinitionId };
+  const update = methods.update_dropdown_definition_properties;
+  const changes = {
+    dropdownDefinitionProperties: { options: [keep, { displayValue: 'Closed' }] },
+    selectedOptionIdReplacements: { 'dropdownItem.open': 'dropdownItem.done' },
+  };
+  const updated = update.schema.output.parse(
+    await update.handler(docs, update.schema.input.parse({ documentId, ...target, ...changes })),
+  );
+  expect(updated).toStrictEqual({ documentId, revisionId: 'rev-2' });
+  const remove = methods.delete_dropdown_definition;
+  const deleted = remove.schema.output.parse(
+    await remove.handler(docs, remove.schema.input.parse({ documentId, ...target })),
+  );
+  expect(deleted).toStrictEqual({ documentId, revisionId: 'rev-3' });
+  expect(calls).toStrictEqual([
+    {
+      documentId,
+      requestBody: { requests: [{ createDropdownDefinition: { tabId, dropdownDefinition } }] },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          { updateDropdownDefinitionProperties: { ...target, ...changes, fields: 'options' } },
+        ],
+      },
+    },
+    { documentId, requestBody: { requests: [{ deleteDropdownDefinition: target }] } },
+  ]);
 });

@@ -7,7 +7,7 @@ import path from 'node:path';
 // network call. The response holders are read at call time, so each test can
 // vary the response. Note: mock.module patches the module registry
 // process-wide for the test run, so a future test file that value-imports
-// @googleapis/{gmail,calendar,sheets,docs} may receive these mocks depending on
+// @googleapis/{gmail,calendar,sheets,docs,drive} may receive these mocks depending on
 // file order; keep value-level imports of those modules out of other tests.
 let profile: { emailAddress?: string } = {};
 mock.module('@googleapis/gmail', () => ({
@@ -33,7 +33,7 @@ mock.module('@googleapis/docs', () => ({
 
 let aboutUser: { emailAddress?: string } = {};
 mock.module('@googleapis/drive', () => ({
-  drive: () => ({ about: { get: async () => ({ data: { user: aboutUser } }) } }),
+  drive: () => ({ comments: {}, about: { get: async () => ({ data: { user: aboutUser } }) } }),
 }));
 
 let sampleSpreadsheet: { properties?: { title?: string } } = {};

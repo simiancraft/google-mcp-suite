@@ -18,12 +18,12 @@ export async function handler(
   for (const [group, style] of Object.entries(styles)) {
     fields.push(group, ...Object.keys(style).map((key) => `${group}.${key}`));
   }
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     updateNamedStyle: forGoogle({
       tabId: args.tabId,
       namedStyle: { namedStyleType: args.namedStyleType, ...styles },
       fields: fields.join(','),
     }),
   });
-  return { documentId, revisionId };
+  return receipt;
 }

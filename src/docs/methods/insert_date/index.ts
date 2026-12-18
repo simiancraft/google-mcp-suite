@@ -5,7 +5,7 @@ import { schema } from './schema.js';
 /** One InsertDateRequest applied via `documents.batchUpdate` (the curated subset; issue #35). */
 export const insert_date = docsOperation({
   description:
-    'Insert a date element at a UTF-16 index or append it to the body, header, or footer.',
+    'Insert a date element at a UTF-16 index or append it to the body, header, or footer. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
