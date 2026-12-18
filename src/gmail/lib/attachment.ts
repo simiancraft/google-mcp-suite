@@ -1,7 +1,8 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
-import { assertWithinCap, capLabel } from '../../lib/limits.js';
+import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
+import type { Attachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
 import { headerParamSafe } from './headers.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
@@ -74,6 +75,37 @@ export type MimeAttachment = {
 /** Fold a base64 string to 76-character CRLF-separated lines (RFC 2045 §6.8). */
 export function foldBase64(base64: string): string {
   return base64.match(/.{1,76}/g)?.join('\r\n') ?? '';
+}
+
+export function mimeAttachments(files: Attachment[] = []): MimeAttachment[] {
+  assertWithinCap(
+    files.reduce((sum, file) => sum + Buffer.byteLength(file.content, 'base64'), 0),
+    {
+      limit: MAX_DOWNLOAD_BYTES,
+      subject: 'Combined attachment size',
+      action: 'message attachments',
+    },
+  );
+
+  return files.map((file) => ({
+    filename: file.filename ?? '',
+    contentType: file.mimeType,
+    data: foldBase64(file.content),
+    inline: file.inline,
+  }));
+}
+
+export function inlineImages(htmlBody: string | undefined, attachments?: Attachment[]) {
+  return htmlBody?.replace(/<img\b(?:[^"'>]|"[^"]*"|'[^']*')*>/gi, (tag) => {
+    const attributes = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(attributes)) {
+      if (name?.toLowerCase() === 'src') {
+        const match = /^cid:att(0|[1-9]\d*)$/i.exec(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+        return match && attachments?.[Number(match[1])]?.inline ? tag : '';
+      }
+    }
+    return '';
+  });
 }
 
 const CAP_OPTIONS = {
