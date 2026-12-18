@@ -7,9 +7,26 @@ import {
   projectMessage,
   resolveReplyContext,
 } from './message.js';
+import { encodeQuotedPrintable } from './quoted-printable.js';
 
 const decode = (raw: string) => Buffer.from(raw, 'base64url').toString('utf8');
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
+
+/**
+ * The quoted-printable body of a message's text part of the given type, as
+ * emitted (still encoded); undefined when there is no such part.
+ */
+function textPart(message: string, type: 'text/plain' | 'text/html'): string | undefined {
+  const part = new RegExp(
+    `Content-Type: ${type}; charset=UTF-8\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\n([\\s\\S]*?)(?:\r\n\r\n--|$)`,
+  );
+  return message.match(part)?.[1];
+}
+
+/** The longest line of a message, in octets. */
+function longestLine(message: string): number {
+  return Math.max(...message.split('\r\n').map((line) => Buffer.byteLength(line)));
+}
 
 describe('plainTextToHtml', () => {
   it.each([
@@ -33,11 +50,32 @@ describe('buildRawMessage', () => {
     const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', body: 'a\n\nb' }));
     expect(out).toContain('From: <me@example.com>');
     expect(out).toContain('a@b.com');
-    expect(out).toContain('Content-Type: text/plain');
     expect(out).toContain('Content-Type: multipart/alternative');
-    expect(out).toContain('Content-Type: text/html');
-    expect(out).toContain('\r\na\n\nb\r\n');
-    expect(out).toContain('<p>a</p><p>b</p>');
+    expect(textPart(out, 'text/plain')).toBe('a\r\n\r\nb');
+    expect(textPart(out, 'text/html')).toBe('<p>a</p><p>b</p>');
+  });
+
+  // RFC 5322 §2.1.1 caps a line at 998 octets; quoted-printable keeps every
+  // body line within 76, whatever the input.
+  const paragraph = Array.from({ length: 1000 }, (_, i) => `word${i % 10}`).join(' ');
+  const url = `https://example.com/${'a1b2c3d4'.repeat(400)}?q=1&r=2`;
+  it.each([
+    ['a single 5,000-character paragraph with spaces', paragraph.slice(0, 5000)],
+    ['a long line with no spaces (a URL)', `See ${url}\n${url}`],
+    ['non-ASCII text', `Grüße aus Köln, 日本語のテキスト, emoji 🎉\n${'日本語'.repeat(500)}`],
+  ])('keeps every line within 76 octets: %s', (_, body) => {
+    expect(paragraph.slice(0, 5000)).toHaveLength(5000);
+    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', body }));
+    expect(longestLine(out)).toBeLessThanOrEqual(76);
+    expect(textPart(out, 'text/plain')).toBe(encodeQuotedPrintable(body));
+    expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(plainTextToHtml(body)));
+  });
+
+  it('keeps a long supplied htmlBody within 76 octets per line', () => {
+    const htmlBody = `<p>${'x'.repeat(5000)}</p>`;
+    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', htmlBody }));
+    expect(longestLine(out)).toBeLessThanOrEqual(76);
+    expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(htmlBody));
   });
 
   it('keeps an omitted body as a single empty plain-text part', () => {
@@ -48,11 +86,10 @@ describe('buildRawMessage', () => {
   });
 
   it.each(['', '<p title="a & b">  Hello &amp; goodbye\n</p>'])(
-    'preserves supplied HTML byte-for-byte: %j',
+    'uses supplied HTML unchanged in place of the derived part: %j',
     (htmlBody) => {
       const out = decode(buildRawMessage({ from, to: ['a@b.com'], body: 'plain', htmlBody }));
-      const html = out.match(/Content-Type: text\/html.*?\r\n\r\n(.*?)\r\n\r\n--/s);
-      expect(html?.[1]).toBe(htmlBody);
+      expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(htmlBody));
       expect(out).not.toContain('<p>plain</p>');
     },
   );
@@ -134,8 +171,8 @@ describe('buildRawMessage', () => {
     expect(out).toContain(`--${mixed?.[1]}\r\nContent-Type: multipart/alternative`);
     expect(out).toContain(`--${alternative?.[1]}\r\nContent-Type: text/plain`);
     expect(out).toContain(`--${alternative?.[1]}\r\nContent-Type: text/html`);
-    expect(out).toContain('\r\na\n\nb\r\n');
-    expect(out).toContain('<p>a</p><p>b</p>');
+    expect(textPart(out, 'text/plain')).toBe('a\r\n\r\nb');
+    expect(textPart(out, 'text/html')).toBe('<p>a</p><p>b</p>');
     expect(out).toContain(
       `--${alternative?.[1]}--\r\n--${mixed?.[1]}\r\nContent-Type: application/pdf`,
     );

@@ -7,6 +7,7 @@ import type { EmailAddress } from '../entities/EmailAddress.js';
 import type { Message } from '../entities/Message.js';
 import type { MimeAttachment } from './attachment.js';
 import { headerParamSafe, stripBreaks } from './headers.js';
+import { encodeQuotedPrintable } from './quoted-printable.js';
 
 /**
  * Lowercased header name -> value, from a message payload. Null-prototype: a
@@ -216,16 +217,25 @@ export function buildRawMessage(args: {
     msg.setHeader('In-Reply-To', inReplyTo);
     msg.setHeader('References', inReplyTo);
   }
+  // The builder emits part data verbatim, so text parts arrive here already
+  // quoted-printable: an unencoded body line longer than RFC 5322's 998
+  // octets would otherwise go out as is.
+  const addText = (contentType: 'text/plain' | 'text/html', text: string) =>
+    msg.addMessage({
+      contentType,
+      encoding: 'quoted-printable',
+      data: encodeQuotedPrintable(text),
+    });
   if (args.body !== undefined) {
-    msg.addMessage({ contentType: 'text/plain', data: args.body });
+    addText('text/plain', args.body);
   }
   if (args.htmlBody !== undefined) {
-    msg.addMessage({ contentType: 'text/html', data: args.htmlBody });
+    addText('text/html', args.htmlBody);
   } else if (args.body !== undefined) {
-    msg.addMessage({ contentType: 'text/html', data: plainTextToHtml(args.body) });
+    addText('text/html', plainTextToHtml(args.body));
   }
   if (args.body === undefined && args.htmlBody === undefined) {
-    msg.addMessage({ contentType: 'text/plain', data: '' });
+    addText('text/plain', '');
   }
   // Attachments arrive pre-encoded (lib/attachment.ts owns reading, sizing,
   // and folding) and pre-sanitized, but filename and contentType are
