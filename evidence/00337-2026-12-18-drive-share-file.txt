@@ -1,0 +1,44 @@
+f00910a1639a2c5d48fc2bc09a42e5c6976e4c2e
+Bun 1.4.4
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file
+Recipient alternatives (exactly one): emailAddress, chatSpaceId (spaces/{space}), permissionId.
+https://www.googleapis.com/discovery/v1/apis/drive/v3/rest
+Revision 20261215
+permissions.create request: Permission
+Permission fields: allowFileDiscovery, deleted, displayName, domain, emailAddress, expirationTime, id, inheritedPermissionsDisabled, kind, pendingOwner, permissionDetails, photoLink, role, teamDrivePermissionDetails, type, view
+The type of the grantee. Supported values include: * `user` * `group` * `domain` * `anyone`
+Registry check (run from repository root)
+bun -e '
+import assert from "node:assert/strict";
+import {service} from "./src/drive/service";
+import {tools} from "./src/drive/tools/registry";
+import {methods} from "./src/drive/methods/registry";
+const doc = await Bun.file("src/drive/CAPABILITIES.md").text();
+const names = obj => Object.keys(obj).sort();
+const rows = [...doc.matchAll(/^\| .*?\[`([^`]+)`\].*?\| (MCP Tool|REST Method) \|/gm)];
+for(const [source, registry, count] of [["MCP Tool",tools,8],["REST Method",methods,27]]) {
+  assert.equal(names(registry).length,count);
+  assert.deepEqual(rows.filter(r=>r[2]===source).map(r=>r[1]).sort(),names(registry));
+  console.log(source,count,names(registry).join(", "));
+}
+assert.deepEqual(rows.map(r=>r[1]).sort(),names(service.operations));
+assert(!("share_file" in service.operations) && !doc.includes("share_file"));
+console.log("35 matching operations. share_file absent from service and capabilities.");
+'
+MCP Tool 8 copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, list_recent_files, read_file_content, search_files
+REST Method 27 create_comment, create_reply, create_shared_drive, delete_comment, delete_file, delete_reply, delete_revision, delete_shared_drive, empty_trash, get_about, get_comment, get_reply, get_revision, get_shared_drive, hide_shared_drive, list_comments, list_replies, list_revisions, list_shared_drives, trash_file, unhide_shared_drive, untrash_file, update_comment, update_file, update_reply, update_revision, update_shared_drive
+35 matching operations. share_file absent from service and capabilities.
+$ bun test src/drive
+
+ 119 pass
+ 0 fail
+ 682 expect() calls
+Ran 119 tests across 44 files. [147.00ms]
+Exit 0
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1477 pass
+ 0 fail
+ 22386 expect() calls
+Ran 1477 tests across 352 files. [3.23s]
+Exit 0

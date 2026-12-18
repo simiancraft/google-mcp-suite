@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "drive",
+    "docs",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/drive/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/service.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "f00910a1639a2c5d48fc2bc09a42e5c6976e4c2e",
+  "capture_method": "Compare GA and Drive v3 discovery, run embedded registry comparison, bun test src/drive, and bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:87fffbb10a2d8bf5b5c199491526baf67189281bb3e796d34121d24ee5c24809"
+}
