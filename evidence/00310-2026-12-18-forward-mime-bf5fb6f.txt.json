@@ -1,0 +1,1 @@
+{"scope_tags":["gmail","mime","tests"],"covered_paths":["src/gmail/lib/forward.ts","src/gmail/lib/forward.test.ts","src/gmail/lib/message.ts"],"capture_commit":"bf5fb6f3f8c9b1ab232a8d4ebe2e163b9d2d71e1","capture_method":"Focused and CI Bun tests with seven fixtures decoded by Python email","content_hash":"sha256:c382f2de49855d82e8e75e708631abc83a2677b4f0d74ea6ba7e48c1cff02e77"}
