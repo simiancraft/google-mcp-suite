@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "calendar",
+    "unit",
+    "focus"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/list_events/handler.ts",
+    "src/calendar/tools/list_events/schema.ts",
+    "src/calendar/tools/list_events/handler.test.ts",
+    "src/calendar/lib/event.ts"
+  ],
+  "capture_commit": "5fd677747993a9eb786d9781e4502c5dcd8970d0",
+  "capture_method": "bun test src/calendar/tools/list_events",
+  "content_hash": "sha256:71fcc0d65a0474c1516f86344c727c51d35dd0fc1db11e724c877059de3c259b"
+}
