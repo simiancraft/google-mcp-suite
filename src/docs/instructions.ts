@@ -47,8 +47,6 @@ export const instructions =
   'update_document_style, update_section_style, and the table styling ' +
   'operations) change only the style fields ' +
   'you provide, and point-valued fields take plain numbers of points. ' +
-  'Use resetFields on update_text_style, update_paragraph_style, or update_table_cell_style ' +
-  'to restore inherited or default values. Omit those fields from the style object. ' +
   'Use update_named_style to change a style definition such as HEADING_1 ' +
   'on a tab (the first by default). Use update_paragraph_style to apply it to a range. ' +
   "A table element carries its cell tree (tableRows of cells, each cell's " +
