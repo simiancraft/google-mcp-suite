@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
-import type { gmail_v1 } from '@googleapis/gmail';
+import { gmail_v1 } from '@googleapis/gmail';
+import { OAuth2Client } from 'google-auth-library';
+import { type StubRequest, stubServer } from '../../../lib/testing/stub-server.js';
+import { buildMessageBytes } from '../../lib/message.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -102,6 +105,7 @@ describe('send_message', () => {
     expect(captured.threadId).toBe('T9');
     expect(captured.bytes?.toString('utf8')).toContain('In-Reply-To: <orig@x>');
   });
+
   it('rejects oversize MIME before calling the compose endpoint', async () => {
     const captured: { bytes?: Buffer | undefined } = {};
     await expect(
@@ -111,5 +115,96 @@ describe('send_message', () => {
       }),
     ).rejects.toThrow(/The encoded message is \d+ bytes; Gmail's message limit is 36700160 bytes/);
     expect(captured.bytes).toBeUndefined();
+  });
+});
+
+describe('send_message through the real Gmail client', () => {
+  const args = { to: ['x@example.com'], subject: 'Re', body: 'Hello', replyToMessageId: 'M0' };
+
+  /**
+   * The handler driven through @googleapis/gmail against a loopback stub whose
+   * first POST answers 503 when `failFirstUpload` is set; any later POST and
+   * every read answer 200.
+   */
+  async function run(failFirstUpload: boolean) {
+    const stub = await stubServer((request, requests) => {
+      if (request.method !== 'POST') {
+        if (request.path.endsWith('/profile')) {
+          return { status: 200, body: { emailAddress: 'me@example.com' } };
+        }
+        if (request.path.includes('/messages/M0')) {
+          const headers = [{ name: 'Message-ID', value: '<orig@x>' }];
+          return { status: 200, body: { id: 'M0', threadId: 'T1', payload: { headers } } };
+        }
+        return { status: 404, body: {} };
+      }
+      const first = requests.filter((r) => r.method === 'POST').length === 1;
+      return failFirstUpload && first
+        ? { status: 503, body: { error: { code: 503, message: 'Backend Error' } } }
+        : { status: 200, body: { id: 'M1', threadId: 'T1' } };
+    });
+    const auth = new OAuth2Client();
+    auth.setCredentials({ access_token: 'stub-token' });
+    const gmail = new gmail_v1.Gmail({ auth, fetchImplementation: stub.fetchImplementation });
+    const outcome = handler(gmail, args).then(
+      (result) => ({ result, error: undefined }),
+      (error: unknown) => ({ result: undefined, error }),
+    );
+    try {
+      return { ...(await outcome), posts: stub.requests.filter((r) => r.method === 'POST') };
+    } finally {
+      await stub.close();
+    }
+  }
+
+  /** The multipart/related body the client should send for `args`. */
+  function expectedUpload(post: StubRequest): string {
+    const boundary = post.headers['content-type']?.match(/boundary=(.+)$/)?.[1];
+    const message = buildMessageBytes({
+      from: 'me@example.com',
+      to: args.to,
+      subject: args.subject,
+      body: args.body,
+      inReplyTo: '<orig@x>',
+    }).toString('utf8');
+    return (
+      `--${boundary}\r\ncontent-type: application/json\r\n\r\n{"threadId":"T1"}\r\n` +
+      `--${boundary}\r\ncontent-type: message/rfc822\r\n\r\n${message}\r\n--${boundary}--`
+    );
+  }
+
+  /** Fix the builder's random boundaries and Date header, so bytes compare exactly. */
+  async function withFixedMessage<T>(body: () => Promise<T>): Promise<T> {
+    const random = spyOn(Math, 'random').mockReturnValue(0.5);
+    setSystemTime(new Date('2026-12-17T12:00:00Z'));
+    try {
+      return await body();
+    } finally {
+      random.mockRestore();
+      setSystemTime();
+    }
+  }
+
+  it('uploads the message as multipart media with the thread metadata', async () => {
+    await withFixedMessage(async () => {
+      const { result, posts } = await run(false);
+      expect(result).toMatchObject({ id: 'M1' });
+      expect(posts).toHaveLength(1);
+      const [post] = posts as [StubRequest];
+      expect(post.path).toBe('/upload/gmail/v1/users/me/messages/send?uploadType=multipart');
+      expect(post.headers['authorization']).toBe('Bearer stub-token');
+      expect(post.headers['content-type']).toStartWith('multipart/related; boundary=');
+      expect(post.body.toString('utf8')).toBe(expectedUpload(post));
+    });
+  });
+
+  it('surfaces a 503 without sending the message again', async () => {
+    await withFixedMessage(async () => {
+      const { error, posts } = await run(true);
+      expect(String(error)).toContain('Backend Error');
+      expect(posts).toHaveLength(1);
+      const [post] = posts as [StubRequest];
+      expect(post.body.toString('utf8')).toBe(expectedUpload(post));
+    });
   });
 });
