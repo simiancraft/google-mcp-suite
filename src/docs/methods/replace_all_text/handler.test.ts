@@ -30,6 +30,7 @@ describe('replace_all_text', () => {
       }),
       {
         documentId: 'D1',
+        writeControl: { targetRevisionId: 'rev-7' },
         containsText: { text: 'colour', matchCase: true },
         replaceText: 'color',
       },
@@ -37,6 +38,7 @@ describe('replace_all_text', () => {
     expect(captured.params).toEqual({
       documentId: 'D1',
       requestBody: {
+        writeControl: { targetRevisionId: 'rev-7' },
         requests: [
           {
             replaceAllText: {

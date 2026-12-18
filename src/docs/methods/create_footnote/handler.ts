@@ -9,7 +9,7 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const { reply, documentId, revisionId } = await applyUpdate(
     docs,
-    args.documentId,
+    args,
     args.index === undefined
       ? { createFootnote: { endOfSegmentLocation: {} } }
       : { createFootnote: { location: { index: args.index } } },

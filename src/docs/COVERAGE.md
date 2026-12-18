@@ -23,6 +23,11 @@ trio, the styling four, the document-and-section-layout three, the table
 eleven, the named-range three, the header-and-footer four, and the
 break-footnote-and-object five.
 
+Each edit accepts an optional `writeControl` with exactly one of
+`requiredRevisionId` (require the latest revision) or `targetRevisionId`
+(merge changes since a recent revision). Revision errors propagate without
+an unguarded retry. Successful edits return the new `revisionId` when supplied.
+
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
@@ -86,7 +91,7 @@ content).
 - **Clearing a style to inherited.** The update masks are derived from the
   provided keys, so a field can be set but never reset to inherit (and a
   link, once set, cannot be removed); clearing requires a mask entry with no
-  value, which rides with the `writeControl` work in issue #35.
+  value (issue #254).
 - **The read-only style fields.** DocumentStyle's and SectionStyle's header
   and footer ids and `useCustomHeaderFooterMargins` are read-only (writing
   `marginHeader` or `marginFooter` flips the latter implicitly), and
@@ -101,8 +106,7 @@ content).
   `insertPerson`, `insertRichLink`, `insertDate`; the tab operations —
   `addDocumentTab`, `deleteTab`, `updateDocumentTabProperties`; and
   `updateNamedStyle`): issue #35 tracks the curated expansion.
-  `writeControl` (optimistic concurrency), `searchByRegex` on the replace
-  criteria, and text tab stops ride with it.
+  It also tracks `searchByRegex` on the replace criteria and text tab stops.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
   and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
   single-tab body view is served, writes omit `tabId` (Google applies them

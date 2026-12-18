@@ -11,7 +11,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { textStyle } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { documentId, revisionId } = await applyUpdate(docs, args, {
     updateTextStyle: {
       range: range(args.range),
       // One source object feeds both mask and values: the spread carries every

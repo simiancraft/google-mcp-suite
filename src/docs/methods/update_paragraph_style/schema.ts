@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { ParagraphStyle } from '../../entities/ParagraphStyle.js';
 import { Range } from '../../entities/Range.js';
 
 export const schema = {
   input: z.strictObject({
-    documentId: z.string().describe('The ID of the document to update.'),
+    ...BatchUpdateInput.shape,
     range: Range.describe('The range overlapping the paragraphs to style.'),
     paragraphStyle: ParagraphStyle.refine((style) => Object.keys(style).length > 0, {
       message: 'At least one style field must be provided.',

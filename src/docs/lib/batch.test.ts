@@ -27,10 +27,10 @@ describe('applyUpdate', () => {
         writeControl: { requiredRevisionId: 'rev-2' },
         replies: [{}],
       }),
-      'D1',
+      { documentId: 'D1' },
       { insertText: { endOfSegmentLocation: {}, text: 'hi' } },
     );
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: { requests: [{ insertText: { endOfSegmentLocation: {}, text: 'hi' } }] },
     });
@@ -41,11 +41,32 @@ describe('applyUpdate', () => {
 
   it('falls back to the requested id and omits an unreported revision', async () => {
     const captured: Captured = {};
-    const result = await applyUpdate(fakeDocs(captured, {}), 'D9', {
-      deleteContentRange: { range: { startIndex: 1, endIndex: 2 } },
-    });
+    const result = await applyUpdate(
+      fakeDocs(captured, {}),
+      { documentId: 'D9' },
+      {
+        deleteContentRange: { range: { startIndex: 1, endIndex: 2 } },
+      },
+    );
     expect(result.documentId).toBe('D9');
     expect(result.revisionId).toBeUndefined();
     expect(result.reply).toBeUndefined();
   });
+});
+
+it('propagates a stale revision error without retrying', async () => {
+  const stale = new Error('Revision is no longer current');
+  const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
+  const docs = {
+    documents: {
+      batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
+        calls.push(params);
+        throw stale;
+      },
+    },
+  } as unknown as docs_v1.Docs;
+  const writeControl = { requiredRevisionId: 'rev-1' };
+  const request = { insertText: { endOfSegmentLocation: {}, text: 'hi' } };
+  await expect(applyUpdate(docs, { documentId: 'D1', writeControl }, request)).rejects.toBe(stale);
+  expect(calls).toEqual([{ documentId: 'D1', requestBody: { requests: [request], writeControl } }]);
 });

@@ -8,7 +8,7 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { reply, documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { reply, documentId, revisionId } = await applyUpdate(docs, args, {
     replaceAllText: {
       containsText: forGoogle(args.containsText),
       replaceText: args.replaceText,

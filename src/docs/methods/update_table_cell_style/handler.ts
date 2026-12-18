@@ -24,7 +24,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { tableCellStyle } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { documentId, revisionId } = await applyUpdate(docs, args, {
     updateTableCellStyle: forGoogle({
       tableRange: tableRange(args.tableRange),
       tableStartLocation: location(args.tableStartLocation),

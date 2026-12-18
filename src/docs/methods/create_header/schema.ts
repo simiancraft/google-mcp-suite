@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 
 export const schema = {
   input: z.strictObject({
-    documentId: z.string().describe('The ID of the document to update.'),
+    ...BatchUpdateInput.shape,
     type: z
       .enum(['DEFAULT'])
       .describe('The type of header to create (DEFAULT is the only creatable type).'),

@@ -19,6 +19,9 @@ export const instructions =
   'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'For edits, pass the revisionId from get_document as writeControl.requiredRevisionId ' +
+  'to reject stale edits, or as writeControl.targetRevisionId to let Docs merge ' +
+  'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +

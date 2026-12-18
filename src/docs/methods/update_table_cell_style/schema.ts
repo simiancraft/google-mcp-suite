@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { Location } from '../../entities/Location.js';
 import { TableCellStyle } from '../../entities/TableCellStyle.js';
@@ -7,7 +8,7 @@ import { TableRange } from '../../entities/TableRange.js';
 export const schema = {
   input: z
     .strictObject({
-      documentId: z.string().describe('The ID of the document to update.'),
+      ...BatchUpdateInput.shape,
       tableRange: TableRange.optional().describe(
         'The table range representing the subset of the table to which the updates are applied. Exactly one of tableRange and tableStartLocation must be provided.',
       ),
