@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { OAuth2Client } from 'google-auth-library';
 import pkg from '../../package.json' with { type: 'json' };
 import { reauthCommand } from '../lib/server.js';
 import { runAuth, selectTargets } from './auth.js';
@@ -47,23 +48,45 @@ function writeRoster(accounts: { label: string; email?: string }[]): void {
 }
 
 describe('selectTargets', () => {
-  it('maps explicit names through the roster (ad-hoc allowed)', () => {
-    expect(selectTargets(['me@x.com'], [])).toEqual([{ label: 'me@x.com', email: 'me@x.com' }]);
+  it('maps explicit names through the roster (ad-hoc allowed)', async () => {
+    expect(await selectTargets(['me@x.com'], [])).toEqual([
+      { label: 'me@x.com', email: 'me@x.com' },
+    ]);
   });
 
-  it('returns the whole roster for --all', () => {
+  it('returns the whole roster for --all', async () => {
     const roster = [{ label: 'a', email: 'a@x.com' }];
-    expect(selectTargets(['--all'], roster)).toEqual(roster);
+    expect(await selectTargets(['--all'], roster)).toEqual(roster);
   });
 
-  it('throws on --all with an empty roster', () => {
-    expect(() => selectTargets(['--all'], [])).toThrow(/No accounts configured/);
+  it('throws on --all with an empty roster', async () => {
+    await expect(selectTargets(['--all'], [])).rejects.toThrow(/No accounts configured/);
   });
 
-  it('defaults to the accounts that are not fresh', () => {
+  it('defaults to the accounts that are not fresh', async () => {
     freshToken('fresh');
-    const due = selectTargets([], [{ label: 'fresh' }, { label: 'gone' }], Date.now());
+    const due = await selectTargets(
+      [],
+      [{ label: 'fresh' }, { label: 'gone' }],
+      Date.now() + 50 * DAY,
+      async () => {},
+    );
     expect(due.map((a) => a.label)).toEqual(['gone']);
+  });
+
+  it('selects a revoked grant but ignores unrelated errors', async () => {
+    freshToken('revoked');
+    freshToken('other');
+    const due = await selectTargets(
+      [],
+      [{ label: 'revoked' }, { label: 'other' }],
+      Date.now(),
+      async (label) => {
+        if (label === 'revoked') throw { response: { data: { error: 'invalid_grant' } } };
+        throw new Error('invalid_grant');
+      },
+    );
+    expect(due).toEqual([{ label: 'revoked' }]);
   });
 });
 
@@ -73,7 +96,19 @@ describe('runAuth', () => {
     freshToken('fresh');
     const authorize = mock(async (_a?: string, _o?: unknown) => {});
     const log = spyOn(console, 'log').mockImplementation(() => {});
-    await runAuth([], { authorize });
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ installed: { client_id: 'i', client_secret: 's' } }),
+    );
+    const refresh = spyOn(OAuth2Client.prototype, 'refreshAccessToken').mockImplementation(
+      async () => ({ credentials: {}, res: null }),
+    );
+    try {
+      await runAuth([], { authorize });
+      expect(refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      refresh.mockRestore();
+    }
     expect(authorize).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(expect.stringContaining('Nothing due'));
     log.mockRestore();
