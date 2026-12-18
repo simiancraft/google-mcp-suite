@@ -228,11 +228,11 @@ export function plainTextToHtml(body: string): string {
 /**
  * Build RFC 822 bytes for Gmail media upload, via
  * mail-mime-builder (RFC 2822/2045/2049 compliant: encoded-word headers,
- * multipart, transfer encoding). `from` is required by the builder; pass the
- * authenticated account's address.
+ * multipart, transfer encoding). Pass undefined for `from` when Gmail must
+ * supply the sender for a send-only request.
  */
 export function buildMessageBytes(args: {
-  from: string;
+  from: string | undefined;
   to: string[];
   cc?: Optional<string[]>;
   bcc?: Optional<string[]>;
@@ -247,7 +247,16 @@ export function buildMessageBytes(args: {
   // break in an address or subject would otherwise inject a new header (e.g. a
   // silent Bcc). Schemas reject these too; this is the choke-point guarantee.
   const msg = createMimeMessage();
-  msg.setSender(stripBreaks(args.from));
+  if (args.from === undefined) {
+    // The builder derives Message-ID from From. Leave both headers to Gmail.
+    for (const field of msg.headers.fields) {
+      if (field.name === 'From' || field.name === 'Message-ID') {
+        field.disabled = true;
+      }
+    }
+  } else {
+    msg.setSender(stripBreaks(args.from));
+  }
   msg.setTo(args.to.map(stripBreaks));
   if (args.cc?.length) {
     msg.setCc(args.cc.map(stripBreaks));

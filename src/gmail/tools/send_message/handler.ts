@@ -23,8 +23,14 @@ function sentMessage(data: gmail_v1.Schema$Message, draft: boolean) {
 
 function inlineImages({ htmlBody, attachments }: Input) {
   return htmlBody?.replace(/<img\b(?:[^"'>]|"[^"]*"|'[^']*')*>/gi, (tag) => {
-    const match = /\ssrc\s*=\s*(["']?)cid:att(0|[1-9]\d*)\1(?=\s|\/?>)/i.exec(tag);
-    return match && attachments?.[Number(match[2])]?.inline ? tag : '';
+    const attributes = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(attributes)) {
+      if (name?.toLowerCase() === 'src') {
+        const match = /^cid:att(0|[1-9]\d*)$/i.exec(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+        return match && attachments?.[Number(match[1])]?.inline ? tag : '';
+      }
+    }
+    return '';
   });
 }
 
@@ -51,9 +57,10 @@ export async function handler(
   );
 
   const { threadId, inReplyTo } = await resolveReplyContext(gmail, args.replyToMessageId);
-  const from = await senderAddress(gmail);
+  const from =
+    args.replyThreadId && !args.includeSignature ? undefined : await senderAddress(gmail);
   let htmlBody = inlineImages(args);
-  if (args.includeSignature) {
+  if (args.includeSignature && from !== undefined) {
     const { data } = await gmail.users.settings.sendAs.get({ userId: 'me', sendAsEmail: from });
     if (data.signature) {
       htmlBody = `${htmlBody ?? plainTextToHtml(args.body ?? '')}<br>${data.signature}`;

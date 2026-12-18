@@ -143,7 +143,8 @@ it('composes with regular and inline files, keeping only matching images', async
       cc: ['cc@example.com'],
       bcc: ['bcc@example.com'],
       includeSignature: false,
-      htmlBody: '<img src="cid:att1"><img src="cid:att0"><img src="https://example.com">',
+      htmlBody:
+        '<img src="cid:att1"><img src="cid:att0"><img src="https://example.com"><img alt="no source">',
       attachments: [
         { content: 'YQ==' },
         { filename: 'x.png', mimeType: 'image/png', inline: true, content: 'Yg==' },
@@ -168,7 +169,42 @@ it('composes with regular and inline files, keeping only matching images', async
   }
   expect(raw).not.toContain('cid:att0');
   expect(raw).not.toContain('https://example.com');
+  expect(raw).not.toContain('no source');
   expect(raw).not.toContain('Signed');
+});
+
+it('ignores a fake inline src inside alt when filtering external images', async () => {
+  const raw = await send(
+    {
+      htmlBody: `<img alt='example src="cid:att0" here' src="https://example.com/pixel">`,
+      attachments: [{ filename: 'x.png', mimeType: 'image/png', inline: true, content: 'Yg==' }],
+    },
+    {},
+  );
+  expect(raw).toContain('Content-ID: <att0>');
+  expect(raw).not.toContain('<img');
+});
+
+it('sends a thread reply with send-only access by default', async () => {
+  const gmail = {
+    users: {
+      messages: {
+        send: async (params: gmail_v1.Params$Resource$Users$Messages$Send) => {
+          expect(params).toEqual({
+            userId: 'me',
+            requestBody: { threadId: 'T' },
+            media: { mimeType: 'message/rfc822', body: params.media?.body },
+          });
+          const raw = await text(params.media?.body);
+          expect(raw).toContain('you@example.com');
+          expect(raw).not.toMatch(/^(From|Message-ID):/im);
+          return { data };
+        },
+      },
+    },
+  } as unknown as gmail_v1.Gmail;
+  const result = await handler(gmail, schema.input.parse({ ...compose, replyThreadId: 'T' }));
+  expect(schema.output.parse(result)).toEqual(sent);
 });
 
 it('uses the supplied thread without reading messages and appends the web signature', async () => {
