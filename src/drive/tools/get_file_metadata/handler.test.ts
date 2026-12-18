@@ -44,4 +44,49 @@ describe('get_file_metadata', () => {
     });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('selects owner and editor details without forwarding hosted options', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeDrive(captured, {
+        id: 'F1',
+        owners: [{ displayName: 'Alex' }],
+        lastModifyingUser: { displayName: 'Jo', emailAddress: 'jo@example.com' },
+      }),
+      schema.input.parse({
+        fileId: 'F1',
+        includeRichMetadata: true,
+        includeExternalityState: true,
+        snippetVerbosity: 'MAX_ALLOWED',
+      }),
+    );
+    expect(captured.params).toEqual({
+      fileId: 'F1',
+      supportsAllDrives: true,
+      fields:
+        TOOL_FILE_FIELDS.replace('owners(emailAddress)', 'owners(emailAddress,displayName)') +
+        ',lastModifyingUser(displayName,emailAddress)',
+    });
+    expect(schema.output.parse(result)).toEqual({
+      id: 'F1',
+      ownerName: 'Alex',
+      lastModifyingUserName: 'Jo',
+      lastModifyingUserEmail: 'jo@example.com',
+    });
+  });
+
+  it('validates snippet selection even though REST has no snippets', () => {
+    for (const snippetVerbosity of [
+      'UNSPECIFIED',
+      'BRIEF',
+      'MEDIUM',
+      'DETAILED',
+      'MAX_ALLOWED',
+    ] as const) {
+      const args = { fileId: 'F1', snippetVerbosity };
+      expect(schema.input.parse(args)).toEqual(args);
+      expect(schema.input.safeParse({ ...args, excludeContentSnippets: true }).success).toBe(false);
+    }
+    expect(schema.input.safeParse({ fileId: 'F1', snippetVerbosity: 'SHORT' }).success).toBe(false);
+  });
 });
