@@ -1,3 +1,9 @@
+## [1.72.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.71.0...v1.72.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add tools to mark and unmark individual messages as spam ([50e8918](https://github.com/simiancraft/google-mcp-suite/commit/50e89185b310195077ca8fe9884249b26160080f))
+
 ## [1.71.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.70.0...v1.71.0) (2026-12-18)
 
 ### Features
