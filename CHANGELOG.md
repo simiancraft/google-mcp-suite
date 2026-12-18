@@ -1,3 +1,9 @@
+## [1.80.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.79.0...v1.80.0) (2026-12-18)
+
+### Features
+
+* **docs:** read comment threads and anchor ranges across tabs ([402e3e5](https://github.com/simiancraft/google-mcp-suite/commit/402e3e55112d63a40705d68192c438dce83bc2a2))
+
 ## [1.79.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.78.0...v1.79.0) (2026-12-18)
 
 ### Features
