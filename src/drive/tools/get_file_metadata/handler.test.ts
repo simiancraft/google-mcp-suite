@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { drive_v3 } from '@googleapis/drive';
+import { TOOL_FILE_FIELDS } from '../../lib/file.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -31,10 +32,7 @@ describe('get_file_metadata', () => {
     );
     expect(captured.params).toEqual({
       fileId: 'F1',
-      fields:
-        'id,name,parents,mimeType,size,description,fileExtension,webViewLink,' +
-        'sharedWithMeTime,createdTime,modifiedTime,viewedByMeTime,owners(emailAddress),' +
-        'capabilities(canAddChildren)',
+      fields: TOOL_FILE_FIELDS,
       supportsAllDrives: true,
     });
     expect(result).toEqual({

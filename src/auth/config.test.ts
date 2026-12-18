@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { loadConfig, resolveAccount, tokenPath } from './config.js';
+import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
 
 const original = process.env['GOOGLE_MCP_ACCOUNT'];
 const originalToken = process.env['GOOGLE_MCP_TOKEN'];
@@ -87,4 +87,8 @@ describe('tokenPath', () => {
     delete process.env['GOOGLE_MCP_TOKEN'];
     expect(tokenPath('carol')).toMatch(/tokens\/carol\.json$/);
   });
+});
+
+it('includes Slides read and write access in the shared grant', () => {
+  expect(SCOPES).toContain('https://www.googleapis.com/auth/presentations');
 });
