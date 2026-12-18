@@ -154,6 +154,22 @@ export const SERVICES: ServiceInfo[] = [
     ],
     implemented: false,
   },
+  {
+    name: 'chat',
+    api: 'chat.googleapis.com',
+    scopes: [
+      `${S}chat.spaces`,
+      `${S}chat.delete`,
+      `${S}chat.memberships`,
+      `${S}chat.messages`,
+      `${S}chat.customemojis`,
+      `${S}chat.users.availability`,
+      `${S}chat.users.sections`,
+      `${S}chat.users.readstate`,
+      `${S}chat.users.spacesettings`,
+    ],
+    implemented: false,
+  },
 ];
 
 /** Every scope the suite expects, attributed across services. */
