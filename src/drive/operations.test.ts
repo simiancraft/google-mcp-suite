@@ -15,7 +15,7 @@ describe('drive operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/rest/v3/',
-    counts: { tools: 8, methods: 27 },
+    counts: { tools: 9, methods: 27 },
     readOnly: [
       'download_file_content',
       'get_about',
@@ -42,13 +42,14 @@ describe('drive operations', () => {
       'empty_trash',
       'trash_file',
     ],
-    openWorld: ['copy_file', 'create_file'],
+    openWorld: ['copy_file', 'create_file', 'share_file'],
     nonIdempotent: [
       'copy_file',
       'create_comment',
       'create_file',
       'create_reply',
       'create_shared_drive',
+      'share_file',
     ],
   });
 });

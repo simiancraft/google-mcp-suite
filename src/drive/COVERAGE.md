@@ -2,14 +2,14 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 8 tools from Google's Drive MCP toolset and 27 REST
-methods for a total of 35 operations.
+This server exposes 9 tools from Google's Drive MCP toolset and 27 REST
+methods for a total of 36 operations.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 8 shipped)
+## Tools: the MCP toolset (`tools/`, 9 shipped)
 
 | Tool | REST under it |
 |------|---------------|
@@ -21,31 +21,21 @@ methods for a total of 35 operations.
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
+| `share_file` | `permissions.list`, `permissions.create`, `permissions.update`, and `files.get` for the link |
 
-Tool annotations are transcribed verbatim from the MCP pages, which makes
-`create_file` and `copy_file` the first **open-world** pair published on
-Google's own MCP pages (`openWorldHint: true`, verified against the raw HTML
-on 2026-06-10); Gmail's sends carry the hint by rubric, and everything else
-here is closed-world.
-
-### Why `share_file` is omitted
-
-Google's [GA `share_file`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file)
-accepts exactly one recipient. A caller can supply a Chat space ID
-(`spaces/{space}`) as `chatSpaceId` without an email address or permission ID.
-Drive v3 [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
-takes a [Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions).
-Its only grantee types are `user`, `group`, `domain`, and `anyone`. Both
-`user` and `group` require an email address, and the API has no Chat space
-ID field. A domain or public link would grant access to a different audience.
-The server therefore omits the tool because it cannot target the requested
-space through Drive REST.
+The MCP pages mark `create_file`, `copy_file`, and `share_file` as open-world.
 
 ### Divergences from the hosted toolset, by necessity
 
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **`share_file` refuses Chat spaces.** The [GA tool](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file)
+  accepts `chatSpaceId`, but Drive REST v3 [Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
+  has no Chat space grantee. New email grants request notification and use
+  `group` for `@googlegroups.com` and `user` otherwise. Custom-domain groups
+  cannot be distinguished from users by address alone. Public link grants
+  use `anyone` with discovery disabled.
 - **The query language is translated.** `search_files` documents `title`,
   `parentId = 'x'`, and `owner = 'me'` terms that v3 spells `name`,
   `'x' in parents`, and `'me' in owners`. `lib/query.ts` tokenizes quoted
@@ -118,10 +108,9 @@ own output.
   (`files.update` media), `files.download` + `operations.get` (long-running
   downloads for video and large blobs), resumable uploads, direct
   `files.export`.
-- **#39 sharing writes**: `permissions.create/update/delete/get/list`; the
-  toolset's `get_file_permissions` ships the read path. Sharing writes reach
-  external parties (notification emails, anyone-with-link) and carry
-  ownership transfer, so the cluster gets its own treatment.
+- **#39 permission management** covers standalone REST permission methods
+  and ownership transfer. The toolset exposes `get_file_permissions` and
+  `share_file`.
 - **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
   `channels.stop`; a stdio server has no natural place to receive push
   notifications.

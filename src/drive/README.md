@@ -1,6 +1,6 @@
 # Drive server
 
-The Drive MCP server: 8 tools from Google's curated MCP toolset (annotations
+The Drive MCP server: 9 tools from Google's curated MCP toolset (annotations
 transcribed verbatim) plus the broader REST surface, in the same canary shape
 proven by [Gmail](../gmail/README.md) for the
 [google-mcp-suite](../../README.md) pattern: verbs over `entities/` (nouns),
@@ -9,10 +9,10 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-35 operations: the toolset's search, listing, metadata, permissions read,
-text and base64 content, creation, and copying (`search_files`,
+36 operations: the toolset's search, listing, metadata, permissions read,
+text and base64 content, creation, copying, and sharing (`search_files`,
 `list_recent_files`, `get_file_metadata`, `get_file_permissions`,
-`read_file_content`, `download_file_content`, `create_file`, `copy_file`),
+`read_file_content`, `download_file_content`, `create_file`, `copy_file`, `share_file`),
 plus REST methods for file metadata and trash (`update_file`, `trash_file`,
 `untrash_file`, `delete_file`, `empty_trash`), comments and replies (full
 CRUD), revisions, shared drives, and the account's `get_about`.
@@ -21,7 +21,7 @@ The trash is the reversible lane: `trash_file`/`untrash_file` round-trip, and
 Drive purges trash after about 30 days; `delete_file` and `empty_trash`
 bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary; bigger
-media is deferred, see [`COVERAGE.md`](./COVERAGE.md), as are sharing writes
+media is deferred, see [`COVERAGE.md`](./COVERAGE.md), as are broader permission management
 and the changes feed.
 
 The full, always-current operation list is
