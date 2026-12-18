@@ -1,0 +1,549 @@
+d4451d75afb223ef07885dade89a625b40108b21
+bun run check (excerpt)
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1524 files in 148ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ src/docs/lib/document.ts                                          |  100.00 |  100.00 | 
+ src/docs/lib/readStyle.ts                                         |  100.00 |  100.00 | 
+
+ 1534 pass
+ 0 fail
+ 22643 expect() calls
+Ran 1534 tests across 360 files. [3.59s]
+$ knip
+exit 0
+bun test --coverage --coverage-reporter=lcov (excerpt)
+bun test v1.4.4 (38afee6c8)
+
+ 1534 pass
+ 0 fail
+ 22519 expect() calls
+Ran 1534 tests across 360 files. [3.59s]
+exit 0
+bun test src/docs/methods/get_document src/docs/lib/document.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.18ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.02ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.02ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [2.26ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.03ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.09ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.06ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included) [0.01ms]
+(pass) keeps definitions without suggestions scoped to their child tab [0.09ms]
+(pass) reads partial page layout, paragraph borders, tab stops, and linked text [1.98ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.76ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.25ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [1.19ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.13ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.04ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.32ms]
+(pass) get_document > survives a bare document [0.06ms]
+(pass) reads definitions and suggested changes alongside indexed tab content [0.94ms]
+(pass) reads legacy styles without merging runs or shifting UTF-16 offsets [0.88ms]
+(pass) keeps child styles local to the tab, nested cell, and header [0.32ms]
+
+src/docs/methods/get_document_suggestions/handler.test.ts:
+(pass) get_document_suggestions > requests inline suggestions across tabs and preserves thread and reply order [0.87ms]
+(pass) get_document_suggestions > returns an empty list for omitted or empty suggestions [0.08ms]
+
+ 25 pass
+ 0 fail
+ 59 expect() calls
+Ran 25 tests across 3 files. [36.00ms]
+exit 0
+bun .proof-probe.ts (source follows)
+import {handler} from './src/docs/methods/get_document/handler.ts'
+import {schema} from './src/docs/methods/get_document/schema.ts'
+import assert from 'node:assert/strict'
+const table = item => ({table:{tableRows:[{tableCells:[{content:[item]}]}]}})
+function block(startIndex, alignment) {
+  return {startIndex,endIndex:startIndex+5,paragraph:{paragraphStyle:{alignment},elements:[
+    {textRun:{content:'😀',textStyle:{bold:true}}},
+    {startIndex:startIndex+2,endIndex:startIndex+3,textRun:{content:'Z',textStyle:{bold:false,italic:true}}},
+    {startIndex:startIndex+3,endIndex:startIndex+4,inlineObjectElement:{}},
+    {textRun:{content:'\n'}}
+  ]}}
+}
+const style = n => ({documentStyle:{marginTop:{unit:'PT',magnitude:n}},namedStyles:{styles:[{namedStyleType:'TITLE',textStyle:{fontSize:{unit:'PT',magnitude:n+12}}}]}})
+for (const tabs of [false,true]){
+ const params = {documentId:'fixture',...(tabs && {includeTabsContent:true})}
+ const data = {documentId:'fixture',...(tabs ? {tabs:[{tabId:'p',documentTab:style(1),childTabs:[{tabId:'c',documentTab:{...style(6),body:{content:[table(table(block(19,'END')))]},headers:{h:{content:[block(0,'START')]}}}}]}]} : {...style(0),body:{content:[block(1,'CENTER')]}})}
+ const docs = {documents:{get:async args=>{assert.deepEqual(args,params);return {data}}}}
+ const result = JSON.parse(JSON.stringify(schema.output.parse(await handler(docs,schema.input.parse(params)))))
+ console.log(JSON.stringify({params,data,result},null,2))
+ function checkStyle(c,n){
+  assert.equal(c.documentStyle.marginTop,n)
+  assert.equal(c.namedStyles.styles[0].textStyle.fontSize,n+12)
+ }
+ function check(p,i,alignment){
+  assert.equal(p.text,'😀Z\uFFFC\n')
+  assert.equal(p.text.length,p.endIndex-p.startIndex)
+  assert.equal(p.paragraphStyle.alignment,alignment)
+  assert.deepEqual(p.textRuns,[{content:'😀',startIndex:i,endIndex:i+2,textStyle:{bold:true}},{content:'Z',startIndex:i+2,endIndex:i+3,textStyle:{bold:false,italic:true}},{content:'\n',startIndex:i+4,endIndex:i+5}])
+ }
+ if(tabs){
+  assert.equal(result.documentStyle,undefined)
+  const parent=result.tabs[0], child=parent.childTabs[0].documentTab
+  checkStyle(parent.documentTab,1)
+  checkStyle(child,6)
+  const cell=x=>x.tableRows[0].cells[0].content[0]
+  check(cell(cell(child.content[0])),19,'END')
+  check(child.headers.h.content[0],0,'START')
+ }else{checkStyle(result,0);check(result.content[0],1,'CENTER')}
+}
+console.log('PASS legacy, child nested cell, and child header')
+Output
+{
+  "params": {
+    "documentId": "fixture"
+  },
+  "data": {
+    "documentId": "fixture",
+    "documentStyle": {
+      "marginTop": {
+        "unit": "PT",
+        "magnitude": 0
+      }
+    },
+    "namedStyles": {
+      "styles": [
+        {
+          "namedStyleType": "TITLE",
+          "textStyle": {
+            "fontSize": {
+              "unit": "PT",
+              "magnitude": 12
+            }
+          }
+        }
+      ]
+    },
+    "body": {
+      "content": [
+        {
+          "startIndex": 1,
+          "endIndex": 6,
+          "paragraph": {
+            "paragraphStyle": {
+              "alignment": "CENTER"
+            },
+            "elements": [
+              {
+                "textRun": {
+                  "content": "😀",
+                  "textStyle": {
+                    "bold": true
+                  }
+                }
+              },
+              {
+                "startIndex": 3,
+                "endIndex": 4,
+                "textRun": {
+                  "content": "Z",
+                  "textStyle": {
+                    "bold": false,
+                    "italic": true
+                  }
+                }
+              },
+              {
+                "startIndex": 4,
+                "endIndex": 5,
+                "inlineObjectElement": {}
+              },
+              {
+                "textRun": {
+                  "content": "\n"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "result": {
+    "documentId": "fixture",
+    "documentStyle": {
+      "marginTop": 0
+    },
+    "namedStyles": {
+      "styles": [
+        {
+          "namedStyleType": "TITLE",
+          "textStyle": {
+            "fontSize": 12
+          }
+        }
+      ]
+    },
+    "content": [
+      {
+        "startIndex": 1,
+        "endIndex": 6,
+        "type": "paragraph",
+        "paragraphStyle": {
+          "alignment": "CENTER"
+        },
+        "textRuns": [
+          {
+            "startIndex": 1,
+            "endIndex": 3,
+            "content": "😀",
+            "textStyle": {
+              "bold": true
+            }
+          },
+          {
+            "startIndex": 3,
+            "endIndex": 4,
+            "content": "Z",
+            "textStyle": {
+              "bold": false,
+              "italic": true
+            }
+          },
+          {
+            "startIndex": 5,
+            "endIndex": 6,
+            "content": "\n"
+          }
+        ],
+        "text": "😀Z￼\n"
+      }
+    ]
+  }
+}
+{
+  "params": {
+    "documentId": "fixture",
+    "includeTabsContent": true
+  },
+  "data": {
+    "documentId": "fixture",
+    "tabs": [
+      {
+        "tabId": "p",
+        "documentTab": {
+          "documentStyle": {
+            "marginTop": {
+              "unit": "PT",
+              "magnitude": 1
+            }
+          },
+          "namedStyles": {
+            "styles": [
+              {
+                "namedStyleType": "TITLE",
+                "textStyle": {
+                  "fontSize": {
+                    "unit": "PT",
+                    "magnitude": 13
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "childTabs": [
+          {
+            "tabId": "c",
+            "documentTab": {
+              "documentStyle": {
+                "marginTop": {
+                  "unit": "PT",
+                  "magnitude": 6
+                }
+              },
+              "namedStyles": {
+                "styles": [
+                  {
+                    "namedStyleType": "TITLE",
+                    "textStyle": {
+                      "fontSize": {
+                        "unit": "PT",
+                        "magnitude": 18
+                      }
+                    }
+                  }
+                ]
+              },
+              "body": {
+                "content": [
+                  {
+                    "table": {
+                      "tableRows": [
+                        {
+                          "tableCells": [
+                            {
+                              "content": [
+                                {
+                                  "table": {
+                                    "tableRows": [
+                                      {
+                                        "tableCells": [
+                                          {
+                                            "content": [
+                                              {
+                                                "startIndex": 19,
+                                                "endIndex": 24,
+                                                "paragraph": {
+                                                  "paragraphStyle": {
+                                                    "alignment": "END"
+                                                  },
+                                                  "elements": [
+                                                    {
+                                                      "textRun": {
+                                                        "content": "😀",
+                                                        "textStyle": {
+                                                          "bold": true
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "startIndex": 21,
+                                                      "endIndex": 22,
+                                                      "textRun": {
+                                                        "content": "Z",
+                                                        "textStyle": {
+                                                          "bold": false,
+                                                          "italic": true
+                                                        }
+                                                      }
+                                                    },
+                                                    {
+                                                      "startIndex": 22,
+                                                      "endIndex": 23,
+                                                      "inlineObjectElement": {}
+                                                    },
+                                                    {
+                                                      "textRun": {
+                                                        "content": "\n"
+                                                      }
+                                                    }
+                                                  ]
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "headers": {
+                "h": {
+                  "content": [
+                    {
+                      "startIndex": 0,
+                      "endIndex": 5,
+                      "paragraph": {
+                        "paragraphStyle": {
+                          "alignment": "START"
+                        },
+                        "elements": [
+                          {
+                            "textRun": {
+                              "content": "😀",
+                              "textStyle": {
+                                "bold": true
+                              }
+                            }
+                          },
+                          {
+                            "startIndex": 2,
+                            "endIndex": 3,
+                            "textRun": {
+                              "content": "Z",
+                              "textStyle": {
+                                "bold": false,
+                                "italic": true
+                              }
+                            }
+                          },
+                          {
+                            "startIndex": 3,
+                            "endIndex": 4,
+                            "inlineObjectElement": {}
+                          },
+                          {
+                            "textRun": {
+                              "content": "\n"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "result": {
+    "documentId": "fixture",
+    "tabs": [
+      {
+        "documentTab": {
+          "documentStyle": {
+            "marginTop": 1
+          },
+          "namedStyles": {
+            "styles": [
+              {
+                "namedStyleType": "TITLE",
+                "textStyle": {
+                  "fontSize": 13
+                }
+              }
+            ]
+          }
+        },
+        "childTabs": [
+          {
+            "documentTab": {
+              "documentStyle": {
+                "marginTop": 6
+              },
+              "namedStyles": {
+                "styles": [
+                  {
+                    "namedStyleType": "TITLE",
+                    "textStyle": {
+                      "fontSize": 18
+                    }
+                  }
+                ]
+              },
+              "content": [
+                {
+                  "type": "table",
+                  "tableRows": [
+                    {
+                      "cells": [
+                        {
+                          "content": [
+                            {
+                              "type": "table",
+                              "tableRows": [
+                                {
+                                  "cells": [
+                                    {
+                                      "content": [
+                                        {
+                                          "startIndex": 19,
+                                          "endIndex": 24,
+                                          "type": "paragraph",
+                                          "paragraphStyle": {
+                                            "alignment": "END"
+                                          },
+                                          "textRuns": [
+                                            {
+                                              "startIndex": 19,
+                                              "endIndex": 21,
+                                              "content": "😀",
+                                              "textStyle": {
+                                                "bold": true
+                                              }
+                                            },
+                                            {
+                                              "startIndex": 21,
+                                              "endIndex": 22,
+                                              "content": "Z",
+                                              "textStyle": {
+                                                "bold": false,
+                                                "italic": true
+                                              }
+                                            },
+                                            {
+                                              "startIndex": 23,
+                                              "endIndex": 24,
+                                              "content": "\n"
+                                            }
+                                          ],
+                                          "text": "😀Z￼\n"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "headers": {
+                "h": {
+                  "content": [
+                    {
+                      "startIndex": 0,
+                      "endIndex": 5,
+                      "type": "paragraph",
+                      "paragraphStyle": {
+                        "alignment": "START"
+                      },
+                      "textRuns": [
+                        {
+                          "startIndex": 0,
+                          "endIndex": 2,
+                          "content": "😀",
+                          "textStyle": {
+                            "bold": true
+                          }
+                        },
+                        {
+                          "startIndex": 2,
+                          "endIndex": 3,
+                          "content": "Z",
+                          "textStyle": {
+                            "bold": false,
+                            "italic": true
+                          }
+                        },
+                        {
+                          "startIndex": 4,
+                          "endIndex": 5,
+                          "content": "\n"
+                        }
+                      ],
+                      "text": "😀Z￼\n"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+PASS legacy, child nested cell, and child header

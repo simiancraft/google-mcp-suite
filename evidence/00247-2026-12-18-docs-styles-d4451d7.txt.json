@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "code",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/docs/CAPABILITIES.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/entities/Document.ts",
+    "src/docs/entities/ReadStyle.ts",
+    "src/docs/entities/StructuralElement.ts",
+    "src/docs/lib/document.test.ts",
+    "src/docs/lib/document.ts",
+    "src/docs/lib/readStyle.ts",
+    "src/docs/methods/get_document/handler.test.ts",
+    "src/docs/methods/get_document/index.ts"
+  ],
+  "capture_commit": "d4451d75afb223ef07885dade89a625b40108b21",
+  "capture_method": "bun run check and bun test --coverage --coverage-reporter=lcov excerpts, bun test src/docs/methods/get_document src/docs/lib/document.test.ts, and embedded get_document stub probe",
+  "content_hash": "sha256:dfcc76bc0ceb5c663726cdaeff18af2e79a97b3ba2e2b7a6355a011b9a4ed015"
+}
