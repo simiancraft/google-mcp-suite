@@ -1,5 +1,6 @@
 import type { docs_v1 } from '@googleapis/docs';
 import type { AnyOperation } from '../../lib/operation.js';
+import { add_comment_reply } from './add_comment_reply/index.js';
 import { add_document_tab } from './add_document_tab/index.js';
 import { create_document } from './create_document/index.js';
 import { create_dropdown_definition } from './create_dropdown_definition/index.js';
@@ -8,6 +9,7 @@ import { create_footnote } from './create_footnote/index.js';
 import { create_header } from './create_header/index.js';
 import { create_named_range } from './create_named_range/index.js';
 import { create_paragraph_bullets } from './create_paragraph_bullets/index.js';
+import { delete_comment_reply } from './delete_comment_reply/index.js';
 import { delete_content_range } from './delete_content_range/index.js';
 import { delete_dropdown_definition } from './delete_dropdown_definition/index.js';
 import { delete_footer } from './delete_footer/index.js';
@@ -37,6 +39,7 @@ import { replace_all_text } from './replace_all_text/index.js';
 import { replace_image } from './replace_image/index.js';
 import { replace_named_range_content } from './replace_named_range_content/index.js';
 import { unmerge_table_cells } from './unmerge_table_cells/index.js';
+import { update_comment_post } from './update_comment_post/index.js';
 import { update_document_style } from './update_document_style/index.js';
 import { update_document_tab_properties } from './update_document_tab_properties/index.js';
 import { update_dropdown_definition_properties } from './update_dropdown_definition_properties/index.js';
@@ -65,6 +68,9 @@ export const methods = {
   delete_tab,
   // comments
   insert_comment,
+  add_comment_reply,
+  update_comment_post,
+  delete_comment_reply,
   // dropdown definitions
   create_dropdown_definition,
   update_dropdown_definition_properties,
