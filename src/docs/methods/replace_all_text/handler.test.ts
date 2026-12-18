@@ -33,11 +33,17 @@ describe('replace_all_text', () => {
         replies: [{ replaceAllText: { occurrencesChanged: 3 } }],
         writeControl: { requiredRevisionId: 'rev-9' },
       }),
-      schema.input.parse({ documentId: 'D1', containsText, replaceText: 'item' }),
+      schema.input.parse({
+        documentId: 'D1',
+        writeControl: { targetRevisionId: 'rev-7' },
+        containsText,
+        replaceText: 'item',
+      }),
     );
     expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: {
+        writeControl: { targetRevisionId: 'rev-7' },
         requests: [
           {
             replaceAllText: {

@@ -13,7 +13,7 @@ export async function handler(
     args.width === undefined && args.height === undefined
       ? undefined
       : forGoogle({ width: pt(args.width), height: pt(args.height) });
-  const { reply, documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { reply, documentId, revisionId } = await applyUpdate(docs, args, {
     insertInlineImage: forGoogle({
       uri: args.uri,
       objectSize,

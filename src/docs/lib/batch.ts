@@ -1,4 +1,5 @@
 import type { docs_v1 } from '@googleapis/docs';
+import type { BatchUpdateInput } from '../entities/BatchUpdateInput.js';
 
 /**
  * Apply exactly one update request via `documents.batchUpdate` for each
@@ -10,7 +11,7 @@ import type { docs_v1 } from '@googleapis/docs';
  */
 export async function applyUpdate(
   docs: docs_v1.Docs,
-  documentId: string,
+  { documentId, writeControl }: BatchUpdateInput,
   request: docs_v1.Schema$Request,
 ): Promise<{
   reply: docs_v1.Schema$Response | undefined;
@@ -19,7 +20,7 @@ export async function applyUpdate(
 }> {
   const { data } = await docs.documents.batchUpdate({
     documentId,
-    requestBody: { requests: [request] },
+    requestBody: { requests: [request], ...(writeControl && { writeControl }) },
   });
   return {
     reply: data.replies?.[0],

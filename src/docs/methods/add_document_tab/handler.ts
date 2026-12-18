@@ -8,7 +8,7 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { reply, documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { reply, documentId, revisionId } = await applyUpdate(docs, args, {
     addDocumentTab: { tabProperties: forGoogle(args.tabProperties ?? {}) },
   });
   return { documentId, revisionId, tabId: reply?.addDocumentTab?.tabProperties?.tabId ?? '' };

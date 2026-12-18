@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { ParagraphStyle } from '../../entities/ParagraphStyle.js';
 import { TextStyle } from '../../entities/TextStyle.js';
@@ -11,7 +12,7 @@ function hasChanges(style: object) {
 export const schema = {
   input: z
     .strictObject({
-      documentId: z.string().describe('The ID of the document to update.'),
+      ...BatchUpdateInput.shape,
       tabId: z.string().optional().describe('The tab to update. Defaults to the first tab.'),
       namedStyleType: ParagraphStyle.shape.namedStyleType
         .unwrap()

@@ -12,7 +12,7 @@ export async function handler(
   const table = { rows: args.rows, columns: args.columns };
   const { documentId, revisionId } = await applyUpdate(
     docs,
-    args.documentId,
+    args,
     args.index === undefined
       ? { insertTable: { endOfSegmentLocation: segment, ...table } }
       : { insertTable: { location: { index: args.index, ...segment }, ...table } },

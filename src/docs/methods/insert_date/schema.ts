@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { DateElementProperties } from '../../entities/DateElementProperties.js';
 import { Location } from '../../entities/Location.js';
@@ -6,7 +7,7 @@ import { Location } from '../../entities/Location.js';
 export const schema = {
   input: z
     .strictObject({
-      documentId: z.string().describe('The ID of the document to update.'),
+      ...BatchUpdateInput.shape,
       dateElementProperties: DateElementProperties.describe(
         'The instant and display settings for the date element.',
       ),

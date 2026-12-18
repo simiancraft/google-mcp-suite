@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { ParagraphStyle } from '../../entities/ParagraphStyle.js';
 import { Range } from '../../entities/Range.js';
@@ -7,7 +8,7 @@ import { styleEditError, validStyleEdit } from '../../lib/styleMask.js';
 export const schema = {
   input: z
     .strictObject({
-      documentId: z.string().describe('The ID of the document to update.'),
+      ...BatchUpdateInput.shape,
       range: Range.describe('The range overlapping the paragraphs to style.'),
       resetFields: z
         .array(ParagraphStyle.keyof())

@@ -19,6 +19,11 @@ Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
 The Google client also defines comment, suggestion, and dropdown requests
 outside this set.
 
+Each edit accepts an optional `writeControl` with exactly one of
+`requiredRevisionId` (require the latest revision) or `targetRevisionId`
+(merge changes since a recent revision). Revision errors propagate without
+an unguarded retry. Successful edits return the new `revisionId` when supplied.
+
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
@@ -135,8 +140,7 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Additional `batchUpdate` fields** include `writeControl` for optimistic
-  concurrency and the section fields tracked in issue #35.
+- **Section style fields** with unclear write support remain in issue #35.
 - **Rich document structure in reads** (tabs, styles, and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
