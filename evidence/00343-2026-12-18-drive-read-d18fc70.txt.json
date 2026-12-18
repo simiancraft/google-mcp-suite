@@ -1,0 +1,19 @@
+{
+  "capture_commit": "d18fc70bb8c210f09d18554fd208ffb6eca9e948",
+  "scope_tags": [
+    "drive",
+    "wire",
+    "live",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    ".github/workflows/ci.yml",
+    "src/drive/COVERAGE.md",
+    "src/drive/tools/read_file_content/"
+  ],
+  "capture_method": "Drive v3 fixtures via built service and callOperation, bun run check, CI commands, and bun test src/drive",
+  "content_hash": "sha256:74ecb36c94251a7bc527f7284bf467f69b326e0e08d60b1dd1ae98c950865ba1"
+}
