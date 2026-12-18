@@ -28,6 +28,11 @@ and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
 read each tab's body and segments under `documentTab`.
 
+Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
+paragraph keeps its flattened `text` and exposes `paragraphStyle` and
+`textRuns`. Use each run's UTF-16 range to target its `content`. A missing
+`textStyle` means Docs supplied no run formatting.
+
 With `includeTabsContent` enabled, each tab's `documentTab.dropdownDefinitions`
 maps definition IDs to titles, options, and suggested property changes.
 Use `create_dropdown_definition` with 2 to 50 options. Pass its

@@ -126,6 +126,12 @@ first tab's content at the document root. With `includeTabsContent: true`,
 `tabId`, title, and the same body and segment projection under `documentTab`
 when present. Body indices are local to each tab.
 
+Both views expose `documentStyle` and `namedStyles.styles` when supplied.
+Paragraphs in bodies, nested cells, and segments carry `paragraphStyle`
+and ordered `textRuns` with `startIndex`, `endIndex`, `content`, and optional
+`textStyle`. Non-text elements occupy space in flattened text only. Dimensions
+are in points. Reads preserve supplied styles without resolving inheritance.
+
 `get_document` accepts `suggestionsViewMode` to read suggestions inline or
 preview all suggestions accepted or rejected. Omission preserves Google's
 access-based default. Text and indices reflect the requested view, and
@@ -158,7 +164,7 @@ content).
   do not appear in the curated write entity.
 - **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
   for reading only. No batch request sets tab stops (issue #251).
-- **Styles and objects.** `get_document` omits styles, inline objects, and
+- **Objects.** `get_document` omits inline objects and
   positioned objects in both views. See issue #36.
 
 ## Deferred
@@ -166,6 +172,6 @@ content).
 Tracked as issues, not missing by accident:
 
 - **Section style fields** with unclear write support remain in issue #35.
-- **Rich document structure in reads** (styles and objects): issue
+- **Inline and positioned objects in reads** remain in issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
