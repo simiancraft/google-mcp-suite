@@ -1,3 +1,9 @@
+## [1.31.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.30.0...v1.31.0) (2026-12-18)
+
+### Features
+
+* **calendar:** resume settings reads with syncToken ([cab8a22](https://github.com/simiancraft/google-mcp-suite/commit/cab8a22b8ca85d68f09f8f9929eeeb8b17070bd8))
+
 ## [1.30.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.1...v1.30.0) (2026-12-18)
 
 ### Features
