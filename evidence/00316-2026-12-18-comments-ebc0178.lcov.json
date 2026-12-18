@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/docs/**",
+    "src/lib/**"
+  ],
+  "capture_commit": "ebc017816999644748fbf3c89ee5a1fc2eb17f9a",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov (extract src/docs/lib/comment.ts and src/docs/methods/insert_comment/ records from coverage/lcov.info)",
+  "content_hash": "sha256:4ab1388e34e73e0c3e9a26bdd1c56c8edc76840c6a9cbc88dadacd298bb28ed8"
+}
