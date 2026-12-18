@@ -1,3 +1,9 @@
+## [1.74.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.73.0...v1.74.0) (2026-12-18)
+
+### Features
+
+* **drive:** support blob revision selection in download_file_content ([e9ac66a](https://github.com/simiancraft/google-mcp-suite/commit/e9ac66a0be5b35eec23e215282bd58ef5478f9c0))
+
 ## [1.73.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.1...v1.73.0) (2026-12-18)
 
 ### Features
