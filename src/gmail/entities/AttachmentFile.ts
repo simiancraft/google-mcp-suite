@@ -3,13 +3,15 @@ import { z } from 'zod';
 import { headerSafe } from '../lib/headers.js';
 
 /**
- * A local file to attach to an outgoing message. A suite extension, not a
- * Google noun: the Gmail API's compose surface takes attachments only inside
- * the documented `raw` RFC 822 field (a documented API field, not a
- * workaround), so the compose operations (`create_draft`, `update_draft`,
- * `send_message`) accept this shape and the server assembles the MIME message
- * itself (issue #101 is the provenance).
- * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages#Message
+ * A local file to attach to an outgoing message. A suite extension: Google's
+ * `create_draft` tool page documents the same `attachments` key with a
+ * different shape, inline `Attachment` objects carrying base64 `content`,
+ * while each entry here names a file this server reads. The compose
+ * operations (`create_draft`, `update_draft`, `send_message`) accept this
+ * shape, and the server assembles the MIME message and uploads it as
+ * `message/rfc822` media (issue #101 is the provenance). Transcribing the
+ * page's inline entries and its `includeSignature` flag is issue #138.
+ * @see https://developers.google.com/workspace/gmail/api/guides/uploads
  */
 export const AttachmentFile = z.strictObject({
   path: z

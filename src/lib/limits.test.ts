@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { assertWithinDownloadCap, MAX_DOWNLOAD_BYTES } from './limits.js';
+import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from './limits.js';
 
 describe('MAX_DOWNLOAD_BYTES', () => {
   it('is 25 MiB', () => {
@@ -7,20 +7,26 @@ describe('MAX_DOWNLOAD_BYTES', () => {
   });
 });
 
-describe('assertWithinDownloadCap', () => {
-  it('passes sizes at or under the ceiling, including string metadata sizes', () => {
-    expect(() =>
-      assertWithinDownloadCap(MAX_DOWNLOAD_BYTES, { subject: 'File', action: 'reads' }),
-    ).not.toThrow();
-    expect(() =>
-      assertWithinDownloadCap('1024', { subject: 'File', action: 'reads' }),
-    ).not.toThrow();
-    expect(() => assertWithinDownloadCap(null, { subject: 'File', action: 'reads' })).not.toThrow();
+describe('capLabel', () => {
+  it('spells a cap in bytes, then MiB', () => {
+    expect(capLabel(MAX_DOWNLOAD_BYTES)).toBe('26214400 bytes (25 MiB)');
+    expect(capLabel(35 * 1024 * 1024)).toBe('36700160 bytes (35 MiB)');
+  });
+});
+
+describe('assertWithinCap', () => {
+  const reads = { limit: MAX_DOWNLOAD_BYTES, subject: 'File', action: 'reads' };
+
+  it('passes sizes at or under the cap, including string metadata sizes', () => {
+    expect(() => assertWithinCap(MAX_DOWNLOAD_BYTES, reads)).not.toThrow();
+    expect(() => assertWithinCap('1024', reads)).not.toThrow();
+    expect(() => assertWithinCap(null, reads)).not.toThrow();
   });
 
-  it('refuses oversize transfers, deriving the MiB label and citing the deferral', () => {
+  it('refuses oversize transfers, deriving the label and citing the deferral', () => {
     expect(() =>
-      assertWithinDownloadCap(MAX_DOWNLOAD_BYTES + 1, {
+      assertWithinCap(MAX_DOWNLOAD_BYTES + 1, {
+        limit: MAX_DOWNLOAD_BYTES,
         subject: 'File content',
         action: 'content reads',
         deferral: 'https://github.com/simiancraft/google-mcp-suite/issues/38',
@@ -32,13 +38,23 @@ describe('assertWithinDownloadCap', () => {
 
   it('omits the deferral sentence when none applies', () => {
     expect(() =>
-      assertWithinDownloadCap('99999999', { subject: 'Attachment', action: 'base64 transfers' }),
+      assertWithinCap('99999999', {
+        limit: MAX_DOWNLOAD_BYTES,
+        subject: 'Attachment',
+        action: 'base64 transfers',
+      }),
     ).toThrow(/\(25 MiB\)\.$/);
   });
 
+  it('applies the limit it is given', () => {
+    const uploads = { limit: 2 * 1024 * 1024, subject: 'The upload', action: 'uploads' };
+    expect(() => assertWithinCap(2097152, uploads)).not.toThrow();
+    expect(() => assertWithinCap(2097153, uploads)).toThrow(
+      'The upload is 2097153 bytes; this server caps uploads at 2097152 bytes (2 MiB).',
+    );
+  });
+
   it('lets a non-finite metadata size pass to the post-fetch re-check', () => {
-    expect(() =>
-      assertWithinDownloadCap('not-a-size', { subject: 'File', action: 'reads' }),
-    ).not.toThrow();
+    expect(() => assertWithinCap('not-a-size', reads)).not.toThrow();
   });
 });

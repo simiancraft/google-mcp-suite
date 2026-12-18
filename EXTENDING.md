@@ -228,8 +228,9 @@ valid-looking default. (Calendar's open-string output fields, e.g.
 in-memory lookups miss soft (`utils/lookup.ts` `ownLookup` for plain-object
 maps with caller-influenced keys; `utils/narrow.ts` `narrow` for output
 enums), boundary I/O fails loud (`utils/json.ts` `readJsonFile` parses and
-validates on-disk JSON in one step; `limits.ts` `assertWithinDownloadCap`
-refuses oversize transfers), and `callOperation`'s envelope catches whatever
+validates on-disk JSON in one step; `limits.ts` `assertWithinCap` refuses
+oversize transfers against the shared `MAX_DOWNLOAD_BYTES` or a service's own
+upstream limit, like Gmail's `MAX_MESSAGE_BYTES`), and `callOperation`'s envelope catches whatever
 throws (`utils/error.ts` `errorMessage` renders it). `optionality.ts` owns
 the optionality policy: `Optional<T>` is the suite's spelling of "may be
 absent," and `forGoogle` reconciles it with Google's generated types at every
@@ -247,11 +248,12 @@ guides **Concepts** page (Google's own definition of the noun) with an `@see`
 link.
 
 A **suite-native** entity (a noun the suite invents where Google's surface
-has none, like Gmail's `AttachmentFile` over the `raw` field) cannot cite a
-Concepts page. Instead its TSDoc must say plainly that it is a suite
-extension, cite the tracking issue that motivated it, and `@see` the nearest
-documented API field it targets; record the extension in the service's
-COVERAGE.md extension section.
+has none or shapes it differently, like Gmail's `AttachmentFile`, local file
+paths the server uploads as RFC 822 media) cannot cite a Concepts page.
+Instead its TSDoc must say plainly that it is a suite extension, cite the
+tracking issue that motivated it, and `@see` the nearest documented API field
+or guide it targets; record the extension in the service's COVERAGE.md
+extension section.
 
 Put **field-level** docs in `.describe()`, not JSDoc: the server emits the
 schema with `z.toJSONSchema`, which carries `.describe()` text into the wire JSON
