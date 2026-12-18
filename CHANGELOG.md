@@ -1,3 +1,21 @@
+## [1.22.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.7...v1.22.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add account-settings methods ([7380d00](https://github.com/simiancraft/google-mcp-suite/commit/7380d007f346b63d1a27db583f7faeac817acb24))
+
+### Bug Fixes
+
+* **gmail:** drop unknown IMAP folder sizes at projection ([5839056](https://github.com/simiancraft/google-mcp-suite/commit/5839056f9f9f72022d26a8ee839de8ccad0e0ac4))
+* **gmail:** mark update_imap and update_pop destructive ([94a2544](https://github.com/simiancraft/google-mcp-suite/commit/94a25446dad32eab1e339ef5906b17f8cb96ec4e))
+* **gmail:** name account settings in the server description ([933f928](https://github.com/simiancraft/google-mcp-suite/commit/933f928605fb24c9f97782a872585795e29f89d4))
+
+### Documentation
+
+* **gmail:** argue update_vacation's hints at its definition ([a10e7d1](https://github.com/simiancraft/google-mcp-suite/commit/a10e7d15e2999b7f7bb678cfb53be7d67214738d))
+* **gmail:** record the live round trips of the three settings updates ([f364a3c](https://github.com/simiancraft/google-mcp-suite/commit/f364a3cc4adc34d2c9c15525c64d95b61b13b45e))
+* **gmail:** separate observed from assumed PUT semantics for settings ([89dfae2](https://github.com/simiancraft/google-mcp-suite/commit/89dfae227b5b34745502581ee2213b8508e61416))
+
 ## [1.21.7](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.6...v1.21.7) (2026-12-18)
 
 ### Bug Fixes
