@@ -8,8 +8,8 @@ import { schema } from './schema.js';
  * Assembles an RFC 822 message and creates a draft. When `replyToMessageId` is
  * given, the original is fetched for its thread and Message-ID so the draft
  * threads correctly. When `attachments` is given, the named local files are
- * read and assembled into the raw message (issue #101). The created draft is
- * re-fetched `full` for projection.
+ * read and assembled into the uploaded RFC 822 message (issue #101). The
+ * created draft is re-fetched `full` for projection.
  */
 export const create_draft = gmailOperation({
   description:

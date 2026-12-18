@@ -7,7 +7,7 @@ import { schema } from './schema.js';
 /**
  * Replaces the draft's content with a freshly assembled message, then re-fetches
  * it `full` for projection. When `attachments` is given, the named local files
- * are read and assembled into the raw message (issue #101).
+ * are read and assembled into the uploaded RFC 822 message (issue #101).
  */
 export const update_draft = gmailOperation({
   description:

@@ -301,11 +301,6 @@ export function buildMessageBytes(args: {
   return bytes;
 }
 
-/** Base64url representation for callers using Gmail's JSON raw field. */
-export function buildRawMessage(args: Parameters<typeof buildMessageBytes>[0]): string {
-  return buildMessageBytes(args).toString('base64url');
-}
-
 /**
  * Resolve a reply's threading context: fetch the original message for its thread
  * id and `Message-ID` so the new draft/message lands in the same thread with a

@@ -60,10 +60,9 @@ export function mimeTypeForExtension(filename: string): string {
 
 /**
  * An attachment loaded and encoded for MIME assembly: `data` is standard
- * base64 (the RFC 2045 content-transfer-encoding, not the base64url the API's
- * outer `raw` field uses), folded to 76-character lines because the builder
- * emits the string verbatim and an unfolded multi-megabyte line breaks the
- * RFC 5322 line-length limit.
+ * base64 (the RFC 2045 content-transfer-encoding), folded to 76-character
+ * lines because the builder emits the string verbatim and an unfolded
+ * multi-megabyte line breaks the RFC 5322 line-length limit.
  */
 export type MimeAttachment = { filename: string; contentType: string; data: string };
 

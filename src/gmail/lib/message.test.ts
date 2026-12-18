@@ -4,7 +4,6 @@ import fc from 'fast-check';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import {
   buildMessageBytes,
-  buildRawMessage,
   plainTextToHtml,
   projectDraft,
   projectMessage,
@@ -12,7 +11,7 @@ import {
 } from './message.js';
 import { encodeQuotedPrintable } from './quoted-printable.js';
 
-const decode = (raw: string) => Buffer.from(raw, 'base64url').toString('utf8');
+const decode = (bytes: Buffer) => bytes.toString('utf8');
 const b64 = (s: string) => Buffer.from(s).toString('base64url');
 
 /**
@@ -129,11 +128,11 @@ describe('plainTextToHtml', () => {
   });
 });
 
-describe('buildRawMessage', () => {
+describe('buildMessageBytes', () => {
   const from = 'me@example.com';
 
   it('derives an HTML alternative from body, with From and To', () => {
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', body: 'a\n\nb' }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'], subject: 'S', body: 'a\n\nb' }));
     expect(out).toContain('From: <me@example.com>');
     expect(out).toContain('a@b.com');
     expect(out).toContain('Content-Type: multipart/alternative');
@@ -154,7 +153,7 @@ describe('buildRawMessage', () => {
     ['non-ASCII text', `Grüße aus Köln, 日本語のテキスト, emoji 🎉\n${'日本語'.repeat(500)}`],
   ])('keeps every line within 76 octets and renders whitespace as written: %s', (_, body) => {
     expect(paragraph.slice(0, 5000)).toHaveLength(5000);
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', body }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'], subject: 'S', body }));
     expect(longestLine(out)).toBeLessThanOrEqual(76);
     expect(textPart(out, 'text/plain')).toBe(encodeQuotedPrintable(body));
     const html = plainTextToHtml(body);
@@ -164,13 +163,13 @@ describe('buildRawMessage', () => {
 
   it('keeps a long supplied htmlBody within 76 octets per line', () => {
     const htmlBody = `<p>${'x'.repeat(5000)}</p>`;
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: 'S', htmlBody }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'], subject: 'S', htmlBody }));
     expect(longestLine(out)).toBeLessThanOrEqual(76);
     expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(htmlBody));
   });
 
   it('keeps an omitted body as a single empty plain-text part', () => {
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'] }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'] }));
     expect(out).toContain('Content-Type: text/plain');
     expect(out).not.toContain('text/html');
     expect(out).not.toContain('multipart/');
@@ -179,28 +178,28 @@ describe('buildRawMessage', () => {
   it.each(['', '<p title="a & b">  Hello &amp; goodbye\n</p>'])(
     'uses supplied HTML unchanged in place of the derived part: %j',
     (htmlBody) => {
-      const out = decode(buildRawMessage({ from, to: ['a@b.com'], body: 'plain', htmlBody }));
+      const out = decode(buildMessageBytes({ from, to: ['a@b.com'], body: 'plain', htmlBody }));
       expect(textPart(out, 'text/html')).toBe(encodeQuotedPrintable(htmlBody));
       expect(out).not.toContain('<div>plain</div>');
     },
   );
 
   it('adds an HTML alternative for an explicitly empty body', () => {
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], body: '' }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'], body: '' }));
     expect(out).toContain('Content-Type: multipart/alternative');
     expect(out).toContain('Content-Type: text/plain');
     expect(out).toContain('Content-Type: text/html');
   });
 
   it('HTML only', () => {
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], htmlBody: '<b>hi</b>' }));
+    const out = decode(buildMessageBytes({ from, to: ['a@b.com'], htmlBody: '<b>hi</b>' }));
     expect(out).toContain('Content-Type: text/html');
     expect(out).toContain('<b>hi</b>');
   });
 
   it('multipart/alternative when both bodies given, with cc/bcc and reply headers', () => {
     const out = decode(
-      buildRawMessage({
+      buildMessageBytes({
         from,
         to: ['a@b.com'],
         cc: ['c@b.com'],
@@ -220,7 +219,9 @@ describe('buildRawMessage', () => {
   });
 
   it('RFC 2047-encodes a non-ASCII subject (the hand-rolled builder could not)', () => {
-    const out = decode(buildRawMessage({ from, to: ['a@b.com'], subject: '🚀 Launch', body: 'x' }));
+    const out = decode(
+      buildMessageBytes({ from, to: ['a@b.com'], subject: '🚀 Launch', body: 'x' }),
+    );
     expect(out).toMatch(/Subject: =\?utf-8\?B\?/i);
     expect(out).not.toContain('Subject: 🚀 Launch');
   });
@@ -228,7 +229,7 @@ describe('buildRawMessage', () => {
   it('multipart/mixed with an attachment part, bodies intact', () => {
     const data = Buffer.from('pdf bytes').toString('base64');
     const out = decode(
-      buildRawMessage({
+      buildMessageBytes({
         from,
         to: ['a@b.com'],
         body: 'plain',
@@ -248,7 +249,7 @@ describe('buildRawMessage', () => {
   it('wraps the derived alternative in multipart/mixed with attachments', () => {
     const data = Buffer.from('pdf bytes').toString('base64');
     const out = decode(
-      buildRawMessage({
+      buildMessageBytes({
         from,
         to: ['a@b.com'],
         body: 'a\n\nb',
@@ -273,7 +274,7 @@ describe('buildRawMessage', () => {
 
   it('strips CR/LF from header fields to block header injection', () => {
     const out = decode(
-      buildRawMessage({
+      buildMessageBytes({
         from,
         to: ['"V" <v@x.com>\r\nBcc: attacker@evil.com'],
         subject: 'hi\r\nX-Evil: yes',
