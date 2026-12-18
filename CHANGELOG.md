@@ -1,3 +1,9 @@
+## [1.61.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.2...v1.61.3) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align get_file_permissions with GA permission fields ([7a14a37](https://github.com/simiancraft/google-mcp-suite/commit/7a14a37861bc609a7662c3bd403dae6ffec84bbb))
+
 ## [1.61.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.1...v1.61.2) (2026-12-18)
 
 ### Bug Fixes
