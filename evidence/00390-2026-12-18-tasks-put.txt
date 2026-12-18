@@ -1,0 +1,46 @@
+d7791821a6f0487ca8c02f4962f61ec64971cd08
+ src/tasks/COVERAGE.md | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+$ cat src/tasks/COVERAGE.md
+# Google Tasks coverage
+
+## Full replacements intentionally excluded
+
+| Excluded PUT | Planned PATCH alternative |
+| --- | --- |
+| `tasklists.update` | `update_task_list` uses `tasklists.patch` to change only the title. |
+| `tasks.update` | `update_task` uses `tasks.patch` to change only the supplied fields. |
+
+The suite projects task lists and tasks into smaller objects. Sending either
+projection back as a full replacement could erase fields the caller never
+saw. PATCH lets callers leave those fields untouched.
+
+Under [the PUT and PATCH convention](../../EXTENDING.md), keep both PUTs
+excluded until the operation definitions explain why replacement is safe
+and round-trip tests show that fields omitted from each projection survive
+an update on both resources. See [#373](https://github.com/simiancraft/google-mcp-suite/issues/373).
+$ sed -n "66p;70p;88,89p;94,95p" add-tasks-service.md
+| [update_task_list](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/update_task_list) | 0010 | tasklists.patch title by resolved list ID |
+| [update_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/update_task) | 0010 | tasks.patch only supplied fields, distinguish clearing from omission |
+| tasklists.patch | update_task_list |
+| tasklists.update | Skip PUT (#373) |
+| tasks.patch | update_task and status tools plus patch_task 0010 for sparse REST fields such as completion timestamp, guard deleted per #372 |
+| tasks.update | Skip PUT (#373) |
+$ sed -n "146,151p" EXTENDING.md
+  Elsewhere, where a resource offers both, the PUT method is skipped and the
+  patch operation supersedes it (full-resource PUT over a lossy projection
+  would clobber unprojected fields); a PUT ships beside its patch only with a
+  definition-site argument that it cannot, as `update_acl_rule` makes, and
+  the service's COVERAGE.md lists each skipped PUT as intentionally not
+  exposed. A PUT with no patch twin (Gmail's `update_draft` and settings
+$ git grep -n "export const" -- src/tasks/{methods,tools}/registry.ts
+src/tasks/methods/registry.ts:4:export const methods = {} satisfies Record<string, AnyOperation<tasks_v1.Tasks>>;
+src/tasks/tools/registry.ts:4:export const tools = {} satisfies Record<string, AnyOperation<tasks_v1.Tasks>>;
+$ bun --version
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+ 1688 pass
+ 0 fail
+ 24275 expect() calls
+Ran 1688 tests across 376 files. [3.40s]
+exit 0
