@@ -161,6 +161,39 @@ it('falls back to text for HTML-only mail', async () => {
   });
 });
 
+for (const view of [
+  undefined,
+  'MESSAGE_FORMAT_UNSPECIFIED',
+  'PLAIN_TEXT',
+  'FULL_CONTENT',
+] as const) {
+  it(`excludes attachment subtrees from the ${view ?? 'default'} body`, async () => {
+    const file = { mimeType: 'text/plain', filename: 'notes.txt', partId: '1' };
+    const disposition = [{ name: 'Content-Disposition', value: 'attachment' }];
+    const text = { data: Buffer.from('Attachment only').toString('base64url') };
+    const parts = [
+      {
+        mimeType: 'multipart/alternative',
+        headers: disposition,
+        parts: [
+          { mimeType: 'text/plain', body: text },
+          { mimeType: 'text/html', body: text },
+          { ...attachment, body: { attachmentId: 'A' } },
+        ],
+      },
+      html,
+      { ...file, headers: disposition, body: text },
+    ];
+    const payload = { mimeType: 'multipart/mixed', parts };
+    expect(await read({ id: 'M', payload }, view, 'full')).toEqual({
+      ...sparse,
+      attachments: [{ ...attachment, id: 'A' }, file],
+      attachmentIds: ['A'],
+      ...(view === 'FULL_CONTENT' ? { htmlBody: full.htmlBody } : { plaintextBody: 'A & B' }),
+    });
+  });
+}
+
 it('returns only the ID and raw bytes for body-only MIME', async () => {
   const { payload, ...raw } = populated;
   expect(await read(raw, 'RAW', 'raw', { ...payload, parts: [html] })).toStrictEqual({

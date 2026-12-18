@@ -19,13 +19,28 @@ const systemLabels = new Set([
   'CATEGORY_FORUMS',
 ]);
 
+function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
+  return !!part.filename || /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
+}
+
+// Keep attachment metadata visible to projectMessage while excluding file contents from both bodies.
+function withoutAttachmentData(
+  part: gmail_v1.Schema$MessagePart,
+  insideAttachment = false,
+  depth = 0,
+): gmail_v1.Schema$MessagePart {
+  if (depth > 100) return part;
+  const attached = insideAttachment || isAttachment(part);
+  const copy = { ...part };
+  if (attached && part.body) copy.body = { ...part.body, data: null };
+  if (part.parts) {
+    copy.parts = part.parts.map((child) => withoutAttachmentData(child, attached, depth + 1));
+  }
+  return copy;
+}
+
 function bodyOnly(part: gmail_v1.Schema$MessagePart, depth = 0): boolean {
-  if (
-    depth > 100 ||
-    part.filename ||
-    /^attachment/i.test(headerMap(part)['content-disposition'] ?? '')
-  )
-    return false;
+  if (depth > 100 || isAttachment(part)) return false;
   if (part.parts?.length) {
     return (
       part.mimeType?.startsWith('multipart/') === true &&
@@ -85,7 +100,11 @@ export async function handler(
     return { id: data.id ?? '', raw: data.raw };
   }
 
-  const message = metadata ? projectMessageMetadata(data) : projectMessage(data);
+  const message = metadata
+    ? projectMessageMetadata(data)
+    : projectMessage(
+        data.payload ? { ...data, payload: withoutAttachmentData(data.payload) } : data,
+      );
   const timestamp = Date.parse(message.date ?? '');
   const result: z.infer<typeof schema.output> = {
     id: message.id,
