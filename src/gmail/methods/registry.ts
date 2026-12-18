@@ -24,7 +24,6 @@ import { list_filters } from './list_filters/index.js';
 import { list_forwarding_addresses } from './list_forwarding_addresses/index.js';
 import { list_messages } from './list_messages/index.js';
 import { list_send_as } from './list_send_as/index.js';
-import { patch_send_as } from './patch_send_as/index.js';
 import { send_draft } from './send_draft/index.js';
 import { send_message } from './send_message/index.js';
 import { trash_message } from './trash_message/index.js';
@@ -79,7 +78,6 @@ export const methods = {
   get_send_as,
   list_send_as,
   update_send_as,
-  patch_send_as,
   get_forwarding_address,
   list_forwarding_addresses,
   // account settings

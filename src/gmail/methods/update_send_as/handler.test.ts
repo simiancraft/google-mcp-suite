@@ -5,13 +5,13 @@ import { schema } from './schema.js';
 
 function fakeGmail(
   data: Omit<gmail_v1.Schema$SendAs, 'smtpMsa'> & { smtpMsa?: gmail_v1.Schema$SmtpMsa | null },
-  captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Update },
+  captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Patch },
 ): gmail_v1.Gmail {
   return {
     users: {
       settings: {
         sendAs: {
-          update: async (params: gmail_v1.Params$Resource$Users$Settings$Sendas$Update) => {
+          patch: async (params: gmail_v1.Params$Resource$Users$Settings$Sendas$Patch) => {
             captured.params = params;
             return { data };
           },
@@ -23,7 +23,7 @@ function fakeGmail(
 
 describe('update_send_as', () => {
   it('passes exact account parameters and projects the resource', async () => {
-    const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Update } = {};
+    const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Patch } = {};
     const data = {
       sendAsEmail: 'me@example.com',
       displayName: 'Name',
@@ -151,7 +151,7 @@ describe('update_send_as', () => {
     }
   });
   it('sends only supplied writable fields and keeps the path out of the body', async () => {
-    const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Update } = {};
+    const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Sendas$Patch } = {};
     const result = await handler(fakeGmail({}, captured), {
       sendAsEmail: 'me@example.com',
       signature: '',

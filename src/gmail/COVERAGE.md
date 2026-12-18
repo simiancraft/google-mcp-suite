@@ -22,7 +22,7 @@ with one corrected deviation: `list_drafts`' page marks all four hints false
 `search_threads`); a list cannot modify the account, so it is annotated
 read-only here.
 
-## Methods: REST reference (`methods/`, 38)
+## Methods: REST reference (`methods/`, 37)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
@@ -33,7 +33,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |
 | threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
 | settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
-| sendAs | `get_send_as`, `list_send_as`, `update_send_as`, `patch_send_as` |
+| sendAs | `get_send_as`, `list_send_as`, `update_send_as` |
 | forwardingAddresses | `get_forwarding_address`, `list_forwarding_addresses` |
 | filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
 
@@ -61,7 +61,7 @@ full replacements: read the current settings first and send every field to
 keep. Each operation links its update reference in CAPABILITIES.md; those
 pages link the corresponding resource definitions.
 
-The six identity and access methods (issue #6) accept the existing
+The five identity and access methods (issue #6) accept the existing
 `gmail.settings.basic` scope; no scopes were added. Send-as reads include the
 primary address and custom aliases. User-OAuth updates support only the primary
 address: `displayName`, `replyToAddress`, HTML `signature`, and `isDefault` (only
@@ -71,20 +71,21 @@ and are excluded from inputs. The output SMTP projection omits both write-only
 credentials, `username` and `password`. Unknown output enums are dropped, and
 unspecified enum sentinels are not exposed.
 
-The [update reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/update)
-uses PUT and limits non-primary updates to delegated service accounts. The
-[patch reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/patch)
-uses PATCH but does not repeat that restriction; the suite applies the same
-primary-only input policy to both. Treat PUT as full replacement of writable
-settings: read first and send every writable field to keep. The page does not
-specify omitted-field behavior, so this is a conservative calling convention;
-PATCH is the partial-change operation. Administrator policy can silently prevent
-primary display-name changes. Signatures apply to new mail composed in the Gmail
-web UI, not messages assembled by this server.
+`update_send_as` wraps the
+[patch reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/patch),
+which leaves omitted fields unchanged. The
+[update reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/update)
+(PUT, intentionally not exposed; see below) limits non-primary updates to
+delegated service accounts, and the patch page does not repeat that
+restriction; the suite applies the same primary-only input policy to the patch.
+Administrator policy can silently prevent primary display-name changes.
+Signatures apply to new mail composed in the Gmail web UI, not messages
+assembled by this server.
 
 Forwarding reads expose destinations and verification without enabling mail
-forwarding or sending email. All six methods have stub-client tests and were run
-live on 2026-09-19 against a primary address, the writes with unchanged values.
+forwarding or sending email. All five methods have stub-client tests and were
+run live on 2026-09-19 against a primary address, `update_send_as` with
+unchanged values.
 No custom alias was available, so the refusal of a non-primary update under
 user OAuth is documented by Google and not observed here.
 
@@ -114,6 +115,18 @@ Attachments are delivered as downloads, not inline images. The combined decoded
 payload is capped at the suite's shared 25 MiB transfer ceiling; that bounds
 what the server buffers, not what Gmail accepts (base64 inflation means sends
 near the cap can still be refused upstream).
+
+## Intentionally not exposed
+
+The PUT methods `labels.update` and `sendAs.update` are skipped in favor of
+their patches: `update_label` wraps `labels.patch` and `update_send_as` wraps
+`sendAs.patch`. A full replacement over a lossy projection can clobber the
+fields the projection drops (the `Label` projection omits both list-visibility
+settings, which `labels.update` requires), while a patch leaves them alone.
+`update_send_as` accepts every field writable under user OAuth; `update_label`
+edits a label's name and color. The four settings updates stay PUTs because
+Gmail publishes no patch for them, and each settings resource is projected
+whole.
 
 ## Never offered under user OAuth
 
