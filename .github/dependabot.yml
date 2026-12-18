@@ -2,7 +2,8 @@ version: 2
 updates:
   # Runtime deps (@googleapis/*, google-auth-library, MCP SDK) and devDeps live
   # in the single root manifest.
-  - package-ecosystem: npm
+  # bun.lock is the lockfile; the npm ecosystem cannot update it.
+  - package-ecosystem: bun
     directory: "/"
     schedule:
       interval: weekly
