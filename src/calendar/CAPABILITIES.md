@@ -36,5 +36,5 @@
 | [`delete_acl_rule`](https://developers.google.com/workspace/calendar/api/v3/reference/acl/delete) ⚠️ | REST Method | Revoke a rule from a calendar's access control list, removing that scope's access to the calendar. Access removal does not send sharing notifications. |
 | [`query_free_busy`](https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query) | REST Method | Query the busy intervals of a set of calendars over a time window. |
 | [`get_colors`](https://developers.google.com/workspace/calendar/api/v3/reference/colors/get) | REST Method | Get the color palettes for calendars and events, keyed by color ID. |
-| [`list_settings`](https://developers.google.com/workspace/calendar/api/v3/reference/settings/list) | REST Method | List the user's Calendar settings, paginated. |
+| [`list_settings`](https://developers.google.com/workspace/calendar/api/v3/reference/settings/list) | REST Method | List the user's Calendar settings by page, optionally limited to changes since a syncToken. |
 | [`get_setting`](https://developers.google.com/workspace/calendar/api/v3/reference/settings/get) | REST Method | Get a single user setting by id. |
