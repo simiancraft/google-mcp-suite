@@ -22,6 +22,23 @@ with one corrected deviation: `list_drafts`' page marks all four hints false
 `search_threads`); a list cannot modify the account, so it is annotated
 read-only here.
 
+### Label creation and listing
+
+[`create_label`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_label)
+and [`list_labels`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_labels)
+use the published annotations. Creation sends a slash-delimited name unchanged.
+REST has no `autoCreateParentLabels` switch, so we omit it to keep creation to
+one write and avoid leaving partially created hierarchies. Create parents first.
+A specific preset overrides deprecated raw colors. The legacy input still
+requires two six-digit hex strings because REST has no color-name resolver.
+Unspecified visibility uses the documented create defaults.
+
+[`labels.list`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/list)
+returns a single catalog with limited fields. We omit missing counts,
+visibilities, and incomplete color pairs instead of fetching each label.
+Use `get_label` for details. Both hex values must match a tile to identify a
+preset. Other complete pairs return `LABEL_COLOR_PRESET_UNSPECIFIED`.
+
 ## Methods: REST reference (`methods/`, 57)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
@@ -268,8 +285,8 @@ from output.
 The PUT methods `labels.update` and `sendAs.update` are skipped in favor of
 their patches: `update_label` wraps `labels.patch` and `update_send_as` wraps
 `sendAs.patch`. A full replacement over a lossy projection can clobber the
-fields the projection drops (the `Label` projection omits both list-visibility
-settings, which `labels.update` requires), while a patch leaves them alone.
+fields omitted from a request, including label visibility settings.
+A patch leaves those fields alone.
 `update_send_as` accepts every field writable under user OAuth; `update_label`
 edits a label's name and color. The four settings updates stay PUTs because
 Gmail publishes no patch for them, and each settings resource is projected

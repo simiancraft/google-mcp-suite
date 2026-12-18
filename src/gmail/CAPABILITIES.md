@@ -10,8 +10,8 @@
 | [`get_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread) | MCP Tool | Get a thread and its messages by id. |
 | [`list_drafts`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts) | MCP Tool | List draft messages, with optional Gmail query filtering. |
 | [`create_draft`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft) | MCP Tool | Create a draft email, optionally attaching local files. The complete MIME-encoded message is capped at 36700160 bytes (35 MiB). |
-| [`list_labels`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_labels) | MCP Tool | List the labels in the mailbox. |
-| [`create_label`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_label) | MCP Tool | Create a new label. |
+| [`list_labels`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_labels) | MCP Tool | List all mailbox labels in one call. Use get_label for missing details. |
+| [`create_label`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_label) | MCP Tool | Create a label with optional color and list visibility settings. |
 | [`label_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_message) | MCP Tool | Add labels to a message. |
 | [`label_thread`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/label_thread) | MCP Tool | Add labels to a thread. |
 | [`unlabel_message`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unlabel_message) ⚠️ | MCP Tool | Remove labels from a message. |
