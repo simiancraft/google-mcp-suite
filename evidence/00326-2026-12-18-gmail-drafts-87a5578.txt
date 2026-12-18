@@ -1,0 +1,52 @@
+87a557887f8f32bb829ae32ca5ca32f08a684e8f
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1568 pass
+ 0 fail
+ 23496 expect() calls
+Ran 1568 tests across 361 files. [3.63s]
+$ bun test src/gmail (draft excerpts)
+(pass) advertises the shared draft fields and read-only listing hints [0.83ms]
+(pass) projectDraft > handles a missing message gracefully [0.12ms]
+(pass) projectDraft > only exposes raw MIME for RAW responses [0.03ms]
+(pass) get_draft > projects the draft [0.16ms]
+(pass) update_draft > replaces the draft content and projects it [0.63ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.27ms]
+(pass) update_draft > reads attachments from disk into the MIME media [0.70ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [50.81ms]
+(pass) create_draft > builds a MIME media, creates the draft, and projects it [0.59ms]
+(pass) create_draft > reads attachments from disk into the MIME media [0.73ms]
+(pass) create_draft > threads a reply: fetches the original for thread + In-Reply-To [0.35ms]
+(pass) create_draft > rejects oversize MIME before calling the compose endpoint [47.75ms]
+(pass) list_drafts > limits default to metadata even with extra REST fields [0.42ms]
+(pass) list_drafts > limits DRAFT_VIEW_UNSPECIFIED to metadata even with extra REST fields [0.05ms]
+(pass) list_drafts > limits DRAFT_VIEW_METADATA_ONLY to metadata even with extra REST fields [0.06ms]
+(pass) list_drafts > hydrates full content and forwards pagination and query [0.31ms]
+(pass) list_drafts > preserves an empty page token without inferring omissions from the estimate [0.05ms]
+(pass) list_drafts > rejects invalid views and page sizes [0.08ms]
+(pass) omits the view URL and labels for a sparse draft response [0.10ms]
+
+ 371 pass
+ 0 fail
+ 13265 expect() calls
+Ran 371 tests across 92 files. [1402.00ms]
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (48 operations)
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (72 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (0 operations)
+$ git diff --exit-code --stat (exit 0)
+Live Gmail, redacted. Unique subject query, one disposable draft, input and output schemas checked.
+2026-12-18T15:36:03.905Z list_drafts {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+create_draft id,threadId,viewUrl link matches thread
+list_drafts default bccRecipients,ccRecipients,date,id,threadId,toRecipients
+list_drafts DRAFT_VIEW_UNSPECIFIED bccRecipients,ccRecipients,date,id,threadId,toRecipients
+list_drafts DRAFT_VIEW_METADATA_ONLY bccRecipients,ccRecipients,date,id,threadId,toRecipients
+list_drafts DRAFT_VIEW_FULL bccRecipients,ccRecipients,date,htmlBody,id,labelIds,messageId,plaintextBody,sender,snippet,subject,threadId,toRecipients,viewUrl
+get_draft equals full listing, original bodies and subject match, DRAFT label present, raw absent
+update_draft equals fresh get_draft, both bodies revised, stable draft and thread IDs, new message ID
+delete_draft returned created ID, get_draft confirmed HTTP 404

@@ -1,0 +1,28 @@
+{
+  "scope_tags": [
+    "gmail",
+    "api",
+    "live",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/entities/Draft.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.test.ts",
+    "src/gmail/methods/update_draft/handler.test.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/create_draft/handler.test.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/tools/create_draft/index.ts",
+    "src/gmail/tools/list_drafts/handler.test.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/tools/list_drafts/index.ts",
+    "src/gmail/tools/list_drafts/schema.ts"
+  ],
+  "capture_commit": "87a557887f8f32bb829ae32ca5ca32f08a684e8f",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/gmail, bun run capabilities, and live Gmail service handlers with schema validation and cleanup",
+  "content_hash": "sha256:bfecdc3ddd5d94a938927dff301aa35b0ea7d45e462d401f1d1d3d12d84d4f88"
+}
