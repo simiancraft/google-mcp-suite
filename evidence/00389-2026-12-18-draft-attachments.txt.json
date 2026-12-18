@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "gmail",
+    "code",
+    "mime",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/entities/Attachment.ts",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/send_message/handler.ts",
+    "src/gmail/tools/send_message/schema.ts",
+    "src/gmail/tools/update_draft/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/update_draft/schema.ts"
+  ],
+  "capture_commit": "c04ec4c78f20a512400d1c4cfe80ee44def7bb1b",
+  "capture_method": "bun test src/gmail, bun test --coverage --coverage-reporter=lcov, and embedded mock upload probe with Python email parser",
+  "content_hash": "sha256:2908122cc103ec1d60ce5aa002c50ca60ae433140d22a86a21a3ac300c7e9126"
+}

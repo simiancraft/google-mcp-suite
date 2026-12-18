@@ -1,0 +1,106 @@
+c04ec4c78f20a512400d1c4cfe80ee44def7bb1b
+bun test src/gmail (selected cases and totals)
+bun test v1.4.4 (38afee6c8)
+src/gmail/tools/send_message/handler.test.ts:
+(pass) matches the send_message reference, hints, and defaults [0.82ms]
+(pass) sends a draft unchanged, ignoring compose fields and signature [0.40ms]
+(pass) composes with regular and inline files, keeping only matching images [0.58ms]
+(pass) emits one inline PNG with filename omitted [0.21ms]
+(pass) emits one inline PNG with filename attachment [0.12ms]
+(pass) emits one inline PNG with filename x.png [0.13ms]
+(pass) ignores a fake inline src inside alt when filtering external images [0.23ms]
+(pass) sends a thread reply with send-only access by default [0.30ms]
+(pass) uses the supplied thread without reading messages and appends the web signature [0.19ms]
+(pass) resolves a message reply and preserves its reply headers [0.22ms]
+(pass) rejects invalid sends before delivery [0.75ms]
+(pass) omits the view URL and labels for a sparse draft response [0.08ms]
+--
+src/gmail/tools/update_draft/handler.test.ts:
+(pass) matches the staged update_draft contract with no compose defaults [0.44ms]
+(pass) updates one list, preserves reply metadata and both bodies, and returns the refreshed GA Draft [0.75ms]
+(pass) keeps a plain-only draft plain when all fields are omitted [0.23ms]
+(pass) replaces with plain text alone and leaves quoted Drive links in history only [0.32ms]
+(pass) replaces with HTML alone, retaining active links and dropping stale ones [0.21ms]
+(pass) uses supplied plain text as the alternative and replaces subject, to, and bcc [0.29ms]
+(pass) surfaces a failed upload after stream consumption without retry or refresh [0.17ms]
+(pass) clears files and stale images with an empty list while keeping Drive links [0.28ms]
+(pass) replaces files and keeps only images referencing inline files by full list index [0.46ms]
+(pass) places a plain-only replacement inside the multipart message [0.27ms]
+(pass) accepts 25 MiB decoded and rejects invalid base64 or one extra byte before PUT [49.74ms]
+
+
+ 402 pass
+ 0 fail
+ 13376 expect() calls
+Ran 402 tests across 97 files. [1339.00ms]
+bun test --coverage --coverage-reporter=lcov (exit 0)
+
+ 1692 pass
+ 0 fail
+ 24414 expect() calls
+Ran 1692 tests across 376 files. [3.70s]
+SF:src/gmail/lib/attachment.ts
+FNF:9
+FNH:9
+LF:102
+LH:102
+SF:src/gmail/lib/message.ts
+FNF:26
+FNH:26
+LF:267
+LH:267
+SF:src/gmail/tools/send_message/handler.ts
+FNF:3
+FNH:3
+LF:56
+LH:56
+SF:src/gmail/tools/update_draft/handler.ts
+FNF:6
+FNH:6
+LF:52
+LH:52
+Reproduce from repository root with bun .proof365/probe.ts | python3 .proof365/parse.py
+--- .proof365/probe.ts
+import {update_draft as op} from '../src/gmail/tools/update_draft/index.ts'
+import {text} from 'node:stream/consumers'
+const part=(mimeType,data,filename?)=>({mimeType,filename,body:{data:Buffer.from(data).toString('base64url')}})
+const link='https://drive.google.com/file/d/demo/view'
+const parts=[part('text/plain','secret','old.txt'),part('text/plain',link),part('text/html','<p>old</p><img src="cid:att0">')]
+const files=[{content:'AP8='},{content:'iVBORw==',filename:'new.png',inline:true,mimeType:'image/png'}]
+const htmlBody='<img src="cid:att0"><img src="cid:att1"><img src="cid:att2"><img src="https://example.com"><img alt="missing">'
+for (const [name,args] of Object.entries({omitted:{},empty:{attachments:[]},mixed:{attachments:files,htmlBody,body:'alternative'},plain:{attachments:files.slice(0,1),body:'plain'}})){
+ let raw='',calls=[]
+ const gmail={users:{getProfile:async()=>({data:{emailAddress:'me@example.com'}}),drafts:{
+ get:async()=>{calls.push('get');return {data:{id:'D',message:{id:raw?'M2':'M1',threadId:'T',payload:{headers:[],parts:raw?[part('text/plain','fresh')]:parts}}}}},
+ update:async p=>{calls.push('put');raw=await text(p.media.body)}
+ }}}
+ const result=op.schema.output.parse(await op.handler(gmail,op.schema.input.parse({draftId:'D',...args})))
+ console.log(JSON.stringify({name,calls,result,raw}))
+}
+--- .proof365/parse.py
+from email import policy,message_from_bytes
+import sys,json
+for line in sys.stdin:
+ d=json.loads(line)
+ msg=message_from_bytes(d.pop('raw').encode(),policy=policy.default)
+ print(d['name'],d['calls'],d['result'])
+ for p in msg.walk():
+  assert not p.defects,p.defects
+  if not p.is_multipart():
+   b=p.get_payload(decode=True)
+   print(p.get_content_type(),p.get_content_disposition(),p.get_filename(),p['Content-ID'],repr(b) if p.get_content_maintype()=='text' else b.hex())
+--- decoded uploads
+omitted ['get', 'put', 'get'] {'id': 'D', 'messageId': 'M2', 'viewUrl': 'https://mail.google.com/mail/#drafts?compose=M2', 'threadId': 'T', 'plaintextBody': 'fresh'}
+text/plain None None None b'https://drive.google.com/file/d/demo/view\r\n'
+text/html None None None b'<p>old</p>\r\n'
+empty ['get', 'put', 'get'] {'id': 'D', 'messageId': 'M2', 'viewUrl': 'https://mail.google.com/mail/#drafts?compose=M2', 'threadId': 'T', 'plaintextBody': 'fresh'}
+text/plain None None None b'https://drive.google.com/file/d/demo/view\r\n'
+text/html None None None b'<p>old</p>\r\n'
+mixed ['get', 'put', 'get'] {'id': 'D', 'messageId': 'M2', 'viewUrl': 'https://mail.google.com/mail/#drafts?compose=M2', 'threadId': 'T', 'plaintextBody': 'fresh'}
+text/plain None None None b'alternative'
+text/html None None None b'<img src="cid:att1">'
+image/png inline new.png <att1> 89504e47
+application/octet-stream attachment attachment None 00ff
+plain ['get', 'put', 'get'] {'id': 'D', 'messageId': 'M2', 'viewUrl': 'https://mail.google.com/mail/#drafts?compose=M2', 'threadId': 'T', 'plaintextBody': 'fresh'}
+text/plain None None None b'plain\r\n'
+application/octet-stream attachment attachment None 00ff
