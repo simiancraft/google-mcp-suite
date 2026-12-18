@@ -1,3 +1,9 @@
+## [1.85.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.84.0...v1.85.0) (2026-12-18)
+
+### Features
+
+* **chat:** bootstrap the Chat client and declare user OAuth scopes ([77b5892](https://github.com/simiancraft/google-mcp-suite/commit/77b5892ba615deeba5856a681f8eb30b70c2eaea))
+
 ## [1.84.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.83.0...v1.84.0) (2026-12-18)
 
 ### Features
