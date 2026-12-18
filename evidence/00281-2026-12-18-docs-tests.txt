@@ -1,0 +1,47 @@
+a5fca5b2ad3c8119b0f33adc7bfae3b944bfdf5b
+$ bun test src/docs
+bun test v1.4.4 (38afee6c8)
+Selected test lines
+(pass) curated revision controls > create_footer forwards exactly one revision control beside requests [2.76ms]
+(pass) curated revision controls > create_footnote forwards exactly one revision control beside requests [0.53ms]
+(pass) curated revision controls > create_header forwards exactly one revision control beside requests [0.44ms]
+(pass) curated revision controls > create_named_range forwards exactly one revision control beside requests [0.92ms]
+(pass) curated revision controls > create_paragraph_bullets forwards exactly one revision control beside requests [0.54ms]
+(pass) curated revision controls > delete_content_range forwards exactly one revision control beside requests [0.40ms]
+(pass) curated revision controls > delete_footer forwards exactly one revision control beside requests [0.39ms]
+(pass) curated revision controls > delete_header forwards exactly one revision control beside requests [0.30ms]
+(pass) curated revision controls > delete_named_range forwards exactly one revision control beside requests [0.43ms]
+(pass) curated revision controls > delete_paragraph_bullets forwards exactly one revision control beside requests [0.30ms]
+(pass) curated revision controls > delete_positioned_object forwards exactly one revision control beside requests [0.33ms]
+(pass) curated revision controls > delete_table_column forwards exactly one revision control beside requests [0.67ms]
+(pass) curated revision controls > delete_table_row forwards exactly one revision control beside requests [0.23ms]
+(pass) curated revision controls > insert_inline_image forwards exactly one revision control beside requests [0.67ms]
+(pass) curated revision controls > insert_page_break forwards exactly one revision control beside requests [0.14ms]
+(pass) curated revision controls > insert_section_break forwards exactly one revision control beside requests [0.26ms]
+(pass) curated revision controls > insert_table forwards exactly one revision control beside requests [0.39ms]
+(pass) curated revision controls > insert_table_column forwards exactly one revision control beside requests [0.51ms]
+(pass) curated revision controls > insert_table_row forwards exactly one revision control beside requests [0.39ms]
+(pass) curated revision controls > insert_text forwards exactly one revision control beside requests [0.32ms]
+(pass) curated revision controls > merge_table_cells forwards exactly one revision control beside requests [0.45ms]
+(pass) curated revision controls > pin_table_header_rows forwards exactly one revision control beside requests [0.32ms]
+(pass) curated revision controls > replace_all_text forwards exactly one revision control beside requests [0.50ms]
+(pass) curated revision controls > replace_image forwards exactly one revision control beside requests [0.30ms]
+(pass) curated revision controls > replace_named_range_content forwards exactly one revision control beside requests [0.27ms]
+(pass) curated revision controls > unmerge_table_cells forwards exactly one revision control beside requests [0.25ms]
+(pass) curated revision controls > update_document_style forwards exactly one revision control beside requests [0.68ms]
+(pass) curated revision controls > update_paragraph_style forwards exactly one revision control beside requests [0.97ms]
+(pass) curated revision controls > update_section_style forwards exactly one revision control beside requests [0.70ms]
+(pass) curated revision controls > update_table_cell_style forwards exactly one revision control beside requests [0.75ms]
+(pass) curated revision controls > update_table_column_properties forwards exactly one revision control beside requests [0.59ms]
+(pass) curated revision controls > update_table_row_style forwards exactly one revision control beside requests [1.15ms]
+(pass) curated revision controls > update_text_style forwards exactly one revision control beside requests [3.46ms]
+(pass) applyUpdate > wraps exactly one request and surfaces identity and revision [0.13ms]
+(pass) applyUpdate > falls back to the requested id and omits an unreported revision [0.04ms]
+(pass) propagates a stale revision error without retrying [0.08ms]
+(pass) replace_all_text > replaces matches and reports the count [0.10ms]
+
+ 170 pass
+ 0 fail
+ 1147 expect() calls
+Ran 170 tests across 40 files. [152.00ms]
+exit 0
