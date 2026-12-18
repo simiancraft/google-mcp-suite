@@ -1,3 +1,9 @@
+## [1.25.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.1...v1.25.2) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** preserve thread and reply headers when updating drafts ([1f0b162](https://github.com/simiancraft/google-mcp-suite/commit/1f0b162518c91f61421fd4b01d0dc3e3b78ac49c))
+
 ## [1.25.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.0...v1.25.1) (2026-12-18)
 
 ## [1.25.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.24.0...v1.25.0) (2026-12-18)
