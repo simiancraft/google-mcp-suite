@@ -1,3 +1,13 @@
+## [1.86.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+### Features
+
+* **gmail:** replace draft attachments and filter inline images ([c04ec4c](https://github.com/simiancraft/google-mcp-suite/commit/c04ec4c78f20a512400d1c4cfe80ee44def7bb1b))
+
+### Bug Fixes
+
+* **drive:** align file discovery and metadata selection with GA ([f7562c3](https://github.com/simiancraft/google-mcp-suite/commit/f7562c34c639967fa7a060fc2bd7122fa40993d4))
+
 ## [1.85.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.84.0...v1.85.0) (2026-12-18)
 
 ### Features
