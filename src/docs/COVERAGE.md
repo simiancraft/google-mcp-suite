@@ -54,9 +54,16 @@ and layout updates (`update_text_style`, `update_paragraph_style`, `update_named
 `update_table_column_properties`, `update_table_cell_style`,
 `pin_table_header_rows`) are idempotent: re-applying the same style, preset,
 or removal is a no-op, and the update masks are derived from the provided
-keys so only those fields change. Point-valued style fields take plain
+keys and explicit resets. Point-valued style fields take plain
 numbers of points (PT is the API's only unit); the PT Dimension nesting is
 built at the request boundary.
+
+`update_text_style`, `update_paragraph_style`, and `update_table_cell_style`
+accept `resetFields` alongside or in place of style values. Each entry names
+a writable top-level style field. The request includes it only in the mask
+to restore inheritance or the default (including removing a text link).
+Omitted fields stay outside the mask. Document, section, row, and named
+style updates remain set-only.
 
 ## The Document projection
 
@@ -84,10 +91,6 @@ content).
 
 ## Intentionally not exposed
 
-- **Clearing a style to inherited.** The update masks are derived from the
-  provided keys, so a field can be set but never reset to inherit (and a
-  link, once set, cannot be removed); clearing requires a mask entry with no
-  value, which rides with the `writeControl` work in issue #35.
 - **The read-only style fields.** DocumentStyle's and SectionStyle's header
   and footer ids and `useCustomHeaderFooterMargins` are read-only (writing
   `marginHeader` or `marginFooter` flips the latter implicitly), and

@@ -137,4 +137,43 @@ describe('update_text_style', () => {
     });
     expect(parsed.success).toBe(false);
   });
+
+  it('includes link only in the mask to reset it', async () => {
+    const captured: Captured = {};
+    const args = schema.input.parse({
+      documentId: 'D1',
+      range: { startIndex: 1, endIndex: 3 },
+      resetFields: ['link'],
+    });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: {
+        requests: [
+          {
+            updateTextStyle: {
+              range: { startIndex: 1, endIndex: 3 },
+              textStyle: {},
+              fields: 'link',
+            },
+          },
+        ],
+      },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects invalid reset fields and conflicting edits', () => {
+    const target = { documentId: 'D1', range: { startIndex: 1, endIndex: 3 } };
+    for (const resetFields of [[], ['unknown'], ['link', 'link']]) {
+      expect(schema.input.safeParse({ ...target, resetFields }).success).toBe(false);
+    }
+    expect(
+      schema.input.safeParse({
+        ...target,
+        textStyle: { bold: false },
+        resetFields: ['bold'],
+      }).success,
+    ).toBe(false);
+  });
 });
