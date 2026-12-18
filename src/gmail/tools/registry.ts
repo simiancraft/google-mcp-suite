@@ -7,6 +7,7 @@ import { label_message } from './label_message/index.js';
 import { label_thread } from './label_thread/index.js';
 import { list_drafts } from './list_drafts/index.js';
 import { list_labels } from './list_labels/index.js';
+import { reply } from './reply/index.js';
 import { search_threads } from './search_threads/index.js';
 import { unlabel_message } from './unlabel_message/index.js';
 import { unlabel_thread } from './unlabel_thread/index.js';
@@ -20,6 +21,7 @@ export const tools = {
   get_thread,
   list_drafts,
   create_draft,
+  reply,
   list_labels,
   create_label,
   label_message,

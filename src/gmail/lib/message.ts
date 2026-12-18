@@ -48,7 +48,7 @@ const MAX_DEPTH = 100;
  * `"Doe, John" <j@x.com>` into two broken tokens. Group syntax is flattened to
  * its member addresses; a name is included only when the header carried one.
  */
-function addresses(value?: string): EmailAddress[] {
+export function addresses(value?: string): EmailAddress[] {
   if (!value) {
     return [];
   }
