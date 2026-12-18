@@ -16,7 +16,7 @@ This server exposes 38 operations across 11 Drive MCP tools and 27 REST methods.
 | `list_recent_files` | `files.list` (`recency`/`lastModified`/`lastModifiedByMe` orderings) |
 | `get_file_metadata` | `files.get` |
 | `get_file_permissions` | `permissions.list` (every page walked; the contract has no page token) |
-| `read_file_content` | `files.export` / `files.get alt=media` |
+| `read_file_content` | `files.export` / `files.get alt=media`, optional `comments.list` |
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
@@ -40,11 +40,23 @@ its contracts through REST v3, which cannot do everything those backends do:
   snippets, so the field stays in the `File` entity (schema-faithful to the
   MCP pages) but is always absent, and `excludeContentSnippets` is accepted
   with nothing to exclude; both `.describe()` texts say so.
-- **`read_file_content` is narrower.** Docs, Sheets, and Slides export to
-  text (`text/plain`, `text/csv`); text-like blobs (text, JSON, XML, SVG)
-  download as UTF-8. The hosted toolset's PDF/Office/image text extraction
-  has no REST equivalent, so those types are refused with guidance toward
-  `download_file_content`.
+- **`read_file_content` uses REST text exports.** Docs and Slides export as
+  plain text and Sheets as CSV (first sheet only). Text-like blobs (text,
+  JSON, XML, and SVG) download as UTF-8, including structured types outside
+  the hosted MIME list because they already contain text. REST has no direct
+  text export for PDF, Office, OpenDocument, images, or video transcripts.
+  Unsupported types return empty `fileContent` and `textFormattingNotSupported: true`.
+  Use `download_file_content` for bytes. File metadata supplies `title`,
+  `viewUrl`, and `sharedDriveId` from `name`, `webViewLink`, and `driveId` when available.
+- **Comment positions are unavailable in exports.** With `includeComments`,
+  Docs, Sheets, and Slides return `commentThreads` from all pages of
+  `comments.list`. REST anchors do not map to plain text or CSV offsets,
+  so `[comment:ID]` references follow the text in thread order. Each ID
+  matches a thread's `commentId` and initial `postId`. The head post uses
+  the REST comment's `modifiedTime`, which can include reply activity.
+  A missing or false `resolved` flag means `OPEN`. Resolve and reopen actions
+  remain in `replies` even when they carry no text.
+  Other types return `commentsNotSupported: true` only when requested.
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
