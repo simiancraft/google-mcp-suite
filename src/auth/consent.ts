@@ -31,8 +31,9 @@ export type Consent = {
    * Exchange `code` with this consent's PKCE verifier and save the token. Only
    * the first call exchanges: a later call, or one after the consent ended,
    * resolves `busy`; an exchange that outlives the consent (timeout or cancel)
-   * saves nothing and resolves `expired`. A failed exchange rejects, and ends
-   * the consent with that error.
+   * saves nothing and resolves `expired`. A failed exchange, or a response
+   * without a refresh token, rejects and ends the consent with that error,
+   * leaving any previous token in place.
    */
   complete: (code: string) => Promise<Completion>;
   /** End the consent without saving; `done` rejects with `reason`. A no-op once it has ended. */
@@ -127,6 +128,14 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
       // The consent may have ended while the exchange ran; it released the
       // lock then, so another consent may own the token file now.
       if (settled) return 'expired';
+      // Offline access with the consent prompt always yields a refresh token;
+      // without one the saved file would stop working within the hour, and
+      // writing it would replace a token that still works.
+      if (!tokens.refresh_token) {
+        throw new Error(
+          `Google returned no refresh token for ${account}; nothing was saved. Authorize it again.`,
+        );
+      }
       mkdirSync(config.tokensDir, { recursive: true, mode: 0o700 });
       // mkdir's mode applies only on create; tighten a pre-existing dir so
       // token filenames (account labels) stay unreadable to other users.

@@ -81,6 +81,24 @@ describe('startConsent', () => {
     }
   });
 
+  it('refuses a response without a refresh token and keeps the previous token', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a' },
+    } as never);
+    try {
+      const consent = await startConsent({ account: 'alias', redirect });
+      writeFileSync(path.join(dir, 'tokens', 'alias.json'), '{"refresh_token":"old"}');
+      await expect(consent.complete('code')).rejects.toThrow(
+        'Google returned no refresh token for alias; nothing was saved. Authorize it again.',
+      );
+      await expect(consent.done).rejects.toThrow(/no refresh token/);
+      expect(JSON.parse(readFileSync(tokenFile('alias'), 'utf8')).refresh_token).toBe('old');
+      expect(existsSync(lockFile())).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('releases the lock when the redirect cannot be produced', async () => {
     await expect(
       startConsent({
