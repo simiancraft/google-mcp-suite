@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "drive",
+    "schema",
+    "tests",
+    "replay"
+  ],
+  "covered_paths": [
+    "src/",
+    "bun.lock",
+    "package.json",
+    "bunfig.toml"
+  ],
+  "capture_commit": "f94de2746e84bd18d3b753893cb25095cc6b6950",
+  "capture_method": "Compare File schemas, check GA field text, replay recorded File values, bun test src/drive, and bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:070f78b67093021e531008ff5c5f1fc295ce065ebd2afd5de0686b739801b60d"
+}
