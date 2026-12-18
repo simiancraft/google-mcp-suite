@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gmail",
+    "live",
+    "upload"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/",
+    "src/gmail/methods/insert_message/",
+    "src/gmail/methods/import_message/",
+    "src/gmail/methods/delete_message/"
+  ],
+  "capture_commit": "6f206c5be5180eef3d14ed8596d4f001e9702168",
+  "capture_method": "Gmail registry handlers with schema validation and Gmail metadata readback",
+  "content_hash": "sha256:d7ce0712986c6fc1ee5c96d22f5726bbc4611f4893aa5f9209026daa4d483b1f"
+}

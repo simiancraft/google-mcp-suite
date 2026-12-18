@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "gmail",
+    "ci",
+    "upload"
+  ],
+  "covered_paths": [
+    "src/"
+  ],
+  "capture_commit": "6f206c5be5180eef3d14ed8596d4f001e9702168",
+  "capture_method": "bun run check and bun test --coverage --coverage-reporter=lcov and focused handler tests",
+  "content_hash": "sha256:9fb65eb5bb57e4d612efb733fb41fbea0365e5e962f4ed9184470524fcb195f1"
+}

@@ -1,0 +1,50 @@
+6f206c5be5180eef3d14ed8596d4f001e9702168
+$ bun run check
+Selected output
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1337 files in 131ms. Fixed 1 file.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ src/gmail/lib/messageSource.ts                                   |  100.00 |  100.00 | 
+ src/gmail/methods/import_message/handler.ts                      |  100.00 |  100.00 | 
+ src/gmail/methods/insert_message/handler.ts                      |  100.00 |  100.00 | 
+ 1212 pass
+ 0 fail
+ 19261 expect() calls
+Ran 1212 tests across 318 files. [3.35s]
+$ knip
+exit 0
+$ bun test --coverage --coverage-reporter=lcov
+Selected output
+bun test v1.4.4 (38afee6c8)
+ 1212 pass
+ 0 fail
+ 19322 expect() calls
+Ran 1212 tests across 318 files. [3.03s]
+exit 0
+$ bun test src/gmail/methods/insert_message src/gmail/methods/import_message
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/methods/import_message/handler.test.ts:
+(pass) import_message > passes exact account parameters and projects documented output [3.06ms]
+(pass) import_message > omits optional inputs and normalizes absent or null output fields [0.24ms]
+(pass) import_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [22.27ms]
+(pass) import_message > requires one message source and an absolute file path [0.66ms]
+(pass) import_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [14.73ms]
+(pass) import_message > validates raw base64url, date sources, and optional false flags [0.74ms]
+
+src/gmail/methods/insert_message/handler.test.ts:
+(pass) insert_message > passes exact account parameters and projects documented output [0.55ms]
+(pass) insert_message > omits optional inputs and normalizes absent or null output fields [0.19ms]
+(pass) insert_message > enforces the decoded transfer cap before calling Gmail, allowing the boundary [22.86ms]
+(pass) insert_message > requires one message source and an absolute file path [0.18ms]
+(pass) insert_message > uploads RFC 822 bytes with labels and query flags and rejects oversized files locally [74.62ms]
+(pass) insert_message > validates raw base64url, date sources, and optional false flags [0.81ms]
+
+ 12 pass
+ 0 fail
+ 80 expect() calls
+Ran 12 tests across 2 files. [167.00ms]
+exit 0

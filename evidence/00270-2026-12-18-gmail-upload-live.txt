@@ -1,0 +1,14 @@
+6f206c5be5180eef3d14ed8596d4f001e9702168
+Gmail registry handlers with schema validation and Gmail metadata readback
+RFC 822 text/plain, 350000 CRLF-terminated lines of 76 base64 characters each. Unique Subject and Message-ID per file. GET fields are ID, labels, sizeEstimate, and Subject.
+2026-12-18T05:51:20.803Z test profile verified
+insert_message proof137-8d17988a-25fc-4ee8-b1f7-62069383bd3d 27300325 bytes {"path":"<absolute path>","labelIds":["STARRED"],"internalDateSource":"receivedTime"}
+returned 1a287b47f244aab9
+GET 1a287b47f244aab9 [ 'STARRED' ] 27300446 proof137-8d17988a-25fc-4ee8-b1f7-62069383bd3d
+delete_message { messageId: '1a287b47f244aab9' }
+GET 1a287b47f244aab9 404
+import_message proof137-04107ebb-2b63-4733-bde2-c859079fcf16 27300325 bytes {"path":"<absolute path>","labelIds":["STARRED"],"internalDateSource":"receivedTime","neverMarkSpam":true,"processForCalendar":false}
+returned 1a287b48521ba9f8
+GET 1a287b48521ba9f8 [ 'IMPORTANT', 'STARRED' ] 27300907 proof137-04107ebb-2b63-4733-bde2-c859079fcf16
+delete_message { messageId: '1a287b48521ba9f8' }
+GET 1a287b48521ba9f8 404
