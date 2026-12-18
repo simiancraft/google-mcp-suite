@@ -25,7 +25,9 @@ export const instructions =
   'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
   'Use the tabId from add_document_tab with update_document_tab_properties ' +
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
-  'get_document and edits by range or location use the first tab. ' +
+  'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
+  'childTabs with tabId, title, and indexed content under documentTab. ' +
+  'Edits by range or location use the first tab. ' +
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +

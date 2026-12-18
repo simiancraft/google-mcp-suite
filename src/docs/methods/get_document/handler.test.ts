@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { docs_v1 } from '@googleapis/docs';
+import type { StructuralElement } from '../../entities/StructuralElement.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -55,6 +56,110 @@ describe('get_document', () => {
       ],
     });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it('forwards explicit false and keeps the first tab at the root', async () => {
+    const captured: Captured = {};
+    const params = { documentId: 'D1', includeTabsContent: false };
+    const docs = fakeDocs(captured, { documentId: 'D1', body: { content: [] } });
+    const result = schema.output.parse(await handler(docs, schema.input.parse(params)));
+    expect(captured.params).toStrictEqual(params);
+    expect(result.content).toEqual([]);
+    expect(result).not.toHaveProperty('tabs');
+  });
+
+  it('keeps indexed bodies, nested cells, and segments in their own tabs', async () => {
+    const captured: Captured = {};
+    const params = {
+      documentId: 'D1',
+      includeTabsContent: true,
+      suggestionsViewMode: 'SUGGESTIONS_INLINE',
+    };
+    const identity = { documentId: 'D1', title: 'Notes', revisionId: 'rev-7' };
+    const block = (startIndex: number, text: string) => ({
+      startIndex,
+      endIndex: startIndex + text.length,
+      paragraph: { elements: [{ textRun: { content: text } }] },
+    });
+    const table = (
+      element: docs_v1.Schema$StructuralElement,
+    ): docs_v1.Schema$StructuralElement => ({
+      table: { tableRows: [{ tableCells: [{ content: [element] }] }] },
+    });
+    const cell = {
+      startIndex: 9,
+      endIndex: 13,
+      paragraph: {
+        elements: [
+          { textRun: { content: '😀' } },
+          { startIndex: 11, endIndex: 13, inlineObjectElement: {} },
+        ],
+      },
+    };
+    const docs = fakeDocs(captured, {
+      ...identity,
+      tabs: [
+        {
+          tabProperties: { tabId: 'a', title: 'First' },
+          documentTab: { body: { content: [block(1, 'A')] } },
+          childTabs: [
+            {
+              tabProperties: { tabId: 'c', title: 'Child' },
+              childTabs: [],
+              documentTab: {
+                body: { content: [block(1, 'C'), table(table(cell))] },
+                headers: { h: { content: [block(0, 'H')] } },
+                footers: { f: { content: [block(0, 'F')] } },
+                footnotes: { n: { content: [block(0, 'N')] } },
+              },
+            },
+            { tabProperties: { tabId: 'empty' } },
+          ],
+        },
+        {
+          tabProperties: { tabId: 'b', title: 'Second' },
+          documentTab: { body: { content: [block(1, 'B')] } },
+        },
+      ],
+    });
+
+    const result = schema.output.parse(await handler(docs, schema.input.parse(params)));
+    expect(captured.params).toStrictEqual(params);
+    const paragraph = (startIndex: number, text: string): StructuralElement => ({
+      type: 'paragraph',
+      startIndex,
+      endIndex: startIndex + text.length,
+      text,
+    });
+    const nested = (element: StructuralElement): StructuralElement => ({
+      type: 'table',
+      tableRows: [{ cells: [{ content: [element] }] }],
+    });
+    expect(result).toEqual({
+      ...identity,
+      tabs: [
+        {
+          tabId: 'a',
+          title: 'First',
+          documentTab: { content: [paragraph(1, 'A')] },
+          childTabs: [
+            {
+              tabId: 'c',
+              title: 'Child',
+              childTabs: [],
+              documentTab: {
+                content: [paragraph(1, 'C'), nested(nested(paragraph(9, '😀\uFFFC\uFFFC')))],
+                headers: { h: { content: [paragraph(0, 'H')] } },
+                footers: { f: { content: [paragraph(0, 'F')] } },
+                footnotes: { n: { content: [paragraph(0, 'N')] } },
+              },
+            },
+            { tabId: 'empty' },
+          ],
+        },
+        { tabId: 'b', title: 'Second', documentTab: { content: [paragraph(1, 'B')] } },
+      ],
+    });
   });
 
   it.each([

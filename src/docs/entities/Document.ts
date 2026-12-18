@@ -20,24 +20,8 @@ export const SegmentContent = z.object({
 
 export type SegmentContent = z.infer<typeof SegmentContent>;
 
-/**
- * A document: identity, title, revision, and the body's blocks as text with
- * UTF-16 index ranges, plus its header, footer, and footnote segments keyed
- * by the segmentId that writes address them with. This projection is what an
- * agent needs to read a document and to target edits; the rest of the
- * recursive REST tree (tabs, styles, objects, suggestions) is deferred
- * (issue #36), and the body is the legacy single-tab view.
- *
- * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#Document
- * @see https://developers.google.com/workspace/docs/api/concepts/structure
- */
-export const Document = z.object({
-  documentId: z.string().describe('The ID of the document.'),
-  title: z.string().optional().describe('The title of the document.'),
-  revisionId: z
-    .string()
-    .optional()
-    .describe('The revision ID of the document; changes with every edit.'),
+/** Indexed body and segments shared by the first-tab view and each DocumentTab. */
+const DocumentContent = z.object({
   content: z
     .array(StructuralElement)
     .optional()
@@ -60,6 +44,46 @@ export const Document = z.object({
     .describe(
       'The footnotes in the document, keyed by footnoteId: the key is the segmentId that insert_text and the styling ranges take to write into that footnote. Absent when the document has none.',
     ),
+});
+
+export type DocumentContent = z.infer<typeof DocumentContent>;
+
+/** A tab and its descendants in document order.
+ * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#Tab
+ */
+export type Tab = {
+  tabId?: string | undefined;
+  title?: string | undefined;
+  documentTab?: DocumentContent | undefined;
+  childTabs?: Tab[] | undefined;
+};
+
+const Tab: z.ZodType<Tab> = z.object({
+  tabId: z.string().optional().describe('The ID of this tab.'),
+  title: z.string().optional().describe('The title of this tab.'),
+  documentTab: DocumentContent.optional().describe('Body and segments indexed within this tab.'),
+  childTabs: z
+    .lazy(() => z.array(Tab))
+    .optional()
+    .describe('Child tabs in display order.'),
+});
+
+/**
+ * Document identity and revision with first-tab content or the full tab tree.
+ * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#Document
+ */
+export const Document = z.object({
+  documentId: z.string().describe('The ID of the document.'),
+  title: z.string().optional().describe('The title of the document.'),
+  revisionId: z
+    .string()
+    .optional()
+    .describe('The revision ID of the document; changes with every edit.'),
+  ...DocumentContent.shape,
+  tabs: z
+    .array(Tab)
+    .optional()
+    .describe('Top-level tabs in display order when includeTabsContent is true.'),
 });
 
 export type Document = z.infer<typeof Document>;

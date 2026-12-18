@@ -1,5 +1,5 @@
 import type { docs_v1 } from '@googleapis/docs';
-import type { Document, SegmentContent } from '../entities/Document.js';
+import type { Document, DocumentContent, SegmentContent, Tab } from '../entities/Document.js';
 import type {
   StructuralElement,
   TableCellElement,
@@ -99,15 +99,31 @@ function projectSegments(
       );
 }
 
+function projectContent(data: docs_v1.Schema$DocumentTab): DocumentContent {
+  return {
+    content: data.body?.content ? data.body.content.map(projectStructuralElement) : undefined,
+    headers: projectSegments(data.headers ?? undefined),
+    footers: projectSegments(data.footers ?? undefined),
+    footnotes: projectSegments(data.footnotes ?? undefined),
+  };
+}
+
+function projectTab(tab: docs_v1.Schema$Tab): Tab {
+  return {
+    tabId: tab.tabProperties?.tabId ?? undefined,
+    title: tab.tabProperties?.title ?? undefined,
+    documentTab: tab.documentTab ? projectContent(tab.documentTab) : undefined,
+    childTabs: tab.childTabs?.map(projectTab),
+  };
+}
+
 /** Project a REST document onto the text-with-indices Document shape, cleaning nulls. */
 export function projectDocument(data: docs_v1.Schema$Document): Document {
   return {
     documentId: data.documentId ?? '',
     title: data.title ?? undefined,
     revisionId: data.revisionId ?? undefined,
-    content: data.body?.content ? data.body.content.map(projectStructuralElement) : undefined,
-    headers: projectSegments(data.headers ?? undefined),
-    footers: projectSegments(data.footers ?? undefined),
-    footnotes: projectSegments(data.footnotes ?? undefined),
+    ...projectContent(data),
+    ...(data.tabs && { tabs: data.tabs.map(projectTab) }),
   };
 }

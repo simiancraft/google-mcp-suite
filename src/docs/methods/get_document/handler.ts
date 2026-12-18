@@ -9,6 +9,7 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const { data } = await docs.documents.get({
     documentId: args.documentId,
+    ...(args.includeTabsContent !== undefined && { includeTabsContent: args.includeTabsContent }),
     ...(args.suggestionsViewMode !== undefined && {
       suggestionsViewMode: args.suggestionsViewMode,
     }),

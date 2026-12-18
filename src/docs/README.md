@@ -22,7 +22,11 @@ Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `update_document_tab_properties`. `delete_tab` removes the tab and its children.
 
-`get_document` and edits by range or location use the first tab. To target
+`get_document` reads the first tab by default. Set `includeTabsContent` to
+`true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
+read each tab's body and segments under `documentTab`.
+
+Edits by range or location use the first tab. To target
 another tab, pass `tabId` to `update_document_style`, `update_named_style`,
 `delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
 
@@ -47,7 +51,7 @@ Preview indices can differ, and indices shift on every edit.
 
 Replaced and deleted text is unrecoverable through the API (the MCP `destructiveHint`
 marks both), and document deletion is Drive's `files.delete`, not part of
-this surface. For limits on reading tabs, table cells, and styles,
+this surface. For details on reading tabs, table cells, and styles,
 see [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
