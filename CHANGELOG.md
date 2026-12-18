@@ -1,3 +1,9 @@
+## [1.51.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.50.0...v1.51.0) (2026-12-18)
+
+### Features
+
+* **docs:** read suggestion threads and posts by document ID ([e2811b9](https://github.com/simiancraft/google-mcp-suite/commit/e2811b9264540ba84460f66c60f28859a905c69b))
+
 ## [1.50.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.49.0...v1.50.0) (2026-12-18)
 
 ### Features
