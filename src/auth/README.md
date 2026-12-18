@@ -10,6 +10,10 @@ imports this module instead of reimplementing auth.
   (defaults to `GOOGLE_MCP_ACCOUNT`), built from the stored token. The library
   auto-refreshes the access token from the refresh token.
 - `runAuthFlow(account?)`: the browser consent flow; persists that account's token.
+  It binds the loopback callback and delegates the consent itself to
+  `startConsent()` in `consent.ts` (the lock, authorization parameters, state,
+  PKCE, timeout, code exchange, and atomic token write), which any other
+  consent surface reuses; `client.ts` reads the shared client secret.
 - `SCOPES`: the front-loaded scope union across all planned services.
 - `loadAccounts()` from `src/auth/accounts.ts`: the account roster shared by
   doctor and host. Auth owns account identity: each entry has a `label` and an

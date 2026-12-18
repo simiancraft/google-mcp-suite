@@ -8,7 +8,8 @@
 
 import { parseArgs } from 'node:util';
 import { type Account, loadAccounts, toAccount } from '../auth/accounts.js';
-import { AUTH_TIMEOUT_MS, runAuthFlow } from '../auth/oauth.js';
+import { AUTH_TIMEOUT_MS } from '../auth/consent.js';
+import { runAuthFlow } from '../auth/oauth.js';
 import { openInBrowser } from './browser.js';
 import { statusFor } from './status.js';
 
