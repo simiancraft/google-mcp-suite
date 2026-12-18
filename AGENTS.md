@@ -89,4 +89,5 @@ lists to the published bins.
 ## Things that will trip you up
 
 - **Scope union is front-loaded.** Adding a service's scopes later forces re-consent of every account (Google re-issues the refresh token only on a fresh grant). Add scopes to `src/auth/config.ts` deliberately.
+- **Expired or revoked tokens (`invalid_grant`).** The agent runs `google-mcp-doctor auth <account>` itself, naming the account; the person only approves consent. Full procedure: `src/doctor/README.md`, "Agents run this".
 - **Credentials never go in the repo.** The shared client secret and per-account tokens live outside the tree; `.gitignore` blocks the obvious filenames. Never write a token into a tool response or log.

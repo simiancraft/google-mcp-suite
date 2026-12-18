@@ -35,6 +35,9 @@ google-mcp-doctor auth you@example.com   # browser consent; writes the account t
 google-mcp-doctor                        # provisioned, authorized, reachable?
 ```
 
+An agent runs these `google-mcp-doctor auth` commands itself, and the person
+only approves consent; see [Agents run this](https://github.com/simiancraft/google-mcp-suite/blob/main/src/doctor/README.md#agents-run-this).
+
 ## 3. Configure your MCP client
 
 One instance per service per account, named `<service>-<account>`:
