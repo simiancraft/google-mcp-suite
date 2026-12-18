@@ -133,11 +133,13 @@ async function read(
   const input = schema.input.parse(
     messageFormat ? { messageId: 'M', messageFormat } : { messageId: 'M' },
   );
-  const result = schema.output.parse(await handler(gmail, input));
   const calls: typeof get.mock.calls = [[{ userId: 'me', id: 'M', format }]];
   if (check) calls.push([{ userId: 'me', id: 'M', format: 'full' }]);
-  expect(get.mock.calls).toEqual(calls);
-  return result;
+  try {
+    return schema.output.parse(await handler(gmail, input));
+  } finally {
+    expect(get.mock.calls).toEqual(calls);
+  }
 }
 
 for (const [view, format, expected] of [
@@ -208,4 +210,15 @@ it('rejects RAW for attachments and non-body parts', async () => {
   await expect(
     read({ ...populated, payload: { mimeType: 'image/png' } }, 'RAW', 'raw'),
   ).rejects.toThrow('body-only');
+});
+
+it('checks for remote text bodies throughout the follow-up full read for RAW', async () => {
+  const raw = { id: 'M', raw: 'UkFX' };
+  const inline = { mimeType: 'text/plain', body: { data: 'SGk', size: 2 } };
+  const remote = { mimeType: 'text/plain', body: { attachmentId: 'external', size: 5_000_000 } };
+  const nested = { mimeType: 'multipart/mixed', parts: [inline, remote] };
+
+  expect(await read(raw, 'RAW', 'raw', inline)).toStrictEqual(raw);
+  await expect(read(raw, 'RAW', 'raw', remote)).rejects.toThrow('body-only');
+  await expect(read(raw, 'RAW', 'raw', nested)).rejects.toThrow('body-only');
 });

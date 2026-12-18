@@ -40,7 +40,7 @@ function withoutAttachmentData(
 }
 
 function bodyOnly(part: gmail_v1.Schema$MessagePart, depth = 0): boolean {
-  if (depth > 100 || isAttachment(part)) return false;
+  if (depth > 100 || part.body?.attachmentId || isAttachment(part)) return false;
   if (part.parts?.length) {
     return (
       part.mimeType?.startsWith('multipart/') === true &&
