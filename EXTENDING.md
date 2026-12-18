@@ -152,7 +152,9 @@ REST's names. Four rules keep that regular across services:
   `create_calendar`; `calendarList.insert` and `acl.insert` are
   `add_calendar_entry` and `add_acl_rule`) unless the verb carries a meaning
   the mapping would lose, in which case the name keeps `insert_*` and its
-  TSDoc argues why. Curated `batchUpdate` operations are named for their
+  TSDoc argues why (Gmail's `insert_message` is an IMAP APPEND-style insert
+  that stores a message without sending it, which `create_message` would
+  misread as compose). Curated `batchUpdate` operations are named for their
   request type instead (Docs' `insert_text` is `InsertTextRequest`, Sheets'
   `add_sheet` is `AddSheetRequest`).
 - **A bare REST `id`** is qualified with its noun (`labelId`, `filterId`,

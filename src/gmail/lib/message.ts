@@ -1,7 +1,7 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import addressparser from 'addressparser';
 import { createMimeMessage } from 'mail-mime-builder';
-import { assertWithinCap } from '../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import type { Optional } from '../../lib/optionality.js';
 import type { Draft } from '../entities/Draft.js';
 import type { EmailAddress } from '../entities/EmailAddress.js';
@@ -136,6 +136,7 @@ export function projectMessage(message: gmail_v1.Schema$Message): Message {
   collectBodies(message.payload, bodies);
   return {
     id: message.id ?? '',
+    historyId: message.historyId ?? undefined,
     snippet: message.snippet ?? undefined,
     subject: headers['subject'],
     sender: firstAddress(headers['from']),
@@ -165,6 +166,22 @@ export function projectDraft(draft: gmail_v1.Schema$Draft): Draft {
     htmlBody: bodies.html || undefined,
     date: headers['date'],
   };
+}
+
+/**
+ * Refuse a whole base64url RFC 822 message (the JSON `raw` field of
+ * `insert_message` and `import_message`) whose decoded size exceeds the
+ * suite's shared transfer ceiling, before anything reaches Gmail. Both REST
+ * methods also accept media upload up to 150 MiB; that path is deferred to
+ * issue #137, which the error cites.
+ */
+export function assertRawMessageWithinCap(raw: string): void {
+  assertWithinCap(Buffer.byteLength(raw, 'base64url'), {
+    limit: MAX_DOWNLOAD_BYTES,
+    subject: 'RFC 822 message',
+    action: 'decoded message transfers',
+    deferral: 'https://github.com/simiancraft/google-mcp-suite/issues/137',
+  });
 }
 
 /** A line holding nothing but whitespace. */
