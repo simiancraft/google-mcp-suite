@@ -155,10 +155,13 @@ pages establish:
   removals still count)
 - sends → destructive true, idempotent false, and open-world true because they
   reach arbitrary external parties
-- standing side effects → destructive true; `create_filter` is not idempotent
-  because repeating creates another rule, while `update_vacation` is idempotent
-  because repeating sets the same responder configuration; `update_vacation`
-  is also open-world because the enabled responder emails incoming senders
+- standing side effects → destructive true (a filter, a vacation responder,
+  and the deleting expunge behavior or POP disposition that `update_imap` and
+  `update_pop` install, which keeps removing mail as clients act);
+  `create_filter` is not idempotent because repeating creates another rule,
+  while the three settings updates are idempotent because repeating sets the
+  same configuration; `update_vacation` is also open-world because the enabled
+  responder emails incoming senders
 
 Everything else under the rubric is closed-world (`openWorldHint: false`).
 Toolset transcriptions keep their page's hints verbatim either way; Drive's

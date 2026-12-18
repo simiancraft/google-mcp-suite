@@ -20,7 +20,9 @@ export const instructions =
   'A vacation responder auto-replies to real senders once enabled, and the ' +
   'settings updates replace the whole setting: fields left out are reset, ' +
   'so read the current value first. ' +
-  'Enabling POP or IMAP opens the mailbox to other clients. ' +
+  'Enabling POP or IMAP opens the mailbox to other clients; update_imap ' +
+  'with expungeBehavior deleteForever and update_pop with disposition ' +
+  "trash delete mail on those clients' future actions. " +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +

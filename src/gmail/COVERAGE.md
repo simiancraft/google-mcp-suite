@@ -32,11 +32,12 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |
 | threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
-| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap`, `get_pop`, `update_pop`, `get_language`, `update_language` |
+| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
 | filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
 
 ⚠️ = destructive (`destructiveHint`): a removal (delete, trash, unlabel), a
-send, or a standing side effect like a forwarding filter or vacation responder.
+send, or a standing side effect like a forwarding filter, a vacation responder,
+or an IMAP or POP rule that deletes mail as clients act.
 Other settings updates and additive modifications are not destructive (see
 EXTENDING.md's annotation rubric). Permanent deletes also require the
 `https://mail.google.com/` scope. Sends and `update_vacation` are open-world
