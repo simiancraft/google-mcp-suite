@@ -1,6 +1,6 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { Message } from '../entities/Message.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import {

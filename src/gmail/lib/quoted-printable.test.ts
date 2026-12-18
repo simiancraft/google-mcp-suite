@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { encodeQuotedPrintable } from './quoted-printable.js';
 
 /** A reference decoder (RFC 2045 §6.7): drop soft breaks, then unescape `=XX` octets. */

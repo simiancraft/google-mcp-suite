@@ -1,12 +1,12 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "*.json"]
+    "includes": ["src/**", "*.json", "*.jsonc"]
   },
   "formatter": {
     "enabled": true,
@@ -22,6 +22,11 @@
         "useLiteralKeys": "off"
       }
     }
+  },
+  "markdown": {
+    // Off: COVERAGE.md and CAPABILITIES.md are generated or hand-kept tables, and
+    // column padding would rewrite every row an operation touches.
+    "formatter": { "enabled": false }
   },
   "javascript": {
     "formatter": {

@@ -13,12 +13,6 @@ updates:
       npm:
         patterns:
           - "*"
-    ignore:
-      # Blocked upstream: release-notes-generator still uses
-      # conventional-changelog-writer@8, which renders empty changelog
-      # sections under the v10 preset. See issue #66.
-      - dependency-name: conventional-changelog-conventionalcommits
-        update-types: ["version-update:semver-major"]
 
   # SHA-pinned actions need automated bumps.
   - package-ecosystem: github-actions
