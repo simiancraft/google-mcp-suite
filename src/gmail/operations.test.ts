@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 10, methods: 58 },
+    counts: { tools: 10, methods: 57 },
     readOnly: [
       'get_smime_info',
       'list_smime_info',
@@ -65,6 +65,8 @@ describe('gmail operations', () => {
       'trash_thread',
       'unlabel_message',
       'unlabel_thread',
+      'update_imap',
+      'update_pop',
       'update_vacation',
     ],
     openWorld: ['send_draft', 'send_message', 'update_vacation'],

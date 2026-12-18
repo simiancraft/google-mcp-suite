@@ -8,7 +8,7 @@ export async function handler(
   gmail: gmail_v1.Gmail,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { data } = await gmail.users.settings.sendAs.update({
+  const { data } = await gmail.users.settings.sendAs.patch({
     userId: 'me',
     sendAsEmail: args.sendAsEmail,
     requestBody: forGoogle({

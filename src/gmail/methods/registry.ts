@@ -43,7 +43,6 @@ import { list_send_as } from './list_send_as/index.js';
 import { list_smime_info } from './list_smime_info/index.js';
 import { obliterate_cse_keypair } from './obliterate_cse_keypair/index.js';
 import { patch_cse_identity } from './patch_cse_identity/index.js';
-import { patch_send_as } from './patch_send_as/index.js';
 import { send_draft } from './send_draft/index.js';
 import { send_message } from './send_message/index.js';
 import { set_default_smime_info } from './set_default_smime_info/index.js';
@@ -120,7 +119,6 @@ export const methods = {
   get_send_as,
   list_send_as,
   update_send_as,
-  patch_send_as,
   get_forwarding_address,
   list_forwarding_addresses,
   // account settings

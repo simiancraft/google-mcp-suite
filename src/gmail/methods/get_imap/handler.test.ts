@@ -50,4 +50,10 @@ describe('get_imap', () => {
     expect(JSON.parse(JSON.stringify(result))).toEqual({});
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('drops an off-list folder size rather than failing the output', async () => {
+    const result = await handler(fakeGmail({ enabled: true, maxFolderSize: 3000 }, {}));
+    expect(JSON.parse(JSON.stringify(result))).toEqual({ enabled: true });
+    expect(() => schema.output.parse(result)).not.toThrow();
+  });
 });

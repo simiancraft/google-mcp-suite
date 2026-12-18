@@ -2,8 +2,16 @@ import { z } from 'zod';
 import { SmtpMsa } from './SmtpMsa.js';
 
 /**
- * Settings for the primary login address or a custom "from" address.
- * @see https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs
+ * A send-as alias: one of the various email addresses from which an account
+ * is authorized to send mail. Every account has at least one alias
+ * representing the primary email address. Aliases correspond to the "Send mail
+ * as" feature in the Gmail web interface and are also the basis for
+ * configuring per-address email signatures.
+ *
+ * Field docs use `.describe()` so they reach the wire JSON Schema an MCP client
+ * reads.
+ *
+ * @see https://developers.google.com/workspace/gmail/api/guides
  */
 export const SendAs = z.object({
   sendAsEmail: z

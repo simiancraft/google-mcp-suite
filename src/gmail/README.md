@@ -7,14 +7,14 @@ The Gmail MCP server, and the reference (canary) implementation for the
 
 ## Capabilities
 
-68 operations across threads, messages, drafts, labels, filters, and account
+67 operations across threads, messages, drafts, labels, filters, and account
 settings: search and read (`search_threads`, `get_thread`, `get_message`, `list_messages`), compose
 and send (`create_draft`, `send_message`, `send_draft`), organize (labels,
 `batch_modify_messages`, trash/untrash), attachments (`download_attachment`),
 account filters, and settings (vacation replies, auto-forwarding reads, IMAP, POP,
 and language), sending identities, forwarding destinations, mailbox history,
 S/MIME certificates, CSE identities and keypairs, and RFC 822 message insert/import.
-Send-as updates and patches support the primary address only; SMTP relay inputs
+Send-as updates support the primary address only; SMTP relay inputs
 and custom alias changes are unavailable under user OAuth. Forwarding destinations
 can be inspected, but not created or removed. Delegate operations require service
 accounts, including reads, and are not offered.
@@ -37,8 +37,9 @@ obliteration after more than 30 disabled days cannot be undone. Prerequisite
 sources and the per-method OAuth audit are in [COVERAGE.md](./COVERAGE.md).
 
 Every operation carries the four MCP annotation hints;
-removals, CSE key disabling, sends, standing filters, and `update_vacation` ⚠️ are marked destructive
-(`destructiveHint`); sends and `update_vacation` are open-world.
+removals, CSE key disabling, sends, standing filters, `update_vacation`,
+`update_imap`, and `update_pop` ⚠️ are marked destructive (`destructiveHint`);
+sends and `update_vacation` are open-world.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented

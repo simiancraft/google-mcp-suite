@@ -22,7 +22,7 @@ with one corrected deviation: `list_drafts`' page marks all four hints false
 `search_threads`); a list cannot modify the account, so it is annotated
 read-only here.
 
-## Methods: REST reference (`methods/`, 58)
+## Methods: REST reference (`methods/`, 57)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
@@ -37,13 +37,14 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |
 | threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
-| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap`, `get_pop`, `update_pop`, `get_language`, `update_language` |
-| sendAs | `get_send_as`, `list_send_as`, `update_send_as`, `patch_send_as` |
+| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
+| sendAs | `get_send_as`, `list_send_as`, `update_send_as` |
 | forwardingAddresses | `get_forwarding_address`, `list_forwarding_addresses` |
 | filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
 
 ⚠️ = destructive (`destructiveHint`): a removal (delete, trash, unlabel), a
-send, or a standing side effect like a forwarding filter or vacation responder.
+send, or a standing side effect like a forwarding filter, a vacation responder,
+or an IMAP or POP rule that deletes mail as clients act.
 Other settings updates and additive modifications are not destructive (see
 EXTENDING.md's annotation rubric). Permanent deletes also require the
 `https://mail.google.com/` scope. Sends and `update_vacation` are open-world
@@ -53,22 +54,19 @@ All nine account-settings methods accept the existing `gmail.settings.basic`
 scope, as listed in each method's Authorization scopes section (linked from
 CAPABILITIES.md). No scope expansion is needed. Unspecified enum sentinels are
 not exposed; unknown output enum values are dropped under the suite policy.
-The update methods are PUTs and the reference pages do not say what happens to
-omitted fields. Observed live on 2026-09-19: `update_vacation` sent with only
-`enableAutoReply` reset the stored subject and body, so the updates are
-described as full replacements. The five reads and the vacation round trip are
-live-verified; `update_imap`, `update_pop`, and `update_language` are covered
-by stub-client unit tests only.
 
-The four settings update pages specify HTTP PUT with the corresponding settings
-resource as the request body; neither those pages nor their resource pages
-specify what happens to omitted fields. Treat these calls as full replacements
-for safety: read the current settings first and send every field to keep. This
-is a conservative calling convention, not a documented claim that omitted
-fields are reset. Each operation links its update reference in CAPABILITIES.md;
-those pages link the corresponding resource definitions.
+The four settings updates are HTTP PUTs with the corresponding settings
+resource as the request body; neither the update pages nor their resource
+pages say what happens to omitted fields. For `update_vacation` it was observed
+live on 2026-09-19: a call sent with only `enableAutoReply` reset the stored
+subject and body. For `update_imap`, `update_pop`, and `update_language` it is
+unverified; they are covered by stub-client unit tests only, while the five
+reads and the vacation round trip are live-verified. All four are treated as
+full replacements: read the current settings first and send every field to
+keep. Each operation links its update reference in CAPABILITIES.md; those
+pages link the corresponding resource definitions.
 
-The six identity and access methods (issue #6) accept the existing
+The five identity and access methods (issue #6) accept the existing
 `gmail.settings.basic` scope; no scopes were added. Send-as reads include the
 primary address and custom aliases. User-OAuth updates support only the primary
 address: `displayName`, `replyToAddress`, HTML `signature`, and `isDefault` (only
@@ -78,20 +76,21 @@ and are excluded from inputs. The output SMTP projection omits both write-only
 credentials, `username` and `password`. Unknown output enums are dropped, and
 unspecified enum sentinels are not exposed.
 
-The [update reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/update)
-uses PUT and limits non-primary updates to delegated service accounts. The
-[patch reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/patch)
-uses PATCH but does not repeat that restriction; the suite applies the same
-primary-only input policy to both. Treat PUT as full replacement of writable
-settings: read first and send every writable field to keep. The page does not
-specify omitted-field behavior, so this is a conservative calling convention;
-PATCH is the partial-change operation. Administrator policy can silently prevent
-primary display-name changes. Signatures apply to new mail composed in the Gmail
-web UI, not messages assembled by this server.
+`update_send_as` wraps the
+[patch reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/patch),
+which leaves omitted fields unchanged. The
+[update reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/update)
+(PUT, intentionally not exposed; see below) limits non-primary updates to
+delegated service accounts, and the patch page does not repeat that
+restriction; the suite applies the same primary-only input policy to the patch.
+Administrator policy can silently prevent primary display-name changes.
+Signatures apply to new mail composed in the Gmail web UI, not messages
+assembled by this server.
 
 Forwarding reads expose destinations and verification without enabling mail
-forwarding or sending email. All six methods have stub-client tests and were run
-live on 2026-09-19 against a primary address, the writes with unchanged values.
+forwarding or sending email. All five methods have stub-client tests and were
+run live on 2026-09-19 against a primary address, `update_send_as` with
+unchanged values.
 No custom alias was available, so the refusal of a non-primary update under
 user OAuth is documented by Google and not observed here.
 
@@ -229,16 +228,28 @@ payload is capped at the suite's shared 25 MiB transfer ceiling; that bounds
 what the server buffers, not what Gmail accepts (base64 inflation means sends
 near the cap can still be refused upstream).
 
+## Intentionally not exposed
+
+The PUT methods `labels.update` and `sendAs.update` are skipped in favor of
+their patches: `update_label` wraps `labels.patch` and `update_send_as` wraps
+`sendAs.patch`. A full replacement over a lossy projection can clobber the
+fields the projection drops (the `Label` projection omits both list-visibility
+settings, which `labels.update` requires), while a patch leaves them alone.
+`update_send_as` accepts every field writable under user OAuth; `update_label`
+edits a label's name and color. The four settings updates stay PUTs because
+Gmail publishes no patch for them, and each settings resource is projected
+whole.
+
 ## Never offered under user OAuth
 
-These existing operations require delegated service accounts; the suite uses user
+These REST methods require delegated service accounts; the suite uses user
 OAuth and does not request `gmail.settings.sharing`. Delegate reads list accepted
 user scopes but still explicitly require service account clients in their
 descriptions. The table lists every accepted scope, not just the sharing scope.
 
-| Operation | Required scope | Google's sentence | Reference |
+| REST method | Required scope | Google's sentence | Reference |
 |-----------|----------------|-------------------|-----------|
-| `update_auto_forwarding` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [settings.updateAutoForwarding](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateAutoForwarding) |
+| `settings.updateAutoForwarding` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [settings.updateAutoForwarding](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateAutoForwarding) |
 | `sendAs.create` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [sendAs.create](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/create) |
 | `sendAs.delete` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [sendAs.delete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/delete) |
 | `sendAs.verify` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [sendAs.verify](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.sendAs/verify) |
@@ -248,7 +259,6 @@ descriptions. The table lists every accepted scope, not just the sharing scope.
 | `delegates.get` | `https://www.googleapis.com/auth/gmail.settings.basic`, `https://mail.google.com/`, `https://www.googleapis.com/auth/gmail.modify`, or `https://www.googleapis.com/auth/gmail.readonly` | "This method is only available to service account clients that have been delegated domain-wide authority." | [delegates.get](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.delegates/get) |
 | `delegates.list` | `https://www.googleapis.com/auth/gmail.settings.basic`, `https://mail.google.com/`, `https://www.googleapis.com/auth/gmail.modify`, or `https://www.googleapis.com/auth/gmail.readonly` | "This method is only available to service account clients that have been delegated domain-wide authority." | [delegates.list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.delegates/list) |
 | `delegates.delete` | `https://www.googleapis.com/auth/gmail.settings.sharing` | "This method is only available to service account clients that have been delegated domain-wide authority." | [delegates.delete](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.delegates/delete) |
-| `forwardingAddresses.verify` | None; no REST method exists | No method description exists; the resource lists only create, delete, get, and list. | [forwardingAddresses](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.forwardingAddresses) |
 
 `sendAs.verify` would send email to the alias owner and require destructive,
 non-idempotent, and open-world annotations; `sendAs.delete` would be destructive.
