@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 42 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 43 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-43 operations cover document reads and creation (`read_doc`, `get_document`, and
+44 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -42,6 +42,10 @@ restore inherited or default values. For example, pass `"resetFields": ["link"]`
 with the document ID and range to remove a hyperlink. Add `"textStyle": {"bold": false}`
 to turn off bold in the same edit. Omit a field from both to leave it out
 of the update mask. Set or reset at least one field and name each field only once.
+
+Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
+statuses, summaries, head posts, and ordered replies. The `suggestions` array
+is empty when Docs returns no threads.
 
 Use `suggestionsViewMode` on `get_document` to show suggestions inline or
 preview the document with all suggestions accepted or rejected. Omit it to
