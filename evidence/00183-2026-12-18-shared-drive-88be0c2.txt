@@ -1,0 +1,47 @@
+88be0c21d89cb790e621cf9835be64e21caf7d26
+Fri Dec 18 13:12:03 UTC 2026
+bun install --frozen-lockfile (exit 0)
+bun run check (exit 0)
+
+ 1484 pass
+ 0 fail
+ 22175 expect() calls
+Ran 1484 tests across 354 files. [3.55s]
+$ knip
+CI steps (each exit 0) bun run lint, bun run build, bun run typecheck, bun test --coverage --coverage-reporter=lcov, bun run check:knip
+$ biome check
+Checked 1495 files in 133ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+
+ 1484 pass
+ 0 fail
+ 22222 expect() calls
+Ran 1484 tests across 354 files. [3.54s]
+$ knip
+bun test src/drive (exit 0)
+src/drive/tools/get_shared_drive_metadata/handler.test.ts:
+(pass) get_shared_drive_metadata > matches the GA reference and hints [0.02ms]
+(pass) get_shared_drive_metadata > gets metadata by sharedDriveId and excludes REST-only fields [0.98ms]
+(pass) get_shared_drive_metadata > omits missing capabilities and restrictions [0.07ms]
+
+src/drive/tools/list_shared_drives/handler.test.ts:
+(pass) list_shared_drives > matches the GA reference and hints [0.01ms]
+(pass) list_shared_drives > translates the query and returns a page of GA metadata [0.54ms]
+(pass) list_shared_drives > handles an empty final page [0.04ms]
+(pass) list_shared_drives > leaves the REST list public until the joint switch [0.21ms]
+
+ 126 pass
+ 0 fail
+ 708 expect() calls
+Ran 126 tests across 46 files. [171.00ms]
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_shared_drive_metadata
+        Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_shared_drives
+        Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌
+Controlled account, drives.create rejected, no fixture created. Missing ID probe only.
+403 403 The authenticated user cannot create new shared drives.
+Accessible drives {"drives":[]}
+get_shared_drive driveId 0A819ccd1d462d4254a 404 notFound
+get_shared_drive_metadata sharedDriveId 0A819ccd1d462d4254a 404 notFound

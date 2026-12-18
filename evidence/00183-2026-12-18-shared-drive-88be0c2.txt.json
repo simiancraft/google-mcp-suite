@@ -1,0 +1,31 @@
+{
+  "scope_tags": [
+    "drive",
+    "mcp",
+    "unit",
+    "live-rejection"
+  ],
+  "capture_commit": "88be0c21d89cb790e621cf9835be64e21caf7d26",
+  "covered_paths": [
+    "ADOPTING.md",
+    "AGENTS.md",
+    "README.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/entities/SharedDrive.ts",
+    "src/drive/lib/shared-drive.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/tools/get_shared_drive_metadata/handler.test.ts",
+    "src/drive/tools/get_shared_drive_metadata/handler.ts",
+    "src/drive/tools/get_shared_drive_metadata/index.ts",
+    "src/drive/tools/get_shared_drive_metadata/schema.ts",
+    "src/drive/tools/list_shared_drives/handler.test.ts",
+    "src/drive/tools/list_shared_drives/handler.ts",
+    "src/drive/tools/list_shared_drives/index.ts",
+    "src/drive/tools/list_shared_drives/schema.ts",
+    "src/drive/tools/registry.ts"
+  ],
+  "capture_method": "Gate, CI steps, Drive test excerpts, Google tool annotations, and live missing ID comparison",
+  "content_hash": "sha256:7548f199444276f9e0efc4a0442723fbd239434410e09ee3cefc25d0517d9b35"
+}
