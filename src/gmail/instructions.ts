@@ -17,6 +17,12 @@ export const instructions =
   'permanent deletes bypass the trash entirely (trash_* and untrash_* are ' +
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
+  'A vacation responder auto-replies to real senders once enabled. ' +
+  'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
+  'read the current value first and send every field you want kept. ' +
+  'Enabling POP or IMAP opens the mailbox to other clients; update_imap ' +
+  'with expungeBehavior deleteForever and update_pop with disposition ' +
+  "trash delete mail on those clients' future actions. " +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
