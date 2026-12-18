@@ -4,11 +4,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { tokenPath } from '../auth/config.js';
 import { isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
+import { SOURCE_META_KEY } from '../lib/operation.js';
 import { createServer } from '../lib/server.js';
 import { fakeCredentials } from '../lib/testing/fake-credentials.js';
 import { service } from './service.js';
 
-it('serves an empty Photos registry with shared auth recovery', async () => {
+it('serves the Photos session methods with shared auth recovery', async () => {
   const restore = fakeCredentials('first');
   const mcp = new Client({ name: 'test-client', version: '0' });
   try {
@@ -19,7 +20,14 @@ it('serves an empty Photos registry with shared auth recovery', async () => {
     const server = await createServer(service, 'first');
     await server.connect(serverTransport);
     await mcp.connect(clientTransport);
-    expect((await mcp.listTools()).tools).toEqual([]);
+    const { tools } = await mcp.listTools();
+    expect(
+      Object.fromEntries(tools.map((tool) => [tool.name, tool._meta?.[SOURCE_META_KEY]])),
+    ).toEqual({
+      create_picker_session:
+        'https://developers.google.com/photos/picker/reference/rest/v1/sessions/create',
+      get_session: 'https://developers.google.com/photos/picker/reference/rest/v1/sessions/get',
+    });
   } finally {
     restore();
     await mcp.close();
