@@ -23,6 +23,26 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
+### Listing events
+
+[`list_events`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/list_events)
+accepts GA `eventType` names such as `FOCUS_TIME`. Google deprecates
+`eventTypeFilter` without specifying precedence. We use it only when
+`eventType` is absent and retain the six validated REST names for existing
+callers. An empty effective filter or no filter requests regular, out-of-office,
+focus-time, and Gmail events. Request birthdays and working locations explicitly.
+
+We keep [REST pagination](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
+(250 by default, up to 2500, versus GA's 100 and 250) to preserve existing
+page sizes and token handling. REST offers ascending start times only, so
+both start-time orders expand recurrences and `startTimeDesc` reverses each
+page independently. To keep open-ended queries possible, omitted bounds
+stay unbounded instead of defaulting to the next seven days. Supply RFC 3339
+offsets or `Z` for explicit bounds. REST uses `timeZone` for the response
+and cannot infer local input offsets. `fullText` delegates to REST `q`,
+whose search fields and matching can differ from GA's verbatim AND search.
+The response uses the shared Event projection described below.
+
 ## Methods: REST reference (`methods/`, 25)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
