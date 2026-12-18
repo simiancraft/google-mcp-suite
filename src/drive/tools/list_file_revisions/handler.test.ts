@@ -43,6 +43,7 @@ describe('list_file_revisions', () => {
           ],
           nextPageToken: 'N',
         },
+        { revisions: [], nextPageToken: 'M' },
         {
           revisions: [
             {
@@ -72,6 +73,7 @@ describe('list_file_revisions', () => {
     expect(list.mock.calls).toEqual([
       [{ fileId: 'F', fields }],
       [{ fileId: 'F', fields, pageToken: 'N' }],
+      [{ fileId: 'F', fields, pageToken: 'M' }],
     ]);
     expect(schema.output.parse(result)).toEqual(result);
     expect(result).toEqual({

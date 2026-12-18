@@ -73,7 +73,8 @@ its contracts through REST v3, which cannot do everything those backends do:
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
-- **Revision listing** returns every page Drive provides. [REST](https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/list)
+- **`list_file_revisions`** follows every page token internally. The separate
+  `list_revisions` method returns one page per call. [REST](https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/list)
   can omit older history. The tool uses the file download capability and treats
   [unpinned earlier blob revisions](https://developers.google.com/workspace/drive/api/guides/manage-revisions)
   as unavailable for download. It omits `fileEtag` when the file response lacks an ETag.
