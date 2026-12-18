@@ -38,9 +38,11 @@ import { update_text_style } from './update_text_style/index.js';
 
 /**
  * REST-sourced operations, from
- * `developers.google.com/workspace/docs/api/reference/rest`. Google publishes
- * no MCP toolset for Docs, so there is no `tools/` folder and this registry is
- * the service's whole wire surface. The curated editing and styling
+ * `developers.google.com/workspace/docs/api/reference/rest`.
+ * The Docs server shipped before Google's Docs MCP toolset was available.
+ * The toolset reached GA on 2026-11-24. This server remains methods-only,
+ * so this registry is its whole wire surface.
+ * The curated editing and styling
  * operations each wrap `documents.batchUpdate` with exactly one request type;
  * the rest of the 40-variant union is issue #35.
  */

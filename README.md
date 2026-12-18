@@ -64,7 +64,7 @@ One package, one version: everything compiles into `google-mcp-suite`, which shi
 
 ## MCP, and then some
 
-This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an account with it alone. Calendar makes the gap concrete. This server implements [8 of Google's 9 Calendar tools](./src/calendar/COVERAGE.md) and adds 23 REST methods. The suite combines two sources under one wire protocol.
+This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an account with it alone. Calendar makes the gap concrete. This server implements [8 of Google's 9 Calendar tools](./src/calendar/COVERAGE.md) and adds 23 REST methods. The goal here is to **fully empower an agent across several Google accounts and services**, so the suite combines two sources under one wire protocol.
 
 - **`tools/`** mirrors Google's **MCP toolset** reference, verbatim.
 - **`methods/`** covers the broader **REST** reference, the operations the MCP toolset omits.

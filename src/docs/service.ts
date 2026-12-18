@@ -11,9 +11,9 @@ import { methods } from './methods/registry.js';
 // adding a scope later forces re-consent of every account. Nothing in this file
 // references scopes, which is exactly why it is easy to miss.
 //
-// Docs is methods-only: Google publishes no MCP toolset for Docs (its
-// MCP-supported products are Gmail, Drive, Calendar, Chat, and People), so there
-// is no tools/ folder and the REST-sourced methods are the whole surface.
+// The Docs server shipped before Google's Docs MCP toolset was available.
+// The toolset reached GA on 2026-11-24. This server remains methods-only,
+// with REST-sourced operations and no tools/ folder.
 export const service: ServiceDefinition<docs_v1.Docs> = {
   name: 'docs',
   title: 'Google Docs (google-mcp-suite)',
