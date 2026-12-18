@@ -1,0 +1,81 @@
++ git rev-parse HEAD
+77b5892ba615deeba5856a681f8eb30b70c2eaea
++ bun install --frozen-lockfile
+bun install v1.4.4 (38afee6c8)
+
+Checked 460 installs across 630 packages (no changes) [7.00ms]
++ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
++ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+[individual test lines omitted]
+
+ 1679 pass
+ 0 fail
+ 24307 expect() calls
+Ran 1679 tests across 376 files. [3.72s]
++ echo exit=0
+exit=0
+
++ git rev-parse HEAD
+77b5892ba615deeba5856a681f8eb30b70c2eaea
++ bun test src/chat/service.test.ts src/doctor/services.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.17ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.03ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.02ms]
+(pass) SERVICES registration > attributes the presentations scope to the planned Slides API [0.03ms]
+(pass) SERVICES registration > attributes only the Picker grant to the planned Photos service
+(pass) SERVICES registration > attributes the tasks scope to the planned Tasks API
+(pass) SERVICES registration > attributes the user scopes to the planned Chat API [0.01ms]
+(pass) SERVICES registration > every implemented service has a live probe [0.02ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.03ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.02ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.06ms]
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth and an empty operation surface [0.02ms]
+(pass) builds the Chat client from the bound account’s stored credentials [2.58ms]
+
+ 13 pass
+ 0 fail
+ 32 expect() calls
+Ran 13 tests across 2 files. [69.00ms]
++ bun run src/chat/capabilities.ts
+Wrote CAPABILITIES.md (0 operations)
++ git diff --exit-code HEAD -- src/chat/CAPABILITIES.md
++ bun -e "$(cat probe.ts)"
+plan = SCOPES (Chat) = doctor ["spaces","delete","memberships","messages","customemojis","users.availability","users.sections","users.readstate","users.spacesettings"] implemented=false
+initialize {"name":"chat","title":"Google Chat (google-mcp-suite)","version":"1.84.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Chat MCP server for spaces, messages, and memberships."}
+tools/list {"tools":[]}
++ echo exit=0
+exit=0
+
+probe.ts (run from repository root)
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js'
+import {fakeCredentials} from './src/lib/testing/fake-credentials.ts'
+import {SCOPES} from './src/auth/config.ts'
+import {SERVICES} from './src/doctor/services.ts'
+import assert from 'node:assert/strict'
+const line = (await Bun.file('add-chat-service.md').text()).split('\n')[8]
+const [prefix,...names] = [...line.matchAll(/`([^`]+)`/g)].map(m=>m[1])
+const planned = names.map(n=>prefix+n)
+const chat = SERVICES.find(s=>s.name==='chat')
+assert.equal(planned.length,9)
+assert.deepEqual(SCOPES.filter(s=>s.startsWith(prefix)),planned)
+assert.deepEqual(chat.scopes,planned)
+assert.equal(chat.implemented,false)
+console.log('plan = SCOPES (Chat) = doctor',JSON.stringify(names),'implemented=false')
+const restore = fakeCredentials('fixture')
+const client = new Client({name:'proof',version:'1'})
+try {
+  await client.connect(new StdioClientTransport({command:'node',args:['dist/chat/index.js'],
+    env:{GOOGLE_MCP_DIR:process.env.GOOGLE_MCP_DIR,GOOGLE_MCP_ACCOUNT:'fixture'}}))
+  console.log('initialize', JSON.stringify(client.getServerVersion()))
+  const result = await client.listTools()
+  console.log('tools/list',JSON.stringify(result))
+  assert.deepEqual(result,{tools:[]})
+} finally { await client.close(); restore() }
