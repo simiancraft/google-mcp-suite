@@ -1,0 +1,106 @@
+476cff5e2e2fefe1f69e7276e8b51f99e84efc93
+1.4.4
+bun test src/drive
+ 138 pass
+ 0 fail
+ 781 expect() calls
+Ran 138 tests across 48 files. [237.00ms]
+bun test --coverage --coverage-reporter=lcov
+ 1587 pass
+ 0 fail
+ 23602 expect() calls
+Ran 1587 tests across 365 files. [3.31s]
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access
+Required fileId and role (writer, commenter, reader). Optional emailMessage for owner.
+curl -fsSL https://www.googleapis.com/discovery/v1/apis/drive/v3/rest >.proof186/api
+bun .proof186/check.ts
+import {tools} from '../src/drive/tools/registry'
+import {methods} from '../src/drive/methods/registry'
+import {service} from '../src/drive/service'
+import assert from 'node:assert/strict'
+const doc=await Bun.file('src/drive/CAPABILITIES.md').text()
+for(const [kind,obj,count] of [['MCP Tool',tools,11],['REST Method',methods,28],['all',service.operations,39]] as const){
+ const rows=doc.split('\n').filter(x=>x.startsWith('| [')&&(kind==='all'||x.includes('| '+kind+' |'))).map(x=>x.split('`')[1]).sort()
+ assert.deepEqual(rows,Object.keys(obj).sort())
+ assert.equal(rows.length,count)
+ assert(!doc.includes('request_access'))
+ console.log(kind,rows.length,'names match, request_access absent')
+ if(kind!=='all')console.log(rows.join(', '))
+}
+const api=await Bun.file('.proof186/api').json()
+console.log('Drive v3 revision',api.revision)
+function walk(r){return [...Object.values(r.methods??{}),...Object.values(r.resources??{}).flatMap(walk)]}
+const list=walk(api).sort((a,b)=>a.id.localeCompare(b.id))
+console.log(list.length,'methods')
+for(const m of list) console.log(m.id,m.httpMethod,m.path,m.description.split('.')[0])
+MCP Tool 11 names match, request_access absent
+add_comment_reply, copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, list_recent_files, read_file_content, resolve_comment_thread, search_files, upload_file_revision
+REST Method 28 names match, request_access absent
+copy_file_with_comments, create_comment, create_reply, create_shared_drive, delete_comment, delete_file, delete_reply, delete_revision, delete_shared_drive, empty_trash, get_about, get_comment, get_reply, get_revision, get_shared_drive, hide_shared_drive, list_comments, list_replies, list_revisions, list_shared_drives, trash_file, unhide_shared_drive, untrash_file, update_comment, update_file, update_reply, update_revision, update_shared_drive
+all 39 names match, request_access absent
+Drive v3 revision 20261215
+64 methods
+drive.about.get GET about Gets information about the user, the user's Drive, and system capabilities
+drive.accessproposals.get GET files/{fileId}/accessproposals/{proposalId} Retrieves an access proposal by ID
+drive.accessproposals.list GET files/{fileId}/accessproposals List the access proposals on a file
+drive.accessproposals.resolve POST files/{fileId}/accessproposals/{proposalId}:resolve Approves or denies an access proposal
+drive.approvals.approve POST files/{fileId}/approvals/{approvalId}:approve Approves an approval
+drive.approvals.cancel POST files/{fileId}/approvals/{approvalId}:cancel Cancels an approval
+drive.approvals.comment POST files/{fileId}/approvals/{approvalId}:comment Comments on an approval
+drive.approvals.decline POST files/{fileId}/approvals/{approvalId}:decline Declines an approval
+drive.approvals.get GET files/{fileId}/approvals/{approvalId} Gets an approval by ID
+drive.approvals.list GET files/{fileId}/approvals Lists the approvals on a file
+drive.approvals.reassign POST files/{fileId}/approvals/{approvalId}:reassign Reassigns the reviewers on an approval
+drive.approvals.start POST files/{fileId}/approvals:start Starts an approval on a file
+drive.apps.get GET apps/{appId} Gets a specific app
+drive.apps.list GET apps Lists a user's installed apps
+drive.changes.getStartPageToken GET changes/startPageToken Gets the starting pageToken for listing future changes
+drive.changes.list GET changes Lists the changes for a user or shared drive
+drive.changes.watch POST changes/watch Subscribes to changes for a user
+drive.channels.stop POST channels/stop Stops watching resources through this channel
+drive.comments.create POST files/{fileId}/comments Creates a comment on a file
+drive.comments.delete DELETE files/{fileId}/comments/{commentId} Deletes a comment
+drive.comments.get GET files/{fileId}/comments/{commentId} Gets a comment by ID
+drive.comments.list GET files/{fileId}/comments Lists a file's comments
+drive.comments.update PATCH files/{fileId}/comments/{commentId} Updates a comment with patch semantics
+drive.drives.create POST drives Creates a shared drive
+drive.drives.delete DELETE drives/{driveId} Permanently deletes a shared drive for which the user is an `organizer`
+drive.drives.get GET drives/{driveId} Gets a shared drive's metadata by ID
+drive.drives.hide POST drives/{driveId}/hide Hides a shared drive from the default view
+drive.drives.list GET drives  Lists the user's shared drives
+drive.drives.unhide POST drives/{driveId}/unhide Restores a shared drive to the default view
+drive.drives.update PATCH drives/{driveId} Updates the metadata for a shared drive
+drive.files.copy POST files/{fileId}/copy Creates a copy of a file and applies any requested updates with patch semantics
+drive.files.create POST files  Creates a file
+drive.files.delete DELETE files/{fileId} Permanently deletes a file owned by the user without moving it to the trash
+drive.files.download POST files/{fileId}/download Downloads the content of a file
+drive.files.emptyTrash DELETE files/trash Permanently deletes all of the user's trashed files
+drive.files.export GET files/{fileId}/export Exports a Google Workspace document to the requested MIME type and returns exported byte content
+drive.files.generateCseToken GET files/generateCseToken Generates a CSE token which can be used to create or update CSE files
+drive.files.generateIds GET files/generateIds Generates a set of file IDs which can be provided in create or copy requests
+drive.files.get GET files/{fileId}  Gets a file's metadata or content by ID
+drive.files.list GET files  Lists the user's files
+drive.files.listLabels GET files/{fileId}/listLabels Lists the labels on a file
+drive.files.modifyLabels POST files/{fileId}/modifyLabels Modifies the set of labels applied to a file
+drive.files.update PATCH files/{fileId}  Updates a file's metadata, content, or both
+drive.files.watch POST files/{fileId}/watch Subscribes to changes to a file
+drive.operations.get GET operations/{name} Gets the latest state of a long-running operation
+drive.permissions.create POST files/{fileId}/permissions Creates a permission for a file or shared drive
+drive.permissions.delete DELETE files/{fileId}/permissions/{permissionId} Deletes a permission
+drive.permissions.get GET files/{fileId}/permissions/{permissionId} Gets a permission by ID
+drive.permissions.list GET files/{fileId}/permissions Lists a file's or shared drive's permissions
+drive.permissions.update PATCH files/{fileId}/permissions/{permissionId} Updates a permission with patch semantics
+drive.replies.create POST files/{fileId}/comments/{commentId}/replies Creates a reply to a comment
+drive.replies.delete DELETE files/{fileId}/comments/{commentId}/replies/{replyId} Deletes a reply
+drive.replies.get GET files/{fileId}/comments/{commentId}/replies/{replyId} Gets a reply by ID
+drive.replies.list GET files/{fileId}/comments/{commentId}/replies Lists a comment's replies
+drive.replies.update PATCH files/{fileId}/comments/{commentId}/replies/{replyId} Updates a reply with patch semantics
+drive.revisions.delete DELETE files/{fileId}/revisions/{revisionId} Permanently deletes a file version
+drive.revisions.get GET files/{fileId}/revisions/{revisionId} Gets a revision's metadata or content by ID
+drive.revisions.list GET files/{fileId}/revisions Lists a file's revisions
+drive.revisions.update PATCH files/{fileId}/revisions/{revisionId} Updates a revision with patch semantics
+drive.teamdrives.create POST teamdrives Deprecated: Use `drives
+drive.teamdrives.delete DELETE teamdrives/{teamDriveId} Deprecated: Use `drives
+drive.teamdrives.get GET teamdrives/{teamDriveId} Deprecated: Use `drives
+drive.teamdrives.list GET teamdrives Deprecated: Use `drives
+drive.teamdrives.update PATCH teamdrives/{teamDriveId} Deprecated: Use `drives
