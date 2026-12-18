@@ -99,8 +99,75 @@ function projectSegments(
       );
 }
 
+function projectColor(value?: docs_v1.Schema$OptionalColor) {
+  const rgb = value?.color?.rgbColor;
+  if (!value) return undefined;
+  if (!rgb) return {};
+  return {
+    color: {
+      rgbColor: {
+        red: rgb.red ?? undefined,
+        green: rgb.green ?? undefined,
+        blue: rgb.blue ?? undefined,
+      },
+    },
+  };
+}
+
+function projectProperties(value?: docs_v1.Schema$DropdownDefinitionProperties) {
+  if (!value) return undefined;
+  return {
+    title: value.title ?? undefined,
+    options: value.options?.map(({ optionId, displayValue, textStyle }) => ({
+      optionId: optionId ?? undefined,
+      displayValue: displayValue ?? undefined,
+      textStyle: textStyle && {
+        foregroundColor: projectColor(textStyle.foregroundColor),
+        backgroundColor: projectColor(textStyle.backgroundColor),
+      },
+    })),
+  };
+}
+
+function projectDefinition(definition: docs_v1.Schema$DropdownDefinition) {
+  const changes = definition.suggestedDropdownDefinitionPropertiesChanges;
+  return {
+    dropdownDefinitionId: definition.dropdownDefinitionId ?? undefined,
+    dropdownDefinitionProperties: projectProperties(definition.dropdownDefinitionProperties),
+    suggestedInsertionId: definition.suggestedInsertionId ?? undefined,
+    suggestedDeletionId: definition.suggestedDeletionId ?? undefined,
+    suggestedDropdownDefinitionPropertiesChanges: changes
+      ? Object.fromEntries(
+          Object.entries(changes).map(([id, change]) => {
+            const state = change.dropdownDefinitionPropertiesSuggestionState;
+            return [
+              id,
+              {
+                dropdownDefinitionProperties: projectProperties(
+                  change.dropdownDefinitionProperties,
+                ),
+                dropdownDefinitionPropertiesSuggestionState: state && {
+                  titleSuggested: state.titleSuggested ?? undefined,
+                  optionsSuggested: state.optionsSuggested ?? undefined,
+                },
+              },
+            ];
+          }),
+        )
+      : undefined,
+  };
+}
+
 function projectContent(data: docs_v1.Schema$DocumentTab): DocumentContent {
   return {
+    ...(data.dropdownDefinitions && {
+      dropdownDefinitions: Object.fromEntries(
+        Object.entries(data.dropdownDefinitions).map(([id, definition]) => [
+          id,
+          projectDefinition(definition),
+        ]),
+      ),
+    }),
     content: data.body?.content ? data.body.content.map(projectStructuralElement) : undefined,
     headers: projectSegments(data.headers ?? undefined),
     footers: projectSegments(data.footers ?? undefined),

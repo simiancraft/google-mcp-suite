@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DropdownDefinition } from './DropdownDefinition.js';
 import { StructuralElement } from './StructuralElement.js';
 
 /**
@@ -22,6 +23,10 @@ export type SegmentContent = z.infer<typeof SegmentContent>;
 
 /** Indexed body and segments shared by the first-tab view and each DocumentTab. */
 const DocumentContent = z.object({
+  dropdownDefinitions: z
+    .record(z.string(), DropdownDefinition)
+    .optional()
+    .describe('Dropdown definitions keyed by ID when includeTabsContent is true.'),
   content: z
     .array(StructuralElement)
     .optional()

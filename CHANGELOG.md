@@ -1,3 +1,9 @@
+## [1.53.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.52.0...v1.53.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose dropdown definitions and manage option sets ([a2dcd1c](https://github.com/simiancraft/google-mcp-suite/commit/a2dcd1c87903b3be212ebb49989ea0a68ac277b9))
+
 ## [1.52.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.51.0...v1.52.0) (2026-12-18)
 
 ### Features

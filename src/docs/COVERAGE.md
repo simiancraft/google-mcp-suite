@@ -24,12 +24,12 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 43)
+## Methods: REST reference (`methods/`, 46)
 
 The server exposes `documents.get` and `documents.create` directly and
-wraps 40 request types from `documents.batchUpdate` as separate operations.
+wraps 43 request types from `documents.batchUpdate` as separate operations.
 Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client also defines comment, suggestion, and dropdown requests
+The Google client also defines comment, suggestion, and dropdown chip requests
 outside this set.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
@@ -43,6 +43,7 @@ an unguarded retry. Successful edits return the new `revisionId` when supplied.
 |----------|-------------|
 | documents | `get_document`, `get_document_suggestions`, `create_document` |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
+| documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
