@@ -1,3 +1,10 @@
+## [1.61.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.1...v1.61.2) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align read_file_content with GA comments and metadata ([1f87ed9](https://github.com/simiancraft/google-mcp-suite/commit/1f87ed9bdd2483ca6064b2f6ee458c0410c31b0e))
+* **drive:** treat comments with an omitted resolved flag as open ([3f2624f](https://github.com/simiancraft/google-mcp-suite/commit/3f2624fe609f50e2610d6d34cfe1ec81780bc075))
+
 ## [1.61.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.0...v1.61.1) (2026-12-18)
 
 ### Bug Fixes
