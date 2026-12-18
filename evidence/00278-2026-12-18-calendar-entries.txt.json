@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "calendar",
+    "api",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/",
+    "src/calendar/methods/get_calendar_entry/",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/lib/calendar.ts",
+    "src/calendar/entities/CalendarListEntry.ts",
+    "src/calendar/service.ts",
+    "src/lib/server.ts",
+    ".github/workflows/ci.yml",
+    "bunfig.toml"
+  ],
+  "capture_commit": "9eff951708e2ecaeda57006dc4c5a2407fbb6423",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov with LCOV excerpt and node live.mjs using MCP stdio against Google Calendar",
+  "content_hash": "sha256:86af95b3c9019aeb0e16638b8efeb609899e29b8e2969fed0ed6394a4272a6e6"
+}

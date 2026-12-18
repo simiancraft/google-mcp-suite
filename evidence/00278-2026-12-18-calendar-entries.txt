@@ -1,0 +1,106 @@
+PR #278 | 9eff951708e2ecaeda57006dc4c5a2407fbb6423 | 2026-12-18 UTC
+CI command: bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+src/calendar/methods/list_calendar_entries/handler.test.ts:
+(pass) list_calendar_entries > projects per-user fields for a page in one request [0.78ms]
+(pass) list_calendar_entries > forwards paging and filters and distinguishes hidden and deleted entries [0.38ms]
+(pass) list_calendar_entries > handles an empty organization-only response [0.06ms]
+(pass) list_calendar_entries > rejects invalid page sizes and the ACL-only none role [0.07ms]
+ 1225 pass
+ 0 fail
+ 19344 expect() calls
+Ran 1225 tests across 319 files. [3.37s]
+Exit 0. LCOV excerpt
+SF:src/calendar/methods/list_calendar_entries/handler.ts
+FNF:2
+FNH:2
+DA:3,1
+DA:4,1
+DA:7,3
+DA:8,3
+DA:9,3
+DA:11,3
+DA:12,3
+DA:13,4
+DA:14,4
+DA:15,4
+DA:16,4
+DA:17,3
+DA:18,3
+LF:13
+LH:13
+Read-only MCP stdio transcript (identifiers and tokens omitted)
+list_calendar_entries {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+}
+pageToken supplied false entries 1 nextPageToken present false
+GET equal {"accessRole":"owner","colorId":"14","backgroundColor":"#9fe1e7","foregroundColor":"#000000","selected":true,"primary":true,"defaultReminders":[{"method":"popup","minutes":30}]}
+{} entries 1 roles [ 'owner' ] deleted 0 hidden 0
+{ minAccessRole: 'writerWithoutPrivateAccess' } entries 1 roles [ 'owner' ] deleted 0 hidden 0
+{ showOwnOrganizationOnly: true } entries 0 roles [] deleted 0 hidden 0
+{ showDeleted: true, showHidden: true } entries 3 roles [ 'owner', undefined, undefined ] deleted 2 hidden 0
+showDeleted + showHidden, maxResults 1
+pageToken supplied false entries 1 deleted 0 nextPageToken present true
+pageToken supplied true entries 1 deleted 1 nextPageToken present true
+pageToken supplied true entries 1 deleted 1 nextPageToken present false
+Paged results equal single response including deleted flags
+Replay after build with a dedicated account that has one primary and deleted entries. Save the following as live.mjs at the project root and run node live.mjs.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import assert from 'node:assert/strict'
+const c=new Client({name:'calendar-read-check',version:'1'})
+let step='connect'
+try {
+await c.connect(new StdioClientTransport({command:'node',args:['dist/calendar/index.js'],env:{...process.env,GOOGLE_MCP_ACCOUNT:'agents'},stderr:'ignore'}))
+const name='list_calendar_entries'
+const tool=(await c.listTools()).tools.find(t=>t.name===name)
+assert(tool.annotations.readOnlyHint)
+console.log(name,tool.annotations)
+async function call(name,args){
+ step=name+' '+Object.keys(args)
+ const r=await c.callTool({name,arguments:args})
+ if(r.isError || !r.structuredContent) {
+ console.log('error',r.isError, r.content[0].text.match(/invalid_grant|Invalid Value|Forbidden|Bad Request|Invalid argument|not supported|Unauthorized/gi))
+ throw Error()
+ }
+ return r.structuredContent
+}
+const list=args=>call(name,args)
+let token, rows=[]
+do{
+ const {entries,nextPageToken}=await list({maxResults:1,...(token?{pageToken:token}:{})})
+ assert(entries.length<=1)
+ console.log('pageToken supplied',!!token,'entries',entries.length,'nextPageToken present',!!nextPageToken)
+ for(const {deleted,...e} of entries){
+ const g=await call('get_calendar_entry',{calendarId:e.id})
+ assert.deepEqual(e,g)
+ rows.push(e)
+ console.log('GET equal',JSON.stringify({...e,id:undefined,summary:undefined,summaryOverride:undefined,description:undefined,location:undefined,timeZone:undefined}))
+ }
+ token=nextPageToken
+}while(token && rows.length<100)
+assert(!token && new Set(rows.map(e=>e.id)).size===rows.length && rows.filter(e=>e.primary).length===1)
+for(const args of [{},{minAccessRole:'writerWithoutPrivateAccess'},{showOwnOrganizationOnly:true},{showDeleted:true,showHidden:true}]){
+ const {entries,nextPageToken}=await list(args)
+ console.log(args,'entries',entries.length,'roles',entries.map(e=>e.accessRole),'deleted',entries.filter(e=>e.deleted).length,'hidden',entries.filter(e=>e.hidden).length)
+ assert(!nextPageToken)
+ if(!Object.keys(args).length)assert.deepEqual(entries,rows)
+ if(args.minAccessRole)assert.deepEqual(entries.map(e=>e.id).sort(),rows.filter(e=>['owner','writer','writerWithoutPrivateAccess'].includes(e.accessRole)).map(e=>e.id).sort())
+}
+console.log('showDeleted + showHidden, maxResults 1')
+const all=await list({showDeleted:true,showHidden:true})
+const pages=[]
+do{
+ const {entries,nextPageToken}=await list({showDeleted:true,showHidden:true,maxResults:1,...(token?{pageToken:token}:{})})
+ assert(entries.length<=1)
+ console.log('pageToken supplied',!!token,'entries',entries.length,'deleted',entries.filter(e=>e.deleted).length,'nextPageToken present',!!nextPageToken)
+ pages.push(...entries)
+ token=nextPageToken
+}while(token && pages.length<100)
+assert(!token && pages.length>1)
+assert.deepEqual(pages,all.entries)
+console.log('Paged results equal single response including deleted flags')
+}catch(e){console.log('FAILED',step,e.name,e.code);process.exitCode=1}finally{await c.close()}
