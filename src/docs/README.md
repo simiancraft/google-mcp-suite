@@ -28,6 +28,12 @@ and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
 read each tab's body and segments under `documentTab`.
 
+Look up each paragraph's `inlineObjectElements[].inlineObjectId` in
+`inlineObjects` and its `positionedObjectIds` in `positionedObjects` at the
+document root or in the same `documentTab`. Inline spans index the U+FFFC
+placeholders. Positioned objects anchor to the paragraph without taking
+up text space. References can remain even when an object is missing.
+
 Use `insert_comment` with `documentId`, plain-text `content`, and a UTF-16
 `range` such as `{"tabId":"t.2","startIndex":1,"endIndex":6}`. Omit `tabId`
 for the first tab or add `segmentId` for a header, footer, or footnote.

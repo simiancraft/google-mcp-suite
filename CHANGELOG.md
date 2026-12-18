@@ -1,3 +1,9 @@
+## [1.78.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.77.0...v1.78.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose inline and positioned objects with paragraph references ([01d7f23](https://github.com/simiancraft/google-mcp-suite/commit/01d7f23144cf883714296b5deb68367350ef6b7b))
+
 ## [1.77.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.1...v1.77.0) (2026-12-18)
 
 ### Features

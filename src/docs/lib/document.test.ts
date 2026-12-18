@@ -290,3 +290,67 @@ it('reads partial page layout, paragraph borders, tab stops, and linked text', (
   });
   expect(block.textRuns?.[0]?.textStyle).toEqual(textStyle);
 });
+
+it('keeps unresolved references in a segment without object maps', () => {
+  const doc = projectDocument({
+    inlineObjects: null,
+    headers: {
+      h: {
+        content: [
+          {
+            startIndex: 0,
+            endIndex: 2,
+            paragraph: {
+              positionedObjectIds: ['p'],
+              elements: [
+                { textRun: { content: 'a' } },
+                { endIndex: 2, inlineObjectElement: { inlineObjectId: 'i' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  });
+  expect(doc.inlineObjects).toBeUndefined();
+  expect(doc.positionedObjects).toBeUndefined();
+  expect(StructuralElement.parse(doc.headers?.['h']?.content[0])).toMatchObject({
+    text: 'a\uFFFC',
+    positionedObjectIds: ['p'],
+    inlineObjectElements: [{ inlineObjectId: 'i', startIndex: 1, endIndex: 2 }],
+  });
+});
+
+it('preserves chart links, border dimensions, and crop offsets while dropping unknown enums', () => {
+  const linkedContentReference = { sheetsChartReference: { spreadsheetId: 'sheet', chartId: 0 } };
+  const imageProperties = { cropProperties: { offsetBottom: 0.2, angle: 0 } };
+  const doc = projectDocument({
+    positionedObjects: {
+      chart: {
+        positionedObjectProperties: {
+          positioning: { layout: 'UNKNOWN', topOffset: { magnitude: 3 } },
+          embeddedObject: {
+            linkedContentReference,
+            imageProperties,
+            marginRight: { magnitude: 0 },
+            embeddedObjectBorder: {
+              width: { magnitude: 2 },
+              dashStyle: 'DOT',
+              propertyState: 'RENDERED',
+              color: {},
+            },
+          },
+        },
+      },
+    },
+  });
+  expect(doc.positionedObjects?.['chart']?.positionedObjectProperties).toEqual({
+    positioning: { topOffset: 3 },
+    embeddedObject: {
+      linkedContentReference,
+      imageProperties,
+      marginRight: 0,
+      embeddedObjectBorder: { width: 2, dashStyle: 'DOT', propertyState: 'RENDERED', color: {} },
+    },
+  });
+});

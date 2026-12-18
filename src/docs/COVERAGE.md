@@ -147,8 +147,16 @@ when present. Body indices are local to each tab.
 Both views expose `documentStyle` and `namedStyles.styles` when supplied.
 Paragraphs in bodies, nested cells, and segments carry `paragraphStyle`
 and ordered `textRuns` with `startIndex`, `endIndex`, `content`, and optional
-`textStyle`. Non-text elements occupy space in flattened text only. Dimensions
-are in points. Reads preserve supplied styles without resolving inheritance.
+`textStyle`. Dimensions are in points. Reads preserve supplied styles
+without resolving inheritance.
+
+Both views expose `inlineObjects` and `positionedObjects` by ID alongside
+the body. Paragraphs in bodies, cells, and segments retain ordered
+`inlineObjectElements` with an `inlineObjectId` and UTF-16 placeholder span,
+plus `positionedObjectIds` for anchored objects. References survive absent
+maps or missing entries. Object properties include embedded content, size,
+and margins. Positioned objects also report layout and paragraph-relative
+offsets when supplied.
 
 `get_document` accepts `suggestionsViewMode` to read suggestions inline or
 preview all suggestions accepted or rejected. Omission preserves Google's
@@ -180,13 +188,3 @@ content).
   do not appear in the curated write entity.
 - **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
   for reading only. No batch request sets tab stops (issue #251).
-- **Objects.** `get_document` omits inline objects and
-  positioned objects in both views. See issue #36.
-
-## Deferred
-
-Tracked as issues, not missing by accident:
-
-- **Inline and positioned objects in reads** remain in issue
-  #36 (table cell trees, header/footer/footnote segments, and segment
-  addressing shipped).

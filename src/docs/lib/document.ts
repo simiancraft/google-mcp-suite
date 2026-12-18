@@ -5,6 +5,7 @@ import type {
   TableCellElement,
   TableRowElement,
 } from '../entities/StructuralElement.js';
+import { projectInlineObject, projectPositionedObject } from './readObject.js';
 import {
   projectColor,
   projectDocumentStyle,
@@ -22,6 +23,7 @@ import {
  */
 function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
   const textRuns: NonNullable<StructuralElement['textRuns']> = [];
+  const inlineObjectElements: NonNullable<StructuralElement['inlineObjectElements']> = [];
   let text = '';
   let cursor = start;
   for (const element of paragraph.elements ?? []) {
@@ -39,12 +41,26 @@ function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
       text += content;
       cursor = endIndex;
     } else {
-      const span = (element.endIndex ?? 0) - (element.startIndex ?? 0);
+      const inlineObjectId = element.inlineObjectElement?.inlineObjectId;
+      if (inlineObjectId) {
+        inlineObjectElements.push({
+          inlineObjectId,
+          startIndex,
+          endIndex: element.endIndex ?? undefined,
+        });
+      }
+      const span = (element.endIndex ?? 0) - (startIndex ?? 0);
       if (span > 0) text += '\uFFFC'.repeat(span);
       cursor = element.endIndex ?? startIndex;
     }
   }
-  return { text, textRuns, paragraphStyle: projectParagraphStyle(paragraph.paragraphStyle) };
+  return {
+    text,
+    textRuns,
+    inlineObjectElements: inlineObjectElements.length ? inlineObjectElements : undefined,
+    positionedObjectIds: paragraph.positionedObjectIds ?? undefined,
+    paragraphStyle: projectParagraphStyle(paragraph.paragraphStyle),
+  };
 }
 
 /** Project one REST table cell: indices plus its content, recursively. */
@@ -165,8 +181,18 @@ function projectDefinition(definition: docs_v1.Schema$DropdownDefinition) {
   };
 }
 
+function projectObjects<T, U>(
+  objects: Record<string, T> | null | undefined,
+  project: (value: T) => U,
+) {
+  if (!objects) return undefined;
+  return Object.fromEntries(Object.entries(objects).map(([id, value]) => [id, project(value)]));
+}
+
 function projectContent(data: docs_v1.Schema$DocumentTab): DocumentContent {
   return {
+    inlineObjects: projectObjects(data.inlineObjects, projectInlineObject),
+    positionedObjects: projectObjects(data.positionedObjects, projectPositionedObject),
     documentStyle: projectDocumentStyle(data.documentStyle),
     namedStyles: projectNamedStyles(data.namedStyles),
     ...(data.dropdownDefinitions && {
