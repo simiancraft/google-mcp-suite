@@ -1,0 +1,1 @@
+{"scope_tags":["docs","ci"],"covered_paths":["AGENTS.md","CONTRIBUTING.md",".github/workflows/ci.yml","src/","bunfig.toml"],"capture_commit":"ec3de2a24519787930f38c22f9f159b8a6585503","capture_method":"git diff, git grep, git log, and bun test --coverage --coverage-reporter=lcov (summary)","content_hash":"sha256:85a826f89a173c387b40ee20266b7b9124221d8e255cb4735284aba000b538c4"}

@@ -1,0 +1,25 @@
+ec3de2a24519787930f38c22f9f159b8a6585503
+Fri Dec 18 05:59:30 UTC 2026
+$ git diff --stat HEAD^ HEAD
+ AGENTS.md       | 2 +-
+ CONTRIBUTING.md | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+$ git grep -nE "Commits follow|Automatically generated merge" HEAD -- CONTRIBUTING.md AGENTS.md
+HEAD:AGENTS.md:48:- **Commits**: Conventional Commits (`feat(drive): ...`, `fix(auth): ...`). Automatically generated merge commit subjects are exempt from this format. **Do NOT** attribute AI co-authorship.
+HEAD:CONTRIBUTING.md:45:Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): imperative subject`. Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `ci`, `perf`, `build`, `style`. Scope is the area (e.g. `feat(drive):`, `fix(auth):`). This keeps history clean and drives semantic-release: the merged commit types determine the published version.
+HEAD:CONTRIBUTING.md:47:Automatically generated merge commit subjects (such as `Merge pull request #123 from owner/branch`) are exempt from this format.
+$ git log --merges --format="%H %s" | grep -E "^(bbc007a|0038948|75ccdc7|d124d1f)"
+bbc007a0bbc3f953396e03b849faedeb92a3e10f Merge pull request #81 from simiancraft/feat/sheets-batchupdate-closeout-tail
+0038948c308d612bd98dadda02e095dd591258f2 Merge pull request #80 from simiancraft/feat/sheets-batchupdate-layout
+75ccdc73a465d33c895929acb45da175940b99e7 Merge pull request #79 from simiancraft/feat/sheets-batchupdate-data-ops
+d124d1f2c4b0dddcd3fdac5398bd4c4624d10d3e Merge pull request #78 from simiancraft/feat/sheets-batchupdate-closeout
+$ git log -1 --format="%s"
+docs: exempt generated merge subjects from Conventional Commits
+$ bun --version
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+ 1216 pass
+ 0 fail
+ 19408 expect() calls
+Ran 1216 tests across 318 files. [3.02s]
+exit 0
