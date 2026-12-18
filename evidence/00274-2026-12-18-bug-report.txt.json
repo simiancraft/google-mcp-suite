@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["issue-form", "test"],
+  "covered_paths": [".github/ISSUE_TEMPLATE/bug_report.yml", ".github/workflows/ci.yml", "src/", "bunfig.toml", "package.json", "bun.lock"],
+  "capture_commit": "3ecdd3dc107a6245441adc0ca72b5d307ba47bfc",
+  "capture_method": "Bun.YAML assertions in receipt and bun test --coverage --coverage-reporter=lcov (summary)",
+  "content_hash": "sha256:fb2f2e169ff55206b000773208632c2ab6520d70a80ebf95ecd198a85afd86a9"
+}
