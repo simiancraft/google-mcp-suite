@@ -14,9 +14,10 @@ export const instructions =
   vocabularyInstructions({ restOnly: 'Docs' }) +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
-  'ranges; those ranges are what insert_text and delete_content_range ' +
-  'target, and they shift on every edit, so re-read the document before ' +
-  'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
+  'ranges. Before computing ranges for insert_text or delete_content_range, ' +
+  're-read with suggestionsViewMode set to SUGGESTIONS_INLINE. Preview indices ' +
+  'can differ, and indices shift on every edit. ' +
+  'Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
   'Use the tabId from add_document_tab with update_document_tab_properties ' +
