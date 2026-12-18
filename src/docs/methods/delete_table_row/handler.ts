@@ -8,8 +8,8 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     deleteTableRow: { tableCellLocation: tableCellLocation(args.tableCellLocation) },
   });
-  return { documentId, revisionId };
+  return receipt;
 }

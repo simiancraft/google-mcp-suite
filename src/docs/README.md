@@ -61,6 +61,16 @@ The full, always-current operation list is
 `bun run capabilities`. An MCP client discovers the live surface, with input
 and output JSON Schema, from the server's `tools/list`.
 
+## Edit receipts
+
+Each curated edit returns the `documentId` and, when supplied, the post-write
+`revisionId`. If Docs reports a suggestion outcome for the request, the receipt
+also includes `suggestionResponse` alongside any edit-specific fields such as
+`headerId`. Its optional lists are `createdSuggestionIds`,
+`updatedSummarySuggestionIds`, `deletedSuggestionIds`, `acceptedSuggestionIds`,
+and `rejectedSuggestionIds`. An empty list stays empty. An omitted list means
+Docs did not report it.
+
 ## Revision controls
 
 Every curated edit accepts an optional `writeControl`. Use the `revisionId`

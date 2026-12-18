@@ -7,7 +7,7 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { reply, documentId, revisionId } = await applyUpdate(
+  const { reply, ...receipt } = await applyUpdate(
     docs,
     args,
     args.index === undefined
@@ -15,8 +15,7 @@ export async function handler(
       : { createFootnote: { location: { index: args.index } } },
   );
   return {
-    documentId,
-    revisionId,
+    ...receipt,
     footnoteId: reply?.createFootnote?.footnoteId ?? '',
   };
 }

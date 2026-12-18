@@ -11,7 +11,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { tableRowStyle } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     updateTableRowStyle: forGoogle({
       tableStartLocation: location(args.tableStartLocation),
       rowIndices: args.rowIndices,
@@ -30,5 +30,5 @@ export async function handler(
       fields: Object.keys(tableRowStyle).join(','),
     }),
   });
-  return { documentId, revisionId };
+  return receipt;
 }
