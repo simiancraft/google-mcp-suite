@@ -1,0 +1,35 @@
+{
+  "scope_tags": [
+    "api",
+    "tests",
+    "docs"
+  ],
+  "covered_paths": [
+    "ADDING-A-SERVICE.md",
+    "ADOPTING.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "README.md",
+    "src/docs/CAPABILITIES.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/capabilities.ts",
+    "src/docs/instructions.ts",
+    "src/docs/methods/registry.ts",
+    "src/docs/operation.ts",
+    "src/docs/operations.test.ts",
+    "src/docs/service.test.ts",
+    "src/docs/service.ts",
+    "src/docs/tools/read_doc/handler.test.ts",
+    "src/docs/tools/read_doc/handler.ts",
+    "src/docs/tools/read_doc/index.ts",
+    "src/docs/tools/read_doc/schema.ts",
+    "src/docs/tools/registry.ts",
+    "src/doctor/services.probe.test.ts",
+    "src/sheets/README.md",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "5008745064947e02cb722d23a1b647229724642d",
+  "capture_method": "bun test src/docs src/suite/counts.test.ts, bun test --randomize --seed=N for 1, 2, 4, and 5, bun test --coverage --coverage-reporter=lcov, and bun .proof/probe.ts (embedded)",
+  "content_hash": "sha256:ba9237e5e0505e6fab2f11ec1a476404e5b198970d5b38150700d1a287d1af17"
+}

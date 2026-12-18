@@ -1,0 +1,246 @@
+5008745064947e02cb722d23a1b647229724642d
+bun test src/docs src/suite/counts.test.ts (selected output)
+bun test v1.4.4 (38afee6c8)
+(pass) docs operations > exposes the full surface (pinned counts) [0.06ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.08ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [17.27ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+(pass) front-door operation counts > README totals match the registries [0.04ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.19ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.02ms]
+(pass) read_doc > reads all tabs with {} [0.25ms]
+(pass) read_doc > reads all tabs with {"commentsIncluded":false} [0.02ms]
+(pass) read_doc > reads all tabs with {"commentsIncluded":true} [0.04ms]
+(pass) read_doc > lists the MCP contract once and dispatches the two reads independently [6.42ms]
+
+ 257 pass
+ 0 fail
+ 1563 expect() calls
+Ran 257 tests across 49 files. [220.00ms]
+exit 0
+bun test --randomize --seed=1
+bun test v1.4.4 (38afee6c8)
+src/docs/service.test.ts:
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.32ms]
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.02ms]
+ --seed=1
+ 1383 pass
+ 0 fail
+ 20654 expect() calls
+Ran 1383 tests across 338 files. [2.94s]
+exit 0
+bun test --randomize --seed=2
+bun test v1.4.4 (38afee6c8)
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.03ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.39ms]
+ --seed=2
+ 1383 pass
+ 0 fail
+ 20938 expect() calls
+Ran 1383 tests across 338 files. [3.39s]
+exit 0
+bun test --randomize --seed=4
+bun test v1.4.4 (38afee6c8)
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.33ms]
+ --seed=4
+ 1383 pass
+ 0 fail
+ 20572 expect() calls
+Ran 1383 tests across 338 files. [3.48s]
+exit 0
+bun test --randomize --seed=5
+bun test v1.4.4 (38afee6c8)
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.05ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.31ms]
+ --seed=5
+ 1383 pass
+ 0 fail
+ 20629 expect() calls
+Ran 1383 tests across 338 files. [3.38s]
+exit 0
+bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+src/docs/service.test.ts:
+(pass) docs service definition > names the service and carries its tools, methods, and instructions [0.02ms]
+(pass) docs service definition > builds the Docs client for an account from its stored token [0.65ms]
+
+ 1383 pass
+ 0 fail
+ 20646 expect() calls
+Ran 1383 tests across 338 files. [3.47s]
+exit 0
+SF:src/docs/tools/read_doc/handler.ts
+FNF:1
+FNH:1
+DA:6,4
+DA:7,4
+DA:8,4
+DA:10,4
+DA:11,4
+DA:13,1
+DA:14,1
+DA:15,1
+DA:16,2
+DA:17,2
+DA:18,2
+DA:19,2
+DA:20,2
+DA:21,2
+DA:22,2
+DA:23,2
+DA:24,1
+LF:17
+LH:17
+end_of_record
+MCP in-memory transport with stubbed Google APIs. Save as .proof/probe.ts and run bun .proof/probe.ts
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { service } from '../src/docs/service.ts'
+import { createServer } from '../src/lib/server.ts'
+import assert from 'node:assert/strict'
+const documentId='D1', doc={documentId,tabs:['Hello','World'].map((content,i)=>({tabProperties:{tabId:'t.'+i},documentTab:{body:{content:[{startIndex:1,endIndex:6,paragraph:{elements:[{textRun:{content}}]}}]}}}))}
+const comments=[{id:'c1',content:'First'},{id:'c2',content:'Second',replies:[{content:'Reply'}]}]
+const calls=[]
+const stub={documents:{get:async p=>{calls.push(p);return {data:doc}}},comments:{list:async p=>{calls.push(p);return {data:p.pageToken?{comments:comments.slice(1)}:{comments:comments.slice(0,1),nextPageToken:'next'}}}}}
+const server=await createServer({...service,client:async()=>stub},undefined)
+const [a,b]=InMemoryTransport.createLinkedPair()
+const client=new Client({name:'fixture',version:'1'})
+await server.connect(a)
+await client.connect(b)
+const {tools}=await client.listTools()
+const names=tools.map(t=>t.name)
+assert.equal(names.length,43)
+assert.equal(new Set(names).size,43)
+assert(!names.includes('update_doc'))
+console.log(JSON.stringify({names,read:tools.find(t=>t.name==='read_doc'),getHints:tools.find(t=>t.name==='get_document').annotations},null,2))
+for(const [name,opts] of [['read_doc',{}],['read_doc',{commentsIncluded:false}],['read_doc',{commentsIncluded:true}],['get_document',{includeTabsContent:true,suggestionsViewMode:'PREVIEW_SUGGESTIONS_ACCEPTED'}]]){
+ calls.length=0
+ const args={documentId,...opts}
+ const result=await client.callTool({name,arguments:args})
+ assert(!result.isError,JSON.stringify(result.content))
+ const output=JSON.parse(JSON.stringify(result.structuredContent))
+ console.log(JSON.stringify({name,args,calls,output}))
+ const list={fileId:documentId,fields:'nextPageToken,comments(*)'}
+ assert.deepEqual(calls,[name==='get_document'?args:{documentId,includeTabsContent:true},...(opts.commentsIncluded?[list,{...list,pageToken:'next'}]:[])])
+ if(name==='read_doc')assert.deepEqual(output,{content:opts.commentsIncluded?{...doc,comments}:doc})
+ else assert(JSON.stringify(output).includes('"text":"World"'))
+}
+await client.close()
+Output
+{
+  "names": [
+    "read_doc",
+    "get_document",
+    "create_document",
+    "add_document_tab",
+    "update_document_tab_properties",
+    "delete_tab",
+    "insert_text",
+    "insert_date",
+    "replace_all_text",
+    "delete_content_range",
+    "insert_person",
+    "insert_rich_link",
+    "update_text_style",
+    "update_paragraph_style",
+    "update_named_style",
+    "create_paragraph_bullets",
+    "delete_paragraph_bullets",
+    "update_document_style",
+    "insert_section_break",
+    "update_section_style",
+    "insert_table",
+    "insert_table_row",
+    "insert_table_column",
+    "delete_table_row",
+    "delete_table_column",
+    "update_table_row_style",
+    "update_table_column_properties",
+    "update_table_cell_style",
+    "merge_table_cells",
+    "unmerge_table_cells",
+    "pin_table_header_rows",
+    "create_named_range",
+    "delete_named_range",
+    "replace_named_range_content",
+    "create_header",
+    "create_footer",
+    "delete_header",
+    "delete_footer",
+    "insert_page_break",
+    "create_footnote",
+    "insert_inline_image",
+    "replace_image",
+    "delete_positioned_object"
+  ],
+  "read": {
+    "name": "read_doc",
+    "description": "Read a Google Doc as JSON with text, document structure, and optional comments.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "documentId": {
+          "type": "string",
+          "description": "The document ID, also the file ID in Drive."
+        },
+        "commentsIncluded": {
+          "description": "Include comments in the response. Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "documentId"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {},
+          "description": "The verbalized text content of the document."
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "_meta": {
+      "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/read_doc"
+    }
+  },
+  "getHints": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}
+{"name":"read_doc","args":{"documentId":"D1"},"calls":[{"documentId":"D1","includeTabsContent":true}],"output":{"content":{"documentId":"D1","tabs":[{"tabProperties":{"tabId":"t.0"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"Hello"}}]}}]}}},{"tabProperties":{"tabId":"t.1"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"World"}}]}}]}}}]}}}
+{"name":"read_doc","args":{"documentId":"D1","commentsIncluded":false},"calls":[{"documentId":"D1","includeTabsContent":true}],"output":{"content":{"documentId":"D1","tabs":[{"tabProperties":{"tabId":"t.0"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"Hello"}}]}}]}}},{"tabProperties":{"tabId":"t.1"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"World"}}]}}]}}}]}}}
+{"name":"read_doc","args":{"documentId":"D1","commentsIncluded":true},"calls":[{"documentId":"D1","includeTabsContent":true},{"fileId":"D1","fields":"nextPageToken,comments(*)"},{"fileId":"D1","fields":"nextPageToken,comments(*)","pageToken":"next"}],"output":{"content":{"documentId":"D1","tabs":[{"tabProperties":{"tabId":"t.0"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"Hello"}}]}}]}}},{"tabProperties":{"tabId":"t.1"},"documentTab":{"body":{"content":[{"startIndex":1,"endIndex":6,"paragraph":{"elements":[{"textRun":{"content":"World"}}]}}]}}}],"comments":[{"id":"c1","content":"First"},{"id":"c2","content":"Second","replies":[{"content":"Reply"}]}]}}}
+{"name":"get_document","args":{"documentId":"D1","includeTabsContent":true,"suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"},"calls":[{"documentId":"D1","includeTabsContent":true,"suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"}],"output":{"documentId":"D1","tabs":[{"tabId":"t.0","documentTab":{"content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"Hello"}]}},{"tabId":"t.1","documentTab":{"content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"World"}]}}]}}
