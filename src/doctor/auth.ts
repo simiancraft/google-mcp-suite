@@ -31,6 +31,18 @@ export function selectTargets(
   return roster.filter((a) => statusFor(a, now).state !== 'fresh');
 }
 
+/**
+ * Plain decimal digits only: `Number()` alone would also accept `0x10`, `1e3`,
+ * and padded whitespace.
+ */
+function parsePort(raw: string): number {
+  const port = Number(raw);
+  if (!/^\d+$/.test(raw) || port > 65535) {
+    throw new Error(`--port must be an integer from 0 to 65535, got ${JSON.stringify(raw)}`);
+  }
+  return port;
+}
+
 export type RunAuthDeps = {
   authorize?: typeof runAuthFlow;
   openBrowser?: (url: string) => void;
@@ -45,15 +57,7 @@ export async function runAuth(args: string[], deps: RunAuthDeps = {}): Promise<v
     strict: true,
     allowPositionals: true,
   });
-  const port = values.port === undefined ? undefined : Number(values.port);
-  if (
-    port !== undefined &&
-    (!values.port?.trim() || !Number.isInteger(port) || port < 0 || port > 65535)
-  ) {
-    throw new Error(
-      `--port must be an integer from 0 to 65535, got ${JSON.stringify(values.port)}`,
-    );
-  }
+  const port = values.port === undefined ? undefined : parsePort(values.port);
   const targets = selectTargets([...positionals, ...(values.all ? ['--all'] : [])]);
   if (targets.length === 0) {
     console.log('Nothing due; all tokens are fresh. Pass an email/label, or --all to force.');

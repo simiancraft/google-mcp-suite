@@ -110,7 +110,7 @@ describe('runAuth', () => {
 
   it('rejects invalid or missing ports before starting auth', async () => {
     const authorize = mock(async () => {});
-    for (const raw of ['abc', '-1', '1.5', '65536', '', ' ']) {
+    for (const raw of ['abc', '-1', '1.5', '65536', '', ' ', ' 80', '0x10', '1e3', '+80']) {
       await expect(runAuth(['plain', '--port', raw], { authorize })).rejects.toThrow('--port');
     }
     await expect(runAuth(['plain', '--port'], { authorize })).rejects.toThrow();
