@@ -13,6 +13,7 @@ import { search_threads } from './search_threads/index.js';
 import { unlabel_message } from './unlabel_message/index.js';
 import { unlabel_thread } from './unlabel_thread/index.js';
 import { unmark_thread_spam } from './unmark_thread_spam/index.js';
+import { update_message_labels } from './update_message_labels/index.js';
 
 /**
  * The tool registry: keys are the wire tool names. Each tool is imported from
@@ -27,6 +28,7 @@ export const tools = {
   list_labels,
   create_label,
   label_message,
+  update_message_labels,
   label_thread,
   unlabel_message,
   unlabel_thread,
