@@ -9,6 +9,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { sameSecret } from '../lib/utils/secret.js';
+import { readBody } from './body.js';
 import { HEALTH_PATH, isLoopbackPeer } from './health.js';
 
 /** Builds a wired MCP `Server` for one account; see `createServer()` in lib/server.ts. */
@@ -104,28 +105,6 @@ export function route(url: string | undefined): { account: string; service: stri
 function bearerMatches(header: string | undefined, token: string): boolean {
   const presented = header?.slice(0, 7).toLowerCase() === 'bearer ' ? header.slice(7) : '';
   return sameSecret(presented, token);
-}
-
-/** Read a bounded body; null means overflow or an interrupted stream. */
-export function readBody(req: IncomingMessage, limit: number): Promise<string | null> {
-  return new Promise((resolve) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    req.once('error', () => resolve(null));
-    req.once('aborted', () => resolve(null));
-    req.on('data', (chunk: Buffer) => {
-      size += chunk.length;
-      if (size > limit) {
-        req.pause();
-        req.removeAllListeners('data');
-        req.removeAllListeners('end');
-        resolve(null);
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-  });
 }
 
 function reply(res: ServerResponse, status: number, message: string): void {

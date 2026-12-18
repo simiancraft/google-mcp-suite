@@ -1,0 +1,377 @@
+import { afterAll, afterEach, beforeAll, describe, expect, it, spyOn } from 'bun:test';
+import { writeFileSync } from 'node:fs';
+import { createServer, request as httpRequest, type IncomingHttpHeaders } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { connect as netConnect } from 'node:net';
+import path from 'node:path';
+import { loadConfig } from '../../auth/config.js';
+import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
+import { SECURITY_HEADERS } from './guard.js';
+import { MAX_FORM_BYTES, type Setup, type SetupOptions, setup } from './setup.js';
+
+type Reply = { status: number; headers: IncomingHttpHeaders; body: string };
+type Call = {
+  method?: string;
+  path?: string;
+  headers?: Record<string, string>;
+  body?: string;
+};
+
+let restore: () => void;
+beforeAll(() => {
+  restore = fakeCredentials('work');
+});
+afterAll(() => restore());
+
+const running: Setup[] = [];
+afterEach(async () => {
+  for (const s of running.splice(0)) await s.close();
+});
+
+async function start(options: Partial<SetupOptions> = {}): Promise<Setup & { lines: string[] }> {
+  const lines: string[] = [];
+  const s = await setup({ hostname: '127.0.0.1', port: 0, log: (l) => lines.push(l), ...options });
+  running.push(s);
+  return Object.assign(s, { lines });
+}
+
+function call(port: number, { method = 'GET', path = '/', headers = {}, body }: Call = {}) {
+  return new Promise<Reply>((resolve, reject) => {
+    const req = httpRequest(
+      {
+        host: '127.0.0.1',
+        port,
+        method,
+        path,
+        headers: { host: `127.0.0.1:${port}`, ...headers },
+      },
+      (res) => {
+        let text = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk: string) => {
+          text += chunk;
+        });
+        res.on('end', () =>
+          resolve({ status: res.statusCode ?? 0, headers: res.headers, body: text }),
+        );
+      },
+    );
+    req.on('error', reject);
+    req.end(body);
+  });
+}
+
+/** A form POST from the setup page itself. */
+function post(s: Setup, path: string, fields: Record<string, string>, headers = {}) {
+  return call(s.port, {
+    method: 'POST',
+    path,
+    headers: {
+      origin: `http://127.0.0.1:${s.port}`,
+      'content-type': 'application/x-www-form-urlencoded',
+      ...headers,
+    },
+    body: new URLSearchParams(fields).toString(),
+  });
+}
+
+function loggedCode(lines: string[]): string {
+  const minted = lines.filter((l) => l.includes('login code'));
+  const match = /login code ([A-Z2-7-]+) /.exec(minted[minted.length - 1] ?? '');
+  if (!match?.[1]) throw new Error(`no code in ${lines.join('\n')}`);
+  return match[1];
+}
+
+/** Sign in and return the session cookie and the page's CSRF token. */
+async function signIn(s: Setup & { lines: string[] }): Promise<{ cookie: string; csrf: string }> {
+  await call(s.port);
+  const login = await post(s, '/login', { code: loggedCode(s.lines) });
+  expect(login.status).toBe(303);
+  const cookie = (login.headers['set-cookie']?.[0] ?? '').split(';')[0] as string;
+  const page = await call(s.port, { headers: { cookie } });
+  const csrf = /name="csrf" value="([^"]+)"/.exec(page.body)?.[1];
+  if (!csrf) throw new Error('no csrf token on the status page');
+  return { cookie, csrf };
+}
+
+describe('setup listener', () => {
+  it('logs where to open it and how to sign in', async () => {
+    const s = await start();
+    expect(s.url).toBe(`http://127.0.0.1:${s.port}`);
+    expect(s.lines[0]).toContain(`listening on 127.0.0.1:${s.port}; open ${s.url}/`);
+    const behindProxy = await start({ origin: new URL('https://setup.example') });
+    expect(behindProxy.url).toBe('https://setup.example');
+  });
+
+  it('writes to stderr by default', async () => {
+    const err = spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      running.push(await setup({ hostname: '127.0.0.1', port: 0 }));
+      expect(err).toHaveBeenCalledWith(expect.stringContaining('google-mcp-host setup: listening'));
+    } finally {
+      err.mockRestore();
+    }
+  });
+
+  it('fails to start on a port in use', async () => {
+    const taken = createServer();
+    await new Promise<void>((resolve) => taken.listen(0, '127.0.0.1', resolve));
+    try {
+      const port = (taken.address() as AddressInfo).port;
+      await expect(setup({ hostname: '127.0.0.1', port, log: () => {} })).rejects.toMatchObject({
+        code: 'EADDRINUSE',
+      });
+    } finally {
+      taken.close();
+    }
+  });
+
+  it('sends every security header on every route and status', async () => {
+    const s = await start();
+    const session = await signIn(s);
+    const replies = await Promise.all([
+      call(s.port),
+      call(s.port, { method: 'HEAD' }),
+      call(s.port, { path: '/style.css' }),
+      call(s.port, { path: '/nope' }),
+      call(s.port, { headers: { cookie: session.cookie } }),
+      call(s.port, { headers: { host: 'evil.example' } }),
+      call(s.port, { headers: { host: `localhost:${s.port}` } }),
+      call(s.port, { method: 'OPTIONS' }),
+      post(s, '/login', { code: 'WRONG' }),
+      post(s, '/logout', { csrf: 'stale' }, { cookie: session.cookie }),
+      post(s, '/nope', {}),
+      call(s.port, { method: 'POST', path: '/login', body: 'code=x' }),
+      post(s, '/login', {}, { 'content-type': 'application/json' }),
+    ]);
+    expect(replies.map((r) => r.status)).toEqual([
+      200, 200, 200, 404, 200, 403, 307, 405, 403, 403, 404, 403, 415,
+    ]);
+    for (const reply of replies) {
+      for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+        expect({ status: reply.status, [name]: reply.headers[name] }).toEqual({
+          status: reply.status,
+          [name]: value,
+        });
+      }
+      expect(reply.headers['access-control-allow-origin']).toBeUndefined();
+      expect(reply.body).not.toContain('<script');
+    }
+  });
+
+  it('serves the stylesheet as CSS', async () => {
+    const s = await start();
+    const css = await call(s.port, { path: '/style.css' });
+    expect(css.headers['content-type']).toBe('text/css; charset=utf-8');
+    expect(css.body).toContain('font-family');
+  });
+
+  it('mints one login code, logs it once, and never puts it on a page', async () => {
+    const s = await start();
+    const first = await call(s.port);
+    await call(s.port);
+    const minted = s.lines.filter((l) => l.includes('login code'));
+    expect(minted).toHaveLength(1);
+    expect(minted[0]).toContain('requested from 127.0.0.1');
+    expect(first.body).toContain('action="/login"');
+    expect(first.body).not.toContain(loggedCode(s.lines));
+  });
+
+  it('signs in with the code, then shows the status page without any secret', async () => {
+    const s = await start();
+    await call(s.port);
+    const login = await post(s, '/login', { code: loggedCode(s.lines) });
+    expect(login.status).toBe(303);
+    expect(login.headers.location).toBe('/');
+    const setCookie = login.headers['set-cookie']?.[0] ?? '';
+    expect(setCookie).toMatch(
+      /^gms_setup=[\w-]+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=3600$/,
+    );
+    expect(s.lines.at(-1)).toBe('google-mcp-host setup: signed in from 127.0.0.1');
+
+    const page = await call(s.port, { headers: { cookie: setCookie.split(';')[0] as string } });
+    expect(page.status).toBe(200);
+    expect(page.body).toContain('<code>fake-id</code>');
+    expect(page.body).toContain('<code>work</code>');
+    expect(page.body).not.toContain('fake-secret');
+    expect(page.body).not.toContain('fake-refresh');
+    expect(page.body).not.toContain('fake-access');
+  });
+
+  it('refuses a wrong code without spending the right one, and logs the attempt', async () => {
+    const s = await start();
+    await call(s.port);
+    const wrong = await post(s, '/login', { code: 'AAAA-BBBB' });
+    expect(wrong.status).toBe(403);
+    expect(wrong.body).toContain('That code is wrong or has expired.');
+    expect(wrong.headers['set-cookie']).toBeUndefined();
+    expect(s.lines.at(-1)).toBe(
+      'google-mcp-host setup: sign-in from 127.0.0.1 refused; wrong or expired code',
+    );
+    expect((await post(s, '/login', { code: loggedCode(s.lines) })).status).toBe(303);
+  });
+
+  it('answers 429 with Retry-After once the minute budget is spent', async () => {
+    const s = await start();
+    await call(s.port);
+    for (let i = 0; i < 5; i += 1) await post(s, '/login', { code: 'WRONG' });
+    const limited = await post(s, '/login', { code: loggedCode(s.lines) });
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers['retry-after'])).toBeGreaterThan(0);
+    expect(s.lines.at(-1)).toContain('refused; too many attempts');
+  });
+
+  it('logs when a new sign-in ends the previous session', async () => {
+    const s = await start();
+    const first = await signIn(s);
+    await signIn(s);
+    expect(s.lines.at(-1)).toContain('the previous session ended');
+    const stale = await call(s.port, { headers: { cookie: first.cookie } });
+    expect(stale.body).toContain('action="/login"');
+  });
+
+  it('signs out only with the CSRF token, and clears the cookie', async () => {
+    const s = await start();
+    const { cookie, csrf } = await signIn(s);
+    const stale = await post(s, '/logout', { csrf: 'nope' }, { cookie });
+    expect(stale.status).toBe(403);
+    expect(stale.body).toContain('The form was stale');
+    const out = await post(s, '/logout', { csrf }, { cookie });
+    expect(out.status).toBe(303);
+    expect(out.headers['set-cookie']?.[0]).toBe(
+      'gms_setup=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0',
+    );
+    const after = await call(s.port, { headers: { cookie } });
+    expect(after.body).toContain('action="/login"');
+  });
+
+  it('asks for a sign-in before any signed-in action, and 404s unknown ones', async () => {
+    const s = await start();
+    const anonymous = await post(s, '/logout', { csrf: 'x' });
+    expect(anonymous.status).toBe(401);
+    expect(anonymous.body).toContain('Sign in first.');
+    expect((await post(s, '/nope', {})).status).toBe(404);
+    expect((await call(s.port, { path: '/admin' })).status).toBe(404);
+  });
+
+  it('refuses other names, redirects localhost reads, and refuses localhost writes', async () => {
+    const s = await start();
+    const evil = await call(s.port, { headers: { host: 'evil.example' } });
+    expect(evil.status).toBe(403);
+    expect(evil.headers['content-type']).toBe('text/plain; charset=utf-8');
+    const read = await call(s.port, { path: '/x', headers: { host: `localhost:${s.port}` } });
+    expect(read.status).toBe(307);
+    expect(read.headers.location).toBe(`http://127.0.0.1:${s.port}/x`);
+    const write = await post(s, '/login', { code: 'x' }, { host: `localhost:${s.port}` });
+    expect(write.status).toBe(403);
+  });
+
+  it('refuses a request with two Host headers', async () => {
+    const s = await start();
+    const reply = await new Promise<string>((resolve) => {
+      let text = '';
+      const socket = netConnect(s.port, '127.0.0.1', () => {
+        socket.write(
+          `GET / HTTP/1.1\r\nHost: 127.0.0.1:${s.port}\r\nHost: evil.example\r\nConnection: close\r\n\r\n`,
+        );
+      });
+      socket.on('data', (chunk) => {
+        text += chunk.toString();
+      });
+      socket.on('end', () => resolve(text));
+    });
+    expect(reply).toStartWith('HTTP/1.1 403');
+  });
+
+  it('refuses a POST from another origin or none, and accepts Sec-Fetch-Site same-origin', async () => {
+    const s = await start();
+    await call(s.port);
+    const code = loggedCode(s.lines);
+    const foreign = await post(s, '/login', { code }, { origin: 'http://127.0.0.1:1' });
+    expect(foreign.status).toBe(403);
+    expect(foreign.body).toContain('did not come from the setup page');
+    const bare = await call(s.port, {
+      method: 'POST',
+      path: '/login',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: `code=${code}`,
+    });
+    expect(bare.status).toBe(403);
+    const fetchMetadata = await call(s.port, {
+      method: 'POST',
+      path: '/login',
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'sec-fetch-site': 'same-origin',
+      },
+      body: `code=${code}`,
+    });
+    expect(fetchMetadata.status).toBe(303);
+  });
+
+  it('refuses other methods, other media types, and oversized forms', async () => {
+    const s = await start();
+    for (const method of ['OPTIONS', 'PUT', 'DELETE']) {
+      const reply = await call(s.port, { method });
+      expect(reply.status).toBe(405);
+      expect(reply.headers.allow).toBe('GET, HEAD, POST');
+    }
+    expect((await post(s, '/login', {}, { 'content-type': 'multipart/form-data' })).status).toBe(
+      415,
+    );
+    const big = await post(s, '/login', { code: 'x'.repeat(MAX_FORM_BYTES) });
+    expect(big.status).toBe(413);
+  });
+
+  it('uses a Secure __Host- cookie and the https origin behind a TLS proxy', async () => {
+    const s = await start({ origin: new URL('https://setup.example') });
+    await call(s.port, { headers: { host: 'setup.example' } });
+    const code = loggedCode(s.lines);
+    const plain = await post(s, '/login', { code }, { host: 'setup.example' });
+    expect(plain.status).toBe(403);
+    const login = await post(
+      s,
+      '/login',
+      { code },
+      { host: 'setup.example', origin: 'https://setup.example' },
+    );
+    expect(login.status).toBe(303);
+    expect(login.headers['set-cookie']?.[0]).toMatch(
+      /^__Host-gms_setup=[\w-]+; HttpOnly; SameSite=Strict; Path=\/; Max-Age=3600; Secure$/,
+    );
+  });
+
+  it('shows an unreadable client file as an error on the status page', async () => {
+    const s = await start();
+    const { cookie } = await signIn(s);
+    const secretPath = loadConfig().clientSecretPath;
+    writeFileSync(secretPath, JSON.stringify({ installed: { client_id: 'only-id' } }));
+    try {
+      const page = await call(s.port, { headers: { cookie } });
+      expect(page.status).toBe(200);
+      expect(page.body).toContain('Invalid OAuth client secret');
+    } finally {
+      writeFileSync(
+        secretPath,
+        JSON.stringify({ installed: { client_id: 'fake-id', client_secret: 'fake-secret' } }),
+      );
+    }
+  });
+
+  it('answers 500 and logs the error when a page cannot be built', async () => {
+    const s = await start();
+    const { cookie } = await signIn(s);
+    const roster = path.join(loadConfig().dir, 'accounts.json');
+    writeFileSync(roster, '{"not": "an array"}');
+    try {
+      const page = await call(s.port, { headers: { cookie } });
+      expect(page.status).toBe(500);
+      expect(page.body).toContain('Something went wrong');
+      expect(s.lines.at(-1)).toBe(
+        'google-mcp-host setup: GET /: accounts.json must be an array of { label, email? }.',
+      );
+    } finally {
+      writeFileSync(roster, '[{"label": "work"}]');
+    }
+  });
+});

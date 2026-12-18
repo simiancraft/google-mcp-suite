@@ -7,7 +7,8 @@ import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { z } from 'zod';
 import { operation } from '../lib/operation.js';
 import { createServer } from '../lib/server.js';
-import { allowedHosts, type Host, host, readBody, route, type ServiceFactory } from './host.js';
+import { readBody } from './body.js';
+import { allowedHosts, type Host, host, route, type ServiceFactory } from './host.js';
 
 type FakeClient = { account: string };
 

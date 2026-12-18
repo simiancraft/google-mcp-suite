@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { errorMessage } from '../lib/utils/error.js';
+import { parseSetupOrigin } from './setup/guard.js';
 
 export type HostCli =
   | {
@@ -12,11 +13,16 @@ export type HostCli =
       accounts: string[] | undefined;
       /** Browser origins allowed beyond the loopback ones. */
       allowOrigins: string[];
+      /** The setup listener, when --setup or GOOGLE_MCP_HOST_SETUP turns it on. */
+      setup: SetupCli | undefined;
     }
   | { help: string }
   | { healthcheck: { port: number } };
 
+export type SetupCli = { port: number; hostname: string; origin: URL | undefined };
+
 export const DEFAULT_PORT = 8765;
+export const DEFAULT_SETUP_PORT = 8766;
 export const DEFAULT_IDLE_MINUTES = 12 * 60;
 
 export const usage = `google-mcp-host: every service, every account, one Streamable HTTP process
@@ -24,6 +30,7 @@ export const usage = `google-mcp-host: every service, every account, one Streama
 Usage:
   google-mcp-host [--port ${DEFAULT_PORT}] [--host 127.0.0.1] [--idle ${DEFAULT_IDLE_MINUTES}] [--token <secret>]
                   [--account <label>]... [--allow-origin <origin>]...
+                  [--setup [--setup-port ${DEFAULT_SETUP_PORT}] [--setup-host 127.0.0.1] [--setup-origin <https-origin>]]
   google-mcp-host --healthcheck [--port ${DEFAULT_PORT}]
 
 Serves each account's servers at http://<host>:<port>/<account>/<service>
@@ -40,6 +47,13 @@ it and may repeat.
   --allow-origin    a browser origin (scheme://host[:port]) allowed to call the host
                     (repeatable); requests carrying any other Origin are refused, and on
                     a non-loopback bind every Origin is refused unless listed here
+  --setup           also open the setup page, a separate listener where an operator signs in
+                    with a code from this log (default: $GOOGLE_MCP_HOST_SETUP=1 turns it on)
+  --setup-port      the setup listener's port (default ${DEFAULT_SETUP_PORT}; must differ from --port)
+  --setup-host      the setup listener's interface (default 127.0.0.1); browsers must still reach
+                    it through a loopback address, such as a published port or an SSH tunnel
+  --setup-origin    the https origin a TLS proxy serves setup on (default:
+                    $GOOGLE_MCP_HOST_SETUP_ORIGIN); plain http is refused
   --healthcheck     probe GET /healthz on 127.0.0.1:<port> and exit 0 when the host
                     answers, 1 otherwise (loopback peers only; no token needed)
   --help            this text`;
@@ -80,6 +94,44 @@ function bearerToken(flag: string | undefined, env: NodeJS.ProcessEnv): string |
   }
 }
 
+/** GOOGLE_MCP_HOST_SETUP as a switch: 1, true, yes, or on; unset, empty, 0, false, no, or off. */
+function setupSwitch(raw: string | undefined): boolean {
+  const value = (raw ?? '').trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on'].includes(value)) return true;
+  if (['', '0', 'false', 'no', 'off'].includes(value)) return false;
+  throw new Error(`GOOGLE_MCP_HOST_SETUP must be 1 or 0, got ${JSON.stringify(raw)}`);
+}
+
+type SetupValues = {
+  setup?: boolean | undefined;
+  'setup-port'?: string | undefined;
+  'setup-host'?: string | undefined;
+  'setup-origin'?: string | undefined;
+};
+
+function setupCli(values: SetupValues, env: NodeJS.ProcessEnv, port: number): SetupCli | undefined {
+  if (!values.setup && !setupSwitch(env['GOOGLE_MCP_HOST_SETUP'])) {
+    const stray = (['setup-port', 'setup-host', 'setup-origin'] as const).find(
+      (flag) => values[flag] !== undefined,
+    );
+    if (stray) throw new Error(`--${stray} needs --setup (or GOOGLE_MCP_HOST_SETUP=1)`);
+    return undefined;
+  }
+  const setupPort =
+    values['setup-port'] === undefined
+      ? DEFAULT_SETUP_PORT
+      : nonNegativeInt('setup-port', values['setup-port']);
+  if (setupPort !== 0 && setupPort === port) {
+    throw new Error('--setup-port must differ from --port; setup never shares the MCP listener');
+  }
+  const rawOrigin = values['setup-origin'] ?? env['GOOGLE_MCP_HOST_SETUP_ORIGIN']?.trim();
+  return {
+    port: setupPort,
+    hostname: values['setup-host'] ?? '127.0.0.1',
+    origin: rawOrigin ? parseSetupOrigin(rawOrigin) : undefined,
+  };
+}
+
 function nonNegativeInt(name: string, raw: string): number {
   const value = Number(raw);
   if (!Number.isInteger(value) || value < 0) {
@@ -99,6 +151,10 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
       token: { type: 'string' },
       account: { type: 'string', multiple: true },
       'allow-origin': { type: 'string', multiple: true },
+      setup: { type: 'boolean' },
+      'setup-port': { type: 'string' },
+      'setup-host': { type: 'string' },
+      'setup-origin': { type: 'string' },
       healthcheck: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
@@ -134,5 +190,6 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
     token,
     accounts: values.account,
     allowOrigins: (values['allow-origin'] ?? []).map(origin),
+    setup: setupCli(values, env, port),
   };
 }

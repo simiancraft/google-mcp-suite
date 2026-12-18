@@ -13,6 +13,7 @@ describe('parse', () => {
       token: undefined,
       accounts: undefined,
       allowOrigins: [],
+      setup: undefined,
     });
   });
 
@@ -46,6 +47,7 @@ describe('parse', () => {
       token: 's3',
       accounts: ['a', 'b'],
       allowOrigins: ['https://app.example', 'http://10.0.0.5:3000'],
+      setup: undefined,
     });
   });
 
@@ -129,6 +131,64 @@ describe('parse', () => {
     });
   });
 
+  describe('setup', () => {
+    const setupOf = (argv: string[], env: NodeJS.ProcessEnv = {}) => {
+      const cli = parse(argv, env);
+      return 'setup' in cli ? cli.setup : null;
+    };
+
+    it('is off unless --setup or GOOGLE_MCP_HOST_SETUP turns it on', () => {
+      expect(setupOf([])).toBeUndefined();
+      for (const value of ['', '0', 'false', 'No', 'off']) {
+        expect(setupOf([], { GOOGLE_MCP_HOST_SETUP: value })).toBeUndefined();
+      }
+      for (const value of ['1', 'true', 'YES', ' on ']) {
+        expect(setupOf([], { GOOGLE_MCP_HOST_SETUP: value })).toEqual({
+          port: 8766,
+          hostname: '127.0.0.1',
+          origin: undefined,
+        });
+      }
+      expect(() => parse([], { GOOGLE_MCP_HOST_SETUP: 'maybe' })).toThrow(
+        'GOOGLE_MCP_HOST_SETUP must be 1 or 0, got "maybe"',
+      );
+    });
+
+    it('reads its port, interface, and origin', () => {
+      expect(
+        setupOf([
+          '--setup',
+          '--setup-port',
+          '9100',
+          '--setup-host',
+          '0.0.0.0',
+          '--setup-origin',
+          'https://setup.example',
+        ]),
+      ).toEqual({ port: 9100, hostname: '0.0.0.0', origin: new URL('https://setup.example') });
+      expect(
+        setupOf(['--setup'], { GOOGLE_MCP_HOST_SETUP_ORIGIN: 'https://setup.example:8443/' })
+          ?.origin?.origin,
+      ).toBe('https://setup.example:8443');
+    });
+
+    it('refuses its flags without --setup, a shared port, and a plain-http origin', () => {
+      expect(() => parse(['--setup-port', '9100'], {})).toThrow(
+        '--setup-port needs --setup (or GOOGLE_MCP_HOST_SETUP=1)',
+      );
+      expect(() => parse(['--setup-origin', 'https://x.example'], {})).toThrow(
+        '--setup-origin needs --setup',
+      );
+      expect(() => parse(['--setup', '--port', '9000', '--setup-port', '9000'], {})).toThrow(
+        '--setup-port must differ from --port',
+      );
+      expect(setupOf(['--setup', '--port', '0', '--setup-port', '0'])?.port).toBe(0);
+      expect(() => parse(['--setup', '--setup-origin', 'http://nas.local:8766'], {})).toThrow(
+        /--setup-origin must be an https origin/,
+      );
+    });
+  });
+
   it('returns the usage text on --help and -h', () => {
     expect(parse(['--help'], {})).toEqual({ help: usage });
     expect(parse(['-h'], {})).toEqual({ help: usage });
@@ -159,6 +219,10 @@ describe('parse', () => {
       '--token',
       '--account',
       '--allow-origin',
+      '--setup',
+      '--setup-port',
+      '--setup-host',
+      '--setup-origin',
       '--healthcheck',
       '--help',
     ]) {

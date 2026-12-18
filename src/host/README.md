@@ -32,7 +32,13 @@ src/host/
   cli.ts        # flags, defaults, validation, and usage
   host.ts       # HTTP routing, authentication, sessions, and idle reaping
   health.ts     # the loopback /healthz route and the --healthcheck probe
+  body.ts       # bounded request bodies, shared by both listeners
   services.ts   # service definitions bound to per-account server factories
+  setup/        # the opt-in setup listener (--setup)
+    setup.ts    #   the listener and its routes
+    guard.ts    #   Host, method, Origin, and media-type checks; security headers
+    session.ts  #   login codes, the session, CSRF tokens, and the attempt limit
+    pages.ts    #   server-rendered HTML and the stylesheet
 ```
 
 ## Run
@@ -143,6 +149,28 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.simiancraft.g
 
 The agent starts at login and stays running for that user's login session;
 see [Apple's launchd guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
+
+## Browser setup
+
+`--setup` (or `GOOGLE_MCP_HOST_SETUP=1`) opens a second listener, on
+`127.0.0.1:8766` by default (`--setup-port`, `--setup-host`), where a browser
+shows the OAuth client and each account's token state. It never shares a
+port, a credential, or a cookie with the MCP listener, and with it on the host
+starts even with no accounts yet.
+
+Open `http://127.0.0.1:8766/`. The host prints a login code to its own log
+(the terminal, `journalctl --user -u google-mcp-host`, or `docker logs`);
+paste it to sign in. A code works once and lasts 10 minutes, and wrong
+guesses do not spend it; all visitors share a budget of 5 attempts a minute.
+The session lives in memory for at most an hour (15 minutes idle), one at a
+time, and ends on restart.
+
+The page answers only on a loopback IP address, on any port, so a published
+container port or `ssh -L 8766:127.0.0.1:8766 <box>` works with no flag;
+`localhost` redirects to `127.0.0.1`. Behind a TLS proxy, pass the public
+origin with `--setup-origin https://<name>` (or
+`GOOGLE_MCP_HOST_SETUP_ORIGIN`) and have the proxy forward the original
+`Host` header; plain-HTTP non-loopback origins are refused.
 
 ## Detect an already-running host
 
@@ -260,6 +288,16 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
   refused, since only browsers send one. `--allow-origin <origin>`
   (repeatable) admits a browser origin on either kind of bind. Both checks run
   before routing.
+- The setup listener checks `Host` on every request whatever its bind
+  (loopback IP literals, or the `--setup-origin` name), answers only `GET`,
+  `HEAD`, and `POST`, requires every `POST` to come from its own origin
+  (`Origin`, or `Sec-Fetch-Site: same-origin`) as an HTML form of at most
+  64 KiB, and requires a session and its CSRF token for every signed-in
+  action. Its pages run no script, and every response carries a
+  Content-Security-Policy of `default-src 'none'`, `frame-ancestors 'none'`,
+  and the related headers. The session cookie is `HttpOnly` and
+  `SameSite=Strict` (`Secure` with a `__Host-` name behind HTTPS). The page
+  never shows the client secret or any token.
 
 ## Session semantics
 

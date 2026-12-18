@@ -17,7 +17,7 @@ describe('dependency direction', () => {
   it('limits host imports to service definitions, auth, lib, and the dispatch drift test', () => {
     const root = resolve(import.meta.dir, '..');
     const transpiler = new Bun.Transpiler({ loader: 'ts' });
-    for (const file of new Bun.Glob('host/*.ts').scanSync(root)) {
+    for (const file of new Bun.Glob('host/**/*.ts').scanSync(root)) {
       for (const imported of transpiler.scanImports(
         readFileSync(resolve(root, file), 'utf8').replace(/^#![^\n]*\n/, ''),
       )) {

@@ -27,7 +27,7 @@ google-mcp-suite/
     ├── docs/        # the Docs server; methods-only (curated batchUpdate subset is the editing surface)
     ├── drive/       # the Drive server; MCP toolset (8 tools) + REST methods
     ├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals
-    ├── host/        # google-mcp-host: every service, every account, one Streamable HTTP process; knows the services, no service imports it; see src/host/README.md
+    ├── host/        # google-mcp-host: every service, every account, one Streamable HTTP process, plus the opt-in setup page (host/setup/); knows the services, no service imports it; see src/host/README.md
     └── doctor/      # provisioning + auth-health CLI (bin: google-mcp-doctor); see src/doctor/README.md
 ```
 
