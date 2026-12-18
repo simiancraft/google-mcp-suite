@@ -1,0 +1,143 @@
+807ee4c7f00266675908388c07c4c068b1add6df
+Bun 1.4.4
+$ bun test src/gmail
+src/gmail/tools/apply_sensitive_message_label/handler.test.ts:
+(pass) requires a message ID and a published label option [0.17ms]
+(pass) trashes one message [0.12ms]
+(pass) adds SPAM to one message [0.04ms]
+(pass) rejects an unspecified option before calling Gmail [0.03ms]
+--
+src/gmail/tools/apply_sensitive_thread_label/handler.test.ts:
+(pass) requires a thread ID and a published label option [0.14ms]
+(pass) trashes all current messages in one thread [0.08ms]
+(pass) adds SPAM to all current messages in one thread [0.05ms]
+(pass) rejects an unspecified option before calling Gmail [0.02ms]
+
+ 328 pass
+ 0 fail
+ 12847 expect() calls
+Ran 328 tests across 87 files. [1287.00ms]
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1465 pass
+ 0 fail
+ 22246 expect() calls
+Ran 1465 tests across 349 files. [3.19s]
+Both commands exited 0. Stdio tools/list and tools/call follow. Each pair was inserted without delivery. Thread membership was checked before each call. Message calls targeted the second ID. Gmail messages.get supplied labels and cleanup statuses. IDs are SHA-256 prefixes. Result columns show structuredContent and Boolean(isError).
+2026-12-18T12:37:39.583Z tools/list 69 tools 12 methods 57
+[
+  {
+    "name": "apply_sensitive_message_label",
+    "description": "Apply Trash or Spam to one message. Returns an empty object on success.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "description": "The ID of the message to add the label to."
+        },
+        "labelOption": {
+          "type": "string",
+          "enum": [
+            "LABEL_OPTION_UNSPECIFIED",
+            "TRASH",
+            "SPAM"
+          ],
+          "description": "The sensitive label option to add."
+        }
+      },
+      "required": [
+        "messageId",
+        "labelOption"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/apply_sensitive_message_label"
+    }
+  },
+  {
+    "name": "apply_sensitive_thread_label",
+    "description": "Apply Trash or Spam to all current messages in one thread. Returns an empty object on success.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "description": "The ID of the thread to add the label to."
+        },
+        "labelOption": {
+          "type": "string",
+          "enum": [
+            "LABEL_OPTION_UNSPECIFIED",
+            "TRASH",
+            "SPAM"
+          ],
+          "description": "The sensitive label option to add."
+        }
+      },
+      "required": [
+        "threadId",
+        "labelOption"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/apply_sensitive_thread_label"
+    }
+  }
+]
+apply_sensitive_message_label TRASH
+thread d916ad62a00a messages d916ad62a00a 1c4e5d72de59
+before [["INBOX"],["INBOX"]]
+result {} false
+after [["INBOX"],["TRASH"]]
+deleted d916ad62a00a GET 404
+deleted 1c4e5d72de59 GET 404
+apply_sensitive_message_label SPAM
+thread 00adf4aba7b1 messages 00adf4aba7b1 77cfcc1301d6
+before [["INBOX"],["INBOX"]]
+result {} false
+after [["INBOX"],["SPAM"]]
+deleted 00adf4aba7b1 GET 404
+deleted 77cfcc1301d6 GET 404
+apply_sensitive_thread_label TRASH
+thread 9ea043dadac2 messages 9ea043dadac2 a63ae9f218c0
+before [["INBOX"],["INBOX"]]
+result {} false
+after [["TRASH"],["TRASH"]]
+deleted 9ea043dadac2 GET 404
+deleted a63ae9f218c0 GET 404
+apply_sensitive_thread_label SPAM
+thread 27162f8d2782 messages 27162f8d2782 d32293c30a67
+before [["INBOX"],["INBOX"]]
+result {} false
+after [["SPAM"],["SPAM"]]
+deleted 27162f8d2782 GET 404
+deleted d32293c30a67 GET 404

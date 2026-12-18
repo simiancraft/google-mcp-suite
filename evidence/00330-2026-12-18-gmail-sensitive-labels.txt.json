@@ -1,0 +1,30 @@
+{
+  "scope_tags": [
+    "gmail",
+    "wire",
+    "live",
+    "tests"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/entities/LabelOption.ts",
+    "src/gmail/lib/apply-sensitive-label.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/apply_sensitive_message_label/handler.test.ts",
+    "src/gmail/tools/apply_sensitive_message_label/handler.ts",
+    "src/gmail/tools/apply_sensitive_message_label/index.ts",
+    "src/gmail/tools/apply_sensitive_message_label/schema.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/handler.test.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/handler.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/index.ts",
+    "src/gmail/tools/apply_sensitive_thread_label/schema.ts",
+    "src/gmail/tools/registry.ts"
+  ],
+  "capture_commit": "807ee4c7f00266675908388c07c4c068b1add6df",
+  "capture_method": "bun test src/gmail and bun test --coverage --coverage-reporter=lcov excerpts, MCP stdio tools/list and tools/call with Gmail insert, threads.get, messages.get, and delete",
+  "content_hash": "sha256:4bed8936ad1e8ff5302f77c76cad9bcaf83634e57eebc83e689e69e0d237887b"
+}
