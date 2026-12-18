@@ -1,3 +1,10 @@
+## [1.61.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.0...v1.61.1) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align File field descriptions with the GA reference ([f94de27](https://github.com/simiancraft/google-mcp-suite/commit/f94de2746e84bd18d3b753893cb25095cc6b6950))
+* **drive:** align the shared File projection with GA ([50afa8b](https://github.com/simiancraft/google-mcp-suite/commit/50afa8b1ebab2c84d0e730ce5531261ec58df820))
+
 ## [1.61.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.60.0...v1.61.0) (2026-12-18)
 
 ### Features
