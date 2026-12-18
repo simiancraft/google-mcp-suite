@@ -1,3 +1,9 @@
+## [1.76.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.0...v1.76.1) (2026-12-18)
+
+### Documentation
+
+* **docs:** correct section padding guidance and explain style updates ([fdd588c](https://github.com/simiancraft/google-mcp-suite/commit/fdd588c7cf6e42f4e4ce3bffd5f4b2f231a9ae0c))
+
 ## [1.76.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.75.0...v1.76.0) (2026-12-18)
 
 ### Features
