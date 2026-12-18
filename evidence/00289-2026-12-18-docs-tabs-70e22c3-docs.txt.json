@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "registry"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "70e22c329c759fd90e5d81082feecd3c4d234fe3",
+  "capture_method": "bun test src/docs",
+  "content_hash": "sha256:b3f676c6094647cf606ae61030f544de1160167330f71e095ea530c886518d1c"
+}

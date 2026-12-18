@@ -1,0 +1,36 @@
+70e22c329c759fd90e5d81082feecd3c4d234fe3
+Bun 1.4.4
+$ bun - < replay.ts
+replay.ts
+import assert from "node:assert/strict";
+import { methods } from "./src/docs/methods/registry.ts";
+let calls = 0;
+const client = {documents:{async batchUpdate(params) {
+  assert.equal(params.requestBody.requests.length,1);
+  console.log(JSON.stringify(params));
+  const replies = ++calls === 1 ? [{addDocumentTab:{tabProperties:{tabId:"t.2"}}}] : [{}];
+  return {data:{replies,writeControl:{requiredRevisionId:"r"+calls}}};
+}}};
+async function run(name,args) {
+  const {schema,handler,annotations} = methods[name];
+  assert.equal(annotations.destructiveHint,name==="delete_tab");
+  const result=schema.output.parse(await handler(client,schema.input.parse({documentId:"D",...args})));
+  console.log(JSON.stringify(result));
+  return result;
+}
+assert.equal(Object.keys(methods).length,41);
+const {tabId}=await run("add_document_tab",{tabProperties:{title:"Notes",index:0}});
+assert.equal(tabId,"t.2");
+await run("update_document_tab_properties",{tabId,tabProperties:{title:"Minutes"}});
+await run("delete_tab",{tabId});
+assert.equal(calls,3);
+
+Output
+{"documentId":"D","requestBody":{"requests":[{"addDocumentTab":{"tabProperties":{"title":"Notes","index":0}}}]}}
+{"documentId":"D","revisionId":"r1","tabId":"t.2"}
+{"documentId":"D","requestBody":{"requests":[{"updateDocumentTabProperties":{"tabProperties":{"tabId":"t.2","title":"Minutes"},"fields":"title"}}]}}
+{"documentId":"D","revisionId":"r2"}
+{"documentId":"D","requestBody":{"requests":[{"deleteTab":{"tabId":"t.2"}}]}}
+{"documentId":"D","revisionId":"r3"}
+
+Exit 0

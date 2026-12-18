@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "trace"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "70e22c329c759fd90e5d81082feecd3c4d234fe3",
+  "capture_method": "bun - < replay.ts",
+  "content_hash": "sha256:dae3b796ac4712b50d9b1ab4da799dbf23823b0e5734032adc3a5be477a06a6e"
+}

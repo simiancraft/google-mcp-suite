@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "gate"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "70e22c329c759fd90e5d81082feecd3c4d234fe3",
+  "capture_method": "bun run check",
+  "content_hash": "sha256:a068b7ba9e3f53ce788c37b2825c94639a5df7a6da16fe8636b633600c8cd667"
+}
