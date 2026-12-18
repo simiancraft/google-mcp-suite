@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "docs",
+    "unit"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "4d6479a5a8360cdb3c8c741b009afb9b0381cf14",
+  "capture_method": "bun test src/docs",
+  "content_hash": "sha256:1e0dcfeac45d0276b6752664711986d442946d54564f8804caed131264249ec4"
+}

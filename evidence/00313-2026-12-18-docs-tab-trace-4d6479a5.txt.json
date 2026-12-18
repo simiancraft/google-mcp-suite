@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "docs",
+    "batchUpdate"
+  ],
+  "covered_paths": [
+    "src/docs/",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "4d6479a5a8360cdb3c8c741b009afb9b0381cf14",
+  "capture_method": "bun test --preload ./.proof244/trace.ts src/docs",
+  "content_hash": "sha256:406aff610a9fa380c59e1934d88aab1103faf235996717fb2504a55b185b647a"
+}

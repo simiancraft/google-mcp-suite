@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "ci",
+    "unit"
+  ],
+  "covered_paths": [
+    "src/",
+    ".github/workflows/ci.yml",
+    "bun.lock"
+  ],
+  "capture_commit": "4d6479a5a8360cdb3c8c741b009afb9b0381cf14",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:bb20954767dbcdb02daaa2cdd9fa045f09885cabadf082d1b0c93eaf182a8eb1"
+}
