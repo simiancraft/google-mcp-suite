@@ -36,7 +36,9 @@ export const instructions =
   'Use exactly one of commentId or suggestionId for add_comment_reply (post.content), ' +
   'update_comment_post (postId and content), or delete_comment_reply (reply postId). Check commentUpdateState. ' +
   'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
-  'with update_dropdown_definition_properties or delete_dropdown_definition on the same tabId (default first tab). ' +
+  'with insert_dropdown, update_dropdown_definition_properties, or delete_dropdown_definition on the same tabId (default first tab). ' +
+  'Read paragraph dropdowns for dropdownProperties.displayValue and suggested changes. Text keeps U+FFFC placeholders. ' +
+  'Pass dropdownId from a paragraph chip or the inserted dropdown to update_dropdown_properties with dropdownProperties.selectedOptionId. ' +
   'Ranges and locations default to the first tab. ' +
   'Set tabId inside the range, tableStartLocation, location, or endOfSegmentLocation. ' +
   'For inserts with an optional index, pass tabId alongside documentId even when appending. ' +
