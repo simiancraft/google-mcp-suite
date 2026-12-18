@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "doctor",
+    "auth"
+  ],
+  "covered_paths": [
+    "src/doctor/",
+    "src/auth/"
+  ],
+  "capture_commit": "b73d670a7ac84fbf9ef9707eb0e1bbd951489e55",
+  "capture_method": "env -u GOOGLE_MCP_TOKEN GOOGLE_MCP_DIR=\"$PWD/.proof154/fixture\" bun -",
+  "content_hash": "sha256:e74d9620420b67d91eeef661c5391dd5d6354ebf7d0bd21637e0d10b03665653"
+}

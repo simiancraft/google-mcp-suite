@@ -1,0 +1,41 @@
+$ env -u GOOGLE_MCP_TOKEN GOOGLE_MCP_DIR="$PWD/.proof154/fixture" bun - <<'EOF'
+import {statusFor} from './src/doctor/status.ts';
+import {selectTargets} from './src/doctor/auth.ts';
+import {mkdirSync,writeFileSync,utimesSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const folder = process.env.GOOGLE_MCP_DIR+'/tokens';
+mkdirSync(folder,{recursive:true});
+const now=Date.UTC(2026,11,17), hour=3600000;
+for(const [label,ageHours,lifetime,expected,target] of [
+ ['accepted',1200,undefined,'fresh',false],
+ ['rejected',1200,undefined,'fresh',true],
+ ['transient',1200,undefined,'fresh',false],
+ ['outside',119,604800,'fresh',false],
+ ['boundary',120,604800,'due-soon',true],
+ ['elapsed',168,604800,'expired',true]
+]){
+ const f=folder+'/'+label+'.json', t=(now-ageHours*hour)/1000;
+ writeFileSync(f,JSON.stringify({refresh_token_expires_in:lifetime}));
+ utimesSync(f,t,t);
+ const s=statusFor({label},now);
+ let calls=0;
+ const due=await selectTargets([],[{label}],now,async()=>{
+  calls++;
+  if(label==='rejected') throw {response:{data:{error:'invalid_grant'}}};
+  if(label==='transient') throw new Error('timeout');
+ });
+ assert.equal(s.state,expected);
+ assert.equal(s.remainingMs,lifetime===undefined?undefined:lifetime*1000-ageHours*hour);
+ assert.equal(calls,expected==='fresh'?1:0);
+ assert.equal(due.length,Number(target));
+ console.log(label,ageHours,s.state,s.remainingMs===undefined?'none':s.remainingMs/hour,calls,due.length);
+}
+EOF
+
+case ageHours localState remainingHours refreshCalls targets
+accepted 1200 fresh none 1 0
+rejected 1200 fresh none 1 1
+transient 1200 fresh none 1 0
+outside 119 fresh 49 1 0
+boundary 120 due-soon 48 0 1
+elapsed 168 expired 0 0 1

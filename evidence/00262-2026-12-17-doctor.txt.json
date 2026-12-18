@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "doctor",
+    "auth"
+  ],
+  "covered_paths": [
+    "src/doctor/",
+    "src/auth/"
+  ],
+  "capture_commit": "b73d670a7ac84fbf9ef9707eb0e1bbd951489e55",
+  "capture_method": "bun test src/doctor",
+  "content_hash": "sha256:06f2e4e44022a1991636a815f641e6c20d2ba201220a1c13727b33b1c13a5d57"
+}

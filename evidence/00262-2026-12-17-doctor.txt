@@ -1,0 +1,95 @@
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/auth.test.ts:
+(pass) selectTargets > maps explicit names through the roster (ad-hoc allowed) [0.45ms]
+(pass) selectTargets > returns the whole roster for --all [0.09ms]
+(pass) selectTargets > throws on --all with an empty roster [0.11ms]
+(pass) selectTargets > defaults to the accounts that are not fresh [1.36ms]
+(pass) selectTargets > selects a revoked grant but ignores unrelated errors [0.56ms]
+(pass) runAuth > reports nothing due when every token is fresh [1.61ms]
+(pass) runAuth > authorizes each target, prefilling login hint for emails only [0.28ms]
+(pass) runAuth > accepts the re-authorization command the servers print [0.26ms]
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+(pass) runAuth > passes --port separately from account selection, including --all [0.18ms]
+(pass) runAuth > rejects invalid or missing ports before starting auth [0.17ms]
+Authorizing: plain
+
+→ plain
+(pass) runAuth > fails clearly when an explicit --port is occupied [4.37ms]
+
+src/doctor/browser.test.ts:
+(pass) detectWsl > is true via WSL_DISTRO_NAME [0.03ms]
+(pass) detectWsl > is true when /proc/version names a Microsoft kernel [0.01ms]
+(pass) detectWsl > is false on a plain kernel
+(pass) detectWsl > is false when /proc/version is unreadable [0.01ms]
+(pass) detectWsl > reads the real environment with its defaults [0.03ms]
+(pass) browserCommand > uses PowerShell Start-Process on WSL, preserving & [0.04ms]
+(pass) browserCommand > uses open on macOS
+(pass) browserCommand > uses xdg-open on Linux
+(pass) openInBrowser > spawns the command, wires the error handler, and unrefs [2.28ms]
+(pass) openInBrowser > swallows a spawn failure [0.05ms]
+
+src/doctor/diagnose.test.ts:
+(pass) diagnose > flags missing provisioning and scope drift, and points to provisioning [0.84ms]
+(pass) diagnose > flags scopes declared but not in the canonical union [0.24ms]
+(pass) diagnose > reports per-account scope coverage and probes services [0.53ms]
+(pass) diagnose > flags only the account rejected by a live probe regardless of age [0.34ms]
+(pass) diagnose > shows a countdown only while a fixed lifetime remains [0.46ms]
+(pass) diagnose > notes when there is no authorized account to probe [0.19ms]
+(pass) diagnose > names a fresh account missing scopes as the next action and tells agents to run auth [0.19ms]
+(pass) diagnose > skips probes and reports all-set when fresh with --no-probe [0.18ms]
+(pass) renderScopes > prints the APIs and scopes to enable [0.07ms]
+
+src/doctor/index.test.ts:
+(pass) doctor usage stream split > an unknown command sends usage to stderr, leaves stdout clean, and exits 1 [62.21ms]
+(pass) doctor usage stream split > help sends usage to stdout, leaves stderr clean, and exits 0 [58.92ms]
+
+src/doctor/services.probe.test.ts:
+(pass) gmail probe > returns the profile email address [0.64ms]
+(pass) gmail probe > falls back to a reachable marker when no email is returned [0.20ms]
+(pass) sheets probe > returns the public sample spreadsheet title [0.24ms]
+(pass) sheets probe > falls back to a reachable marker when the title is absent [0.16ms]
+(pass) drive probe > returns the authenticated user's email address [0.18ms]
+(pass) drive probe > falls back to a reachable marker when no email is returned [0.15ms]
+(pass) docs probe > treats a clean 404 on the sentinel as reachable [0.29ms]
+(pass) docs probe > reports reachable if the sentinel somehow resolves [0.17ms]
+(pass) docs probe > rethrows non-404 failures (auth, disabled API) [0.28ms]
+(pass) calendar probe > returns the primary calendar summary [0.25ms]
+(pass) calendar probe > falls back to the time zone when there is no summary [0.20ms]
+(pass) calendar probe > falls back to a reachable marker when the calendar is bare [0.17ms]
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.06ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.02ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.01ms]
+(pass) SERVICES registration > every implemented service has a live probe [0.04ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.06ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.03ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.05ms]
+
+src/doctor/status.test.ts:
+(pass) statusFor > is missing without a token file [0.16ms]
+(pass) statusFor > is fresh well before expiry [0.18ms]
+(pass) statusFor > is due-soon within 48h of expiry [0.09ms]
+(pass) statusFor > is expired past 7 days [0.09ms]
+(pass) statusFor > honors refresh_token_expires_in when present [0.07ms]
+(pass) statusFor > has no countdown without a fixed lifetime, even after seven days [0.08ms]
+(pass) statusFor > treats unreadable token JSON as missing [0.10ms]
+(pass) grantedScopes > splits the scope string [0.07ms]
+(pass) grantedScopes > returns [] when there is no scope [0.06ms]
+(pass) grantedScopes > returns null when there is no token [0.04ms]
+(pass) allStatuses > maps every roster account [0.18ms]
+(pass) humanizeRemaining > formats edges and units [0.05ms]
+(pass) renderStatus > reports when there are no accounts [0.13ms]
+(pass) renderStatus > prints a table and flags due accounts [0.22ms]
+(pass) renderStatus > prints a table with no due note when all fresh [0.14ms]
+
+ 66 pass
+ 0 fail
+ 148 expect() calls
+Ran 66 tests across 7 files. [240.00ms]
