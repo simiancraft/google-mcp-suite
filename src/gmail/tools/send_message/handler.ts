@@ -46,6 +46,14 @@ export async function handler(
     return sentMessage(data, true);
   }
 
+  return sendNewMessage(gmail, args);
+}
+
+export async function sendNewMessage(
+  gmail: gmail_v1.Gmail,
+  args: Omit<Input, 'draftId'>,
+  context?: { threadId: string; inReplyTo: string; references: string },
+) {
   const files = args.attachments ?? [];
   assertWithinCap(
     files.reduce((sum, file) => sum + Buffer.byteLength(file.content, 'base64'), 0),
@@ -56,7 +64,8 @@ export async function handler(
     },
   );
 
-  const { threadId, inReplyTo } = await resolveReplyContext(gmail, args.replyToMessageId);
+  const { threadId, inReplyTo } =
+    context ?? (await resolveReplyContext(gmail, args.replyToMessageId));
   const from =
     args.replyThreadId && !args.includeSignature ? undefined : await senderAddress(gmail);
   let htmlBody = inlineImages(args);
@@ -76,6 +85,7 @@ export async function handler(
     body: args.body,
     htmlBody,
     inReplyTo,
+    references: context?.references,
     attachments: files.map((file) => ({
       filename: file.filename ?? '',
       contentType: file.mimeType,

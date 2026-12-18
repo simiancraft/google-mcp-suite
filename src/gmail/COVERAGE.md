@@ -7,12 +7,11 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 10 of 10)
+## Tools: the MCP toolset (`tools/`, 11 of 30)
 
-Every tool on the MCP reference is implemented (`tools/`). Each `schema.ts` cites
-its page.
+Each registered tool cites its MCP reference page in `index.ts`.
 
-`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `list_labels`,
+`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `list_labels`,
 `create_label`, `label_message`, `label_thread`, `unlabel_message` ⚠️,
 `unlabel_thread` ⚠️.
 
