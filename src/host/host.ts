@@ -1,4 +1,4 @@
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import {
   createServer as createHttpServer,
   type IncomingMessage,
@@ -8,6 +8,7 @@ import type { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { sameSecret } from '../lib/utils/secret.js';
 
 /** Builds a wired MCP `Server` for one account; see `createServer()` in lib/server.ts. */
 export type ServiceFactory = (account: string) => Promise<Server>;
@@ -82,9 +83,7 @@ export function route(url: string | undefined): { account: string; service: stri
 
 function bearerMatches(header: string | undefined, token: string): boolean {
   const presented = header?.slice(0, 7).toLowerCase() === 'bearer ' ? header.slice(7) : '';
-  const a = Buffer.from(presented);
-  const b = Buffer.from(token);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return sameSecret(presented, token);
 }
 
 /** Read a bounded body; null means overflow or an interrupted stream. */
