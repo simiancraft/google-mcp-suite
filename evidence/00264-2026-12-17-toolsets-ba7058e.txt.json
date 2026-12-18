@@ -1,0 +1,30 @@
+{
+  "scope_tags": [
+    "docs",
+    "comments",
+    "ci"
+  ],
+  "covered_paths": [
+    "ADDING-A-SERVICE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "README.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/methods/registry.ts",
+    "src/docs/service.ts",
+    "src/gmail/COVERAGE.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/service.ts",
+    ".github/workflows/ci.yml",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts"
+  ],
+  "capture_commit": "ba7058e20a176c3b0b35c61d8d573b9650ebb0a4",
+  "capture_method": "Compare git diff -U0, tracked registries, issue 76, and Google HTML text. Run CI check steps and repeat coverage in a clean checkout.",
+  "content_hash": "sha256:7d62fca8c6de1356a6634bb59c73808c1ed0bbef3f1512bf8e258f57956b5ae4"
+}

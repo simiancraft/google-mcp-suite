@@ -1,0 +1,102 @@
+ba7058e20a176c3b0b35c61d8d573b9650ebb0a4
+Issue 149 / PR 264. Tracked changes against the merge base with origin/main.
+ADDING-A-SERVICE.md
+AGENTS.md
+EXTENDING.md
+README.md
+src/calendar/COVERAGE.md
+src/calendar/README.md
+src/docs/COVERAGE.md
+src/docs/README.md
+src/docs/methods/registry.ts | only comment lines changed | GA 2026-11-24, methods-only
+src/docs/service.ts | only comment lines changed | GA 2026-11-24, methods-only
+src/gmail/COVERAGE.md
+src/sheets/COVERAGE.md
+src/sheets/README.md
+src/sheets/methods/registry.ts | only comment lines changed | GA 2026-11-24, methods-only
+src/sheets/service.ts | only comment lines changed | GA 2026-11-24, methods-only
+EXTENDING.md 126-134 agrees with both service definitions and both registries. No tracked tools/ for Docs or Sheets. Both services merge methods alone.
+Sheets COVERAGE line 9 and registry line 85 point to open issue #76, covering Docs and Sheets reconciliation.
+README line 67 retains the goal of empowering an agent across several Google accounts and services.
+git grep found no old availability sentence or prior five-product list. No TypeScript matches for the three classification fields or transferOwnership.
+
+https://developers.google.com/workspace/release-notes | HTML SHA256 3cf1a074b3b7db4fc647c886eedb77084c29baa2eda91a1cc283490fcaa07ea6
+November 24, 2026 GA server announcements: Chat, Gmail, Calendar, Docs, Drive, Sheets, Slides, Tasks
+
+https://developers.google.com/people/release-notes | HTML SHA256 2d976817a06a526a15355ae7c7e523dcac9957dcbdde0583f3e59e4fd74d2bdb
+People MCP server in Developer Preview.
+
+https://developers.google.com/workspace/calendar/api/v3/reference/mcp | HTML SHA256 4ebd08967fbac98ad953226d4f13226f8322ba6082a54997a7fb717a2f45c1be
+Calendar registry: create_event, delete_event, get_event, list_calendars, list_events, respond_to_event, suggest_time, update_event
+Only upstream omission: search_events. Plus 23 registered REST methods.
+
+https://developers.google.com/workspace/calendar/api/v3/reference/calendars/transferOwnership | HTML SHA256 a684db11039b5cde75652514c275338e7e832c6d190ad9e36f40c1e90d43eafe
+Confirmed: useAdminAccess to true, Manage Calendars privilege, only true is accepted
+
+https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/modify | HTML SHA256 18b53f5a98068bbdf07269c309d5a47b90cfe3805a8320a82a5964202499af74
+Confirmed: addClassificationLabels, removeClassificationLabelIds
+
+https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/batchModify | HTML SHA256 e56a524bd4d2245495a2ce813370a3f692eb5b960b687741d9acc1b1e7f968d1
+Confirmed: addClassificationLabels, removeClassificationLabelIds
+
+https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages | HTML SHA256 9ed4bca7566f212cee5c35825c1c42c2e429e31e1fd60682fb7868eef964ce52
+Confirmed: classificationLabelValues, Google Drive Labels API, Only used for Google Workspace accounts
+
+https://developers.google.com/workspace/docs/api/reference/mcp | HTML SHA256 5d7893b34ab9de4e12b4b54b76ca1d32eb1484f6af839c6c5542f70f69ba1ade
+Confirmed: docsmcp.googleapis.com
+
+https://developers.google.com/workspace/sheets/api/reference/mcp | HTML SHA256 46fd05fbe6b89b5b18a6cdd569a7c67253422caff26b5168a251c6fe6bd51dc4
+Confirmed: sheetsmcp.googleapis.com
+
+https://support.google.com/mail/answer/15550077?hl=en | HTML SHA256 683839ea2d932acd89abf7ed8b7c8d3e671541ccac3870615f7de5427b5dba09
+Confirmed: work or school account
+
+CI check job commands, clean detached checkout. Local Bun version follows. Hosted version is 1.4.5.
+1.4.4
+bun install --frozen-lockfile
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+
+434 packages installed [70.00ms]
+exit 0
+bun run lint
+$ biome check
+Checked 1333 files in 113ms. No fixes applied.
+exit 0
+bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+bun run typecheck
+$ tsc --noEmit
+exit 0
+bun test --coverage --coverage-reporter=lcov
+
+ 1200 pass
+ 3 fail
+ 19205 expect() calls
+Ran 1203 tests across 318 files. [3.11s]
+exit 1
+bun run check:knip
+$ knip
+exit 0
+
+First coverage failure preserved in summary only. Failing test names and cause unknown. Three consecutive repeats at unchanged HEAD:
+bun test --coverage --coverage-reporter=lcov
+ 1203 pass
+ 0 fail
+ 19214 expect() calls
+Ran 1203 tests across 318 files. [3.25s]
+exit 0
+bun test --coverage --coverage-reporter=lcov
+ 1203 pass
+ 0 fail
+ 19158 expect() calls
+Ran 1203 tests across 318 files. [3.12s]
+exit 0
+bun test --coverage --coverage-reporter=lcov
+ 1203 pass
+ 0 fail
+ 19171 expect() calls
+Ran 1203 tests across 318 files. [2.93s]
+exit 0
