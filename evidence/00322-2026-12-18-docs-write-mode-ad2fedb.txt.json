@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "tests"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/entities/BatchUpdateInput.ts",
+    "src/docs/instructions.ts",
+    "src/docs/lib/batch.ts",
+    "src/docs/methods/registry.ts",
+    "src/docs/operations.test.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "ad2fedb6c93432eca4bc4e9e1763dfad4dbd9bc5",
+  "capture_method": "bun run check, lint, typecheck, Docs tests, CI coverage excerpts, and embedded batchUpdate stub",
+  "content_hash": "sha256:f90f03905fad89126f0dcec4bab9bce50543bf8407862b93c439837533cc7543"
+}
