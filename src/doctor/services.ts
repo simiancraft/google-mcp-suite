@@ -120,6 +120,12 @@ export const SERVICES: ServiceInfo[] = [
     probe: docsProbe,
   },
   {
+    name: 'slides',
+    api: 'slides.googleapis.com',
+    scopes: [`${S}presentations`],
+    implemented: false,
+  },
+  {
     name: 'calendar',
     api: 'calendar-json.googleapis.com',
     scopes: [`${S}calendar`],
