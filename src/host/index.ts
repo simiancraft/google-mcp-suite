@@ -59,6 +59,7 @@ if (cli.setup) {
     setupListener = await setup({
       hostname: cli.setup.hostname,
       port: cli.setup.port,
+      onAccountRemoved: running.closeAccount,
       ...(cli.setup.origin ? { origin: cli.setup.origin } : {}),
     });
   } catch (error) {

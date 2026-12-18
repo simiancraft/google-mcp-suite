@@ -6,7 +6,9 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { clientSummary, installClientSecret } from '../../auth/client.js';
+import { removeAccount } from '../../auth/accounts.js';
+import { clientSummary, installClientSecret, revokeToken } from '../../auth/client.js';
+import { isValidAccount } from '../../auth/config.js';
 import { allStatuses } from '../../auth/status.js';
 import { errorMessage } from '../../lib/utils/error.js';
 import { sameSecret } from '../../lib/utils/secret.js';
@@ -20,7 +22,7 @@ import {
   SECURITY_HEADERS,
   sameOrigin,
 } from './guard.js';
-import { loginPage, messagePage, STYLE, type Status, statusPage } from './pages.js';
+import { loginPage, messagePage, removePage, STYLE, type Status, statusPage } from './pages.js';
 import { type Entropy, type Gate, gate, type Session } from './session.js';
 
 /** The largest form body setup reads; the OAuth client JSON is the biggest field. */
@@ -38,6 +40,8 @@ export type SetupOptions = {
   log?: (line: string) => void;
   /** Clock and randomness; injected by tests. */
   entropy?: Entropy;
+  /** Close a removed account's live MCP sessions; returns how many (the host's `closeAccount`). */
+  onAccountRemoved?: (label: string) => number;
 };
 
 export type Setup = {
@@ -217,6 +221,49 @@ export async function setup(options: SetupOptions): Promise<Setup> {
         }),
       );
     },
+    '/remove': async (r) => {
+      const label = r.form.get('label') ?? '';
+      const revoke = r.form.get('revoke') === 'yes';
+      if (!isValidAccount(label)) {
+        send(
+          r.res,
+          400,
+          messagePage('Not removed', { text: 'That is not an account label.', error: true }),
+        );
+        return;
+      }
+      if (revoke) {
+        try {
+          await revokeToken(label);
+        } catch (error) {
+          send(
+            r.res,
+            502,
+            messagePage('Not removed', {
+              text: `Google did not confirm the revocation (${errorMessage(error)}); nothing was removed, so it can be tried again.`,
+              error: true,
+            }),
+          );
+          return;
+        }
+      }
+      let removed: ReturnType<typeof removeAccount>;
+      try {
+        removed = removeAccount(label);
+      } catch (error) {
+        send(r.res, 409, messagePage('Not removed', { text: errorMessage(error), error: true }));
+        return;
+      }
+      const closed = options.onAccountRemoved?.(label) ?? 0;
+      const done = [
+        revoke ? 'revoked at Google' : 'not revoked',
+        removed.token ? 'token deleted' : 'no token file',
+        removed.listed ? 'roster entry dropped' : 'not in the roster file',
+        `${closed} session${closed === 1 ? '' : 's'} closed`,
+      ].join('; ');
+      log(`google-mcp-host setup: removed ${label} (${done})`);
+      send(r.res, 200, messagePage('Removed', { text: `Removed ${label}: ${done}.` }));
+    },
     '/consent/cancel': (r) => {
       pending.cancel('Cancelled from the setup page.');
       see(r.res, '/');
@@ -227,6 +274,18 @@ export async function setup(options: SetupOptions): Promise<Setup> {
   const views: Record<string, (r: Visit, session: Session) => void> = {
     '/': (r, session) => send(r.res, 200, statusPage(status(session, pending.waitingFor(session)))),
     '/consent': (r, session) => reply(r.res, pending.view(session)),
+    '/remove': (r, session) => {
+      const label = new URL(r.req.url ?? '/', 'http://setup').searchParams.get('label') ?? '';
+      if (!isValidAccount(label)) {
+        send(
+          r.res,
+          400,
+          messagePage('Not found', { text: 'That is not an account label.', error: true }),
+        );
+        return;
+      }
+      send(r.res, 200, removePage(label, session.csrf));
+    },
   };
 
   async function route(r: Visit): Promise<void> {

@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, mock, spyOn } from 'bun:test';
-import { rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request as httpRequest, type IncomingHttpHeaders } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { connect as netConnect } from 'node:net';
@@ -520,6 +520,93 @@ describe('setup listener', () => {
       expect(big.status).toBe(413);
       const page = await call(s.port, { headers: { cookie } });
       expect(page.body).toContain('<code>fake-id</code>');
+    });
+  });
+
+  describe('removing an account', () => {
+    const tokenFile = (label: string) => path.join(loadConfig().tokensDir, `${label}.json`);
+    const seed = (label: string) =>
+      writeFileSync(tokenFile(label), JSON.stringify({ refresh_token: `refresh-${label}` }));
+
+    it('shows both ways to remove, with the project-wide warning', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      const status = await call(s.port, { headers: { cookie } });
+      expect(status.body).toContain('<a href="/remove?label=work">Remove</a>');
+      const page = await call(s.port, { path: '/remove?label=work', headers: { cookie } });
+      expect(page.status).toBe(200);
+      expect(page.body).toContain('Forget here');
+      expect(page.body).toContain('every OAuth client in that project');
+      expect(page.body).toContain(`value="${csrf}"`);
+      expect(page.body).toContain('name="revoke" value="yes"');
+      const bad = await call(s.port, { path: '/remove?label=..%2Fx', headers: { cookie } });
+      expect(bad.status).toBe(400);
+    });
+
+    it('forgets here: deletes the token, drops the roster entry, and closes sessions', async () => {
+      const closed: string[] = [];
+      const s = await start({
+        onAccountRemoved: (label) => {
+          closed.push(label);
+          return 2;
+        },
+      });
+      const { cookie, csrf } = await signIn(s);
+      seed('gone');
+      const roster = path.join(loadConfig().dir, 'accounts.json');
+      writeFileSync(roster, JSON.stringify([{ label: 'work' }, { label: 'gone' }]));
+      const revoke = spyOn(OAuth2Client.prototype, 'revokeToken');
+      const reply = await post(s, '/remove', { csrf, label: 'gone' }, { cookie });
+      expect(reply.status).toBe(200);
+      expect(reply.body).toContain(
+        'Removed gone: not revoked; token deleted; roster entry dropped; 2 sessions closed.',
+      );
+      expect(revoke).not.toHaveBeenCalled();
+      expect(closed).toEqual(['gone']);
+      expect(existsSync(tokenFile('gone'))).toBe(false);
+      expect(JSON.parse(readFileSync(roster, 'utf8'))).toEqual([{ label: 'work' }]);
+      expect(s.lines.at(-1)).toBe(
+        'google-mcp-host setup: removed gone (not revoked; token deleted; roster entry dropped; 2 sessions closed)',
+      );
+    });
+
+    it('revokes at Google first, and removes nothing when Google refuses', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      seed('revoked');
+      const revoke = spyOn(OAuth2Client.prototype, 'revokeToken').mockRejectedValueOnce(
+        new Error('Google said no') as never,
+      );
+      const refused = await post(
+        s,
+        '/remove',
+        { csrf, label: 'revoked', revoke: 'yes' },
+        { cookie },
+      );
+      expect(refused.status).toBe(502);
+      expect(refused.body).toContain('Google did not confirm the revocation (Google said no)');
+      expect(existsSync(tokenFile('revoked'))).toBe(true);
+      revoke.mockResolvedValueOnce({} as never);
+      const done = await post(s, '/remove', { csrf, label: 'revoked', revoke: 'yes' }, { cookie });
+      expect(done.status).toBe(200);
+      expect(done.body).toContain(
+        'revoked at Google; token deleted; not in the roster file; 0 sessions closed',
+      );
+      expect(revoke).toHaveBeenLastCalledWith('refresh-revoked');
+      expect(existsSync(tokenFile('revoked'))).toBe(false);
+    });
+
+    it('refuses a bad label, and removal while an authorization holds the lock', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      expect((await post(s, '/remove', { csrf, label: '' }, { cookie })).status).toBe(400);
+      const started = await post(s, '/consent', { csrf, label: 'pending' }, { cookie });
+      expect(started.status).toBe(303);
+      seed('locked');
+      const busy = await post(s, '/remove', { csrf, label: 'locked' }, { cookie });
+      expect(busy.status).toBe(409);
+      expect(busy.body).toContain('Another authorization is in progress');
+      expect(existsSync(tokenFile('locked'))).toBe(true);
     });
   });
 });

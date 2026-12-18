@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -10,9 +11,10 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { clientSummary, installClientSecret, loadClientSecret } from './client.js';
+import { OAuth2Client } from 'google-auth-library';
+import { clientSummary, installClientSecret, loadClientSecret, revokeToken } from './client.js';
 
-const ENV = ['GOOGLE_MCP_DIR', 'GOOGLE_MCP_CLIENT_SECRET'] as const;
+const ENV = ['GOOGLE_MCP_DIR', 'GOOGLE_MCP_CLIENT_SECRET', 'GOOGLE_MCP_TOKEN'] as const;
 const saved: Record<string, string | undefined> = {};
 let dir: string;
 
@@ -26,6 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  mock.restore();
   for (const key of ENV) {
     if (saved[key] === undefined) delete process.env[key];
     else process.env[key] = saved[key];
@@ -141,5 +144,43 @@ describe('installClientSecret', () => {
     } finally {
       chmodSync(dir, 0o700);
     }
+  });
+});
+
+describe('revokeToken', () => {
+  const tokens = path.join('tokens');
+  const store = (label: string, value: object) => {
+    mkdirSync(path.join(dir, tokens), { recursive: true });
+    writeFileSync(path.join(dir, tokens, `${label}.json`), JSON.stringify(value));
+  };
+
+  it('revokes the stored refresh token with the shared client, leaving the file', async () => {
+    write({ installed: { client_id: 'id', client_secret: 'secret' } });
+    store('work', { refresh_token: 'refresh', access_token: 'access' });
+    const revoke = spyOn(OAuth2Client.prototype, 'revokeToken').mockResolvedValue({} as never);
+    await revokeToken('work');
+    expect(revoke).toHaveBeenCalledWith('refresh');
+    store('access-only', { access_token: 'access' });
+    await revokeToken('access-only');
+    expect(revoke).toHaveBeenLastCalledWith('access');
+    expect(existsSync(path.join(dir, tokens, 'work.json'))).toBe(true);
+  });
+
+  it('refuses a token file with nothing to revoke, a missing one, and GOOGLE_MCP_TOKEN', async () => {
+    write({ installed: { client_id: 'id', client_secret: 'secret' } });
+    store('empty', { scope: 'x' });
+    await expect(revokeToken('empty')).rejects.toThrow('empty has no stored token to revoke.');
+    await expect(revokeToken('absent')).rejects.toThrow(/ENOENT/);
+    process.env['GOOGLE_MCP_TOKEN'] = path.join(dir, tokens, 'empty.json');
+    await expect(revokeToken('empty')).rejects.toThrow(/GOOGLE_MCP_TOKEN names one token file/);
+  });
+
+  it("passes Google's refusal through", async () => {
+    write({ installed: { client_id: 'id', client_secret: 'secret' } });
+    store('work', { refresh_token: 'refresh' });
+    spyOn(OAuth2Client.prototype, 'revokeToken').mockRejectedValue(
+      new Error('invalid_token') as never,
+    );
+    await expect(revokeToken('work')).rejects.toThrow('invalid_token');
   });
 });

@@ -185,6 +185,13 @@ doctor's consent lock) and expires after 10 minutes.
 | a loopback address | returns to `<that origin>/oauth2callback` | the same; register that exact URI |
 | `--setup-origin` (HTTPS) | returns to `http://127.0.0.1:<setup-port>/oauth2callback`; paste the address the browser lands on | returns to `<setup-origin>/oauth2callback`; register it |
 
+Each account has a Remove page with two separate actions. **Forget here**
+deletes the token file and the roster entry and closes the account's live MCP
+sessions; the grant at Google stays. **Revoke at Google and forget** revokes
+first: Google's revocation removes every scope the Google account granted to
+the Cloud project, for every client in it, so every install sharing the
+project loses that account. If Google does not confirm, nothing is removed.
+
 The page answers only on a loopback IP address, on any port, so a published
 container port or `ssh -L 8766:127.0.0.1:8766 <box>` works with no flag;
 `localhost` redirects to `127.0.0.1`. Behind a TLS proxy, pass the public

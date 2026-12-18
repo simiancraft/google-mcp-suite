@@ -152,11 +152,12 @@ function accountsSection(status: Status): string {
 <td class="state-${state}">${state}</td>
 <td>${humanizeRemaining(remainingMs)}</td>
 <td>${missingScopes(account.label)}</td>
+<td><a href="/remove?${new URLSearchParams({ label: account.label })}">Remove</a></td>
 </tr>`,
     )
     .join('\n');
   return `<table>
-<tr><th>Label</th><th>Google account</th><th>Token</th><th>Remaining</th><th>Missing scopes</th></tr>
+<tr><th>Label</th><th>Google account</th><th>Token</th><th>Remaining</th><th>Missing scopes</th><th></th></tr>
 ${rows}
 </table>`;
 }
@@ -267,5 +268,33 @@ export function elsewherePage(address: string): string {
 <p>If the authorization was started in another browser or profile, copy this address and paste
 it into the setup tab there.</p>
 <input type="text" readonly value="${htmlEscape(address)}" aria-label="Redirect address">`,
+  );
+}
+
+/** The two ways to remove an account, each its own form, with what each one does. */
+export function removePage(label: string, csrf: string): string {
+  const fields = `${csrfField(csrf)}
+<input type="hidden" name="label" value="${htmlEscape(label)}">`;
+  return layout(
+    'Remove',
+    `<h2>Remove <code>${htmlEscape(label)}</code></h2>
+<p><strong>Forget here</strong> deletes this account's token file and roster entry and closes
+its live MCP sessions. The grant at Google stays: the Google account still lists this app
+under third-party access, and any copy of the token (a backup or a snapshot) still works.</p>
+<form method="post" action="/remove">
+${fields}
+<button type="submit">Forget here</button>
+</form>
+<p><strong>Revoke at Google and forget</strong> first asks Google to revoke the grant, then
+forgets as above. Revocation removes every scope this Google account granted to the Cloud
+project, for every OAuth client in that project: every machine or install that shares the
+project loses this account until it is authorized again. If Google does not confirm the
+revocation, nothing is removed, so it can be tried again.</p>
+<form method="post" action="/remove">
+${fields}
+<input type="hidden" name="revoke" value="yes">
+<button type="submit">Revoke at Google and forget</button>
+</form>
+<p><a href="/">Back to setup</a></p>`,
   );
 }

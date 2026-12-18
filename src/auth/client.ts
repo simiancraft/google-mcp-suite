@@ -8,7 +8,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 import { errorMessage } from '../lib/utils/error.js';
 import { readJsonFile, writeJsonFile } from '../lib/utils/json.js';
-import { loadConfig } from './config.js';
+import { loadConfig, resolveAccount, tokenPath } from './config.js';
 
 const ClientKeys = z.object({
   client_id: z.string().optional(),
@@ -168,6 +168,30 @@ function write(secretPath: string, file: unknown, exclusive: boolean): void {
     }
     throw error;
   }
+}
+
+const StoredToken = z.object({
+  refresh_token: z.string().optional(),
+  access_token: z.string().optional(),
+});
+
+/**
+ * Revoke `account`'s grant at Google with its stored refresh token (or
+ * access token). Google's revocation removes every scope the Google account
+ * granted to the Cloud project, for every client registered in it, so every
+ * install sharing the project loses that account. The token file is left in
+ * place; removing it is `removeAccount`.
+ */
+export async function revokeToken(account: string): Promise<void> {
+  const config = loadConfig();
+  if (config.tokenOverride !== undefined) {
+    throw new Error('GOOGLE_MCP_TOKEN names one token file for every account; unset it first.');
+  }
+  const label = resolveAccount(account, config);
+  const stored = readJsonFile(tokenPath(label, config), StoredToken);
+  const token = stored.refresh_token ?? stored.access_token;
+  if (!token) throw new Error(`${label} has no stored token to revoke.`);
+  await oauthClient(loadClientSecret()).revokeToken(token);
 }
 
 /** An `OAuth2Client` for the shared client, redirecting to `redirectUri`. */

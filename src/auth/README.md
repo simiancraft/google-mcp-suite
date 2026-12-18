@@ -15,7 +15,8 @@ imports this module instead of reimplementing auth.
   PKCE, timeout, code exchange, and atomic token write), which any other
   consent surface reuses; `client.ts` reads the shared client secret and,
   for the host's setup page, describes it without the secret
-  (`clientSummary()`) and installs it (`installClientSecret()`).
+  (`clientSummary()`), installs it (`installClientSecret()`), and revokes an
+  account's grant (`revokeToken()`; project-wide at Google).
 - `SCOPES`: the front-loaded scope union across all planned services.
 - `loadAccounts()` from `src/auth/accounts.ts`: the account roster shared by
   doctor and host. Auth owns account identity: each entry has a `label` and an
@@ -24,6 +25,8 @@ imports this module instead of reimplementing auth.
   Every consent records its account with `saveAccount()`: it upserts into an
   existing `accounts.json` (0600), and creates one, seeded from the token
   files, only for an alias with an email; a bare email label needs no roster.
+  `removeAccount()` deletes a label's token file and drops its roster entry
+  under the consent lock.
 
 ## Credential layout
 

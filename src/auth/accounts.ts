@@ -20,11 +20,12 @@
  * Every consent records its account through `saveAccount`, so a label
  * authorized after the file exists is listed in it.
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { loadConfig } from '../auth/config.js';
+import { loadConfig, resolveAccount, tokenPath } from '../auth/config.js';
 import { readJsonFile, writeJsonFile } from '../lib/utils/json.js';
+import { acquireAuthLock } from './lock.js';
 
 const AccountsFile = z.array(z.object({ label: z.string(), email: z.string().optional() }));
 
@@ -78,6 +79,40 @@ export function saveAccount(account: Account): void {
   if (index === -1) roster.push(entry);
   else roster[index] = entry;
   writeJsonFile(file, roster);
+}
+
+/** What `removeAccount` found: a token file to delete, and a roster entry to drop. */
+export type Removed = { token: boolean; listed: boolean };
+
+/**
+ * Forget `label` on this machine: delete its token file and drop its roster
+ * entry, under the consent lock so no consent writes the token meanwhile.
+ * The grant at Google is untouched (that is `revokeToken`). Refused while
+ * GOOGLE_MCP_TOKEN is set, since that one file serves every account.
+ */
+export function removeAccount(label: string): Removed {
+  const config = loadConfig();
+  if (config.tokenOverride !== undefined) {
+    throw new Error('GOOGLE_MCP_TOKEN names one token file for every account; unset it first.');
+  }
+  const account = resolveAccount(label, config);
+  const release = acquireAuthLock(config.tokensDir, 60_000);
+  try {
+    const file = tokenPath(account, config);
+    const token = existsSync(file);
+    rmSync(file, { force: true });
+    const rosterFile = accountsFile();
+    let listed = false;
+    if (existsSync(rosterFile)) {
+      const roster = loadAccounts();
+      const kept = roster.filter((entry) => entry.label !== account);
+      listed = kept.length !== roster.length;
+      if (listed) writeJsonFile(rosterFile, kept);
+    }
+    return { token, listed };
+  } finally {
+    release();
+  }
 }
 
 function inferFromTokens(): Account[] {

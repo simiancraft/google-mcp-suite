@@ -10,7 +10,8 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { accountsFile, loadAccounts, saveAccount, toAccount } from './accounts.js';
+import { accountsFile, loadAccounts, removeAccount, saveAccount, toAccount } from './accounts.js';
+import { acquireAuthLock } from './lock.js';
 
 const ENV = [
   'GOOGLE_MCP_DIR',
@@ -151,5 +152,56 @@ describe('saveAccount', () => {
     expect(() => saveAccount({ label: 'work', email: 'w@x.com' })).toThrow(
       'accounts.json must be an array of { label, email? }.',
     );
+  });
+});
+
+describe('removeAccount', () => {
+  const token = (label: string) => path.join(dir, 'tokens', `${label}.json`);
+  const seed = (labels: string[]) => {
+    mkdirSync(path.join(dir, 'tokens'), { recursive: true });
+    for (const label of labels) writeFileSync(token(label), '{"refresh_token":"r"}');
+  };
+
+  it('deletes the token and drops the roster entry, keeping the others', () => {
+    seed(['work', 'home']);
+    writeFileSync(
+      accountsFile(),
+      JSON.stringify([{ label: 'work', email: 'w@example.com' }, { label: 'home' }]),
+    );
+    expect(removeAccount('work')).toEqual({ token: true, listed: true });
+    expect(existsSync(token('work'))).toBe(false);
+    expect(existsSync(token('home'))).toBe(true);
+    expect(loadAccounts()).toEqual([{ label: 'home' }]);
+    expect(existsSync(path.join(dir, 'tokens', '.auth.lock'))).toBe(false);
+  });
+
+  it('reports what it did not find, and creates no roster', () => {
+    seed(['home']);
+    expect(removeAccount('ghost')).toEqual({ token: false, listed: false });
+    expect(removeAccount('home')).toEqual({ token: true, listed: false });
+    expect(existsSync(accountsFile())).toBe(false);
+  });
+
+  it('leaves the roster file alone when the label is not listed', () => {
+    seed(['work']);
+    writeFileSync(accountsFile(), JSON.stringify([{ label: 'home' }]));
+    const before = statSync(accountsFile()).mtimeMs;
+    expect(removeAccount('work')).toEqual({ token: true, listed: false });
+    expect(statSync(accountsFile()).mtimeMs).toBe(before);
+  });
+
+  it('refuses while a consent holds the lock, an invalid label, and GOOGLE_MCP_TOKEN', () => {
+    seed(['work']);
+    const release = acquireAuthLock(path.join(dir, 'tokens'), 60_000);
+    try {
+      expect(() => removeAccount('work')).toThrow(/Another authorization is in progress/);
+      expect(existsSync(token('work'))).toBe(true);
+    } finally {
+      release();
+    }
+    expect(() => removeAccount('../work')).toThrow(/Invalid account name/);
+    process.env['GOOGLE_MCP_TOKEN'] = token('work');
+    expect(() => removeAccount('work')).toThrow(/GOOGLE_MCP_TOKEN names one token file/);
+    expect(existsSync(token('work'))).toBe(true);
   });
 });
