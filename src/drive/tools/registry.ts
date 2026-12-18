@@ -5,6 +5,7 @@ import { create_file } from './create_file/index.js';
 import { download_file_content } from './download_file_content/index.js';
 import { get_file_metadata } from './get_file_metadata/index.js';
 import { get_file_permissions } from './get_file_permissions/index.js';
+import { list_file_revisions } from './list_file_revisions/index.js';
 import { list_recent_files } from './list_recent_files/index.js';
 import { read_file_content } from './read_file_content/index.js';
 import { search_files } from './search_files/index.js';
@@ -25,4 +26,5 @@ export const tools = {
   create_file,
   copy_file,
   upload_file_revision,
+  list_file_revisions,
 } satisfies Record<string, AnyOperation<drive_v3.Drive>>;

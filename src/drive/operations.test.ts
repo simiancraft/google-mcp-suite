@@ -15,7 +15,7 @@ describe('drive operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/rest/v3/',
-    counts: { tools: 9, methods: 27 },
+    counts: { tools: 10, methods: 27 },
     readOnly: [
       'download_file_content',
       'get_about',
@@ -26,6 +26,7 @@ describe('drive operations', () => {
       'get_revision',
       'get_shared_drive',
       'list_comments',
+      'list_file_revisions',
       'list_recent_files',
       'list_replies',
       'list_revisions',

@@ -25,7 +25,7 @@ google-mcp-suite/
     ├── calendar/    # the Calendar server; same construction as gmail/
     ├── sheets/      # the Sheets server; methods-only (REST-sourced)
     ├── docs/        # the Docs server with read_doc and REST methods (curated batchUpdate subset is the editing surface)
-    ├── drive/       # the Drive server; MCP toolset (9 tools) + REST methods
+    ├── drive/       # the Drive server; MCP toolset (10 tools) + REST methods
     ├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals
     ├── host/        # google-mcp-host: every service, every account, one Streamable HTTP process; knows the services, no service imports it; see src/host/README.md
     └── doctor/      # provisioning + auth-health CLI (bin: google-mcp-doctor); see src/doctor/README.md
