@@ -86,9 +86,8 @@ export function tokenPath(account: string, config: Config = loadConfig()): strin
 
 /**
  * True when `account` is a safe path segment (letters, digits, and . _ % + @ -,
- * with no `..` traversal): the same rule `resolveAccount` enforces, exposed as a
- * boolean for the HTTP surface, which validates the `<account>` URL segment
- * before it ever reaches a token path.
+ * with no `..` traversal): the rule `resolveAccount` enforces, as a boolean for
+ * callers that validate a label before it reaches a token path.
  */
 export function isValidAccount(account: string): boolean {
   return accountSchema.safeParse(account).success;
@@ -100,7 +99,7 @@ export function resolveAccount(account?: string, config: Config = loadConfig()):
   if (!resolved) {
     throw new Error('No account selected; set GOOGLE_MCP_ACCOUNT or pass an account.');
   }
-  if (!accountSchema.safeParse(resolved).success) {
+  if (!isValidAccount(resolved)) {
     throw new Error(
       `Invalid account name "${resolved}": only letters, digits, and . _ % + @ - are allowed.`,
     );

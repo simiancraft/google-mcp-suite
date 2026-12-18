@@ -6,21 +6,14 @@ services:
     container_name: google-mcp-suite
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "127.0.0.1:8765:8765"
     environment:
-      PORT: 3000
-      # The account is part of each request URL (/<account>/<service>), so there
-      # is no account env var — authorize accounts in the /admin UI instead.
-      # Optional bearer token required on every /<account>/<service> request.
-      AUTH_TOKEN: ${AUTH_TOKEN:-}
-      # Credential admin UI (/admin): a password is required, or it returns 503.
-      ADMIN_USER: ${ADMIN_USER:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      # Loopback base for the OAuth redirect; change the port if you remap it,
-      # e.g. http://localhost:8080 when published as "8080:3000".
-      OAUTH_REDIRECT_BASE: ${OAUTH_REDIRECT_BASE:-http://localhost:${PORT:-3000}}
+      # Bearer token every /<account>/<service> request must carry; the host
+      # refuses a non-loopback bind without one.
+      GOOGLE_MCP_HOST_TOKEN: ${GOOGLE_MCP_HOST_TOKEN:?set GOOGLE_MCP_HOST_TOKEN}
     volumes:
-      # Persists ~/.google-mcp (client_secret.json + per-account OAuth tokens).
+      # Persists ~/.google-mcp (client_secret.json + per-account OAuth tokens);
+      # authorize accounts with `google-mcp-doctor auth <account>`.
       - google-mcp-config:/home/node/.google-mcp
 
 volumes:

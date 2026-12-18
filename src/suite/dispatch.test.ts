@@ -50,7 +50,6 @@ describe('usage', () => {
     }
     expect(usage).toContain('doctor');
     expect(usage).toContain('host');
-    expect(usage).toContain('serve');
     expect(usage).toContain('GOOGLE_MCP_ACCOUNT');
   });
 });

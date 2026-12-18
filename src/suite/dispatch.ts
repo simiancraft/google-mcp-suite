@@ -7,8 +7,8 @@
  */
 export const services = ['gmail', 'calendar', 'drive', 'docs', 'sheets'] as const;
 
-/** The peer CLIs that dispatch alongside the services: provisioning, the shared host, and the HTTP server. */
-export const peers = ['doctor', 'host', 'serve'] as const;
+/** The peer CLIs that dispatch alongside the services: provisioning, and the shared host. */
+export const peers = ['doctor', 'host'] as const;
 
 // A Map, not an object literal: lookup must miss on inherited keys ('constructor').
 const entries = new Map<string, string>(
@@ -29,7 +29,6 @@ export const usage = `google-mcp-suite: per-account Google MCP servers, one proc
 Usage:
   google-mcp-suite <service>    start a server on stdio (${services.join(', ')})
   google-mcp-suite host [...]   serve every service and account over Streamable HTTP (same as google-mcp-host)
-  google-mcp-suite serve        serve every service over HTTP (+ optional /admin setup UI)
   google-mcp-suite doctor [...] provisioning + auth health (same as google-mcp-doctor)
   google-mcp-suite help
 

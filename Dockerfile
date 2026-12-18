@@ -18,8 +18,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
 
 # --- runtime stage -----------------------------------------------------------
-# Run on Node: the bins are `#!/usr/bin/env node` and the HTTP server spawns the
-# per-account children with `process.execPath`, so the runtime must be node.
+# Run on Node: the bins are `#!/usr/bin/env node`.
 FROM node:24-slim AS runtime
 ENV NODE_ENV=production
 ENV HOME=/home/node
@@ -36,10 +35,8 @@ COPY --from=build /app/package.json ./package.json
 RUN mkdir -p /home/node/.google-mcp && chown node:node /home/node/.google-mcp
 
 USER node
-EXPOSE 3000
+EXPOSE 8765
 
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-  CMD node -e "fetch('http://localhost:'+(process.env.PORT||3000)+'/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-
-# The HTTP transport (`google-mcp-serve`): serve every service at /<account>/<service>.
-CMD ["node", "dist/serve/index.js"]
+# The shared host (`google-mcp-host`): every service at /<account>/<service>.
+# A non-loopback bind requires GOOGLE_MCP_HOST_TOKEN.
+CMD ["node", "dist/host/index.js", "--host", "0.0.0.0"]
