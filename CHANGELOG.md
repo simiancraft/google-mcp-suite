@@ -1,3 +1,13 @@
+## [1.71.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.70.0...v1.71.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add sensitive label tools for messages and threads ([807ee4c](https://github.com/simiancraft/google-mcp-suite/commit/807ee4c7f00266675908388c07c4c068b1add6df))
+
+### Documentation
+
+* **gmail:** point coverage at the MCP tool index ([ab0e61c](https://github.com/simiancraft/google-mcp-suite/commit/ab0e61c5ff554d4f9dee5dc0520f0c460ccb6adf))
+
 ## [1.70.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.1...v1.70.0) (2026-12-18)
 
 ### Features
