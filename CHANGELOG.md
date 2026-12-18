@@ -1,3 +1,13 @@
+## [1.83.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.1...v1.83.0) (2026-12-18)
+
+### Features
+
+* **calendar:** support GA event creation inputs ([3e6b94c](https://github.com/simiancraft/google-mcp-suite/commit/3e6b94cf45ae2ae9839bd06f69e62e9ddf273b92))
+
+### Bug Fixes
+
+* **calendar:** default birthday events to private and free ([b737007](https://github.com/simiancraft/google-mcp-suite/commit/b7370075c2c8b83971c80c51c595b2dd40742b8e))
+
 ## [1.82.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.0...v1.82.1) (2026-12-18)
 
 ### Bug Fixes
