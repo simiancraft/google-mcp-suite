@@ -47,20 +47,17 @@ All nine account-settings methods accept the existing `gmail.settings.basic`
 scope, as listed in each method's Authorization scopes section (linked from
 CAPABILITIES.md). No scope expansion is needed. Unspecified enum sentinels are
 not exposed; unknown output enum values are dropped under the suite policy.
-The update methods are PUTs and the reference pages do not say what happens to
-omitted fields. Observed live on 2026-09-19: `update_vacation` sent with only
-`enableAutoReply` reset the stored subject and body, so the updates are
-described as full replacements. The five reads and the vacation round trip are
-live-verified; `update_imap`, `update_pop`, and `update_language` are covered
-by stub-client unit tests only.
 
-The four settings update pages specify HTTP PUT with the corresponding settings
-resource as the request body; neither those pages nor their resource pages
-specify what happens to omitted fields. Treat these calls as full replacements
-for safety: read the current settings first and send every field to keep. This
-is a conservative calling convention, not a documented claim that omitted
-fields are reset. Each operation links its update reference in CAPABILITIES.md;
-those pages link the corresponding resource definitions.
+The four settings updates are HTTP PUTs with the corresponding settings
+resource as the request body; neither the update pages nor their resource
+pages say what happens to omitted fields. For `update_vacation` it was observed
+live on 2026-09-19: a call sent with only `enableAutoReply` reset the stored
+subject and body. For `update_imap`, `update_pop`, and `update_language` it is
+unverified; they are covered by stub-client unit tests only, while the five
+reads and the vacation round trip are live-verified. All four are treated as
+full replacements: read the current settings first and send every field to
+keep. Each operation links its update reference in CAPABILITIES.md; those
+pages link the corresponding resource definitions.
 
 ### Extension beyond the documented projection
 
