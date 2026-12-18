@@ -15,13 +15,7 @@ export const schema = {
       .min(1)
       .refine(withinLimit, limitMessage)
       .describe('Plain text of the comment, up to 2048 UTF-8 bytes.'),
-    range: Range.safeExtend({
-      tabId: z
-        .string()
-        .min(1)
-        .optional()
-        .describe('Tab containing the range. Defaults to the first tab.'),
-    }).describe('The document range to anchor the comment to.'),
+    range: Range.describe('The document range to anchor the comment to.'),
     assigneeEmailAddress: z
       .string()
       .refine(withinLimit, limitMessage)
