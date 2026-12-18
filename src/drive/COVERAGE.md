@@ -2,13 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 39 operations across 11 Drive MCP tools and 28 REST methods.
+This server exposes 40 operations across 12 Drive MCP tools and 28 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 11 of 18)
+## Tools: the MCP toolset (`tools/`, 12 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -21,6 +21,7 @@ This server exposes 39 operations across 11 Drive MCP tools and 28 REST methods.
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
 | `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
+| `list_file_revisions` | `files.get` (download capability, head ID, and any ETag) and `revisions.list` (all pages) |
 | `add_comment_reply` | `replies.create` with `replyContent` as `content`, returning a Post |
 | `resolve_comment_thread` | `replies.create` with only a `resolve` or `reopen` action, returning an empty object |
 
@@ -72,6 +73,11 @@ its contracts through REST v3, which cannot do everything those backends do:
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
+- **`list_file_revisions`** follows every page token internally. The separate
+  `list_revisions` method returns one page per call. [REST](https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/list)
+  can omit older history. The tool uses the file download capability and treats
+  [unpinned earlier blob revisions](https://developers.google.com/workspace/drive/api/guides/manage-revisions)
+  as unavailable for download. It omits `fileEtag` when the file response lacks an ETag.
 - **Revision uploads target blobs only.** Drive REST v3 returns no ETag and
   ignores `If-Match` on media uploads. The tool refuses requests that supply
   `etag` before contacting Drive and never populates `fileEtag`.
