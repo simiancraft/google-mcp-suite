@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["gmail", "mcp", "live", "tests"],
+  "covered_paths": ["src/gmail/tools/mark_message_spam/", "src/gmail/tools/unmark_message_spam/", "src/gmail/tools/registry.ts", "src/gmail/operations.test.ts", "src/gmail/CAPABILITIES.md", "src/gmail/README.md", "README.md", "src/gmail/COVERAGE.md"],
+  "capture_commit": "155fee8fea091d8d811fcecfbec109b6cb7faaea",
+  "capture_method": "bun test src/gmail, bun test --coverage --coverage-reporter=lcov, service registry enumeration, in-memory MCP tools/list and tools/call, and Gmail messages.insert/get/delete on a dedicated test account",
+  "content_hash": "sha256:491f989b99f768d624f2037682d7c16d957040f2c8dda7955ccce84e15114d33"
+}

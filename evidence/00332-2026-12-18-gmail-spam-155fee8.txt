@@ -1,0 +1,110 @@
+155fee8fea091d8d811fcecfbec109b6cb7faaea
+1.4.4
+bun test src/gmail (excerpts)
+(pass) requires only a message ID for both message spam tools [0.22ms]
+
+src/gmail/service.test.ts:
+--
+src/gmail/tools/mark_message_spam/handler.test.ts:
+(pass) mark_message_spam modifies the message and returns an empty response [0.12ms]
+(pass) propagates a failed messages.modify request [0.04ms]
+--
+src/gmail/tools/unmark_message_spam/handler.test.ts:
+(pass) unmark_message_spam modifies the message and returns an empty response [0.08ms]
+(pass) propagates a failed messages.modify request [0.04ms]
+
+ 384 pass
+ 0 fail
+ 13379 expect() calls
+Ran 384 tests across 96 files. [1416.00ms]
+exit 0
+bun test --coverage --coverage-reporter=lcov
+
+ 1587 pass
+ 0 fail
+ 23667 expect() calls
+Ran 1587 tests across 365 files. [3.66s]
+exit 0
+Registry counts and MCP tools/list, followed by live calls and independent Gmail REST reads
+2026-12-18T15:57:41.947Z
+gmail 76
+calendar 33
+drive 39
+docs 48
+sheets 81
+suite 277
+tools/list 76
+{
+  "name": "mark_message_spam",
+  "description": "Mark a message as spam. Returns an empty object on success.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "description": "The ID of the message to mark as spam."
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/mark_message_spam"
+  }
+}
+{
+  "name": "unmark_message_spam",
+  "description": "Unmark a message as spam. Add the INBOX label separately to return it to the inbox. Returns an empty object on success.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "description": "The ID of the message to unmark as spam."
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unmark_message_spam"
+  }
+}
+insert 1a289df9a19b4d70
+get 1a289df9a19b4d70 ["INBOX"]
+tools/call mark_message_spam 1a289df9a19b4d70 {}
+get 1a289df9a19b4d70 ["SPAM"]
+tools/call unmark_message_spam 1a289df9a19b4d70 {}
+get 1a289df9a19b4d70 []
+delete 1a289df9a19b4d70 204
+get 1a289df9a19b4d70 404
