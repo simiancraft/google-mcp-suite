@@ -1,0 +1,68 @@
+1007bfdd75b7bb8ad9041a2fc0921556a1832194
+Fri Dec 18 12:01:45 UTC 2026
+Bun version
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1436 pass
+ 0 fail
+ 22232 expect() calls
+Ran 1436 tests across 347 files. [3.19s]
+$ bun test src/gmail (selected cases and totals)
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.26ms]
+(pass) advertises the shared draft fields and read-only listing hints [0.45ms]
+(pass) projectDraft > handles a missing message gracefully [0.10ms]
+(pass) projectDraft > only exposes raw MIME for RAW responses [0.02ms]
+src/gmail/methods/delete_draft/handler.test.ts:
+(pass) delete_draft > deletes the draft and confirms the id [0.15ms]
+src/gmail/methods/get_draft/handler.test.ts:
+(pass) get_draft > projects the draft [0.15ms]
+src/gmail/methods/send_draft/handler.test.ts:
+(pass) send_draft > sends the draft [0.12ms]
+src/gmail/methods/update_draft/handler.test.ts:
+(pass) update_draft > replaces the draft content and projects it [7.13ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.33ms]
+(pass) update_draft > reads attachments from disk into the MIME media [0.82ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [67.67ms]
+(pass) update_draft through the real Gmail client > uploads the message as multipart media with the draft metadata [5.49ms]
+(pass) update_draft through the real Gmail client > surfaces a 503 rather than resending the consumed body [4.18ms]
+src/gmail/tools/create_draft/handler.test.ts:
+(pass) create_draft > builds a MIME media, creates the draft, and projects it [0.52ms]
+(pass) create_draft > reads attachments from disk into the MIME media [0.67ms]
+(pass) create_draft > threads a reply: fetches the original for thread + In-Reply-To [0.33ms]
+(pass) create_draft > rejects oversize MIME before calling the compose endpoint [64.72ms]
+(pass) create_draft through the real Gmail client > uploads the message as multipart media with the thread metadata [6.75ms]
+(pass) create_draft through the real Gmail client > surfaces a 503 without sending the message again [4.13ms]
+src/gmail/tools/list_drafts/handler.test.ts:
+(pass) list_drafts > limits default to metadata even with extra REST fields [0.38ms]
+(pass) list_drafts > limits DRAFT_VIEW_UNSPECIFIED to metadata even with extra REST fields [0.06ms]
+(pass) list_drafts > limits DRAFT_VIEW_METADATA_ONLY to metadata even with extra REST fields [0.03ms]
+(pass) list_drafts > hydrates full content and forwards pagination and query [0.30ms]
+(pass) list_drafts > preserves an empty page token without inferring omissions from the estimate [0.05ms]
+(pass) list_drafts > rejects invalid views and page sizes [0.06ms]
+(pass) sends a draft unchanged, ignoring compose fields and signature [0.55ms]
+(pass) omits the view URL and labels for a sparse draft response [0.11ms]
+
+ 325 pass
+ 0 fail
+ 12762 expect() calls
+Ran 325 tests across 85 files. [1328.00ms]
+Installed Gmail REST response fields
+        drafts?: Schema$Draft[];
+        nextPageToken?: string | null;
+        resultSizeEstimate?: number | null;
+Live Gmail via service.operations, input and output parsed. Blank list view means omitted.
+IDs shown as SHA256 prefixes in order draft, thread, message
+list hints {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+upload thread present true
+create_draft  id,threadId,viewUrl b145eaef54d0 995a5ec3f140 
+list_drafts  bccRecipients,ccRecipients,date,id,threadId,toRecipients b145eaef54d0 995a5ec3f140 
+list_drafts DRAFT_VIEW_UNSPECIFIED bccRecipients,ccRecipients,date,id,threadId,toRecipients b145eaef54d0 995a5ec3f140 
+list_drafts DRAFT_VIEW_METADATA_ONLY bccRecipients,ccRecipients,date,id,threadId,toRecipients b145eaef54d0 995a5ec3f140 
+list_drafts DRAFT_VIEW_FULL bccRecipients,ccRecipients,date,htmlBody,id,labelIds,messageId,plaintextBody,sender,snippet,subject,threadId,toRecipients,viewUrl b145eaef54d0 995a5ec3f140 995a5ec3f140
+get_draft  bccRecipients,ccRecipients,date,htmlBody,id,labelIds,messageId,plaintextBody,sender,snippet,subject,threadId,toRecipients,viewUrl b145eaef54d0 995a5ec3f140 995a5ec3f140
+update_draft  bccRecipients,ccRecipients,date,htmlBody,id,labelIds,messageId,plaintextBody,sender,snippet,subject,threadId,toRecipients,viewUrl b145eaef54d0 995a5ec3f140 f4d0a3918f75
+get_draft  bccRecipients,ccRecipients,date,htmlBody,id,labelIds,messageId,plaintextBody,sender,snippet,subject,threadId,toRecipients,viewUrl b145eaef54d0 995a5ec3f140 f4d0a3918f75
+PASS create link, identical metadata, full equals get, updated content equals reread, no raw
+delete_draft  draftId   
+after deletion get_draft 404
