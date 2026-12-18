@@ -42,7 +42,6 @@ import { list_messages } from './list_messages/index.js';
 import { list_send_as } from './list_send_as/index.js';
 import { list_smime_info } from './list_smime_info/index.js';
 import { obliterate_cse_keypair } from './obliterate_cse_keypair/index.js';
-import { patch_cse_identity } from './patch_cse_identity/index.js';
 import { send_draft } from './send_draft/index.js';
 import { send_message } from './send_message/index.js';
 import { set_default_smime_info } from './set_default_smime_info/index.js';
@@ -50,6 +49,7 @@ import { trash_message } from './trash_message/index.js';
 import { trash_thread } from './trash_thread/index.js';
 import { untrash_message } from './untrash_message/index.js';
 import { untrash_thread } from './untrash_thread/index.js';
+import { update_cse_identity } from './update_cse_identity/index.js';
 import { update_draft } from './update_draft/index.js';
 import { update_imap } from './update_imap/index.js';
 import { update_label } from './update_label/index.js';
@@ -76,7 +76,7 @@ export const methods = {
   create_cse_identity,
   get_cse_identity,
   list_cse_identities,
-  patch_cse_identity,
+  update_cse_identity,
   delete_cse_identity,
   create_cse_keypair,
   get_cse_keypair,

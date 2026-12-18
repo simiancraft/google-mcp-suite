@@ -32,7 +32,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | users | `get_profile` |
 | history | `list_history` |
 | sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `insert_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
-| cse.identities | `create_cse_identity`, `get_cse_identity`, `list_cse_identities`, `patch_cse_identity`, `delete_cse_identity` ⚠️ |
+| cse.identities | `create_cse_identity`, `get_cse_identity`, `list_cse_identities`, `update_cse_identity`, `delete_cse_identity` ⚠️ |
 | cse.keypairs | `create_cse_keypair`, `get_cse_keypair`, `list_cse_keypairs`, `enable_cse_keypair`, `disable_cse_keypair` ⚠️, `obliterate_cse_keypair` ⚠️ |
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |

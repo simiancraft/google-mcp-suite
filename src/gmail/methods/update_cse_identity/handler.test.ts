@@ -23,7 +23,7 @@ function fakeGmail(
   } as unknown as gmail_v1.Gmail;
 }
 
-describe('patch_cse_identity', () => {
+describe('update_cse_identity', () => {
   it('passes exact account parameters and projects documented output', async () => {
     const captured: { params?: gmail_v1.Params$Resource$Users$Settings$Cse$Identities$Patch } = {};
     const result = await handler(
