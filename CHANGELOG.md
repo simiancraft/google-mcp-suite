@@ -1,3 +1,20 @@
+## [1.24.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.23.0...v1.24.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add send-as and forwarding-address methods ([22d3217](https://github.com/simiancraft/google-mcp-suite/commit/22d32170660e10acc163adad742f6a150828bc04))
+
+### Bug Fixes
+
+* **gmail:** drop the send-as PUT and name the patch update_send_as ([cf27aff](https://github.com/simiancraft/google-mcp-suite/commit/cf27aff54b758748f489edcd78704cf1cf8501c1))
+
+### Documentation
+
+* **auth:** name the send-as and forwarding-address uses of settings.basic ([d9d1f1c](https://github.com/simiancraft/google-mcp-suite/commit/d9d1f1c77e751a33b07ff935e5d29b458cbe6be5))
+* **gmail:** list only REST methods in the never-offered table ([3a84b0e](https://github.com/simiancraft/google-mcp-suite/commit/3a84b0eda597f1dc641b888e3471606046262e67))
+* **gmail:** source SendAs and ForwardingAddress TSDoc from the guides glossary ([d66fb52](https://github.com/simiancraft/google-mcp-suite/commit/d66fb52f97ee0e32ed9f564f2c180bc2d9360e66))
+* write the REST-verb method-naming rules into EXTENDING ([5a9c8ed](https://github.com/simiancraft/google-mcp-suite/commit/5a9c8ed452e222f5e7d5d4cdf9d122b3b00faa6b))
+
 ## [1.23.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.22.1...v1.23.0) (2026-12-18)
 
 ### Features
