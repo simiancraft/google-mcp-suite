@@ -1,0 +1,66 @@
+87d8195530f3ffb4aaf936a7a697306ef54b7ad3
+PASS README.md -> ADOPTING.md#check-who-runs-the-agent (line 14)
+PASS ADOPTING.md -> PROVISIONING.md#choose-a-workspace-quota-tier (line 35)
+PASS PROVISIONING.md -> ADOPTING.md#check-who-runs-the-agent (line 14)
+README.md 38-38
+Starting **February 1, 2027**, external AI agents must use Google Workspace MCP servers or `gwscli` to obtain Workspace data. [Check whether your agent can use this suite’s REST access](./ADOPTING.md#check-who-runs-the-agent).
+ADOPTING.md 14-36
+## Check who runs the agent
+
+The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools/)
+takes effect **February 1, 2027**. It requires Google-provided MCP access for
+AI-driven tools. This suite speaks MCP to your agent but calls Google’s REST
+APIs with your OAuth client. Even operations modeled on Google’s MCP tools
+take that REST path.
+
+Google’s [usage tier guide](https://developers.google.com/workspace/guides/quota-usage-tiers)
+distinguishes two cases:
+
+- **Internal use.** If your organization runs its own agent solely for its
+  own users, the guide allows continued REST access. For higher quotas,
+  check the [internal-use exception](./PROVISIONING.md#choose-a-workspace-quota-tier).
+- **External use.** If you serve outside customers or a third party runs
+  the agent or its orchestration software, plan to use Google Workspace MCP
+  servers or `gwscli` by that date. Direct REST calls remain capped at Standard
+  Tier quotas even on the Scaled Tier. Staying below the cap does not satisfy
+  the MCP requirement.
+
+Running the suite locally with your own credentials alone does not establish
+internal use. If the distinction is unclear, confirm eligibility with Google
+before replacing a connector.
+PROVISIONING.md 35-53
+## Choose a Workspace quota tier
+
+Before creating the OAuth client, [check who runs the agent](./ADOPTING.md#check-who-runs-the-agent).
+The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools/)
+takes effect **February 1, 2027**. This suite calls REST directly.
+
+- **An in-house agent serving only your Workspace organization** can keep
+  using REST under Google’s [usage tier guide](https://developers.google.com/workspace/guides/quota-usage-tiers).
+  Stay on the default Standard Tier if its limits suffice. For higher project
+  quotas without billing, have a Workspace super administrator attest to the
+  **internal-use exception**, then request an increase. For this suite, use
+  an Internal OAuth audience with no external consent screen or external
+  clients. The project must not share API access directly with third-party
+  services. The External setup in Phase 4 is ineligible.
+- **A customer-facing or third-party-operated agent** must switch to Google
+  Workspace MCP servers or `gwscli` by that date. External agents calling REST
+  directly face Standard Tier limits regardless of enrollment. For higher
+  quotas on Google’s MCP servers, link a Cloud Billing account, enroll in the
+  **Scaled Tier**, and request an increase.
+PROVISIONING.md 136-141
+## Phase 4: configure the consent screen
+
+If this is a brand-new project you will first be prompted to configure the consent
+screen. Set the app name, support email, and developer email. Choose **Internal**
+for the internal-use exception or **External** for the personal/dev setup below.
+Then:
+PROVISIONING.md 192-194
+### Add test users, and stay in Testing
+
+Skip this subsection for an Internal audience.
+src/gmail/service.ts 20-21
+  operations: mergeOperations(tools, methods),
+  client: async (account) => gmail({ version: 'v1', auth: await authorizedClient(account) }),
+src/gmail/tools/label_message/handler.ts 9-9
+  const { data } = await gmail.users.messages.modify({

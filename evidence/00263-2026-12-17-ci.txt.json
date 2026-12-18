@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "src/"
+  ],
+  "capture_commit": "87d8195530f3ffb4aaf936a7a697306ef54b7ad3",
+  "capture_method": "bun install --frozen-lockfile && bun run check && bun run lint && bun run build && bun run typecheck && bun test --coverage --coverage-reporter=lcov && bun run check:knip",
+  "content_hash": "sha256:9b61ba38dd4cc24b2f315c96c9f0fd85c95bd96d07e6cb252f56b242fcae6603"
+}

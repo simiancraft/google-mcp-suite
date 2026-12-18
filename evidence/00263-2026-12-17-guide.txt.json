@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "PROVISIONING.md",
+    "src/gmail/service.ts",
+    "src/gmail/tools/label_message/handler.ts"
+  ],
+  "capture_commit": "87d8195530f3ffb4aaf936a7a697306ef54b7ad3",
+  "capture_method": "Follow the three relative links, match each fragment to its heading, and inspect the numbered excerpts.",
+  "content_hash": "sha256:6ad11a48dce8e895f5ac46e47cda9fba72650ad0afe8a3a872cc59ba68fad6cd"
+}
