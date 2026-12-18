@@ -11,10 +11,12 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-41 operations cover document reads and creation (`get_document`,
+42 operations cover document reads and creation (`get_document`,
 `create_document`) and edits through `documents.batchUpdate`. You can edit
-text, insert person and rich-link smart chips, apply styles, update named styles, change page and section layout, manage tabs, tables, and named
-ranges, and work with headers, footers, footnotes, and images.
+text, insert dates, and add person and rich-link smart chips. You can also
+apply styles, update named styles, change page and section layout, manage
+tabs, tables, and named ranges, and work with headers, footers, footnotes,
+and images.
 
 Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to

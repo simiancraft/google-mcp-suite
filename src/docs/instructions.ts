@@ -25,6 +25,8 @@ export const instructions =
   'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
   'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
   'to a segment. Omit both to append to the body. ' +
+  'insert_date takes dateElementProperties.timestamp in UTC. Use timeZoneId inside dateElementProperties for local display. ' +
+  'Supply an index inside a paragraph or omit it to append to the body, header, or footer selected by segmentId. ' +
   'insert_text with no index appends at the end of the ' +
   'body, and body content starts at index 1. Ranges, locations, and ' +
   'insert_text take an optional segmentId (a headerId, footerId, or ' +

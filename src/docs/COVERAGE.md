@@ -11,24 +11,20 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 41)
+## Methods: REST reference (`methods/`, 42)
 
-The API has 3 methods; the third, `documents.batchUpdate`, is a union of 40
-request types (per the Discovery doc; the reference page previews comment and
-suggestion requests beyond it) and **is the entire editing surface**, so
-unlike Sheets it cannot be deferred whole. The shipped posture: curated
-request types as first-class operations, each wrapping `batchUpdate` with
-exactly one request (`lib/batch.ts` is the shared wrapper): the three tab operations, the text-editing
-trio, the two smart chip insertions, the styling five, the document-and-section-layout three, the table
-eleven, the named-range three, the header-and-footer four, and the
-break-footnote-and-object five.
+The server exposes `documents.get` and `documents.create` directly and
+wraps 40 request types from `documents.batchUpdate` as separate operations.
+Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
+The Google client also defines comment, suggestion, and dropdown requests
+outside this set.
 
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
-| documents.batchUpdate (text editing) | `insert_text`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
+| documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
 | documents.batchUpdate (document and section layout) | `update_document_style`, `insert_section_break`, `update_section_style` |
 | documents.batchUpdate (tables) | `insert_table`, `insert_table_row`, `insert_table_column`, `delete_table_row` ⚠️, `delete_table_column` ⚠️, `update_table_row_style`, `update_table_column_properties`, `update_table_cell_style`, `merge_table_cells` ⚠️, `unmerge_table_cells` ⚠️, `pin_table_header_rows` |
@@ -111,8 +107,8 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **The remaining `batchUpdate` request type** is `insertDate` (issue #35).
-  `writeControl` (optimistic concurrency) and text tab stops ride with it.
+- **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
+  for reading only. No batch request sets tab stops (issue #251).
 - **Tabs and the rest of the recursive document tree.** `get_document` returns
   the legacy single-tab body view and omits `includeTabsContent` on
   `documents.get`. Tab management and `update_named_style` support tab IDs.
@@ -120,8 +116,8 @@ content).
   and positioned objects but includes table cell trees, headers, footers,
   and footnotes. Ranges and locations carry `segmentId`, so writes can
   address a header, footer, or footnote segment (whose content starts at
-  index 0). `insert_table` supports indexed insertion and appending in
-  the body, headers, and footers. A leading newline puts the table one
+  index 0). `insert_date` and `insert_table` support indexed insertion and
+  appending in the body, headers, and footers. A leading newline puts the table one
   index past the insertion point. Issue #36. The `tabsCriteria` on
   the named-range requests and the `tabId` on the image and
   positioned-object requests ride with the same tab work.
@@ -130,8 +126,8 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Curated `batchUpdate` expansion** (the remaining request type,
-  write control, and the ambiguous section fields): issue #35.
+- **Additional `batchUpdate` fields** include `writeControl` for optimistic
+  concurrency and the section fields tracked in issue #35.
 - **Rich document structure in reads** (tabs, styles, and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
