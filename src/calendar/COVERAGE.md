@@ -23,6 +23,38 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
+### Scheduling with `suggest_time`
+
+The [GA tool](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/suggest_time)
+excludes inaccessible attendees and lists them in `omittedAttendees`. We
+retain the all-attendee contract because existing callers can act on
+`timeSlots` alone and would silently schedule around only part of the group.
+A missing calendar or a nonempty calendar error list fails the whole call,
+naming the affected IDs. This also applies when no calendars are readable.
+There is no partial success or `omittedAttendees` field. A failure says
+nothing about whether those attendees are free or busy.
+
+On success, slots avoid the reported busy periods across all requested
+calendars. An error-free calendar with an empty or absent busy list reports
+no conflicts. Only intervals with both bounds participate. An empty slot
+list means no slot fit the window and preferences.
+
+The request fields, required inputs, preference fields, and four annotation
+hints match GA. The local computation has these constraints.
+
+- Use ISO 8601 bounds with an explicit offset or `Z`. We pass the bounds
+  straight to REST and scan absolute instants locally. We do not resolve
+  offsetless times in the user's account zone. The optional IANA `timeZone`
+  governs preference checks and defaults to UTC to avoid a settings lookup.
+- The scan emits consecutive slots of exactly `durationMinutes` (default 30)
+  to fit as many meetings as possible in each gap. Duration and `pageSize`
+  must be positive for progress and a useful result. The page defaults to
+  five slots and caps at 50 to bound output.
+- We retain GA's deprecated `startTime`, `endTime`, and `durationMinutes`
+  for existing callers. The scan produces timed UTC instants only, so we
+  keep one representation of each bound instead of duplicating it in GA's
+  nested `start` and `end` objects.
+
 ## Methods: REST reference (`methods/`, 25)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
@@ -96,11 +128,26 @@ Manage Calendars privilege.
 
 ## The MCP Event projection and its gap-filler
 
-The MCP toolset defines a lossy Event projection, which the tools return
-verbatim: `conferenceData` collapses to a `conferenceUrl` string, attendee
-`optional` is renamed `optionalAttendee`, `reminders.overrides` surfaces as
-`overrideReminders`, and etag, sequence, iCalUID, extendedProperties,
-attachments, and the guest-permission flags are omitted. Because `etag` is
+Six tools and four methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
+The projection groups conference entry points and guest permissions, keeps
+attachment URLs and titles, and maps working locations to the MCP names.
+Attachments without a required URL are skipped. Phone numbers come from
+the dial-in URI. Toll status is absent without a recognized toll feature.
+Attendee `optional` becomes `optionalAttendee`. Reminder overrides and
+`useDefaultReminders` are independent, so explicit false survives even
+without overrides. Missing values stay absent on sparse or cancelled events.
+
+For existing callers, `conferenceUrl` mirrors the video URI (including the
+legacy `hangoutLink` fallback), `transparency` remains alongside
+`availability` (opaque means busy, transparent means free), and `eventType`
+retains its REST spelling. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
+only supplies `eventLabelId`, retained alongside `label.id`. The label name
+and required background color need a separate calendar lookup, so the
+output allows an ID alone. REST supplies neither the linked `taskId` nor
+the working location's own `timeZone`. Both stay absent.
+
+The projection omits etag, sequence, iCalUID, and extendedProperties.
+Because `etag` is
 omitted, the read-modify-write paths (`update_event` attendee deltas,
 `respond_to_event`) carry no `If-Match` concurrency guard; a lost update is
 possible under concurrent edits, an accepted simplification for a single-agent

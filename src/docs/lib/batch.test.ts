@@ -37,17 +37,49 @@ describe('applyUpdate', () => {
     expect(result.documentId).toBe('D1');
     expect(result.revisionId).toBe('rev-2');
     expect(result.reply).toEqual({});
+    expect(result.suggestionResponse).toBeUndefined();
+  });
+
+  it('projects all five suggestion lists alongside the first reply', async () => {
+    const outcome = {
+      createdSuggestionIds: ['s2', 's1'],
+      updatedSummarySuggestionIds: ['s3'],
+      deletedSuggestionIds: ['s4'],
+      acceptedSuggestionIds: ['s5'],
+      rejectedSuggestionIds: ['s6'],
+    };
+    const reply = { createHeader: { headerId: 'h1' } };
+    const result = await applyUpdate(
+      fakeDocs({}, { replies: [reply], suggestionResponses: [outcome, {}] }),
+      { documentId: 'D1' },
+      { createHeader: { type: 'DEFAULT' } },
+    );
+    expect(result.reply).toEqual(reply);
+    expect(result.suggestionResponse).toStrictEqual(outcome);
+  });
+
+  it('preserves empty outcomes and lists independently of replies', async () => {
+    for (const outcome of [{}, { createdSuggestionIds: [] }]) {
+      const result = await applyUpdate(
+        fakeDocs({}, { suggestionResponses: [outcome] }),
+        { documentId: 'D1' },
+        { insertText: { endOfSegmentLocation: {}, text: 'hi' } },
+      );
+      expect(result.reply).toBeUndefined();
+      expect(result.suggestionResponse).toEqual(outcome);
+    }
   });
 
   it('falls back to the requested id and omits an unreported revision', async () => {
     const captured: Captured = {};
     const result = await applyUpdate(
-      fakeDocs(captured, {}),
+      fakeDocs(captured, { suggestionResponses: [] }),
       { documentId: 'D9' },
       {
         deleteContentRange: { range: { startIndex: 1, endIndex: 2 } },
       },
     );
+    expect(result.suggestionResponse).toBeUndefined();
     expect(result.documentId).toBe('D9');
     expect(result.revisionId).toBeUndefined();
     expect(result.reply).toBeUndefined();

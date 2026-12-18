@@ -11,12 +11,12 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { textStyle = {} } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     updateTextStyle: {
       range: range(args.range),
       textStyle: toTextStyle(textStyle),
       fields: styleMask(textStyle, args.resetFields),
     },
   });
-  return { documentId, revisionId };
+  return receipt;
 }

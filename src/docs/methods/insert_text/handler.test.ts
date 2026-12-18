@@ -41,8 +41,13 @@ describe('insert_text', () => {
 
   it('appends at the end of the body when no index is given', async () => {
     const captured: Captured = {};
+    const suggestionResponse = { createdSuggestionIds: ['s1'], deletedSuggestionIds: [] };
     const result = await handler(
-      fakeDocs(captured, { documentId: 'D1', writeControl: { requiredRevisionId: 'rev-2' } }),
+      fakeDocs(captured, {
+        documentId: 'D1',
+        suggestionResponses: [suggestionResponse],
+        writeControl: { requiredRevisionId: 'rev-2' },
+      }),
       { documentId: 'D1', text: 'Hello.\n' },
     );
     expect(captured.params).toEqual({
@@ -51,8 +56,11 @@ describe('insert_text', () => {
         requests: [{ insertText: { endOfSegmentLocation: {}, text: 'Hello.\n' } }],
       },
     });
-    expect(result).toEqual({ documentId: 'D1', revisionId: 'rev-2' });
-    expect(() => schema.output.parse(result)).not.toThrow();
+    expect(schema.output.parse(result)).toEqual({
+      documentId: 'D1',
+      revisionId: 'rev-2',
+      suggestionResponse,
+    });
   });
 
   it('inserts at an explicit index', async () => {

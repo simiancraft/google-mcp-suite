@@ -10,11 +10,11 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { dateElementProperties } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     insertDate: {
       dateElementProperties: forGoogle(dateElementProperties),
       ...insertion(args),
     },
   });
-  return { documentId, revisionId };
+  return receipt;
 }

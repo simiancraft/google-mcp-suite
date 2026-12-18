@@ -54,8 +54,7 @@ describe('insert_message', () => {
       id: 'message-1',
       snippet: 'hello',
       subject: 'Imported',
-      toRecipients: [],
-      ccRecipients: [],
+      viewUrl: 'https://mail.google.com/mail/#all/message-1',
     });
     expect(() => schema.output.parse(result)).not.toThrow();
     expect(JSON.stringify(result)).not.toContain('write-only');
@@ -74,8 +73,6 @@ describe('insert_message', () => {
       });
       expect(JSON.parse(JSON.stringify(result))).toEqual({
         id: '',
-        toRecipients: [],
-        ccRecipients: [],
       });
       expect(() => schema.output.parse(result)).not.toThrow();
     }

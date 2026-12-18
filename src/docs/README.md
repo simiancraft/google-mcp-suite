@@ -1,9 +1,7 @@
 # Docs server
 
-Like [Sheets](../sheets/README.md), the Docs server is **methods-only**.
-Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
-every operation from the REST reference through the `methods/` registry.
-Otherwise it is the same canary shape proven by
+The Docs server combines Google's MCP tool `read_doc` with 46 REST methods.
+It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
 the shared [`lib`](../lib) and served by `server()` over an
@@ -11,19 +9,40 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-42 operations cover document reads and creation (`get_document`,
+47 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
 tabs, tables, and named ranges, and work with headers, footers, footnotes,
 and images.
 
+Use `read_doc` with a `documentId` for document JSON under `content`, including
+all tabs. Set `commentsIncluded` to `true` to include Drive comment threads
+in `content.comments`. False or omitted skips the Drive read.
+
 Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to
 `update_document_tab_properties`. `delete_tab` removes the tab and its children.
 
-`get_document` reads the first tab. Edits by range or location default to that tab. To target
-another tab, include `tabId` inside the range or location, including
+`get_document` reads the first tab by default. Set `includeTabsContent` to
+`true` to read the ordered `tabs` tree. Follow `childTabs` recursively and
+read each tab's body and segments under `documentTab`.
+
+Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
+paragraph keeps its flattened `text` and exposes `paragraphStyle` and
+`textRuns`. Use each run's UTF-16 range to target its `content`. A missing
+`textStyle` means Docs supplied no run formatting.
+
+With `includeTabsContent` enabled, each tab's `documentTab.dropdownDefinitions`
+maps definition IDs to titles, options, and suggested property changes.
+Use `create_dropdown_definition` with 2 to 50 options. Pass its
+`dropdownDefinitionId` to `update_dropdown_definition_properties` or
+`delete_dropdown_definition`. Use the same `tabId` throughout (default first tab).
+To change options, supply the complete list and use `selectedOptionIdReplacements`
+to map removed selections to surviving option IDs.
+
+Edits by range or location default to the first tab. To target another tab,
+set `tabId` inside the range or location, including
 `tableStartLocation` and `endOfSegmentLocation`. For methods with an optional
 `index`, pass `tabId` alongside `documentId` even when appending. For example,
 `insert_text` with `{"documentId":"D","tabId":"t.2","text":"Notes"}` appends
@@ -44,6 +63,10 @@ with the document ID and range to remove a hyperlink. Add `"textStyle": {"bold":
 to turn off bold in the same edit. Omit a field from both to leave it out
 of the update mask. Set or reset at least one field and name each field only once.
 
+Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
+statuses, summaries, head posts, and ordered replies. The `suggestions` array
+is empty when Docs returns no threads.
+
 Use `suggestionsViewMode` on `get_document` to show suggestions inline or
 preview the document with all suggestions accepted or rejected. Omit it to
 use Google's default for your access level.
@@ -54,38 +77,53 @@ Preview indices can differ, and indices shift on every edit.
 
 Replaced and deleted text is unrecoverable through the API (the MCP `destructiveHint`
 marks both), and document deletion is Drive's `files.delete`, not part of
-this surface. For limits on reading tabs, table cells, and styles,
+this surface. For details on reading tabs, table cells, and styles,
 see [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
-[`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the registry with
+[`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from both registries with
 `bun run capabilities`. An MCP client discovers the live surface, with input
 and output JSON Schema, from the server's `tools/list`.
 
-## Revision controls
+## Edit receipts
 
-Every curated edit accepts an optional `writeControl`. Use the `revisionId`
-from `get_document` or a previous edit. Choose one mode.
+Each curated edit returns the `documentId` and, when supplied, the post-write
+`revisionId`. If Docs reports a suggestion outcome for the request, the receipt
+also includes `suggestionResponse` alongside any edit-specific fields such as
+`headerId`. Its optional lists are `createdSuggestionIds`,
+`updatedSummarySuggestionIds`, `deletedSuggestionIds`, `acceptedSuggestionIds`,
+and `rejectedSuggestionIds`. An empty list stays empty. An omitted list means
+Docs did not report it.
+
+## Write modes and revision controls
+
+Every curated edit accepts an optional `writeControl`. Pass
+`{"writeControl":{"writeMode":"SUGGEST"}}` to propose changes. Omitting
+`writeMode` or setting it to `EDIT` or `WRITE_MODE_UNSPECIFIED` applies normal edits.
+
+With or without a write mode, you can supply one revision ID in the same
+`writeControl` object. Use the `revisionId` from `get_document` or a previous edit.
 
 - `{"writeControl":{"requiredRevisionId":"rev-1"}}` rejects the edit if the
   document has changed. Use this when indices depend on what you read.
 - `{"writeControl":{"targetRevisionId":"rev-1"}}` lets Docs merge your edit
   with intervening changes. Docs can reject a target that is too old.
 
-Omit `writeControl` to edit the latest revision. If Docs rejects a revision,
+Omit both revision IDs to edit the latest revision. If Docs rejects a revision,
 read the document again and recompute any ranges before retrying.
 
 ## Layout (`src/docs/`)
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
+tools/          # MCP tool registry and read_doc
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Document, Range, ...)
 lib/            # projections (document) + the single batchUpdate wrapper (batch)
 ```
 
-There is no `tools/` folder by construction; see
+For the split between tools and methods, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account
 is authorized once for the front-loaded union in [`auth`](../auth)
 (`config.ts` `SCOPES`).

@@ -1,4 +1,4 @@
-import { describe } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 10, methods: 57 },
+    counts: { tools: 15, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -58,6 +58,7 @@ describe('gmail operations', () => {
       'delete_smime_info',
       'delete_thread',
       'disable_cse_keypair',
+      'mark_thread_spam',
       'obliterate_cse_keypair',
       'send_draft',
       'send_message',
@@ -69,7 +70,7 @@ describe('gmail operations', () => {
       'update_pop',
       'update_vacation',
     ],
-    openWorld: ['send_draft', 'send_message', 'update_vacation'],
+    openWorld: ['forward', 'reply', 'send_draft', 'send_message', 'update_vacation'],
     nonIdempotent: [
       'add_smime_info',
       'create_cse_identity',
@@ -77,10 +78,42 @@ describe('gmail operations', () => {
       'create_draft',
       'create_filter',
       'create_label',
+      'forward',
       'import_message',
       'insert_message',
+      'reply',
       'send_draft',
       'send_message',
     ],
   });
+});
+
+it('advertises optional GA message fields on get_thread', () => {
+  const message = tools.get_thread.schema.output.shape.messages.element;
+  const fields = {
+    bccRecipients: [{ address: 'b@example.com' }],
+    attachments: [{ id: 'A', mimeType: 'image/png', filename: '', partId: '0' }],
+    labelIds: [],
+    raw: '',
+    threadId: 'T',
+    internalDate: '0',
+    sizeEstimate: 0,
+    viewUrl: 'https://mail.google.com/mail/#all/M',
+    addressDisplayNames: [{ emailAddress: 'b@example.com', displayName: 'Bob' }],
+    originalMessageId: 'original',
+  };
+  expect(message.parse({ id: 'M' })).toEqual({ id: 'M' });
+  expect(message.parse({ id: 'M', ...fields })).toEqual({ id: 'M', ...fields });
+  expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
+});
+
+it('advertises empty outputs for label and unlabel operations', () => {
+  for (const tool of [
+    tools.label_message,
+    tools.unlabel_message,
+    tools.label_thread,
+    tools.unlabel_thread,
+  ]) {
+    expect(Object.keys(tool.schema.output.shape)).toEqual([]);
+  }
 });

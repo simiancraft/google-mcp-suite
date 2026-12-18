@@ -11,7 +11,9 @@ import {
 
 export const instructions =
   identityInstructions('Google account') +
-  vocabularyInstructions({ restOnly: 'Docs' }) +
+  vocabularyInstructions({ tools: 'read_doc', methods: 'get_document and edits' }) +
+  'Use read_doc for document JSON across all tabs. Set commentsIncluded to true for comments in content.comments. ' +
+  'Use get_document_suggestions with documentId for suggestion IDs, statuses, summaries, head posts, and replies. ' +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
   'ranges. Before computing ranges for insert_text or delete_content_range, ' +
@@ -20,12 +22,18 @@ export const instructions =
   'Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'Set writeControl.writeMode to SUGGEST to propose changes. EDIT, WRITE_MODE_UNSPECIFIED, ' +
+  'and omission apply normal edits. You can combine either revision control with a write mode. ' +
   'For edits, pass the revisionId from get_document as writeControl.requiredRevisionId ' +
   'to reject stale edits, or as writeControl.targetRevisionId to let Docs merge ' +
-  'intervening changes since a recent revision. Omit writeControl to edit the latest revision. ' +
+  'intervening changes since a recent revision. Omit both revision IDs to edit the latest revision. ' +
   'Use the tabId from add_document_tab with update_document_tab_properties ' +
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
-  'get_document reads the first tab. Ranges and locations default to the first tab. ' +
+  'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
+  'childTabs with tabId, title, and indexed content under documentTab. ' +
+  'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
+  'with update_dropdown_definition_properties or delete_dropdown_definition on the same tabId (default first tab). ' +
+  'Ranges and locations default to the first tab. ' +
   'Set tabId inside the range, tableStartLocation, location, or endOfSegmentLocation. ' +
   'For inserts with an optional index, pass tabId alongside documentId even when appending. ' +
   'create_header and create_footer require sectionBreakIndex with tabId. ' +
