@@ -1,3 +1,9 @@
+## [1.25.4](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.3...v1.25.4) (2026-12-18)
+
+### Documentation
+
+* explain the Workspace MCP requirement and REST quota limits ([2ea3d8c](https://github.com/simiancraft/google-mcp-suite/commit/2ea3d8c31d9d030b8b46fcd5a75b4279f562d3a0))
+
 ## [1.25.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.2...v1.25.3) (2026-12-18)
 
 ### Bug Fixes
