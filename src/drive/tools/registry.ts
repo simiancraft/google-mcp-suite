@@ -8,6 +8,7 @@ import { get_file_permissions } from './get_file_permissions/index.js';
 import { list_recent_files } from './list_recent_files/index.js';
 import { read_file_content } from './read_file_content/index.js';
 import { search_files } from './search_files/index.js';
+import { upload_file_revision } from './upload_file_revision/index.js';
 
 /**
  * The tool registry: keys are the wire tool names, mirroring Google's Drive
@@ -23,4 +24,5 @@ export const tools = {
   download_file_content,
   create_file,
   copy_file,
+  upload_file_revision,
 } satisfies Record<string, AnyOperation<drive_v3.Drive>>;

@@ -2,15 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-Drive is MCP-supported: Google publishes a toolset reference (8 tools), and
-this server transcribes all 8, plus 27 REST methods the toolset omits; 35
-operations total.
+This server exposes 36 operations across 9 Drive MCP tools and 27 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 8 of 8)
+## Tools: the MCP toolset (`tools/`, 9 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -22,12 +20,10 @@ operations total.
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
+| `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
 
-Tool annotations are transcribed verbatim from the MCP pages, which makes
-`create_file` and `copy_file` the first **open-world** pair published on
-Google's own MCP pages (`openWorldHint: true`, verified against the raw HTML
-on 2026-06-10); Gmail's sends carry the hint by rubric, and everything else
-here is closed-world.
+The MCP pages mark `create_file`, `copy_file`, and `upload_file_revision`
+as open-world. Revision uploads are also destructive and non-idempotent.
 
 ### Divergences from the hosted toolset, by necessity
 
@@ -47,10 +43,14 @@ its contracts through REST v3, which cannot do everything those backends do:
   download as UTF-8. The hosted toolset's PDF/Office/image text extraction
   has no REST equivalent, so those types are refused with guidance toward
   `download_file_content`.
-- **Both content tools are capped.** Blob transfers over 25 MiB decoded
-  (the suite's base64-in-JSON ceiling, Gmail's attachment maximum) are
-  refused with an error citing #38 rather than degraded; `read_file_content`
-  and `download_file_content` enforce the same ceiling.
+- **Blob transfers are capped.** `read_file_content`, `download_file_content`,
+  and `upload_file_revision` refuse transfers over 25 MiB decoded with an
+  error citing #38.
+- **Revision uploads target blobs only.** Drive REST v3 returns no ETag and
+  ignores `If-Match` on media uploads. The tool refuses requests that supply
+  `etag` before contacting Drive and never populates `fileEtag`.
+  Drive only supports revision publishing for
+  editor files, so blob revisions omit `publishMetadata`.
 - **`create_file`'s deprecated parameters** (`mimeType`, `content`,
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
@@ -103,7 +103,7 @@ own output.
 ## Deferred (issues)
 
 - **#38 media beyond the toolset's base64 boundary**: content updates
-  (`files.update` media), `files.download` + `operations.get` (long-running
+  beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
   downloads for video and large blobs), resumable uploads, direct
   `files.export`.
 - **#39 sharing writes**: `permissions.create/update/delete/get/list`; the
