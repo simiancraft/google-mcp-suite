@@ -45,14 +45,32 @@ its contracts through REST v3, which cannot do everything those backends do:
   exposes no Chat space resource name. The output schema accepts it, and the
   field mask requests the other eight fields. The tool returns `pendingOwner`
   only when true and an empty `permissions` array when there are no grants.
-- **The query language is translated.** `search_files` documents `title`,
-  `parentId = 'x'`, and `owner = 'me'` terms that v3 spells `name`,
-  `'x' in parents`, and `'me' in owners`. `lib/query.ts` tokenizes quoted
-  values first and maps the terms; everything else passes through verbatim.
-- **`contentSnippet` is never populated.** REST v3 serves no content
-  snippets, so the field stays in the `File` entity (schema-faithful to the
-  MCP pages) but is always absent, and `excludeContentSnippets` is accepted
-  with nothing to exclude; both `.describe()` texts say so.
+- **[Search](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/search_files).**
+  The optional string `query` defaults to non-trashed files. We add
+  `trashed = false` unless the caller supplies a trash predicate. The tokenizer
+  preserves quoted values and maps `title`, `parentId`, and `owner` to `name`,
+  membership in `parents`, and membership in `owners`. Other terms pass through
+  to [REST search](https://developers.google.com/workspace/drive/api/guides/ref-search-terms).
+  REST may reject hosted predicates such as `ancestors`, `creator`, `sharedFrom`,
+  `sharedTo`, `folderProperties`, `followUp`, and the `anyone`, `domain`, or
+  `external` visibility values. Filtering one page locally would miss matches.
+  Optional `orderBy` accepts one `modifiedTime` or `viewedByMeTime` clause,
+  descending by default. Empty or absent uses [REST ordering](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list)
+  because REST has no relevance key to guarantee hosted ranking.
+- **[Recent files](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_recent_files).**
+  Missing or unrecognized `orderBy` strings use recency. The page size defaults
+  to 10. Both lists take optional integer `pageSize` and string `pageToken`,
+  return a `files` array (empty when absent), and forward `nextPageToken` when present.
+- **[File metadata](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata)**
+  requires a string `fileId` and returns the same File used in both lists.
+  Only metadata and search take the optional boolean `includeRichMetadata`.
+  When true, the mask adds the owner display name and last editor name and
+  email. See the shared File table below for unavailable `visibility`,
+  `lastCommentedTime`, and metadata-only `publishMetadata`.
+- All three accept optional booleans `includeExternalityState` and
+  `excludeContentSnippets` and the five-value `snippetVerbosity` enum.
+  Explicit verbosity conflicts with snippet exclusion. REST supplies neither
+  snippets nor externality classification, so those outputs remain absent.
 - **`read_file_content` uses REST text exports.** Docs and Slides export as
   plain text and Sheets as CSV (first sheet only). Text-like blobs (text,
   JSON, XML, and SVG) download as UTF-8, including structured types outside
