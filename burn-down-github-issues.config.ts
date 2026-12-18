@@ -40,7 +40,8 @@ export default {
     carveConfirmer: 'tier:premium',
   },
   panel: {
-    seats: ['tier:premium'],
+    // Premium first; workhorse keeps a panel of three reachable when only two makers' CLIs are installed.
+    seats: ['tier:premium', 'tier:workhorse'],
     maxPanels: 2,
     effort: 'high',
   },
