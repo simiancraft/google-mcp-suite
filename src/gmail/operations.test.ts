@@ -147,3 +147,12 @@ it('advertises empty outputs for label and spam operations', () => {
     expect(Object.keys(tool.schema.output.shape)).toEqual([]);
   }
 });
+
+it('requires only a message ID for both message spam tools', () => {
+  for (const tool of [tools.mark_message_spam, tools.unmark_message_spam]) {
+    const input = tool.schema.input;
+    expect(input.parse({ messageId: 'M1' })).toEqual({ messageId: 'M1' });
+    expect(input.safeParse({}).success).toBe(false);
+    expect(input.safeParse({ messageId: 'M1', threadId: 'T1' }).success).toBe(false);
+  }
+});
