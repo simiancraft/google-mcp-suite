@@ -60,6 +60,7 @@ export async function diagnose(options: DiagnoseOptions = {}): Promise<void> {
     console.log('  none yet; authorize one: google-mcp-doctor auth you@example.com');
   }
   const authorized: Account[] = [];
+  const needsScopes: Account[] = [];
   for (const acct of accounts) {
     const st = statusFor(acct, now);
     if (st.state === 'missing') {
@@ -79,8 +80,10 @@ export async function diagnose(options: DiagnoseOptions = {}): Promise<void> {
       `  ${ICON[st.state]} ${acct.label}  ${note}  ${humanizeRemaining(st.remainingMs)} left`,
     );
     for (const s of missing) console.log(`       missing: ${s}`);
-    if (missing.length)
+    if (missing.length) {
+      needsScopes.push(acct);
       console.log(`       → re-auth to pick them up: google-mcp-doctor auth ${acct.label}`);
+    }
   }
 
   // 3. Services (live probe per authorized account)
@@ -115,10 +118,15 @@ export async function diagnose(options: DiagnoseOptions = {}): Promise<void> {
     console.log('Next: authorize an account → google-mcp-doctor auth you@example.com');
   } else if (due.length) {
     console.log(`Next: authorize ${due.length} account(s) → google-mcp-doctor auth`);
+  } else if (needsScopes.length) {
+    // A bare `auth` re-authorizes only due accounts, so name each one.
+    for (const acct of needsScopes) {
+      console.log(`Next: re-authorize for new scopes → google-mcp-doctor auth ${acct.label}`);
+    }
   } else {
     console.log('All set: client secret present, accounts fresh, services reachable.');
   }
-  if (hasSecret && (accounts.length === 0 || due.length > 0)) {
+  if (hasSecret && (accounts.length === 0 || due.length > 0 || needsScopes.length > 0)) {
     console.log(AGENT_AUTH_NOTE);
   }
 }

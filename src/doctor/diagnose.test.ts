@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 import { SCOPES } from '../auth/config.js';
+import { AGENT_AUTH_NOTE } from './auth.js';
 import { diagnose, renderScopes } from './diagnose.js';
 import type { ServiceInfo } from './services.js';
 
@@ -150,6 +151,20 @@ describe('diagnose', () => {
     const log = capture();
     await diagnose({ services, now: Date.now(), probe: true });
     expect(output(log)).toContain('(no account to probe)');
+    log.mockRestore();
+  });
+
+  it('names a fresh account missing scopes as the next action and tells agents to run auth', async () => {
+    writeSecret();
+    writeRoster([{ label: 'partial' }]);
+    writeToken('partial', SCOPES.slice(1).join(' '));
+    const log = capture();
+    await diagnose({ services: [], now: Date.now(), probe: false });
+    const out = output(log);
+    expect(out).toContain('MISSING 1 scope');
+    expect(out).toContain('Next: re-authorize for new scopes → google-mcp-doctor auth partial');
+    expect(out).not.toContain('All set');
+    expect(out).toContain(AGENT_AUTH_NOTE);
     log.mockRestore();
   });
 
