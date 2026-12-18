@@ -6,7 +6,7 @@
 
 | Operation | Source | Description |
 | --- | --- | --- |
-| [`get_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get) | REST Method | Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges (the ranges that edits target), and its headers, footers, and footnotes keyed by the segmentId that addresses them. |
+| [`get_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get) | REST Method | Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges, and its headers, footers, and footnotes keyed by the segmentId that addresses them. Set suggestionsViewMode to SUGGESTIONS_INLINE for edit indices. Preview indices can differ. |
 | [`create_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/create) | REST Method | Create a blank document with a title; returns the new document and its id. Body content is added with the editing operations. |
 | [`add_document_tab`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#AddDocumentTabRequest) | REST Method | Add a document tab with optional properties and return its tabId. |
 | [`update_document_tab_properties`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#UpdateDocumentTabPropertiesRequest) | REST Method | Rename, move, or change the icon of a document tab by tabId. Only the supplied properties change. |
