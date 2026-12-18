@@ -14,6 +14,19 @@ const EventLabel = z.strictObject({
     .describe('Hex background color for events with this label, such as #039be5.'),
 });
 
+const AvailableTime = z.strictObject({
+  dayOfWeek: z
+    .enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'])
+    .describe('Day of the week for this working period.'),
+  periodStart: z.int().describe('Inclusive start in minutes from midnight.'),
+  periodEnd: z.int().describe('Exclusive end in minutes from midnight.'),
+});
+
+export const WorkingHours = z.strictObject({
+  workingHoursEnabled: z.boolean().optional().describe('Whether working hours are enabled.'),
+  availableTimes: z.array(AvailableTime).optional().describe('Working periods for the week.'),
+});
+
 /**
  * A calendar's own metadata: its title, description, geographic location, and
  * time zone. Distinct from the user's calendar list entry, which layers a
@@ -39,6 +52,9 @@ export const Calendar = z.object({
     .describe(
       'Label definitions for this calendar. Supplying this field replaces the existing definitions.',
     ),
+  workingHours: WorkingHours.optional().describe(
+    'Working hours, available only on primary calendars of Google Workspace users.',
+  ),
   summary: z.string().optional().describe('Title of the calendar.'),
   description: z.string().optional().describe('Description of the calendar.'),
   location: z

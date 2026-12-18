@@ -22,6 +22,13 @@ describe('projectCalendar', () => {
     expect(() => Calendar.parse(projected)).not.toThrow();
   });
 
+  it('distinguishes disabled working hours from unavailable hours', () => {
+    const workingHours = { workingHoursEnabled: false };
+    expect(Calendar.parse(projectCalendar({ workingHours })).workingHours).toEqual(workingHours);
+    expect(projectCalendar({ workingHours: null }).workingHours).toBeUndefined();
+    expect(projectCalendar({}).workingHours).toBeUndefined();
+  });
+
   it('cleans nulls and absences to undefined', () => {
     const projected = projectCalendar({ id: null, summary: null });
     expect(projected).toEqual({
