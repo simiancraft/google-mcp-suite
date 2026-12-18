@@ -1,0 +1,11 @@
+2026-12-18T05:36:42.498Z XLSX import 1EEOu6poW2MM6czkqq2IQDay-0Iqhg6eqQ1jz6aInFLw
+get_spreadsheet {"drawings":[{"drawingId":452310828,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":328082729,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":74,"heightPixels":44}}}]}
+update_embedded_object_position {"spreadsheetId":"1EEOu6poW2MM6czkqq2IQDay-0Iqhg6eqQ1jz6aInFLw","objectId":328082729,"newPosition":{"overlayPosition":{"offsetXPixels":17}}}
+response {"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":3,"columnIndex":2},"offsetXPixels":17,"offsetYPixels":3,"widthPixels":74,"heightPixels":44}}
+get_spreadsheet {"drawings":[{"drawingId":452310828,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":328082729,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":3,"columnIndex":2},"offsetXPixels":17,"offsetYPixels":3,"widthPixels":74,"heightPixels":44}}}]}
+update_embedded_object_position {"spreadsheetId":"1EEOu6poW2MM6czkqq2IQDay-0Iqhg6eqQ1jz6aInFLw","objectId":328082729,"newPosition":{"overlayPosition":{"offsetXPixels":5}}}
+response {"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":74,"heightPixels":44}}
+get_spreadsheet {"drawings":[{"drawingId":452310828,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":328082729,"position":{"overlayPosition":{"anchorCell":{"sheetId":1916550530,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":74,"heightPixels":44}}}]}
+Drive delete 204
+Drive lookup 404
+PASS

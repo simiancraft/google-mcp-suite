@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/README.md",
+    "src/sheets/entities/Drawing.ts",
+    "src/sheets/entities/EmbeddedImage.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/sheets/lib/spreadsheet.test.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "src/sheets/methods/get_spreadsheet/handler.ts"
+  ],
+  "capture_commit": "a843d3b9d7f80ed1699e82888522f9cf06af9b23",
+  "capture_method": "bun run check and CI steps including bun test --coverage --coverage-reporter=lcov, selected output and LCOV counts",
+  "content_hash": "sha256:79ea2567b0947911b1006ddf96ba571da2096e240ea51632d056697b06e5a281"
+}
