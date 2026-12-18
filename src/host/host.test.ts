@@ -515,6 +515,27 @@ describe('host', () => {
     await mcp.close();
   });
 
+  it('answers GET and HEAD /healthz with 204 for a loopback peer, before the token, with no accounts', async () => {
+    const h = await start({ token: 'secret', accounts: () => [] });
+    for (const method of ['GET', 'HEAD']) {
+      const res = await fetch(`${h.url}/healthz`, { method });
+      expect(res.status).toBe(204);
+    }
+    // Other methods take the ordinary path: the token first.
+    expect((await fetch(`${h.url}/healthz`, { method: 'POST' })).status).toBe(401);
+    // The rebinding guard still runs first on a loopback bind.
+    const rebound = await new Promise<number>((resolve) => {
+      httpRequest(
+        { host: '127.0.0.1', port: h.port, path: '/healthz', headers: { host: 'evil.example' } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      ).end();
+    });
+    expect(rebound).toBe(403);
+  });
+
   it('reads the roster for each new session, not for requests on a live one', async () => {
     const roster = ['personal'];
     const accounts = mock(() => roster);

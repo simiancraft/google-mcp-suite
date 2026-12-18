@@ -31,6 +31,7 @@ src/host/
   index.ts      # bin entry, account selection, startup errors, and shutdown
   cli.ts        # flags, defaults, validation, and usage
   host.ts       # HTTP routing, authentication, sessions, and idle reaping
+  health.ts     # the loopback /healthz route and the --healthcheck probe
   services.ts   # service definitions bound to per-account server factories
 ```
 
@@ -144,6 +145,13 @@ The agent starts at login and stays running for that user's login session;
 see [Apple's launchd guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
 
 ## Detect an already-running host
+
+`GET /healthz` answers 204 to a peer on this machine's loopback address,
+before the token check and with no accounts, and `google-mcp-host
+--healthcheck [--port <n>]` probes it on `127.0.0.1` and exits 0 or 1. Any
+other peer gets the answer an unknown path gets. A host bound to a single
+non-loopback address is not reachable on `127.0.0.1`, so the probe fails
+there.
 
 Probe before starting another process. A GET without a session id (or a
 non-initialize POST) to any served route returns HTTP 400 with

@@ -2,6 +2,7 @@
 import { loadAccounts } from '../auth/accounts.js';
 import { errorMessage } from '../lib/utils/error.js';
 import { type HostCli, parse, usage } from './cli.js';
+import { probeHealth } from './health.js';
 import { type Host, host } from './host.js';
 import { services } from './services.js';
 
@@ -15,6 +16,9 @@ try {
 if ('help' in cli) {
   console.log(cli.help);
   process.exit(0);
+}
+if ('healthcheck' in cli) {
+  process.exit((await probeHealth(cli.healthcheck.port)) ? 0 : 1);
 }
 
 // An explicit --account list is fixed; otherwise the roster is read again

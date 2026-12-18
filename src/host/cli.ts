@@ -11,7 +11,8 @@ export type HostCli =
       /** Browser origins allowed beyond the loopback ones. */
       allowOrigins: string[];
     }
-  | { help: string };
+  | { help: string }
+  | { healthcheck: { port: number } };
 
 export const DEFAULT_PORT = 8765;
 export const DEFAULT_IDLE_MINUTES = 12 * 60;
@@ -21,6 +22,7 @@ export const usage = `google-mcp-host: every service, every account, one Streama
 Usage:
   google-mcp-host [--port ${DEFAULT_PORT}] [--host 127.0.0.1] [--idle ${DEFAULT_IDLE_MINUTES}] [--token <secret>]
                   [--account <label>]... [--allow-origin <origin>]...
+  google-mcp-host --healthcheck [--port ${DEFAULT_PORT}]
 
 Serves each account's servers at http://<host>:<port>/<account>/<service>
 (services: gmail, calendar, drive, docs, sheets). Accounts default to the
@@ -35,6 +37,8 @@ it and may repeat.
   --allow-origin    a browser origin (scheme://host[:port]) allowed to call the host
                     (repeatable); requests carrying any other Origin are refused, and on
                     a non-loopback bind every Origin is refused unless listed here
+  --healthcheck     probe GET /healthz on 127.0.0.1:<port> and exit 0 when the host
+                    answers, 1 otherwise (loopback peers only; no token needed)
   --help            this text`;
 
 /** An origin exactly as a browser sends it: `scheme://host[:port]`, http or https, nothing else. */
@@ -72,6 +76,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
       token: { type: 'string' },
       account: { type: 'string', multiple: true },
       'allow-origin': { type: 'string', multiple: true },
+      healthcheck: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
     strict: true,
@@ -79,6 +84,9 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
   });
   if (values.help) return { help: usage };
   const port = values.port === undefined ? DEFAULT_PORT : nonNegativeInt('port', values.port);
+  // The probe needs only the port: it must not fail on configuration the
+  // running host would refuse at startup anyway.
+  if (values.healthcheck) return { healthcheck: { port } };
   const idle =
     values.idle === undefined ? DEFAULT_IDLE_MINUTES : nonNegativeInt('idle', values.idle);
   if (idle < 1) throw new Error('--idle must be at least 1 minute');

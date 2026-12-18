@@ -82,6 +82,15 @@ describe('parse', () => {
     }
   });
 
+  it('reads only the port for --healthcheck, ignoring configuration the host would refuse', () => {
+    expect(parse(['--healthcheck'], { GOOGLE_MCP_TOKEN: '/tmp/x.json' })).toEqual({
+      healthcheck: { port: DEFAULT_PORT },
+    });
+    expect(parse(['--healthcheck', '--port', '9000'], {})).toEqual({
+      healthcheck: { port: 9000 },
+    });
+  });
+
   it('returns the usage text on --help and -h', () => {
     expect(parse(['--help'], {})).toEqual({ help: usage });
     expect(parse(['-h'], {})).toEqual({ help: usage });
@@ -112,6 +121,7 @@ describe('parse', () => {
       '--token',
       '--account',
       '--allow-origin',
+      '--healthcheck',
       '--help',
     ]) {
       expect(usage).toContain(flag);

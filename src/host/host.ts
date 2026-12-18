@@ -9,6 +9,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { sameSecret } from '../lib/utils/secret.js';
+import { HEALTH_PATH, isLoopbackPeer } from './health.js';
 
 /** Builds a wired MCP `Server` for one account; see `createServer()` in lib/server.ts. */
 export type ServiceFactory = (account: string) => Promise<Server>;
@@ -212,6 +213,15 @@ export async function host(options: HostOptions): Promise<Host> {
     const origin = req.headers.origin;
     if (origin !== undefined && !allowedOrigins(hostname, port, allowOrigins).includes(origin)) {
       reply(res, 403, 'Forbidden: invalid Origin header');
+      return;
+    }
+    if (
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      new URL(req.url ?? '/', 'http://host').pathname === HEALTH_PATH &&
+      isLoopbackPeer(req.socket.remoteAddress)
+    ) {
+      res.writeHead(204);
+      res.end();
       return;
     }
     if (token !== undefined && !bearerMatches(req.headers.authorization, token)) {
