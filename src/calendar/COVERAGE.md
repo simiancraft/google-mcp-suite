@@ -43,7 +43,8 @@ retains `eventLabelId` and `eventLabelVersion` for existing REST label writes.
   and the suite passes the value through without resolving bare IDs.
 - [Calendar status events](https://developers.google.com/workspace/calendar/api/guides/calendar-status)
   require type-specific REST properties. Working locations default to home,
-  public, and free. Focus time and out of office default to busy and require
+  public, and free. Birthdays default to private and free.
+  Focus time and out of office default to busy and require
   timed bounds. Google validates explicit visibility and availability against
   the event type, account eligibility, and birthday recurrence constraints.
 

@@ -305,6 +305,8 @@ describe('GA event creation', () => {
       requestBody: {
         summary: 'Birthday',
         eventType: 'birthday',
+        visibility: 'private',
+        transparency: 'transparent',
         start: { date: '2026-06-15' },
         end: { date: '2026-06-16' },
         recurrence: ['RRULE:FREQ=YEARLY'],

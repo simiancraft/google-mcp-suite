@@ -44,7 +44,7 @@ function eventProperties(args: Input): calendar_v3.Schema$Event {
         ? { eventType: 'focusTime', transparency: 'opaque', focusTimeProperties: {} }
         : { eventType: 'outOfOffice', transparency: 'opaque', outOfOfficeProperties: {} };
     case 'BIRTHDAY':
-      return { eventType: 'birthday' };
+      return { eventType: 'birthday', visibility: 'private', transparency: 'transparent' };
     case 'DEFAULT':
     case 'EVENT_TYPE_UNSPECIFIED':
       return { eventType: 'default' };
