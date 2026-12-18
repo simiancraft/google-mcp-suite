@@ -153,3 +153,34 @@ it('rejects RAW for attachments, remote bodies, and non-body MIME parts', async 
     await expect(read(data, 'RAW', 'raw')).rejects.toThrow('INVALID_ARGUMENT');
   }
 });
+
+it('uses the HTML body even when a text attachment has inline data', async () => {
+  const htmlBody = '<p>Actual draft</p>';
+  const parts = [
+    { mimeType: 'text/html', body: { data: encode(htmlBody) } },
+    {
+      mimeType: 'text/plain',
+      filename: 'notes.txt',
+      headers: [{ name: 'Content-Disposition', value: 'attachment; filename="notes.txt"' }],
+      body: { data: encode('Attachment only') },
+    },
+  ];
+  const draft = { message: { payload: { mimeType: 'multipart/mixed', parts } } };
+  for (const selector of [undefined, 'MESSAGE_FORMAT_UNSPECIFIED', 'PLAIN_TEXT']) {
+    expect(await read(draft, selector, 'full')).toStrictEqual({
+      id: 'D',
+      plaintextBody: 'Actual draft',
+    });
+  }
+  expect(await read(draft, 'FULL_CONTENT', 'full')).toStrictEqual({ id: 'D', htmlBody });
+});
+
+it('skips entire attached MIME subtrees when selecting bodies', async () => {
+  const parts = [
+    { ...payload, filename: 'attached.mime' },
+    { ...payload, headers: [{ name: 'Content-Disposition', value: 'Attachment' }] },
+    { ...payload, body: { attachmentId: 'A' } },
+  ];
+  const draft = { message: { payload: { mimeType: 'multipart/mixed', parts } } };
+  expect(await read(draft, 'FULL_CONTENT', 'full')).toStrictEqual({ id: 'D' });
+});

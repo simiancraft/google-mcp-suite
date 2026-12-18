@@ -4,14 +4,26 @@ import { forGoogle } from '../../../lib/optionality.js';
 import { headerMap, projectDraft, projectMessageMetadata } from '../../lib/message.js';
 import type { schema } from './schema.js';
 
-function bodyOnly(part: gmail_v1.Schema$MessagePart, root = true): boolean {
-  if (
+function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
+  return !!(
     part.filename ||
     part.body?.attachmentId ||
-    /^attachment/i.test(headerMap(part)['content-disposition'] ?? '')
-  ) {
-    return false;
-  }
+    /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '')
+  );
+}
+
+function withoutAttachments(
+  part: gmail_v1.Schema$MessagePart,
+  depth = 0,
+): gmail_v1.Schema$MessagePart {
+  // Match the depth limit in projectDraft's body collector.
+  if (depth > 100 || isAttachment(part)) return {};
+  if (!part.parts?.length) return part;
+  return { ...part, parts: part.parts.map((child) => withoutAttachments(child, depth + 1)) };
+}
+
+function bodyOnly(part: gmail_v1.Schema$MessagePart, root = true): boolean {
+  if (isAttachment(part)) return false;
   if (root && part.mimeType === 'multipart/alternative') {
     return !!part.parts?.length && part.parts.every((child) => bodyOnly(child, false));
   }
@@ -91,7 +103,10 @@ export async function handler(
   });
   if (reduced) return result;
 
-  const { plaintextBody, htmlBody } = projectDraft(data);
+  if (!message?.payload) return result;
+  const { plaintextBody, htmlBody } = projectDraft({
+    message: { payload: withoutAttachments(message.payload) },
+  });
   if (messageFormat === 'FULL_CONTENT') return forGoogle({ ...result, plaintextBody, htmlBody });
   return forGoogle({ ...result, plaintextBody: plaintextBody ?? (htmlBody && htmlText(htmlBody)) });
 }
