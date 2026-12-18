@@ -24,13 +24,13 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 46)
+## Methods: REST reference (`methods/`, 47)
 
-The server exposes `documents.get` and `documents.create` directly and
-wraps 43 request types from `documents.batchUpdate` as separate operations.
-Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client also defines comment, suggestion, and dropdown chip requests
-outside this set.
+Two methods use `documents.get` to read document content or suggestion threads.
+One uses `documents.create` to create a document. The other 44 methods each send
+one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
+The Google client defines additional comment, suggestion, and dropdown chip
+requests outside this set.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
@@ -38,10 +38,17 @@ default (`EDIT` or `WRITE_MODE_UNSPECIFIED`). For revision control, choose eithe
 `requiredRevisionId` (require the latest revision) or `targetRevisionId`
 (merge changes since a recent revision). Revision errors propagate without
 an unguarded retry. Successful edits return the new `revisionId` when supplied.
+Each edit can also return the request's `suggestionResponse`.
+
+`insert_comment` anchors plain text to a UTF-16 range and accepts an optional
+`assigneeEmailAddress`. Only this edit reports `commentUpdateState` when supplied.
+Check it even if Docs returns no `commentThread`, since the batch can report
+a comment failure without a reply.
 
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `get_document_suggestions`, `create_document` |
+| documents.batchUpdate (comments) | `insert_comment` (`insertComment`) |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
