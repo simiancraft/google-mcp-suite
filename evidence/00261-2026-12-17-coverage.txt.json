@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "gmail",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "1f0b162518c91f61421fd4b01d0dc3e3b78ac49c",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:732f6c86ac9c539b81a95b3e0388d43ac7f321c0d871d12c87871bea534374b6"
+}

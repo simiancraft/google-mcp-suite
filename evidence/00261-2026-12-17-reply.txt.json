@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "gmail",
+    "reply"
+  ],
+  "covered_paths": [
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/methods/get_draft/handler.ts"
+  ],
+  "capture_commit": "1f0b162518c91f61421fd4b01d0dc3e3b78ac49c",
+  "capture_method": "create_draft with replyToMessageId and matching subject, get_draft and raw Gmail MIME before and after update_draft with unchanged recipients and only a new body, delete_draft and verify 404. Header values hashed with SHA-256.",
+  "content_hash": "sha256:d37fc1be9ceee2df1293c22372b508052b9d3c925038698d8cb0563cd23fb59c"
+}

@@ -1,0 +1,9 @@
+1f0b162518c91f61421fd4b01d0dc3e3b78ac49c
+create_draft with replyToMessageId and matching subject, get_draft and raw Gmail MIME before and after update_draft with unchanged recipients and only a new body, delete_draft and verify 404. Header values hashed with SHA-256.
+Parent thread 1a281aeadcae7fd9 Message-ID SHA256 ce16efe50c6de0f81d518056fe81f8884ebcbfb672674cdb8357592593cc0d68 Subject SHA256 7fff9afc4f0a9f18a4c4de1e38c2d9c723d3dba09256df8789cdbedd8c8a3720
+Created draft r6869862840113454883
+Before {"threadId":"1a281aeadcae7fd9","subject":"7fff9afc4f0a9f18a4c4de1e38c2d9c723d3dba09256df8789cdbedd8c8a3720","inReplyTo":"ce16efe50c6de0f81d518056fe81f8884ebcbfb672674cdb8357592593cc0d68","references":"ce16efe50c6de0f81d518056fe81f8884ebcbfb672674cdb8357592593cc0d68","body":"Initial 155"}
+After {"threadId":"1a281aeadcae7fd9","subject":"7fff9afc4f0a9f18a4c4de1e38c2d9c723d3dba09256df8789cdbedd8c8a3720","inReplyTo":"ce16efe50c6de0f81d518056fe81f8884ebcbfb672674cdb8357592593cc0d68","references":"ce16efe50c6de0f81d518056fe81f8884ebcbfb672674cdb8357592593cc0d68","body":"Revised 155"}
+Deleted test draft, get_draft returned 404
+
+Exit 0
