@@ -1,0 +1,61 @@
+Test transcript excerpts (unrelated tests omitted)
++ git rev-parse HEAD
+681d150cde4312fbdf4a8b480a180c14512e49ea
++ bun install --frozen-lockfile
++ bun test src/gmail
+bun test v1.4.4 (38afee6c8)
+(pass) advertises empty outputs for label and unlabel operations [0.02ms]
+(pass) label_message modifies the message and returns an empty response [0.13ms]
+(pass) propagates a failed messages.modify request [0.04ms]
+(pass) label_thread modifies the thread and returns an empty response [0.09ms]
+(pass) unlabel_message modifies the message and returns an empty response [0.11ms]
+(pass) unlabel_thread modifies the thread and returns an empty response [0.09ms]
+ 320 pass
+ 0 fail
+ 12810 expect() calls
+Ran 320 tests across 85 files. [1284.00ms]
++ bun run capabilities
++ git diff --exit-code
++ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+(pass) advertises empty outputs for label and unlabel operations [0.03ms]
+(pass) label_message modifies the message and returns an empty response [0.12ms]
+(pass) propagates a failed messages.modify request [0.05ms]
+(pass) label_thread modifies the thread and returns an empty response [0.09ms]
+(pass) unlabel_message modifies the message and returns an empty response [0.12ms]
+(pass) unlabel_thread modifies the thread and returns an empty response [0.10ms]
+ 1431 pass
+ 0 fail
+ 21925 expect() calls
+Ran 1431 tests across 347 files. [3.09s]
++ echo PASS
+PASS
+
+Exact mock call expectations from passing handler tests
+label_message
+    [{ userId: 'me', id: 'M1', requestBody: { addLabelIds: ['IMPORTANT'] } }],
+unlabel_message
+    [{ userId: 'me', id: 'M1', requestBody: { removeLabelIds: ['IMPORTANT'] } }],
+label_thread
+    [{ userId: 'me', id: 'T1', requestBody: { addLabelIds: ['IMPORTANT'] } }],
+unlabel_thread
+    [{ userId: 'me', id: 'T1', requestBody: { removeLabelIds: ['IMPORTANT'] } }],
+
+Live test with two messages inserted in one new thread and a unique disposable label
+2026-12-18T12:00:57.705Z Gmail MCP stdio + independent REST reads. IDs aliased M1, M2, T, L.
+tools/list {"name":"label_message","inputSchema":{"type":"object","properties":{"messageId":{"type":"string","description":"The id of the message to add the labels to."},"labelIds":{"type":"array","items":{"type":"string"},"description":"The ids of the labels to add."}},"required":["messageId","labelIds"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}
+tools/list {"name":"unlabel_message","inputSchema":{"type":"object","properties":{"messageId":{"type":"string","description":"The id of the message to remove the labels from."},"labelIds":{"type":"array","items":{"type":"string"},"description":"The ids of the labels to remove."}},"required":["messageId","labelIds"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}
+tools/list {"name":"label_thread","inputSchema":{"type":"object","properties":{"threadId":{"type":"string","description":"The id of the thread to add the labels to."},"labelIds":{"type":"array","items":{"type":"string"},"description":"The ids of the labels to add."}},"required":["threadId","labelIds"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}}
+tools/list {"name":"unlabel_thread","inputSchema":{"type":"object","properties":{"threadId":{"type":"string","description":"The id of the thread to remove the labels from."},"labelIds":{"type":"array","items":{"type":"string"},"description":"The ids of the labels to remove."}},"required":["threadId","labelIds"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}
+messages.get labelIds contains L [M1,M2] [false,false]
+tools/call label_message M1 [L] {"content":[{"type":"text","text":"{}"}],"structuredContent":{}}
+messages.get labelIds contains L [M1,M2] [true,false]
+tools/call unlabel_message M1 [L] {"content":[{"type":"text","text":"{}"}],"structuredContent":{}}
+messages.get labelIds contains L [M1,M2] [false,false]
+tools/call label_thread T [L] {"content":[{"type":"text","text":"{}"}],"structuredContent":{}}
+messages.get labelIds contains L [M1,M2] [true,true]
+tools/call unlabel_thread T [L] {"content":[{"type":"text","text":"{}"}],"structuredContent":{}}
+messages.get labelIds contains L [M1,M2] [false,false]
+cleanup M1 GET 404
+cleanup M2 GET 404
+cleanup L GET 404
