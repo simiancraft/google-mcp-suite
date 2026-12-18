@@ -1,0 +1,76 @@
+09aa24068de1069768cd49824d9889b38a815e43
+1.4.4
+
+bun test --coverage --coverage-reporter=lcov
+
+ 1507 pass
+ 0 fail
+ 22323 expect() calls
+Ran 1507 tests across 357 files. [3.26s]
+exit 0
+
+bun test src/gmail
+
+ 343 pass
+ 0 fail
+ 12834 expect() calls
+Ran 343 tests across 90 files. [1260.00ms]
+exit 0
+
+bun test src/gmail/tools/get_draft
+
+ 10 pass
+ 0 fail
+ 60 expect() calls
+Ran 10 tests across 1 file. [24.00ms]
+exit 0
+Reproduce from repository root with bun -
+import { get_draft } from './src/gmail/tools/get_draft/index.ts';
+const encode = (s:string) => Buffer.from(s).toString('base64url');
+const payload = {mimeType:'multipart/mixed', parts:[
+  {mimeType:'text/html', body:{data:encode('<p>Actual draft</p>')}},
+  {mimeType:'text/plain', filename:'notes.txt', headers:[{name:'Content-Disposition',value:'attachment; filename="notes.txt"'}], body:{data:encode('Attachment only')}}
+]};
+const gmail = {users:{drafts:{get: async (args) => {
+  console.log(args);
+  return {data:{id:'D',message:{id:'M',payload}}};
+}}}};
+for (const messageFormat of [undefined,'PLAIN_TEXT','FULL_CONTENT']) {
+  const result = await get_draft.handler(gmail,get_draft.schema.input.parse({draftId:'D',messageFormat}));
+  console.log(messageFormat ?? 'omission',get_draft.schema.output.parse(result));
+}
+Observed output
+{
+  userId: "me",
+  id: "D",
+  format: "full",
+}
+omission {
+  id: "D",
+  plaintextBody: "Attachment only",
+  messageId: "M",
+  viewUrl: "https://mail.google.com/mail/#drafts?compose=M",
+}
+{
+  userId: "me",
+  id: "D",
+  format: "full",
+}
+PLAIN_TEXT {
+  id: "D",
+  plaintextBody: "Attachment only",
+  messageId: "M",
+  viewUrl: "https://mail.google.com/mail/#drafts?compose=M",
+}
+{
+  userId: "me",
+  id: "D",
+  format: "full",
+}
+FULL_CONTENT {
+  id: "D",
+  plaintextBody: "Attachment only",
+  htmlBody: "<p>Actual draft</p>",
+  messageId: "M",
+  viewUrl: "https://mail.google.com/mail/#drafts?compose=M",
+}
