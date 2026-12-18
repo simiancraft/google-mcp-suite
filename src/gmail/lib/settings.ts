@@ -38,7 +38,9 @@ export function projectImapSettings(data: gmail_v1.Schema$ImapSettings): ImapSet
       data.expungeBehavior,
       ImapSettings.shape.expungeBehavior.unwrap().options,
     ),
-    maxFolderSize: data.maxFolderSize ?? undefined,
+    maxFolderSize: narrow(data.maxFolderSize, [
+      ...ImapSettings.shape.maxFolderSize.unwrap().values,
+    ]),
   };
 }
 
