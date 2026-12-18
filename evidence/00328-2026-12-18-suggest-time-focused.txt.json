@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "calendar",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/suggest_time/",
+    "src/calendar/lib/suggest.ts",
+    "src/calendar/lib/suggest.test.ts",
+    "src/calendar/lib/freebusy.ts"
+  ],
+  "capture_commit": "30b75650881409178592348448f0a0ce68d55f6e",
+  "capture_method": "bun test src/calendar/tools/suggest_time src/calendar/lib/suggest.test.ts",
+  "content_hash": "sha256:e090f582559abbd6f9de522869352a69032b7a8d61acc1ac5a158ea97337e0c9"
+}

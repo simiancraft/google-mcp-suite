@@ -1,0 +1,44 @@
+30b75650881409178592348448f0a0ce68d55f6e
+bun test src/calendar/tools/suggest_time src/calendar/lib/suggest.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/lib/suggest.test.ts:
+(pass) suggestSlots > fills an empty window with consecutive slots of exactly the duration [4.55ms]
+(pass) suggestSlots > rejects a malformed working-hour bound instead of silently ignoring it [0.15ms]
+(pass) suggestSlots > returns no slots when the whole window is busy [0.10ms]
+(pass) suggestSlots > skips a gap shorter than the duration [0.07ms]
+(pass) suggestSlots > emits only slots that end within the window [0.03ms]
+(pass) suggestSlots > resumes after a busy period overlapping the window start [0.04ms]
+(pass) suggestSlots > handles busy periods given out of order [0.06ms]
+(pass) suggestSlots > merges adjacent busy periods into one block [0.04ms]
+(pass) suggestSlots > merges overlapping busy periods, extending the block [0.03ms]
+(pass) suggestSlots > absorbs a busy period contained in another [0.03ms]
+(pass) suggestSlots > clamps slots to the working hours [0.04ms]
+(pass) suggestSlots > rolls past closing time to the next day's opening [0.12ms]
+(pass) suggestSlots > interprets working hours in the given time zone [0.07ms]
+(pass) suggestSlots > skips Saturdays and Sundays when weekends are excluded [0.05ms]
+(pass) suggestSlots > judges the weekend by the slot's start: a Friday slot may end on Saturday [0.03ms]
+(pass) suggestSlots > judges the weekend in the given time zone [0.03ms]
+(pass) suggestSlots > caps the slot count at five by default [0.04ms]
+(pass) suggestSlots > caps the slot count at the requested page size [0.06ms]
+(pass) suggestSlots > returns no slots for an inverted window [0.03ms]
+(pass) suggestSlots > returns no slots when the window is shorter than the duration [0.02ms]
+(pass) suggestSlots scan cap > throws rather than walking an arbitrarily wide window day by day [8.45ms]
+
+src/calendar/tools/suggest_time/handler.test.ts:
+(pass) suggest_time > queries freebusy over the window, passing 'primary' and attendee emails straight through [1.61ms]
+(pass) suggest_time > refuses to suggest slots when one calendar reports an error [0.15ms]
+(pass) suggest_time > refuses to suggest slots when one calendar is missing [0.02ms]
+(pass) suggest_time > refuses to suggest slots when an errored and a missing calendar accompany a readable one [0.02ms]
+(pass) suggest_time > refuses to suggest slots when no calendar is readable
+(pass) suggest_time > passes the time zone through to the freebusy query [0.15ms]
+(pass) suggest_time > flattens every calendar's busy periods before suggesting [0.16ms]
+(pass) suggest_time > treats a calendar without busy data as fully free [0.08ms]
+(pass) suggest_time > skips a busy period missing either bound [0.08ms]
+(pass) suggest_time > applies the duration and the scheduling preferences [0.12ms]
+
+ 31 pass
+ 0 fail
+ 45 expect() calls
+Ran 31 tests across 2 files. [36.00ms]
+exit 0
