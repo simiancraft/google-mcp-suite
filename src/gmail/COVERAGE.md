@@ -53,8 +53,9 @@ resource as the request body; neither the update pages nor their resource
 pages say what happens to omitted fields. For `update_vacation` it was observed
 live on 2026-09-19: a call sent with only `enableAutoReply` reset the stored
 subject and body. For `update_imap`, `update_pop`, and `update_language` it is
-unverified; they are covered by stub-client unit tests only, while the five
-reads and the vacation round trip are live-verified. All four are treated as
+unverified: their live round trips on 2026-12-17 sent every field, so they
+show that a full write takes effect and restores, not what an omitted field
+does. The five reads and all four updates are live-verified. All four are treated as
 full replacements: read the current settings first and send every field to
 keep. Each operation links its update reference in CAPABILITIES.md; those
 pages link the corresponding resource definitions.
