@@ -1,3 +1,9 @@
+## [1.36.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.35.0...v1.36.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert tables in header and footer segments ([c3cc6d7](https://github.com/simiancraft/google-mcp-suite/commit/c3cc6d7926a1ee7494de30950df09c2c2dfca62a))
+
 ## [1.35.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.34.0...v1.35.0) (2026-12-18)
 
 ### Features
