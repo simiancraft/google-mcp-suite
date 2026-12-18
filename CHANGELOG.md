@@ -1,3 +1,9 @@
+## [1.47.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.1...v1.47.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose read_doc with optional Drive comments ([e821994](https://github.com/simiancraft/google-mcp-suite/commit/e8219944bfc65782670bde78cf89c62b68920a35))
+
 ## [1.46.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.0...v1.46.1) (2026-12-18)
 
 ### Documentation
