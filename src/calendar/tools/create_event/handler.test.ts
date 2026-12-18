@@ -169,3 +169,182 @@ describe('create_event', () => {
     });
   });
 });
+
+describe('GA event creation', () => {
+  const input = {
+    summary: 'Sync',
+    startTime: '2026-06-15T09:00:00Z',
+    endTime: '2026-06-15T10:00:00Z',
+  };
+  const body = {
+    summary: 'Sync',
+    start: { dateTime: input.startTime },
+    end: { dateTime: input.endTime },
+  };
+  const defaults = { calendarId: 'primary', sendUpdates: 'none' };
+
+  it('combines structured and legacy guests and returns the rich event', async () => {
+    const captured: Captured = {};
+    const rich = eventCases.find(({ name }) => name === 'rich');
+    if (!rich?.data.workingLocationProperties) throw new Error('Missing rich event fixture');
+    const guest = {
+      email: 'a@example.com',
+      displayName: 'A',
+      resource: false,
+      additionalGuests: 0,
+      responseStatus: 'needsAction',
+    };
+    const result = await handler(
+      fakeCalendar(captured, rich.data),
+      schema.input.parse({
+        ...input,
+        attendees: [{ ...guest, optionalAttendee: false }],
+        attendeeEmails: ['A@example.com', 'b@example.com'],
+        attachments: rich.expected.attachments,
+        guestPermissions: rich.expected.guestPermissions,
+        availability: 'AVAILABILITY_FREE',
+        useDefaultReminders: false,
+        eventType: 'WORKING_LOCATION',
+        workingLocationProperties: rich.expected.workingLocationProperties,
+      }),
+    );
+    expect(captured.params).toStrictEqual({
+      ...defaults,
+      supportsAttachments: true,
+      requestBody: {
+        ...body,
+        attendees: [{ ...guest, optional: false }, { email: 'b@example.com' }],
+        attachments: [{ fileUrl: 'https://example.com/file', title: 'Brief' }],
+        guestsCanInviteOthers: false,
+        guestsCanModify: true,
+        guestsCanSeeOtherGuests: false,
+        transparency: 'transparent',
+        visibility: 'public',
+        reminders: { useDefault: false },
+        eventType: 'workingLocation',
+        workingLocationProperties: rich.data.workingLocationProperties,
+      },
+    });
+    expect(schema.output.parse(result)).toEqual(rich.expected);
+  });
+
+  for (const [fields, expected] of [
+    [{ eventType: 'DEFAULT' }, { eventType: 'default' }],
+    [
+      { useDefaultReminders: true, availability: 'AVAILABILITY_BUSY' },
+      { reminders: { useDefault: true }, transparency: 'opaque' },
+    ],
+    [
+      { useDefaultReminders: false, overrideReminders: [] },
+      { reminders: { useDefault: false, overrides: [] } },
+    ],
+    [
+      { eventType: 'WORKING_LOCATION' },
+      {
+        eventType: 'workingLocation',
+        visibility: 'public',
+        transparency: 'transparent',
+        workingLocationProperties: { type: 'homeOffice', homeOffice: {} },
+      },
+    ],
+    [
+      {
+        eventType: 'WORKING_LOCATION',
+        workingLocationProperties: { type: 'CUSTOM_LOCATION', customLocationLabel: 'Library' },
+      },
+      {
+        eventType: 'workingLocation',
+        visibility: 'public',
+        transparency: 'transparent',
+        workingLocationProperties: { type: 'customLocation', customLocation: { label: 'Library' } },
+      },
+    ],
+    [
+      { eventType: 'FOCUS_TIME' },
+      { eventType: 'focusTime', focusTimeProperties: {}, transparency: 'opaque' },
+    ],
+    [
+      { eventType: 'OUT_OF_OFFICE' },
+      { eventType: 'outOfOffice', outOfOfficeProperties: {}, transparency: 'opaque' },
+    ],
+    [
+      {
+        eventType: 'EVENT_TYPE_UNSPECIFIED',
+        availability: 'AVAILABILITY_UNSPECIFIED',
+        notificationLevel: 'NOTIFICATION_LEVEL_UNSPECIFIED',
+      },
+      { eventType: 'default', transparency: 'opaque' },
+    ],
+  ] satisfies [object, calendar_v3.Schema$Event][]) {
+    it(`translates ${JSON.stringify(fields)}`, async () => {
+      const captured: Captured = {};
+      const result = await handler(
+        fakeCalendar(captured, { id: 'E' }),
+        schema.input.parse({ ...input, ...fields }),
+      );
+      expect(captured.params).toStrictEqual({ ...defaults, requestBody: { ...body, ...expected } });
+      expect(schema.output.parse(result)).toEqual({ id: 'E' });
+    });
+  }
+
+  it('creates an annual all-day birthday', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeCalendar(captured, { id: 'B' }),
+      schema.input.parse({
+        summary: 'Birthday',
+        eventType: 'BIRTHDAY',
+        allDay: true,
+        startTime: '2026-06-15',
+        endTime: '2026-06-16',
+        recurrenceData: ['RRULE:FREQ=YEARLY'],
+      }),
+    );
+    expect(captured.params).toStrictEqual({
+      ...defaults,
+      requestBody: {
+        summary: 'Birthday',
+        eventType: 'birthday',
+        start: { date: '2026-06-15' },
+        end: { date: '2026-06-16' },
+        recurrence: ['RRULE:FREQ=YEARLY'],
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({ id: 'B' });
+  });
+
+  it('rejects incompatible fields before inserting', async () => {
+    const captured: Captured = {};
+    for (const fields of [
+      { useDefaultReminders: true, overrideReminders: [{ method: 'email', minutes: 10 }] },
+      { eventType: 'WORKING_LOCATION', workingLocationProperties: { type: 'CUSTOM_LOCATION' } },
+      {
+        eventType: 'WORKING_LOCATION',
+        workingLocationProperties: {
+          type: 'OFFICE_LOCATION',
+          officeLocation: {},
+          customLocationLabel: 'Other',
+        },
+      },
+      { workingLocationProperties: { type: 'HOME_OFFICE' } },
+      { eventType: 'FOCUS_TIME', allDay: true },
+    ]) {
+      await expect(
+        handler(fakeCalendar(captured, {}), schema.input.parse({ ...input, ...fields })),
+      ).rejects.toThrow();
+    }
+    expect(captured).toEqual({});
+  });
+
+  it('requires writable nested fields and creatable event types', () => {
+    for (const fields of [
+      { attendees: [{ displayName: 'Guest' }] },
+      { attendees: [{ email: 'a@example.com', self: true }] },
+      { attachments: [{ title: 'Brief' }] },
+      { overrideReminders: [{ minutes: 10 }] },
+      { eventType: 'FROM_GMAIL' },
+      { workingLocationProperties: { timeZone: 'UTC' } },
+    ])
+      expect(schema.input.safeParse({ ...input, ...fields }).success).toBe(false);
+  });
+});

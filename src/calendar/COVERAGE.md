@@ -23,6 +23,30 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
+### Creating events
+
+[`create_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/create_event)
+requires `summary`, `startTime`, and `endTime`, keeps the four GA annotation
+hints, and returns the shared Event projection below. Write inputs exclude
+output-only fields and `FROM_GMAIL`, which Google cannot create. The suite
+retains `eventLabelId` and `eventLabelVersion` for existing REST label writes.
+
+- GA deprecates `attendeeEmails` without specifying how to combine lists.
+  Structured guests take priority. Legacy addresses add missing guests,
+  comparing case-insensitively. REST manages organizer attendance. We do
+  not guess the user's email or promise GA's automatic self-invitation.
+- GA defaults notifications to `ALL`. Omitted and unspecified levels keep
+  the suite's `NONE` default to avoid emailing guests on existing calls.
+- Supply an offset, `Z`, or an explicit IANA `timeZone` for timed events.
+  REST needs a zone for local times and recurrence. We do not look up the
+  user's zone. Use a full Meet URL because REST entry points require a URI
+  and the suite passes the value through without resolving bare IDs.
+- [Calendar status events](https://developers.google.com/workspace/calendar/api/guides/calendar-status)
+  require type-specific REST properties. Working locations default to home,
+  public, and free. Focus time and out of office default to busy and require
+  timed bounds. Google validates explicit visibility and availability against
+  the event type, account eligibility, and birthday recurrence constraints.
+
 ### Listing events
 
 [`list_events`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/list_events)
