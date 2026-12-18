@@ -1,0 +1,27 @@
+{
+  "scope_tags": [
+    "code",
+    "calendar",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/lib/attendees.ts",
+    "src/calendar/lib/event-deltas.ts",
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/tools/update_event/handler.test.ts",
+    "src/calendar/tools/update_event/handler.ts",
+    "src/calendar/tools/update_event/index.ts",
+    "src/calendar/tools/update_event/schema.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/lib/event.ts",
+    "bunfig.toml",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "e817eb022ef87096fa4ff2ff6cf529bce1889db4",
+  "capture_method": "bun test src/calendar/tools/update_event && bun test --coverage --coverage-reporter=lcov (suite summary and LCOV totals)",
+  "content_hash": "sha256:ea56352b371d9025519cf93883dda8ecfbc302ad2dce4565a386de11b85f1b8f"
+}

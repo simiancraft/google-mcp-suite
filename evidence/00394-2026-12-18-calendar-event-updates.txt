@@ -1,0 +1,50 @@
+e817eb022ef87096fa4ff2ff6cf529bce1889db4
+$ bun test src/calendar/tools/update_event
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/update_event/handler.test.ts:
+(pass) update_event > returns the rich event through the output schema [3.42ms]
+(pass) update_event > returns the cancelled event through the output schema [0.06ms]
+(pass) update_event > patches only the given fields, without reading the event [0.11ms]
+(pass) update_event > builds timed start and end forms from the new times [0.07ms]
+(pass) update_event > adds attendees to the current guest list [0.14ms]
+(pass) update_event > removes attendees from the current guest list [0.06ms]
+(pass) update_event > applies adds and removes together against an explicit calendar [0.08ms]
+(pass) update_event > treats a missing guest list as empty when applying deltas [0.06ms]
+(pass) update_event > replaces all reminders when overrideReminders is set [0.04ms]
+(pass) update_event > mints a Google Meet link via a conference create request [0.08ms]
+(pass) update_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.04ms]
+(pass) update_event > passes the remaining documented fields through with the mapped notification level [0.07ms]
+(pass) update_event > merges both lists from one snapshot and preserves the rich response [1.34ms]
+(pass) update_event > restore defaults [0.08ms]
+(pass) update_event > disable reminders [0.03ms]
+(pass) update_event > clear overrides [0.03ms]
+(pass) update_event > skip empty deltas [0.05ms]
+(pass) update_event > change only the end [0.03ms]
+(pass) update_event > use exclusive dates [0.04ms]
+(pass) update_event > set timed bounds [0.04ms]
+(pass) update_event > supports removing the last attachment without rewriting attendees [0.08ms]
+(pass) update_event > preserves elapsed duration across a clock change [3.95ms]
+(pass) update_event > moves a two-day event [0.05ms]
+(pass) update_event > changes only the zone [0.02ms]
+(pass) update_event > rejects missing bounds for a zone change before patching [0.08ms]
+(pass) update_event > rejects a move from timed to date-only without an end before patching
+(pass) update_event > rejects a local move without a zone before patching
+(pass) update_event > rejects a nonexistent local start during spring forward before patching [0.08ms]
+(pass) update_event > rejects conflicting reminders, incomplete conversions, and truncated guest lists before patching [0.09ms]
+
+ 29 pass
+ 0 fail
+ 61 expect() calls
+Ran 29 tests across 1 file. [34.00ms]
+exit 0
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+[per-test output omitted]
+ 1748 pass
+ 0 fail
+ 24500 expect() calls
+Ran 1748 tests across 383 files. [3.58s]
+exit 0
+LCOV totals from coverage/lcov.info: LH/LF 26721/26721, FNH/FNF 961/961
