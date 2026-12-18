@@ -289,12 +289,33 @@ export function buildMessageBytes(args: {
   // header-bound, so the choke-point guarantee applies to them too: sanitize
   // here regardless of what the producer did. Their presence switches the
   // builder to a multipart/mixed structure.
-  for (const attachment of args.attachments ?? []) {
+  for (const [index, attachment] of (args.attachments ?? []).entries()) {
     msg.addAttachment({
       filename: headerParamSafe(attachment.filename) || 'attachment',
       contentType: headerParamSafe(attachment.contentType) || 'application/octet-stream',
       data: attachment.data,
+      ...(attachment.inline ? { inline: true, headers: { 'Content-ID': `att${index}` } } : {}),
     });
+  }
+  // mail-mime-builder drops the plain alternative when inline files are present.
+  // Supply the related container's first part on this message only.
+  if (msg.hasInlineAttachments()) {
+    const plain = msg.getMessageByType('text/plain');
+    const html = msg.getMessageByType('text/html');
+    if (plain && html) {
+      const { related, alt } = msg.boundaries;
+      msg.dumpTextContent = () =>
+        [
+          `--${related}`,
+          `Content-Type: multipart/alternative; boundary=${alt}`,
+          '',
+          `--${alt}`,
+          plain.dump(),
+          `--${alt}`,
+          html.dump(),
+          `--${alt}--`,
+        ].join('\r\n');
+    }
   }
   const bytes = Buffer.from(msg.asRaw());
   assertWithinCap(bytes.byteLength, {
