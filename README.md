@@ -35,6 +35,8 @@
 
 <p align="center"><sub><strong>Replacing a built-in connector?</strong> Hand your agent <a href="./ADOPTING.md">ADOPTING.md</a>: the playbook to adopt, supersede, verify, and decommission.</sub></p>
 
+Starting **February 1, 2027**, external AI agents must use Google Workspace MCP servers or `gwscli` to obtain Workspace data. [Check whether your agent can use this suite’s REST access](./ADOPTING.md#check-who-runs-the-agent).
+
 ## What it does
 
 Point an AI agent at your Google accounts and let it do the work: triage and send mail, run your calendars, read and write your spreadsheets, draft and edit documents, and manage your files and shared drives. The end goal is an agent that operates your accounts and hands you results.

@@ -32,6 +32,26 @@ before the first authorization.
 
 ---
 
+## Choose a Workspace quota tier
+
+Before creating the OAuth client, [check who runs the agent](./ADOPTING.md#check-who-runs-the-agent).
+The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools/)
+takes effect **February 1, 2027**. This suite calls REST directly.
+
+- **An in-house agent serving only your Workspace organization** can keep
+  using REST under Google’s [usage tier guide](https://developers.google.com/workspace/guides/quota-usage-tiers).
+  Stay on the default Standard Tier if its limits suffice. For higher project
+  quotas without billing, have a Workspace super administrator attest to the
+  **internal-use exception**, then request an increase. For this suite, use
+  an Internal OAuth audience with no external consent screen or external
+  clients. The project must not share API access directly with third-party
+  services. The External setup in Phase 4 is ineligible.
+- **A customer-facing or third-party-operated agent** must switch to Google
+  Workspace MCP servers or `gwscli` by that date. External agents calling REST
+  directly face Standard Tier limits regardless of enrollment. For higher
+  quotas on Google’s MCP servers, link a Cloud Billing account, enroll in the
+  **Scaled Tier**, and request an increase.
+
 ## Phase 1: project (one time)
 
 1. Sign in to <https://console.cloud.google.com> as the account that will **own**
@@ -116,7 +136,8 @@ with `gcloud services list --available | grep -i <word>` before relying on it.
 ## Phase 4: configure the consent screen
 
 If this is a brand-new project you will first be prompted to configure the consent
-screen (set **User type: External**, app name, support email, developer email).
+screen. Set the app name, support email, and developer email. Choose **Internal**
+for the internal-use exception or **External** for the personal/dev setup below.
 Then:
 
 ### Declare the scopes
@@ -169,6 +190,8 @@ The list in code is the source of truth. When you change `SCOPES`, mirror it her
 (Add or remove scopes, Update, **Save**) and re-authorize every account (Phase 5).
 
 ### Add test users, and stay in Testing
+
+Skip this subsection for an Internal audience.
 
 1. **Google Auth Platform > Audience** (old: *OAuth consent screen > Test users*),
    <https://console.cloud.google.com/auth/audience>.
