@@ -3,6 +3,7 @@ import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { Location } from '../../entities/Location.js';
 import { TableCellStyle } from '../../entities/TableCellStyle.js';
 import { TableRange } from '../../entities/TableRange.js';
+import { styleEditError, validStyleEdit } from '../../lib/styleMask.js';
 
 export const schema = {
   input: z
@@ -14,10 +15,15 @@ export const schema = {
       tableStartLocation: Location.optional().describe(
         'The location where the table starts in the document. When specified, the updates are applied to all the cells in the table. Exactly one of tableRange and tableStartLocation must be provided.',
       ),
-      tableCellStyle: TableCellStyle.refine((style) => Object.keys(style).length > 0, {
-        message: 'At least one style field must be provided.',
-      }).describe(
-        'The style to set on the table cells. At least one field must be provided; the update mask is derived from the provided keys, so only those fields change. When updating borders, if a cell shares a border with an adjacent cell, the corresponding border property of the adjacent cell is updated as well.',
+      resetFields: z
+        .array(TableCellStyle.keyof())
+        .min(1)
+        .optional()
+        .describe(
+          'Fields to reset to inherited or default values. Omit their values from tableCellStyle.',
+        ),
+      tableCellStyle: TableCellStyle.optional().describe(
+        'The style to set on the table cells. When updating borders, if a cell shares a border with an adjacent cell, the corresponding border property of the adjacent cell is updated as well.',
       ),
     })
     .refine(
@@ -25,6 +31,9 @@ export const schema = {
       {
         message: 'Exactly one of tableRange and tableStartLocation must be provided.',
       },
-    ),
+    )
+    .refine(({ tableCellStyle, resetFields }) => validStyleEdit(tableCellStyle, resetFields), {
+      message: styleEditError,
+    }),
   output: BatchUpdateReceipt,
 };
