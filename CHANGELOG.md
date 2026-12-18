@@ -1,3 +1,9 @@
+## [1.30.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.1...v1.30.0) (2026-12-18)
+
+### Features
+
+* **calendar:** add list_calendar_entries for the per-user calendar view ([9eff951](https://github.com/simiancraft/google-mcp-suite/commit/9eff951708e2ecaeda57006dc4c5a2407fbb6423))
+
 ## [1.29.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.0...v1.29.1) (2026-12-18)
 
 ### Documentation
