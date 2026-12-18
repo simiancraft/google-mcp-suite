@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { InlineObjectElement } from './ReadObject.js';
 import { ReadParagraphStyle, TextRun } from './ReadStyle.js';
 
 /**
@@ -7,8 +8,8 @@ import { ReadParagraphStyle, TextRun } from './ReadStyle.js';
  * A projection of the REST StructuralElement: paragraphs carry indexed runs and
  * concatenated text. Tables carry dimensions and a cell tree
  * (each cell's content recursing into this same shape, so nested tables
- * project too). Inline objects and suggestions are deferred
- * (issue #36). The recursion needs explicit types: zod cannot infer a cycle,
+ * project too). Paragraphs retain inline spans and positioned object IDs.
+ * The recursion needs explicit types: zod cannot infer a cycle,
  * so the three shapes are declared by hand and pinned to their schemas.
  *
  * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#StructuralElement
@@ -18,6 +19,8 @@ export type StructuralElement = {
   endIndex?: number | undefined;
   type?: 'paragraph' | 'sectionBreak' | 'table' | 'tableOfContents' | undefined;
   paragraphStyle?: z.infer<typeof ReadParagraphStyle> | undefined;
+  inlineObjectElements?: z.infer<typeof InlineObjectElement>[] | undefined;
+  positionedObjectIds?: string[] | undefined;
   textRuns?: z.infer<typeof TextRun>[] | undefined;
   text?: string | undefined;
   rows?: number | undefined;
@@ -111,6 +114,14 @@ export const StructuralElement: z.ZodType<StructuralElement> = z.object({
       'Which kind of block this is; absent for a structural kind this server does not know (the indices still address it).',
     ),
   paragraphStyle: ReadParagraphStyle.optional().describe('Paragraph formatting supplied by Docs.'),
+  inlineObjectElements: z
+    .array(InlineObjectElement)
+    .optional()
+    .describe('Inline object references in paragraph order, including unresolved IDs.'),
+  positionedObjectIds: z
+    .array(z.string())
+    .optional()
+    .describe('IDs of positioned objects anchored to this paragraph.'),
   textRuns: z
     .array(TextRun)
     .optional()
