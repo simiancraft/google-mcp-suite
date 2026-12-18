@@ -1,0 +1,61 @@
+57af71b285936a18a1eed2c7af5ee2199fa48cb8
+$ bun probe.ts
+{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{},"fields":"link"}}
+{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":false},"fields":"bold,link"}}
+{"updateTextStyle":{"range":{"startIndex":1,"endIndex":3},"textStyle":{"bold":false},"fields":"bold"}}
+text rejected {}
+text rejected {"textStyle":{}}
+text rejected {"resetFields":[]}
+text rejected {"resetFields":["unknown"]}
+text rejected {"resetFields":["unknown"]}
+text rejected {"resetFields":["link","link"]}
+text rejected {"textStyle":{"bold":false},"resetFields":["bold"]}
+{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":3},"paragraphStyle":{},"fields":"alignment"}}
+{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":3},"paragraphStyle":{"spaceAbove":{"magnitude":0,"unit":"PT"}},"fields":"spaceAbove,alignment"}}
+{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":3},"paragraphStyle":{"spaceAbove":{"magnitude":0,"unit":"PT"}},"fields":"spaceAbove"}}
+paragraph rejected {}
+paragraph rejected {"paragraphStyle":{}}
+paragraph rejected {"resetFields":[]}
+paragraph rejected {"resetFields":["tabStops"]}
+paragraph rejected {"resetFields":["unknown"]}
+paragraph rejected {"resetFields":["alignment","alignment"]}
+paragraph rejected {"paragraphStyle":{"spaceAbove":0},"resetFields":["spaceAbove"]}
+{"updateTableCellStyle":{"tableStartLocation":{"index":5},"tableCellStyle":{},"fields":"paddingTop"}}
+{"updateTableCellStyle":{"tableStartLocation":{"index":5},"tableCellStyle":{"paddingLeft":{"magnitude":0,"unit":"PT"}},"fields":"paddingLeft,paddingTop"}}
+{"updateTableCellStyle":{"tableStartLocation":{"index":5},"tableCellStyle":{"paddingLeft":{"magnitude":0,"unit":"PT"}},"fields":"paddingLeft"}}
+table_cell rejected {}
+table_cell rejected {"tableCellStyle":{}}
+table_cell rejected {"resetFields":[]}
+table_cell rejected {"resetFields":["rowSpan"]}
+table_cell rejected {"resetFields":["unknown"]}
+table_cell rejected {"resetFields":["paddingTop","paddingTop"]}
+table_cell rejected {"tableCellStyle":{"paddingLeft":0},"resetFields":["paddingLeft"]}
+
+probe.ts
+import assert from "node:assert/strict";
+const range={startIndex:1,endIndex:3};
+for (const [name,target,key,val,reset,bad] of [
+ ["text",{range},"bold",false,"link","unknown"],
+ ["paragraph",{range},"spaceAbove",0,"alignment","tabStops"],
+ ["table_cell",{tableStartLocation:{index:5}},"paddingLeft",0,"paddingTop","rowSpan"]
+] as const) {
+ const path="./src/docs/methods/update_"+name+"_style/";
+ const {schema}=await import(process.cwd()+"/"+path+"schema.ts");
+ const {handler}=await import(process.cwd()+"/"+path+"handler.ts");
+ const style=name.replace("_c","C")+"Style", op="update"+style[0].toUpperCase()+style.slice(1);
+ const base={documentId:"D1",...target}, set={[style]:{[key]:val}};
+ for(const [s,r] of [[false,true],[true,true],[true,false]]){
+  const input={...base,...(s?set:{}),...(r?{resetFields:[reset]}:{})};
+  let calls=[];
+  const result=await handler({documents:{batchUpdate:async p=>{calls.push(p);return {data:{}}}}},schema.input.parse(input));
+  schema.output.parse(result);
+  const fields=[...(s?[key]:[]),...(r?[reset]:[])].join(",");
+  const expected={...target,[style]:s?{[key]:val===false?false:{magnitude:0,unit:"PT"}}:{},fields};
+  assert.deepStrictEqual(calls,[{documentId:"D1",requestBody:{requests:[{[op]:expected}]}}]);
+  console.log(JSON.stringify(calls[0].requestBody.requests[0]));
+ }
+ for(const edit of [{},{[style]:{}},{resetFields:[]},{resetFields:[bad]},{resetFields:["unknown"]},{resetFields:[reset,reset]},{...set,resetFields:[key]}]){
+  assert.equal(schema.input.safeParse({...base,...edit}).success,false);
+  console.log(name,"rejected",JSON.stringify(edit));
+ }
+}

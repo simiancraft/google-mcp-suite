@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "style-masks"
+  ],
+  "covered_paths": [
+    "src/docs/methods/update_text_style",
+    "src/docs/methods/update_paragraph_style",
+    "src/docs/methods/update_table_cell_style",
+    "src/docs/lib",
+    "src/docs/entities"
+  ],
+  "capture_commit": "57af71b285936a18a1eed2c7af5ee2199fa48cb8",
+  "capture_method": "bun probe.ts from repository root",
+  "content_hash": "sha256:59b393d624ab40ed6ab4252e48f202b2575182306df4220b61e5cb963e626ca8"
+}
