@@ -1,8 +1,9 @@
 # Docs server
 
-The Docs MCP server, methods-only like [Sheets](../sheets/README.md): Google
-publishes no MCP toolset for Docs, so the REST-sourced `methods/` registry is
-the whole surface. Otherwise it is the same canary shape proven by
+Like [Sheets](../sheets/README.md), the Docs server is **methods-only**.
+Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
+every operation from the REST reference through the `methods/` registry.
+Otherwise it is the same canary shape proven by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
 the shared [`lib`](../lib) and served by `server()` over an

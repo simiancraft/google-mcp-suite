@@ -2,10 +2,11 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-**Docs has no MCP toolset.** Google publishes MCP references for Gmail, Drive,
-Calendar, Chat, and People; Docs is not among them, so this is a
-**methods-only** service (the second, after Sheets): no `tools/` folder, and
-the REST-sourced `methods/` registry is the whole wire surface.
+**Docs remains methods-only.** This server shipped before Google published
+its [Docs MCP toolset](https://developers.google.com/workspace/docs/api/reference/mcp),
+which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
+The REST-sourced `methods/` registry is the whole wire surface. There is no
+`tools/` folder.
 
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
