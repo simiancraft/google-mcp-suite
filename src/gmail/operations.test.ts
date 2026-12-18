@@ -1,4 +1,4 @@
-import { describe } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
@@ -83,4 +83,23 @@ describe('gmail operations', () => {
       'send_message',
     ],
   });
+});
+
+it('advertises optional GA message fields on get_thread', () => {
+  const message = tools.get_thread.schema.output.shape.messages.element;
+  const fields = {
+    bccRecipients: [{ address: 'b@example.com' }],
+    attachments: [{ id: 'A', mimeType: 'image/png', filename: '', partId: '0' }],
+    labelIds: [],
+    raw: '',
+    threadId: 'T',
+    internalDate: '0',
+    sizeEstimate: 0,
+    viewUrl: 'https://mail.google.com/mail/#all/M',
+    addressDisplayNames: [{ emailAddress: 'b@example.com', displayName: 'Bob' }],
+    originalMessageId: 'original',
+  };
+  expect(message.parse({ id: 'M' })).toEqual({ id: 'M' });
+  expect(message.parse({ id: 'M', ...fields })).toEqual({ id: 'M', ...fields });
+  expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
 });

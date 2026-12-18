@@ -1,6 +1,6 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { projectMessage } from '../../lib/message.js';
+import { projectMessage, projectMessageMetadata } from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -16,6 +16,8 @@ export async function handler(
   return {
     id: data.id ?? args.threadId,
     historyId: data.historyId ?? undefined,
-    messages: (data.messages ?? []).map(projectMessage),
+    messages: (data.messages ?? []).map(
+      format === 'metadata' ? projectMessageMetadata : projectMessage,
+    ),
   };
 }

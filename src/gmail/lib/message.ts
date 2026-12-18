@@ -87,8 +87,6 @@ type Bodies = { plain?: string; html?: string };
 
 /**
  * Walk the MIME tree collecting the first text/plain and first text/html parts.
- * Both are surfaced (an intentional extension beyond Google's plaintext-only
- * projection): callers need plain and HTML bodies extracted reliably.
  */
 function collectBodies(
   part: gmail_v1.Schema$MessagePart | undefined,
@@ -110,41 +108,92 @@ function collectBodies(
   }
 }
 
-/** Walk the MIME tree collecting attachment ids. */
-function collectAttachmentIds(
+type Attachments = NonNullable<Message['attachments']>;
+
+function collectAttachments(
   part: gmail_v1.Schema$MessagePart | undefined,
-  ids: string[],
+  attachments: Attachments,
   depth = 0,
 ): void {
   if (!part || depth > MAX_DEPTH) {
     return;
   }
-  if (part.body?.attachmentId) {
-    ids.push(part.body.attachmentId);
+  const id = part.body?.attachmentId;
+  if (id || part.filename) {
+    attachments.push({
+      id: id ?? undefined,
+      filename: part.filename ?? undefined,
+      mimeType: part.mimeType ?? undefined,
+      partId: part.partId ?? undefined,
+    });
   }
   for (const child of part.parts ?? []) {
-    collectAttachmentIds(child, ids, depth + 1);
+    collectAttachments(child, attachments, depth + 1);
   }
+}
+
+/** Bound each recipient list across repeated header lines before parsing. */
+function recipientList(payload: gmail_v1.Schema$MessagePart | undefined, name: string) {
+  let value: string | undefined;
+  for (const header of payload?.headers ?? []) {
+    if (header.name?.toLowerCase() === name && header.value != null) {
+      value = value === undefined ? header.value : `${value}, ${header.value}`;
+      if (value.length >= MAX_HEADER_LENGTH) {
+        break;
+      }
+    }
+  }
+  return value === undefined ? undefined : addresses(value);
+}
+
+export function projectMessageMetadata(message: gmail_v1.Schema$Message): Message {
+  const headers = headerMap(message.payload);
+  const sender = firstAddress(headers['from']);
+  const toRecipients = recipientList(message.payload, 'to');
+  const ccRecipients = recipientList(message.payload, 'cc');
+  const bccRecipients = recipientList(message.payload, 'bcc');
+  const participants = [
+    sender,
+    ...(toRecipients ?? []),
+    ...(ccRecipients ?? []),
+    ...(bccRecipients ?? []),
+  ];
+  const names = participants.flatMap((entry) =>
+    entry?.name ? [{ emailAddress: entry.address, displayName: entry.name }] : [],
+  );
+  return {
+    id: message.id ?? '',
+    threadId: message.threadId ?? undefined,
+    historyId: message.historyId ?? undefined,
+    labelIds: message.labelIds ?? undefined,
+    internalDate: message.internalDate ?? undefined,
+    sizeEstimate: message.sizeEstimate ?? undefined,
+    viewUrl: message.id
+      ? `https://mail.google.com/mail/#all/${encodeURIComponent(message.id)}`
+      : undefined,
+    snippet: message.snippet ?? undefined,
+    subject: headers['subject'],
+    sender,
+    toRecipients,
+    ccRecipients,
+    bccRecipients,
+    addressDisplayNames: names.length ? names : undefined,
+    date: headers['date'],
+  };
 }
 
 /** Project a raw Gmail message onto the documented Message shape. */
 export function projectMessage(message: gmail_v1.Schema$Message): Message {
-  const headers = headerMap(message.payload);
-  const attachmentIds: string[] = [];
-  collectAttachmentIds(message.payload, attachmentIds);
+  const attachments: Attachments = [];
+  collectAttachments(message.payload, attachments);
+  const attachmentIds = attachments.flatMap(({ id }) => (id ? [id] : []));
   const bodies: Bodies = {};
   collectBodies(message.payload, bodies);
   return {
-    id: message.id ?? '',
-    historyId: message.historyId ?? undefined,
-    snippet: message.snippet ?? undefined,
-    subject: headers['subject'],
-    sender: firstAddress(headers['from']),
-    toRecipients: addresses(headers['to']),
-    ccRecipients: addresses(headers['cc']),
-    date: headers['date'],
+    ...projectMessageMetadata(message),
     plaintextBody: bodies.plain || undefined,
     htmlBody: bodies.html || undefined,
+    attachments: attachments.length ? attachments : undefined,
     attachmentIds: attachmentIds.length ? attachmentIds : undefined,
   };
 }

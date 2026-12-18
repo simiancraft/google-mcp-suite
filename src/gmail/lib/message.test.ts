@@ -386,7 +386,7 @@ describe('projectMessage body extraction', () => {
     const result = projectMessage({ id: 'M1' });
     expect(result.attachmentIds).toBeUndefined();
     expect(result.plaintextBody).toBeUndefined();
-    expect(result.toRecipients).toEqual([]);
+    expect(result.toRecipients).toBeUndefined();
     expect(result.sender).toBeUndefined();
   });
 });
@@ -444,10 +444,10 @@ describe('projectMessage address parsing', () => {
     expect(result.ccRecipients).toEqual([{ address: 'a@x.com' }, { address: 'b@y.com' }]);
   });
 
-  it('yields empty recipient lists for absent headers', () => {
+  it('omits recipient lists for absent headers', () => {
     const result = projectMessage(withHeaders([]));
-    expect(result.toRecipients).toEqual([]);
-    expect(result.ccRecipients).toEqual([]);
+    expect(result.toRecipients).toBeUndefined();
+    expect(result.ccRecipients).toBeUndefined();
     expect(result.sender).toBeUndefined();
   });
 });
