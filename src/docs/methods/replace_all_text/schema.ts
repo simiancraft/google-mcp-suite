@@ -6,7 +6,7 @@ export const schema = {
   input: z.strictObject({
     documentId: z.string().describe('The ID of the document to update.'),
     containsText: SubstringMatchCriteria.describe(
-      'Finds text in the document matching this substring.',
+      'Finds text matching a literal substring or regular expression.',
     ),
     replaceText: z
       .string()

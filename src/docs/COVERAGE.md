@@ -11,21 +11,19 @@ The REST-sourced `methods/` registry is the whole wire surface. There is no
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 37)
+## Methods: REST reference (`methods/`, 42)
 
-The API has 3 methods; the third, `documents.batchUpdate`, is a union of 40
-request types (per the Discovery doc; the reference page previews comment and
-suggestion requests beyond it) and **is the entire editing surface**, so
-unlike Sheets it cannot be deferred whole. The shipped posture: curated
-request types as first-class operations, each wrapping `batchUpdate` with
-exactly one request (`lib/batch.ts` is the shared wrapper): the text-editing
-four, the styling five, the document-and-section-layout three, the table
-eleven, the named-range three, the header-and-footer four, and the
-break-footnote-and-object five.
+The server exposes `documents.get` and `documents.create` directly and
+wraps 40 request types from `documents.batchUpdate` as separate operations.
+Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
+The Google client also defines comment, suggestion, and dropdown requests
+outside this set.
 
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `create_document` |
+| documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
+| documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
 | documents.batchUpdate (document and section layout) | `update_document_style`, `insert_section_break`, `update_section_style` |
@@ -33,6 +31,9 @@ break-footnote-and-object five.
 | documents.batchUpdate (named ranges) | `create_named_range`, `delete_named_range` ⚠️, `replace_named_range_content` ⚠️ |
 | documents.batchUpdate (headers and footers) | `create_header`, `create_footer`, `delete_header` ⚠️, `delete_footer` ⚠️ |
 | documents.batchUpdate (page breaks, footnotes, and objects) | `insert_page_break`, `create_footnote`, `insert_inline_image`, `replace_image` ⚠️, `delete_positioned_object` ⚠️ |
+
+`replace_all_text` matches literal text by default. Set
+`containsText.searchByRegex` to `true` to use a regular expression.
 
 ⚠️ = destructive (`destructiveHint`): replaced and deleted text is gone (the
 API has no undo), and `delete_paragraph_bullets` is a removal (the unlabel
@@ -100,23 +101,18 @@ content).
 - **The read-only table style fields.** TableCellStyle's `rowSpan` and
   `columnSpan` are read-only (they are reported by merges, not set), so they
   do not appear in the curated write entity.
-- **The other 5 `batchUpdate` request types** include smart chips
-  (`insertPerson` and `insertRichLink`) and tab operations
-  (`addDocumentTab`, `deleteTab`, and `updateDocumentTabProperties`).
-  Issue #35 tracks the curated expansion.
-  `writeControl` (optimistic concurrency), `searchByRegex` on the replace
-  criteria, and text tab stops ride with it.
+- **Additional write options.** Issue #35 tracks `writeControl` (optimistic
+  concurrency) and text tab stops.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
   and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
-  single-tab body view is served, writes omit `tabId` (Google applies them
-  to the first tab), and styles and inline and positioned objects are not
+  single-tab body view is served. Tab management and `update_named_style`
+  support tab IDs. Other edits lack tab selectors. Styles and inline and positioned objects are not
   projected (table cell trees and the header, footer, and footnote segments
   now are). Ranges and locations now carry `segmentId`, so writes can
   address a header, footer, or footnote segment (whose content starts at
-  index 0, not 1) — except `insert_table`, whose location does not yet carry
-  it, so a table can be created only in the body even though the API allows
-  header and footer tables (the existing table styling operations can reach
-  one via `tableStartLocation.segmentId`). Issue #36. The `tabsCriteria` on
+  index 0). `insert_date` and `insert_table` support indexed insertion and
+  appending in the body, headers, and footers. A leading newline puts the table one
+  index past the insertion point. Issue #36. The `tabsCriteria` on
   the named-range requests and the `tabId` on the image and
   positioned-object requests ride with the same tab work.
 
@@ -124,8 +120,8 @@ content).
 
 Tracked as issues, not missing by accident:
 
-- **Curated `batchUpdate` expansion** (the remaining request types, regex
-  replace, write control, the ambiguous section fields): issue #35.
+- **Additional `batchUpdate` fields** (write control, text tab stops, and
+  the ambiguous section fields) are tracked in issue #35.
 - **Rich document structure in reads** (tabs, styles, suggestions): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
