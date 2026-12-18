@@ -108,6 +108,18 @@ exposes the REST fields the `update_event` tool cannot touch (recurrence,
 status, transparency, the full attendee shape, `extendedProperties`, and the
 `guestsCan*` permissions).
 
+## Custom event labels
+
+Read `labelProperties.eventLabels` with `get_calendar` before editing labels.
+`update_calendar` replaces the entire list when supplied. Keep the IDs of
+labels you want to retain, omit the ID for a new label, and remove an entry
+to delete it. An empty list clears all labels.
+
+On `create_event`, `update_event`, and `patch_event`, pass the label's ID as
+`eventLabelId` and set `eventLabelVersion` to 1. Google then ignores `colorId`.
+Version 0 (the default) uses the indexed `colorId` instead. Event results
+include `eventLabelId` when assigned.
+
 ## ACL sharing
 
 Every `acl` method is implemented except `acl.watch`, which belongs to the

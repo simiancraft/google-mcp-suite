@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Event } from '../../entities/Event.js';
+import { Event, EventLabelVersion } from '../../entities/Event.js';
 import { EventDateTime } from '../../entities/EventDateTime.js';
 
 /**
@@ -108,6 +108,8 @@ export const schema = {
       .describe(
         "Whether attendees other than the organizer can see who the event's attendees are. The default is true.",
       ),
+    eventLabelId: Event.shape.eventLabelId,
+    eventLabelVersion: EventLabelVersion,
     colorId: z
       .string()
       .optional()

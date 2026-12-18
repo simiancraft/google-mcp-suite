@@ -18,9 +18,9 @@
 | [`move_event`](https://developers.google.com/workspace/calendar/api/v3/reference/events/move) | REST Method | Move an event to another calendar; only default-type events can move. |
 | [`quick_add_event`](https://developers.google.com/workspace/calendar/api/v3/reference/events/quickAdd) | REST Method | Create an event from a natural-language description. |
 | [`patch_event`](https://developers.google.com/workspace/calendar/api/v3/reference/events/patch) | REST Method | Patch any REST field of an event, including those update_event omits; unset fields are left unchanged. |
-| [`get_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get) | REST Method | Get a calendar (its title, description, location, and time zone) by id. |
+| [`get_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/get) | REST Method | Get a calendar (its title, description, location, time zone, and event labels) by id. |
 | [`create_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/insert) | REST Method | Create a secondary calendar. |
-| [`update_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/patch) | REST Method | Update a calendar's title, description, location, and/or time zone; unset fields are left unchanged. |
+| [`update_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/patch) | REST Method | Update a calendar's title, description, location, time zone, or event labels. Supplied labels replace the entire list. |
 | [`delete_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/delete) ⚠️ | REST Method | Permanently delete a secondary calendar and all of its events. |
 | [`clear_calendar`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/clear) ⚠️ | REST Method | Permanently delete all events from the primary calendar. |
 | [`get_calendar_entry`](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/get) | REST Method | Get the user's calendar list entry for a calendar: access role, colors, visibility, and default reminders. |

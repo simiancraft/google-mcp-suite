@@ -1,3 +1,9 @@
+## [1.26.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.5...v1.26.0) (2026-12-18)
+
+### Features
+
+* **calendar:** add custom event labels ([1470bf0](https://github.com/simiancraft/google-mcp-suite/commit/1470bf011b1124cd3b6e0c5d4901e0865dc6a4d7))
+
 ## [1.25.5](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.4...v1.25.5) (2026-12-18)
 
 ### Documentation

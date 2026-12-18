@@ -75,6 +75,12 @@ export const Event = z.object({
       'Specific type of the event. One of: birthday, default, focusTime, fromGmail, outOfOffice, workingLocation.',
     ),
   conferenceUrl: z.string().optional().describe('The Google Meet link for the event.'),
+  eventLabelId: z
+    .string()
+    .optional()
+    .describe(
+      'ID of a label in labelProperties.eventLabels on this calendar. Set eventLabelVersion to 1 when writing this field.',
+    ),
   colorId: z
     .string()
     .optional()
@@ -86,5 +92,13 @@ export const Event = z.object({
     .optional()
     .describe('Event-specific reminders, overriding the calendar defaults.'),
 });
+
+export const EventLabelVersion = z
+  .number()
+  .int()
+  .min(0)
+  .max(1)
+  .optional()
+  .describe('Set 1 to use eventLabelId and ignore colorId. Version 0 (default) uses colorId.');
 
 export type Event = z.infer<typeof Event>;

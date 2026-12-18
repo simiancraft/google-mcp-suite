@@ -11,6 +11,9 @@ export async function handler(
   const { data } = await calendar.calendars.patch({
     calendarId: args.calendarId ?? 'primary',
     requestBody: forGoogle({
+      labelProperties: args.labelProperties && {
+        eventLabels: args.labelProperties.eventLabels.map((label) => forGoogle(label)),
+      },
       summary: args.summary,
       description: args.description,
       location: args.location,

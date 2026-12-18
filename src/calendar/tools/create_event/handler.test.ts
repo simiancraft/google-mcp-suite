@@ -70,10 +70,13 @@ describe('create_event', () => {
       notificationLevel: 'ALL',
       visibility: 'private',
       colorId: '7',
+      eventLabelId: 'L1',
+      eventLabelVersion: 1,
     });
     expect(captured.params).toEqual({
       calendarId: 'team@example.com',
       sendUpdates: 'all',
+      eventLabelVersion: 1,
       requestBody: {
         summary: 'Planning',
         description: 'Quarterly planning. <b>Bring numbers.</b>',
@@ -84,6 +87,7 @@ describe('create_event', () => {
         recurrence: ['RRULE:FREQ=WEEKLY;BYDAY=MO'],
         visibility: 'private',
         colorId: '7',
+        eventLabelId: 'L1',
       },
     });
     expect(() => schema.output.parse(result)).not.toThrow();
