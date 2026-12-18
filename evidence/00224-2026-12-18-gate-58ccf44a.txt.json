@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/**",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "README.md",
+    "ADOPTING.md",
+    ".github/workflows/ci.yml",
+    "tsconfig*.json"
+  ],
+  "capture_commit": "58ccf44aeba04712b1b30282c3258d7fe006d59e",
+  "capture_method": "bun run check",
+  "content_hash": "sha256:0d9f106cfc34e98cad3f2275c0dee13443e01738fb3cacb42bb23757e55e2f30"
+}

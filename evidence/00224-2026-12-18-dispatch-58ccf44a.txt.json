@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/**",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "README.md",
+    "ADOPTING.md",
+    ".github/workflows/ci.yml",
+    "tsconfig*.json"
+  ],
+  "capture_commit": "58ccf44aeba04712b1b30282c3258d7fe006d59e",
+  "capture_method": "bun - (embedded script)",
+  "content_hash": "sha256:e1ec5dea2d44973e1480a6cbc3ecda56d458e4f7730b741e47cbf0055bc579ea"
+}

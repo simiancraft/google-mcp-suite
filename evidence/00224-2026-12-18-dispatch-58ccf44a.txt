@@ -1,0 +1,59 @@
+58ccf44aeba04712b1b30282c3258d7fe006d59e
+bun - (embedded script)
+Exit 0
+add_comment_reply {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}
+{"documentId":"D","requestBody":{"requests":[{"addCommentReply":{"commentId":"c","post":{"content":"Reply"}}}]}} => {"documentId":"D","commentUpdateState":"ALL_SAVED","post":{"postId":"reply","content":"Reply","author":{"displayName":"Editor","me":true}}}
+{"documentId":"D","requestBody":{"requests":[{"addCommentReply":{"suggestionId":"s","post":{"content":"Reply"}}}]}} => {"documentId":"D","commentUpdateState":"ALL_FAILED_UNKNOWN_REASON"}
+3 invalid calls rejected, 0 batches
+update_comment_post {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+{"documentId":"D","requestBody":{"requests":[{"updateCommentPost":{"commentId":"c","postId":"reply","content":"Edited"}}]}} => {"documentId":"D","commentUpdateState":"ALL_SAVED"}
+{"documentId":"D","requestBody":{"requests":[{"updateCommentPost":{"commentId":"c","postId":"head","content":"Edited"}}]}} => {"documentId":"D","commentUpdateState":"ALL_SAVED"}
+{"documentId":"D","requestBody":{"requests":[{"updateCommentPost":{"suggestionId":"s","postId":"reply","content":"Edited"}}]}} => {"documentId":"D","commentUpdateState":"ALL_FAILED_UNKNOWN_REASON"}
+3 invalid calls rejected, 0 batches
+delete_comment_reply {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}
+{"documentId":"D","requestBody":{"requests":[{"deleteCommentReply":{"commentId":"c","postId":"reply"}}]}} => {"documentId":"D","commentUpdateState":"ALL_SAVED"}
+{"documentId":"D","requestBody":{"requests":[{"deleteCommentReply":{"suggestionId":"s","postId":"reply"}}]}} => {"documentId":"D","commentUpdateState":"ALL_FAILED_UNKNOWN_REASON"}
+3 invalid calls rejected, 0 batches
+
+Reproduce from the repository root
+bun - <<'EOF'
+import assert from 'node:assert/strict'
+import {service} from './src/docs/service.ts'
+import {callOperation,toolDefinitions} from './src/lib/server.ts'
+const ops=service.operations
+const defs=toolDefinitions(ops)
+const documentId='D', commentId='c', suggestionId='s', postId='reply', content='Edited'
+for(const [name,key,fields] of [
+ ['add_comment_reply','addCommentReply',{post:{content:'Reply'}}],
+ ['update_comment_post','updateCommentPost',{postId,content}],
+ ['delete_comment_reply','deleteCommentReply',{postId}]
+]){
+ const annotations=defs.find(d=>d.name===name).annotations
+ assert.equal(annotations.destructiveHint,key==='deleteCommentReply')
+ console.log(name,JSON.stringify(annotations))
+ for(const target of [{commentId},{suggestionId}]){
+  for(const args of [fields,...(key==='updateCommentPost'&&target.commentId?[{postId:'head',content}]:[])]){
+   const calls=[]
+   const post={postId,content:'Reply',author:{displayName:'Editor',me:true}}
+   const saved=!!target.commentId
+   const commentUpdateState=saved?'ALL_SAVED':'ALL_FAILED_UNKNOWN_REASON'
+   const hasPost=saved&&key==='addCommentReply'
+   const client={documents:{batchUpdate:async p=>{
+    calls.push(p)
+    return {data:{commentUpdateState,replies:hasPost?[{addCommentReply:{post}}]:[]}}
+   }}}
+   const result=await callOperation(ops,client,name,{documentId,...target,...args})
+   assert.deepEqual(calls,[{documentId,requestBody:{requests:[{[key]:{...target,...args}}]}}])
+   assert.deepEqual(JSON.parse(JSON.stringify(result.structuredContent)),{documentId,commentUpdateState,...(hasPost?{post}:{})})
+   console.log(JSON.stringify(calls[0]),'=>',JSON.stringify(result.structuredContent))
+  }
+ }
+ let count=0
+ for(const invalid of [fields,{commentId,suggestionId,...fields},key==='addCommentReply'?{commentId,post:{content,author:{me:true}}}:{commentId,content}]){
+  const r=await callOperation(ops,{documents:{batchUpdate:()=>{count++}}},name,{documentId,...invalid})
+  assert.equal(r.isError,true)
+ }
+ assert.equal(count,0)
+ console.log('3 invalid calls rejected, 0 batches')
+}
+EOF
