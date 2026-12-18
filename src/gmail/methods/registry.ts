@@ -66,30 +66,15 @@ import { update_vacation } from './update_vacation/index.js';
  * see EXTENDING.md's annotation rubric.
  */
 export const methods = {
+  // users
   get_profile,
-  // specialized Gmail methods
-  get_smime_info,
-  list_smime_info,
-  add_smime_info,
-  set_default_smime_info,
-  delete_smime_info,
-  create_cse_identity,
-  get_cse_identity,
-  list_cse_identities,
-  update_cse_identity,
-  delete_cse_identity,
-  create_cse_keypair,
-  get_cse_keypair,
-  list_cse_keypairs,
-  enable_cse_keypair,
-  disable_cse_keypair,
-  obliterate_cse_keypair,
+  // history
   list_history,
-  insert_message,
-  import_message,
   // messages
   get_message,
   list_messages,
+  insert_message,
+  import_message,
   send_message,
   trash_message,
   untrash_message,
@@ -121,6 +106,25 @@ export const methods = {
   update_send_as,
   get_forwarding_address,
   list_forwarding_addresses,
+  // S/MIME configurations (sendAs.smimeInfo)
+  get_smime_info,
+  list_smime_info,
+  add_smime_info,
+  set_default_smime_info,
+  delete_smime_info,
+  // client-side encryption identities (cse.identities)
+  create_cse_identity,
+  get_cse_identity,
+  list_cse_identities,
+  update_cse_identity,
+  delete_cse_identity,
+  // client-side encryption key pairs (cse.keypairs)
+  create_cse_keypair,
+  get_cse_keypair,
+  list_cse_keypairs,
+  enable_cse_keypair,
+  disable_cse_keypair,
+  obliterate_cse_keypair,
   // account settings
   get_vacation,
   update_vacation,

@@ -28,19 +28,19 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 
 | Resource | Implemented |
 |----------|-------------|
-| messages | `get_message`, `list_messages`, `insert_message`, `import_message`, `send_message` ⚠️, `trash_message` ⚠️, `untrash_message`, `delete_message` ⚠️, `download_attachment`, `batch_modify_messages` ⚠️, `batch_delete_messages` ⚠️ |
 | users | `get_profile` |
 | history | `list_history` |
-| sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `add_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
-| cse.identities | `create_cse_identity`, `get_cse_identity`, `list_cse_identities`, `update_cse_identity`, `delete_cse_identity` ⚠️ |
-| cse.keypairs | `create_cse_keypair`, `get_cse_keypair`, `list_cse_keypairs`, `enable_cse_keypair`, `disable_cse_keypair` ⚠️, `obliterate_cse_keypair` ⚠️ |
+| messages | `get_message`, `list_messages`, `insert_message`, `import_message`, `send_message` ⚠️, `trash_message` ⚠️, `untrash_message`, `delete_message` ⚠️, `download_attachment`, `batch_modify_messages` ⚠️, `batch_delete_messages` ⚠️ |
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |
 | threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
-| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
+| filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
 | sendAs | `get_send_as`, `list_send_as`, `update_send_as` |
 | forwardingAddresses | `get_forwarding_address`, `list_forwarding_addresses` |
-| filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
+| sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `add_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
+| cse.identities | `create_cse_identity`, `get_cse_identity`, `list_cse_identities`, `update_cse_identity`, `delete_cse_identity` ⚠️ |
+| cse.keypairs | `create_cse_keypair`, `get_cse_keypair`, `list_cse_keypairs`, `enable_cse_keypair`, `disable_cse_keypair` ⚠️, `obliterate_cse_keypair` ⚠️ |
+| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
 
 ⚠️ = destructive (`destructiveHint`): a removal (delete, trash, unlabel), a
 send, or a standing side effect like a forwarding filter, a vacation responder,
