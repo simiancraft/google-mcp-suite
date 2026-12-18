@@ -1,0 +1,22 @@
+bun test v1.4.4 (38afee6c8)
+
+src/docs/methods/insert_table/handler.test.ts:
+(pass) insert_table > inserts at a location when an index is given [1.29ms]
+(pass) insert_table > appends at the end of the body when the index is omitted [0.07ms]
+(pass) insert_table > targets the header segment [0.82ms]
+(pass) insert_table > targets the footer segment [0.03ms]
+(pass) insert_table > rejects body index zero and negative indices in any segment [0.13ms]
+(pass) insert_table > rejects a zero-row table at the schema [0.02ms]
+
+src/docs/methods/insert_table_column/handler.test.ts:
+(pass) insert_table_column > sends the reference cell and direction [0.14ms]
+(pass) insert_table_column > rejects an unknown key inside the cell location at the schema [0.43ms]
+
+src/docs/methods/insert_table_row/handler.test.ts:
+(pass) insert_table_row > sends the reference cell and direction [0.12ms]
+(pass) insert_table_row > rejects a negative row index at the schema [0.26ms]
+
+ 10 pass
+ 0 fail
+ 19 expect() calls
+Ran 10 tests across 3 files. [20.00ms]

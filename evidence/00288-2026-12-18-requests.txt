@@ -1,0 +1,12 @@
+{"insertTable":{"location":{"index":0,"segmentId":"h1"},"rows":2,"columns":3}}
+{"insertTable":{"endOfSegmentLocation":{"segmentId":"f1"},"rows":2,"columns":3}}
+{"insertTable":{"location":{"index":1},"rows":2,"columns":3}}
+{"insertTable":{"endOfSegmentLocation":{},"rows":2,"columns":3}}
+{"insertTable":{"location":{"index":0,"segmentId":"f1"},"rows":2,"columns":3}}
+{"insertTable":{"endOfSegmentLocation":{"segmentId":"h1"},"rows":2,"columns":3}}
+Rejected {"index":0}
+Rejected {"index":0,"segmentId":""}
+Rejected {"index":-1}
+Rejected {"index":-1,"segmentId":"h1"}
+Rejected {"index":-1,"segmentId":"f1"}
+tabId in schema: false

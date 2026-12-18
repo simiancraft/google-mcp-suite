@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "code",
+    "docs",
+    "insert_table"
+  ],
+  "covered_paths": [
+    "src/docs/methods/insert_table/",
+    "src/docs/lib/batch.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "c3cc6d7926a1ee7494de30950df09c2c2dfca62a",
+  "capture_method": "Standalone assertion script for bun - < capture.js from repository root",
+  "content_hash": "sha256:cc421c1701162088a72e8bb371e754f4dbff27467eb8cd4a1fb3fc8ebd23c1f1"
+}
