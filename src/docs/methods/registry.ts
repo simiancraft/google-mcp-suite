@@ -1,5 +1,6 @@
 import type { docs_v1 } from '@googleapis/docs';
 import type { AnyOperation } from '../../lib/operation.js';
+import { accept_suggestion } from './accept_suggestion/index.js';
 import { add_comment_reply } from './add_comment_reply/index.js';
 import { add_document_tab } from './add_document_tab/index.js';
 import { create_document } from './create_document/index.js';
@@ -17,6 +18,7 @@ import { delete_header } from './delete_header/index.js';
 import { delete_named_range } from './delete_named_range/index.js';
 import { delete_paragraph_bullets } from './delete_paragraph_bullets/index.js';
 import { delete_positioned_object } from './delete_positioned_object/index.js';
+import { delete_suggestion } from './delete_suggestion/index.js';
 import { delete_tab } from './delete_tab/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
@@ -36,6 +38,7 @@ import { insert_table_row } from './insert_table_row/index.js';
 import { insert_text } from './insert_text/index.js';
 import { merge_table_cells } from './merge_table_cells/index.js';
 import { pin_table_header_rows } from './pin_table_header_rows/index.js';
+import { reject_suggestion } from './reject_suggestion/index.js';
 import { replace_all_text } from './replace_all_text/index.js';
 import { replace_image } from './replace_image/index.js';
 import { replace_named_range_content } from './replace_named_range_content/index.js';
@@ -68,6 +71,10 @@ export const methods = {
   add_document_tab,
   update_document_tab_properties,
   delete_tab,
+  // suggestions
+  accept_suggestion,
+  reject_suggestion,
+  delete_suggestion,
   // comments
   insert_comment,
   add_comment_reply,

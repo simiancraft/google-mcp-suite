@@ -16,9 +16,12 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 51 },
+    counts: { tools: 1, methods: 54 },
     readOnly: ['get_document', 'get_document_comments', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'accept_suggestion',
+      'reject_suggestion',
+      'delete_suggestion',
       'delete_comment_reply',
       'delete_dropdown_definition',
       'delete_tab',
@@ -72,6 +75,9 @@ describe('curated write controls', () => {
   const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
   const uri = 'https://example.com/image.png';
   const edits = {
+    accept_suggestion: { suggestionId: 's1' },
+    reject_suggestion: { suggestionId: 's1' },
+    delete_suggestion: { suggestionId: 's1' },
     delete_dropdown_definition: { dropdownDefinitionId: 'kix.ab' },
     update_dropdown_definition_properties: {
       dropdownDefinitionId: 'kix.ab',

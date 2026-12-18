@@ -15,6 +15,8 @@ export const instructions =
   'Use read_doc for document JSON across all tabs. Set commentsIncluded to true for comments in content.comments. ' +
   'Use get_document_comments with commentsViewMode set to COMMENTS_VIEW_MODE_INCLUDED for threads and anchor ranges across tabs. ' +
   'Use get_document_suggestions with documentId for suggestion IDs, statuses, summaries, head posts, and replies. ' +
+  'Pass documentId and suggestionId to accept_suggestion, reject_suggestion, or delete_suggestion. ' +
+  'Check suggestionResponse for the IDs Docs reports. ' +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
   'ranges. Before computing ranges for insert_text or delete_content_range, ' +
