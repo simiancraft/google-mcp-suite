@@ -11,7 +11,7 @@ export const ChipInsertion = z
       'Insert inside an existing paragraph, outside equations. Omit to append.',
     ),
     endOfSegmentLocation: z
-      .strictObject({ segmentId: Location.shape.segmentId })
+      .strictObject({ segmentId: Location.shape.segmentId, tabId: Location.shape.tabId })
       .optional()
       .describe('Append to a header, footer, footnote, or the body (default). Omit with location.'),
   })

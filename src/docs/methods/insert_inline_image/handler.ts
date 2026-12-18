@@ -1,6 +1,7 @@
 import type { docs_v1 } from '@googleapis/docs';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
+import { insertion } from '../../lib/address.js';
 import { applyUpdate } from '../../lib/batch.js';
 import { pt } from '../../lib/dimension.js';
 import type { schema } from './schema.js';
@@ -17,9 +18,7 @@ export async function handler(
     insertInlineImage: forGoogle({
       uri: args.uri,
       objectSize,
-      ...(args.index === undefined
-        ? { endOfSegmentLocation: forGoogle({ segmentId: args.segmentId }) }
-        : { location: forGoogle({ index: args.index, segmentId: args.segmentId }) }),
+      ...insertion(args),
     }),
   });
   return {

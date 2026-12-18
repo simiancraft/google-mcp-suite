@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const create_footnote = docsOperation({
   description:
-    "Create a footnote: inserts a footnote reference into the body and returns the new footnote segment's footnoteId — pass that as segmentId to insert_text to write the footnote text (footnote content starts at index 0).",
+    "Create a footnote: inserts a footnote reference into the body and returns the new footnote segment's footnoteId. Pass that as segmentId to insert_text to write the footnote text (footnote content starts at index 0). Use tabId to target a tab. The default is the first tab.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
