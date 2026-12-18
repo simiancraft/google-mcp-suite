@@ -1,3 +1,9 @@
+## [1.40.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.39.0...v1.40.0) (2026-12-18)
+
+### Features
+
+* **docs:** add insert_date for indexed and appended date elements ([fcad47e](https://github.com/simiancraft/google-mcp-suite/commit/fcad47ed197495be99d1f9927948094a3a5eab93))
+
 ## [1.39.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.38.0...v1.39.0) (2026-12-18)
 
 ### Features
