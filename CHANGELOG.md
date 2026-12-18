@@ -1,3 +1,9 @@
+## [1.88.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.1...v1.88.2) (2026-12-18)
+
+### Bug Fixes
+
+* **calendar:** preserve untouched event data in GA updates ([e817eb0](https://github.com/simiancraft/google-mcp-suite/commit/e817eb022ef87096fa4ff2ff6cf529bce1889db4))
+
 ## [1.88.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.0...v1.88.1) (2026-12-18)
 
 ### Bug Fixes
