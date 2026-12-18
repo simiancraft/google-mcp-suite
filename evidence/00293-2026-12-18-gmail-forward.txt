@@ -1,0 +1,327 @@
+2cdf8e62f0fc8f1b4e2d75c2233eb8f40fdeeb4d
+$ bun test src/gmail/tools/forward
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/forward/handler.test.ts:
+(pass) forwards without a comment or reply headers [6.25ms]
+(pass) prepends comments and signature and keeps new and original attachments [1.26ms]
+(pass) rejects missing recipients or unavailable or oversized attachments before sending [0.21ms]
+(pass) omits the view URL when Gmail returns no sent ID [0.31ms]
+
+ 4 pass
+ 0 fail
+ 31 expect() calls
+Ran 4 tests across 1 file. [33.00ms]
+exit 0
+$ bun test src/gmail (summary)
+ 364 pass
+ 0 fail
+ 13162 expect() calls
+Ran 364 tests across 92 files. [1459.00ms]
+exit 0
+$ bun test --coverage --coverage-reporter=lcov (summary)
+ 1531 pass
+ 0 fail
+ 22545 expect() calls
+Ran 1531 tests across 360 files. [3.31s]
+exit 0
+SF:src/gmail/tools/forward/handler.ts
+FNF:5
+FNH:5
+LF:85
+LH:85
+SF:src/gmail/tools/forward/index.ts
+FNF:0
+FNH:0
+LF:16
+LH:16
+SF:src/gmail/tools/forward/schema.ts
+FNF:0
+FNH:0
+LF:26
+LH:26
+Reproduce tools/list with bun .proof293/list.ts using the following script
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js'
+import {services} from '../src/host/services.ts'
+import {createServer} from '../src/lib/server.ts'
+import {tools as registry} from '../src/gmail/tools/registry.ts'
+console.log('Gmail MCP tools',Object.keys(registry).length)
+let total=0
+for (const [name,factory] of Object.entries(services)){
+const {service}=await import(`../src/${name}/service.ts`)
+const server=await createServer({...service,client:async()=>({})},'fixture')
+const client=new Client({name:'proof',version:'1'})
+const [c,s]=InMemoryTransport.createLinkedPair()
+await server.connect(s)
+await client.connect(c)
+const {tools}=await client.listTools()
+console.log(name,tools.length)
+total+=tools.length
+if(name==='gmail') console.log(JSON.stringify(tools.find(t=>t.name==='forward'),null,2))
+await client.close()
+await server.close()
+}
+console.log('total',total)
+Captured output
+Gmail MCP tools 15
+gmail 72
+{
+  "name": "forward",
+  "description": "Forward a message from get_thread with its attachments. Optionally prepend plain or HTML comments, add files, and include the Gmail web signature. Returns the sent and original message IDs, thread ID, and view URL when available.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Gmail message ID to forward."
+      },
+      "to": {
+        "description": "Plain email addresses of primary recipients.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "cc": {
+        "description": "Plain email addresses for carbon copies.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "bcc": {
+        "description": "Plain email addresses for blind carbon copies.",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        }
+      },
+      "attachments": {
+        "description": "New files, up to 25 MiB including original attachments.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "filename": {
+              "description": "Filename shown to recipients.",
+              "type": "string"
+            },
+            "mimeType": {
+              "default": "application/octet-stream",
+              "description": "IANA media type.",
+              "type": "string",
+              "pattern": "^[\\w.+-]+\\/[\\w.+-]+$"
+            },
+            "content": {
+              "type": "string",
+              "format": "base64",
+              "contentEncoding": "base64",
+              "pattern": "^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$",
+              "description": "Base64-encoded file bytes."
+            },
+            "inline": {
+              "default": false,
+              "description": "Display inline using cid:attN in htmlBody, where N indexes all attachments from zero.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "content"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "includeSignature": {
+        "default": false,
+        "description": "Append the Gmail web signature.",
+        "type": "boolean"
+      },
+      "forwardText": {
+        "description": "Plain comment without Markdown, also used as the alternative to htmlBody.",
+        "type": "string"
+      },
+      "htmlBody": {
+        "description": "HTML comment before the original. Only images referencing inline attachments are retained.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "messageId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "The unique identifier of the message."
+      },
+      "historyId": {
+        "description": "The ID of the last history record modifying this message; use as startHistoryId for list_history.",
+        "type": "string"
+      },
+      "snippet": {
+        "description": "A short excerpt of the message body.",
+        "type": "string"
+      },
+      "subject": {
+        "description": "The subject, from headers.",
+        "type": "string"
+      },
+      "sender": {
+        "description": "Sender email address.",
+        "type": "string"
+      },
+      "toRecipients": {
+        "description": "Primary email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ccRecipients": {
+        "description": "Cc email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "bccRecipients": {
+        "description": "Bcc email addresses.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "addressDisplayNames": {
+        "description": "Names supplied in address headers.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "emailAddress": {
+              "type": "string",
+              "description": "Email address."
+            },
+            "displayName": {
+              "type": "string",
+              "description": "Display name from the header."
+            }
+          },
+          "required": [
+            "emailAddress",
+            "displayName"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "labelIds": {
+        "description": "Labels on the message.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "raw": {
+        "description": "Raw MIME content.",
+        "type": "string"
+      },
+      "threadId": {
+        "description": "Containing thread ID.",
+        "type": "string"
+      },
+      "internalDate": {
+        "description": "Creation time in epoch milliseconds.",
+        "type": "string"
+      },
+      "sizeEstimate": {
+        "description": "Estimated size in bytes.",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "viewUrl": {
+        "description": "Message URL in Gmail.",
+        "type": "string"
+      },
+      "originalMessageId": {
+        "description": "Original forwarded message ID.",
+        "type": "string"
+      },
+      "date": {
+        "description": "Message date in RFC 3339 UTC.",
+        "type": "string"
+      },
+      "plaintextBody": {
+        "description": "The plain-text body (FULL_CONTENT only).",
+        "type": "string"
+      },
+      "htmlBody": {
+        "description": "The HTML body (FULL_CONTENT only), extracted alongside the plain-text body. Untrusted sender-supplied HTML; clients must sanitize before rendering.",
+        "type": "string"
+      },
+      "attachments": {
+        "description": "Attachment metadata.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Attachment ID.",
+              "type": "string"
+            },
+            "mimeType": {
+              "description": "Attachment media type.",
+              "type": "string"
+            },
+            "filename": {
+              "description": "Attachment filename.",
+              "type": "string"
+            },
+            "partId": {
+              "description": "MIME part ID.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "attachmentIds": {
+        "description": "Attachment identifiers (FULL_CONTENT only).",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/forward"
+  }
+}
+calendar 33
+drive 39
+docs 47
+sheets 81
+total 272

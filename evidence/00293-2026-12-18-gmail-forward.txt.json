@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "gmail",
+    "mcp",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/forward/handler.test.ts",
+    "src/gmail/tools/forward/handler.ts",
+    "src/gmail/tools/forward/index.ts",
+    "src/gmail/tools/forward/schema.ts",
+    "src/gmail/tools/registry.ts",
+    "src/lib/server.ts",
+    "src/gmail/lib/forward.ts"
+  ],
+  "capture_commit": "2cdf8e62f0fc8f1b4e2d75c2233eb8f40fdeeb4d",
+  "capture_method": "bun test src/gmail/tools/forward, bun test src/gmail, bun test --coverage --coverage-reporter=lcov, and in-memory MCP tools/list with stub clients (script included)",
+  "content_hash": "sha256:1d56e8c7cab3de0af36c93f60935e6b2950f9e39b24c37fd2c4e7ed2e56d1095"
+}
