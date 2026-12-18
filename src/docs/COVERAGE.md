@@ -84,8 +84,14 @@ element of an unknown structural kind keeps its indices and drops the rest.
 The document's header, footer, and footnote segments project the same way,
 keyed by the segmentId that writes address them with (their indices are
 segment-relative and start at 0); empty segment maps stay absent.
-Those index ranges are exactly what the editing operations target; they shift
-on every edit, so agents re-read before computing new ranges.
+
+`get_document` accepts `suggestionsViewMode` to read suggestions inline or
+preview all suggestions accepted or rejected. Omission preserves Google's
+access-based default. Text and indices reflect the requested view, and
+the projection omits suggestion metadata.
+For edits, read with `SUGGESTIONS_INLINE` before computing ranges.
+[Preview indices can differ](https://developers.google.com/workspace/docs/api/how-tos/suggestions),
+and indices shift as the document changes.
 
 The Docs API also has **no delete and no list**: both are Drive's
 (`files.delete`, `files.list`), outside this server's surface, and
@@ -110,7 +116,7 @@ content).
   Issue #35 tracks the curated expansion.
   `writeControl` (optimistic concurrency) and text tab stops ride with it.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
-  and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
+  on `documents.get` is not exposed. The legacy
   single-tab body view is served, writes omit `tabId` (Google applies them
   to the first tab), and styles and inline and positioned objects are not
   projected (table cell trees and the header, footer, and footnote segments
@@ -128,6 +134,6 @@ Tracked as issues, not missing by accident:
 
 - **Curated `batchUpdate` expansion** (the remaining request types,
   write control, and the ambiguous section fields): issue #35.
-- **Rich document structure in reads** (tabs, styles, suggestions): issue
+- **Rich document structure in reads** (tabs, styles, and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).

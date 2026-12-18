@@ -6,7 +6,7 @@
 
 | Operation | Source | Description |
 | --- | --- | --- |
-| [`get_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get) | REST Method | Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges (the ranges that edits target), and its headers, footers, and footnotes keyed by the segmentId that addresses them. |
+| [`get_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get) | REST Method | Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges, and its headers, footers, and footnotes keyed by the segmentId that addresses them. Set suggestionsViewMode to SUGGESTIONS_INLINE for edit indices. Preview indices can differ. |
 | [`create_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/create) | REST Method | Create a blank document with a title; returns the new document and its id. Body content is added with the editing operations. |
 | [`insert_text`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#InsertTextRequest) | REST Method | Insert text into a document body, at a UTF-16 index or (omitted) appended at the end. |
 | [`replace_all_text`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#ReplaceAllTextRequest) ⚠️ | REST Method | Irreversibly replace all matches of a literal substring or regular expression and return the number of occurrences changed. |

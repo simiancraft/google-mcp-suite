@@ -43,7 +43,7 @@ describe('get_document', () => {
       }),
       { documentId: 'D1' },
     );
-    expect(captured.params).toEqual({ documentId: 'D1' });
+    expect(captured.params).toStrictEqual({ documentId: 'D1' });
     expect(result).toEqual({
       documentId: 'D1',
       title: 'Notes',
@@ -55,6 +55,31 @@ describe('get_document', () => {
       ],
     });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it.each([
+    ['DEFAULT_FOR_CURRENT_ACCESS', 'Default'],
+    ['SUGGESTIONS_INLINE', 'Old New'],
+    ['PREVIEW_SUGGESTIONS_ACCEPTED', 'New'],
+    ['PREVIEW_WITHOUT_SUGGESTIONS', 'Old'],
+  ])('requests and projects the %s view', async (suggestionsViewMode, text) => {
+    const captured: Captured = {};
+    const params = { documentId: 'D1', suggestionsViewMode };
+    const paragraph = { elements: [{ textRun: { content: text } }] };
+    const docs = fakeDocs(captured, { documentId: 'D1', body: { content: [{ paragraph }] } });
+
+    const result = await handler(docs, schema.input.parse(params));
+
+    expect(captured.params).toStrictEqual(params);
+    expect(schema.output.parse(result).content).toEqual([{ type: 'paragraph', text }]);
+  });
+
+  it('rejects an unknown suggestions view before dispatch', () => {
+    const captured: Captured = {};
+    const docs = fakeDocs(captured, {});
+    const params = { documentId: 'D1', suggestionsViewMode: 'UNKNOWN' };
+    expect(() => handler(docs, schema.input.parse(params))).toThrow();
+    expect(captured.params).toBeUndefined();
   });
 
   it('survives a bare document', async () => {
