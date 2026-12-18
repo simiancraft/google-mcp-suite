@@ -19,8 +19,9 @@ can be inspected, but not created or removed. Delegate operations require servic
 accounts, including reads, and are not offered.
 Auto-forwarding updates require delegated service accounts and are not offered.
 Every operation carries the four MCP annotation hints;
-removals, sends, standing filters, and `update_vacation` ⚠️ are marked destructive
-(`destructiveHint`); sends and `update_vacation` are open-world.
+removals, sends, standing filters, `update_vacation`, `update_imap`, and
+`update_pop` ⚠️ are marked destructive (`destructiveHint`); sends and
+`update_vacation` are open-world.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented

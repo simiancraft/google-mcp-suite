@@ -53,6 +53,8 @@ describe('gmail operations', () => {
       'trash_thread',
       'unlabel_message',
       'unlabel_thread',
+      'update_imap',
+      'update_pop',
       'update_vacation',
     ],
     openWorld: ['send_draft', 'send_message', 'update_vacation'],

@@ -19,9 +19,7 @@ export const ImapSettings = z.strictObject({
       'Action when a message is deleted and expunged from its last visible IMAP folder; deleteForever is permanent.',
     ),
   maxFolderSize: z
-    .number()
-    .int()
-    .refine((value) => [0, 1000, 2000, 5000, 10000].includes(value))
+    .literal([0, 1000, 2000, 5000, 10000])
     .optional()
     .describe(
       'Maximum messages per IMAP folder: 0, 1000, 2000, 5000, or 10000; zero means unlimited.',

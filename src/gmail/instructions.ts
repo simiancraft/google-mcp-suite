@@ -17,10 +17,12 @@ export const instructions =
   'permanent deletes bypass the trash entirely (trash_* and untrash_* are ' +
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
-  'A vacation responder auto-replies to real senders once enabled, and the ' +
-  'settings updates replace the whole setting: fields left out are reset, ' +
-  'so read the current value first. ' +
-  'Enabling POP or IMAP opens the mailbox to other clients. ' +
+  'A vacation responder auto-replies to real senders once enabled. ' +
+  'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
+  'read the current value first and send every field you want kept. ' +
+  'Enabling POP or IMAP opens the mailbox to other clients; update_imap ' +
+  'with expungeBehavior deleteForever and update_pop with disposition ' +
+  "trash delete mail on those clients' future actions. " +
   'Sending identity updates and patches change only the primary address display name, Reply-To address, HTML signature, or default From selection; custom alias changes and SMTP relay configuration require delegated service accounts. ' +
   'Forwarding address reads show destinations that may receive account mail without enabling forwarding; creating or removing destinations and managing delegates are unavailable under user OAuth. ' +
   'Attachment bytes are returned base64url-encoded in JSON. ' +

@@ -32,13 +32,14 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
 | labels | `get_label`, `update_label`, `delete_label` ⚠️ |
 | threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
-| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap`, `get_pop`, `update_pop`, `get_language`, `update_language` |
+| settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
 | sendAs | `get_send_as`, `list_send_as`, `update_send_as`, `patch_send_as` |
 | forwardingAddresses | `get_forwarding_address`, `list_forwarding_addresses` |
 | filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
 
 ⚠️ = destructive (`destructiveHint`): a removal (delete, trash, unlabel), a
-send, or a standing side effect like a forwarding filter or vacation responder.
+send, or a standing side effect like a forwarding filter, a vacation responder,
+or an IMAP or POP rule that deletes mail as clients act.
 Other settings updates and additive modifications are not destructive (see
 EXTENDING.md's annotation rubric). Permanent deletes also require the
 `https://mail.google.com/` scope. Sends and `update_vacation` are open-world
@@ -48,20 +49,17 @@ All nine account-settings methods accept the existing `gmail.settings.basic`
 scope, as listed in each method's Authorization scopes section (linked from
 CAPABILITIES.md). No scope expansion is needed. Unspecified enum sentinels are
 not exposed; unknown output enum values are dropped under the suite policy.
-The update methods are PUTs and the reference pages do not say what happens to
-omitted fields. Observed live on 2026-09-19: `update_vacation` sent with only
-`enableAutoReply` reset the stored subject and body, so the updates are
-described as full replacements. The five reads and the vacation round trip are
-live-verified; `update_imap`, `update_pop`, and `update_language` are covered
-by stub-client unit tests only.
 
-The four settings update pages specify HTTP PUT with the corresponding settings
-resource as the request body; neither those pages nor their resource pages
-specify what happens to omitted fields. Treat these calls as full replacements
-for safety: read the current settings first and send every field to keep. This
-is a conservative calling convention, not a documented claim that omitted
-fields are reset. Each operation links its update reference in CAPABILITIES.md;
-those pages link the corresponding resource definitions.
+The four settings updates are HTTP PUTs with the corresponding settings
+resource as the request body; neither the update pages nor their resource
+pages say what happens to omitted fields. For `update_vacation` it was observed
+live on 2026-09-19: a call sent with only `enableAutoReply` reset the stored
+subject and body. For `update_imap`, `update_pop`, and `update_language` it is
+unverified; they are covered by stub-client unit tests only, while the five
+reads and the vacation round trip are live-verified. All four are treated as
+full replacements: read the current settings first and send every field to
+keep. Each operation links its update reference in CAPABILITIES.md; those
+pages link the corresponding resource definitions.
 
 The six identity and access methods (issue #6) accept the existing
 `gmail.settings.basic` scope; no scopes were added. Send-as reads include the

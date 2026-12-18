@@ -49,8 +49,8 @@
 | [`update_vacation`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateVacation) ⚠️ | REST Method | Replace vacation responder settings; read the current settings first and send every field you want to keep. |
 | [`get_auto_forwarding`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/getAutoForwarding) | REST Method | Get auto-forwarding status, destination address, and message disposition. |
 | [`get_imap`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/getImap) | REST Method | Get IMAP status, automatic expunging, expunge behavior, and folder size limit. |
-| [`update_imap`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateImap) | REST Method | Replace IMAP settings; read the current settings first and send every field you want to keep. |
+| [`update_imap`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateImap) ⚠️ | REST Method | Replace IMAP settings; read the current settings first and send every field you want to keep. |
 | [`get_pop`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/getPop) | REST Method | Get the POP access window and message disposition. |
-| [`update_pop`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updatePop) | REST Method | Replace POP settings; read the current settings first and send every field you want to keep. |
+| [`update_pop`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updatePop) ⚠️ | REST Method | Replace POP settings; read the current settings first and send every field you want to keep. |
 | [`get_language`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/getLanguage) | REST Method | Get the Gmail display language. |
 | [`update_language`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings/updateLanguage) | REST Method | Replace language settings; read the current settings first and send every field you want to keep. |
