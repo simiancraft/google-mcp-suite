@@ -86,6 +86,7 @@ takes effect **February 1, 2027**. This suite calls REST directly.
    - Google Calendar API
    - Google Meet REST API
    - Google Tasks API (before live Tasks use)
+   - Photos Picker API (search the full API Library for this one)
    - (optional, see appendix) Slides, People, Drive Activity, Forms, Chat
 5. Verify the full set under **APIs & Services > Enabled APIs & services**
    (<https://console.cloud.google.com/apis/dashboard>).
@@ -100,6 +101,7 @@ gcloud services enable \
   sheets.googleapis.com \
   docs.googleapis.com \
   calendar-json.googleapis.com \
+  photospicker.googleapis.com \
   meet.googleapis.com
 # verify:
 gcloud services list --enabled
@@ -157,6 +159,8 @@ Then:
    https://www.googleapis.com/auth/drive
    https://www.googleapis.com/auth/spreadsheets
    https://www.googleapis.com/auth/documents
+   https://www.googleapis.com/auth/presentations
+   https://www.googleapis.com/auth/photospicker.mediaitems.readonly
    https://www.googleapis.com/auth/calendar
    https://www.googleapis.com/auth/tasks
    https://www.googleapis.com/auth/meetings.space.created
@@ -308,6 +312,12 @@ Tasks is in the shared grant ahead of publication. Before live use, enable
 consent screen, and run `google-mcp-doctor auth <account>` for fresh consent
 on every account. Doctor marks Tasks unimplemented until the probe ships.
 
+Photos is staged ahead of publication. Enable the Photos Picker API
+(`photospicker.googleapis.com`) in the OAuth client's project, add
+`https://www.googleapis.com/auth/photospicker.mediaitems.readonly` to Data
+Access, and run `google-mcp-doctor auth <account>` for fresh consent on every
+account. This grants access only to media the user selects in Picker.
+
 Candidate scopes for planned/likely services (not all are in `SCOPES` yet; check
 the file for the authoritative list):
 
@@ -319,6 +329,7 @@ the file for the authoritative list):
 | Docs | `docs.googleapis.com` | `.../auth/documents` |
 | Calendar | `calendar-json.googleapis.com` | `.../auth/calendar` |
 | Meet (REST) | `meet.googleapis.com` | `.../auth/meetings.space.created`, `.../auth/meetings.space.readonly`, `.../auth/meetings.space.settings` |
+| Photos Picker | `photospicker.googleapis.com` | `.../auth/photospicker.mediaitems.readonly` |
 | Tasks | `tasks.googleapis.com` | `.../auth/tasks` |
 | Slides | `slides.googleapis.com` | `.../auth/presentations` |
 | People | `people.googleapis.com` | `.../auth/contacts` |
