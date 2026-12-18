@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "sheets",
+    "mcp",
+    "flow"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/entities/Drawing.ts",
+    "src/sheets/entities/EmbeddedImage.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/lib/spreadsheet.test.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts",
+    "src/sheets/methods/get_spreadsheet/index.ts"
+  ],
+  "capture_commit": "a709e4391681ba1be515f361cb16f50978489e1c",
+  "capture_method": "MCP SDK stdio against bun src/sheets/index.ts, Drive XLSX import with text box G8 and floating PNG C4, read, move X +12, read, restore, compare, delete, and verify absence",
+  "content_hash": "sha256:0cb910d17d8fd3ae89032253998382102897d67035b035c2c5b433699b4f9eea"
+}

@@ -1,0 +1,55 @@
+a709e4391681ba1be515f361cb16f50978489e1c
+bun test v1.4.4 (38afee6c8)
+$ bun test --coverage --coverage-reporter=lcov
+(pass) projectSpreadsheet > projects drawings and embedded images only on their own sheet [0.06ms]
+(pass) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.27ms]
+
+ 1205 pass
+ 0 fail
+ 19311 expect() calls
+Ran 1205 tests across 318 files. [3.35s]
+exit 0
+SF:src/sheets/entities/Drawing.ts
+FNF:0
+FNH:0
+LF:8
+LH:8
+SF:src/sheets/entities/EmbeddedImage.ts
+FNF:0
+FNH:0
+LF:6
+LH:6
+SF:src/sheets/entities/Spreadsheet.ts
+FNF:0
+FNH:0
+LF:90
+LH:90
+SF:src/sheets/instructions.ts
+FNF:0
+FNH:0
+LF:6
+LH:6
+SF:src/sheets/lib/spreadsheet.ts
+FNF:10
+FNH:10
+LF:184
+LH:184
+SF:src/sheets/methods/get_spreadsheet/index.ts
+FNF:0
+FNH:0
+LF:16
+LH:16
+src/sheets/COVERAGE.md
+`rowGroups` and `columnGroups` (total range-and-depth readouts with no ID;
+updates select by both while deletes take only a range), `slicers` (each with
+the required `slicerId` used by `update_slicer_spec`), `drawings` (each with
+its `drawingId`), `embeddedImages` (each with its `embeddedImageId`), and
+`merges` (the merged ranges), plus the spreadsheet's named ranges.
+Use either `drawingId` or `embeddedImageId` as the `objectId` for
+`update_embedded_object_position`, `update_embedded_object_border`, or
+`delete_embedded_object`. The
+remain outside the write surface. Plain `spreadsheets.get` returns these
+filters, banded ranges, dimension groups, slicers, drawings, and embedded images
+directly on each Sheet resource;
+no grid-data flag is required. Grid data
+| [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get) | REST Method | Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Cell values are read with the values operations. |

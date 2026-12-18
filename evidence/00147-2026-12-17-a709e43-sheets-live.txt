@@ -1,0 +1,19 @@
+a709e4391681ba1be515f361cb16f50978489e1c
+initialize excerpts ["The spreadsheet projection carries metadata plus each sheet's basic filter, filter views, protected ranges, conditional format rules, banded ranges, ordered row and column groups, slicers, drawings, embedded images, and merged ranges (never grid data), and the Sheets API has no delete; removing a spreadsheet is Drive's files.delete","Use a drawingId or embeddedImageId from get_spreadsheet as the objectId for update_embedded_object_position, update_embedded_object_border, or delete_embedded_object."]
+tools/list get_spreadsheet Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Cell values are read with the values operations.
+drawings The drawings on this sheet. This field is read-only. ["drawingId","position"] The ID of the drawing. The drawing must be on an existing sheet. Google may adjust its width and height to keep them within permitted limits.
+embeddedImages The embedded images on this sheet. This field is read-only. ["embeddedImageId","position"] The ID of the embedded image. The position of the embedded image.
+2026-12-18T05:43:03.128Z XLSX import 143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E
+get_spreadsheet {"spreadsheetId":"143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E"}
+response excerpt {"drawings":[{"drawingId":1329234482,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":1157643153,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":71,"heightPixels":46}}}]}
+update_embedded_object_position {"spreadsheetId":"143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E","objectId":1157643153,"newPosition":{"overlayPosition":{"offsetXPixels":17}}}
+response {"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":3,"columnIndex":2},"offsetXPixels":17,"offsetYPixels":3,"widthPixels":71,"heightPixels":46}}
+get_spreadsheet {"spreadsheetId":"143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E"}
+response excerpt {"drawings":[{"drawingId":1329234482,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":1157643153,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":3,"columnIndex":2},"offsetXPixels":17,"offsetYPixels":3,"widthPixels":71,"heightPixels":46}}}]}
+update_embedded_object_position {"spreadsheetId":"143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E","objectId":1157643153,"newPosition":{"overlayPosition":{"offsetXPixels":5}}}
+response {"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":71,"heightPixels":46}}
+get_spreadsheet {"spreadsheetId":"143j4UHe-rsY0eYBGsgj_X85hAmLgtdfrgIkByuN8n4E"}
+response excerpt {"drawings":[{"drawingId":1329234482,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":7,"columnIndex":6},"widthPixels":183,"heightPixels":126}}}],"embeddedImages":[{"embeddedImageId":1157643153,"position":{"overlayPosition":{"anchorCell":{"sheetId":892887090,"rowIndex":3,"columnIndex":2},"offsetXPixels":5,"offsetYPixels":3,"widthPixels":71,"heightPixels":46}}}]}
+Drive delete 204
+Drive lookup 404
+PASS

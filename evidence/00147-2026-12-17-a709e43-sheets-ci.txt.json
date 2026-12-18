@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "sheets",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/entities/Drawing.ts",
+    "src/sheets/entities/EmbeddedImage.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/lib/spreadsheet.test.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts",
+    "src/sheets/methods/get_spreadsheet/index.ts"
+  ],
+  "capture_commit": "a709e4391681ba1be515f361cb16f50978489e1c",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, focused output, LCOV, and documentation excerpts",
+  "content_hash": "sha256:3203012b862f7e745d226c47584fd58d2abd92860714282f9df5fe72a432181b"
+}
