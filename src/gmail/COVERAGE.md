@@ -116,11 +116,11 @@ or previous history response. An expired or invalid ID returns HTTP 404 and
 requires a full resync. `get_profile` fetches a fresh profile on every call;
 only the compose sender address is cached by the shared profile helper.
 
-Insert and import use the JSON `raw` field for a whole base64url RFC 822 message,
-with labels and documented query parameters. The compose builder is not used.
-The shared 25 MiB ceiling applies to decoded bytes, not the encoded string;
-this is a server transfer ceiling, not a promise of Gmail acceptance. Both
-methods also accept media upload up to 150 MiB, which is deferred (issue #137). Insert
+Insert and import accept exactly one whole RFC 822 message source. Supply
+base64url `raw` for JSON transfers up to 25 MiB decoded or an absolute local
+`path` for a `message/rfc822` media upload up to 150 MiB (157286400 bytes).
+Both paths preserve labels and query parameters and bypass the compose builder.
+Gmail may reject smaller messages. Insert
 bypasses most scanning; import uses delivery classification without SPF checks
 and can extract Calendar meetings. Neither sends mail. Both are additive,
 non-idempotent, and closed-world: even `deleted` applies only to the new message,
@@ -305,8 +305,6 @@ resource's Methods section has no verify entry.
 
 Tracked as issues, not missing by accident:
 
-- **Message insert and import past the JSON cap** (the simple and resumable
-  `/upload` media paths, up to 150 MiB): issue #137.
 - **Push notifications** (`users.watch` and `users.stop`, which start and
   stop mailbox change notifications to a Cloud Pub/Sub topic): issue #136.
 - **`create_draft` inline attachments and `includeSignature`** (documented on

@@ -1,14 +1,10 @@
 import { z } from 'zod';
-import { capLabel, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { InternalDateSource } from '../../entities/InternalDateSource.js';
 import { Message } from '../../entities/Message.js';
-import { base64url } from '../../lib/base64url.js';
+import { messageSource } from '../../lib/messageSource.js';
 
 export const schema = {
-  input: z.strictObject({
-    raw: base64url.describe(
-      `Whole RFC 822 message, base64url encoded, sent through the JSON raw field; decoded content is capped at ${capLabel(MAX_DOWNLOAD_BYTES)}.`,
-    ),
+  input: messageSource.safeExtend({
     labelIds: z
       .array(z.string())
       .optional()

@@ -5,3 +5,6 @@
  * @see https://gmail.googleapis.com/$discovery/rest?version=v1
  */
 export const MAX_MESSAGE_BYTES = 35 * 1024 * 1024;
+
+/** Gmail's mediaUpload.maxSize for messages.insert and messages.import. */
+export const MAX_STORED_MESSAGE_BYTES = 150 * 1024 * 1024;
