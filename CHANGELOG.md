@@ -1,3 +1,16 @@
+## [1.22.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.22.0...v1.22.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** derive an HTML alternative when compose gets body alone ([88caa74](https://github.com/simiancraft/google-mcp-suite/commit/88caa742b75bfbfe0dc307b03df9cf523554d2b4))
+* **gmail:** keep plain-text whitespace in the derived HTML alternative ([4344a7e](https://github.com/simiancraft/google-mcp-suite/commit/4344a7e0554ce7c6bdf506946777b49eabd5051e))
+* **gmail:** say to drop the read-back htmlBody when revising a draft ([ea336b2](https://github.com/simiancraft/google-mcp-suite/commit/ea336b25c4669a0bba412220fa6c1bfa26f8b2bf))
+* **gmail:** send compose text parts quoted-printable ([523e2ef](https://github.com/simiancraft/google-mcp-suite/commit/523e2ef4a5ecc78d7c824d98d9e76766716d21fa))
+
+### Documentation
+
+* **gmail:** record the derived HTML alternative as a compose extension ([e24d6bd](https://github.com/simiancraft/google-mcp-suite/commit/e24d6bd41f3335ca0568802315be8c75e5d0c309))
+
 ## [1.22.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.21.7...v1.22.0) (2026-12-18)
 
 ### Features
