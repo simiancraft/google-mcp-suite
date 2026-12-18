@@ -1,3 +1,9 @@
+## [1.76.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.75.0...v1.76.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA update_draft for plain text and HTML replacements ([245e55e](https://github.com/simiancraft/google-mcp-suite/commit/245e55e986ae6b40f3d45a29f12e4c64c8a6c3c8))
+
 ## [1.75.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.74.0...v1.75.0) (2026-12-18)
 
 ### Features
