@@ -1,3 +1,9 @@
+## [1.70.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.1...v1.70.0) (2026-12-18)
+
+### Features
+
+* **calendar:** support GA event type filters in list_events ([5fd6777](https://github.com/simiancraft/google-mcp-suite/commit/5fd677747993a9eb786d9781e4502c5dcd8970d0))
+
 ## [1.69.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.0...v1.69.1) (2026-12-18)
 
 ### Bug Fixes
