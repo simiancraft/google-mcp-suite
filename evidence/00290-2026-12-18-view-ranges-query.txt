@@ -1,0 +1,40 @@
+$ bun .proof250/query.ts
+GET /v1/documents/D1
+Projected [{"startIndex":1,"endIndex":8,"type":"paragraph","text":"Omitted"}]
+GET /v1/documents/D1?suggestionsViewMode=DEFAULT_FOR_CURRENT_ACCESS
+Projected [{"startIndex":1,"endIndex":8,"type":"paragraph","text":"Default"}]
+GET /v1/documents/D1?suggestionsViewMode=SUGGESTIONS_INLINE
+Projected [{"startIndex":1,"endIndex":12,"type":"paragraph","text":"Old Revised"}]
+GET /v1/documents/D1?suggestionsViewMode=PREVIEW_SUGGESTIONS_ACCEPTED
+Projected [{"startIndex":1,"endIndex":8,"type":"paragraph","text":"Revised"}]
+GET /v1/documents/D1?suggestionsViewMode=PREVIEW_WITHOUT_SUGGESTIONS
+Projected [{"startIndex":1,"endIndex":4,"type":"paragraph","text":"Old"}]
+UNKNOWN rejected before dispatch. Total requests: 5
+
+Exit 0
+
+Save as .proof250/query.ts
+import { docs } from '@googleapis/docs';
+import assert from 'node:assert/strict';
+import { handler } from '../src/docs/methods/get_document/handler';
+import { schema } from '../src/docs/methods/get_document/schema';
+const views = new Map([[null,'Omitted'],['DEFAULT_FOR_CURRENT_ACCESS','Default'],['SUGGESTIONS_INLINE','Old Revised'],['PREVIEW_SUGGESTIONS_ACCEPTED','Revised'],['PREVIEW_WITHOUT_SUGGESTIONS','Old']]);
+let calls = 0;
+const client = docs({version:'v1', adapter: async options => {
+  calls++;
+  const url = new URL(options.url);
+  assert.equal(options.method,'GET');
+  assert.equal(url.pathname,'/v1/documents/D1');
+  console.log('GET',url.pathname+url.search);
+  const content = views.get(url.searchParams.get('suggestionsViewMode'));
+  return {status:200, data:{documentId:'D1',body:{content:[{startIndex:1,endIndex:1+content.length,paragraph:{elements:[{textRun:{content}}]}}]}}};
+}});
+const read = async input => schema.output.parse(await handler(client,schema.input.parse(input)));
+for(const [mode,text] of views){
+  const result = await read({documentId:'D1',...(mode && {suggestionsViewMode:mode})});
+  assert.deepEqual(result.content,[{type:'paragraph',text,startIndex:1,endIndex:1+text.length}]);
+  console.log('Projected',JSON.stringify(result.content));
+}
+await assert.rejects(read({documentId:'D1', suggestionsViewMode:'UNKNOWN'}),{name:'ZodError'});
+assert.equal(calls,5);
+console.log('UNKNOWN rejected before dispatch. Total requests:',calls);

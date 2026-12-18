@@ -1,0 +1,18 @@
+$ bun test src/docs/methods/get_document
+bun test v1.4.4 (38afee6c8)
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [1.99ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.37ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.05ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.31ms]
+(pass) get_document > survives a bare document [0.08ms]
+
+ 7 pass
+ 0 fail
+ 15 expect() calls
+Ran 7 tests across 1 file. [21.00ms]
+
+Exit 0
