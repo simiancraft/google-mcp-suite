@@ -2,6 +2,7 @@ import type { gmail_v1 } from '@googleapis/gmail';
 import type { AnyOperation } from '../../lib/operation.js';
 import { create_draft } from './create_draft/index.js';
 import { create_label } from './create_label/index.js';
+import { forward } from './forward/index.js';
 import { get_thread } from './get_thread/index.js';
 import { label_message } from './label_message/index.js';
 import { label_thread } from './label_thread/index.js';
@@ -25,6 +26,7 @@ export const tools = {
   list_drafts,
   create_draft,
   reply,
+  forward,
   list_labels,
   create_label,
   label_message,

@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 14, methods: 57 },
+    counts: { tools: 15, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -70,7 +70,7 @@ describe('gmail operations', () => {
       'update_pop',
       'update_vacation',
     ],
-    openWorld: ['reply', 'send_draft', 'send_message', 'update_vacation'],
+    openWorld: ['forward', 'reply', 'send_draft', 'send_message', 'update_vacation'],
     nonIdempotent: [
       'add_smime_info',
       'create_cse_identity',
@@ -78,6 +78,7 @@ describe('gmail operations', () => {
       'create_draft',
       'create_filter',
       'create_label',
+      'forward',
       'import_message',
       'insert_message',
       'reply',
