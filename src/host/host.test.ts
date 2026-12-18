@@ -140,11 +140,13 @@ describe('host', () => {
   it('rejects a session on another account or service path', async () => {
     const h = await start({ services: { echo, other: echo } });
     const { mcp, transport } = await connect(`${h.url}/personal/echo`);
+    const sessionId = transport.sessionId ?? '';
+    expect(sessionId).not.toBe('');
     for (const path of ['/work/echo', '/personal/other']) {
       for (const method of ['POST', 'GET', 'DELETE']) {
         const res = await fetch(`${h.url}${path}`, {
           method,
-          headers: { ...headers, 'mcp-session-id': transport.sessionId! },
+          headers: { ...headers, 'mcp-session-id': sessionId },
           ...(method === 'POST'
             ? { body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) }
             : {}),
@@ -292,7 +294,7 @@ describe('host', () => {
         },
         (res) => {
           res.resume();
-          responseStatus = res.statusCode!;
+          responseStatus = res.statusCode ?? 0;
         },
       );
       req.on('socket', (socket) => socket.once('close', () => resolve(responseStatus)));
@@ -411,7 +413,7 @@ describe('host', () => {
             },
             (res) => {
               res.resume();
-              resolve(res.statusCode!);
+              resolve(res.statusCode ?? 0);
             },
           );
           req.end(body);
@@ -425,7 +427,9 @@ describe('host', () => {
 
   it('accepts each loopback origin through initialization and session requests', async () => {
     const h = await start();
-    for (const authority of allowedHosts('127.0.0.1', h.port)!) {
+    const authorities = allowedHosts('127.0.0.1', h.port) ?? [];
+    expect(authorities.length).toBeGreaterThan(0);
+    for (const authority of authorities) {
       const { mcp } = await connect(`${h.url}/personal/echo`, {
         headers: { origin: `http://${authority}` },
       });
