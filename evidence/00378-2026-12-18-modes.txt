@@ -1,0 +1,51 @@
+$ bun - < probe.ts
+{"documentId":"D"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED"}]
+{"documentId":"D","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"}]
+{"documentId":"D","suggestionsViewMode":"SUGGESTIONS_INLINE"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"SUGGESTIONS_INLINE"}]
+{"documentId":"D","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"}]
+{"documentId":"D","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"SUGGESTIONS_INLINE"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"SUGGESTIONS_INLINE"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"}]
+Parsed synthetic response {"documentId":"D","comments":[{"commentId":"1","anchorId":"a","headPost":{"author":{"displayName":"Jo"}},"replies":[{"deleted":true}]},{"commentId":"2","anchorId":"a","replies":[]}],"tabs":[{"tabId":"root","commentAnchors":{}},{"tabId":"child","commentAnchors":{}},{"tabId":"leaf","commentAnchors":{"a":{"anchorId":"a","ranges":[{"tabId":"leaf","startIndex":0,"endIndex":5},{"segmentId":"h","startIndex":7,"endIndex":10}]}}},{"tabId":"last","commentAnchors":{}}]}
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"} => []
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"} => []
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"} => []
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"SUGGESTIONS_INLINE"} => [{"documentId":"D","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"SUGGESTIONS_INLINE"}]
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"} => []
+{"documentId":"D","commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"} => []
+exit 0
+
+probe.ts
+import assert from 'node:assert/strict'
+import {handler} from './src/docs/methods/get_document_comments/handler.ts'
+import {schema} from './src/docs/methods/get_document_comments/schema.ts'
+const documentId='D', omitted='COMMENTS_VIEW_MODE_OMITTED', included='COMMENTS_VIEW_MODE_INCLUDED'
+const ranges=[{startIndex:0,endIndex:5,tabId:'leaf'},{startIndex:7,endIndex:10,segmentId:'h'}]
+const comments=[{commentId:'1',anchorId:'a',headPost:{author:{displayName:'Jo'}},replies:[{deleted:true}]},{commentId:'2',anchorId:'a',replies:[]}]
+const data={comments,tabs:[{tabProperties:{tabId:'root'},childTabs:[{tabProperties:{tabId:'child'},childTabs:[{tabProperties:{tabId:'leaf'},documentTab:{commentAnchors:{a:{ranges}}}}]}]},{tabProperties:{tabId:'last'}}]}
+for(const c of [undefined,omitted,included,'COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS'])
+for(const s of [undefined,'DEFAULT_FOR_CURRENT_ACCESS','SUGGESTIONS_INLINE','PREVIEW_WITHOUT_SUGGESTIONS','PREVIEW_SUGGESTIONS_ACCEPTED']){
+ const calls=[]
+ const docs={documents:{get:async p=>{calls.push(p);return {data}}}}
+ const args=schema.input.parse(JSON.parse(JSON.stringify({documentId,commentsViewMode:c,suggestionsViewMode:s})))
+ const run=()=>handler(docs,args)
+ const invalid=c===included?s && s!=='SUGGESTIONS_INLINE':c && c!==omitted && s?.startsWith('PREVIEW')
+ if(invalid){await assert.rejects(run);assert.equal(calls.length,0)}
+ else {
+ const result=JSON.parse(JSON.stringify(schema.output.parse(await run())))
+ const suggestionsViewMode=s??(c===included?'SUGGESTIONS_INLINE':undefined)
+ assert.deepEqual(calls,[{documentId,includeTabsContent:true,commentsViewMode:c??omitted,...(suggestionsViewMode && {suggestionsViewMode})}])
+ assert.deepEqual(result.comments,comments)
+ assert.deepEqual(result.tabs.map(t=>t.tabId),['root','child','leaf','last'])
+ for(const thread of result.comments)assert.deepEqual(result.tabs[2].commentAnchors[thread.anchorId],{anchorId:'a',ranges})
+ if(c===included&&!s)console.log('Parsed synthetic response',JSON.stringify(result))
+ }
+ console.log(JSON.stringify(args),'=>',JSON.stringify(calls))
+}

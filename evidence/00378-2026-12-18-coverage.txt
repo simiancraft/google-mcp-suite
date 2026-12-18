@@ -1,0 +1,22 @@
+402e3e55112d63a40705d68192c438dce83bc2a2
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+[excerpt]
+
+ 1643 pass
+ 0 fail
+ 24223 expect() calls
+Ran 1643 tests across 372 files. [3.69s]
+exit 0
+
+LCOV excerpts
+SF:src/docs/methods/get_document_comments/handler.ts
+LF:46
+LH:46
+SF:src/docs/methods/get_document_comments/index.ts
+LF:16
+LH:16
+SF:src/docs/methods/get_document_comments/schema.ts
+LF:60
+LH:60

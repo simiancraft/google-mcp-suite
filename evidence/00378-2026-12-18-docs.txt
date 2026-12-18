@@ -1,0 +1,46 @@
+402e3e55112d63a40705d68192c438dce83bc2a2
+1.4.4
+$ bun test src/docs
+bun test v1.4.4 (38afee6c8)
+[excerpt]
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.07ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [23.83ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.13ms]
+(pass) docs operations > cites the matching reference page on every operation [0.08ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) docs operations > marks exactly the read-only operations [0.07ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.01ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.32ms]
+(pass) get_document > gets the document and projects body blocks to text with indices [0.22ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.24ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [0.84ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.11ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.03ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.02ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.21ms]
+(pass) get_document > survives a bare document [0.06ms]
+(pass) get_document_suggestions > requests inline suggestions across tabs and preserves thread and reply order [0.78ms]
+(pass) get_document_suggestions > returns an empty list for omitted or empty suggestions [0.08ms]
+(pass) get_document_comments > reads all tabs with {} [0.52ms]
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED"} [0.02ms]
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS"} [0.01ms]
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS","suggestionsViewMode":"DEFAULT_FOR_CURRENT_ACCESS"} [0.01ms]
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_SUGGESTIONS_ACCEPTED"}
+(pass) get_document_comments > reads all tabs with {"commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","suggestionsViewMode":"PREVIEW_WITHOUT_SUGGESTIONS"}
+(pass) get_document_comments > rejects COMMENTS_VIEW_MODE_INCLUDED with PREVIEW_SUGGESTIONS_ACCEPTED before dispatch [0.05ms]
+(pass) get_document_comments > rejects COMMENTS_VIEW_MODE_INCLUDED with PREVIEW_WITHOUT_SUGGESTIONS before dispatch
+(pass) get_document_comments > rejects COMMENTS_VIEW_MODE_INCLUDED with DEFAULT_FOR_CURRENT_ACCESS before dispatch
+(pass) get_document_comments > rejects COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS with PREVIEW_SUGGESTIONS_ACCEPTED before dispatch
+(pass) get_document_comments > rejects COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS with PREVIEW_WITHOUT_SUGGESTIONS before dispatch
+(pass) get_document_comments > selects inline suggestions and preserves shared anchors and all child ranges [0.61ms]
+
+ 333 pass
+ 0 fail
+ 3752 expect() calls
+Ran 333 tests across 57 files. [232.00ms]
+exit 0
