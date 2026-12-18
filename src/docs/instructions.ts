@@ -11,7 +11,8 @@ import {
 
 export const instructions =
   identityInstructions('Google account') +
-  vocabularyInstructions({ restOnly: 'Docs' }) +
+  vocabularyInstructions({ tools: 'read_doc', methods: 'get_document and edits' }) +
+  'Use read_doc for document JSON across all tabs. Set commentsIncluded to true for comments in content.comments. ' +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
   'ranges. Before computing ranges for insert_text or delete_content_range, ' +

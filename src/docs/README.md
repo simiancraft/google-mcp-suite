@@ -1,9 +1,7 @@
 # Docs server
 
-Like [Sheets](../sheets/README.md), the Docs server is **methods-only**.
-Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
-every operation from the REST reference through the `methods/` registry.
-Otherwise it is the same canary shape proven by
+The Docs server combines Google's MCP tool `read_doc` with 42 REST methods.
+It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
 the shared [`lib`](../lib) and served by `server()` over an
@@ -11,12 +9,16 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-42 operations cover document reads and creation (`get_document`,
+43 operations cover document reads and creation (`read_doc`, `get_document`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
 tabs, tables, and named ranges, and work with headers, footers, footnotes,
 and images.
+
+Use `read_doc` with a `documentId` for document JSON under `content`, including
+all tabs. Set `commentsIncluded` to `true` to include Drive comment threads
+in `content.comments`. False or omitted skips the Drive read.
 
 Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
 and iconEmoji). Pass the returned `tabId` and only the properties to change to
@@ -55,7 +57,7 @@ this surface. For details on reading tabs, table cells, and styles,
 see [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
-[`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the registry with
+[`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from both registries with
 `bun run capabilities`. An MCP client discovers the live surface, with input
 and output JSON Schema, from the server's `tools/list`.
 
@@ -76,13 +78,14 @@ read the document again and recompute any ranges before retrying.
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
+tools/          # MCP tool registry and read_doc
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Document, Range, ...)
 lib/            # projections (document) + the single batchUpdate wrapper (batch)
 ```
 
-There is no `tools/` folder by construction; see
+For the split between tools and methods, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account
 is authorized once for the front-loaded union in [`auth`](../auth)
 (`config.ts` `SCOPES`).

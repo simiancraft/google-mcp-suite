@@ -46,9 +46,6 @@ import { update_text_style } from './update_text_style/index.js';
 /**
  * REST-sourced operations, from
  * `developers.google.com/workspace/docs/api/reference/rest`.
- * The Docs server shipped before Google's Docs MCP toolset was available.
- * The toolset reached GA on 2026-11-24. This server remains methods-only,
- * so this registry is its whole wire surface.
  * Each editing operation wraps one `documents.batchUpdate` request type.
  * See COVERAGE.md for the supported requests and deferred fields.
  */

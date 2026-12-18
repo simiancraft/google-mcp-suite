@@ -3,16 +3,21 @@ import type { docs_v1 } from '@googleapis/docs';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
+import { tools } from './tools/registry.js';
 
 describe('docs operations', () => {
   pinOperationSurface({
     moduleUrl: import.meta.url,
     capabilitiesTitle: 'Docs capabilities',
     instructions,
-    groups: [{ kind: 'REST Method', operations: methods }],
+    groups: [
+      { kind: 'MCP Tool', operations: tools },
+      { kind: 'REST Method', operations: methods },
+    ],
+    toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 42 },
-    readOnly: ['get_document'],
+    counts: { tools: 1, methods: 42 },
+    readOnly: ['get_document', 'read_doc'],
     destructive: [
       'delete_tab',
       'delete_content_range',
@@ -29,7 +34,7 @@ describe('docs operations', () => {
       'replace_named_range_content',
       'unmerge_table_cells',
     ],
-    openWorld: ['insert_inline_image', 'replace_image'],
+    openWorld: ['insert_inline_image', 'read_doc', 'replace_image'],
     nonIdempotent: [
       'add_document_tab',
       'create_document',
