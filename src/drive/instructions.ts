@@ -26,4 +26,7 @@ export const instructions =
   'over 25 MiB. create_file converts text/plain to Google Docs and text/csv ' +
   'to Google Sheets unless disableConversionToGoogleType is set. Shared ' +
   'drives have their own methods (list_shared_drives through ' +
-  'delete_shared_drive), distinct from file operations.';
+  'delete_shared_drive), distinct from file operations. Use list_permissions for IDs. ' +
+  'create_permission emails users and groups by default. Anyone access can expose ' +
+  'the file publicly. create_permission and update_permission can transfer ownership ' +
+  'and demote the current owner. Serialize permission changes on the same file.';

@@ -3,7 +3,7 @@
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
 Drive is MCP-supported: Google publishes a toolset reference (8 tools), and
-this server transcribes all 8, plus 27 REST methods the toolset omits; 35
+this server transcribes all 8, plus 32 REST methods the toolset omits for 40
 operations total.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
@@ -26,8 +26,21 @@ operations total.
 Tool annotations are transcribed verbatim from the MCP pages, which makes
 `create_file` and `copy_file` the first **open-world** pair published on
 Google's own MCP pages (`openWorldHint: true`, verified against the raw HTML
-on 2026-06-10); Gmail's sends carry the hint by rubric, and everything else
-here is closed-world.
+on 2026-06-10); the REST sharing methods below follow the Calendar ACL precedent.
+
+Use `list_permissions` for paginated grants with IDs, pending ownership,
+expiration, and inheritance details. The tool `get_file_permissions` still
+walks every page and returns its compact projection.
+
+Creating or updating a grant can expose data to others or transfer ownership.
+Both are destructive and open-world. Neither is retried automatically after
+credential refresh because a notification or ownership change can have
+external effects. Revocation is an idempotent removal.
+
+For live verification, grant a controlled test user reader access to a fresh
+test file with `sendNotificationEmail: false`, list and get the grant, update
+it to commenter, revoke it, confirm its absence, and remove the test file.
+Keep public access, email delivery, and ownership transfer out of this pass.
 
 ### Divergences from the hosted toolset, by necessity
 
@@ -55,11 +68,12 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 27)
+## Methods: REST reference (`methods/`, 32)
 
 | Resource | Implemented |
 |----------|-------------|
 | files | `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
@@ -106,10 +120,6 @@ own output.
   (`files.update` media), `files.download` + `operations.get` (long-running
   downloads for video and large blobs), resumable uploads, direct
   `files.export`.
-- **#39 sharing writes**: `permissions.create/update/delete/get/list`; the
-  toolset's `get_file_permissions` ships the read path. Sharing writes reach
-  external parties (notification emails, anyone-with-link) and carry
-  ownership transfer, so the cluster gets its own treatment.
 - **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
   `channels.stop`; a stdio server has no natural place to receive push
   notifications.
