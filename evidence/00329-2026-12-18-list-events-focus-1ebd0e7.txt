@@ -1,0 +1,26 @@
+1ebd0e7796a1275ac14f640342363a8e241a90e9
+$ bun test src/calendar/tools/list_events
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/list_events/handler.test.ts:
+(pass) list_events > returns the rich event through the output schema [3.75ms]
+(pass) list_events > returns the cancelled event through the output schema [0.05ms]
+(pass) list_events > lists with the documented defaults: primary calendar, 250 events, stable order [0.12ms]
+(pass) list_events > passes the documented filters through to the REST params [0.62ms]
+(pass) list_events > maps the remaining GA types [0.07ms]
+(pass) list_events > supports deprecated REST names [0.02ms]
+(pass) list_events > prefers eventType [0.01ms]
+(pass) list_events > uses GA defaults for an empty eventType [0.01ms]
+(pass) list_events > uses GA defaults for an empty legacy filter [0.01ms]
+(pass) list_events > rejects unknown types and mixed vocabularies [0.10ms]
+(pass) list_events > omits the REST orderBy for the explicit default ordering [0.04ms]
+(pass) list_events > orders by start time ascending, expanding recurring events [0.06ms]
+(pass) list_events > serves startTimeDesc by reversing the ascending page [0.05ms]
+(pass) list_events > maps lastModified onto the REST updated ordering, without expansion [0.14ms]
+(pass) list_events > projects the calendar metadata, default reminders, and page token [0.72ms]
+
+ 15 pass
+ 0 fail
+ 37 expect() calls
+Ran 15 tests across 1 file. [26.00ms]
+exit 0

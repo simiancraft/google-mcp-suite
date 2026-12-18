@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "calendar",
+    "unit",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/list_events/handler.ts",
+    "src/calendar/tools/list_events/handler.test.ts",
+    "src/calendar/tools/list_events/schema.ts",
+    "src/calendar/tools/list_events/index.ts",
+    "src/calendar/lib/event.ts",
+    "src/lib/testing/calendar-event.ts",
+    "src/",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "1ebd0e7796a1275ac14f640342363a8e241a90e9",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:3ce27eea7328f4d1f89adbebd37462ee2c21e9070ead59666d375f5321aa27dd"
+}
