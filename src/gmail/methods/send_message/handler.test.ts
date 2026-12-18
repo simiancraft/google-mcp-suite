@@ -3,7 +3,9 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
-import { gmail_v1 } from '@googleapis/gmail';
+// The real client from its own file: services.probe.test.ts replaces the package root with
+// mock.module for the whole test process, so a root import gets the mock in some file orders.
+import { gmail_v1 } from '@googleapis/gmail/build/v1.js';
 import { OAuth2Client } from 'google-auth-library';
 import { type StubRequest, stubServer } from '../../../lib/testing/stub-server.js';
 import { buildMessageBytes } from '../../lib/message.js';
