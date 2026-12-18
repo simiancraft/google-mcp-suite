@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "api",
+    "flow"
+  ],
+  "covered_paths": [
+    "src/calendar",
+    "src/auth",
+    "src/lib"
+  ],
+  "capture_commit": "1470bf011b1124cd3b6e0c5d4901e0865dc6a4d7",
+  "capture_method": "Calendar service registry handlers with schema input and output validation, selected fields, then deletion recheck",
+  "content_hash": "sha256:87e7544e87ea24b7742c09f38ee4bd16162a53e5cbfc728389bb3d7acf645711"
+}

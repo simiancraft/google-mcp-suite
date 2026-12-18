@@ -1,0 +1,36 @@
+1470bf011b1124cd3b6e0c5d4901e0865dc6a4d7
+bun test --coverage --coverage-reporter=lcov
+Selected output
+bun test v1.4.4 (38afee6c8)
+(pass) patch_event > sends the label version as a query parameter and projects the assigned label [1.04ms]
+(pass) patch_event > patches only the given scalar fields on the primary calendar by default [0.08ms]
+(pass) patch_event > patches the fields the update_event tool omits [0.05ms]
+(pass) patch_event > replaces the whole guest list with full REST attendee shapes [0.06ms]
+(pass) patch_event > patches the timed and all-day datetime forms as given [0.05ms]
+(pass) patch_event > passes the notification audience and conference data version through [0.04ms]
+(pass) update_calendar > replaces the label list and returns generated IDs [0.70ms]
+(pass) update_calendar > preserves an explicit empty list to clear labels [0.05ms]
+(pass) update_calendar > patches only the given fields on the primary calendar by default [0.05ms]
+(pass) update_calendar > patches an explicit calendar with the full field set [0.03ms]
+(pass) create_event > creates a timed event on the primary calendar with no notifications by default [0.17ms]
+(pass) create_event > builds the all-day date forms when allDay is set, keeping the time zone [0.04ms]
+(pass) create_event > passes the documented optional fields through to the REST body [0.08ms]
+(pass) create_event > replaces the default reminders when overrideReminders is set [0.04ms]
+(pass) create_event > mints a Google Meet link via a conference create request [0.05ms]
+(pass) create_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.03ms]
+(pass) update_event > patches only the given fields, without reading the event [0.20ms]
+(pass) update_event > builds timed start and end forms from the new times [0.05ms]
+(pass) update_event > adds attendees to the current guest list [0.05ms]
+(pass) update_event > removes attendees from the current guest list [0.05ms]
+(pass) update_event > applies adds and removes together against an explicit calendar [0.04ms]
+(pass) update_event > treats a missing guest list as empty when applying deltas [0.03ms]
+(pass) update_event > replaces all reminders when overrideReminders is set [0.03ms]
+(pass) update_event > mints a Google Meet link via a conference create request [0.04ms]
+(pass) update_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.03ms]
+(pass) update_event > passes the remaining documented fields through with the mapped notification level [0.05ms]
+
+ 1206 pass
+ 0 fail
+ 19116 expect() calls
+Ran 1206 tests across 318 files. [3.09s]
+exit 0

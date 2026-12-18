@@ -1,0 +1,44 @@
+1470bf011b1124cd3b6e0c5d4901e0865dc6a4d7
+Calendar service registry handlers with schema input and output validation, selected fields, then deletion recheck
+2026-12-18T05:38:26.463Z
+create_calendar {"summary":"Labels 144 bb6ff3f8-0221-45c8-9827-40b56f2cbc9f","timeZone":"UTC"}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"02c546ce-71c8-431d-bd76-f2214131b5a5","backgroundColor":"#f4511e"},{"id":"251fed56-cb17-4efd-97b4-fd858bc711e5","backgroundColor":"#8e24aa"},{"id":"36ff43ab-edf4-401d-9c1f-44ffeda8ee6a","backgroundColor":"#f09300"},{"id":"4876410d-01dc-4773-ab66-f3dfb3e079d4","backgroundColor":"#d50000"},{"id":"4ad103b8-abb4-4ba8-a8f9-89138ce84e59","backgroundColor":"#795548"},{"id":"519826d1-8578-456b-87ba-2bd1d39e109c","backgroundColor":"#7986cb"},{"id":"55c60b2c-50e7-4e1e-856f-c9e92034d7fe","backgroundColor":"#ad1457"},{"id":"570bb2d8-97b0-4968-8d4d-3697321528f1","backgroundColor":"#a79b8e"},{"id":"5eb4caa0-07be-4ce8-9e19-236e20be3a0a","backgroundColor":"#d81b60"},{"id":"62c40605-62bc-4260-9871-6cdd6be3534c","backgroundColor":"#3f51b5"},{"id":"64e17dd4-2ade-427f-a3ad-2d3d5748b4e6","backgroundColor":"#e67c73"},{"id":"68ce3e29-c86e-4743-9d9b-5beb7ddea3e4","backgroundColor":"#4285f4"},{"id":"7995c14a-d7ed-4c76-af5b-7869f8adf44d","backgroundColor":"#616161"},{"id":"88c78e7c-0fb4-4a44-a426-c1a55f8fa66f","backgroundColor":"#33b679"},{"id":"8ae6bb62-3b4e-4148-9f75-de9f27768fe0","backgroundColor":"#b39ddb"},{"id":"8e89fb77-21f0-4cc0-a74c-bb7e59647589","backgroundColor":"#0b8043"},{"id":"a4f0c7f5-f87b-4628-997f-3a7f928fcec8","backgroundColor":"#009688"},{"id":"a78e6934-b71f-4d76-8a10-e63ab0ed7f4a","backgroundColor":"#e4c441"},{"id":"b8c24c13-43c4-40a3-87f8-f6ff35d7e8a5","backgroundColor":"#039be5"},{"id":"eda27d44-52ae-4ed2-8968-c997fa04a2f5","backgroundColor":"#9e69af"},{"id":"ee27b603-53f1-45a8-9661-404d32ca950e","backgroundColor":"#f6bf26"},{"id":"f45b77c6-746c-4d03-a279-36620904b597","backgroundColor":"#c0ca33"},{"id":"f51b50ff-beff-4a7c-8483-ec505af8f8a7","backgroundColor":"#ef6c00"},{"id":"f7859c3b-d21e-4166-8317-f522918e4a91","backgroundColor":"#7cb342"}]}}
+update_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","labelProperties":{"eventLabels":[{"name":"Blue","backgroundColor":"#039be5"},{"name":"Green","backgroundColor":"#33b679"}]}}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"646fc3bc-5a45-496c-8dc9-cad935072642","name":"Green","backgroundColor":"#33b679"},{"id":"b8be437c-8d68-4341-a929-288a3325a756","name":"Blue","backgroundColor":"#039be5"}]}}
+get_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"646fc3bc-5a45-496c-8dc9-cad935072642","name":"Green","backgroundColor":"#33b679"},{"id":"b8be437c-8d68-4341-a929-288a3325a756","name":"Blue","backgroundColor":"#039be5"}]}}
+create_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","summary":"144","startTime":"2027-01-10T10:00:00Z","endTime":"2027-01-10T11:00:00Z","eventLabelVersion":1,"eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"11"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"confirmed"}
+get_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"confirmed"}
+update_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelVersion":1,"eventLabelId":"646fc3bc-5a45-496c-8dc9-cad935072642","colorId":"11"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"646fc3bc-5a45-496c-8dc9-cad935072642","colorId":"2","status":"confirmed"}
+get_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"646fc3bc-5a45-496c-8dc9-cad935072642","colorId":"2","status":"confirmed"}
+patch_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelVersion":1,"eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"11"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"confirmed"}
+get_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"confirmed"}
+delete_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"confirmed"}
+get_event {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","eventId":"t6dq500bvf2nmnut9tjl0l06qo"}
+=> {"id":"t6dq500bvf2nmnut9tjl0l06qo","eventLabelId":"b8be437c-8d68-4341-a929-288a3325a756","colorId":"1","status":"cancelled"}
+update_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com","labelProperties":{"eventLabels":[]}}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+get_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+delete_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+=> {}
+get_calendar {"calendarId":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+=> {"id":"8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com"}
+AssertionError undefined Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- 'cancelled'
+
+
+Read-only retry after immediate deletion assertion failed
+2026-12-18T05:38:42.515Z get_calendar 8515f785895ca4e0e7d5cbe3780279f31e66dd8694c32888b85d1149842a251b@group.calendar.google.com
+HTTP 404
+calendarList.get HTTP 404
