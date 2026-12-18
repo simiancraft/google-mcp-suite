@@ -24,7 +24,7 @@ Credentials live outside the repo, in a config directory (default `~/.google-mcp
 ~/.google-mcp/
   accounts.json          # optional account roster, shared by doctor and host
   client_secret.json      # the shared OAuth client (Desktop app), from Google Cloud
-  tokens/<account>.json   # per-account token, written 0600 inside a 0700 dir
+  tokens/<account>.json   # per-account token, replaced atomically, 0600 inside a 0700 dir
 ```
 
 Download an **OAuth client (Desktop app)** from your Google Cloud project and place

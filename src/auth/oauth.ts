@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { CodeChallengeMethod, OAuth2Client } from 'google-auth-library';
@@ -7,7 +7,7 @@ import open from 'open';
 import { z } from 'zod';
 import { forGoogle } from '../lib/optionality.js';
 import { errorMessage } from '../lib/utils/error.js';
-import { readJsonFile } from '../lib/utils/json.js';
+import { readJsonFile, writeJsonFile } from '../lib/utils/json.js';
 import { loadConfig, resolveAccount, SCOPES, tokenPath } from './config.js';
 import { acquireAuthLock } from './lock.js';
 
@@ -111,7 +111,7 @@ export function isInvalidGrant(error: unknown): boolean {
 
 /**
  * Run the browser consent flow for `account` and persist its token. The token
- * file is written 0600 inside a 0700 tokens dir; the consent requests offline
+ * file is replaced atomically, 0600 inside a 0700 tokens dir; the consent requests offline
  * access and forces the screen so a refresh token is always returned. The flow
  * carries a random `state` (verified at the callback: any browser tab can fire
  * requests at the loopback port, since CORS blocks reads, not sends, so only
@@ -272,12 +272,9 @@ export async function runAuthFlow(
           // mkdir's mode applies only on create; tighten a pre-existing dir so
           // token filenames (account labels) stay unreadable to other users.
           chmodSync(config.tokensDir, 0o700);
-          const file = tokenPath(acct, config);
-          // Recreate rather than overwrite: writeFileSync applies mode only on
-          // create, and tightening afterwards would leave fresh token bytes
-          // briefly readable through a pre-existing looser mode.
-          rmSync(file, { force: true });
-          writeFileSync(file, JSON.stringify(tokens), { mode: 0o600 });
+          // Replace atomically: a crash mid-write leaves the previous token,
+          // and the new file is 0600 from its first byte.
+          writeJsonFile(tokenPath(acct, config), tokens);
           finish(200, `Authorized ${acct}. You can close this window.`);
         } catch (error) {
           finish(500, 'Authentication failed.', error);

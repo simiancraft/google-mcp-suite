@@ -1,4 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import {
+  closeSync,
+  fsyncSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeSync,
+} from 'node:fs';
 import type { z } from 'zod';
 
 /**
@@ -8,4 +17,30 @@ import type { z } from 'zod';
  */
 export function readJsonFile<S extends z.ZodType>(path: string, schema: S): z.infer<S> {
   return schema.parse(JSON.parse(readFileSync(path, 'utf8')));
+}
+
+/**
+ * Replace `path` with `value` as JSON, atomically, for the suite's credential
+ * and roster files. The bytes go to a sibling temporary file, created
+ * exclusively with mode 0600 and named so it never ends in `.json` (a scan of
+ * `tokens/` cannot mistake it for an account), are flushed to disk, and the
+ * file is renamed over `path`. A failure at any step removes the temporary
+ * file and leaves the previous `path` as it was. Modes do not hold on
+ * filesystems without POSIX permissions, such as CIFS and SMB mounts.
+ */
+export function writeJsonFile(path: string, value: unknown): void {
+  const temporary = `${path}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
+  let fd: number | undefined;
+  try {
+    fd = openSync(temporary, 'wx', 0o600);
+    writeSync(fd, JSON.stringify(value));
+    fsyncSync(fd);
+    closeSync(fd);
+    fd = undefined;
+    renameSync(temporary, path);
+  } catch (error) {
+    if (fd !== undefined) closeSync(fd);
+    rmSync(temporary, { force: true });
+    throw error;
+  }
 }
