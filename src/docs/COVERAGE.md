@@ -31,7 +31,9 @@ Each edit sends exactly one request through [`lib/batch.ts`](./lib/batch.ts).
 The Google client also defines comment, suggestion, and dropdown requests
 outside this set.
 
-Each edit accepts an optional `writeControl` with exactly one of
+Each edit accepts an optional `writeControl` with a write mode, a revision ID,
+or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
+default (`EDIT` or `WRITE_MODE_UNSPECIFIED`). For revision control, choose either
 `requiredRevisionId` (require the latest revision) or `targetRevisionId`
 (merge changes since a recent revision). Revision errors propagate without
 an unguarded retry. Successful edits return the new `revisionId` when supplied.
