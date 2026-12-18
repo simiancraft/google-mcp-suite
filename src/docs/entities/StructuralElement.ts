@@ -1,12 +1,13 @@
 import { z } from 'zod';
+import { ReadParagraphStyle, TextRun } from './ReadStyle.js';
 
 /**
  * One block of a document body, in document order: a paragraph, section
  * break, table, or table of contents, addressed by its UTF-16 index range.
- * A projection of the REST StructuralElement: paragraphs flatten to their
- * concatenated run text, tables to their dimensions plus their cell tree
+ * A projection of the REST StructuralElement: paragraphs carry indexed runs and
+ * concatenated text. Tables carry dimensions and a cell tree
  * (each cell's content recursing into this same shape, so nested tables
- * project too); styles, inline objects, and suggestions are deferred
+ * project too). Inline objects and suggestions are deferred
  * (issue #36). The recursion needs explicit types: zod cannot infer a cycle,
  * so the three shapes are declared by hand and pinned to their schemas.
  *
@@ -16,6 +17,8 @@ export type StructuralElement = {
   startIndex?: number | undefined;
   endIndex?: number | undefined;
   type?: 'paragraph' | 'sectionBreak' | 'table' | 'tableOfContents' | undefined;
+  paragraphStyle?: z.infer<typeof ReadParagraphStyle> | undefined;
+  textRuns?: z.infer<typeof TextRun>[] | undefined;
   text?: string | undefined;
   rows?: number | undefined;
   columns?: number | undefined;
@@ -107,6 +110,11 @@ export const StructuralElement: z.ZodType<StructuralElement> = z.object({
     .describe(
       'Which kind of block this is; absent for a structural kind this server does not know (the indices still address it).',
     ),
+  paragraphStyle: ReadParagraphStyle.optional().describe('Paragraph formatting supplied by Docs.'),
+  textRuns: z
+    .array(TextRun)
+    .optional()
+    .describe('Individual runs in paragraph order, excluding non-text elements.'),
   text: z
     .string()
     .optional()

@@ -2,13 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 37 operations across 10 Drive MCP tools and 27 REST methods.
+This server exposes 40 operations across 12 Drive MCP tools and 28 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 10 of 18)
+## Tools: the MCP toolset (`tools/`, 12 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -16,21 +16,35 @@ This server exposes 37 operations across 10 Drive MCP tools and 27 REST methods.
 | `list_recent_files` | `files.list` (`recency`/`lastModified`/`lastModifiedByMe` orderings) |
 | `get_file_metadata` | `files.get` |
 | `get_file_permissions` | `permissions.list` (every page walked; the contract has no page token) |
-| `read_file_content` | `files.export` / `files.get alt=media` |
+| `read_file_content` | `files.export` / `files.get alt=media`, optional `comments.list` |
 | `download_file_content` | `files.export` / `files.get alt=media`, base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
 | `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
 | `list_file_revisions` | `files.get` (download capability, head ID, and any ETag) and `revisions.list` (all pages) |
+| `add_comment_reply` | `replies.create` with `replyContent` as `content`, returning a Post |
+| `resolve_comment_thread` | `replies.create` with only a `resolve` or `reopen` action, returning an empty object |
 
-The MCP pages mark `create_file`, `copy_file`, and `upload_file_revision`
-as open-world. Revision uploads are also destructive and non-idempotent.
+The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
+`add_comment_reply`, and `resolve_comment_thread` as open-world. Revision uploads are also destructive and non-idempotent.
 
 ### Divergences from the hosted toolset, by necessity
 
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **[`request_access`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access) is omitted.**
+  The caller requests a role on a file and can include a message for the owner.
+  Drive v3 [`accessproposals`](https://developers.google.com/workspace/drive/api/reference/rest/v3/accessproposals)
+  exposes only `get`, `list`, and `resolve` for existing proposals. The
+  [v3 discovery document](https://www.googleapis.com/discovery/v1/apis/drive/v3/rest)
+  lists no method to submit a new request. [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
+  grants access directly.
+- **`get_file_permissions` omits `chatSpaceId`.** The [MCP Permission](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_permissions#Permission)
+  includes this optional string, but the [REST v3 Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
+  exposes no Chat space resource name. The output schema accepts it, and the
+  field mask requests the other eight fields. The tool returns `pendingOwner`
+  only when true and an empty `permissions` array when there are no grants.
 - **The query language is translated.** `search_files` documents `title`,
   `parentId = 'x'`, and `owner = 'me'` terms that v3 spells `name`,
   `'x' in parents`, and `'me' in owners`. `lib/query.ts` tokenizes quoted
@@ -39,11 +53,23 @@ its contracts through REST v3, which cannot do everything those backends do:
   snippets, so the field stays in the `File` entity (schema-faithful to the
   MCP pages) but is always absent, and `excludeContentSnippets` is accepted
   with nothing to exclude; both `.describe()` texts say so.
-- **`read_file_content` is narrower.** Docs, Sheets, and Slides export to
-  text (`text/plain`, `text/csv`); text-like blobs (text, JSON, XML, SVG)
-  download as UTF-8. The hosted toolset's PDF/Office/image text extraction
-  has no REST equivalent, so those types are refused with guidance toward
-  `download_file_content`.
+- **`read_file_content` uses REST text exports.** Docs and Slides export as
+  plain text and Sheets as CSV (first sheet only). Text-like blobs (text,
+  JSON, XML, and SVG) download as UTF-8, including structured types outside
+  the hosted MIME list because they already contain text. REST has no direct
+  text export for PDF, Office, OpenDocument, images, or video transcripts.
+  Unsupported types return empty `fileContent` and `textFormattingNotSupported: true`.
+  Use `download_file_content` for bytes. File metadata supplies `title`,
+  `viewUrl`, and `sharedDriveId` from `name`, `webViewLink`, and `driveId` when available.
+- **Comment positions are unavailable in exports.** With `includeComments`,
+  Docs, Sheets, and Slides return `commentThreads` from all pages of
+  `comments.list`. REST anchors do not map to plain text or CSV offsets,
+  so `[comment:ID]` references follow the text in thread order. Each ID
+  matches a thread's `commentId` and initial `postId`. The head post uses
+  the REST comment's `modifiedTime`, which can include reply activity.
+  A missing or false `resolved` flag means `OPEN`. Resolve and reopen actions
+  remain in `replies` even when they carry no text.
+  Other types return `commentsNotSupported: true` only when requested.
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded with an
   error citing #38.
@@ -60,11 +86,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 27)
+## Methods: REST reference (`methods/`, 28)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
@@ -78,7 +104,10 @@ count, Gmail's `trash_message` precedent), while `delete_file`,
 `hide_shared_drive`/`unhide_shared_drive` toggle a view flag and are
 classified as updates (Calendar's `hidden` precedent).
 
-Naming notes, both anti-misreading measures:
+Naming notes:
+
+- `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
+  carry over open comments. Google's `copy_file` tool omits this option.
 
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
   `files.update` page is transcribed three times: `update_file`
@@ -97,13 +126,28 @@ random UUID so the operation stays an honest create.
 
 ## The File projection
 
-One `File` noun serves both wings: the MCP toolset's lossy projection
-(`title`, `parentId`, `owner`, `viewUrl`, `fileSize`, `canAddChildren`) plus
-five REST-vocabulary flags the methods write (`starred`, `trashed`,
-`folderColorRgb`, `copyRequiresWriterPermission`, `writersCanShare`). Tools
-request only the toolset fields, so their outputs stay verbatim to the MCP
-pages; methods request the superset so a write's effect is visible in its
-own output.
+The [GA File output](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata)
+is shared by `get_file_metadata`, `search_files`, `list_recent_files`, `copy_file`,
+and `create_file`. The original 15 tool fields remain, including deprecated
+`canAddChildren`. The tool mask now requests three existing method fields
+(`starred`, `trashed`, and `writersCanShare`). The shared schema retains
+`folderColorRgb` and `copyRequiresWriterPermission` for method write results.
+Only the unchanged method mask requests those two. The projector always emits
+`id` (empty if missing). All other File fields are optional.
+
+The 21 additions map to the [REST v3 File](https://developers.google.com/workspace/drive/api/reference/rest/v3/files)
+as follows.
+
+| Count | GA fields | Source or limitation |
+|---|---|---|
+| 1 | `appProperties` | Merge private `appProperties` and public `properties` as name/value entries with `isPublic`. Preserve duplicate names across namespaces. Omit when both maps are absent. |
+| 4 | `readOnly`, `readOnlyReason`, `inheritedPermissionsDisabled`, `downloadRestriction` | Use the first content restriction's lock and reason, the folder inheritance flag, and the item download restriction's reader and writer flags. |
+| 3 | `sharedDriveId`, `shortcutDetails`, `capabilities` | Map `driveId`, shortcut target ID and MIME type, and the four requester flags. REST supplies no shortcut `targetUrl`. |
+| 1 | `etag` | The shared projector receives only the response body. REST v3 has no File etag field. A list header cannot identify individual files, and `version` cannot substitute for a conditional request token. |
+| 3 | `ownerName`, `lastModifyingUserName`, `lastModifyingUserEmail` | Map owner and last editor details when supplied. The default mask excludes these opt-in rich metadata fields. |
+| 4 | `visibility`, `lastCommentedTime`, `publishMetadata`, `externalityState` | Opt-in hosted results. The file body alone lacks the sharing classification, comment history, and published revision details. |
+| 4 | `followUps`, `resourceUri`, `folderProperties`, `projectMetadata` | No equivalent File fields for action items, a resource URI, sync flags, or project sources. The GA page names Chat and Calendar source objects without defining their members, so those objects remain open. |
+| 1 | `labels` | REST requires specific label IDs and separate label definitions to resolve display names. The shared request has neither. |
 
 ## Deferred (issues)
 

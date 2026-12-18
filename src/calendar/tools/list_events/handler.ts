@@ -12,10 +12,21 @@ const orderings = {
   lastModified: 'updated',
 } as const;
 
+const restEventTypes = {
+  EVENT_TYPE_UNSPECIFIED: 'default',
+  DEFAULT: 'default',
+  OUT_OF_OFFICE: 'outOfOffice',
+  FOCUS_TIME: 'focusTime',
+  WORKING_LOCATION: 'workingLocation',
+  BIRTHDAY: 'birthday',
+  FROM_GMAIL: 'fromGmail',
+} as const;
+
 export async function handler(
   calendar: calendar_v3.Calendar,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
+  const eventTypes = args.eventType?.map((type) => restEventTypes[type]) ?? args.eventTypeFilter;
   const orderBy = args.orderBy ?? 'default';
   // REST orders by start time only over single instances, so both startTime
   // orderings expand recurring events.
@@ -23,7 +34,9 @@ export async function handler(
   const { data } = await calendar.events.list(
     forGoogle({
       calendarId: args.calendarId ?? 'primary',
-      eventTypes: args.eventTypeFilter,
+      eventTypes: eventTypes?.length
+        ? eventTypes
+        : ['default', 'outOfOffice', 'focusTime', 'fromGmail'],
       maxResults: args.pageSize ?? 250,
       pageToken: args.pageToken,
       timeMin: args.startTime,

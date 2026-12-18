@@ -20,6 +20,19 @@ function fakeDocs(
 }
 
 describe('insert_section_break', () => {
+  it.each([
+    [{ tabId: 't.2', index: 3 }, { location: { tabId: 't.2', index: 3 } }],
+    [{ tabId: 't.2' }, { endOfSegmentLocation: { tabId: 't.2' } }],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ documentId: 'D1', sectionType: 'CONTINUOUS', ...address });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([
+      { insertSectionBreak: { sectionType: 'CONTINUOUS', ...expected } },
+    ]);
+    schema.output.parse(result);
+  });
+
   it('inserts at an explicit index via location', async () => {
     const captured: Captured = {};
     const result = await handler(
