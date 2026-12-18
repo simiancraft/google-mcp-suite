@@ -15,7 +15,8 @@ import { schema } from './schema.js';
  * calendar's real events.
  */
 export const suggest_time = calendarOperation({
-  description: 'Suggest free time slots where the given attendees can meet within a time window.',
+  description:
+    'Suggest slots that avoid reported busy periods for all attendees. If any calendar is unreadable, the tool names it in an error and returns no slots. Availability remains unknown for that attendee.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

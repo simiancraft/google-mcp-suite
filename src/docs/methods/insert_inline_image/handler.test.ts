@@ -20,6 +20,29 @@ function fakeDocs(
 }
 
 describe('insert_inline_image', () => {
+  it.each([
+    [
+      { tabId: 't.2', segmentId: 'h1', index: 0 },
+      { location: { tabId: 't.2', segmentId: 'h1', index: 0 } },
+    ],
+    [
+      { tabId: 't.2', segmentId: 'h1' },
+      { endOfSegmentLocation: { tabId: 't.2', segmentId: 'h1' } },
+    ],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({
+      documentId: 'D1',
+      uri: 'https://example.com/image.png',
+      ...address,
+    });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([
+      { insertInlineImage: { uri: 'https://example.com/image.png', ...expected } },
+    ]);
+    schema.output.parse(result);
+  });
+
   it('inserts at an index with a PT size and projects the created objectId', async () => {
     const captured: Captured = {};
     const result = await handler(

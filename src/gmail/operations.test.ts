@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 10, methods: 57 },
+    counts: { tools: 15, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -58,6 +58,7 @@ describe('gmail operations', () => {
       'delete_smime_info',
       'delete_thread',
       'disable_cse_keypair',
+      'mark_thread_spam',
       'obliterate_cse_keypair',
       'send_draft',
       'send_message',
@@ -69,7 +70,7 @@ describe('gmail operations', () => {
       'update_pop',
       'update_vacation',
     ],
-    openWorld: ['send_draft', 'send_message', 'update_vacation'],
+    openWorld: ['forward', 'reply', 'send_draft', 'send_message', 'update_vacation'],
     nonIdempotent: [
       'add_smime_info',
       'create_cse_identity',
@@ -77,8 +78,10 @@ describe('gmail operations', () => {
       'create_draft',
       'create_filter',
       'create_label',
+      'forward',
       'import_message',
       'insert_message',
+      'reply',
       'send_draft',
       'send_message',
     ],
@@ -102,6 +105,27 @@ it('advertises optional GA message fields on get_thread', () => {
   expect(message.parse({ id: 'M' })).toEqual({ id: 'M' });
   expect(message.parse({ id: 'M', ...fields })).toEqual({ id: 'M', ...fields });
   expect(message.safeParse({ id: 'M', sizeEstimate: 0.5 }).success).toBe(false);
+});
+
+it('advertises the shared draft fields and read-only listing hints', () => {
+  const draft = tools.create_draft.schema.output;
+  expect(tools.list_drafts.schema.output.shape.drafts.element).toBe(draft);
+  const fields = {
+    id: 'D',
+    messageId: 'M',
+    sender: { address: 'a@example.com' },
+    snippet: '',
+    labelIds: [],
+    raw: '',
+    viewUrl: 'https://mail.google.com/mail/#drafts/T',
+  };
+  expect(draft.parse(fields)).toEqual(fields);
+  expect(tools.list_drafts.annotations).toEqual({
+    readOnlyHint: true,
+    idempotentHint: true,
+    destructiveHint: false,
+    openWorldHint: false,
+  });
 });
 
 it('advertises empty outputs for label and unlabel operations', () => {

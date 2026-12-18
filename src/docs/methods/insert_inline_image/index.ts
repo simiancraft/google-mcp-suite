@@ -11,7 +11,7 @@ import { schema } from './schema.js';
  */
 export const insert_inline_image = docsOperation({
   description:
-    'Insert an image from a publicly accessible URI (PNG, JPEG, or GIF; under 50MB and 25 megapixels; URI at most 2 kB) into the body, a header, or a footer, optionally sized in points; Google fetches the image once at insertion time and returns the created objectId.',
+    'Insert an image from a publicly accessible URI (PNG, JPEG, or GIF; under 50MB and 25 megapixels; URI at most 2 kB) into the body, a header, or a footer, optionally sized in points; Google fetches the image once at insertion time and returns the created objectId. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
