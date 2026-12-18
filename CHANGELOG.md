@@ -1,3 +1,13 @@
+## [1.62.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.3...v1.62.0) (2026-12-18)
+
+### Features
+
+* **slides:** scaffold the authenticated Slides service ([282fff6](https://github.com/simiancraft/google-mcp-suite/commit/282fff676ebf576e7b07431175b63e1e889897f9))
+
+### Documentation
+
+* **slides:** add the slides service plan ([bc41909](https://github.com/simiancraft/google-mcp-suite/commit/bc419097af2c6a18c7c40b39af3ea1f01e29b44a))
+
 ## [1.61.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.2...v1.61.3) (2026-12-18)
 
 ### Bug Fixes
