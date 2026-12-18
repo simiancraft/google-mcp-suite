@@ -1,0 +1,177 @@
+bun test src/gmail/tools/send_message
+499cb8ee5e1fec94bdba5723bf9e97ee8a0c8497
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/send_message/handler.test.ts:
+(pass) matches the send_message reference, hints, and defaults [3.30ms]
+(pass) sends a draft unchanged, ignoring compose fields and signature [1.10ms]
+(pass) composes with regular and inline files, keeping only matching images [3.28ms]
+(pass) ignores a fake inline src inside alt when filtering external images [0.40ms]
+(pass) sends a thread reply with send-only access by default [0.46ms]
+(pass) uses the supplied thread without reading messages and appends the web signature [0.36ms]
+(pass) resolves a message reply and preserves its reply headers [0.44ms]
+(pass) rejects invalid sends before delivery [1.14ms]
+(pass) omits the view URL and labels for a sparse draft response [0.09ms]
+
+ 9 pass
+ 0 fail
+ 62 expect() calls
+Ran 9 tests across 1 file. [33.00ms]
+exit=0
+bun test src/gmail
+499cb8ee5e1fec94bdba5723bf9e97ee8a0c8497
+bun test v1.4.4 (38afee6c8)
+(pass) gmail operations > exposes the full surface (pinned counts) [0.03ms]
+
+ 287 pass
+ 0 fail
+ 12641 expect() calls
+Ran 287 tests across 77 files. [1364.00ms]
+exit=0
+bun test --coverage --coverage-reporter=lcov
+499cb8ee5e1fec94bdba5723bf9e97ee8a0c8497
+bun test v1.4.4 (38afee6c8)
+(pass) gmail operations > exposes the full surface (pinned counts)
+
+ 1347 pass
+ 0 fail
+ 20306 expect() calls
+Ran 1347 tests across 328 files. [3.14s]
+exit=0
+LCOV excerpt
+SF:src/gmail/tools/send_message/handler.ts
+FNF:6
+FNH:6
+LF:72
+LH:72
+SF:src/gmail/tools/send_message/index.ts
+FNF:0
+FNH:0
+LF:16
+LH:16
+SF:src/gmail/tools/send_message/schema.ts
+FNF:3
+FNH:3
+LF:98
+LH:98
+bun .proof297/probe.js
+import {send_message as op} from '../src/gmail/tools/send_message/index.ts'
+import {text} from 'node:stream/consumers'
+const args={to:['user@example.com'],body:'hello',replyThreadId:'T'}
+for(const restricted of [true,false]){
+ const calls=[]
+ const users={
+  getProfile:async()=>{calls.push('getProfile');if(restricted)throw Error('simulated 403 insufficient scope');return {data:{emailAddress:'me@example.com'}}},
+  messages:{send:async p=>{calls.push('messages.send');const raw=await text(p.media.body);console.log(raw.split('\n').filter(l=>l.includes('img')||l.includes('Encoding')));return {data:{id:'M',threadId:'T'}}}}
+ }
+ const input=op.schema.input.parse(restricted?args:{...args,attachments:[{inline:true,content:'YQ=='}],htmlBody:`<img alt='example src="cid:att0" here' src="https://example.com/pixel">`})
+ try{console.log(op.schema.output.parse(await op.handler({users},input)))}catch(e){console.log(e.message)}
+ console.log({restricted,calls})
+}
+Observed output
+[ "Content-Transfer-Encoding: quoted-printable\r", "Content-Transfer-Encoding: quoted-printable\r" ]
+{
+  id: "M",
+  threadId: "T",
+  viewUrl: "https://mail.google.com/mail/#all/M",
+}
+{
+  restricted: true,
+  calls: [ "messages.send" ],
+}
+[ "Content-Transfer-Encoding: quoted-printable\r", "Content-Transfer-Encoding: quoted-printable\r",
+  "Content-Transfer-Encoding: base64\r", "Content-Transfer-Encoding: base64\r"
+]
+{
+  id: "M",
+  threadId: "T",
+  viewUrl: "https://mail.google.com/mail/#all/M",
+}
+{
+  restricted: false,
+  calls: [ "messages.send" ],
+}
+bun .proof297/parts.js
+import {send_message as op} from '../src/gmail/tools/send_message/index.ts'
+import {text} from 'node:stream/consumers'
+const png={filename:'x.png',mimeType:'image/png',inline:true,content:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='}
+for(const attachments of [[{...png,filename:undefined}],[{...png,filename:'attachment'}],[{...png,filename:undefined,mimeType:undefined}],[{...png,mimeType:'application/octet-stream'}],[png],[{filename:'a.txt',content:'YQ=='},png]]){
+ const cid='att'+(attachments.length-1)
+ const input=op.schema.input.parse({to:['you@example.com'],subject:'Hello',body:'hello',htmlBody:'<img src="cid:'+cid+'">',attachments})
+ const users={getProfile:async()=>({data:{emailAddress:'me@example.com'}}),messages:{send:async p=>{
+ const raw=await text(p.media.body)
+ console.log('Input files:',input.attachments.map(f=>[f.filename,f.mimeType]))
+ console.log(raw.split(/\r?\n/).filter(l=>/^(Content-Type: multipart|Content-ID:|Content-Disposition:|<img)/.test(l)).join('\n'))
+ const copies=raw.split('Content-ID: <'+cid+'>').length-1
+ console.log('Expected 1 inline part, observed',copies)
+ if(copies!==1)process.exitCode=1
+ return {data:{id:'M',threadId:'T'}}}}}
+ op.schema.output.parse(await op.handler({users},input))
+}
+Observed output
+Input files: [
+  [ undefined, "image/png" ]
+]
+Content-Type: multipart/mixed; boundary=ktqigqfylrf
+Content-Type: multipart/related; boundary=u6flclzvews
+Content-Type: multipart/alternative; boundary=nmp710r459
+<img src=3D"cid:att0">
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Expected 1 inline part, observed 2
+Input files: [
+  [ "attachment", "image/png" ]
+]
+Content-Type: multipart/mixed; boundary=bztlq60jcd
+Content-Type: multipart/related; boundary=ymo9vnyhg6
+Content-Type: multipart/alternative; boundary=yv68mqoon
+<img src=3D"cid:att0">
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Expected 1 inline part, observed 2
+Input files: [
+  [ undefined, "application/octet-stream" ]
+]
+Content-Type: multipart/mixed; boundary=b2e8iwj43c6
+Content-Type: multipart/related; boundary=934h9nxcr38
+Content-Type: multipart/alternative; boundary=jhgdnef3hko
+<img src=3D"cid:att0">
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Content-ID: <att0>
+Content-Disposition: inline; filename="attachment"
+Expected 1 inline part, observed 2
+Input files: [
+  [ "x.png", "application/octet-stream" ]
+]
+Content-Type: multipart/related; boundary=o2p7tteyn17
+Content-Type: multipart/alternative; boundary=51v7bxhqto
+<img src=3D"cid:att0">
+Content-ID: <att0>
+Content-Disposition: inline; filename="x.png"
+Expected 1 inline part, observed 1
+Input files: [
+  [ "x.png", "image/png" ]
+]
+Content-Type: multipart/related; boundary=h7kaw6isb6i
+Content-Type: multipart/alternative; boundary=zmhfmy3zx0l
+<img src=3D"cid:att0">
+Content-ID: <att0>
+Content-Disposition: inline; filename="x.png"
+Expected 1 inline part, observed 1
+Input files: [
+  [ "a.txt", "application/octet-stream" ], [ "x.png", "image/png" ]
+]
+Content-Type: multipart/mixed; boundary=tf013qp381c
+Content-Type: multipart/related; boundary=sirw3w4lpuh
+Content-Type: multipart/alternative; boundary=ylp9ul1fs6
+<img src=3D"cid:att1">
+Content-ID: <att1>
+Content-Disposition: inline; filename="x.png"
+Content-Disposition: attachment; filename="a.txt"
+Expected 1 inline part, observed 1
+exit=1
