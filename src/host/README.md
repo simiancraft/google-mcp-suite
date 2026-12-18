@@ -246,8 +246,11 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
   and the host serves each account from its own `tokens/<account>.json`.
 - DNS-rebinding protection is on for loopback binds (the `Host` header must be
   an allowed loopback authority, and any `Origin` must be a loopback HTTP
-  origin on the bound port). Both checks run before routing; on other binds,
-  the required token is the guard.
+  origin on the bound port). On other binds the `Host` check is off and the
+  required token is the guard, but a request carrying an `Origin` header is
+  refused, since only browsers send one. `--allow-origin <origin>`
+  (repeatable) admits a browser origin on either kind of bind. Both checks run
+  before routing.
 
 ## Session semantics
 

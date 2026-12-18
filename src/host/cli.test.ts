@@ -9,6 +9,7 @@ describe('parse', () => {
       idleMs: DEFAULT_IDLE_MINUTES * 60_000,
       token: undefined,
       accounts: undefined,
+      allowOrigins: [],
     });
   });
 
@@ -28,6 +29,10 @@ describe('parse', () => {
           'a',
           '--account',
           'b',
+          '--allow-origin',
+          'https://app.example',
+          '--allow-origin',
+          'http://10.0.0.5:3000',
         ],
         {},
       ),
@@ -37,6 +42,7 @@ describe('parse', () => {
       idleMs: 30 * 60_000,
       token: 's3',
       accounts: ['a', 'b'],
+      allowOrigins: ['https://app.example', 'http://10.0.0.5:3000'],
     });
   });
 
@@ -62,6 +68,20 @@ describe('parse', () => {
     expect(parse([], { GOOGLE_MCP_TOKEN: ' ' })).toMatchObject({ token: undefined });
   });
 
+  it('refuses an --allow-origin that is not exactly an http or https origin', () => {
+    for (const bad of [
+      'app.example',
+      'https://app.example/',
+      'https://app.example/path',
+      'ftp://x.example',
+      'null',
+    ]) {
+      expect(() => parse(['--allow-origin', bad], {})).toThrow(
+        /--allow-origin must be an http or https origin/,
+      );
+    }
+  });
+
   it('returns the usage text on --help and -h', () => {
     expect(parse(['--help'], {})).toEqual({ help: usage });
     expect(parse(['-h'], {})).toEqual({ help: usage });
@@ -85,7 +105,15 @@ describe('parse', () => {
   });
 
   it('documents every flag and the path shape', () => {
-    for (const flag of ['--port', '--host', '--idle', '--token', '--account', '--help']) {
+    for (const flag of [
+      '--port',
+      '--host',
+      '--idle',
+      '--token',
+      '--account',
+      '--allow-origin',
+      '--help',
+    ]) {
       expect(usage).toContain(flag);
     }
     expect(usage).toContain('/<account>/<service>');

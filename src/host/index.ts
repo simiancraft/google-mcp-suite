@@ -36,6 +36,7 @@ try {
     hostname: cli.hostname,
     port: cli.port,
     idleMs: cli.idleMs,
+    allowOrigins: cli.allowOrigins,
     ...(cli.token === undefined ? {} : { token: cli.token }),
   });
 } catch (error) {

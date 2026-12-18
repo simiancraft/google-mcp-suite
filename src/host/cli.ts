@@ -8,6 +8,8 @@ export type HostCli =
       token: string | undefined;
       /** Explicit account labels; undefined means the whole roster. */
       accounts: string[] | undefined;
+      /** Browser origins allowed beyond the loopback ones. */
+      allowOrigins: string[];
     }
   | { help: string };
 
@@ -17,19 +19,39 @@ export const DEFAULT_IDLE_MINUTES = 12 * 60;
 export const usage = `google-mcp-host: every service, every account, one Streamable HTTP process
 
 Usage:
-  google-mcp-host [--port ${DEFAULT_PORT}] [--host 127.0.0.1] [--idle ${DEFAULT_IDLE_MINUTES}] [--token <secret>] [--account <label>]...
+  google-mcp-host [--port ${DEFAULT_PORT}] [--host 127.0.0.1] [--idle ${DEFAULT_IDLE_MINUTES}] [--token <secret>]
+                  [--account <label>]... [--allow-origin <origin>]...
 
 Serves each account's servers at http://<host>:<port>/<account>/<service>
 (services: gmail, calendar, drive, docs, sheets). Accounts default to the
 roster (~/.google-mcp/accounts.json, or the tokens on disk); --account narrows
 it and may repeat.
 
-  --port     TCP port (default ${DEFAULT_PORT})
-  --host     interface to bind (default 127.0.0.1; bind anything else only with --token)
-  --idle     minutes before an idle session is closed (minimum 1; default ${DEFAULT_IDLE_MINUTES})
-  --token    bearer token every request must carry (default: $GOOGLE_MCP_HOST_TOKEN)
-  --account  serve only this account label (repeatable)
-  --help     this text`;
+  --port            TCP port (default ${DEFAULT_PORT})
+  --host            interface to bind (default 127.0.0.1; bind anything else only with --token)
+  --idle            minutes before an idle session is closed (minimum 1; default ${DEFAULT_IDLE_MINUTES})
+  --token           bearer token every request must carry (default: $GOOGLE_MCP_HOST_TOKEN)
+  --account         serve only this account label (repeatable)
+  --allow-origin    a browser origin (scheme://host[:port]) allowed to call the host
+                    (repeatable); requests carrying any other Origin are refused, and on
+                    a non-loopback bind every Origin is refused unless listed here
+  --help            this text`;
+
+/** An origin exactly as a browser sends it: `scheme://host[:port]`, http or https, nothing else. */
+function origin(raw: string): string {
+  let parsed: URL | undefined;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    parsed = undefined;
+  }
+  if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== raw) {
+    throw new Error(
+      `--allow-origin must be an http or https origin such as https://app.example, got ${JSON.stringify(raw)}`,
+    );
+  }
+  return raw;
+}
 
 function nonNegativeInt(name: string, raw: string): number {
   const value = Number(raw);
@@ -49,6 +71,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
       idle: { type: 'string' },
       token: { type: 'string' },
       account: { type: 'string', multiple: true },
+      'allow-origin': { type: 'string', multiple: true },
       help: { type: 'boolean', short: 'h' },
     },
     strict: true,
@@ -77,5 +100,6 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Hos
     idleMs: idle * 60_000,
     token,
     accounts: values.account,
+    allowOrigins: (values['allow-origin'] ?? []).map(origin),
   };
 }

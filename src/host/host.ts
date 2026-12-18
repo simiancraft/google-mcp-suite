@@ -32,6 +32,12 @@ export type HostOptions = {
    * required when binding anything else.
    */
   token?: string;
+  /**
+   * Browser origins allowed to call the host, beyond the loopback origins a
+   * loopback bind already allows. A request that carries any other `Origin`
+   * is refused; clients that are not browsers send none.
+   */
+  allowOrigins?: string[];
   /** Idle time after which a session is closed; defaults to 12 hours. */
   idleMs?: number;
   /** Largest request body accepted, in bytes; defaults to 16 MiB. */
@@ -75,8 +81,14 @@ export function allowedHosts(hostname: string, port: number): string[] | undefin
   return [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`];
 }
 
-function allowedOrigins(hostname: string, port: number): string[] | undefined {
-  return allowedHosts(hostname, port)?.map((host) => `http://${host}`);
+/**
+ * The `Origin` values accepted: the loopback HTTP origins on a loopback bind,
+ * plus any the operator allowed. Anywhere else no browser origin is accepted
+ * unless allowed, since the MCP transport spec requires servers to validate
+ * `Origin` and only browsers send one.
+ */
+function allowedOrigins(hostname: string, port: number, extra: readonly string[]): string[] {
+  return [...(allowedHosts(hostname, port)?.map((host) => `http://${host}`) ?? []), ...extra];
 }
 
 /** Parse `/<account>/<service>` from a request URL; null for any other shape. */
@@ -136,6 +148,7 @@ export async function host(options: HostOptions): Promise<Host> {
     accounts,
     hostname = '127.0.0.1',
     token,
+    allowOrigins = [],
     idleMs = 12 * 60 * 60 * 1000,
     maxBodyBytes = 16 * 1024 * 1024,
     now = Date.now,
@@ -157,11 +170,14 @@ export async function host(options: HostOptions): Promise<Host> {
   ): Promise<void> {
     const routeName = `${target.account}/${target.service}`;
     const hosts = allowedHosts(hostname, port);
-    const origins = allowedOrigins(hostname, port);
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: randomUUID,
-      ...(hosts && origins
-        ? { allowedHosts: hosts, allowedOrigins: origins, enableDnsRebindingProtection: true }
+      ...(hosts
+        ? {
+            allowedHosts: hosts,
+            allowedOrigins: allowedOrigins(hostname, port, allowOrigins),
+            enableDnsRebindingProtection: true,
+          }
         : {}),
       onsessioninitialized: (id) => {
         sessions.set(id, {
@@ -193,8 +209,8 @@ export async function host(options: HostOptions): Promise<Host> {
       reply(res, 403, 'Forbidden: invalid Host header');
       return;
     }
-    const origins = allowedOrigins(hostname, port);
-    if (origins && req.headers.origin !== undefined && !origins.includes(req.headers.origin)) {
+    const origin = req.headers.origin;
+    if (origin !== undefined && !allowedOrigins(hostname, port, allowOrigins).includes(origin)) {
       reply(res, 403, 'Forbidden: invalid Origin header');
       return;
     }

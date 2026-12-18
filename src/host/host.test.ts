@@ -446,14 +446,34 @@ describe('host', () => {
     }
   });
 
-  it('turns the rebinding guard off on a non-loopback bind, where the token is the guard', async () => {
-    const h = await start({ hostname: '0.0.0.0', token: 'secret' });
-    // On a loopback bind this Origin is a 403; here only the token decides.
-    const { mcp } = await connect(`http://127.0.0.1:${h.port}/personal/echo`, {
-      headers: { authorization: 'Bearer secret', origin: 'https://elsewhere.example' },
+  it('turns the Host guard off on a non-loopback bind, and refuses unlisted browser origins', async () => {
+    const h = await start({
+      hostname: '0.0.0.0',
+      token: 'secret',
+      allowOrigins: ['https://app.example'],
+    });
+    // Any Host is accepted here; the token and the Origin check decide.
+    const refused = await fetch(`http://127.0.0.1:${h.port}/personal/echo`, {
+      method: 'POST',
+      headers: { ...headers, authorization: 'Bearer secret', origin: 'https://elsewhere.example' },
+      body: JSON.stringify(initialize),
+    });
+    expect(refused.status).toBe(403);
+    for (const origin of [undefined, 'https://app.example']) {
+      const { mcp } = await connect(`http://127.0.0.1:${h.port}/personal/echo`, {
+        headers: { authorization: 'Bearer secret', ...(origin ? { origin } : {}) },
+      });
+      expect((await mcp.listTools()).tools).toHaveLength(1);
+      await mcp.close();
+    }
+  });
+
+  it('accepts an allowed origin on a loopback bind too', async () => {
+    const h = await start({ allowOrigins: ['https://app.example'] });
+    const { mcp } = await connect(`${h.url}/personal/echo`, {
+      headers: { origin: 'https://app.example' },
     });
     expect((await mcp.listTools()).tools).toHaveLength(1);
-    expect(h.sessions()).toBe(1);
     await mcp.close();
   });
 
