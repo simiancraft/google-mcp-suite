@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "gmail",
+    "search_threads",
+    "live",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/search_threads/handler.test.ts",
+    "src/gmail/tools/search_threads/handler.ts",
+    "src/gmail/tools/search_threads/index.ts",
+    "src/gmail/tools/search_threads/schema.ts"
+  ],
+  "capture_commit": "10465e0d4a60704b5db7de4855e06bf2281031c0",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/gmail, bun run capabilities, and live Gmail handler comparisons with get_thread",
+  "content_hash": "sha256:c290d72677640a9e51af2a85b2d298400a9d21fa8bea7cb80e0fea4f281bff31"
+}

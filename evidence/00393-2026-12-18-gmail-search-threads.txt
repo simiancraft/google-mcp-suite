@@ -1,0 +1,114 @@
+10465e0d4a60704b5db7de4855e06bf2281031c0
+Fri Dec 18 20:48:18 UTC 2026
+1.4.4
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1736 pass
+ 0 fail
+ 24584 expect() calls
+Ran 1736 tests across 383 files. [3.33s]
+SF:src/gmail/tools/search_threads/handler.ts
+FNF:3
+FNH:3
+LF:47
+LH:47
+$ bun test src/gmail
+src/gmail/tools/search_threads/handler.test.ts:
+(pass) search_threads > returns message previews and full counts for default [0.76ms]
+(pass) search_threads > returns message previews and full counts for THREAD_VIEW_UNSPECIFIED [0.10ms]
+(pass) search_threads > returns message previews and full counts for THREAD_VIEW_MINIMAL [0.07ms]
+(pass) search_threads > excludes previews and non-view fields from metadata [0.46ms]
+(pass) search_threads > summarizes the latest message without reducing the count [0.12ms]
+(pass) search_threads > lists only ids without detail calls [0.05ms]
+(pass) search_threads > preserves empty page tokens and zero estimates without inferring omissions [0.03ms]
+
+ 407 pass
+ 0 fail
+ 13589 expect() calls
+Ran 407 tests across 97 files. [1359.00ms]
+$ bun run capabilities && git diff --exit-code
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (54 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (0 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit 0
+Live Gmail read-only search, redacted. No query, page size 10.
+page 10 next true estimate 18 REST keys nextPageToken,resultSizeEstimate,threads
+page 4 next false estimate 5 REST keys resultSizeEstimate,threads
+inspected 14 largest 2
+default count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_UNSPECIFIED count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_METADATA_ONLY count 2 messages 2 subjects 0 snippets 0 gets 10 URL and messages match
+THREAD_VIEW_MINIMAL count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_IDS_ONLY id alone, gets 0
+THREAD_VIEW_SUMMARY count 2 messages 1 subjects 1 snippets 1 gets 10 URL and messages match
+Repeat with includeTrash true
+page 10 next true estimate 18 REST keys nextPageToken,resultSizeEstimate,threads
+page 4 next false estimate 5 REST keys resultSizeEstimate,threads
+inspected 14 largest 2
+default count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_UNSPECIFIED count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_METADATA_ONLY count 2 messages 2 subjects 0 snippets 0 gets 10 URL and messages match
+THREAD_VIEW_MINIMAL count 2 messages 2 subjects 2 snippets 2 gets 10 URL and messages match
+THREAD_VIEW_IDS_ONLY id alone, gets 0
+THREAD_VIEW_SUMMARY count 2 messages 1 subjects 1 snippets 1 gets 10 URL and messages match
+Replay from .proof/live.ts in the pinned checkout with a disposable authorized account. Set TEST_ACCOUNT.
+import {service} from '../src/gmail/service'
+import {handler as search} from '../src/gmail/tools/search_threads/handler'
+import {schema} from '../src/gmail/tools/search_threads/schema'
+import {handler as get} from '../src/gmail/tools/get_thread/handler'
+import assert from 'node:assert/strict'
+async function main(){
+const c=await service.client(process.env.TEST_ACCOUNT!)
+let gets=0, list, token, total=0, best=0
+const api={users:{threads:{
+list:async a=>{const r=await c.users.threads.list(a);list=r.data;return r},
+get:a=>{gets++;return c.users.threads.get(a)}
+}}}
+async function run(args){
+gets=0
+const r=JSON.parse(JSON.stringify(await search(api,schema.input.parse(args))))
+schema.output.parse(r)
+assert.equal(r.resultCountEstimate,list.resultSizeEstimate?.toString())
+assert.equal(r.nextPageToken,list.nextPageToken??undefined)
+assert(!('omittedContent' in r))
+return r
+}
+let candidate
+do{
+const args={pageSize:10,pageToken:token}
+const page=await run(args)
+assert.equal(gets,page.threads.length)
+total+=gets
+console.log('page',page.threads.length,'next',!!page.nextPageToken,'estimate',page.resultCountEstimate,'REST keys',Object.keys(list).sort().join(','))
+for(const t of page.threads){
+if(t.messageCount>best){best=t.messageCount;candidate={args,t}}
+}
+token=page.nextPageToken
+}while(token && (best<=5 || total<=10))
+console.log('inspected',total,'largest',best)
+if(!candidate)return
+const {args,t}=candidate
+const ref=await get(c,{threadId:t.id,messageFormat:'MINIMAL'})
+assert.equal(ref.messages.length,best)
+for(const view of [undefined,...schema.input.shape.view.unwrap().options]){
+const page=await run({...args,view})
+const x=page.threads.find(v=>v.id===t.id)
+assert(!('snippet' in x))
+if(view==='THREAD_VIEW_IDS_ONLY'){assert.deepEqual(x,{id:t.id});assert.equal(gets,0);console.log(view,'id alone, gets',gets);continue}
+assert.equal(gets,page.threads.length)
+assert(x.viewUrl && x.viewUrl===ref.viewUrl)
+assert.equal(x.messageCount,best)
+let expected=ref.messages.slice(view==='THREAD_VIEW_SUMMARY'?-1:-5)
+if(view==='THREAD_VIEW_METADATA_ONLY')expected=expected.map(({subject,snippet,...m})=>m)
+assert.deepEqual(x.messages,JSON.parse(JSON.stringify(expected)))
+console.log(view??'default','count',x.messageCount,'messages',x.messages.length,'subjects',x.messages.filter(m=>!!m.subject).length,'snippets',x.messages.filter(m=>!!m.snippet).length,'gets',gets,'URL and messages match')
+}
+}
+main().catch(e=>{console.log('error',e.name,e.code,e.response?.status,e.stack?.split('\n').filter(s=>s.includes('live.ts')).at(-1));process.exitCode=1})
