@@ -1,0 +1,99 @@
+Sheets comment writes #214 at d1de793871714380130bbdcddfdc26012a388f90
+Selected output, all commands exited 0
+$ bun install --frozen-lockfile
+$ bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1445 files in 150ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+File                                                              | % Funcs | % Lines | Uncovered Line #s
+ src/sheets/methods/add_comment_reply/handler.ts                  |  100.00 |  100.00 | 
+ src/sheets/methods/delete_comment/handler.ts                     |  100.00 |  100.00 | 
+ src/sheets/methods/delete_comment_reply/handler.ts               |  100.00 |  100.00 | 
+ src/sheets/methods/insert_comment/handler.ts                     |  100.00 |  100.00 | 
+ src/sheets/methods/update_comment_post/handler.ts                |  100.00 |  100.00 | 
+
+ 1411 pass
+ 0 fail
+ 20799 expect() calls
+Ran 1411 tests across 343 files. [3.47s]
+$ knip
+$ bun run lint
+$ biome check
+Checked 1445 files in 126ms. No fixes applied.
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1411 pass
+ 0 fail
+ 20702 expect() calls
+Ran 1411 tests across 343 files. [3.51s]
+$ bun test src/sheets
+(pass) sheets operations > treats retrieved discussions like cell values in the served instructions [0.01ms]
+(pass) sheets operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) sheets operations > every operation has a description, a schema, and a handler [0.09ms]
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [28.11ms]
+(pass) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+(pass) sheets operations > cites the matching reference page on every operation [0.10ms]
+(pass) sheets operations > annotates every operation with the four MCP hints, explicitly [0.06ms]
+(pass) sheets operations > marks exactly the read-only operations [0.07ms]
+(pass) sheets operations > marks exactly the non-idempotent operations [0.05ms]
+(pass) sheets operations > marks exactly the destructive operations [0.03ms]
+(pass) sheets operations > marks exactly the open-world operations [0.02ms]
+(pass) sheets operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+(pass) insert_comment > sends exactly one insertComment request [0.68ms]
+(pass) insert_comment > requires spreadsheetId [0.05ms]
+(pass) insert_comment > requires coordinate [0.01ms]
+(pass) insert_comment > requires content [0.01ms]
+(pass) insert_comment > rejects a missing creation result [0.06ms]
+(pass) insert_comment > limits text by UTF-8 byte length [0.09ms]
+(pass) add_comment_reply > sends exactly one addCommentReply request [0.29ms]
+(pass) add_comment_reply > requires spreadsheetId [0.02ms]
+(pass) add_comment_reply > requires commentId [0.01ms]
+(pass) add_comment_reply > requires content [0.02ms]
+(pass) add_comment_reply > rejects a missing creation result [0.07ms]
+(pass) add_comment_reply > limits text by UTF-8 byte length [0.05ms]
+(pass) update_comment_post > sends exactly one updateCommentPost request [0.44ms]
+(pass) update_comment_post > requires spreadsheetId [0.02ms]
+(pass) update_comment_post > requires commentId [0.01ms]
+(pass) update_comment_post > requires postId
+(pass) update_comment_post > requires content
+(pass) update_comment_post > limits text by UTF-8 byte length [0.04ms]
+(pass) delete_comment > sends exactly one deleteComment request [0.26ms]
+(pass) delete_comment > requires spreadsheetId [0.02ms]
+(pass) delete_comment > requires commentId
+(pass) delete_comment_reply > sends exactly one deleteCommentReply request [0.21ms]
+(pass) delete_comment_reply > requires spreadsheetId [0.02ms]
+(pass) delete_comment_reply > requires commentId [0.01ms]
+(pass) delete_comment_reply > requires postId
+
+ 293 pass
+ 0 fail
+ 1549 expect() calls
+Ran 293 tests across 93 files. [208.00ms]
+Mock batchUpdate calls and parsed outputs
+insert_comment [{"spreadsheetId":"SS","requestBody":{"requests":[{"insertComment":{"coordinate":{"sheetId":7,"rowIndex":2,"columnIndex":4},"content":"Start"}}]}}] => {"commentId":"T","headPost":{"postId":"H","content":"Start"}}
+add_comment_reply [{"spreadsheetId":"SS","requestBody":{"requests":[{"addCommentReply":{"commentId":"T","post":{"content":"Reply"}}}]}}] => {"postId":"R","content":"Reply"}
+update_comment_post [{"spreadsheetId":"SS","requestBody":{"requests":[{"updateCommentPost":{"commentId":"T","postId":"R","content":"Edit"}}]}}] => {"spreadsheetId":"SS","commentId":"T","postId":"R"}
+delete_comment_reply [{"spreadsheetId":"SS","requestBody":{"requests":[{"deleteCommentReply":{"commentId":"T","postId":"R"}}]}}] => {"spreadsheetId":"SS","commentId":"T","postId":"R"}
+delete_comment [{"spreadsheetId":"SS","requestBody":{"requests":[{"deleteComment":{"commentId":"T"}}]}}] => {"spreadsheetId":"SS","commentId":"T"}
+Replay from repository root
+bun - <<'EOF'
+import {methods} from './src/sheets/methods/registry.ts'
+import assert from 'node:assert/strict'
+const spreadsheetId='SS', coordinate={sheetId:7,rowIndex:2,columnIndex:4}
+async function run(name,args,expected,response={}) {
+ const {schema,handler}=methods[name], calls=[]
+ const client={spreadsheets:{batchUpdate:async params=>{calls.push(params);return {data:{replies:[response]}}}}}
+ const result=schema.output.parse(await handler(client,schema.input.parse({spreadsheetId,...args})))
+ assert.deepEqual(calls,[{spreadsheetId,requestBody:{requests:[expected]}}])
+ console.log(name,JSON.stringify(calls),'=>',JSON.stringify(result))
+ return result
+}
+const {commentId}=await run('insert_comment',{coordinate,content:'Start'},{insertComment:{coordinate,content:'Start'}},{insertComment:{commentThread:{commentId:'T',headPost:{postId:'H',content:'Start'}}}})
+const {postId}=await run('add_comment_reply',{commentId,content:'Reply'},{addCommentReply:{commentId:'T',post:{content:'Reply'}}},{addCommentReply:{post:{postId:'R',content:'Reply'}}})
+await run('update_comment_post',{commentId,postId,content:'Edit'},{updateCommentPost:{commentId:'T',postId:'R',content:'Edit'}})
+await run('delete_comment_reply',{commentId,postId},{deleteCommentReply:{commentId:'T',postId:'R'}})
+await run('delete_comment',{commentId},{deleteComment:{commentId:'T'}})
+EOF
