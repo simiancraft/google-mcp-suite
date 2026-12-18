@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'bun:test';
+import { mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { buffer } from 'node:stream/consumers';
 import type { gmail_v1 } from '@googleapis/gmail';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
+import { MAX_STORED_MESSAGE_BYTES } from '../../lib/limits.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -90,10 +94,48 @@ describe('import_message', () => {
     delete captured.params;
     await expect(
       handler(gmail, { raw: Buffer.alloc(MAX_DOWNLOAD_BYTES + 1).toString('base64url') }),
-    ).rejects.toThrow(
-      'Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/137.',
-    );
+    ).rejects.toThrow('decoded raw transfers at 26214400 bytes (25 MiB).');
     expect(captured.params).toBeUndefined();
+  });
+  it('requires one message source and an absolute file path', () => {
+    for (const input of [{}, { raw: 'YQ', path: import.meta.path }, { path: 'mail.eml' }]) {
+      expect(() => schema.input.parse(input)).toThrow();
+    }
+  });
+  it('uploads RFC 822 bytes with labels and query flags and rejects oversized files locally', async () => {
+    const dir = await mkdtemp(join(process.cwd(), 'gmail-import-'));
+    const path = join(dir, 'message.eml');
+    const captured: { params?: gmail_v1.Params$Resource$Users$Messages$Import } = {};
+    const gmail = fakeGmail({ id: 'uploaded' }, captured);
+    try {
+      const header = Buffer.from('Subject: upload\r\n\r\n');
+      await writeFile(path, header);
+      const size = MAX_DOWNLOAD_BYTES + 1;
+      await truncate(path, size);
+      const flags = { deleted: false, neverMarkSpam: true, processForCalendar: false };
+      const args = schema.input.parse({ path, labelIds: ['INBOX'], ...flags });
+      const result = await handler(gmail, args);
+      const body = captured.params?.media?.body;
+      expect(captured.params).toEqual({
+        userId: 'me',
+        ...flags,
+        requestBody: { labelIds: ['INBOX'] },
+        media: { mimeType: 'message/rfc822', body },
+      });
+      const bytes = await buffer(body);
+      expect(bytes.length).toBe(size);
+      expect(bytes.subarray(0, header.length)).toEqual(header);
+      expect(schema.output.parse(result).id).toBe('uploaded');
+      delete captured.params;
+      await truncate(path, 0);
+      await expect(handler(gmail, args)).rejects.toThrow('nonempty regular message file');
+      await expect(handler(gmail, { path: dir })).rejects.toThrow('nonempty regular message file');
+      await truncate(path, MAX_STORED_MESSAGE_BYTES + 1);
+      await expect(handler(gmail, args)).rejects.toThrow('157286400 bytes (150 MiB)');
+      expect(captured.params).toBeUndefined();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
   it('validates raw base64url, date sources, and optional false flags', async () => {
     for (const raw of ['', 'a', 'ab+c', 'ab/c', 'ab c', 'abcd===']) {
