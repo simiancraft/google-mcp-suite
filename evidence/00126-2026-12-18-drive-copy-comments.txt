@@ -1,0 +1,128 @@
+ab32e8a75127f8cc44d00878be7bbc15a7a88be5
+1.4.4
+bun test --coverage --coverage-reporter=lcov (excerpt)
+src/drive/methods/copy_file_with_comments/handler.test.ts:
+(pass) copy_file_with_comments > requests open comments and sets the destination name and parent [0.32ms]
+(pass) copy_file_with_comments > still requests open comments when Drive chooses the name and parent [0.05ms]
+(pass) copy_file_with_comments > rejects a flag override or multiple parent folders [0.13ms]
+
+ 1500 pass
+ 0 fail
+ 22259 expect() calls
+Ran 1500 tests across 357 files. [3.18s]
+bun test src/drive/methods/copy_file_with_comments src/drive/tools/copy_file src/drive/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [13.25ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.09ms]
+(pass) drive operations > cites the matching reference page on every operation [0.06ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) drive operations > marks exactly the read-only operations [0.08ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.01ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+
+src/drive/methods/copy_file_with_comments/handler.test.ts:
+(pass) copy_file_with_comments > requests open comments and sets the destination name and parent [2.76ms]
+(pass) copy_file_with_comments > still requests open comments when Drive chooses the name and parent [0.09ms]
+(pass) copy_file_with_comments > rejects a flag override or multiple parent folders [0.42ms]
+
+src/drive/tools/copy_file/handler.test.ts:
+(pass) copy_file > copies with a new title and parent [0.20ms]
+(pass) copy_file > defaults title and parent to Google's behavior by omitting them [0.05ms]
+
+ 16 pass
+ 0 fail
+ 450 expect() calls
+Ran 16 tests across 3 files. [78.00ms]
+Live setup attempt. The source omitted resolved on the open comment. The first assertion required false.
+2026-12-18T14:25:42.561Z
+Doc 1dT6gBrRt-NL-JsmYQy8HqoIvdTO3sp47bcyRkWsUWxE
+list_comments 1dT6gBrRt-NL-JsmYQy8HqoIvdTO3sp47bcyRkWsUWxE [{"id":"doco.0Xjsg6RMTyFzL_ypLklXOg","content":"open126"},{"id":"doco.bWcq4cT9HolEjJHvdG_hzw","content":"resolved126","resolved":true}]
+error undefined Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    [
+      'open126',
++     undefined
+-     false
+    ],
+    [
+      'resolved126',
+      true
+    ]
+
+delete then get 1dT6gBrRt-NL-JsmYQy8HqoIvdTO3sp47bcyRkWsUWxE 404
+Live rerun with missing resolved treated as false. Only synthetic comment fields and IDs shown.
+2026-12-18T14:25:52.393Z
+Doc 1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg
+list_comments 1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg [{"id":"doco.FogRFNCnd5VjLN4c9CKoRg","content":"open126"},{"id":"doco.rnaM6uF-OA29mIBRr_Z8Vg","content":"resolved126","resolved":true}]
+copy_file {"fileId":"1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg"} => 1wYEEaSfHvJMzriALgVT71R5FBYi-ujPLhJDGwFwrVMM
+list_comments 1wYEEaSfHvJMzriALgVT71R5FBYi-ujPLhJDGwFwrVMM []
+copy_file_with_comments {"fileId":"1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg"} => 1bnvaL8FQXa10Z-ZvUxbvlkgYr-1oQLifYlcxERcXee4
+list_comments 1bnvaL8FQXa10Z-ZvUxbvlkgYr-1oQLifYlcxERcXee4 [{"id":"doco.FogRFNCnd5VjLN4c9CKoRg","content":"open126","resolved":false}]
+list_comments 1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg [{"id":"doco.FogRFNCnd5VjLN4c9CKoRg","content":"open126"},{"id":"doco.rnaM6uF-OA29mIBRr_Z8Vg","content":"resolved126","resolved":true}]
+delete then get 1bnvaL8FQXa10Z-ZvUxbvlkgYr-1oQLifYlcxERcXee4 404
+delete then get 1wYEEaSfHvJMzriALgVT71R5FBYi-ujPLhJDGwFwrVMM 404
+delete then get 1GvYqeylMv4LSWtsvc-KJDTcYxOgEid9dLyTiJguO9mg 404
+Reproduction script for an authorized disposable account. Run with Bun from the repo root.
+import {service} from './src/drive/service.ts'
+import assert from 'node:assert/strict'
+const ids=[]
+let d
+async function call(name,args) {
+ const op=service.operations[name]
+ const result=await op.handler(d,op.schema.input.parse(args))
+ if(name.startsWith('copy_file') && result.id) ids.push(result.id)
+ return op.schema.output.parse(result)
+}
+async function list(fileId) {
+ const {comments,nextPageToken}=await call('list_comments',{fileId})
+ assert(!nextPageToken)
+ const rows=comments.map(({id,content,resolved})=>({id,content,resolved})).sort((a,b)=>a.content.localeCompare(b.content))
+ console.log('list_comments',fileId,JSON.stringify(rows))
+ return rows.map(({content,resolved})=>[content,resolved??false])
+}
+try {
+ console.log(new Date().toISOString())
+ d=await service.client('agents')
+ const {data:{id:fileId}}=await d.files.create({requestBody:{name:'Proof 126 '+crypto.randomUUID(),mimeType:'application/vnd.google-apps.document'},fields:'id'})
+ assert(fileId)
+ ids.push(fileId)
+ console.log('Doc',fileId)
+ await call('create_comment',{fileId,content:'open126'})
+ const {id:commentId}=await call('create_comment',{fileId,content:'resolved126'})
+ await call('create_reply',{fileId,commentId,action:'resolve'})
+ const source=[['open126',false],['resolved126',true]]
+ assert.deepEqual(await list(fileId),source)
+ for(const method of ['copy_file','copy_file_with_comments']){
+ const {id}=await call(method,{fileId})
+ assert(id && id!==fileId)
+ console.log(method,JSON.stringify({fileId}),'=>',id)
+ let rows=await list(id)
+ if(method==='copy_file_with_comments'){
+ for(const delay of [1000,3000,6000,10000]){
+ if(rows.length) break
+ await Bun.sleep(delay)
+ rows=await list(id)
+ }
+ assert.deepEqual(rows,[source[0]])
+ }else assert.deepEqual(rows,[])
+ }
+ assert.deepEqual(await list(fileId),source)
+} catch(e) {console.log('error',e.response?.status,e.response?.data?.error?.message??e.message.slice(0,180)); process.exitCode=1}
+finally {
+ for(const fileId of new Set(ids.reverse())){
+ try{
+ await d.files.delete({fileId})
+ const status=await d.files.get({fileId,fields:'id'}).then(()=>200,e=>e.response?.status)
+ console.log('delete then get',fileId,status)
+ assert.equal(status,404)
+ }catch(e){console.log('cleanup failed',fileId,e.response?.status);process.exitCode=1}
+ }
+}
