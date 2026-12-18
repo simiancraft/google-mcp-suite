@@ -1,0 +1,111 @@
+00acc2cc8739403f10326908e45991cab6a4f3d6
+bun install --frozen-lockfile (exit 0)
+bun run check (excerpts)
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1518 files in 149ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ 1526 pass
+ 0 fail
+ 22497 expect() calls
+Ran 1526 tests across 359 files. [3.64s]
+$ knip
+exit 0
++ set -ex
++ bun run lint
+$ biome check
+Checked 1518 files in 131ms. No fixes applied.
++ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
++ bun run typecheck
+$ tsc --noEmit
++ bun test --coverage --coverage-reporter=lcov
+
+ 1526 pass
+ 0 fail
+ 22574 expect() calls
+Ran 1526 tests across 359 files. [3.56s]
++ bun run check:knip
+$ knip
+exit 0
+bun test src/gmail
+ 359 pass
+ 0 fail
+ 13127 expect() calls
+Ran 359 tests across 91 files. [1440.00ms]
+exit 0
+bun test src/gmail/tools/get_message
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/tools/get_message/handler.test.ts:
+(pass) transcribes the GA get_message contract [1.07ms]
+(pass) projects omitted format on populated and sparse messages [2.31ms]
+(pass) projects MESSAGE_FORMAT_UNSPECIFIED on populated and sparse messages [0.19ms]
+(pass) projects PLAIN_TEXT on populated and sparse messages [0.12ms]
+(pass) projects FULL_CONTENT on populated and sparse messages [0.30ms]
+(pass) projects MINIMAL on populated and sparse messages [0.16ms]
+(pass) projects METADATA_ONLY on populated and sparse messages [0.10ms]
+(pass) falls back to text for HTML-only mail [0.26ms]
+(pass) excludes attachment subtrees from the default body [0.17ms]
+(pass) excludes attachment subtrees from the MESSAGE_FORMAT_UNSPECIFIED body [0.06ms]
+(pass) excludes attachment subtrees from the PLAIN_TEXT body [0.08ms]
+(pass) excludes attachment subtrees from the FULL_CONTENT body [0.08ms]
+(pass) returns only the ID and raw bytes for body-only MIME [0.20ms]
+(pass) rejects RAW for attachments and non-body parts [0.10ms]
+
+ 14 pass
+ 0 fail
+ 51 expect() calls
+Ran 14 tests across 1 file. [25.00ms]
+exit 0
+bun - <<'EOF'
+import {get_message as op} from './src/gmail/tools/get_message/index.ts';
+const body = s => ({data: Buffer.from(s).toString('base64url')});
+const html = {mimeType:'text/html', body:body('<p>Actual body</p>')};
+const file = {mimeType:'text/plain',filename:'notes.txt',partId:'1',
+ headers:[{name:'Content-Disposition',value:'attachment; filename="notes.txt"'}],body:body('Attachment only')};
+for (const parts of [[html],[html,file]]) {
+ const get = async params => ({data:{id:'M',payload:{mimeType:'multipart/mixed',parts}}});
+ const result = op.schema.output.parse(await op.handler({users:{messages:{get}}}, op.schema.input.parse({messageId:'M'})));
+ console.log(JSON.stringify(result));
+ if(result.plaintextBody!=='Actual body') process.exitCode=1;
+}
+EOF
+{"id":"M","viewUrl":"https://mail.google.com/mail/#all/M","plaintextBody":"Actual body"}
+{"id":"M","viewUrl":"https://mail.google.com/mail/#all/M","plaintextBody":"Actual body","attachments":[{"mimeType":"text/plain","filename":"notes.txt","partId":"1"}]}
+exit 0
+bun - <<'EOF'
+import {get_message as op} from './src/gmail/tools/get_message/index.ts';
+for (const remote of [false,true]) {
+ const body = remote ? {attachmentId:'external',size:5000000} : {data:'SGk',size:2};
+ const get = async ({format}) => ({data:{id:'M',...(
+   format==='raw' ? {raw:'UkFX'} : {payload:{mimeType:'text/plain',body}}
+ )}});
+ try {
+   const args = op.schema.input.parse({messageId:'M',messageFormat:'RAW'});
+   const result = op.schema.output.parse(await op.handler({users:{messages:{get}}},args));
+   console.log({remote,result});
+   if(remote || result.raw!=='UkFX') process.exitCode=1;
+ } catch(e) {
+   console.log({remote,error:e.message});
+   if(!remote) process.exitCode=1;
+ }
+}
+EOF
+{
+  remote: false,
+  result: {
+    id: "M",
+    raw: "UkFX",
+  },
+}
+{
+  remote: true,
+  result: {
+    id: "M",
+    raw: "UkFX",
+  },
+}
+exit 1

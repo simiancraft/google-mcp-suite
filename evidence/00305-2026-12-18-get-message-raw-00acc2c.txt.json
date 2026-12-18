@@ -1,0 +1,1 @@
+{"scope_tags":["code","gmail"],"covered_paths":["src/gmail/tools/get_message/","src/gmail/lib/message.ts"],"capture_commit":"00acc2cc8739403f10326908e45991cab6a4f3d6","capture_method":"Bun gate, CI command excerpts, Gmail tests, and two direct stub probes","content_hash":"sha256:6a06b472bbe74b7b25073fe36d9d6da0f4d2c8a2e158ebd3e67c166e0b98e665"}
