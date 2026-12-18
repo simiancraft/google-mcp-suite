@@ -5,6 +5,7 @@ import type {
   TableCellElement,
   TableRowElement,
 } from '../entities/StructuralElement.js';
+import { projectDropdown } from './readDropdown.js';
 import { projectInlineObject, projectPositionedObject } from './readObject.js';
 import {
   projectColor,
@@ -24,6 +25,7 @@ import {
 function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
   const textRuns: NonNullable<StructuralElement['textRuns']> = [];
   const inlineObjectElements: NonNullable<StructuralElement['inlineObjectElements']> = [];
+  const dropdowns: NonNullable<StructuralElement['dropdowns']> = [];
   let text = '';
   let cursor = start;
   for (const element of paragraph.elements ?? []) {
@@ -41,6 +43,13 @@ function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
       text += content;
       cursor = endIndex;
     } else {
+      if (element.dropdown) {
+        dropdowns.push({
+          ...projectDropdown(element.dropdown),
+          startIndex,
+          endIndex: element.endIndex ?? undefined,
+        });
+      }
       const inlineObjectId = element.inlineObjectElement?.inlineObjectId;
       if (inlineObjectId) {
         inlineObjectElements.push({
@@ -57,6 +66,7 @@ function projectParagraph(paragraph: docs_v1.Schema$Paragraph, start?: number) {
   return {
     text,
     textRuns,
+    dropdowns: dropdowns.length ? dropdowns : undefined,
     inlineObjectElements: inlineObjectElements.length ? inlineObjectElements : undefined,
     positionedObjectIds: paragraph.positionedObjectIds ?? undefined,
     paragraphStyle: projectParagraphStyle(paragraph.paragraphStyle),

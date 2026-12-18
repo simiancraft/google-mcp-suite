@@ -354,3 +354,43 @@ it('preserves chart links, border dimensions, and crop offsets while dropping un
     },
   });
 });
+
+it('keeps dropdown labels and suggested selections separate from indexed text', () => {
+  const dropdown = {
+    dropdownId: 'chip',
+    dropdownProperties: {
+      dropdownDefinitionId: 'kix.ab',
+      selectedOptionId: 'dropdownItem.open',
+      displayValue: 'In progress',
+    },
+    suggestedInsertionIds: ['insert'],
+    suggestedDeletionIds: ['remove'],
+    suggestedDropdownPropertiesChanges: {
+      change: {
+        dropdownProperties: { selectedOptionId: 'dropdownItem.done', displayValue: 'Done' },
+        dropdownPropertiesSuggestionState: { selectedOptionIdSuggested: true },
+      },
+    },
+  };
+  const startIndex = 10;
+  const endIndex = 18;
+  const paragraph = StructuralElement.parse(
+    projectStructuralElement({
+      startIndex,
+      endIndex,
+      paragraph: {
+        elements: [
+          { startIndex, endIndex: 12, textRun: { content: '👌' } },
+          { startIndex: 12, endIndex: 14, dropdown },
+          { startIndex: 14, endIndex, textRun: { content: 'end\n' } },
+        ],
+      },
+    }),
+  );
+  expect(paragraph.dropdowns).toEqual([{ ...dropdown, startIndex: 12, endIndex: 14 }]);
+  expect(paragraph.text).toBe('👌\uFFFC\uFFFCend\n');
+  expect(paragraph.text).toHaveLength(endIndex - startIndex);
+  expect(paragraph.textRuns?.[1]?.startIndex).toBe(
+    startIndex + (paragraph.text ?? '').indexOf('end'),
+  );
+});
