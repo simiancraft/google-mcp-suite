@@ -1,0 +1,174 @@
+Fri Dec 18 12:51:31 UTC 2026
+be3455a22f586d8458b8b34ffa25afc20df4f0f3
+$ bun test src/gmail
+src/gmail/tools/mark_thread_spam/handler.test.ts:
+(pass) mark_thread_spam modifies the thread and returns an empty response [0.11ms]
+src/gmail/tools/unmark_thread_spam/handler.test.ts:
+(pass) unmark_thread_spam modifies the thread and returns an empty response [0.09ms]
+
+ 328 pass
+ 0 fail
+ 12987 expect() calls
+Ran 328 tests across 88 files. [1260.00ms]
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1465 pass
+ 0 fail
+ 22216 expect() calls
+Ran 1465 tests across 350 files. [3.13s]
+Gmail renderCapabilities compared byte-for-byte with src/gmail/CAPABILITIES.md: identical
+| [`mark_thread_spam`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/mark_thread_spam) ⚠️ | MCP Tool | Mark all current messages in a thread as spam. Returns an empty object on success. |
+| [`unmark_thread_spam`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unmark_thread_spam) | MCP Tool | Remove the SPAM label from all messages in a thread without restoring them to the Inbox. Returns an empty object on success. |
+Google MCP reference comparison (required string threadId, fieldless response, hints)
+    "name": "mark_thread_spam",
+                  Required. The ID of the thread to mark as Spam.
+          Response message for MarkThreadSpam RPC.
+        Destructive Hint: ✅ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌
+    "name": "unmark_thread_spam",
+                  Required. The ID of the thread to unmark as Spam.
+          Response message for UnmarkThreadSpam RPC.
+        Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌
+Registry counts, MCP tools/list, and live tools/call (result, isError). Gmail threads.get after each step. Message deletion and messages.get status codes.
+gmail 70
+calendar 33
+sheets 81
+docs 47
+drive 35
+{
+  total: 266,
+  tools: 13,
+  methods: 57,
+}
+tools/list 70
+{
+  "name": "mark_thread_spam",
+  "description": "Mark all current messages in a thread as spam. Returns an empty object on success.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string",
+        "description": "The ID of the thread to mark as Spam."
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/mark_thread_spam"
+  }
+}
+{
+  "name": "unmark_thread_spam",
+  "description": "Remove the SPAM label from all messages in a thread without restoring them to the Inbox. Returns an empty object on success.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "threadId": {
+        "type": "string",
+        "description": "The ID of the thread to unmark as Spam."
+      }
+    },
+    "required": [
+      "threadId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/unmark_thread_spam"
+  }
+}
+before 1a28934a1e5705d0 [["1a28934a181ed0a7",["INBOX"]],["1a28934a1e5705d0",["INBOX"]]]
+tools/call mark_thread_spam {} false
+mark_thread_spam 1a28934a1e5705d0 [["1a28934a181ed0a7",["SPAM"]],["1a28934a1e5705d0",["SPAM"]]]
+tools/call unmark_thread_spam {} false
+unmark_thread_spam 1a28934a1e5705d0 [["1a28934a181ed0a7",[]],["1a28934a1e5705d0",[]]]
+delete 1a28934a181ed0a7 204
+cleanup check 1a28934a181ed0a7 404
+delete 1a28934a1e5705d0 204
+cleanup check 1a28934a1e5705d0 404
+Capture script (Bun, run from a subdirectory of the repo, inserts and deletes two synthetic messages in the agents account)
+import {service} from '../src/gmail/service'
+import {tools} from '../src/gmail/tools/registry'
+import {methods} from '../src/gmail/methods/registry'
+import {createServer} from '../src/lib/server'
+import {InMemoryTransport} from '@modelcontextprotocol/sdk/inMemory.js'
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import assert from 'node:assert/strict'
+const count=o=>Object.keys(o).length
+let total=0
+for(const s of ['gmail','calendar','sheets','docs','drive']){
+const n=count((await import('../src/'+s+'/service.ts')).service.operations);total+=n;console.log(s,n)}
+console.log({total,tools:count(tools),methods:count(methods)})
+const g=await service.client('agents'), server=await createServer(service,'agents')
+const [a,b]=InMemoryTransport.createLinkedPair(), c=new Client({name:'proof',version:'1'})
+await server.connect(a);await c.connect(b)
+const list=(await c.listTools()).tools
+console.log('tools/list',list.length)
+const names=['mark_thread_spam','unmark_thread_spam']
+for(const name of names){
+const t=list.find(t=>t.name===name)
+console.log(JSON.stringify(t,null,2))
+assert.deepEqual(t.inputSchema.required,['threadId'])
+assert.deepEqual(Object.keys(t.inputSchema.properties),['threadId'])
+assert.equal(t.inputSchema.properties.threadId.type,'string')
+assert.deepEqual(t.outputSchema.properties,{})
+assert.deepEqual(t.annotations,{readOnlyHint:false,destructiveHint:name===names[0],idempotentHint:true,openWorldHint:false})
+assert.equal(t._meta['com.simiancraft.google-mcp/source'],'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/'+name)
+}
+const userId='me', ids=[], key=crypto.randomUUID(),m=g.users.messages
+let threadId
+async function read(stage){
+const {data}=await g.users.threads.get({userId,id:threadId,format:'minimal'})
+const rows=data.messages.map(x=>[x.id,x.labelIds??[]])
+console.log(stage,threadId,JSON.stringify(rows))
+assert.deepEqual(rows.map(x=>x[0]).sort(),[...ids].sort())
+for(const [,labels] of rows){
+assert.equal(labels.includes('SPAM'),stage===names[0])
+assert.equal(labels.includes('INBOX'),stage==='before')
+}}
+try{
+for(let i=0;i<2;i++){
+const raw=Buffer.from(['From: fixture@example.invalid','To: mailbox@example.invalid','Subject: Proof '+key,'Date: '+new Date().toUTCString(),'Message-ID: <'+key+i+'@example.invalid>',...(i?['In-Reply-To: <'+key+'0@example.invalid>','References: <'+key+'0@example.invalid>']:[]),'','test '+i].join('\r\n')).toString('base64url')
+const {data}=await m.insert({userId,requestBody:{threadId,raw,labelIds:['INBOX']}})
+ids.push(data.id);threadId??=data.threadId;assert.equal(data.threadId,threadId)}
+await read('before')
+for(const name of names){
+const r=await c.callTool({name,arguments:{threadId}})
+console.log('tools/call',name,JSON.stringify(r.structuredContent),r.isError??false)
+assert(!r.isError);assert.deepEqual(r.structuredContent??JSON.parse(r.content[0].text),{})
+await read(name)}
+}finally{
+for(const id of ids.reverse()){
+try{console.log('delete',id,(await m.delete({userId,id})).status)
+await m.get({userId,id,format:'minimal'});throw Error('still present')}
+catch(e){console.log('cleanup check',id,e.code);if(Number(e.code)!==404) process.exitCode=1}}
+await c.close()}

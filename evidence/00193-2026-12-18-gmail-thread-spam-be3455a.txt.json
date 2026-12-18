@@ -1,0 +1,28 @@
+{
+  "scope_tags": [
+    "gmail",
+    "mcp",
+    "live",
+    "coverage"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/mark_thread_spam/handler.test.ts",
+    "src/gmail/tools/mark_thread_spam/handler.ts",
+    "src/gmail/tools/mark_thread_spam/index.ts",
+    "src/gmail/tools/mark_thread_spam/schema.ts",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/tools/unmark_thread_spam/handler.test.ts",
+    "src/gmail/tools/unmark_thread_spam/handler.ts",
+    "src/gmail/tools/unmark_thread_spam/index.ts",
+    "src/gmail/tools/unmark_thread_spam/schema.ts"
+  ],
+  "capture_commit": "be3455a22f586d8458b8b34ffa25afc20df4f0f3",
+  "capture_method": "bun test src/gmail, bun test --coverage --coverage-reporter=lcov, MCP in-memory client and Gmail REST readback",
+  "content_hash": "sha256:e0c64f1c28e77fdc2d4dc47c2f174a7a90d1f92e7c7f10144baee2696107949e"
+}
