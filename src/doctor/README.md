@@ -4,6 +4,24 @@ Provisioning and auth-health micro-CLI for google-mcp-suite. It answers "is this
 install provisioned, authorized, and reachable?" and tells an agent or human the
 exact next step. Ships as the `google-mcp-doctor` bin.
 
+## Agents run this
+
+The agent runs `google-mcp-doctor auth <account>` itself rather than asking
+the person to. The command prints the consent URL, tries to open the person's
+browser, and waits for the loopback callback, so the person only approves the
+consent screen. If no browser appears (for example over SSH or on
+a headless host), the agent gives the person the printed URL. One command can
+authorize several accounts in turn (`google-mcp-doctor auth a b`, or
+`google-mcp-doctor auth` alone for every account that is due). Never run auth
+commands in parallel: a second one fails with `Another authorization is in
+progress` while the first holds the consent lock. Rerun `google-mcp-doctor`
+afterward to confirm.
+
+The same command recovers an expired or revoked token (`invalid_grant`). Name
+the account, as the servers' error messages do: a revoked token can still look
+fresh by age, and `google-mcp-doctor auth` with no arguments renews only what
+is due.
+
 ## Why it is a peer, not part of a service
 
 Doctor is a **peer** of the services. The dependency direction is one-way and
@@ -33,6 +51,10 @@ against silent drift.
 
 `--no-probe` skips the live service health checks (offline/fast). Dev aliases:
 `bun run doctor`, `bun run tokens`, `bun run reauth`.
+
+`auth --port <n>` picks the consent callback port; how the default port is
+chosen, and when it falls back, is in
+[the auth README](../auth/README.md#the-callback-port).
 
 ## The onboarding flow it drives
 

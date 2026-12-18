@@ -21,6 +21,12 @@ export const instructions =
   'htmlBody overrides that alternative and is used unchanged. ' +
   'To revise a draft with update_draft, send the new body without the ' +
   'htmlBody read back from get_draft, so the alternative is derived again. ' +
+  'A vacation responder auto-replies to real senders once enabled. ' +
+  'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
+  'read the current value first and send every field you want kept. ' +
+  'Enabling POP or IMAP opens the mailbox to other clients; update_imap ' +
+  'with expungeBehavior deleteForever and update_pop with disposition ' +
+  "trash delete mail on those clients' future actions. " +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
   'To attach files, pass the attachments parameter of create_draft, ' +
   'update_draft, or send_message: each entry names a local file path this ' +
