@@ -1,0 +1,60 @@
+282fff676ebf576e7b07431175b63e1e889897f9
+docs(slides): add the slides service plan
+feat(slides): scaffold the authenticated Slides service
+CI command excerpts, shell exited 0
++ bun install --frozen-lockfile
+bun install v1.4.4 (38afee6c8)
+
+Checked 458 installs across 628 packages (no changes) [6.00ms]
++ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
++ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+(pass) includes Slides read and write access in the shared grant
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.06ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.01ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.02ms]
+(pass) SERVICES registration > attributes the presentations scope to the planned Slides API [0.02ms]
+src/slides/service.test.ts:
+(pass) registers Slides with shared OAuth and an empty operation surface [0.01ms]
+(pass) builds the Slides client from the bound account’s stored credentials [0.33ms]
+
+ 1497 pass
+ 0 fail
+ 22408 expect() calls
+Ran 1497 tests across 356 files. [3.26s]
++ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (47 operations)
+Wrote CAPABILITIES.md (38 operations)
+Wrote CAPABILITIES.md (71 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (0 operations)
++ git diff --exit-code
+Stdio, run as bun .proof/smoke.ts from repository root
+import {fakeCredentials} from '../src/lib/testing/fake-credentials.ts'
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js'
+import assert from 'node:assert/strict'
+const account='slides-proof'
+const restore=fakeCredentials(account)
+const client=new Client({name:'offline',version:'1'})
+try {
+ await client.connect(new StdioClientTransport({command:'node',args:['dist/slides/index.js'],env:{GOOGLE_MCP_DIR:process.env.GOOGLE_MCP_DIR!,GOOGLE_MCP_ACCOUNT:account}}))
+ console.log('initialize',JSON.stringify(client.getServerVersion()))
+ const list=await client.listTools()
+ console.log('tools/list',JSON.stringify(list))
+ assert.deepEqual(list.tools,[])
+} finally {await client.close();restore()}
+initialize {"name":"slides","title":"Google Slides (google-mcp-suite)","version":"1.61.3","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Slides MCP server for presentations and pages."}
+tools/list {"tools":[]}
+Reference comparison, 2026-12-18. Tool hints in plan order (read-only, destructive, idempotent, open-world).
+https://developers.google.com/workspace/slides/api/reference/mcp ['read_presentation', 'read_slide_page', 'read_slide_page_thumbnail', 'update_presentation']
+https://developers.google.com/workspace/slides/api/reference/rest nts. This service provides the following discovery document: https://slides.googleapis.com/$discovery/rest?version=v1 Service endpoint A service endpoint is a base URL that specifies the network address of an API service. One service might have multiple service endpoints. This service has the following service endpoint and all URIs below are relative to this service endpoint: https://slides.googleapis.com REST Resource: v1.presentations Methods batchUpdate POST /v1/presentations/{presentationId} ['content', 'presentationId', 'requests'] []
+
+https://slides.googleapis.com/$discovery/rest?version=v1 20261214 [('slides.presentations.batchUpdate', 'POST', 'v1/presentations/{presentationId}:batchUpdate', ['presentationId']), ('slides.presentations.get', 'GET', 'v1/presentations/{+presentationId}', ['commentsViewMode', 'presentationId']), ('slides.presentations.create', 'POST', 'v1/presentations', []), ('slides.presentations.pages.getThumbnail', 'GET', 'v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail', ['thumbnailProperties.mimeType', 'pageObjectId', 'thumbnailProperties.thumbnailSize', 'presentationId']), ('slides.presentations.pages.get', 'GET', 'v1/presentations/{presentationId}/pages/{pageObjectId}', ['pageObjectId', 'presentationId', 'commentsViewMode'])]
+https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_presentation true, false, true, true MATCH ['commentsIncluded', 'content', 'fields', 'presentationId'] ['read_presentation']
+https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page true, false, true, true MATCH ['commentsIncluded', 'content', 'fields', 'pageId', 'presentationId'] ['read_slide_page']
+https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page_thumbnail true, false, true, true MATCH ['content', 'mimeType', 'pageId', 'presentationId', 'thumbnailProperties', 'thumbnailSize'] ['read_slide_page_thumbnail']
+https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/update_presentation false, true, false, true MATCH ['content', 'fields', 'presentationId', 'requests', 'writeControl'] ['update_presentation']
