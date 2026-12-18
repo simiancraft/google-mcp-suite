@@ -146,7 +146,7 @@ it('composes with regular and inline files, keeping only matching images', async
       htmlBody:
         '<img src="cid:att1"><img src="cid:att0"><img src="https://example.com"><img alt="no source">',
       attachments: [
-        { content: 'YQ==' },
+        { filename: 'inline.txt', content: 'YQ==' },
         { filename: 'x.png', mimeType: 'image/png', inline: true, content: 'Yg==' },
       ],
     },
@@ -159,19 +159,35 @@ it('composes with regular and inline files, keeping only matching images', async
     'SGVsbG8=',
     'A & B',
     'cid:att1',
-    'Content-ID: <att1>',
     'inline; filename="x.png"',
     'application/octet-stream',
-    'YQ==',
-    'Yg==',
   ]) {
     expect(raw).toContain(value);
   }
+  expect(raw.match(/Content-ID: <att1>/g)).toHaveLength(1);
+  expect(raw.match(/^YQ==$/gm)).toHaveLength(1);
+  expect(raw.match(/^Yg==$/gm)).toHaveLength(1);
   expect(raw).not.toContain('cid:att0');
   expect(raw).not.toContain('https://example.com');
   expect(raw).not.toContain('no source');
   expect(raw).not.toContain('Signed');
 });
+
+for (const filename of [undefined, 'attachment', 'x.png']) {
+  it(`emits one inline PNG with filename ${filename ?? 'omitted'}`, async () => {
+    const raw = await send(
+      {
+        htmlBody: '<img src="cid:att0">',
+        attachments: [{ filename, mimeType: 'image/png', inline: true, content: 'Yg==' }],
+      },
+      {},
+    );
+    expect(raw).toContain('cid:att0');
+    expect(raw).toContain(`inline; filename="${filename ?? 'attachment'}"`);
+    expect(raw.match(/Content-ID: <att0>/g)).toHaveLength(1);
+    expect(raw.match(/^Yg==$/gm)).toHaveLength(1);
+  });
+}
 
 it('ignores a fake inline src inside alt when filtering external images', async () => {
   const raw = await send(

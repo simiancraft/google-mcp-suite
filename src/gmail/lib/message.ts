@@ -299,12 +299,17 @@ export function buildMessageBytes(args: {
   // here regardless of what the producer did. Their presence switches the
   // builder to a multipart/mixed structure.
   for (const [index, attachment] of (args.attachments ?? []).entries()) {
-    msg.addAttachment({
+    const inline = !!attachment.inline;
+    const part = msg.addAttachment({
       filename: headerParamSafe(attachment.filename) || 'attachment',
       contentType: headerParamSafe(attachment.contentType) || 'application/octet-stream',
       data: attachment.data,
-      ...(attachment.inline ? { inline: true, headers: { 'Content-ID': `att${index}` } } : {}),
+      ...(inline ? { inline, headers: { 'Content-ID': `att${index}` } } : {}),
     });
+    // The builder searches the entire disposition, including the filename,
+    // for "attachment" and "inline". Classify each part by its flag alone.
+    part.isAttachment = () => !inline;
+    part.isInlineAttachment = () => inline;
   }
   // mail-mime-builder drops the plain alternative when inline files are present.
   // Supply the related container's first part on this message only.
