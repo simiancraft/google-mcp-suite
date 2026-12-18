@@ -1,3 +1,9 @@
+## [1.55.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.0...v1.55.1) (2026-12-18)
+
+### Documentation
+
+* **calendar:** define and test suggest_time refusal on partial availability ([30b7565](https://github.com/simiancraft/google-mcp-suite/commit/30b75650881409178592348448f0a0ce68d55f6e))
+
 ## [1.55.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.1...v1.55.0) (2026-12-18)
 
 ### Features
