@@ -1,3 +1,14 @@
+## [1.65.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.64.0...v1.65.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA get_message with messageFormat ([4c2b41a](https://github.com/simiancraft/google-mcp-suite/commit/4c2b41a5731b0afe541cf29190f11de01ee17667))
+
+### Bug Fixes
+
+* **gmail:** exclude attachment contents from get_message bodies ([8735761](https://github.com/simiancraft/google-mcp-suite/commit/8735761812fb2df02b7b0fec787d182ed99192a4))
+* **gmail:** reject remotely stored MIME parts in RAW get_message ([a8a53ec](https://github.com/simiancraft/google-mcp-suite/commit/a8a53ec4125676a5f01bfc73739b39a290962728))
+
 ## [1.64.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.63.0...v1.64.0) (2026-12-18)
 
 ### Features
