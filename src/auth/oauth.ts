@@ -146,6 +146,13 @@ export async function runAuthFlow(
   const acct = resolveAccount(account, config);
   // Read before binding: the secret's kind decides whether a busy port may fall back.
   const secret = loadClientSecret();
+  if (options.port === 0 && secret.kind !== 'installed') {
+    // Google accepts a web client's registered redirect URIs only, so a random
+    // port would fail at consent with redirect_uri_mismatch; fail here instead.
+    throw new Error(
+      'Port 0 picks a random callback port, which only a Desktop (installed) OAuth client accepts; pass a port registered as a redirect URI of this web client.',
+    );
+  }
   const server = createServer();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const listen = (preferred: number) =>

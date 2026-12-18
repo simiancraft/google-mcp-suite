@@ -69,8 +69,8 @@ client secret never falls back: Google accepts only the redirect URIs
 registered for it, so a busy port fails with `Callback port <n> is already in
 use; choose another --port.` `google-mcp-doctor auth --port <n>` requires that
 port to be free, whatever the client kind; `--port 0` asks the OS for one,
-which only a Desktop client can use. The bound port is printed before browser
-consent starts.
+which only a Desktop client can use, so a web client is refused before
+anything binds. The bound port is printed before browser consent starts.
 
 ### One flow at a time
 

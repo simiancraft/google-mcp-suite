@@ -355,6 +355,24 @@ describe('runAuthFlow', () => {
     }
   });
 
+  it('refuses port 0 for a web client before binding or opening a browser', async () => {
+    writeFileSync(
+      path.join(dir, 'client_secret.json'),
+      JSON.stringify({ web: { client_id: 'id', client_secret: 'secret' } }),
+    );
+    const binding = spyOn(Server.prototype, 'listen');
+    const openBrowser = mock(() => {});
+    try {
+      await expect(runAuthFlow('acct', { port: 0, openBrowser })).rejects.toThrow(
+        'Port 0 picks a random callback port, which only a Desktop (installed) OAuth client accepts; pass a port registered as a redirect URI of this web client.',
+      );
+      expect(binding).not.toHaveBeenCalled();
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      binding.mockRestore();
+    }
+  });
+
   it('surfaces other listen errors without opening a browser', async () => {
     const spy = spyOn(Server.prototype, 'listen').mockImplementation(function (this: Server) {
       queueMicrotask(() =>
