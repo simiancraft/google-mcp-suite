@@ -75,6 +75,16 @@ describe('buildForwardBytes', () => {
     expect(decode(message, 'html')).toMatch(/^<p>rich-comment<\/p>.*<b>original<\/b>/s);
   });
 
+  it('prepends the plain comment to an HTML-only original when htmlBody is empty', () => {
+    const message = buildForwardBytes({
+      ...args,
+      original: { payload: part('text/html', '<b>original</b>') },
+      forwardText: 'comment-marker',
+      htmlBody: '',
+    }).toString();
+    expect(decode(message, 'html')).toMatch(/comment-marker.*<b>original<\/b>/s);
+  });
+
   it('keeps HTML-only content without emitting an incomplete plain alternative', () => {
     const message = buildForwardBytes({
       ...args,

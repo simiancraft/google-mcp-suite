@@ -29,7 +29,7 @@ export function buildForwardBytes(args: {
   const plain =
     (!args.htmlBody || args.forwardText !== undefined) &&
     (!htmlBody || plaintextBody !== undefined);
-  const comment = args.htmlBody ?? plainTextToHtml(args.forwardText ?? '');
+  const comment = args.htmlBody || plainTextToHtml(args.forwardText ?? '');
   return buildMessageBytes({
     from: args.from,
     to: args.to ?? [],
