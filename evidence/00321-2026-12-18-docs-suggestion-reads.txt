@@ -1,0 +1,83 @@
+Head 8d5c763b89a8cf58c7073c00cb45bce1df2ad54e
+Selected output from bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1450 files in 140ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+
+ 1415 pass
+ 0 fail
+ 20855 expect() calls
+Ran 1415 tests across 344 files. [3.44s]
+$ knip
+exit 0
+bun run lint
+$ biome check
+Checked 1450 files in 123ms. No fixes applied.
+exit 0
+bun test --coverage --coverage-reporter=lcov
+ 1415 pass
+ 0 fail
+ 20957 expect() calls
+Ran 1415 tests across 344 files. [3.22s]
+exit 0
+bun test src/docs
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [15.60ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+(pass) docs operations > cites the matching reference page on every operation [0.07ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) docs operations > marks exactly the read-only operations [0.07ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.24ms]
+(pass) get_document > gets the document and projects body blocks to text with indices [0.26ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.21ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [1.22ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.18ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.05ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.02ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.28ms]
+(pass) get_document > survives a bare document [0.07ms]
+(pass) get_document_suggestions > requests inline suggestions across tabs and preserves thread and reply order [0.74ms]
+(pass) get_document_suggestions > returns an empty list for omitted or empty suggestions [0.06ms]
+ 253 pass
+ 0 fail
+ 1559 expect() calls
+Ran 253 tests across 49 files. [177.00ms]
+exit 0
+Registered operation stub, bun loop-stub.mjs
+import {service} from './src/docs/service'
+import assert from 'node:assert/strict'
+const op=service.operations.get_document_suggestions
+console.log('Docs operations',Object.keys(service.operations).length)
+for(const suggestions of [[{suggestionId:'z',status:'OPEN',summaryText:'Title',summaryHtml:'<b>Title</b>',headPost:{content:'Change?'},replies:[{postId:'p3',content:'Yes'},{postId:'p1',contentHtml:'<b>OK</b>'}]},{suggestionId:'a',headPost:{content:'Second'},replies:[{deleted:true}]},{}],[],undefined]){
+const docs={documents:{get:async params=>{
+console.log(JSON.stringify(params))
+assert.deepEqual(params,{documentId:'D1',includeTabsContent:true,commentsViewMode:'COMMENTS_VIEW_MODE_INCLUDED',suggestionsViewMode:'SUGGESTIONS_INLINE'})
+return {data:suggestions?{suggestions}:{}}
+}}}
+const result=op.schema.output.parse(await op.handler(docs,op.schema.input.parse({documentId:'D1'})))
+assert.deepEqual(result,{documentId:'D1',suggestions:suggestions??[]})
+console.log(suggestions?'supplied':'omitted',JSON.stringify(result))
+}
+Docs operations 44
+{"documentId":"D1","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}
+supplied {"documentId":"D1","suggestions":[{"suggestionId":"z","status":"OPEN","summaryText":"Title","summaryHtml":"<b>Title</b>","headPost":{"content":"Change?"},"replies":[{"postId":"p3","content":"Yes"},{"postId":"p1","contentHtml":"<b>OK</b>"}]},{"suggestionId":"a","headPost":{"content":"Second"},"replies":[{"deleted":true}]},{}]}
+{"documentId":"D1","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}
+supplied {"documentId":"D1","suggestions":[]}
+{"documentId":"D1","includeTabsContent":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","suggestionsViewMode":"SUGGESTIONS_INLINE"}
+omitted {"documentId":"D1","suggestions":[]}
+exit 0
+Live registered operation, temporary document before and after a suggested insertion. Selected response fields. Drive delete and follow-up get status.
+2026-12-18T11:38:47.627Z 1uHTYiiE7iL5WphpBKxX3oOiDo9KL_okGJ33Uf-RKdGg
+{"sameId":true,"suggestions":[]}
+{"sameId":true,"suggestions":[{"suggestionId":"suggest.qcbwpjyih1tr","status":"OPEN","summaryText":"Add: “Test title”","summaryHtml":"<div style=\" font-size: 13px; color: #444746; color: var(--gm3-sys-color-on-surface-variant, #444746);\"><span style=\"font-weight: bold;\">Add:</span> <span style=\" white-space: pre-line; color: #5E5E5E; color: var(--ws-sys-color-extended-grey-fill, #5E5E5E); font-style: italic; line-spacing: 1.4;\">“Test title”</span></div>","headPostId":"doco.bSDmBMlNCX3kcI84QNYc5Q"}]}
+delete 204
+verify 404
+exit 0
