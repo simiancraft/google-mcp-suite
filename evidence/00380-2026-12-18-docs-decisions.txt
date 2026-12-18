@@ -1,0 +1,100 @@
+dc5802f4c8dd1a4ac2cc003935d5c6a4edcd6bbc
+$ bun run check (excerpts)
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1603 files in 158ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ src/docs/methods/accept_suggestion/handler.ts                     |  100.00 |  100.00 | 
+ src/docs/methods/accept_suggestion/index.ts                       |  100.00 |  100.00 | 
+ src/docs/methods/accept_suggestion/schema.ts                      |  100.00 |  100.00 | 
+ src/docs/methods/delete_suggestion/handler.ts                     |  100.00 |  100.00 | 
+ src/docs/methods/delete_suggestion/index.ts                       |  100.00 |  100.00 | 
+ src/docs/methods/delete_suggestion/schema.ts                      |  100.00 |  100.00 | 
+ src/docs/methods/reject_suggestion/handler.ts                     |  100.00 |  100.00 | 
+ src/docs/methods/reject_suggestion/index.ts                       |  100.00 |  100.00 | 
+ src/docs/methods/reject_suggestion/schema.ts                      |  100.00 |  100.00 | 
+ 1659 pass
+ 0 fail
+ 24373 expect() calls
+Ran 1659 tests across 376 files. [3.74s]
+$ knip
+exit 0
+$ bun test --coverage --coverage-reporter=lcov (excerpt)
+
+ 1659 pass
+ 0 fail
+ 24395 expect() calls
+Ran 1659 tests across 376 files. [3.66s]
+exit 0
+$ bun test src/docs (excerpts)
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.08ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [21.60ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.17ms]
+(pass) docs operations > cites the matching reference page on every operation [0.08ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.05ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.02ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.30ms]
+(pass) curated write controls > accept_suggestion forwards write controls beside requests [3.36ms]
+(pass) curated write controls > reject_suggestion forwards write controls beside requests [0.34ms]
+(pass) curated write controls > delete_suggestion forwards write controls beside requests [0.47ms]
+(pass) accept_suggestion > sends one acceptSuggestion request and returns the reported outcome [0.12ms]
+(pass) accept_suggestion > requires both IDs [0.05ms]
+(pass) accept_suggestion > propagates an upstream rejection [0.05ms]
+(pass) reject_suggestion > sends one rejectSuggestion request and returns the reported outcome [0.09ms]
+(pass) reject_suggestion > requires both IDs [0.04ms]
+(pass) reject_suggestion > propagates an upstream rejection [0.04ms]
+(pass) delete_suggestion > sends one deleteSuggestion request and returns the reported outcome [0.09ms]
+(pass) delete_suggestion > requires both IDs [0.03ms]
+(pass) delete_suggestion > propagates an upstream rejection [0.04ms]
+
+ 345 pass
+ 0 fail
+ 3968 expect() calls
+Ran 345 tests across 60 files. [243.00ms]
+exit 0
+$ bun .proof-probe.mjs
+gmail 76
+calendar 33
+drive 40
+sheets 81
+docs 55
+total 285
+{"calls":[{"documentId":"D","requestBody":{"requests":[{"acceptSuggestion":{"suggestionId":"S"}}]}}],"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"acceptedSuggestionIds":["A","B"]}},"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}
+accept missing and empty IDs rejected, absent outcome preserved
+{"calls":[{"documentId":"D","requestBody":{"requests":[{"rejectSuggestion":{"suggestionId":"S"}}]}}],"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"rejectedSuggestionIds":["A","B"]}},"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}
+reject missing and empty IDs rejected, absent outcome preserved
+{"calls":[{"documentId":"D","requestBody":{"requests":[{"deleteSuggestion":{"suggestionId":"S"}}]}}],"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"deletedSuggestionIds":["A","B"]}},"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}}
+delete missing and empty IDs rejected, absent outcome preserved
+exit 0
+Reproduce after build with the following .proof-probe.mjs
+import {methods} from './dist/docs/methods/registry.js'
+import assert from 'node:assert/strict'
+let total=0
+for (const name of ['gmail','calendar','drive','sheets','docs']) {
+ const {service}=await import('./dist/'+name+'/service.js')
+ const count=Object.keys(service.operations).length
+ console.log(name,count)
+ total+=count
+}
+assert.equal(total,285)
+console.log('total',total)
+for(const verb of ['accept','reject','delete']){
+ const {handler,schema,annotations}=methods[verb+'_suggestion']
+ const input={documentId:'D',suggestionId:'S'}
+ for(const key of Object.keys(input)) for(const value of [undefined,'']) assert(!schema.input.safeParse({...input,[key]:value}).success)
+ const suggestionResponse={[verb==='delete'?'deletedSuggestionIds':verb+'edSuggestionIds']:['A','B']}
+ const calls=[]
+ const run=async data=>schema.output.parse(await handler({documents:{batchUpdate:async p=>{calls.push(p);return {data}}}},schema.input.parse(input)))
+ const receipt=await run({suggestionResponses:[suggestionResponse],writeControl:{requiredRevisionId:'R'}})
+ assert.deepEqual(calls,[{documentId:'D',requestBody:{requests:[{[verb+'Suggestion']:{suggestionId:'S'}}]}}])
+ assert.deepEqual(JSON.parse(JSON.stringify(receipt)),{documentId:'D',revisionId:'R',suggestionResponse})
+ console.log(JSON.stringify({calls,receipt,annotations}))
+ assert.equal((await run({})).suggestionResponse,undefined)
+ console.log(verb,'missing and empty IDs rejected, absent outcome preserved')
+}
