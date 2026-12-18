@@ -113,6 +113,8 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/documents',
   // Slides
   'https://www.googleapis.com/auth/presentations',
+  // Tasks
+  'https://www.googleapis.com/auth/tasks',
   // Calendar
   'https://www.googleapis.com/auth/calendar',
   // Meet (REST API v2): space.created manages app-created spaces and reads their

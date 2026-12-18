@@ -126,6 +126,12 @@ export const SERVICES: ServiceInfo[] = [
     implemented: false,
   },
   {
+    name: 'tasks',
+    api: 'tasks.googleapis.com',
+    scopes: [`${S}tasks`],
+    implemented: false,
+  },
+  {
     name: 'calendar',
     api: 'calendar-json.googleapis.com',
     scopes: [`${S}calendar`],

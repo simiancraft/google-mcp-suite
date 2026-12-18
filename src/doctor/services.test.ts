@@ -32,6 +32,15 @@ describe('SERVICES registration', () => {
     });
   });
 
+  it('attributes the tasks scope to the planned Tasks API', () => {
+    expect(SERVICES.find((service) => service.name === 'tasks')).toEqual({
+      name: 'tasks',
+      api: 'tasks.googleapis.com',
+      scopes: ['https://www.googleapis.com/auth/tasks'],
+      implemented: false,
+    });
+  });
+
   it('every implemented service has a live probe', () => {
     for (const service of SERVICES.filter((s) => s.implemented)) {
       expect(service.probe, `${service.name} is implemented but has no probe`).toBeDefined();
