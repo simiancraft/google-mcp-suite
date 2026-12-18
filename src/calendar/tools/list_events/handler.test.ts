@@ -153,7 +153,8 @@ describe('list_events', () => {
 
   it('omits the REST orderBy for the explicit default ordering', async () => {
     const captured: Captured = {};
-    await handler(fakeCalendar(captured, {}), { orderBy: 'default' });
+    const result = await handler(fakeCalendar(captured, {}), { orderBy: 'default' });
+    expect(schema.output.parse(result).events).toEqual([]);
     expect(captured.params).toEqual({
       calendarId: 'primary',
       maxResults: 250,
@@ -166,8 +167,14 @@ describe('list_events', () => {
     const result = await handler(fakeCalendar(captured, { items: [{ id: 'E1' }, { id: 'E2' }] }), {
       orderBy: 'startTime',
     });
-    expect(captured.params).toMatchObject({ orderBy: 'startTime', singleEvents: true });
-    expect(result.events.map((event) => event.id)).toEqual(['E1', 'E2']);
+    expect(captured.params).toEqual({
+      calendarId: 'primary',
+      maxResults: 250,
+      eventTypes: defaultTypes,
+      orderBy: 'startTime',
+      singleEvents: true,
+    });
+    expect(schema.output.parse(result).events.map((event) => event.id)).toEqual(['E1', 'E2']);
   });
 
   it('serves startTimeDesc by reversing the ascending page', async () => {
@@ -175,15 +182,26 @@ describe('list_events', () => {
     const result = await handler(fakeCalendar(captured, { items: [{ id: 'E1' }, { id: 'E2' }] }), {
       orderBy: 'startTimeDesc',
     });
-    expect(captured.params).toMatchObject({ orderBy: 'startTime', singleEvents: true });
-    expect(result.events.map((event) => event.id)).toEqual(['E2', 'E1']);
+    expect(captured.params).toEqual({
+      calendarId: 'primary',
+      maxResults: 250,
+      eventTypes: defaultTypes,
+      orderBy: 'startTime',
+      singleEvents: true,
+    });
+    expect(schema.output.parse(result).events.map((event) => event.id)).toEqual(['E2', 'E1']);
   });
 
   it('maps lastModified onto the REST updated ordering, without expansion', async () => {
     const captured: Captured = {};
-    await handler(fakeCalendar(captured, {}), { orderBy: 'lastModified' });
-    expect(captured.params?.orderBy).toBe('updated');
-    expect(captured.params && 'singleEvents' in captured.params).toBe(false);
+    const result = await handler(fakeCalendar(captured, {}), { orderBy: 'lastModified' });
+    expect(captured.params).toStrictEqual({
+      calendarId: 'primary',
+      maxResults: 250,
+      eventTypes: defaultTypes,
+      orderBy: 'updated',
+    });
+    expect(schema.output.parse(result).events).toEqual([]);
   });
 
   it('projects the calendar metadata, default reminders, and page token', async () => {
