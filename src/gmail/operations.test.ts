@@ -15,7 +15,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 17, methods: 57 },
+    counts: { tools: 19, methods: 57 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -60,6 +60,7 @@ describe('gmail operations', () => {
       'delete_smime_info',
       'delete_thread',
       'disable_cse_keypair',
+      'mark_message_spam',
       'mark_thread_spam',
       'obliterate_cse_keypair',
       'send_draft',
@@ -130,13 +131,28 @@ it('advertises the shared draft fields and read-only listing hints', () => {
   });
 });
 
-it('advertises empty outputs for label and unlabel operations', () => {
+it('advertises empty outputs for label and spam operations', () => {
   for (const tool of [
     tools.label_message,
     tools.unlabel_message,
     tools.label_thread,
     tools.unlabel_thread,
+    tools.apply_sensitive_message_label,
+    tools.apply_sensitive_thread_label,
+    tools.mark_message_spam,
+    tools.unmark_message_spam,
+    tools.mark_thread_spam,
+    tools.unmark_thread_spam,
   ]) {
     expect(Object.keys(tool.schema.output.shape)).toEqual([]);
+  }
+});
+
+it('requires only a message ID for both message spam tools', () => {
+  for (const tool of [tools.mark_message_spam, tools.unmark_message_spam]) {
+    const input = tool.schema.input;
+    expect(input.parse({ messageId: 'M1' })).toEqual({ messageId: 'M1' });
+    expect(input.safeParse({}).success).toBe(false);
+    expect(input.safeParse({ messageId: 'M1', threadId: 'T1' }).success).toBe(false);
   }
 });

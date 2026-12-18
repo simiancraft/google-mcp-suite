@@ -10,11 +10,13 @@ import { label_message } from './label_message/index.js';
 import { label_thread } from './label_thread/index.js';
 import { list_drafts } from './list_drafts/index.js';
 import { list_labels } from './list_labels/index.js';
+import { mark_message_spam } from './mark_message_spam/index.js';
 import { mark_thread_spam } from './mark_thread_spam/index.js';
 import { reply } from './reply/index.js';
 import { search_threads } from './search_threads/index.js';
 import { unlabel_message } from './unlabel_message/index.js';
 import { unlabel_thread } from './unlabel_thread/index.js';
+import { unmark_message_spam } from './unmark_message_spam/index.js';
 import { unmark_thread_spam } from './unmark_thread_spam/index.js';
 import { update_message_labels } from './update_message_labels/index.js';
 
@@ -38,6 +40,8 @@ export const tools = {
   unlabel_thread,
   apply_sensitive_message_label,
   apply_sensitive_thread_label,
+  mark_message_spam,
+  unmark_message_spam,
   mark_thread_spam,
   unmark_thread_spam,
 } satisfies Record<string, AnyOperation<gmail_v1.Gmail>>;
