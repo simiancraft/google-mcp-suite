@@ -1,6 +1,6 @@
 # Sheets server
 
-Like [Docs](../docs/README.md), the Sheets server is **methods-only**.
+The Sheets server is **methods-only**.
 Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
 every operation from the REST reference through the `methods/` registry.
 Otherwise it is the same canary shape proven by

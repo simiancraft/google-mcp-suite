@@ -2,11 +2,23 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-**Docs remains methods-only.** This server shipped before Google published
-its [Docs MCP toolset](https://developers.google.com/workspace/docs/api/reference/mcp),
-which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
-The REST-sourced `methods/` registry is the whole wire surface. There is no
-`tools/` folder.
+## MCP tools (`tools/`, 1)
+
+[read_doc](https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/read_doc)
+returns a `content` Struct. Google leaves its keys open. We preserve the
+`documents.get` JSON for all tabs and add `content.comments` from all pages
+of Drive `comments.list` only when `commentsIncluded` is true. Google labels
+this option Developer Preview. Use `get_document` for indexed text blocks
+and selectable suggestion views. Edits remain curated REST methods.
+`update_doc` is not exposed.
+
+| Operation | Read-only | Destructive | Idempotent | Open-world |
+| --- | --- | --- | --- | --- |
+| `read_doc` | true | false | true | true |
+| `get_document` | true | false | true | false |
+
+The MCP tool follows Google's published open-world hint. The REST method
+uses the suite rubric for reads bound to the account's data.
 
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
