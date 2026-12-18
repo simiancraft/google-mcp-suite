@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "request-shape"
+  ],
+  "covered_paths": [
+    "src/docs/methods/",
+    "src/docs/entities/",
+    "src/docs/lib/batch.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "73a696a5686d6f7a7cf691bf62a8375a0ec5d8e7",
+  "capture_method": "bun capture.mjs from repository root",
+  "content_hash": "sha256:ac6561384431714c7b99f388748ae93f5757dbf3c1b816b17f7c41fba2aa75f9"
+}

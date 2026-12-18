@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "request-shape"
+  ],
+  "covered_paths": [
+    "src/docs/methods/",
+    "src/docs/entities/",
+    "src/docs/lib/batch.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "73a696a5686d6f7a7cf691bf62a8375a0ec5d8e7",
+  "capture_method": "Standalone stub assertions for bun capture.mjs",
+  "content_hash": "sha256:1c40d326ed317508998008b8be6122eadf3864b25c9160a3a0ab917adbf892e4"
+}

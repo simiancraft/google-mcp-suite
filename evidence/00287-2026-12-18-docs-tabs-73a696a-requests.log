@@ -1,0 +1,30 @@
+updateDocumentStyle rejected ["",1]
+{"documentId":"D1","requestBody":{"requests":[{"updateDocumentStyle":{"documentStyle":{"pageNumberStart":3},"fields":"pageNumberStart"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"updateDocumentStyle":{"tabId":"t.1","documentStyle":{"pageNumberStart":3},"fields":"pageNumberStart"}}]}}
+deleteHeader rejected ["",1]
+{"documentId":"D1","requestBody":{"requests":[{"deleteHeader":{"headerId":"H"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteHeader":{"tabId":"t.1","headerId":"H"}}]}}
+deleteFooter rejected ["",1]
+{"documentId":"D1","requestBody":{"requests":[{"deleteFooter":{"footerId":"F"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteFooter":{"tabId":"t.1","footerId":"F"}}]}}
+replaceImage rejected ["",1]
+{"documentId":"D1","requestBody":{"requests":[{"replaceImage":{"imageObjectId":"I","uri":"https://example.org/image.png"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceImage":{"tabId":"t.1","imageObjectId":"I","uri":"https://example.org/image.png"}}]}}
+deletePositionedObject rejected ["",1]
+{"documentId":"D1","requestBody":{"requests":[{"deletePositionedObject":{"objectId":"O"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deletePositionedObject":{"tabId":"t.1","objectId":"O"}}]}}
+replaceAllText rejected [{},{"tabIds":[]},{"tabIds":[""]},{"tabIds":"t.1"},{"tabIds":["t.1"],"extra":true}]
+{"documentId":"D1","requestBody":{"requests":[{"replaceAllText":{"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceAllText":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"containsText":{"text":"old","matchCase":true},"replaceText":"new"}}]}}
+deleteNamedRange rejected [{},{"tabIds":[]},{"tabIds":[""]},{"tabIds":"t.1"},{"tabIds":["t.1"],"extra":true}]
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"name":"summary"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"name":"summary"}}]}}
+deleteNamedRange rejected [{},{"tabIds":[]},{"tabIds":[""]},{"tabIds":"t.1"},{"tabIds":["t.1"],"extra":true}]
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"namedRangeId":"nr-1"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"deleteNamedRange":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeId":"nr-1"}}]}}
+replaceNamedRangeContent rejected [{},{"tabIds":[]},{"tabIds":[""]},{"tabIds":"t.1"},{"tabIds":["t.1"],"extra":true}]
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"namedRangeName":"summary","text":"new"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeName":"summary","text":"new"}}]}}
+replaceNamedRangeContent rejected [{},{"tabIds":[]},{"tabIds":[""]},{"tabIds":"t.1"},{"tabIds":["t.1"],"extra":true}]
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"namedRangeId":"nr-1","text":"new"}}]}}
+{"documentId":"D1","requestBody":{"requests":[{"replaceNamedRangeContent":{"tabsCriteria":{"tabIds":["t.1","t.2"]},"namedRangeId":"nr-1","text":"new"}}]}}
