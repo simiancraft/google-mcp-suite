@@ -34,7 +34,7 @@ describe('replace_all_text', () => {
         replaceText: 'color',
       },
     );
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: {
         requests: [
@@ -60,5 +60,34 @@ describe('replace_all_text', () => {
     });
     expect(result).toEqual({ documentId: 'D2', occurrencesChanged: 0 });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it('targets multiple tabs at the request level', async () => {
+    const captured: Captured = {};
+    const tabsCriteria = { tabIds: ['t.1', 't.2'] };
+    const request = {
+      containsText: { text: 'old', matchCase: true },
+      replaceText: 'new',
+      tabsCriteria,
+    };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ replaceAllText: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabsCriteria', () => {
+    for (const tabsCriteria of [
+      {},
+      { tabIds: [] },
+      { tabIds: [''] },
+      { tabIds: 't.1' },
+      { tabIds: ['t.1'], extra: true },
+    ]) {
+      expect(schema.input.shape.tabsCriteria.safeParse(tabsCriteria).success).toBe(false);
+    }
   });
 });

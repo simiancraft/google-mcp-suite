@@ -109,17 +109,20 @@ content).
   criteria, and text tab stops ride with it.
 - **Tabs and the rest of the recursive document tree**: `includeTabsContent`
   and `suggestionsViewMode` on `documents.get` are not exposed; the legacy
-  single-tab body view is served, writes omit `tabId` (Google applies them
-  to the first tab), and styles and inline and positioned objects are not
+  single-tab body view is served, ranges and locations still target
+  the first tab, and styles and inline and positioned objects are not
   projected (table cell trees and the header, footer, and footnote segments
   now are). Ranges and locations now carry `segmentId`, so writes can
   address a header, footer, or footnote segment (whose content starts at
   index 0, not 1) — except `insert_table`, whose location does not yet carry
   it, so a table can be created only in the body even though the API allows
   header and footer tables (the existing table styling operations can reach
-  one via `tableStartLocation.segmentId`). Issue #36. The `tabsCriteria` on
-  the named-range requests and the `tabId` on the image and
-  positioned-object requests ride with the same tab work.
+  one via `tableStartLocation.segmentId`). Issue #36.
+  `update_document_style`, `delete_header`, `delete_footer`, `replace_image`,
+  and `delete_positioned_object` accept a request-level `tabId` and default
+  to the first tab. `replace_all_text`, `delete_named_range`, and
+  `replace_named_range_content` accept `tabsCriteria.tabIds` and default
+  to all tabs.
 
 ## Deferred
 

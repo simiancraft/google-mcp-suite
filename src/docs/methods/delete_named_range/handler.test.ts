@@ -26,7 +26,7 @@ describe('delete_named_range', () => {
       documentId: 'D1',
       namedRangeId: 'nr-1',
     });
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: { requests: [{ deleteNamedRange: { namedRangeId: 'nr-1' } }] },
     });
@@ -47,5 +47,30 @@ describe('delete_named_range', () => {
     expect(
       schema.input.safeParse({ documentId: 'D3', namedRangeId: 'nr-1', name: 'summary' }).success,
     ).toBe(false);
+  });
+
+  it('targets multiple tabs at the request level', async () => {
+    const captured: Captured = {};
+    const tabsCriteria = { tabIds: ['t.1', 't.2'] };
+    const request = { name: 'summary', tabsCriteria };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ deleteNamedRange: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabsCriteria', () => {
+    for (const tabsCriteria of [
+      {},
+      { tabIds: [] },
+      { tabIds: [''] },
+      { tabIds: 't.1' },
+      { tabIds: ['t.1'], extra: true },
+    ]) {
+      expect(schema.input.shape.tabsCriteria.safeParse(tabsCriteria).success).toBe(false);
+    }
   });
 });
