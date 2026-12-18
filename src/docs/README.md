@@ -29,11 +29,6 @@ another tab, pass `tabId` to `update_document_style`, `update_named_style`,
 `replace_all_text`, `delete_named_range`, and `replace_named_range_content`
 apply to **all tabs** by default. To limit a write to specific tabs, pass
 `"tabsCriteria": {"tabIds": ["t.1", "t.2"]}` alongside `documentId`.
-`replace_all_text` matches literal text by default. Set
-`containsText.searchByRegex` to `true` for regular expressions.
-
-Use `insert_table` in the body or pass a header or footer ID as `segmentId`.
-Supply `index` to insert at a specific position or omit it to append.
 
 For `update_text_style`, `update_paragraph_style`, and `update_table_cell_style`,
 use the style object to set values and the optional `resetFields` list to

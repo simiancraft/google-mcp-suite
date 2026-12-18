@@ -26,8 +26,7 @@ export const instructions =
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +
-  'unless you supply tabsCriteria.tabIds. Set containsText.searchByRegex to true ' +
-  'for regular expressions in replace_all_text. ' +
+  'unless you supply tabsCriteria.tabIds. ' +
   'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
   'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
   'to a segment. Omit both to append to the body. ' +
@@ -50,8 +49,8 @@ export const instructions =
   "A table element carries its cell tree (tableRows of cells, each cell's " +
   'content holding the same text blocks), so target text inside a cell by ' +
   'the paragraph indices within it, a table by its start index, and a cell ' +
-  'by table start plus zero-based row and column. insert_table accepts a header or footer ' +
-  'segmentId and inserts a newline before the table. delete_table_row and ' +
+  'by table start plus zero-based row and column. ' +
+  'delete_table_row and ' +
   'delete_table_column remove all content the row or column holds. ' +
   'delete_paragraph_bullets preserves the text; ' +
   'create_paragraph_bullets consumes leading tabs to set nesting, so indices ' +
