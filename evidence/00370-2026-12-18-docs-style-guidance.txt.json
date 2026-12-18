@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "schema", "tools/list", "coverage"],
+  "covered_paths": ["src/", "bun.lock", "bunfig.toml", "src/docs/CAPABILITIES.md", "src/docs/entities/", "src/docs/methods/", "src/lib/server.ts"],
+  "capture_commit": "fdd588c7cf6e42f4e4ce3bffd5f4b2f231a9ae0c",
+  "capture_method": "Embedded bun -e MCP client, bun test src/docs, and bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:ddbfc87117e11b177b75bca1cf1171f066ba2e02d9b94a488680cfeb0defc0e5"
+}
