@@ -1,3 +1,9 @@
+## [1.28.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.27.0...v1.28.0) (2026-12-18)
+
+### Features
+
+* **gmail:** upload local RFC 822 files for insert and import ([21db6e3](https://github.com/simiancraft/google-mcp-suite/commit/21db6e39c92db2f3fee9b2bf478c347fb0c8b368))
+
 ## [1.27.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.26.0...v1.27.0) (2026-12-18)
 
 ### Features
