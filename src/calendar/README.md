@@ -8,10 +8,10 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-32 operations across events, calendars, the user's calendar list, sharing,
+33 operations across events, calendars, the user's calendar list, sharing,
 availability, and settings: read (`list_events`, `get_event`,
 `list_event_instances`), write (`create_event`, `update_event`, `patch_event`,
-`quick_add_event`, `move_event`, `respond_to_event`), scheduling
+`quick_add_event`, `import_event`, `move_event`, `respond_to_event`), scheduling
 (`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, `list_calendar_entries`, the
 calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
@@ -34,7 +34,7 @@ remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
 
 Those same three sharing writes are the surface's only open-world operations
 (`openWorldHint`), and are also non-idempotent, alongside the creates
-(`create_event`, `create_calendar`, `quick_add_event`). The reason is
+(`create_event`, `create_calendar`, `quick_add_event`, `import_event`). The reason is
 `sendNotifications`: Google enables sharing notifications by default, so a
 write may notify and a replay may notify again. Access removal never notifies.
 
