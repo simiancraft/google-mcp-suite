@@ -1,3 +1,9 @@
+## [1.44.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.44.0...v1.44.1) (2026-12-18)
+
+### Refactoring
+
+* **gmail:** stage GA trash and restore tools for messages and threads ([f5ccaa0](https://github.com/simiancraft/google-mcp-suite/commit/f5ccaa0f6591eef10e2ac18db178a9e39dda6c14))
+
 ## [1.44.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.1...v1.44.0) (2026-12-18)
 
 ### Features
