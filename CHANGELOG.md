@@ -1,3 +1,9 @@
+## [1.44.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.1...v1.44.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA update_label display and visibility settings ([3b6404b](https://github.com/simiancraft/google-mcp-suite/commit/3b6404bccf9a21948f3f1e05c3e1cdb0e547fb2a))
+
 ## [1.43.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.0...v1.43.1) (2026-12-18)
 
 ### Bug Fixes
