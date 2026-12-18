@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "drive",
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/entities/File.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/tools/"
+  ],
+  "capture_commit": "50afa8b1ebab2c84d0e730ce5531261ec58df820",
+  "capture_method": "Bun with Drive service client, registered handlers, and schema parsing. Fixture results only. Capture script follows output.",
+  "content_hash": "sha256:05b8b740fe8aa1de76c7f87c1818f18573d79d41c9dd6ccab52ec0f2423f645d"
+}

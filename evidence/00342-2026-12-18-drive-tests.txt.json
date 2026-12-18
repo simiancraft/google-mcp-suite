@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "drive",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/drive/entities/File.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/tools/",
+    "src/",
+    "bunfig.toml"
+  ],
+  "capture_commit": "50afa8b1ebab2c84d0e730ce5531261ec58df820",
+  "capture_method": "bun test src/drive followed by bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:a069bcea89251efefcc041fa02aa251d913393e9d38df403ba2e8f83fff286f7"
+}

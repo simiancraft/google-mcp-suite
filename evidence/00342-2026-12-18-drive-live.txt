@@ -1,0 +1,69 @@
+50afa8b1ebab2c84d0e730ce5531261ec58df820
+Bun with Drive service client, registered handlers, and schema parsing. Fixture results only. Capture script follows output.
+2026-12-18T13:40:28.229Z proof176-84044bfc-3d2d-4b23-a2c3-87b2dd1ec36a
+fixture 1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm
+create_file {"id":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+fixture 1JXN1oHtNgHq9uYMM_WczlC_RIPtHh9UR
+copy_file {"id":"1JXN1oHtNgHq9uYMM_WczlC_RIPtHh9UR","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+fixture 1uwAUl-tqMB3QgmV7QHbh6vJUG7I7dLJa
+get_file_metadata {"id":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"appProperties":[{"name":"same","value":"private","isPublic":false},{"name":"same","value":"public","isPublic":true}],"readOnly":true,"readOnlyReason":"proof176","downloadRestriction":{"restrictedReader":true,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+get_file_metadata {"id":"1uwAUl-tqMB3QgmV7QHbh6vJUG7I7dLJa","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"shortcutDetails":{"targetFileId":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","targetMimeType":"text/plain"},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":false}
+search_files {"id":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"appProperties":[{"name":"same","value":"private","isPublic":false},{"name":"same","value":"public","isPublic":true}],"readOnly":true,"readOnlyReason":"proof176","downloadRestriction":{"restrictedReader":true,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+search_files {"id":"1uwAUl-tqMB3QgmV7QHbh6vJUG7I7dLJa","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"shortcutDetails":{"targetFileId":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","targetMimeType":"text/plain"},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":false}
+search_files {"id":"1JXN1oHtNgHq9uYMM_WczlC_RIPtHh9UR","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+list_recent_files {"id":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"appProperties":[{"name":"same","value":"private","isPublic":false},{"name":"same","value":"public","isPublic":true}],"readOnly":true,"readOnlyReason":"proof176","downloadRestriction":{"restrictedReader":true,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+list_recent_files {"id":"1uwAUl-tqMB3QgmV7QHbh6vJUG7I7dLJa","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"shortcutDetails":{"targetFileId":"1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm","targetMimeType":"text/plain"},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":false}
+list_recent_files {"id":"1JXN1oHtNgHq9uYMM_WczlC_RIPtHh9UR","capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"starred":false,"trashed":false,"writersCanShare":true}
+PASS schema and field assertions
+cleanup 1uwAUl-tqMB3QgmV7QHbh6vJUG7I7dLJa DELETE 204 GET 404
+cleanup 1JXN1oHtNgHq9uYMM_WczlC_RIPtHh9UR DELETE 204 GET 404
+cleanup 1PmxZg8QMKF0il8XeLr0lasaRafrs8BWm DELETE 204 GET 404
+
+import {service} from '../src/drive/service'
+import assert from 'node:assert/strict'
+const d=await service.client('agents'), ids:string[]=[], title='proof176-'+crypto.randomUUID()
+console.log(new Date().toISOString(),title)
+function track(id){assert(id);ids.push(id);console.log('fixture',id);return id}
+async function run(name,args){
+ const op=service.operations[name], raw=await op.handler(d,op.schema.input.parse(args))
+ if(['create_file','copy_file'].includes(name))track(raw.id)
+ const out=JSON.parse(JSON.stringify(op.schema.output.parse(raw)))
+ const files=out.files?.filter(f=>ids.includes(f.id))??[out]
+ assert(files.length)
+ for(const f of files){
+ const {id,capabilities,shortcutDetails,appProperties,readOnly,readOnlyReason,downloadRestriction,starred,trashed,writersCanShare}=f
+ console.log(name,JSON.stringify({id,capabilities,shortcutDetails,appProperties,readOnly,readOnlyReason,downloadRestriction,starred,trashed,writersCanShare}))
+ assert.equal(capabilities.canTrash,true)
+ for(const key of ['etag','labels','ownerName','lastModifyingUserEmail','projectMetadata','sharedDriveId'])assert(!(key in f))
+ }
+ return files[0]
+}
+try{
+ const a=await run('create_file',{title,contentMimeType:'text/plain',textContent:'proof',disableConversionToGoogleType:true})
+ assert(!a.shortcutDetails&&!a.appProperties&&!a.readOnly)
+ const fileId=a.id
+ const b=await run('copy_file',{fileId,title:title+'-copy'})
+ assert.notEqual(b.id,fileId)
+ const s=track((await d.files.create({requestBody:{name:title+'-shortcut',mimeType:'application/vnd.google-apps.shortcut',shortcutDetails:{targetId:fileId}},fields:'id'})).data.id)
+ await d.files.update({fileId,requestBody:{appProperties:{same:'private'},properties:{same:'public'},downloadRestrictions:{itemDownloadRestriction:{restrictedForReaders:true,restrictedForWriters:false}}}})
+ await d.files.update({fileId,requestBody:{contentRestrictions:[{readOnly:true,reason:'proof176'}]}})
+ const f=await run('get_file_metadata',{fileId})
+ assert.equal(f.readOnly,true);assert.equal(f.readOnlyReason,'proof176')
+ assert.deepEqual(f.appProperties,[{name:'same',value:'private',isPublic:false},{name:'same',value:'public',isPublic:true}])
+ assert.equal(f.downloadRestriction.restrictedReader,true)
+ const sh=await run('get_file_metadata',{fileId:s})
+ assert.deepEqual(sh.shortcutDetails,{targetFileId:fileId,targetMimeType:'text/plain'})
+ await run('search_files',{query:"title contains '"+title+"'"})
+ await run('list_recent_files',{orderBy:'lastModified',pageSize:30})
+ console.log('PASS schema and field assertions')
+}catch(e){console.log('FAIL',e.status,e.message.slice(0,180));process.exitCode=1}
+finally{
+ for(const fileId of ids.reverse()){
+ try{
+ if(fileId===ids.at(-1))await d.files.update({fileId,requestBody:{contentRestrictions:[{readOnly:false}]}}).catch(()=>{})
+ const res=await d.files.delete({fileId})
+ const status=await d.files.get({fileId,fields:'id'}).then(()=>200,e=>e.response?.status)
+ console.log('cleanup',fileId,'DELETE',res.status,'GET',status);assert.equal(status,404)
+ }catch(e){console.log('cleanup failed',fileId,e.message.slice(0,120));process.exitCode=1}
+ }
+}

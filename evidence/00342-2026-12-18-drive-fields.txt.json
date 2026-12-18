@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "drive",
+    "fields"
+  ],
+  "covered_paths": [
+    "src/drive/entities/File.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/tools/"
+  ],
+  "capture_commit": "50afa8b1ebab2c84d0e730ce5531261ec58df820",
+  "capture_method": "Extract GA representations and compare against z.toJSONSchema(File). Source snapshots and schema paths below.",
+  "content_hash": "sha256:f58630c2079b00fa6814378497fe93efe908e479d428deab180efc99d40576ae"
+}

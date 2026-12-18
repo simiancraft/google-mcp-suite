@@ -1,0 +1,115 @@
+50afa8b1ebab2c84d0e730ce5531261ec58df820
+Extract GA representations and compare against z.toJSONSchema(File). Source snapshots and schema paths below.
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata
+39 GA keys, identical File and nested representations
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/create_file
+39 GA keys, identical File and nested representations
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/copy_file
+39 GA keys, identical File and nested representations
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/list_recent_files
+39 GA keys, identical File and nested representations
+https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/search_files
+39 GA keys, identical File and nested representations
+{ "id": string, "title": string, "parentId": string, "followUps": [ { object (FollowUp) } ], "appProperties": [ { object (AppProperty) } ], "labels": [ { object (Label) } ], "mimeType": string, "fileSize": string, "description": string, "fileExtension": string, "contentSnippet": string, "viewUrl": string, "sharedWithMeTime": string, "createdTime": string, "modifiedTime": string, "viewedByMeTime": string, "owner": string, "canAddChildren": boolean, "resourceUri": string, "trashed": boolean, "readOnly": boolean, "readOnlyReason": string, "inheritedPermissionsDisabled": boolean, "starred": boolean, "folderProperties": { object (FolderProperties) }, "sharedDriveId": string, "shortcutDetails": { object (ShortcutDetails) }, "writersCanShare": boolean, "downloadRestriction": { object (DownloadRestriction) }, "capabilities": { object (FileCapabilities) }, "etag": string, "projectMetadata": { object (ProjectMetadata) }, "ownerName": string, "lastModifyingUserName": string, "lastModifyingUserEmail": string, "visibility": enum (Visibility), "lastCommentedTime": string, "externalityState": enum (ExternalityState), "publishMetadata": { object (PublishMetadata) } }
+{ "syncedComputer": boolean, "syncFolder": boolean }
+{ "type": enum (Type), "commentId": string }
+{ "targetFileId": string, "targetMimeType": string, "targetUrl": string }
+{ "restrictedReader": boolean, "restrictedWriter": boolean }
+{ "canEdit": boolean, "canMoveItemWithinDrive": boolean, "canAddChildren": boolean, "canTrash": boolean }
+{ "sources": [ { object (Source) } ], "missionStatement": string, "emoji": string, "purpose": string }
+{ "sourceId": string, "title": string, "driveSource": { object (DriveSource) }, "gmailSource": { object (GmailSource) }, "urlSource": { object (UrlSource) }, "chatSource": { object (ChatSource) }, "calendarSource": { object (CalendarSource) } }
+{ "fileId": string, "mimeType": string }
+{ "threadId": string }
+{ "url": string }
+{ "publishedUrl": string, "autoPublishEnabled": boolean, "publishedOutsideDomain": boolean, "publishedRevisionId": string }
+{ "name": string, "value": string, "isPublic": boolean }
+{ "id": string, "fields": [ { object (Field) } ], "title": string, "description": string }
+{ "id": string, "selectionValues": [ { object (SelectionInfo) } ], "userEmails": [ string ], "title": string, "dateValue": string, "integerValue": string, "textValue": string }
+{ "id": string, "title": string }
+id string required
+title string optional
+parentId string optional
+mimeType string optional
+fileSize string optional
+description string optional
+fileExtension string optional
+contentSnippet string optional
+viewUrl string optional
+sharedWithMeTime string optional
+createdTime string optional
+modifiedTime string optional
+viewedByMeTime string optional
+owner string optional
+canAddChildren boolean optional
+readOnly boolean optional
+readOnlyReason string optional
+inheritedPermissionsDisabled boolean optional
+downloadRestriction object optional
+downloadRestriction.restrictedReader boolean optional
+downloadRestriction.restrictedWriter boolean optional
+resourceUri string optional
+followUps object[] optional
+followUps.type string optional TYPE_UNSPECIFIED ASSIGNMENT SUGGESTION
+followUps.commentId string optional
+folderProperties object optional
+folderProperties.syncedComputer boolean optional
+folderProperties.syncFolder boolean optional
+labels object[] optional
+labels.id string optional
+labels.title string optional
+labels.description string optional
+labels.fields object[] optional
+labels.fields.id string optional
+labels.fields.title string optional
+labels.fields.selectionValues object[] optional
+labels.fields.selectionValues.id string optional
+labels.fields.selectionValues.title string optional
+labels.fields.userEmails string[] optional
+labels.fields.dateValue string optional
+labels.fields.integerValue string optional
+labels.fields.textValue string optional
+projectMetadata object optional
+projectMetadata.sources object[] optional
+projectMetadata.sources.sourceId string optional
+projectMetadata.sources.title string optional
+projectMetadata.sources.driveSource object optional
+projectMetadata.sources.driveSource.fileId string optional
+projectMetadata.sources.driveSource.mimeType string optional
+projectMetadata.sources.gmailSource object optional
+projectMetadata.sources.gmailSource.threadId string optional
+projectMetadata.sources.chatSource object optional
+projectMetadata.sources.calendarSource object optional
+projectMetadata.sources.urlSource object optional
+projectMetadata.sources.urlSource.url string optional
+projectMetadata.missionStatement string optional
+projectMetadata.emoji string optional
+projectMetadata.purpose string optional
+ownerName string optional
+lastModifyingUserName string optional
+lastModifyingUserEmail string optional
+visibility string optional VISIBILITY_UNSPECIFIED PUBLIC UNLISTED PUBLIC_TO_DOMAIN UNLISTED_TO_DOMAIN PRIVATE
+lastCommentedTime string optional
+externalityState string optional EXTERNALITY_STATE_UNSPECIFIED SHARED_EXTERNALLY OWNED_EXTERNALLY CREATOR_EXTERNAL NOT_EXTERNAL NOT_APPLICABLE
+publishMetadata object optional
+publishMetadata.publishedUrl string optional
+publishMetadata.autoPublishEnabled boolean optional
+publishMetadata.publishedOutsideDomain boolean optional
+publishMetadata.publishedRevisionId string optional
+appProperties object[] optional
+appProperties.name string required
+appProperties.value string optional
+appProperties.isPublic boolean optional
+etag string optional
+sharedDriveId string optional
+capabilities object optional
+capabilities.canAddChildren boolean optional
+capabilities.canEdit boolean optional
+capabilities.canTrash boolean optional
+capabilities.canMoveItemWithinDrive boolean optional
+shortcutDetails object optional
+shortcutDetails.targetFileId string optional
+shortcutDetails.targetMimeType string optional
+shortcutDetails.targetUrl string optional
+starred boolean optional
+trashed boolean optional
+writersCanShare boolean optional
