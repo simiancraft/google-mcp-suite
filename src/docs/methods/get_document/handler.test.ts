@@ -59,19 +59,23 @@ describe('get_document', () => {
 
   it.each([
     ['DEFAULT_FOR_CURRENT_ACCESS', 'Default'],
-    ['SUGGESTIONS_INLINE', 'Old New'],
-    ['PREVIEW_SUGGESTIONS_ACCEPTED', 'New'],
+    ['SUGGESTIONS_INLINE', 'Old Revised'],
+    ['PREVIEW_SUGGESTIONS_ACCEPTED', 'Revised'],
     ['PREVIEW_WITHOUT_SUGGESTIONS', 'Old'],
   ])('requests and projects the %s view', async (suggestionsViewMode, text) => {
     const captured: Captured = {};
     const params = { documentId: 'D1', suggestionsViewMode };
     const paragraph = { elements: [{ textRun: { content: text } }] };
-    const docs = fakeDocs(captured, { documentId: 'D1', body: { content: [{ paragraph }] } });
+    const range = { startIndex: 1, endIndex: 1 + text.length };
+    const docs = fakeDocs(captured, {
+      documentId: 'D1',
+      body: { content: [{ ...range, paragraph }] },
+    });
 
     const result = await handler(docs, schema.input.parse(params));
 
     expect(captured.params).toStrictEqual(params);
-    expect(schema.output.parse(result).content).toEqual([{ type: 'paragraph', text }]);
+    expect(schema.output.parse(result).content).toEqual([{ ...range, type: 'paragraph', text }]);
   });
 
   it('rejects an unknown suggestions view before dispatch', () => {
