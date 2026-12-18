@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -27,6 +28,25 @@ function fakeCalendar(
 }
 
 describe('update_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(fakeCalendar(captured, { patched: data }), {
+        eventId: 'E1',
+        summary: 'Sync',
+      });
+      expect(captured).toEqual({
+        patchParams: {
+          calendarId: 'primary',
+          eventId: 'E1',
+          sendUpdates: 'none',
+          requestBody: { summary: 'Sync' },
+        },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('patches only the given fields, without reading the event', async () => {
     const captured: Captured = {};
     const result = await handler(

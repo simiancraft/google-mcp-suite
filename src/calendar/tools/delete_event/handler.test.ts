@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -27,6 +28,19 @@ function fakeCalendar(captured: Captured, data: calendar_v3.Schema$Event): calen
 }
 
 describe('delete_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = { order: [] };
+      const result = await handler(fakeCalendar(captured, data), { eventId: 'E1' });
+      expect(captured).toEqual({
+        order: ['get', 'delete'],
+        getParams: { calendarId: 'primary', eventId: 'E1' },
+        deleteParams: { calendarId: 'primary', eventId: 'E1', sendUpdates: 'none' },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('fetches the event before deleting and returns its projection', async () => {
     const captured: Captured = { order: [] };
     const result = await handler(

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -17,6 +18,29 @@ function fakeCalendar(captured: Captured, data: calendar_v3.Schema$Event): calen
 }
 
 describe('create_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(fakeCalendar(captured, data), {
+        summary: 'Sync',
+        startTime: '2026-06-15T09:00:00Z',
+        endTime: '2026-06-15T10:00:00Z',
+      });
+      expect(captured).toEqual({
+        params: {
+          calendarId: 'primary',
+          sendUpdates: 'none',
+          requestBody: {
+            summary: 'Sync',
+            start: { dateTime: '2026-06-15T09:00:00Z' },
+            end: { dateTime: '2026-06-15T10:00:00Z' },
+          },
+        },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('creates a timed event on the primary calendar with no notifications by default', async () => {
     const captured: Captured = {};
     const result = await handler(

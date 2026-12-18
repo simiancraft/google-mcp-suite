@@ -1,3 +1,9 @@
+## [1.55.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.1...v1.55.0) (2026-12-18)
+
+### Features
+
+* **calendar:** project GA event fields across all ten consumers ([cfbb3ef](https://github.com/simiancraft/google-mcp-suite/commit/cfbb3ef8e3578ab2ee8c66032e1dbcd6944bcc6e))
+
 ## [1.54.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.0...v1.54.1) (2026-12-18)
 
 ### Bug Fixes
