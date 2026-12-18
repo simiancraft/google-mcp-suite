@@ -94,6 +94,34 @@ describe('projectSpreadsheet', () => {
     });
   });
 
+  it('projects drawings and embedded images only on their own sheet', () => {
+    const position = { overlayPosition: { anchorCell: { rowIndex: 2 }, widthPixels: 120 } };
+    const result = projectSpreadsheet({
+      sheets: [
+        {
+          properties: { sheetId: 0 },
+          drawings: [{ drawingId: 4, position }, { drawingId: 5 }],
+          embeddedImages: [{ embeddedImageId: 0, position }, { embeddedImageId: 6 }],
+        },
+        { properties: { sheetId: 1 } },
+      ],
+    });
+    const projected = {
+      overlayPosition: {
+        anchorCell: { sheetId: 0, rowIndex: 2, columnIndex: 0 },
+        widthPixels: 120,
+      },
+    };
+    expect(result.sheets).toEqual([
+      {
+        sheetId: 0,
+        drawings: [{ drawingId: 4, position: projected }, { drawingId: 5 }],
+        embeddedImages: [{ embeddedImageId: 0, position: projected }, { embeddedImageId: 6 }],
+      },
+      { sheetId: 1 },
+    ]);
+  });
+
   it("carries each sheet's filters, protected ranges, rules, banding, groups, slicers, and merges", () => {
     expect(
       projectSpreadsheet({

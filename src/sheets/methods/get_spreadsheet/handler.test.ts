@@ -67,6 +67,24 @@ describe('get_spreadsheet', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('returns drawing and embedded image IDs and positions through the output schema', async () => {
+    const captured: Captured = {};
+    const position = {
+      overlayPosition: { anchorCell: { sheetId: 1, rowIndex: 2, columnIndex: 3 } },
+    };
+    const drawings = [{ drawingId: 12, position }];
+    const embeddedImages = [{ embeddedImageId: 34, position }];
+    const result = await handler(
+      fakeSheets(captured, {
+        spreadsheetId: 'S1',
+        sheets: [{ properties: { sheetId: 1 }, drawings, embeddedImages }],
+      }),
+      { spreadsheetId: 'S1' },
+    );
+    expect(captured.params).toEqual({ spreadsheetId: 'S1' });
+    expect(schema.output.parse(result).sheets).toEqual([{ sheetId: 1, drawings, embeddedImages }]);
+  });
+
   it('survives a bare spreadsheet', async () => {
     const captured: Captured = {};
     const result = await handler(fakeSheets(captured, {}), { spreadsheetId: 'S2' });
