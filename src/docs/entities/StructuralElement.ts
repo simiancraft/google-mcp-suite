@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DropdownElement } from './Dropdown.js';
 import { InlineObjectElement } from './ReadObject.js';
 import { ReadParagraphStyle, TextRun } from './ReadStyle.js';
 
@@ -19,6 +20,7 @@ export type StructuralElement = {
   endIndex?: number | undefined;
   type?: 'paragraph' | 'sectionBreak' | 'table' | 'tableOfContents' | undefined;
   paragraphStyle?: z.infer<typeof ReadParagraphStyle> | undefined;
+  dropdowns?: z.infer<typeof DropdownElement>[] | undefined;
   inlineObjectElements?: z.infer<typeof InlineObjectElement>[] | undefined;
   positionedObjectIds?: string[] | undefined;
   textRuns?: z.infer<typeof TextRun>[] | undefined;
@@ -114,6 +116,12 @@ export const StructuralElement: z.ZodType<StructuralElement> = z.object({
       'Which kind of block this is; absent for a structural kind this server does not know (the indices still address it).',
     ),
   paragraphStyle: ReadParagraphStyle.optional().describe('Paragraph formatting supplied by Docs.'),
+  dropdowns: z
+    .array(DropdownElement)
+    .optional()
+    .describe(
+      'Dropdown chips with indexed spans. Selected labels are separate from paragraph text.',
+    ),
   inlineObjectElements: z
     .array(InlineObjectElement)
     .optional()

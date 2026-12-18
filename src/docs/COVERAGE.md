@@ -25,12 +25,12 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 51)
+## Methods: REST reference (`methods/`, 53)
 
 Three methods use `documents.get` to read document content, comments, or suggestion threads.
-One uses `documents.create` to create a document. The other 47 methods each send
+One uses `documents.create` to create a document. The other 49 methods each send
 one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client defines additional comment, suggestion, and dropdown chip
+The Google client defines additional comment and suggestion
 requests outside this set.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
@@ -52,6 +52,7 @@ a comment failure without a reply.
 | documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `add_comment_reply` (`addCommentReply`), `update_comment_post` (`updateCommentPost`), `delete_comment_reply` (`deleteCommentReply`) ⚠️ |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
+| documents.batchUpdate (dropdown chips) | `insert_dropdown` (`insertDropdown`), `update_dropdown_properties` (`updateDropdownProperties`) |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
@@ -103,7 +104,7 @@ rejects clearing these fields. They have no visible effect in pageless mode.
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
 or delete it and its children. Ranges and locations default to the first tab.
 Set `tabId` inside the range, table start, or chip location to select another tab.
-For `insert_text`, `insert_date`, `insert_inline_image`, `insert_table`,
+For `insert_text`, `insert_date`, `insert_dropdown`, `insert_inline_image`, `insert_table`,
 `insert_page_break`, `insert_section_break`, and `create_footnote`, a top-level
 `tabId` goes into `location` with an index or `endOfSegmentLocation` without one.
 `create_header` and `create_footer` require `sectionBreakIndex` with `tabId`
@@ -111,7 +112,7 @@ so both reach `sectionBreakLocation`.
 
 Other writes accept request-level selectors.
 
-- `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
+- `update_dropdown_properties`, `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
   `replace_image`, and `delete_positioned_object` accept `tabId` and default
   to the first tab.
 - `replace_all_text`, `delete_named_range`, and `replace_named_range_content`

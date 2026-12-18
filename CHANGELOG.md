@@ -1,3 +1,13 @@
+## [1.82.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.81.0...v1.82.0) (2026-12-18)
+
+### Features
+
+* **docs:** read, insert, and update dropdown chips ([8712e0d](https://github.com/simiancraft/google-mcp-suite/commit/8712e0d1efe166e347d961cc86ff3b949bbeb08c))
+
+### Documentation
+
+* **docs:** correct the README REST method count ([1cc1910](https://github.com/simiancraft/google-mcp-suite/commit/1cc1910b0ca12789294efd638475749bd853eae6))
+
 ## [1.81.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.80.0...v1.81.0) (2026-12-18)
 
 ### Features

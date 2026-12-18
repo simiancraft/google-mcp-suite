@@ -16,7 +16,7 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 51 },
+    counts: { tools: 1, methods: 53 },
     readOnly: ['get_document', 'get_document_comments', 'get_document_suggestions', 'read_doc'],
     destructive: [
       'delete_comment_reply',
@@ -51,6 +51,7 @@ describe('docs operations', () => {
       'delete_table_row',
       'insert_comment',
       'insert_date',
+      'insert_dropdown',
       'insert_inline_image',
       'insert_page_break',
       'insert_person',
@@ -101,6 +102,11 @@ describe('curated write controls', () => {
     update_comment_post: { commentId: 'c1', postId: 'p1', content: 'Edit' },
     delete_comment_reply: { commentId: 'c1', postId: 'p1' },
     insert_comment: { content: 'Review', range },
+    insert_dropdown: { dropdownDefinitionId: 'kix.ab' },
+    update_dropdown_properties: {
+      dropdownId: 'chip',
+      dropdownProperties: { selectedOptionId: 'dropdownItem.ab' },
+    },
     insert_date: { dateElementProperties: { timestamp: '2028-02-29T00:00:00Z' } },
     insert_inline_image: { uri },
     insert_page_break: {},
@@ -277,5 +283,112 @@ it('manages a dropdown option set in one tab using the returned definition ID', 
       },
     },
     { documentId, requestBody: { requests: [{ deleteDropdownDefinition: target }] } },
+  ]);
+});
+
+it('inserts a chip from a created definition and updates the returned chip on the same tab', async () => {
+  const documentId = 'doc';
+  const tabId = 't.2';
+  const dropdownDefinitionId = 'kix.created_208';
+  const dropdownId = 'chip_208';
+  const selectedOptionId = 'dropdownItem.done';
+  const dropdownDefinition = {
+    dropdownDefinitionProperties: {
+      options: [
+        { optionId: 'dropdownItem.open', displayValue: 'Open' },
+        { optionId: selectedOptionId, displayValue: 'Done' },
+      ],
+    },
+  };
+  const dropdown = {
+    dropdownId,
+    dropdownProperties: { dropdownDefinitionId, selectedOptionId, displayValue: 'Done' },
+  };
+  const replies = [
+    { createDropdownDefinition: { dropdownDefinition: { dropdownDefinitionId } } },
+    { insertDropdown: { dropdown } },
+    {},
+  ];
+  const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
+  const docs = {
+    documents: {
+      batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
+        const reply = replies[calls.length];
+        calls.push(params);
+        return {
+          data: { replies: [reply], writeControl: { requiredRevisionId: `rev-${calls.length}` } },
+        };
+      },
+    },
+  } as unknown as docs_v1.Docs;
+  const create = methods.create_dropdown_definition;
+  const created = create.schema.output.parse(
+    await create.handler(
+      docs,
+      create.schema.input.parse({ documentId, tabId, dropdownDefinition }),
+    ),
+  );
+  const insert = methods.insert_dropdown;
+  const inserted = insert.schema.output.parse(
+    await insert.handler(
+      docs,
+      insert.schema.input.parse({
+        documentId,
+        tabId,
+        index: 8,
+        dropdownDefinitionId: created.dropdownDefinitionId,
+        selectedOptionId,
+      }),
+    ),
+  );
+  expect(inserted).toEqual({ documentId, revisionId: 'rev-2', dropdown });
+  const update = methods.update_dropdown_properties;
+  const dropdownProperties = { selectedOptionId: 'dropdownItem.open' };
+  const updated = update.schema.output.parse(
+    await update.handler(
+      docs,
+      update.schema.input.parse({
+        documentId,
+        tabId,
+        dropdownId: inserted.dropdown?.dropdownId,
+        dropdownProperties,
+      }),
+    ),
+  );
+  expect(updated).toStrictEqual({ documentId, revisionId: 'rev-3' });
+  expect(calls).toStrictEqual([
+    {
+      documentId,
+      requestBody: { requests: [{ createDropdownDefinition: { tabId, dropdownDefinition } }] },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          {
+            insertDropdown: {
+              location: { tabId, index: 8 },
+              dropdownDefinitionId,
+              selectedOptionId,
+            },
+          },
+        ],
+      },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          {
+            updateDropdownProperties: {
+              tabId,
+              dropdownId,
+              dropdownProperties,
+              fields: 'selectedOptionId',
+            },
+          },
+        ],
+      },
+    },
   ]);
 });

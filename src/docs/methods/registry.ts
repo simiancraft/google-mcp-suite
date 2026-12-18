@@ -25,6 +25,7 @@ import { get_document_comments } from './get_document_comments/index.js';
 import { get_document_suggestions } from './get_document_suggestions/index.js';
 import { insert_comment } from './insert_comment/index.js';
 import { insert_date } from './insert_date/index.js';
+import { insert_dropdown } from './insert_dropdown/index.js';
 import { insert_inline_image } from './insert_inline_image/index.js';
 import { insert_page_break } from './insert_page_break/index.js';
 import { insert_person } from './insert_person/index.js';
@@ -44,6 +45,7 @@ import { update_comment_post } from './update_comment_post/index.js';
 import { update_document_style } from './update_document_style/index.js';
 import { update_document_tab_properties } from './update_document_tab_properties/index.js';
 import { update_dropdown_definition_properties } from './update_dropdown_definition_properties/index.js';
+import { update_dropdown_properties } from './update_dropdown_properties/index.js';
 import { update_named_style } from './update_named_style/index.js';
 import { update_paragraph_style } from './update_paragraph_style/index.js';
 import { update_section_style } from './update_section_style/index.js';
@@ -73,10 +75,12 @@ export const methods = {
   add_comment_reply,
   update_comment_post,
   delete_comment_reply,
-  // dropdown definitions
+  // dropdown definitions and chips
   create_dropdown_definition,
   update_dropdown_definition_properties,
   delete_dropdown_definition,
+  insert_dropdown,
+  update_dropdown_properties,
   // text editing (curated batchUpdate requests)
   insert_text,
   insert_date,
