@@ -1,0 +1,107 @@
+ad132c57caee12c6db4c83f104d0526fd0137a5d
+$ bun install --frozen-lockfile (exit 0)
+$ bun run check (exit 0, excerpts)
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1373 files in 136ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+ 1271 pass
+ 0 fail
+ 19643 expect() calls
+Ran 1271 tests across 326 files. [3.46s]
+$ knip
+$ bun test --coverage --coverage-reporter=lcov (exit 0, summary and handler LCOV)
+ 1271 pass
+ 0 fail
+ 19725 expect() calls
+Ran 1271 tests across 326 files. [3.39s]
+SF:src/calendar/methods/import_event/handler.ts
+FNF:1
+FNH:1
+DA:3,1
+DA:4,1
+DA:7,2
+DA:8,2
+DA:9,2
+DA:11,2
+DA:12,2
+DA:13,2
+DA:14,2
+DA:15,2
+DA:16,2
+DA:17,2
+DA:18,2
+DA:19,2
+DA:20,2
+LF:15
+LH:15
+end_of_record
+$ bun test src/calendar/methods/import_event src/calendar/operations.test.ts src/suite/counts.test.ts (exit 0)
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) calendar operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.34ms]
+(pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.11ms]
+(pass) calendar operations > cites the matching reference page on every operation [0.07ms]
+(pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) calendar operations > marks exactly the read-only operations [0.05ms]
+(pass) calendar operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) calendar operations > marks exactly the destructive operations [0.03ms]
+(pass) calendar operations > marks exactly the open-world operations [0.01ms]
+(pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.26ms]
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.03ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.17ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.02ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.05ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/calendar/methods/import_event/handler.test.ts:
+(pass) import_event > requires iCalUID [1.59ms]
+(pass) import_event > requires start [0.05ms]
+(pass) import_event > requires end [0.01ms]
+(pass) import_event > imports the supplied UID and times and projects the assigned Google ID [1.18ms]
+(pass) import_event > imports all-day dates on the primary calendar by default [0.11ms]
+
+ 24 pass
+ 0 fail
+ 408 expect() calls
+Ran 24 tests across 3 files. [121.00ms]
+$ bun .proof259/probe.ts (exit 0, stub only)
+Rejected missing iCalUID
+Rejected missing start
+Rejected missing end
+events.import {"calendarId":"team@example.com","requestBody":{"iCalUID":"meeting@example.com","start":{"dateTime":"2026-06-10T09:00:00","timeZone":"America/Chicago"},"end":{"dateTime":"2026-06-10T10:00:00","timeZone":"America/Chicago"},"summary":"Planning"}}
+Projected {"id":"abc123","summary":"Planning","start":{"dateTime":"2026-06-10T09:00:00","timeZone":"America/Chicago"},"end":{"dateTime":"2026-06-10T10:00:00","timeZone":"America/Chicago"}}
+events.import {"calendarId":"primary","requestBody":{"iCalUID":"meeting@example.com","start":{"date":"2026-06-10"},"end":{"date":"2026-06-11"}}}
+Projected {"id":"abc124","start":{"date":"2026-06-10"},"end":{"date":"2026-06-11"}}
+Reproduce with the following file at .proof259/probe.ts
+import { handler } from '../src/calendar/methods/import_event/handler'
+import { schema } from '../src/calendar/methods/import_event/schema'
+import assert from 'node:assert/strict'
+for (const timed of [true,false]) {
+ const input = timed ? {calendarId:'team@example.com',summary:'Planning',start:{dateTime:'2026-06-10T09:00:00',timeZone:'America/Chicago'},end:{dateTime:'2026-06-10T10:00:00',timeZone:'America/Chicago'}} : {start:{date:'2026-06-10'},end:{date:'2026-06-11'}}
+ const args={...input,iCalUID:'meeting@example.com'}
+ if(timed) for(const key of ['iCalUID','start','end']) {
+   const partial={...args}; delete partial[key]
+   assert.equal(schema.input.safeParse(partial).success,false)
+   console.log('Rejected missing',key)
+ }
+ const {calendarId,...body}=args
+ const id=timed?'abc123':'abc124'
+ const result=schema.output.parse(await handler({events:{import:async params=>{
+   console.log('events.import',JSON.stringify(params))
+   assert.deepStrictEqual(params,{calendarId:calendarId??'primary',requestBody:body})
+   return {data:{...body,id}}
+ }}},schema.input.parse(args)))
+ assert.equal(result.id,id)
+ console.log('Projected',JSON.stringify(result))
+}
