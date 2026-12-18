@@ -1,0 +1,82 @@
+0583b4820b5102bda740eb2bc8842bb9fc1d32e5
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+[per-test output omitted]
+
+ 1379 pass
+ 0 fail
+ 20550 expect() calls
+Ran 1379 tests across 337 files. [3.47s]
+exit 0
+$ bun test src/docs/methods/get_document src/docs/methods/create_document src/docs/lib/document.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/docs/lib/document.test.ts:
+(pass) projectStructuralElement > flattens a paragraph to index-faithful text, placeholding non-text elements [0.09ms]
+(pass) projectStructuralElement > keeps text length equal to the index span around placeholders [0.02ms]
+(pass) projectStructuralElement > keeps indices and drops the rest for an unknown structural kind
+(pass) projectStructuralElement > projects tables to dimensions and the other known kinds to bare types [0.01ms]
+(pass) projectStructuralElement > projects the cell tree of a table, recursing into cell content [2.02ms]
+(pass) projectStructuralElement > projects a row with no cells and a cell with no content to empty arrays [0.04ms]
+(pass) projectDocument > cleans nulls and survives a document with no body [0.05ms]
+(pass) projectDocument > projects headers, footers, and footnotes keyed by their segment id [0.06ms]
+(pass) projectDocument > leaves the segment maps absent when the document has none (empty maps included) [0.01ms]
+
+src/docs/methods/create_document/handler.test.ts:
+(pass) create_document > creates a blank document with the title [0.54ms]
+
+src/docs/methods/get_document/handler.test.ts:
+(pass) get_document > gets the document and projects body blocks to text with indices [0.21ms]
+(pass) get_document > forwards explicit false and keeps the first tab at the root [0.36ms]
+(pass) get_document > keeps indexed bodies, nested cells, and segments in their own tabs [1.18ms]
+(pass) get_document > requests and projects the DEFAULT_FOR_CURRENT_ACCESS view [0.14ms]
+(pass) get_document > requests and projects the SUGGESTIONS_INLINE view [0.05ms]
+(pass) get_document > requests and projects the PREVIEW_SUGGESTIONS_ACCEPTED view [0.02ms]
+(pass) get_document > requests and projects the PREVIEW_WITHOUT_SUGGESTIONS view [0.01ms]
+(pass) get_document > rejects an unknown suggestions view before dispatch [0.30ms]
+(pass) get_document > survives a bare document [0.06ms]
+
+ 19 pass
+ 0 fail
+ 40 expect() calls
+Ran 19 tests across 3 files. [25.00ms]
+exit 0
+$ bun - <<'EOF'
+import assert from 'node:assert/strict'
+import {handler} from './src/docs/methods/get_document/handler.ts'
+import {schema} from './src/docs/methods/get_document/schema.ts'
+const id = {documentId:'D1',title:'Notes',revisionId:'rev-7'}
+const block = (text,startIndex=1)=>({content:[{startIndex,endIndex:startIndex+text.length,paragraph:{elements:[{textRun:{content:text}}]}}]})
+const tab = (tabId,title,childTabs=[])=>({tabProperties:{tabId,title},childTabs,documentTab:{body:block(title),headers:{h:block(tabId,0)}}})
+const tabs = [tab('a','First',[tab('c','Child'),{tabProperties:{tabId:'empty'}}]),tab('b','Second')]
+let request, legacy
+const docs = {documents:{get:async p=>{
+  request=p
+  return {data:{...id,...(p.includeTabsContent?{tabs}:tabs[0].documentTab)}}
+}}}
+for(const options of [{},{includeTabsContent:false},{includeTabsContent:true}]){
+  const args = {documentId:id.documentId,...options}
+  const output = JSON.parse(JSON.stringify(schema.output.parse(await handler(docs,schema.input.parse(args)))))
+  assert.deepEqual(request,args)
+  for(const key in id) assert.equal(output[key],id[key])
+  if(!options.includeTabsContent){
+    assert(!('tabs' in output))
+    legacy ??= output
+    assert.deepEqual(output,legacy)
+  }else{
+    assert(!('content' in output))
+    assert.deepEqual({...id,...output.tabs[0].documentTab},legacy)
+    assert.deepEqual(output.tabs.map(t=>t.tabId),['a','b'])
+    assert.deepEqual(output.tabs[0].childTabs.map(t=>t.tabId),['c','empty'])
+    for(const t of [...output.tabs,output.tabs[0].childTabs[0]]){
+      assert.equal(t.documentTab.content[0].text,t.title)
+      assert.equal(t.documentTab.headers.h.content[0].text,t.tabId)
+    }
+  }
+  console.log(JSON.stringify({request,output}))
+}
+EOF
+{"request":{"documentId":"D1"},"output":{"documentId":"D1","title":"Notes","revisionId":"rev-7","content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"First"}],"headers":{"h":{"content":[{"startIndex":0,"endIndex":1,"type":"paragraph","text":"a"}]}}}}
+{"request":{"documentId":"D1","includeTabsContent":false},"output":{"documentId":"D1","title":"Notes","revisionId":"rev-7","content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"First"}],"headers":{"h":{"content":[{"startIndex":0,"endIndex":1,"type":"paragraph","text":"a"}]}}}}
+{"request":{"documentId":"D1","includeTabsContent":true},"output":{"documentId":"D1","title":"Notes","revisionId":"rev-7","tabs":[{"tabId":"a","title":"First","documentTab":{"content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"First"}],"headers":{"h":{"content":[{"startIndex":0,"endIndex":1,"type":"paragraph","text":"a"}]}}},"childTabs":[{"tabId":"c","title":"Child","documentTab":{"content":[{"startIndex":1,"endIndex":6,"type":"paragraph","text":"Child"}],"headers":{"h":{"content":[{"startIndex":0,"endIndex":1,"type":"paragraph","text":"c"}]}}},"childTabs":[]},{"tabId":"empty"}]},{"tabId":"b","title":"Second","documentTab":{"content":[{"startIndex":1,"endIndex":7,"type":"paragraph","text":"Second"}],"headers":{"h":{"content":[{"startIndex":0,"endIndex":1,"type":"paragraph","text":"b"}]}}},"childTabs":[]}]}}
+exit 0
