@@ -1,3 +1,22 @@
+## [1.23.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.22.1...v1.23.0) (2026-12-18)
+
+### Features
+
+* **gmail:** send compose through media upload and cap the encoded message ([1b796cb](https://github.com/simiancraft/google-mcp-suite/commit/1b796cb18a55c91d9334ab0f0a81e0d5d9f906ab))
+
+### Bug Fixes
+
+* **gmail:** stop retrying draft updates with a consumed upload body ([e064eb8](https://github.com/simiancraft/google-mcp-suite/commit/e064eb8e0572573faf3c1b64968aee09cce20a67))
+
+### Refactoring
+
+* **gmail:** remove buildRawMessage and the stale raw-field wording ([a11b220](https://github.com/simiancraft/google-mcp-suite/commit/a11b220389f1e59be437bab4182b6108b2bb9746))
+* **lib:** check every byte cap through one shared assertWithinCap ([d722e34](https://github.com/simiancraft/google-mcp-suite/commit/d722e3447e9e5602b0d917fd297ec9898de32dd2))
+
+### Documentation
+
+* **gmail:** correct the attachments provenance against create_draft's page ([0296432](https://github.com/simiancraft/google-mcp-suite/commit/02964329e38e725e6ef016e8f767e265e3b16d47)), closes [#138](https://github.com/simiancraft/google-mcp-suite/issues/138)
+
 ## [1.22.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.22.0...v1.22.1) (2026-12-18)
 
 ### Bug Fixes
