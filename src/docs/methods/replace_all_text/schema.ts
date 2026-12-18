@@ -10,7 +10,7 @@ export const schema = {
       'Limit the request to these tabs. Defaults to all tabs.',
     ),
     containsText: SubstringMatchCriteria.describe(
-      'Finds text in the document matching this substring.',
+      'Finds text matching a literal substring or regular expression.',
     ),
     replaceText: z
       .string()

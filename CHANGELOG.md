@@ -1,3 +1,21 @@
+## [1.37.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.36.0...v1.37.0) (2026-12-18)
+
+### Features
+
+* **docs:** add methods to create, update, and delete tabs ([5a5cfa4](https://github.com/simiancraft/google-mcp-suite/commit/5a5cfa459cf8bf75c3be578dab5f2d64bceb7c81))
+
+## [1.36.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.35.0...v1.36.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert tables in header and footer segments ([c3cc6d7](https://github.com/simiancraft/google-mcp-suite/commit/c3cc6d7926a1ee7494de30950df09c2c2dfca62a))
+
+## [1.35.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.34.0...v1.35.0) (2026-12-18)
+
+### Features
+
+* **docs:** allow regex matching in replace_all_text ([50fd8f7](https://github.com/simiancraft/google-mcp-suite/commit/50fd8f792a7661916a935288692e5c52b78e4564))
+
 ## [1.34.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.33.0...v1.34.0) (2026-12-18)
 
 ### Features

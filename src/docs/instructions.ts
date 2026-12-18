@@ -19,6 +19,14 @@ export const instructions =
   'computing new ranges. Non-text elements appear as U+FFFC placeholders, one ' +
   'per UTF-16 unit, so block text length always equals its index span; an ' +
   'emoji is two units, and ranges must not split a surrogate pair. ' +
+  'Use the tabId from add_document_tab with update_document_tab_properties ' +
+  'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
+  'get_document and edits by range or location use the first tab. ' +
+  'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
+  'or delete_positioned_object to target another tab. ' +
+  'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +
+  'unless you supply tabsCriteria.tabIds. Set containsText.searchByRegex to true ' +
+  'for regular expressions in replace_all_text. ' +
   'Use insert_person with an email or insert_rich_link with a URI for smart chips. ' +
   'Supply location for an indexed insertion or endOfSegmentLocation to append ' +
   'to a segment. Omit both to append to the body. ' +
@@ -39,7 +47,8 @@ export const instructions =
   "A table element carries its cell tree (tableRows of cells, each cell's " +
   'content holding the same text blocks), so target text inside a cell by ' +
   'the paragraph indices within it, a table by its start index, and a cell ' +
-  'by table start plus zero-based row and column. delete_table_row and ' +
+  'by table start plus zero-based row and column. insert_table accepts a header or footer ' +
+  'segmentId and inserts a newline before the table. delete_table_row and ' +
   'delete_table_column remove all content the row or column holds. ' +
   'delete_paragraph_bullets preserves the text; ' +
   'create_paragraph_bullets consumes leading tabs to set nesting, so indices ' +

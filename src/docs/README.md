@@ -11,10 +11,27 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-38 operations cover document reads and creation (`get_document`,
+41 operations cover document reads and creation (`get_document`,
 `create_document`) and edits through `documents.batchUpdate`. You can edit
-text, insert person and rich-link smart chips, apply styles, update named styles, change page and section layout, manage tables and named
+text, insert person and rich-link smart chips, apply styles, update named styles, change page and section layout, manage tabs, tables, and named
 ranges, and work with headers, footers, footnotes, and images.
+
+Use `add_document_tab` with optional `tabProperties` (title, parentTabId, index,
+and iconEmoji). Pass the returned `tabId` and only the properties to change to
+`update_document_tab_properties`. `delete_tab` removes the tab and its children.
+
+`get_document` and edits by range or location use the first tab. To target
+another tab, pass `tabId` to `update_document_style`, `update_named_style`,
+`delete_header`, `delete_footer`, `replace_image`, or `delete_positioned_object`.
+
+`replace_all_text`, `delete_named_range`, and `replace_named_range_content`
+apply to **all tabs** by default. To limit a write to specific tabs, pass
+`"tabsCriteria": {"tabIds": ["t.1", "t.2"]}` alongside `documentId`.
+`replace_all_text` matches literal text by default. Set
+`containsText.searchByRegex` to `true` for regular expressions.
+
+Use `insert_table` in the body or pass a header or footer ID as `segmentId`.
+Supply `index` to insert at a specific position or omit it to append.
 
 For `update_text_style`, `update_paragraph_style`, and `update_table_cell_style`,
 use the style object to set values and the optional `resetFields` list to

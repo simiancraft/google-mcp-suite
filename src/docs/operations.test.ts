@@ -10,9 +10,10 @@ describe('docs operations', () => {
     instructions,
     groups: [{ kind: 'REST Method', operations: methods }],
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { methods: 38 },
+    counts: { methods: 41 },
     readOnly: ['get_document'],
     destructive: [
+      'delete_tab',
       'delete_content_range',
       'delete_footer',
       'delete_header',
@@ -29,6 +30,7 @@ describe('docs operations', () => {
     ],
     openWorld: ['insert_inline_image', 'replace_image'],
     nonIdempotent: [
+      'add_document_tab',
       'create_document',
       'create_footer',
       'create_footnote',

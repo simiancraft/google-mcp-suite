@@ -1,5 +1,6 @@
 import type { docs_v1 } from '@googleapis/docs';
 import type { AnyOperation } from '../../lib/operation.js';
+import { add_document_tab } from './add_document_tab/index.js';
 import { create_document } from './create_document/index.js';
 import { create_footer } from './create_footer/index.js';
 import { create_footnote } from './create_footnote/index.js';
@@ -12,6 +13,7 @@ import { delete_header } from './delete_header/index.js';
 import { delete_named_range } from './delete_named_range/index.js';
 import { delete_paragraph_bullets } from './delete_paragraph_bullets/index.js';
 import { delete_positioned_object } from './delete_positioned_object/index.js';
+import { delete_tab } from './delete_tab/index.js';
 import { delete_table_column } from './delete_table_column/index.js';
 import { delete_table_row } from './delete_table_row/index.js';
 import { get_document } from './get_document/index.js';
@@ -31,6 +33,7 @@ import { replace_image } from './replace_image/index.js';
 import { replace_named_range_content } from './replace_named_range_content/index.js';
 import { unmerge_table_cells } from './unmerge_table_cells/index.js';
 import { update_document_style } from './update_document_style/index.js';
+import { update_document_tab_properties } from './update_document_tab_properties/index.js';
 import { update_named_style } from './update_named_style/index.js';
 import { update_paragraph_style } from './update_paragraph_style/index.js';
 import { update_section_style } from './update_section_style/index.js';
@@ -53,6 +56,10 @@ export const methods = {
   // documents
   get_document,
   create_document,
+  // tabs
+  add_document_tab,
+  update_document_tab_properties,
+  delete_tab,
   // text editing (curated batchUpdate requests)
   insert_text,
   replace_all_text,
