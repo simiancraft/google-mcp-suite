@@ -1,0 +1,31 @@
+{
+  "scope_tags": [
+    "calendar",
+    "unit",
+    "live",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/methods/import_event/handler.test.ts",
+    "src/calendar/methods/import_event/handler.ts",
+    "src/calendar/methods/import_event/index.ts",
+    "src/calendar/methods/import_event/schema.ts",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/operations.test.ts",
+    "src/calendar/lib/event.ts",
+    "src/calendar/entities/EventDateTime.ts",
+    "src/suite/counts.test.ts",
+    "src/lib/capabilities.test.ts",
+    ".github/workflows/ci.yml",
+    "bunfig.toml"
+  ],
+  "capture_commit": "211df3828322fd74615a3022c887d4a162172c5d",
+  "capture_method": "bun test src/calendar/methods/import_event src/calendar/operations.test.ts src/suite/counts.test.ts src/lib/capabilities.test.ts | bun test --coverage --coverage-reporter=lcov | Calendar handler and UID readback with pairwise cleanup",
+  "content_hash": "sha256:2798c1bd746c021ae52c96204621693fe86d58df1ae3d15930c21c62679c8f4b"
+}
