@@ -11,6 +11,7 @@
         "@googleapis/gmail": "^22.2.0",
         "@googleapis/sheets": "^18.3.0",
         "@googleapis/slides": "^10.1.1",
+        "@googleapis/tasks": "^19.0.0",
         "@modelcontextprotocol/sdk": "^1.32.3",
         "addressparser": "^1.0.1",
         "google-auth-library": "^11.4.1",
@@ -89,6 +90,8 @@
     "@googleapis/sheets": ["@googleapis/sheets@18.3.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-4Yj2MSnUPzPbAXIZeH6T9ULaMGkNs1T9RMziHOZIEJFEcop397tkmqzSuIcsX/2LHMk8nSj7xt1Drp/psq8Omw=="],
 
     "@googleapis/slides": ["@googleapis/slides@10.1.1", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-tcONZLDyKXE82NKEQjkeDeiVwrT0NElsooj4A4hy4oepJrgYR5OCe+eSRJG+c5MgbsR+lfAmijiomPXUUnBb9Q=="],
+
+    "@googleapis/tasks": ["@googleapis/tasks@19.0.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-ko4+IN66D/cjQvQmM0tJr4tRZWtHgSmxXLZSK2KqUbVKvh8YHkTlJ9CDOU5PsjsIt/ERWgvPTODdpCQx+o+jbA=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.11", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog=="],
 

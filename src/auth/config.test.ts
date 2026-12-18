@@ -92,3 +92,7 @@ describe('tokenPath', () => {
 it('includes Slides read and write access in the shared grant', () => {
   expect(SCOPES).toContain('https://www.googleapis.com/auth/presentations');
 });
+
+it('includes Tasks read and write access in the shared grant', () => {
+  expect(SCOPES).toContain('https://www.googleapis.com/auth/tasks');
+});

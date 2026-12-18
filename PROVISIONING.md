@@ -85,7 +85,8 @@ takes effect **February 1, 2027**. This suite calls REST directly.
    - Google Docs API
    - Google Calendar API
    - Google Meet REST API
-   - (optional, see appendix) Tasks, Slides, People, Drive Activity, Forms, Chat
+   - Google Tasks API (before live Tasks use)
+   - (optional, see appendix) Slides, People, Drive Activity, Forms, Chat
 5. Verify the full set under **APIs & Services > Enabled APIs & services**
    (<https://console.cloud.google.com/apis/dashboard>).
 
@@ -157,6 +158,7 @@ Then:
    https://www.googleapis.com/auth/spreadsheets
    https://www.googleapis.com/auth/documents
    https://www.googleapis.com/auth/calendar
+   https://www.googleapis.com/auth/tasks
    https://www.googleapis.com/auth/meetings.space.created
    https://www.googleapis.com/auth/meetings.space.readonly
    https://www.googleapis.com/auth/meetings.space.settings
@@ -300,6 +302,11 @@ location. Restart the host (or reconnect the server) after editing.
 3. Add the same scope strings on the consent screen (Phase 4).
 4. Re-run `auth` for every account (Phase 5); a new scope is only granted on a
    fresh consent.
+
+Tasks is in the shared grant ahead of publication. Before live use, enable
+`tasks.googleapis.com`, add `https://www.googleapis.com/auth/tasks` to the
+consent screen, and run `google-mcp-doctor auth <account>` for fresh consent
+on every account. Doctor marks Tasks unimplemented until the probe ships.
 
 Candidate scopes for planned/likely services (not all are in `SCOPES` yet; check
 the file for the authoritative list):
