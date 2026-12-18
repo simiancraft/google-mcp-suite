@@ -1,3 +1,9 @@
+## [1.49.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.48.0...v1.49.0) (2026-12-18)
+
+### Features
+
+* **sheets:** add comment and reply mutations ([e75d3c3](https://github.com/simiancraft/google-mcp-suite/commit/e75d3c314c4bc57446b7e4467f0c43d3a7a615ca))
+
 ## [1.48.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.1...v1.48.0) (2026-12-18)
 
 ### Features
