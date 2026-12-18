@@ -4,6 +4,12 @@ import { Document } from '../../entities/Document.js';
 export const schema = {
   input: z.strictObject({
     documentId: z.string().describe('The ID of the document to retrieve.'),
+    includeTabsContent: z
+      .boolean()
+      .optional()
+      .describe(
+        'Set true to read all tabs and child tabs with their own content. False or omitted returns the first tab at the document root.',
+      ),
     suggestionsViewMode: z
       .enum([
         'DEFAULT_FOR_CURRENT_ACCESS',

@@ -104,6 +104,12 @@ The document's header, footer, and footnote segments project the same way,
 keyed by the segmentId that writes address them with (their indices are
 segment-relative and start at 0); empty segment maps stay absent.
 
+By default or with `includeTabsContent: false`, `get_document` returns the
+first tab's content at the document root. With `includeTabsContent: true`,
+`tabs` and nested `childTabs` preserve display order. Each tab carries its
+`tabId`, title, and the same body and segment projection under `documentTab`
+when present. Body indices are local to each tab.
+
 `get_document` accepts `suggestionsViewMode` to read suggestions inline or
 preview all suggestions accepted or rejected. Omission preserves Google's
 access-based default. Text and indices reflect the requested view, and
@@ -131,16 +137,14 @@ content).
   do not appear in the curated write entity.
 - **Paragraph tab stops.** The REST API exposes `ParagraphStyle.tabStops`
   for reading only. No batch request sets tab stops (issue #251).
-- **Multi-tab reads and the rest of the recursive document tree.**
-  `get_document` serves the first tab's body and segments. It does not expose
-  `includeTabsContent` or project styles, inline objects, or positioned
-  objects. See issue #36.
+- **Styles and objects.** `get_document` omits styles, inline objects, and
+  positioned objects in both views. See issue #36.
 
 ## Deferred
 
 Tracked as issues, not missing by accident:
 
 - **Section style fields** with unclear write support remain in issue #35.
-- **Rich document structure in reads** (tabs, styles, and objects): issue
+- **Rich document structure in reads** (styles and objects): issue
   #36 (table cell trees, header/footer/footnote segments, and segment
   addressing shipped).
