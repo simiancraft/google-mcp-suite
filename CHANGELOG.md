@@ -1,3 +1,13 @@
+## [1.60.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.59.0...v1.60.0) (2026-12-18)
+
+### Features
+
+* **drive:** add upload_file_revision for existing blobs ([356a57a](https://github.com/simiancraft/google-mcp-suite/commit/356a57a21a54751f3e472c6bb8f8584e12c04aac))
+
+### Bug Fixes
+
+* **drive:** refuse unenforceable etag preconditions on revision uploads ([e134fd1](https://github.com/simiancraft/google-mcp-suite/commit/e134fd139f9b54a7071562248839cf1abffcd07e))
+
 ## [1.59.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.58.0...v1.59.0) (2026-12-18)
 
 ### Features
