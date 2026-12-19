@@ -1,3 +1,19 @@
+## [2.0.2](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.1...v2.0.2) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** keep a read stored body through the unserved tools' file filters ([c038276](https://github.com/simiancraft/google-mcp-suite/commit/c0382766d4503de8b4304546ab591fc766621bf7))
+* **gmail:** keep disposition-only text readable as the message body ([ef5096b](https://github.com/simiancraft/google-mcp-suite/commit/ef5096bbd9fa0830223d709ff8d8b933b60768c9))
+* **gmail:** keep file parts out of the projected message body ([da99115](https://github.com/simiancraft/google-mcp-suite/commit/da99115197d18573d319897ff6de267b4ceefe7b))
+* **gmail:** rank disposition-only text below a genuine message body ([d35a982](https://github.com/simiancraft/google-mcp-suite/commit/d35a98222f27fcc73edc59a121d61dcf19e47edf))
+* **gmail:** rank inherited attachment disposition ahead of a sibling's own ([128c687](https://github.com/simiancraft/google-mcp-suite/commit/128c68784bed0dff97c75474d2dd160ef520ea55))
+* **gmail:** read a stored body behind disposed text the tools strip ([9a124b7](https://github.com/simiancraft/google-mcp-suite/commit/9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3))
+* **gmail:** read text bodies that Gmail stores behind attachmentId ([7847786](https://github.com/simiancraft/google-mcp-suite/commit/7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc))
+
+### Refactoring
+
+* **gmail:** drop the stored-body wrappers main left without a caller ([04c4f3d](https://github.com/simiancraft/google-mcp-suite/commit/04c4f3d808151d33aa5a141fe94d6ed9a36a974b))
+
 ## [2.0.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.0...v2.0.1) (2026-12-19)
 
 ### Bug Fixes
