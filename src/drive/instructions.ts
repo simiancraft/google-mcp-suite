@@ -32,4 +32,8 @@ export const instructions =
   'Setting permissionId to anyoneWithLink grants public link access. Chat spaces are unsupported. ' +
   'create_permission emails users and groups by default. Anyone access can expose ' +
   'the file publicly. create_permission and update_permission can transfer ownership ' +
-  'and demote the current owner. Serialize permission changes on the same file.';
+  'and demote the current owner. Serialize permission changes on the same file. ' +
+  'export_file writes a Google Workspace document, exported to the MIME type ' +
+  'requested, to an absolute savePath on this server and returns the path, MIME ' +
+  "type, and size instead of content. The savePath never reaches the suite's " +
+  'config directory; when GOOGLE_MCP_FILES_DIR is set, it must be inside it.';

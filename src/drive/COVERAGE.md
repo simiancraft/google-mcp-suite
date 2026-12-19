@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 46 operations across 13 Drive MCP tools and 33 REST methods.
+This server exposes 47 operations across 13 Drive MCP tools and 34 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -124,11 +124,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 33)
+## Methods: REST reference (`methods/`, 34)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file` |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
@@ -187,6 +187,36 @@ Handlers always declare shared-drive support (`supportsAllDrives`,
 exposed. `create_shared_drive` defaults REST's required `requestId` to a
 random UUID so the operation stays an honest create.
 
+### Local file destinations (suite extension, #38)
+
+`export_file` is [`files.export`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export).
+REST returns the exported bytes as the response body. The MCP wire is JSON
+only, so the `savePath` input and the `SavedFile` output are a suite
+extension: the server writes the bytes to an absolute path, as the server
+process sees it, and returns a receipt in their place. It follows the
+`savePath` of Gmail's `download_attachment` and uses the same guard,
+`permittedFilePath()`: a path that reaches the suite's credentials is refused
+under any name, and with `GOOGLE_MCP_FILES_DIR` set the path must resolve
+inside that directory. A directory is refused too. All of that is checked
+before Drive is contacted, and the server writes only the resolved path.
+
+- **Inputs.** REST's `fileId` and `mimeType`, plus `savePath`. Drive decides
+  which files and formats it can export; the server makes no metadata call
+  first.
+- **Output.** `SavedFile`: the resolved `path`, the `mimeType` requested, and
+  the `size` in bytes written. No content is returned.
+- **Transfer.** The response is streamed to disk, never buffered whole, so the
+  25 MiB cap on inline content does not apply. Drive's own limit does: an
+  export is at most 10 MB, and Drive refuses a larger one.
+- **Completion.** The bytes go to a new file in the destination's directory
+  (`.google-mcp-<uuid>.part`), which is renamed over `savePath` when the
+  stream ends. Until then `savePath` holds what it held before, and a file
+  already there is replaced only by a whole export. A failed transfer
+  removes the new file and returns an error, never a receipt. A process
+  killed mid-transfer can leave the `.part` file behind.
+- **Annotations.** A read under the rubric, as `download_attachment` is: it
+  changes nothing in Drive, and repeating it replaces the same local file.
+
 ## The File projection
 
 The [GA File output](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata)
@@ -216,8 +246,8 @@ as follows.
 
 - **#38 media beyond the toolset's base64 boundary**: content updates
   beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
-  downloads for video and large blobs), resumable uploads, direct
-  `files.export`.
+  downloads for video and large blobs), and resumable uploads. Direct
+  `files.export` ships as `export_file`.
 - **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
   `channels.stop`; a stdio server has no natural place to receive push
   notifications.
@@ -234,9 +264,6 @@ as follows.
   read. Callers can reserve IDs via REST before a retryable write. Without
   a reservation, Drive assigns an ID during the write, so neither tool
   requires a separate allocation operation.
-- `files.export` as a standalone method: `download_file_content`'s
-  `exportMimeType` covers the format-choice path within the base64 boundary;
-  the rest rides with #38.
 - `files.listLabels` / `files.modifyLabels`: Workspace Labels administration,
   a taxonomy system of its own.
 - `files.generateCseToken`: client-side encryption (Workspace CSE deployments
