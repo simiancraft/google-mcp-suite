@@ -112,6 +112,14 @@ describe('emailAlias', () => {
       expect(() => emailAlias(email)).toThrow('memberEmail');
     }
   });
+
+  it('names the input the refused email came from', () => {
+    expect(() => emailAlias('sam')).toThrow('memberEmail must be a single email address.');
+    expect(() => emailAlias('sam', 'Each participants entry')).toThrow(
+      'Each participants entry must be a single email address.',
+    );
+    expect(emailAlias('sam@example.org', 'Each participants entry')).toBe('sam@example.org');
+  });
 });
 
 describe('membershipName', () => {
