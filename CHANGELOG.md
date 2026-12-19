@@ -1,3 +1,9 @@
+## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume ACL rule reads with syncToken ([8799586](https://github.com/simiancraft/google-mcp-suite/commit/879958607243429acea297a354d23190d0c23d78))
+
 ## [1.115.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.114.0...v1.115.0) (2026-12-19)
 
 ### Features
