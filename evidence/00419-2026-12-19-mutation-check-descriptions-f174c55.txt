@@ -1,0 +1,24 @@
+# description and hint mutation check at f174c559650dd512175f6c8391672a055f484e85
+# test command per mutant: bun test
+# baseline (no mutation): exit 0
+ 1. SURVIVED schema.ts  externalUserAllowed loses its confirmation sentence  [0 failing test(s)]
+ 2. SURVIVED schema.ts  historyOn loses its confirmation sentence  [0 failing test(s)]
+ 3. SURVIVED schema.ts  members no longer says to leave the caller out  [0 failing test(s)]
+ 4. killed   index.ts   the tool description loses its confirmation sentence (CAPABILITIES.md not regenerated)  [1 failing test(s)]
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries [0.19ms]
+ 5. SURVIVED index.ts   the tool description loses its confirmation sentence (CAPABILITIES.md regenerated)  [0 failing test(s)]
+ 6. killed   index.ts   idempotentHint flipped to true (which would let the server replay the call)  [1 failing test(s)]
+      (fail) chat operations > marks exactly the non-idempotent operations [0.13ms]
+ 7. killed   index.ts   readOnlyHint flipped to true (which would let the server replay the call)  [1 failing test(s)]
+      (fail) chat operations > marks exactly the read-only operations [0.16ms]
+ 8. killed   index.ts   destructiveHint flipped to true  [2 failing test(s)]
+      (fail) chat operations > marks exactly the destructive operations [0.12ms]
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries [3.35ms]
+ 9. killed   index.ts   openWorldHint flipped to true  [1 failing test(s)]
+      (fail) chat operations > marks exactly the open-world operations [0.12ms]
+10. killed   index.ts   source cites another tool's page  [2 failing test(s)]
+      (fail) chat operations > cites the matching reference page on every operation [0.12ms]
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries [0.11ms]
+
+# 6 killed, 4 survived, of 10
+# source restored: yes

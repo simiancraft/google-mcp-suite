@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "f174c559650dd512175f6c8391672a055f484e85",
+  "capture_method": "00419-2026-12-19-script-page-parity.py <hosted page text> <served definition>",
+  "content_hash": "sha256:f881796357449e582304ed8023afdb0b7142f2f7c25454b2a4d456ba58bfa3de"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/service.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "f174c559650dd512175f6c8391672a055f484e85",
+  "capture_method": "00419-2026-12-19-script-wire-probe.ts saved as proof/wire-probe.ts in a checkout of the commit, run with bun: an MCP client over the in-memory transport, the suite createServer with the Chat definition, the real @googleapis/chat client, and a loopback stand-in for the Chat API on 127.0.0.1:44419; no Google host contacted, no credential loaded",
+  "content_hash": "sha256:55ee5f443b2038610452f59267788e884cae9244a749a07972e529dad59afce9"
+}

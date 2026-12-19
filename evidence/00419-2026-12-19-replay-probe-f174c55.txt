@@ -1,0 +1,17 @@
+# head: f174c559650dd512175f6c8391672a055f484e85
+
+## credentials go stale on spaces.setup
+  stale client: spaces.setup
+  client builds: 2
+  isError: true
+  text: Error: invalid_grant (stale credentials, now reloaded from disk; retry create_conversation). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth proof-account itself; the person only approves the consent screen.
+## credentials go stale on spaces.patch, after spaces.setup succeeded
+  stale client: spaces.setup
+  stale client: spaces.patch
+  client builds: 1
+  isError: true
+  text: Error: Setting message history to HISTORY_ON failed after the conversation spaces/AAA was set up. It exists with its default history; do not create it again. Google said: invalid_grant
+
+# NOT REPLAYED in either case: spaces.setup ran once and the rebuilt client was never called
+# client builds: 2 when setup raised invalid_grant (the server reloaded the client and handed the retry back);
+#                1 when the patch raised it (the handler wraps that error, so the server does not see it as stale and does not reload)

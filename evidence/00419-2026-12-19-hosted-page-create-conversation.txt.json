@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts"
+  ],
+  "capture_commit": "f174c559650dd512175f6c8391672a055f484e85",
+  "capture_method": "curl of https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/create_conversation at 2026-12-19T16:07Z; the article element with tags stripped and entities decoded",
+  "content_hash": "sha256:4483b325d9ba369b53fcae314cc2c81dfeacb5ab4fa4de2b5b42623c1e3ff29e"
+}
