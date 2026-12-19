@@ -77,4 +77,37 @@ describe('get_message', () => {
     expect(result.attachments).toEqual([{ id: 'FILE', filename: 'a.png', mimeType: 'image/png' }]);
     expect(result.attachmentIds).toEqual(['FILE']);
   });
+
+  it('returns the stored body, not a text file with inline data that precedes it', async () => {
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        messages: {
+          get: async () => ({
+            data: {
+              id: 'M1',
+              payload: {
+                mimeType: 'multipart/mixed',
+                parts: [
+                  { mimeType: 'text/plain', filename: 'notes.txt', body: { data: b64('FILE') } },
+                  { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY' } },
+                ],
+              },
+            },
+          }),
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: b64('REAL BODY') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.attachments).toEqual([{ filename: 'notes.txt', mimeType: 'text/plain' }]);
+    expect(result.attachmentIds).toBeUndefined();
+  });
 });

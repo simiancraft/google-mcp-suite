@@ -85,65 +85,71 @@ function decodeBody(data?: string | null): string {
 
 type Bodies = { plain?: string; html?: string };
 
-/**
- * Walk the MIME tree collecting the first text/plain and first text/html parts.
- */
-function collectBodies(
-  part: gmail_v1.Schema$MessagePart | undefined,
-  acc: Bodies,
-  depth = 0,
-): void {
-  if (!part || depth > MAX_DEPTH) {
-    return;
-  }
-  if (part.body?.data) {
-    if (part.mimeType === 'text/plain' && acc.plain === undefined) {
-      acc.plain = decodeBody(part.body.data);
-    } else if (part.mimeType === 'text/html' && acc.html === undefined) {
-      acc.html = decodeBody(part.body.data);
-    }
-  }
-  for (const child of part.parts ?? []) {
-    collectBodies(child, acc, depth + 1);
-  }
-}
-
 /** A MIME part that is a file: it has a filename or an `attachment` disposition. */
 function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
   return !!part.filename || /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
 }
 
 /**
- * Collect the stored bodies: Gmail holds a large text body (about 1 MB and up,
- * observed live on 2026-12-19) apart from the payload, so its part carries an
- * `attachmentId` and no `data`. Only a part that would be the body counts: the
- * first text/plain and the first text/html outside any file part, and only
- * when no earlier part of that type has its data in place.
+ * Collect the text parts that can be a body, in tree order. A file part is
+ * never a body, and neither is anything inside one; the same holds for any
+ * other part Gmail holds apart from the payload. The body projection and the
+ * stored-body read both choose from this one list, so they cannot disagree.
  */
-function collectStoredBodies(
+function collectBodyParts(
   part: gmail_v1.Schema$MessagePart | undefined,
-  stored: gmail_v1.Schema$MessagePart[],
-  settled: Set<string>,
+  found: gmail_v1.Schema$MessagePart[],
   depth = 0,
 ): void {
   if (!part || depth > MAX_DEPTH || isFilePart(part)) {
     return;
   }
-  const type = part.mimeType;
-  if (type === 'text/plain' || type === 'text/html') {
-    if (!settled.has(type) && part.body?.data) {
-      settled.add(type);
-    } else if (!settled.has(type) && part.body?.attachmentId) {
-      settled.add(type);
-      stored.push(part);
-    }
+  if (part.mimeType === 'text/plain' || part.mimeType === 'text/html') {
+    found.push(part);
   } else if (part.body?.attachmentId) {
-    // Any other part held apart from the payload is a file; its subtree holds no body.
     return;
   }
   for (const child of part.parts ?? []) {
-    collectStoredBodies(child, stored, settled, depth + 1);
+    collectBodyParts(child, found, depth + 1);
   }
+}
+
+/** The first text/plain and the first text/html body part with data in place. */
+function collectBodies(part: gmail_v1.Schema$MessagePart | undefined, acc: Bodies): void {
+  const found: gmail_v1.Schema$MessagePart[] = [];
+  collectBodyParts(part, found);
+  for (const { mimeType, body } of found) {
+    if (!body?.data) {
+      continue;
+    }
+    if (mimeType === 'text/plain') {
+      acc.plain ??= decodeBody(body.data);
+    } else {
+      acc.html ??= decodeBody(body.data);
+    }
+  }
+}
+
+/**
+ * The stored bodies: Gmail holds a large text body (about 1 MB and up,
+ * observed live on 2026-12-19) apart from the payload, so its part carries an
+ * `attachmentId` and no `data`. Only a part that would be the body counts: the
+ * first text/plain and the first text/html body part, and only when no earlier
+ * part of that type has its data in place.
+ */
+function storedBodies(
+  payload: gmail_v1.Schema$MessagePart | undefined,
+): gmail_v1.Schema$MessagePart[] {
+  const found: gmail_v1.Schema$MessagePart[] = [];
+  collectBodyParts(payload, found);
+  const settled = new Set<unknown>();
+  return found.filter(({ mimeType, body }) => {
+    if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
+      return false;
+    }
+    settled.add(mimeType);
+    return !body.data;
+  });
 }
 
 /**
@@ -158,8 +164,7 @@ export async function messageWithStoredBodies(
   gmail: gmail_v1.Gmail,
   message: gmail_v1.Schema$Message,
 ): Promise<gmail_v1.Schema$Message> {
-  const stored: gmail_v1.Schema$MessagePart[] = [];
-  collectStoredBodies(message.payload, stored, new Set());
+  const stored = storedBodies(message.payload);
   if (!message.payload || !stored.length) {
     return message;
   }

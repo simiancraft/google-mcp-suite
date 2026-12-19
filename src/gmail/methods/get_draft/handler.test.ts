@@ -72,4 +72,42 @@ describe('get_draft', () => {
       htmlBody: '<p>Large HTML body</p>',
     });
   });
+
+  it('returns the stored body, not a text file with inline data that precedes it', async () => {
+    const b64 = (text: string) => Buffer.from(text).toString('base64url');
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        drafts: {
+          get: async () => ({
+            data: {
+              id: 'D1',
+              message: {
+                id: 'M1',
+                payload: {
+                  mimeType: 'multipart/mixed',
+                  parts: [
+                    { mimeType: 'text/plain', filename: 'notes.txt', body: { data: b64('FILE') } },
+                    { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY' } },
+                  ],
+                },
+              },
+            },
+          }),
+        },
+        messages: {
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: b64('REAL BODY') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { draftId: 'D1' }));
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.htmlBody).toBeUndefined();
+  });
 });

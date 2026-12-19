@@ -313,9 +313,15 @@ and return it as `plaintextBody` or `htmlBody`; it is not listed under
 `attachments` or `attachmentIds`. Only the part that is the body is read: the
 first of each type with no filename and no `attachment` disposition, so a
 message costs at most two extra requests. A stored body over 25 MiB is refused
-with an error. `get_thread`, `list_drafts`, and `forward` do not read stored
-bodies; there the part remains an attachment, readable with
-`download_attachment`.
+with an error. A file part is never the body, and neither is text inside one,
+even when its data is in place.
+
+`get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
+differ in what is left. `get_thread` lists the part under `attachments` and
+`attachmentIds`, so `download_attachment` can read it. A full `list_drafts`
+view omits the stored body and carries no attachment IDs; read that draft with
+`get_draft`. `forward` leaves the stored body out of the quoted original and
+sends it on as a file named `attachment`.
 
 `sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
 objects (`{ name?, address }`), not bare strings, so callers can act on the

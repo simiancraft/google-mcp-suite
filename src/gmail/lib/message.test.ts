@@ -385,6 +385,39 @@ describe('projectMessage body extraction', () => {
     expect(result.plaintextBody).toBe(body);
   });
 
+  it('never takes a body from a file part or from inside one', () => {
+    const body = (mimeType: string, text: string) => ({ mimeType, body: { data: b64(text) } });
+    const disposition = [{ name: 'Content-Disposition', value: 'attachment' }];
+    const files: gmail_v1.Schema$MessagePart[] = [
+      { ...body('text/plain', 'named file'), filename: 'notes.txt' },
+      { ...body('text/html', '<p>disposed file</p>'), headers: disposition },
+      { mimeType: 'multipart/mixed', filename: 'x.eml', parts: [body('text/plain', 'in file')] },
+      // A whole message held apart: the text inside is not this message's body.
+      {
+        mimeType: 'message/rfc822',
+        body: { attachmentId: 'WHOLE' },
+        parts: [body('text/html', '<p>in stored message</p>')],
+      },
+    ];
+    const filesOnly = projectMessage(withPayload({ mimeType: 'multipart/mixed', parts: files }));
+    expect(filesOnly.plaintextBody).toBeUndefined();
+    expect(filesOnly.htmlBody).toBeUndefined();
+
+    const message = withPayload({
+      mimeType: 'multipart/mixed',
+      parts: [...files, body('text/plain', 'the body'), body('text/html', '<p>the body</p>')],
+    });
+    const result = projectMessage(message);
+    expect(result.plaintextBody).toBe('the body');
+    expect(result.htmlBody).toBe('<p>the body</p>');
+    expect(result.attachments).toContainEqual({ filename: 'notes.txt', mimeType: 'text/plain' });
+    expect(result.attachmentIds).toEqual(['WHOLE']);
+    expect(projectDraft({ id: 'D1', message })).toMatchObject({
+      plaintextBody: 'the body',
+      htmlBody: '<p>the body</p>',
+    });
+  });
+
   it('handles a message with no payload', () => {
     const result = projectMessage({ id: 'M1' });
     expect(result.attachmentIds).toBeUndefined();
@@ -613,6 +646,27 @@ describe('stored bodies', () => {
     expect(calls.map(({ id }) => id)).toEqual(['FIRST']);
     expect(result.htmlBody).toBe('<p>first</p>');
     expect(result.attachmentIds).toEqual(['SECOND']);
+  });
+
+  it('puts the stored body ahead of a text file with inline data that precedes it', async () => {
+    const message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          { mimeType: 'text/plain', filename: 'notes.txt', body: { data: b64('FILE') } },
+          stored('text/plain', 'BODY'),
+        ],
+      },
+    };
+    const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
+    const read = await messageWithStoredBodies(gmail, message);
+    expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    const result = projectMessage(read);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.attachments).toEqual([{ filename: 'notes.txt', mimeType: 'text/plain' }]);
+    expect(result.attachmentIds).toBeUndefined();
+    expect(projectDraft({ id: 'D1', message: read }).plaintextBody).toBe('REAL BODY');
   });
 
   it('bounds the walk and the rebuild on a pathologically deep tree', async () => {
