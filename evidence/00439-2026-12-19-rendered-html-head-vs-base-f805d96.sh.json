@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "The script that produced 00439-2026-12-19-rendered-html-head-vs-base-f805d96.txt; stored so the capture can be re-run.",
+  "content_hash": "sha256:f46e8d0ea86289c4940c133575826e02e900a518cdcdf76c69b3f6be7ea10563"
+}

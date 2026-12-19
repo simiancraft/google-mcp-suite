@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "The script that produced 00439-2026-12-19-rendered-reworded-bullets-f805d96.txt; stored so the capture can be re-run.",
+  "content_hash": "sha256:7a70979034b5f34cae1baf35fa8544cd15e976c6de4c0980c94e9e543edfede0"
+}

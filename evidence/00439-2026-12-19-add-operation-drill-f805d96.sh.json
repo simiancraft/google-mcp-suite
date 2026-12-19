@@ -1,0 +1,43 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts",
+    "src/docs/tools/registry.ts",
+    "src/docs/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts",
+    "src/gmail/operations.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/drive/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "The script that produced 00439-2026-12-19-add-operation-drill-f805d96.txt; stored so the capture can be re-run.",
+  "content_hash": "sha256:11b019f49e998b8c14a7e5ecb5e4f415c8f85938743109ed581eb80fbc898778"
+}

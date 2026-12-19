@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "scripts/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "The seven run steps of the check job in .github/workflows/ci.yml at the capture commit, in order, in a clean detached checkout of the capture commit (bun 1.4.5, the version CI pins); then bun run capabilities.",
+  "content_hash": "sha256:ca6d7eea21f267b0a659d17592ad8f6eb80377236c8f28a81a20a587f5134530"
+}

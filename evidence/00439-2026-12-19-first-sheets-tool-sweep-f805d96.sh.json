@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "docs",
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "*.md (every tracked Markdown file except CHANGELOG.md)",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/instructions.ts",
+    "src/lib/instructions.ts",
+    "src/lib/capabilities.ts",
+    "src/suite/dispatch.ts",
+    "src/*/service.ts",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "The script that produced 00439-2026-12-19-first-sheets-tool-sweep-f805d96.txt; stored so the capture can be re-run.",
+  "content_hash": "sha256:52c0301737698945913a3d7101eabfca5cf14714ad230d43e792cb9694ee1b99"
+}

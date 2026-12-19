@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "docs",
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "*.md (every tracked Markdown file except CHANGELOG.md)",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/instructions.ts",
+    "src/lib/instructions.ts",
+    "src/lib/capabilities.ts",
+    "src/suite/dispatch.ts",
+    "src/*/service.ts",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "first-sheets-tool-sweep script (stored beside this log) in a scratch checkout of the capture commit, bun 1.4.5: the sweep at the head as committed, then with one entry in the Sheets tool registry after bun run capabilities; the tree restored at the end.",
+  "content_hash": "sha256:64ab31ca57f5b5c07edd586710fb5ab0ea2a8d0883bc28fdd2749fc58ae129d3"
+}

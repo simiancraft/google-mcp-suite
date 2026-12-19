@@ -1,0 +1,26 @@
+# npm packlist and size at the head, against the limits in scripts/packlist.ts
+# head: f805d9672b609588b3bd40716a47a90ce64aa4fa
+# bun: 1.4.5; npm: 9.2.0
+# date: 2026-12-19T20:13:24Z
+# dist/ built at the head with bun run build; npm pack --dry-run writes no tarball and publishes nothing
+
+$ grep -nE 'const max(Files|Bytes)' scripts/packlist.ts
+10:const maxFiles = 6800;
+11:const maxBytes = 11_900_000;
+
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+[exit 0]
+
+$ npm pack --dry-run --json (summarized)
+entryCount: 5559 of a limit of 6800
+unpackedSize: 9792756 bytes of a limit of 11900000
+files this branch adds to the package (dist/suite/counts.* and dist/suite/write-counts.*): 8 files, 10021 bytes
+   dist/suite/counts.d.ts 846
+   dist/suite/counts.d.ts.map 447
+   dist/suite/counts.js 2463
+   dist/suite/counts.js.map 4660
+   dist/suite/write-counts.d.ts 53
+   dist/suite/write-counts.d.ts.map 111
+   dist/suite/write-counts.js 522
+   dist/suite/write-counts.js.map 919

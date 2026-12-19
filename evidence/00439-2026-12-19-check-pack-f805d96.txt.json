@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "packaging"
+  ],
+  "covered_paths": [
+    "scripts/packlist.ts",
+    "scripts/check-pack.ts",
+    "tsconfig.build.json",
+    "package.json",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "bun run build, bun run check:pack, then npm pack --dry-run --json summarized, in a scratch checkout of the capture commit (bun 1.4.5).",
+  "content_hash": "sha256:1ebd02a9d8202201761883ab53b95d3124d8b12222809c896547ad0caeed21e2"
+}

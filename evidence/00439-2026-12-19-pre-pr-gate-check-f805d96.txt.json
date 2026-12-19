@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "scripts/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json"
+  ],
+  "capture_commit": "f805d9672b609588b3bd40716a47a90ce64aa4fa",
+  "capture_method": "bun install --frozen-lockfile, then bun run check, in a checkout of the capture commit with a clean tree (bun 1.4.4).",
+  "content_hash": "sha256:aa81a6882561256ae61bcd98bf22a74b4ffcc3331bf332bba852b3103b37a245"
+}
