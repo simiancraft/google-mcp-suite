@@ -1,0 +1,45 @@
+
+## Input (SearchConversationsRequest)
+wire name             hosted page                 served                      verdict
+spaceNameQuery        string                      string                      same
+pageSize              integer                     integer                     same
+pageToken             string                      string                      same
+participants          array of string             array of string             same
+discoverableSpaces    boolean                     boolean                     same
+pendingInvites        boolean                     boolean                     same
+field order: same
+required inputs served: [] (the page marks every input Optional)
+unknown input keys rejected (additionalProperties false): True
+
+## Output (SearchConversationsResponse)
+wire name             hosted page                 served                      verdict
+conversations         array of object (Conversation)array of object (Conversation)same
+nextPageToken         string                      string                      same
+field order: same
+
+## Output (Conversation)
+wire name             hosted page                 served                      verdict
+conversationId        string                      string                      same
+displayName           string                      string                      same
+conversationType      enum (ConversationType)     enum (ConversationType)     same
+lastActiveTimestamp   string                      string                      same
+field order: same
+
+## Tool annotations
+hosted page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌
+readOnlyHint      hosted True   served True   same
+destructiveHint   hosted False  served False  same
+idempotentHint    hosted True   served True   same
+openWorldHint     hosted False  served False  same
+annotation keys served beyond the four: []
+
+## Name and citation
+wire name: search_conversations
+source: https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_conversations (the hosted page)
+
+## KNOWN difference (reported, not counted)
+ConversationType on the page: ['CONVERSATION_TYPE_UNSPECIFIED', 'NAMED_SPACE', 'GROUP_CHAT', 'DIRECT_MESSAGE']
+ConversationType served:      ['NAMED_SPACE', 'GROUP_CHAT', 'DIRECT_MESSAGE']
+on the page but not served: ['CONVERSATION_TYPE_UNSPECIFIED']; served but not on the page: []
+
+# PARITY HOLDS (one known difference above)

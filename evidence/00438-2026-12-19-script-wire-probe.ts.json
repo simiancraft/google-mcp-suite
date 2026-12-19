@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "hand-written capture script; run as proof/wire-probe.ts from the repository root",
+  "content_hash": "sha256:f305d3a0b73d4b34f2ddab19dea3cc2346d92897111ad5a63259f284be368904"
+}

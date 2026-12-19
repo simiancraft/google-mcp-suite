@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/schema.ts",
+    "src/chat/tools/search_conversations/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "written by script-wire-probe.ts from the tools/list response (first argument is the output path)",
+  "content_hash": "sha256:355f68ba73c61eda214b19a556c6bbefb52474c78cf12c0fd304bbb011fc3b45"
+}

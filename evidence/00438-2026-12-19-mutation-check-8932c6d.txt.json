@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/handler.ts",
+    "src/chat/lib/conversation.ts",
+    "src/chat/tools/search_conversations/handler.test.ts",
+    "src/chat/lib/conversation.test.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "python3 script-mutants.py <throwaway checkout>: 34 single mutations, bun test src/chat after each, source restored after each",
+  "content_hash": "sha256:5e2a15d673654dfffa852cc2b0105ab604f14315d1bdfaa901ab9caa69725234"
+}

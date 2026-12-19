@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/schema.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "hand-written capture script",
+  "content_hash": "sha256:a88751d0b8f59942ebaa76f01780e7349014944d8a976eaeb43b9fd83b8d01fa"
+}

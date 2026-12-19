@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "hand-written capture script",
+  "content_hash": "sha256:adafc2845a915a9471f82d5b80f24198b6c6d9588b9557a7d0b157e5a6a2dd75"
+}

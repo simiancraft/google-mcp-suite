@@ -1,0 +1,181 @@
+# stand-in Chat API on 127.0.0.1:44418; no Google host is contacted and no credential is loaded
+
+## tools/list
+  ok   search_conversations is served
+  ok   tool count served by the Chat definition
+  wrote the served definition to tool-definition.json
+
+## named spaces, no arguments
+  arguments: {}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"20"}
+  result: {"conversations":[{"conversationId":"spaces/AAA","displayName":"Q4 Launch Team","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-01T10:00:00Z"},{"conversationId":"spaces/BBB","displayName":"Lunch","conversationType":"NAMED_SPACE"},{"conversationId":"spaces/CCC","displayName":"prelaunch","conversationType":"NAMED_SPACE"}],"nextPageToken":"named-page-2"}
+  ok   one spaces.list for SPACE at the default page size
+  ok   every named space on the page
+  ok   projection under the hosted names, createTime not leaked
+  ok   Google's token returned unchanged
+
+## named spaces, interior case-insensitive match
+  arguments: {"spaceNameQuery":"LAUNCH"}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"20"}
+  result: {"conversations":[{"conversationId":"spaces/AAA","displayName":"Q4 Launch Team","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-01T10:00:00Z"},{"conversationId":"spaces/CCC","displayName":"prelaunch","conversationType":"NAMED_SPACE"}],"nextPageToken":"named-page-2"}
+  ok   the query is not sent to Google
+  ok   interior and case-insensitive matches only
+
+## named spaces, second page
+  arguments: {"spaceNameQuery":"LAUNCH","pageToken":"named-page-2"}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"20","pageToken":"named-page-2"}
+  result: {"conversations":[{"conversationId":"spaces/DDD","displayName":"Launch retro","conversationType":"NAMED_SPACE"}]}
+  ok   the token goes to Google as given
+  ok   second page match
+  ok   no token on the last page
+
+## named spaces, a page the filter empties still continues
+  arguments: {"spaceNameQuery":"zzz"}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"20"}
+  result: {"conversations":[],"nextPageToken":"named-page-2"}
+  ok   empty page
+  ok   continuation token survives the empty page
+
+## page size above the maximum
+  arguments: {"pageSize":5000}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"1000"}
+  result: {"conversations":[{"conversationId":"spaces/AAA","displayName":"Q4 Launch Team","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-01T10:00:00Z"},{"conversationId":"spaces/BBB","displayName":"Lunch","conversationType":"NAMED_SPACE"},{"conversationId":"spaces/CCC","displayName":"prelaunch","conversationType":"NAMED_SPACE"}],"nextPageToken":"named-page-2"}
+  ok   capped at 1000 on the wire
+
+## page size zero
+  arguments: {"pageSize":0}
+  http: GET /v1/spaces {"filter":"spaceType = \"SPACE\"","pageSize":"20"}
+  result: {"conversations":[{"conversationId":"spaces/AAA","displayName":"Q4 Launch Team","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-01T10:00:00Z"},{"conversationId":"spaces/BBB","displayName":"Lunch","conversationType":"NAMED_SPACE"},{"conversationId":"spaces/CCC","displayName":"prelaunch","conversationType":"NAMED_SPACE"}],"nextPageToken":"named-page-2"}
+  ok   zero becomes the default 20
+
+## one participant: direct message hit
+  arguments: {"participants":["Sam@Example.org"]}
+  http: GET /v1/spaces:findDirectMessage {"name":"users/sam@example.org"}
+  result: {"conversations":[{"conversationId":"spaces/DM1","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}]}
+  ok   one findDirectMessage by lowercased email alias, nothing else
+  ok   the direct message, with no display name
+
+## one participant: HTTP 404 from the real client is a miss, not an error
+  arguments: {"participants":["nobody@example.org"]}
+  http: GET /v1/spaces:findDirectMessage {"name":"users/nobody@example.org"}
+  result: {"conversations":[]}
+  ok   exactly one request, no fallback listing
+  ok   not an error
+  ok   empty result
+
+## one participant: HTTP 403 propagates
+  arguments: {"participants":["denied@example.org"]}
+  http: GET /v1/spaces:findDirectMessage {"name":"users/denied@example.org"}
+  error: Error: Permission denied (stand-in).
+  ok   exactly one request
+  ok   surfaced as an error
+
+## one participant with a name query that the stored name cannot match
+  arguments: {"participants":["sam@example.org"],"spaceNameQuery":"sam"}
+  http: GET /v1/spaces:findDirectMessage {"name":"users/sam@example.org"}
+  result: {"conversations":[]}
+  ok   direct message filtered out by its empty stored name
+
+## several participants: group chats holding all of them
+  arguments: {"participants":["sam@example.org","KIM@example.org"]}
+  http: GET /v1/spaces {"filter":"spaceType = \"GROUP_CHAT\"","pageSize":"20"}
+  http: GET /v1/spaces/G1/members {"filter":"member.type = \"HUMAN\"","pageSize":"1000"}
+  http: GET /v1/spaces/G1/members {"filter":"member.type = \"HUMAN\"","pageSize":"1000","pageToken":"g1-page-2"}
+  http: GET /v1/spaces/G2/members {"filter":"member.type = \"HUMAN\"","pageSize":"1000"}
+  http: GET /v1/spaces/G3/members {"filter":"member.type = \"HUMAN\"","pageSize":"1000"}
+  result: {"conversations":[{"conversationId":"spaces/G1","conversationType":"GROUP_CHAT","lastActiveTimestamp":"2026-12-02T09:00:00Z"},{"conversationId":"spaces/G3","conversationType":"GROUP_CHAT"}],"nextPageToken":"group-page-2"}
+  ok   GROUP_CHAT listing, then HUMAN membership pages, in order
+  ok   G1 (found across two pages) and G3 (extras, mixed case); G2 (kim only invited) excluded
+  ok   G1 membership paging stopped once both were seen (g1-page-3 never requested)
+  ok   Google's listing token returned
+
+## several participants with a name query
+  arguments: {"participants":["sam@example.org","kim@example.org"],"spaceNameQuery":"budget"}
+  http: GET /v1/spaces {"filter":"spaceType = \"GROUP_CHAT\"","pageSize":"20"}
+  http: GET /v1/spaces/G2/members {"filter":"member.type = \"HUMAN\"","pageSize":"1000"}
+  result: {"conversations":[],"nextPageToken":"group-page-2"}
+  ok   membership is read only for the group chat whose name passes
+  ok   no match (kim is only invited to it)
+
+## refusal: discoverableSpaces alone
+  arguments: {"discoverableSpaces":true}
+  http: (no request)
+  error: Error: discoverableSpaces is not supported: the Chat REST API gives a user no listing of organization spaces they have not joined. Omit it to search the conversations the account has joined.
+  ok   refused
+  ok   message names the reason ("discoverableSpaces is not supported")
+  ok   no request reached the stand-in
+
+## refusal: pendingInvites alone
+  arguments: {"pendingInvites":true}
+  http: (no request)
+  error: Error: pendingInvites is not supported: the Chat REST API has no listing of the caller's pending invitations. Omit it to search the conversations the account has joined.
+  ok   refused
+  ok   message names the reason ("pendingInvites is not supported")
+  ok   no request reached the stand-in
+
+## refusal: both development modes
+  arguments: {"discoverableSpaces":true,"pendingInvites":true}
+  http: (no request)
+  error: Error: discoverableSpaces and pendingInvites are mutually exclusive.
+  ok   refused
+  ok   message names the reason ("mutually exclusive")
+  ok   no request reached the stand-in
+
+## refusal: discoverableSpaces with participants
+  arguments: {"discoverableSpaces":true,"participants":["sam@example.org"]}
+  http: (no request)
+  error: Error: discoverableSpaces and participants are mutually exclusive.
+  ok   refused
+  ok   message names the reason ("discoverableSpaces and participants are mutually exclusive")
+  ok   no request reached the stand-in
+
+## refusal: pendingInvites with participants
+  arguments: {"pendingInvites":true,"participants":["sam@example.org"]}
+  http: (no request)
+  error: Error: pendingInvites and participants are mutually exclusive.
+  ok   refused
+  ok   message names the reason ("pendingInvites and participants are mutually exclusive")
+  ok   no request reached the stand-in
+
+## refusal: a participant that is not one email address
+  arguments: {"participants":["users/123"]}
+  http: (no request)
+  error: Error: Each participants entry must be a single email address.
+  ok   refused
+  ok   message names the reason ("Each participants entry must be a single email address.")
+  ok   no request reached the stand-in
+
+## refusal: a page token with one participant
+  arguments: {"participants":["sam@example.org"],"pageToken":"x"}
+  http: (no request)
+  error: Error: pageToken is not valid with a single participant: a direct message lookup has one page.
+  ok   refused
+  ok   message names the reason ("pageToken is not valid with a single participant")
+  ok   no request reached the stand-in
+
+## refusal: an unknown input key
+  arguments: {"query":"launch"}
+  http: (no request)
+  error: Error: Invalid arguments for search_conversations:
+✖ Unrecognized key: "query"
+  ok   refused
+  ok   message names the reason ("Invalid arguments for search_conversations")
+  ok   no request reached the stand-in
+
+## refusal: a wrongly typed field
+  arguments: {"participants":"sam@example.org"}
+  http: (no request)
+  error: Error: Invalid arguments for search_conversations:
+✖ Invalid input: expected array, received string
+  → at participants
+  ok   refused
+  ok   message names the reason ("Invalid arguments for search_conversations")
+  ok   no request reached the stand-in
+
+## across every request in this run
+  ok   only spaces.list, spaces.findDirectMessage, and spaces.members.list were called
+  ok   query keys ever sent (no useAdminAccess, showInvited, or showGroups)
+  ok   every request was a GET
+  requests observed: 17
+
+# ALL CHECKS PASSED

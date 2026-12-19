@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/handler.ts",
+    "src/chat/lib/conversation.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "hand-written capture script",
+  "content_hash": "sha256:2ac8dbdf181d8a8ef6340f6c38b9d7680ec97285c688705d50df76f060232b7a"
+}

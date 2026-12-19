@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/schema.ts",
+    "src/chat/tools/search_conversations/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "python3 script-page-parity.py hosted-page-search-conversations.txt served-tool-definition-8932c6d.json",
+  "content_hash": "sha256:db4a406c1e22b0b34ae49425f648212a642b282ad4fe5308a684344804b7b088"
+}

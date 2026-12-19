@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "8932c6deee7ae0633e64fbe89a55f17a6a3fc441",
+  "capture_method": "script-focused.sh <checkout>: bun test on the five touched test paths, then bun run capabilities and git diff --exit-code",
+  "content_hash": "sha256:e6f1a7f54ba24e80b6309d35b377309fa7c67bd57379a2204167881a98fd6333"
+}
