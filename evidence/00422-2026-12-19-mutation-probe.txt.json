@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/lib/upload.test.ts",
+    "src/drive/methods/create_file_from_path/handler.test.ts"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "seven single-line mutants of src/drive/lib/upload.ts in a throwaway checkout, each run through bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path",
+  "content_hash": "sha256:d3f7855bfa081a68b1ef5332f14544adcc5c199afa2b76e337fa251c417ffaf3"
+}

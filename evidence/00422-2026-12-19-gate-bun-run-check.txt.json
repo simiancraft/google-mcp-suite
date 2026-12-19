@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "gate",
+    "test",
+    "coverage",
+    "lint",
+    "build"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "bun run check at the lane head after bun install --frozen-lockfile; full output with exit code",
+  "content_hash": "sha256:ff0597053d428d2d0cbfa246f01dffb8b783571a6b5fbdc937e8046ba3385e9f"
+}

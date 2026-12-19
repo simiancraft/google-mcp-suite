@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire",
+    "fault-injection",
+    "drive"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "node 00422-2026-12-19-live-fault-injection.mjs <worktree> <workdir>: the built handler against real Drive upload sessions, with interruptions injected at the request transport",
+  "content_hash": "sha256:6a05882f4743f1a80c3aadfa8d46d57209eba8a0bda106fe63e1bac4cb45fd0c"
+}

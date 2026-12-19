@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "the script that produced 00422-2026-12-19-live-fault-injection.txt",
+  "content_hash": "sha256:50bd912cd3be0facc9a98ce7324f1fbe9673a109703fcfbe376cd84936051ded"
+}

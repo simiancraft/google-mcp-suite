@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "ci"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "each step of .github/workflows/ci.yml job check, in order: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip; then bun test src/drive",
+  "content_hash": "sha256:abd92a792e282ad83b94f64888f52fd23de1f7a279fae13e0e2881f1c69e7eea"
+}

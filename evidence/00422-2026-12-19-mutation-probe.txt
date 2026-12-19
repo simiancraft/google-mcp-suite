@@ -1,0 +1,76 @@
+# Mutation probe of the create_file_from_path tests
+base: 9ef9929b3a9eb8409ccca83a64554340bcaf10da; each mutant changes one line of src/drive/lib/upload.ts in a throwaway checkout, then runs
+  bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path
+A mutant the tests fail is KILLED; one they pass SURVIVED.
+
+## Unmutated
+ 33 pass
+ 0 fail
+ 101 expect() calls
+Ran 33 tests across 2 files. [50.00ms]
+
+## Mutant: resume from the byte sent, not the byte Drive acknowledged
+-      offset = next;
++      offset = offset + length;
+(fail) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.64ms]
+(fail) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.58ms]
+(fail) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.54ms]
+ 30 pass
+ 3 fail
+exit 1 => KILLED
+
+## Mutant: open the path as given, skipping the guard
+-  const file = await open(await permittedFilePath(upload.path), 'r');
++  const file = await open(upload.path, 'r');
+(fail) resumableUpload > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.29ms]
+(fail) resumableUpload > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [0.22ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.27ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [0.30ms]
+ 29 pass
+ 4 fail
+exit 1 => KILLED
+
+## Mutant: accept anything that opens, not only a regular file
+-    if (!stats.isFile()) {
++    if (false) {
+(fail) resumableUpload > refuses the path before contacting Drive > when it is not a regular file, or does not exist [0.44ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it is a directory [0.41ms]
+ 31 pass
+ 2 fail
+exit 1 => KILLED
+
+## Mutant: treat a 4xx on the session as retryable
+-    if (response === undefined || response.status >= 500) {
++    if (response === undefined || response.status >= 400) {
+(fail) resumableUpload > fails when the session expired, reporting no file [0.57ms]
+(fail) resumableUpload > fails on any 4xx to a chunk without sending more [0.40ms]
+(fail) create_file_from_path > reports no file when Drive ends the session [31006.37ms]
+ 30 pass
+ 3 fail
+exit 1 => KILLED
+
+## Mutant: accept any session URI host
+-  if (uri?.protocol !== 'https:' || !uri.hostname.endsWith('.googleapis.com')) {
++  if (uri?.protocol !== 'https:') {
+(fail) resumableUpload > sends nothing to a session URI that is missing or not Google over HTTPS [1.23ms]
+ 32 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: never give up on a stalled upload
+-    if (stalls >= MAX_STALLS) {
++    if (stalls >= MAX_STALLS * 1000) {
+(fail) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [8.25ms]
+ 32 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: propagate nothing: swallow errors that carry a response
+-    if ((error as { response?: unknown }).response !== undefined) throw error;
++    
+(fail) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.59ms]
+ 32 pass
+ 1 fail
+exit 1 => KILLED
+
+## Result: 7 mutants, 7 killed, 0 survived

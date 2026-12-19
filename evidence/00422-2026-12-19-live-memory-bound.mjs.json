@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "the script that produced 00422-2026-12-19-live-memory-bound.txt",
+  "content_hash": "sha256:5a747724913efc3730c0aa2d7ab0290d25cd3b5bfc443f7ccabc853bfff92ec3"
+}
