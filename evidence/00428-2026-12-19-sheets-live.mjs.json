@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "live",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/filters.ts",
+    "src/sheets/lib/grid.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "hand-written driver: starts the stdio Sheets and Drive servers built from the head, bound to the test account, and drives them over MCP tools/list and tools/call against one disposable spreadsheet it creates and deletes",
+  "content_hash": "sha256:c44d6dc64e96785f93c0c7353bc8b9ece1226ac85ed4b251bc9ed2e4edacba51"
+}

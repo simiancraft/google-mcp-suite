@@ -1,0 +1,64 @@
+head: e5bd5f0bffdafbaa9da353d4999e6e46087db23d   bun: 1.4.4   date: 2026-12-19T14:49:54Z
+
+===== $ bun test src/sheets src/suite/counts.test.ts =====
+(pass) sheets operations > treats retrieved discussions like cell values in the served instructions [0.02ms]
+(pass) sheets operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) sheets operations > every operation has a description, a schema, and a handler [0.08ms]
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [28.68ms]
+(pass) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) sheets operations > cites the matching reference page on every operation [0.11ms]
+(pass) sheets operations > annotates every operation with the four MCP hints, explicitly [0.06ms]
+(pass) sheets operations > marks exactly the read-only operations [0.07ms]
+(pass) sheets operations > marks exactly the non-idempotent operations [0.05ms]
+(pass) sheets operations > marks exactly the destructive operations [0.03ms]
+(pass) sheets operations > marks exactly the open-world operations [0.03ms]
+(pass) sheets operations > CAPABILITIES.md is the current render of these registries [0.32ms]
+(pass) front-door operation counts > README totals match the registries [0.04ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.20ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.03ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.05ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count [0.01ms]
+src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts:
+(pass) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [0.38ms]
+(pass) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.10ms]
+(pass) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.50ms]
+(pass) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.07ms]
+(pass) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.04ms]
+(pass) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.43ms]
+(pass) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.06ms]
+ 334 pass
+ 0 fail
+ 1746 expect() calls
+Ran 334 tests across 96 files. [259.00ms]
+===== exit 0 =====
+
+===== $ bun test src/sheets/methods/get_spreadsheet_by_data_filter --coverage (rows for the new files) =====
+src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts:
+(pass) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [3.51ms]
+(pass) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.21ms]
+(pass) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [2.88ms]
+(pass) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.12ms]
+(pass) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.07ms]
+(pass) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.41ms]
+(pass) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.07ms]
+File                                                          | % Funcs | % Lines | Uncovered Line #s
+ src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts |  100.00 |  100.00 | 
+ src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts  |  100.00 |  100.00 | 
+ 7 pass
+ 0 fail
+
+===== base 355f3ca: the operation does not exist =====
+$ git grep -c get_spreadsheet_by_data_filter 355f3ca -- src
+exit 1 (1 means no match)
+$ git grep -c get_spreadsheet_by_data_filter HEAD -- src
+HEAD:src/sheets/CAPABILITIES.md:1
+HEAD:src/sheets/COVERAGE.md:6
+HEAD:src/sheets/README.md:1
+HEAD:src/sheets/instructions.ts:1
+HEAD:src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts:1
+HEAD:src/sheets/methods/get_spreadsheet_by_data_filter/index.ts:1
+HEAD:src/sheets/methods/registry.ts:2
+HEAD:src/sheets/operations.test.ts:1

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/methods/registry.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts; bun test <operation folder> --coverage; git grep of the operation name at the base and the head; output filtered to the lines that name the operation, the surface pins, and the totals",
+  "content_hash": "sha256:d75305f787c4b2c1ce5671d90d32f8c38c7c231cec155f75db8925f80b885e2d"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/Spreadsheet.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "node live-control-key-order.mjs <built checkout of the head>",
+  "content_hash": "sha256:54807a07ddc034bb3de536d92b2a34cf698377c4386c1e11f20b012d96895255"
+}

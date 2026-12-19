@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/suite/counts.test.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "negative-controls.sh run in a disposable detached checkout of the head",
+  "content_hash": "sha256:99740e09035b8f5fc4cda194db3a54d054153adf78b08679edf6cbc39b9f2a87"
+}

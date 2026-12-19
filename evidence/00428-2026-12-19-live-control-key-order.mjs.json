@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/Spreadsheet.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "hand-written script: shows that the projection and its schema-parsed form order sheet keys differently, so a string comparison of the two fails when merges are present",
+  "content_hash": "sha256:be8567f9e92abb33db376ee2d94ab518db204ab4c42f85273425ca8fda3ade3c"
+}

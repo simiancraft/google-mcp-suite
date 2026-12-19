@@ -1,0 +1,8 @@
+merges present: false
+  projection sheet keys: ["sheetId","title","index","sheetType","gridProperties","hidden","tabColorStyle","data","basicFilter","filterViews","protectedRanges","conditionalFormats","bandedRanges","rowGroups","columnGroups","slicers","drawings","embeddedImages","merges"]
+  parsed sheet keys:     ["sheetId","title","index","sheetType","gridProperties","hidden","tabColorStyle","basicFilter","filterViews","protectedRanges","conditionalFormats","bandedRanges","rowGroups","columnGroups","slicers","drawings","embeddedImages","merges","data"]
+  equal as strings: true  equal as values: true
+merges present: true
+  projection sheet keys: ["sheetId","title","index","sheetType","gridProperties","hidden","tabColorStyle","data","basicFilter","filterViews","protectedRanges","conditionalFormats","bandedRanges","rowGroups","columnGroups","slicers","drawings","embeddedImages","merges"]
+  parsed sheet keys:     ["sheetId","title","index","sheetType","gridProperties","hidden","tabColorStyle","basicFilter","filterViews","protectedRanges","conditionalFormats","bandedRanges","rowGroups","columnGroups","slicers","drawings","embeddedImages","merges","data"]
+  equal as strings: false  equal as values: true

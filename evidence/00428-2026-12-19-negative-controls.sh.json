@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "hand-written script: 22 single-point mutations of the handler, schema, definition, and registry, each followed by the operation, surface, and count tests",
+  "content_hash": "sha256:433e74c0481b7c452434ddac68458f3e559a4e36145e4e0ce6646c81dca365e3"
+}

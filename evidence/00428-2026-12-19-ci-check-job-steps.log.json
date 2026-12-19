@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/",
+    "package.json",
+    "bunfig.toml"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "ci-check-job-steps.sh run from the root of a clean detached checkout of the head (bun 1.4.4; ci.yml pins 1.4.5)",
+  "content_hash": "sha256:0eb86af069b64512a8c4632fa9be0a607f45056aaaba517bec400ce293a23399"
+}

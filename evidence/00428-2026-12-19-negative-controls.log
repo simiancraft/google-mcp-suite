@@ -1,0 +1,268 @@
+head: e5bd5f0bffdafbaa9da353d4999e6e46087db23d   bun: 1.4.4   date: 2026-12-19T14:49:31Z
+tests run per control: src/sheets/methods/get_spreadsheet_by_data_filter, src/sheets/operations.test.ts, src/sheets/service.test.ts, src/suite/counts.test.ts
+
+===== baseline: the head, unmutated =====
+ 30 pass
+ 0 fail
+
+===== mutation: send no fields mask =====
+ 1 file changed, 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.25ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.46ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.95ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.25ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.46ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.95ms]
+ 27 pass
+ 3 fail
+
+===== mutation: mask never selects the grid =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [1.11ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [1.11ms]
+ 29 pass
+ 1 fail
+
+===== mutation: mask always selects the grid =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.16ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.45ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.16ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.45ms]
+ 28 pass
+ 2 fail
+
+===== mutation: mask selects comments =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.19ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.46ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.92ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.19ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.46ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.92ms]
+ 27 pass
+ 3 fail
+
+===== mutation: do not send spreadsheetId =====
+ 1 file changed, 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.20ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.44ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.88ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.20ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.44ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.88ms]
+ 27 pass
+ 3 fail
+
+===== mutation: send the filters without the converter (no one-selector refusal) =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).rejects.toThrow(expected)
+(fail) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.14ms]
+(fail) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.14ms]
+ 29 pass
+ 1 fail
+
+===== mutation: send only the first filter =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.93ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.93ms]
+ 29 pass
+ 1 fail
+
+===== mutation: do not forward includeGridData in the body =====
+ 1 file changed, 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.29ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.83ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.29ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.83ms]
+ 28 pass
+ 2 fail
+
+===== mutation: always send includeGridData true in the body =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.17ms]
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.47ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.17ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.47ms]
+ 28 pass
+ 2 fail
+
+===== mutation: send the normalized boolean in the body (false when omitted) =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.26ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.26ms]
+ 29 pass
+ 1 fail
+
+===== mutation: treat any defined includeGridData as on =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.50ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.50ms]
+ 29 pass
+ 1 fail
+
+===== mutation: project cells whether or not they were requested =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.54ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [3.98ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.54ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [3.98ms]
+ 28 pass
+ 2 fail
+
+===== mutation: never project cells =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.75ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.14ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.75ms]
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.14ms]
+ 28 pass
+ 2 fail
+
+===== mutation: project comments =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.31ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [2.33ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.89ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.16ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.09ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.31ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [2.33ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.89ms]
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.16ms]
+(fail) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.09ms]
+ 25 pass
+ 5 fail
+
+===== mutation: schema: allow an empty dataFilters list =====
+ 1 file changed, 1 deletion(-)
+error: expect(received).toThrow()
+(fail) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.13ms]
+(fail) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.13ms]
+ 29 pass
+ 1 fail
+
+===== mutation: schema: accept unknown inputs (not strict) =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [25.04ms]
+error: expect(received).toThrow()
+(fail) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.47ms]
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [25.04ms]
+(fail) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.47ms]
+ 28 pass
+ 2 fail
+
+===== mutation: schema: return the plain Spreadsheet, not the readout =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.91ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.54ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [1.05ms]
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.12ms]
+(fail) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [1.91ms]
+(fail) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.54ms]
+(fail) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [1.05ms]
+(fail) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.12ms]
+ 26 pass
+ 4 fail
+
+===== mutation: index: not read-only =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > marks exactly the read-only operations [0.22ms]
+(fail) sheets operations > marks exactly the read-only operations [0.22ms]
+ 29 pass
+ 1 fail
+
+===== mutation: index: destructive =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > marks exactly the destructive operations [0.19ms]
+error: expect(received).toBe(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.51ms]
+(fail) sheets operations > marks exactly the destructive operations [0.19ms]
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.51ms]
+ 28 pass
+ 2 fail
+
+===== mutation: index: open-world =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > marks exactly the open-world operations [0.17ms]
+(fail) sheets operations > marks exactly the open-world operations [0.17ms]
+ 29 pass
+ 1 fail
+
+===== mutation: index: source off the REST reference =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toStartWith(expected)
+(fail) sheets operations > cites the matching reference page on every operation [0.16ms]
+error: expect(received).toBe(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.49ms]
+(fail) sheets operations > cites the matching reference page on every operation [0.16ms]
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.49ms]
+ 28 pass
+ 2 fail
+
+===== mutation: registry: operation not registered =====
+ 1 file changed, 1 deletion(-)
+error: expect(received).toHaveLength(expected)
+(fail) sheets operations > exposes the full surface (pinned counts) [0.14ms]
+error: expect(received).toHaveProperty(path)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.29ms]
+error: expect(received).toEqual(expected)
+(fail) sheets operations > marks exactly the read-only operations [0.18ms]
+error: expect(received).toBe(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.53ms]
+error: expect(received).toContain(expected)
+(fail) front-door operation counts > README totals match the registries [0.19ms]
+error: expect(received).toEqual(expected)
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.20ms]
+error: expect(received).toContain(expected)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.12ms]
+error: expect(received).toBe(expected)
+(fail) service README operation counts > sheets capabilities match the registry count [0.02ms]
+(fail) sheets operations > exposes the full surface (pinned counts) [0.14ms]
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.29ms]
+(fail) sheets operations > marks exactly the read-only operations [0.18ms]
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.53ms]
+(fail) front-door operation counts > README totals match the registries [0.19ms]
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.20ms]
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.12ms]
+(fail) service README operation counts > sheets capabilities match the registry count [0.02ms]
+ 22 pass
+ 8 fail
+
+tree after: 0 changes

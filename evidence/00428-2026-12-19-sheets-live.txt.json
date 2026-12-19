@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/filters.ts",
+    "src/sheets/lib/grid.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "e5bd5f0bffdafbaa9da353d4999e6e46087db23d",
+  "capture_method": "node sheets-live.mjs <built checkout of the head>; third run of the driver (the first two each failed one check that was a defect in the driver, not in the change; their disposable spreadsheets were deleted and confirmed gone)",
+  "content_hash": "sha256:7e5914c5d884cc10dba9e0f28ae60f27e57902ea606ea696cc0e0df86836ba5f"
+}
