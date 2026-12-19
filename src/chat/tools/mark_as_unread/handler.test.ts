@@ -32,6 +32,9 @@ function stub(current: chat_v1.Schema$SpaceReadState | chat_v1.Schema$ThreadRead
   return { chat, calls };
 }
 
+const REFUSED =
+  'lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.';
+
 const targets = [
   {
     id: { conversationId },
@@ -189,12 +192,78 @@ it('refuses a lastReadTime that is not RFC 3339 before calling Google', async ()
     '2026-02-30T00:00:00Z',
   ]) {
     for (const { id } of targets) {
-      await expect(handler(chat, { ...id, lastReadTime })).rejects.toThrow(
-        'lastReadTime must be an RFC 3339 timestamp.',
-      );
+      await expect(handler(chat, { ...id, lastReadTime })).rejects.toThrow(REFUSED);
     }
   }
   expect(calls).toEqual([]);
+});
+
+it('refuses a lastReadTime outside the Timestamp range before calling Google', async () => {
+  const { chat, calls } = stub({ lastReadTime: '2026-03-04T05:06:07Z' });
+  for (const lastReadTime of [
+    // One hour, then one minute, before 0001-01-01T00:00:00Z.
+    '0001-01-01T00:00:00+01:00',
+    '0001-01-01T00:00:00+00:01',
+    // One hour, then one minute, after 9999-12-31T23:59:59Z.
+    '9999-12-31T23:59:59-01:00',
+    '9999-12-31T23:59:59.999999999-00:01',
+    // Year zero, including one whose offset lands in year 0001.
+    '0000-01-01T00:00:00Z',
+    '0000-12-31T23:59:59Z',
+    '0000-12-31T23:59:59-23:59',
+  ]) {
+    for (const { id } of targets) {
+      await expect(handler(chat, { ...id, lastReadTime })).rejects.toThrow(REFUSED);
+    }
+  }
+  expect(calls).toEqual([]);
+});
+
+it('writes the earliest instant of the Timestamp range for a conversation', async () => {
+  for (const lastReadTime of ['0001-01-01T00:00:00Z', '0001-01-01T01:00:00+01:00']) {
+    const { chat, calls } = stub({ lastReadTime: '2026-03-04T05:06:07Z' });
+    const result = await handler(chat, { conversationId, lastReadTime });
+    expect(calls).toEqual([
+      ['getSpaceReadState', { name: spaceState }],
+      [
+        'updateSpaceReadState',
+        { name: spaceState, updateMask: 'last_read_time', requestBody: { lastReadTime } },
+      ],
+    ]);
+    expect(schema.output.parse(result)).toEqual({});
+  }
+});
+
+it('reads but does not write at the latest instant of the Timestamp range', async () => {
+  for (const { id, name, get } of targets) {
+    for (const lastReadTime of [
+      '9999-12-31T23:59:59Z',
+      '9999-12-31T23:59:59.999999999Z',
+      '9999-12-31T22:59:59-01:00',
+    ]) {
+      const { chat, calls } = stub({ lastReadTime: '2026-03-04T05:06:07Z' });
+      const result = await handler(chat, { ...id, lastReadTime });
+      expect(calls).toEqual([[get, { name }]]);
+      expect(schema.output.parse(result)).toEqual({});
+    }
+  }
+});
+
+it('refuses, after the read and with no write, a current state outside the Timestamp range', async () => {
+  for (const { id, name, get } of targets) {
+    for (const current of [
+      '0001-01-01T00:00:00+01:00',
+      '9999-12-31T23:59:59-01:00',
+      '0000-01-01T00:00:00Z',
+    ]) {
+      const { chat, calls } = stub({ name, lastReadTime: current });
+      // Earlier than every in-range instant a year-9999 current state could hold.
+      await expect(handler(chat, { ...id, lastReadTime: '2026-03-04T05:06:07Z' })).rejects.toThrow(
+        'nothing was changed',
+      );
+      expect(calls).toEqual([[get, { name }]]);
+    }
+  }
 });
 
 it('requires lastReadTime and refuses unknown keys at the schema', () => {

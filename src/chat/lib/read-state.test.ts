@@ -63,6 +63,9 @@ describe('newestThreadMessage', () => {
   });
 });
 
+const REFUSED =
+  'lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.';
+
 describe('requestedInstant', () => {
   it('reads seconds and nanoseconds from every documented RFC 3339 form', () => {
     const cases: [string, number, number][] = [
@@ -83,8 +86,14 @@ describe('requestedInstant', () => {
       ['1969-12-31T23:59:59.5Z', -1, 500000000],
       ['1969-12-31T23:59:59Z', -1, 0],
       ['1970-01-01T00:00:00+00:01', -60, 0],
+      // Both ends of the Timestamp range, as written and as reached through an offset.
       ['0001-01-01T00:00:00Z', -62135596800, 0],
+      ['0001-01-01T01:00:00+01:00', -62135596800, 0],
+      ['0001-01-01T00:00:00-00:01', -62135596740, 0],
       [LATEST_INSTANT, 253402300799, 0],
+      ['9999-12-31T23:59:59.999999999Z', 253402300799, 999999999],
+      ['9999-12-31T22:59:59-01:00', 253402300799, 0],
+      ['9999-12-31T23:59:59+00:01', 253402300739, 0],
     ];
     for (const [timestamp, seconds, nanos] of cases) {
       expect(requestedInstant(timestamp)).toEqual({ seconds, nanos });
@@ -121,9 +130,37 @@ describe('requestedInstant', () => {
       '2014-10-02T15:01:23Z\n',
       '1412262083',
     ]) {
-      expect(() => requestedInstant(timestamp)).toThrow(
-        'lastReadTime must be an RFC 3339 timestamp.',
-      );
+      expect(() => requestedInstant(timestamp)).toThrow(REFUSED);
+    }
+  });
+
+  it('refuses an instant its offset carries outside the Timestamp range', () => {
+    for (const timestamp of [
+      // Before 0001-01-01T00:00:00Z once the offset is subtracted.
+      '0001-01-01T00:00:00+01:00',
+      '0001-01-01T00:00:00+00:01',
+      '0001-01-01T00:59:59.999999999+01:00',
+      '0001-01-01T23:58:59+23:59',
+      // After 9999-12-31T23:59:59Z once the offset is added.
+      '9999-12-31T23:59:59-01:00',
+      '9999-12-31T23:59:59-00:01',
+      '9999-12-31T23:59:59.999999999-00:01',
+      '9999-12-31T00:01:00-23:59',
+    ]) {
+      expect(() => requestedInstant(timestamp)).toThrow(REFUSED);
+    }
+  });
+
+  it('refuses year zero, whatever its offset', () => {
+    for (const timestamp of [
+      '0000-01-01T00:00:00Z',
+      '0000-12-31T23:59:59Z',
+      '0000-12-31T23:59:59.999999999Z',
+      '0000-06-15T12:00:00+05:30',
+      // Its instant is 0001-01-01T23:58:59Z, yet the written year is still refused.
+      '0000-12-31T23:59:59-23:59',
+    ]) {
+      expect(() => requestedInstant(timestamp)).toThrow(REFUSED);
     }
   });
 });
@@ -174,6 +211,15 @@ describe('precedesReadState', () => {
     expect(precedes('2026-01-01T06:30:00Z', '2026-01-01T12:00:00.000000001+05:30')).toBe(true);
   });
 
+  it('compares both ends of the Timestamp range', () => {
+    expect(precedes('0001-01-01T00:00:00Z', '2026-01-01T00:00:00Z')).toBe(true);
+    expect(precedes('0001-01-01T00:00:00Z', '0001-01-01T01:00:00+01:00')).toBe(false);
+    expect(precedes('2026-01-01T00:00:00Z', LATEST_INSTANT)).toBe(true);
+    expect(precedes(LATEST_INSTANT, '9999-12-31T23:59:59.999999999Z')).toBe(true);
+    expect(precedes('9999-12-31T23:59:59.999999999Z', LATEST_INSTANT)).toBe(false);
+    expect(precedes('9999-12-31T22:59:59-01:00', LATEST_INSTANT)).toBe(false);
+  });
+
   it('reads only lastReadTime from the current state', () => {
     const requested = requestedInstant('2026-01-01T00:00:00Z');
     const name = 'users/1/spaces/ABC/spaceReadState';
@@ -192,6 +238,10 @@ describe('precedesReadState', () => {
       { lastReadTime: '' },
       { lastReadTime: 'never' },
       { lastReadTime: '2026-01-01' },
+      // Outside the Timestamp range, so not a boundary anything can be compared with.
+      { lastReadTime: '0001-01-01T00:00:00+01:00' },
+      { lastReadTime: '9999-12-31T23:59:59-01:00' },
+      { lastReadTime: '0000-01-01T00:00:00Z' },
     ]) {
       expect(() => precedesReadState(requested, current)).toThrow('nothing was changed');
     }
