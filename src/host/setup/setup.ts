@@ -370,7 +370,12 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       }
       const body = await readBody(req, MAX_FORM_BYTES);
       if (body === null) {
+        // As on the MCP listener: an aborted request gets no answer, and an
+        // oversized one gets its 413 and the socket closes instead of
+        // reading the rest.
+        if (req.destroyed) return;
         text(res, 413, 'Form too large\n');
+        req.destroy();
         return;
       }
       form = new URLSearchParams(body);

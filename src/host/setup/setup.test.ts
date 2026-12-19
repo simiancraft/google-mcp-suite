@@ -330,6 +330,52 @@ describe('setup listener', () => {
     expect(big.status).toBe(413);
   });
 
+  /** A form POST to /login that declares `length` bytes; the caller writes the body. */
+  function partialForm(port: number, length: number) {
+    return httpRequest({
+      host: '127.0.0.1',
+      port,
+      method: 'POST',
+      path: '/login',
+      headers: {
+        host: `127.0.0.1:${port}`,
+        origin: `http://127.0.0.1:${port}`,
+        'content-type': 'application/x-www-form-urlencoded',
+        'content-length': String(length),
+        connection: 'keep-alive',
+      },
+    });
+  }
+
+  it('answers an oversized form with 413 and closes it before the client finishes', async () => {
+    const s = await start();
+    const status = await new Promise<number>((resolve, reject) => {
+      let responseStatus = 0;
+      const req = partialForm(s.port, MAX_FORM_BYTES * 16);
+      req.on('response', (res) => {
+        res.resume();
+        responseStatus = res.statusCode ?? 0;
+      });
+      req.on('socket', (socket) => socket.once('close', () => resolve(responseStatus)));
+      req.on('error', reject);
+      req.write('x'.repeat(MAX_FORM_BYTES + 1));
+    });
+    expect(status).toBe(413);
+  });
+
+  it('keeps serving after a client aborts a partial form', async () => {
+    const s = await start();
+    await new Promise<void>((resolve) => {
+      const req = partialForm(s.port, 1000);
+      req.on('error', () => {});
+      req.on('close', resolve);
+      req.write('code=');
+      setTimeout(() => req.destroy(), 20);
+    });
+    expect((await call(s.port)).status).toBe(200);
+    expect(s.lines.filter((l) => l.includes('POST /login'))).toEqual([]);
+  });
+
   it('uses a Secure __Host- cookie and the https origin behind a TLS proxy', async () => {
     const s = await start({ origin: new URL('https://setup.example') });
     await call(s.port, { headers: { host: 'setup.example' } });

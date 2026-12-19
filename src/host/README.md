@@ -390,8 +390,9 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
   (loopback IP literals, or the `--setup-origin` name), answers only `GET`,
   `HEAD`, and `POST`, requires every `POST` to come from its own origin
   (`Origin`, or `Sec-Fetch-Site: same-origin`) as an HTML form of at most
-  64 KiB, and requires a session and its CSRF token for every signed-in
-  action. Its pages run no script, and every response carries a
+  64 KiB (a larger one gets 413 and its connection is closed, as the MCP
+  listener does past 16 MiB), and requires a session and its CSRF token for
+  every signed-in action. Its pages run no script, and every response carries a
   Content-Security-Policy of `default-src 'none'`, `frame-ancestors 'none'`,
   and the related headers. The session cookie is `HttpOnly` and
   `SameSite=Strict` (`Secure` with a `__Host-` name behind HTTPS). The page
