@@ -113,6 +113,31 @@ describe('share_file', () => {
       ['update', { ...params, permissionId: 'P', requestBody: { role: 'commenter' } }],
     ]);
   });
+  it('upgrades an existing email grant and sets expiration in one update', async () => {
+    const { drive, calls } = fakeDrive({
+      type: 'user',
+      emailAddress: email.emailAddress,
+      role: 'reader',
+      id: 'P',
+    });
+    const input = schema.input.parse({ ...email, role: 'commenter', expirationTime });
+    expect(schema.output.parse(await handler(drive, input))).toEqual({});
+    expect(calls).toStrictEqual([
+      list,
+      [
+        'list',
+        {
+          ...params,
+          fields: 'nextPageToken,permissions(id,type,emailAddress,role)',
+          pageToken: 'next',
+        },
+      ],
+      [
+        'update',
+        { ...params, permissionId: 'P', requestBody: { role: 'commenter', expirationTime } },
+      ],
+    ]);
+  });
   it('preserves stronger roles even when updating expiration', async () => {
     const { drive, calls } = fakeDrive({
       emailAddress: email.emailAddress.toUpperCase(),
