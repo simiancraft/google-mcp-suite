@@ -1,0 +1,32 @@
+{
+  "node": "v22.22.1",
+  "passwordOnlyUserinfoRedirect": {
+    "shippedHandler": {
+      "error": "Error: Media URL is refused (host \"lh3.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+      "calls": [
+        "GET https://lh3.googleusercontent.com/p/fixture=d [Bearer fake-access]"
+      ]
+    },
+    "transports": {
+      "node-fetch": "threw before any request: TypeError",
+      "global fetch": "threw before any request: TypeError"
+    }
+  },
+  "bodilessOk": {
+    "result": {
+      "id": "plate-1",
+      "size": 0,
+      "data": ""
+    },
+    "calls": [
+      "GET https://lh3.googleusercontent.com/p/fixture=d [Bearer fake-access]"
+    ]
+  },
+  "transportFailureAfterRedirectToRoot": {
+    "error": "GaxiosError: request to https:lh3.googleusercontent.com failed, reason: connect ECONNREFUSED 192.0.2.1:443",
+    "calls": [
+      "GET https://lh3.googleusercontent.com/p/fixture=d [Bearer fake-access]",
+      "GET https://lh3.googleusercontent.com/ [Bearer fake-access]"
+    ]
+  }
+}

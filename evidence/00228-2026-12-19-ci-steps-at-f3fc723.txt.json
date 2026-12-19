@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/handler.test.ts",
+    "src/photos/methods/download_media_item/schema.ts",
+    "src/photos/methods/download_media_item/index.ts",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/instructions.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "f3fc7233cbe48b19786f767ec13e26f269cdb0aa",
+  "capture_method": "bun 1.4.5 (the version ci.yml pins), clean checkout of the capture commit: 00228-2026-12-19-ci-steps.sh <checkout> <bun binary>; the six steps of the check job in .github/workflows/ci.yml, then lcov totals for the changed files and bun run capabilities with git status",
+  "content_hash": "sha256:c22c11b7484106ef1a3441c2b1eca12074daa530804443ea8a9e9a18e59b845c"
+}
