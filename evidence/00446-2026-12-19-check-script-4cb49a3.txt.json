@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "evidence/00446-2026-12-19-check-script.sh <clean installed checkout at 4cb49a3, no untracked files>: `bun run check`, the pre-PR gate of AGENTS.md, with the tracked tree compared before and after; bun 1.4.4; local checkout paths replaced with <head checkout>",
+  "content_hash": "sha256:1a23664ff340d2a8c42d1a0b9d89124e41210a0ad5d6ea5c1988f8a52c3d0b58"
+}

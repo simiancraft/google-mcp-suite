@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "evidence/00446-2026-12-19-ci-steps-with-pack.sh <clean installed checkout at 4cb49a3>: the seven run steps of .github/workflows/ci.yml job check as this head defines it, in order (the Codecov upload step left out); bun 1.4.4 (the workflow pins 1.4.5); local checkout paths replaced with <head checkout>",
+  "content_hash": "sha256:68f6fd53f5ca77a2ec7a6a0134e4a9ada06d5a3786f1c60506cd4dc9e273af12"
+}

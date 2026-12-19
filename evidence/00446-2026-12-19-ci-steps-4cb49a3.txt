@@ -1,0 +1,108 @@
+head: 4cb49a32667f881f95ca446f6b4a43e2a863c679
+tree clean of tracked changes: 0 modified files
+bun: 1.4.4 (ci.yml pins 1.4.5)
+run steps in ci.yml job check:
+  bun install --frozen-lockfile
+  bun run lint
+  bun run build
+  bun run check:pack
+  bun run typecheck
+  bun test --coverage --coverage-reporter=lcov
+  bun run check:knip
+
+=== bun install --frozen-lockfile ===
+bun install v1.4.4 (38afee6c8)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+--- exit code: 0 (bun install --frozen-lockfile)
+
+=== bun run lint ===
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1866 files in 155ms. No fixes applied.
+Found 2 infos.
+--- exit code: 0 (bun run lint)
+
+=== bun run build ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+--- exit code: 0 (bun run build)
+
+=== bun run check:pack ===
+$ bun run scripts/check-pack.ts
+--- exit code: 0 (bun run check:pack)
+
+=== bun run typecheck ===
+$ tsc --noEmit
+--- exit code: 0 (bun run typecheck)
+
+=== bun test --coverage --coverage-reporter=lcov ===
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2509 pass
+ 0 fail
+ 28799 expect() calls
+Ran 2509 tests across 442 files. [5.29s]
+--- exit code: 0 (bun test --coverage --coverage-reporter=lcov)
+
+=== bun run check:knip ===
+$ knip
+--- exit code: 0 (bun run check:knip)
+
+tracked changes after: 0
+=== overall exit code: 0 ===

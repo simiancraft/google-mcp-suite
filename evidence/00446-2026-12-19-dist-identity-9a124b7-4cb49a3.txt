@@ -1,0 +1,20 @@
+checkout: 9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3; tracked changes: 0
+  $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+  build exit code: 0
+  files under dist/: 5544
+  sha256 of the sorted per-file sha256 list: 4603065e0e878c0d91c77593b0edcd5e9e997bb012db572e643ded5ecbbe525a
+  dist/gmail/index.js: 58bf5d3481302507d238580adcd211e78652cc451abbd92fb02799e909e921a4
+  dist/gmail/lib/message.js: b07c8ea74da5e68ce028fc85db261e6e234c758ad45b89e08d2aaaf680e69946
+checkout: 4cb49a32667f881f95ca446f6b4a43e2a863c679; tracked changes: 0
+  $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+  build exit code: 0
+  files under dist/: 5544
+  sha256 of the sorted per-file sha256 list: 4603065e0e878c0d91c77593b0edcd5e9e997bb012db572e643ded5ecbbe525a
+  dist/gmail/index.js: 58bf5d3481302507d238580adcd211e78652cc451abbd92fb02799e909e921a4
+  dist/gmail/lib/message.js: b07c8ea74da5e68ce028fc85db261e6e234c758ad45b89e08d2aaaf680e69946
+
+dist/: identical, file for file
+src/: no difference between the two commits
+bun.lock: no difference
+package.json: dependencies, devDependencies, peerDependencies, type, bin, main, exports, files, and engines identical
+--- exit code: 0

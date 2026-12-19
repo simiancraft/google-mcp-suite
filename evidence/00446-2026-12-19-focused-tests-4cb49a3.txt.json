@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts",
+    "bunfig.toml",
+    "tsconfig.json",
+    "package.json"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "evidence/00446-2026-12-19-focused-tests.sh <clean installed checkout at 4cb49a3>; the four test files this change touches, test names printed",
+  "content_hash": "sha256:ef333e0e748fd9d920c1a853b01a81595c037dc872fb249f40eefbceacc6f4bc"
+}

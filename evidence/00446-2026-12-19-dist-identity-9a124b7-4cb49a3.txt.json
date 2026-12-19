@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "build"
+  ],
+  "covered_paths": [
+    "src",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "tsconfig.base.json",
+    "bun.lock"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "evidence/00446-2026-12-19-dist-identity.sh <clean installed checkout at 9a124b7> <clean installed checkout at 4cb49a3>: `bun run build` in each, then every file under dist/ compared by SHA-256; bun 1.4.4",
+  "content_hash": "sha256:43594ac2471c8b7886b67d231ce6f10d1db5fe521d805351f54362b38d3983ca"
+}

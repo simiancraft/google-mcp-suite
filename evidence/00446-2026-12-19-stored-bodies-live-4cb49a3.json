@@ -1,0 +1,5041 @@
+{
+  "issue": 446,
+  "runId": "mxuu0uia",
+  "capturedAt": "2026-12-19T19:55:11.610Z",
+  "steps": [
+    {
+      "step": "L0 servers under test (MCP stdio, node dist/gmail/index.js)",
+      "account": "a dedicated test account",
+      "base": {
+        "checkout": "79005eff218726bba15609f239069e5a42b24152",
+        "server": {
+          "name": "gmail",
+          "title": "Gmail (google-mcp-suite)",
+          "version": "2.0.1",
+          "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+          "description": "Per-account Gmail MCP server: threads, messages, drafts, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import."
+        },
+        "toolCount": 76,
+        "servesTheseOperations": true,
+        "sha256(dist/gmail/lib/message.js)": "280abf16aa27472182388bd05dfab5d8b2643a522b95a7758630eab433479ab9",
+        "sha256(dist/gmail/tools/get_message/handler.js)": "985822599caf053e1d65c86fe3476af05a397feff404f4ae5b817191f245d01c",
+        "sha256(dist/gmail/tools/get_draft/handler.js)": "a19387a641994958005510da000600b5b4cf88e0c2e3d681df53e24d018c2a9f",
+        "sha256(dist/gmail/tools/update_draft/handler.js)": "0707e3a5a96898189d610baf558ee7932b824a28ba97478263c3387fa8c423cb"
+      },
+      "head": {
+        "checkout": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+        "server": {
+          "name": "gmail",
+          "title": "Gmail (google-mcp-suite)",
+          "version": "2.0.1",
+          "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+          "description": "Per-account Gmail MCP server: threads, messages, drafts, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import."
+        },
+        "toolCount": 76,
+        "servesTheseOperations": true,
+        "sha256(dist/gmail/lib/message.js)": "b07c8ea74da5e68ce028fc85db261e6e234c758ad45b89e08d2aaaf680e69946",
+        "sha256(dist/gmail/tools/get_message/handler.js)": "a0a65b13ce712ab3d74a92abee491317f96677dac9ba95c5192ef81180d38e81",
+        "sha256(dist/gmail/tools/get_draft/handler.js)": "7bcfb377cff16e31adc5e94d3027d171d41287c6fe963a597d2cd52a7ba7ca06",
+        "sha256(dist/gmail/tools/update_draft/handler.js)": "e848bd1d5dad8eca7664c69c8e122dba04b16ae08497f83e53cc173d80b1fddf"
+      }
+    },
+    {
+      "step": "L1 control: a 0.2 MB HTML body, which Gmail keeps in place",
+      "draftId": "r-5233069710480640163",
+      "messageId": "1a28fdb48fc22984",
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 202948,
+          "data": "270600 base64url characters",
+          "attachmentId": "none"
+        }
+      ],
+      "PLAIN_TEXT": {
+        "get_draft result is deep-equal between base and head": true,
+        "get_message result is deep-equal between base and head": true
+      },
+      "FULL_CONTENT": {
+        "get_draft result is deep-equal between base and head": true,
+        "get_message result is deep-equal between base and head": true,
+        "get_draft (head)": {
+          "plaintextBody": "L1 small plain body\r\n",
+          "htmlBody": {
+            "characters": 174368,
+            "sha256": "0c5454587e753def9fccf8a89ae21b35506ea81222412af443a316e00932548c",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      },
+      "MINIMAL": {
+        "get_draft result is deep-equal between base and head": true,
+        "get_message result is deep-equal between base and head": true
+      },
+      "METADATA_ONLY": {
+        "get_draft result is deep-equal between base and head": true,
+        "get_message result is deep-equal between base and head": true
+      }
+    },
+    {
+      "step": "L2 threshold: 0.5 MB and 1.0 MB HTML bodies, Gmail users.drafts.get format=full",
+      "rows": [
+        {
+          "htmlBytesBeforeCrlf": 500000,
+          "text/html part": {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 507183,
+            "data": "676244 base64url characters",
+            "attachmentId": "none"
+          }
+        },
+        {
+          "htmlBytesBeforeCrlf": 1000000,
+          "text/html part": {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 1014336,
+            "data": "1352448 base64url characters",
+            "attachmentId": "none"
+          }
+        }
+      ]
+    },
+    {
+      "step": "L3 probe: a 1.25 MB HTML body, read from Gmail directly",
+      "draftId": "r-7750121373624468761",
+      "messageId": "1a28fdb703aeb961",
+      "sent": {
+        "htmlBody": {
+          "characters": 1071507,
+          "sha256": "d52c729d8dfddaa77cc90b51965494507630fb53367f4c30f725cb0cdb7e394d"
+        },
+        "body": "L3 small plain body"
+      },
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "Gmail users.messages.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "Gmail users.messages.attachments.get on the text/html part": {
+        "characters": 1089368,
+        "sha256": "b4668e70887b932685c7313587b8c545d31dbd1bc80436fab9ea474855e7a958",
+        "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+      }
+    },
+    {
+      "step": "L3 get_draft and get_message on that draft, the same tools/call to each server, per messageFormat",
+      "FULL_CONTENT": {
+        "base": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/html",
+                "partId": "1",
+                "id": "383 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          }
+        },
+        "head": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": {
+              "characters": 1089368,
+              "sha256": "b4668e70887b932685c7313587b8c545d31dbd1bc80436fab9ea474855e7a958",
+              "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": {
+              "characters": 1089368,
+              "sha256": "b4668e70887b932685c7313587b8c545d31dbd1bc80436fab9ea474855e7a958",
+              "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        }
+      },
+      "PLAIN_TEXT": {
+        "base": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/html",
+                "partId": "1",
+                "id": "383 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          }
+        },
+        "head": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        }
+      },
+      "MINIMAL": {
+        "base": {
+          "get_draft": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        },
+        "head": {
+          "get_draft": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        }
+      },
+      "METADATA_ONLY": {
+        "base": {
+          "get_draft": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        },
+        "head": {
+          "get_draft": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        }
+      },
+      "RAW": {
+        "base": {
+          "get_draft": {
+            "error": "get_draft: Error: INVALID_ARGUMENT: RAW requires a simple body-only draft. Use PLAIN_TEXT or FULL_CONTENT."
+          },
+          "get_message": {
+            "error": "get_message: Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+          }
+        },
+        "head": {
+          "get_draft": {
+            "error": "get_draft: Error: INVALID_ARGUMENT: RAW requires a simple body-only draft. Use PLAIN_TEXT or FULL_CONTENT."
+          },
+          "get_message": {
+            "error": "get_message: Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+          }
+        }
+      },
+      "messageFormat omitted (the default, PLAIN_TEXT)": {
+        "base": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/html",
+                "partId": "1",
+                "id": "383 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          }
+        },
+        "head": {
+          "get_draft": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message": {
+            "plaintextBody": "L3 small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          }
+        }
+      }
+    },
+    {
+      "step": "L4 get_thread, list_drafts, and download_attachment on the L3 draft",
+      "base": {
+        "get_thread FULL_CONTENT, this message": {
+          "plaintextBody": "L3 small plain body\r\n",
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "(no filename)",
+              "mimeType": "text/html",
+              "partId": "1",
+              "id": "383 characters"
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        },
+        "list_drafts DRAFT_VIEW_FULL, this draft": {
+          "plaintextBody": "L3 small plain body\r\n",
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "download_attachment with the id get_thread lists": {
+          "bytes": 1267948,
+          "text": {
+            "characters": 1089368,
+            "sha256": "b4668e70887b932685c7313587b8c545d31dbd1bc80436fab9ea474855e7a958",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          }
+        }
+      },
+      "head": {
+        "get_thread FULL_CONTENT, this message": {
+          "plaintextBody": "L3 small plain body\r\n",
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "(no filename)",
+              "mimeType": "text/html",
+              "partId": "1",
+              "id": "383 characters"
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        },
+        "list_drafts DRAFT_VIEW_FULL, this draft": {
+          "plaintextBody": "L3 small plain body\r\n",
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "download_attachment with the id get_thread lists": {
+          "bytes": 1267948,
+          "text": {
+            "characters": 1089368,
+            "sha256": "b4668e70887b932685c7313587b8c545d31dbd1bc80436fab9ea474855e7a958",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          }
+        }
+      }
+    },
+    {
+      "step": "L5 a non-draft message: single-part 1.25 MB text/html stored with insert_message",
+      "messageId": "1a28fdba3175f7b8",
+      "labelIds": [],
+      "Gmail users.messages.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267946,
+          "data": "none",
+          "attachmentId": "404 characters"
+        }
+      ],
+      "base": {
+        "get_message FULL_CONTENT": {
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "(no filename)",
+              "mimeType": "text/html",
+              "partId": "",
+              "id": "404 characters"
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        },
+        "get_message PLAIN_TEXT": {
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "(no filename)",
+              "mimeType": "text/html",
+              "partId": "",
+              "id": "404 characters"
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        }
+      },
+      "head": {
+        "get_message FULL_CONTENT": {
+          "plaintextBody": "absent",
+          "htmlBody": {
+            "characters": 1089366,
+            "sha256": "54c937f939cfe35b77db266e6dbedf0882275159386db2919e96500c7cba68aa",
+            "comparedToSent": "identical to the text sent"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message PLAIN_TEXT": {
+          "plaintextBody": {
+            "characters": 982187,
+            "sha256": "1835adb87721e47e9d7449ae7d2b0526c19b294e0a612aff2f533b17bc838b8e"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      }
+    },
+    {
+      "step": "L6 update_draft with only `subject` on a draft with a stored body, one draft per server",
+      "a small plain body and a stored 1.25 MB HTML body": {
+        "base": {
+          "draftId": "r-6509009070870969747",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 27,
+              "data": "36 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1266526,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "request": {
+            "name": "update_draft",
+            "arguments": {
+              "draftId": "<this draft>",
+              "subject": "issue-446-proof mxuu0uia L6v0base renamed"
+            }
+          },
+          "result": {
+            "subject": "issue-446-proof mxuu0uia L6v0base renamed",
+            "plaintextBody": "L6v0base small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "messageIdChanged": true,
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 27,
+              "data": "36 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 27,
+              "text": "L6v0base small plain body\r\n"
+            }
+          ],
+          "the same call a second time, result": {
+            "subject": "issue-446-proof mxuu0uia L6v0base renamed twice",
+            "plaintextBody": "L6v0base small plain body\r\n",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "text parts Gmail holds after the second call": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 27,
+              "text": "L6v0base small plain body\r\n"
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r-4252505676224439009",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 27,
+              "data": "36 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1266526,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "request": {
+            "name": "update_draft",
+            "arguments": {
+              "draftId": "<this draft>",
+              "subject": "issue-446-proof mxuu0uia L6v0head renamed"
+            }
+          },
+          "result": {
+            "subject": "issue-446-proof mxuu0uia L6v0head renamed",
+            "plaintextBody": "L6v0head small plain body\r\n\r\n",
+            "htmlBody": {
+              "characters": 1102048,
+              "sha256": "36f3bd9a7559aeb02e1167cd9bcee35147408562950b12103ab01dc6e5cc06e6",
+              "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "messageIdChanged": true,
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 29,
+              "data": "40 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1266528,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 29,
+              "text": "L6v0head small plain body\r\n\r\n"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "held": "behind an attachmentId",
+              "bodySize": 1266528,
+              "text": {
+                "characters": 1102048,
+                "sha256": "36f3bd9a7559aeb02e1167cd9bcee35147408562950b12103ab01dc6e5cc06e6",
+                "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+              }
+            }
+          ],
+          "the same call a second time, result": {
+            "subject": "issue-446-proof mxuu0uia L6v0head renamed twice",
+            "plaintextBody": "L6v0head small plain body\r\n\r\n\r\n",
+            "htmlBody": {
+              "characters": 1102050,
+              "sha256": "ce6b732185b74707b40cfddb2b54800c5b0ea72d632d535ac04dab4ac5b6135f",
+              "comparedToSent": "the text sent with LF as CRLF, plus 3 trailing CRLF"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "text parts Gmail holds after the second call": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 31,
+              "text": "L6v0head small plain body\r\n\r\n\r\n"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "held": "behind an attachmentId",
+              "bodySize": 1266530,
+              "text": {
+                "characters": 1102050,
+                "sha256": "ce6b732185b74707b40cfddb2b54800c5b0ea72d632d535ac04dab4ac5b6135f",
+                "comparedToSent": "the text sent with LF as CRLF, plus 3 trailing CRLF"
+              }
+            }
+          ]
+        }
+      },
+      "a 1.25 MB plain body (create_draft derives the HTML alternative, so both are stored)": {
+        "base": {
+          "draftId": "r-5843961801258686679",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268120,
+              "data": "none",
+              "attachmentId": "383 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1340591,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "request": {
+            "name": "update_draft",
+            "arguments": {
+              "draftId": "<this draft>",
+              "subject": "issue-446-proof mxuu0uia L6v1base renamed"
+            }
+          },
+          "result": {
+            "subject": "issue-446-proof mxuu0uia L6v1base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "messageIdChanged": true,
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ],
+          "the same call a second time, result": {
+            "subject": "issue-446-proof mxuu0uia L6v1base renamed twice",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "text parts Gmail holds after the second call": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r1160562175274060390",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268120,
+              "data": "none",
+              "attachmentId": "383 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1340591,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "request": {
+            "name": "update_draft",
+            "arguments": {
+              "draftId": "<this draft>",
+              "subject": "issue-446-proof mxuu0uia L6v1head renamed"
+            }
+          },
+          "result": {
+            "subject": "issue-446-proof mxuu0uia L6v1head renamed",
+            "plaintextBody": {
+              "characters": 1086962,
+              "sha256": "88e04cc43081580175650336b63a9fe8761923117d3ea3ed239de26b0f5e3cb0",
+              "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+            },
+            "htmlBody": {
+              "characters": 1159433,
+              "sha256": "f277f0ef0a9741ccab373edc1180c04805a4cd5c74fb29d4202f03b9805334cd"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "messageIdChanged": true,
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/alternative",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268122,
+              "data": "none",
+              "attachmentId": "383 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1340593,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268122,
+              "text": {
+                "characters": 1086962,
+                "sha256": "88e04cc43081580175650336b63a9fe8761923117d3ea3ed239de26b0f5e3cb0",
+                "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+              }
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "held": "behind an attachmentId",
+              "bodySize": 1340593,
+              "text": {
+                "characters": 1159433,
+                "sha256": "f277f0ef0a9741ccab373edc1180c04805a4cd5c74fb29d4202f03b9805334cd"
+              }
+            }
+          ],
+          "the same call a second time, result": {
+            "subject": "issue-446-proof mxuu0uia L6v1head renamed twice",
+            "plaintextBody": {
+              "characters": 1086964,
+              "sha256": "bfc94089f014e9a358c068a5733efba47af74430697d7de91a1582561277bfd1",
+              "comparedToSent": "the text sent with LF as CRLF, plus 3 trailing CRLF"
+            },
+            "htmlBody": {
+              "characters": 1159435,
+              "sha256": "18b674ebe6f516f3198410f9f4ac461449fe625428280b809126e4a1bd94a996"
+            },
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "text parts Gmail holds after the second call": [
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268124,
+              "text": {
+                "characters": 1086964,
+                "sha256": "bfc94089f014e9a358c068a5733efba47af74430697d7de91a1582561277bfd1",
+                "comparedToSent": "the text sent with LF as CRLF, plus 3 trailing CRLF"
+              }
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/html",
+              "held": "behind an attachmentId",
+              "bodySize": 1340595,
+              "text": {
+                "characters": 1159435,
+                "sha256": "18b674ebe6f516f3198410f9f4ac461449fe625428280b809126e4a1bd94a996"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "L6b update_draft with only `subject`, twice, on a draft with two small bodies in place",
+      "base": [
+        {
+          "pass": 1,
+          "plaintextBody": "\"L6b base plain\\r\\n\\r\\n\"",
+          "htmlBody": "\"<p>L6b base html</p>\\r\\n\\r\\n\""
+        },
+        {
+          "pass": 2,
+          "plaintextBody": "\"L6b base plain\\r\\n\\r\\n\\r\\n\"",
+          "htmlBody": "\"<p>L6b base html</p>\\r\\n\\r\\n\\r\\n\""
+        }
+      ],
+      "head": [
+        {
+          "pass": 1,
+          "plaintextBody": "\"L6b head plain\\r\\n\\r\\n\"",
+          "htmlBody": "\"<p>L6b head html</p>\\r\\n\\r\\n\""
+        },
+        {
+          "pass": 2,
+          "plaintextBody": "\"L6b head plain\\r\\n\\r\\n\\r\\n\"",
+          "htmlBody": "\"<p>L6b head html</p>\\r\\n\\r\\n\\r\\n\""
+        }
+      ]
+    },
+    {
+      "step": "L7 update_draft replacing the body with 1.25 MB of plain text, one draft per server",
+      "base": {
+        "request": {
+          "name": "update_draft",
+          "arguments": {
+            "draftId": "<this draft>",
+            "body": "<1.25 MB of plain text>"
+          }
+        },
+        "result": {
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "Gmail users.drafts.get format=full afterwards, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 1268674,
+            "data": "none",
+            "attachmentId": "383 characters"
+          }
+        ]
+      },
+      "head": {
+        "request": {
+          "name": "update_draft",
+          "arguments": {
+            "draftId": "<this draft>",
+            "body": "<1.25 MB of plain text>"
+          }
+        },
+        "result": {
+          "plaintextBody": {
+            "characters": 1082104,
+            "sha256": "27984517689ce240443ceba9c8d5883c18cdd2ee363991b9fc220ebb7998f732",
+            "comparedToSent": "identical to the text sent, with LF as CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "Gmail users.drafts.get format=full afterwards, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 1268674,
+            "data": "none",
+            "attachmentId": "383 characters"
+          }
+        ]
+      }
+    },
+    {
+      "step": "L8 a stored HTML body beside a 1.1 MB notes.txt and a small page.html, get_message FULL_CONTENT",
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/mixed",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0.0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0.1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/plain",
+          "filename": "notes.txt",
+          "contentDisposition": "attachment",
+          "bodySize": 1100009,
+          "data": "none",
+          "attachmentId": "426 characters"
+        },
+        {
+          "partId": "2",
+          "mimeType": "text/html",
+          "filename": "page.html",
+          "contentDisposition": "attachment",
+          "bodySize": 19,
+          "data": "none",
+          "attachmentId": "404 characters"
+        }
+      ],
+      "base": {
+        "plaintextBody": "L8 small plain body\r\n",
+        "htmlBody": "absent",
+        "attachments": [
+          {
+            "filename": "(no filename)",
+            "mimeType": "text/html",
+            "partId": "0.1",
+            "id": "383 characters"
+          },
+          {
+            "filename": "notes.txt",
+            "mimeType": "text/plain",
+            "partId": "1",
+            "id": "426 characters"
+          },
+          {
+            "filename": "page.html",
+            "mimeType": "text/html",
+            "partId": "2",
+            "id": "404 characters"
+          }
+        ],
+        "attachmentIds": "3 id(s)"
+      },
+      "head": {
+        "plaintextBody": "L8 small plain body\r\n",
+        "htmlBody": {
+          "characters": 1089368,
+          "sha256": "61c0a188672ed7b2eca657299b0f90d5add26ac3b5ef681d15e7ba83d12f95b0",
+          "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+        },
+        "attachments": [
+          {
+            "filename": "notes.txt",
+            "mimeType": "text/plain",
+            "partId": "1",
+            "id": "426 characters"
+          },
+          {
+            "filename": "page.html",
+            "mimeType": "text/html",
+            "partId": "2",
+            "id": "404 characters"
+          }
+        ],
+        "attachmentIds": "2 id(s)"
+      }
+    },
+    {
+      "step": "L9 which part is the body: messages stored with insert_message, the same tools/call to each server",
+      "rows": [
+        {
+          "case": "a",
+          "sent": "text/plain notes.txt (Content-Disposition: attachment; filename) ahead of a 1.25 MB text/plain body",
+          "messageId": "1a28fdc8c67ff924",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "notes.txt",
+              "contentDisposition": "attachment",
+              "bodySize": 19,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "b",
+          "sent": "text/plain notes.txt (Content-Disposition: attachment; filename) ahead of a small text/plain body",
+          "messageId": "1a28fdc954800143",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "notes.txt",
+              "contentDisposition": "attachment",
+              "bodySize": 19,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 13,
+              "data": "20 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9b BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9b BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9b BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9b BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "c",
+          "sent": "text/plain with Content-Disposition: attachment and no filename, ahead of a small text/plain body",
+          "messageId": "1a28fdc9816554fa",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 17,
+              "data": "24 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 13,
+              "data": "20 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9c BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9c BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9c DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9c BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_thread: base and head deep-equal": false,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "d",
+          "sent": "text/plain with Content-Disposition: attachment and no filename, the only text in the message",
+          "messageId": "1a28fdc9e8ae4cd7",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 17,
+              "data": "24 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9d DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9d DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "g",
+          "sent": "message/rfc822 with no filename and no disposition, ahead of a small text/plain body",
+          "messageId": "1a28fdca22e9f86d",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "message/rfc822",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 23,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9 INNER MESSAGE TEXT\r\n",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9 INNER MESSAGE TEXT\r\n",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9 INNER MESSAGE TEXT\r\n",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9 INNER MESSAGE TEXT\r\n",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "h",
+          "sent": "message/rfc822 forwarded.eml (Content-Disposition: attachment; filename) ahead of a small text/plain body",
+          "messageId": "1a28fdca8b5ef29b",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "message/rfc822",
+              "filename": "forwarded.eml",
+              "contentDisposition": "attachment",
+              "bodySize": 211,
+              "data": "none",
+              "attachmentId": "383 characters"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 23,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9h OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "forwarded.eml",
+                  "mimeType": "message/rfc822",
+                  "partId": "0",
+                  "id": "383 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9h OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "forwarded.eml",
+                  "mimeType": "message/rfc822",
+                  "partId": "0",
+                  "id": "383 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9 INNER MESSAGE TEXT\r\n",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "forwarded.eml",
+                  "mimeType": "message/rfc822",
+                  "partId": "0",
+                  "id": "383 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9h OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "forwarded.eml",
+                  "mimeType": "message/rfc822",
+                  "partId": "0",
+                  "id": "383 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": false,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "i",
+          "sent": "text/plain with Content-Disposition: attachment and no filename (small), ahead of a 1.25 MB text/plain body",
+          "messageId": "1a28fdcaf9f120d8",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 17,
+              "data": "24 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9i DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9i DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "j",
+          "sent": "a 1.25 MB text/plain with Content-Disposition: attachment and no filename, the only text in the message",
+          "messageId": "1a28fdcb87301cee",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 1267424,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": [
+            {
+              "partId": "0",
+              "bytes": 1267424,
+              "text": {
+                "characters": 1093804,
+                "sha256": "e2a15e95295a023092dfc3d558901c362bdfcfa6bc119ceb978860b29f20ef16",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        },
+        {
+          "case": "k",
+          "sent": "a 1.25 MB text/plain with Content-Disposition: attachment and no filename, ahead of a small text/plain body",
+          "messageId": "1a28fdcc33e8461b",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 1267424,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 13,
+              "data": "20 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9k BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9k BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9k BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9k BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": [
+            {
+              "partId": "0",
+              "bytes": 1267424,
+              "text": {
+                "characters": 1093804,
+                "sha256": "e2a15e95295a023092dfc3d558901c362bdfcfa6bc119ceb978860b29f20ef16",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        },
+        {
+          "case": "n",
+          "sent": "a nested multipart/mixed with Content-Disposition: attachment and no filename, holding one small text/plain part, ahead of a small text/plain body",
+          "messageId": "1a28fdccb5dd1f86",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9n OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9n OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9n INNER PART TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            },
+            "head": {
+              "plaintextBody": "L9n OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_thread: base and head deep-equal": false,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "p",
+          "sent": "a nested multipart/mixed with Content-Disposition: attachment and no filename, holding one 1.25 MB text/plain part; no other text",
+          "messageId": "1a28fdcd07bf8c22",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "q",
+          "sent": "that disposed multipart/mixed holding a small text/html part and then the 1.25 MB text/plain part; beside it notes.txt (Content-Disposition: attachment; filename)",
+          "messageId": "1a28fdcda29d6df7",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 21,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "notes.txt",
+              "contentDisposition": "attachment",
+              "bodySize": 19,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "<p>L9q INNER HTML</p>",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            },
+            "head": {
+              "plaintextBody": "absent",
+              "htmlBody": "<p>L9q INNER HTML</p>",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                },
+                {
+                  "filename": "notes.txt",
+                  "mimeType": "text/plain",
+                  "partId": "1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "2 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "r",
+          "sent": "that disposed multipart/mixed holding a small text/plain part with no disposition of its own, then the 1.25 MB text/plain part; no other text",
+          "messageId": "1a28fdce59174593",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9r INNER PART TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9r INNER PART TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "s",
+          "sent": "that disposed multipart/mixed holding a small text/plain part that carries Content-Disposition: attachment itself, then the 1.25 MB text/plain part with no disposition; no other text",
+          "messageId": "1a28fdcef3cf39bf",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 23,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9s INNER DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9s INNER DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "t",
+          "sent": "the pair of s one level down: the disposed multipart/mixed holds a multipart/mixed with no disposition, which holds the small disposed text/plain part and then the 1.25 MB text/plain part",
+          "messageId": "1a28fdcf7577a7b1",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 23,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9t INNER DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9t INNER DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "u",
+          "sent": "a small text/plain with Content-Disposition: attachment and no filename at the top level, then the disposed multipart/mixed holding only the 1.25 MB text/plain part; no other text",
+          "messageId": "1a28fdcffd985247",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 17,
+              "data": "24 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "absent",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              },
+              "htmlBody": "absent",
+              "attachments": "absent",
+              "attachmentIds": "absent"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": false,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9u DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9u DISPOSED TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "1.0",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": true,
+          "download_attachment (head) on each part get_message lists with an id and no filename": "none listed"
+        },
+        {
+          "case": "v",
+          "sent": "the disposed multipart/mixed of r (small text/plain in place, then the 1.25 MB text/plain part), then a small text/plain body outside it with no disposition",
+          "messageId": "1a28fdd08f5f03e9",
+          "Gmail users.messages.get format=full, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 19,
+              "data": "28 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_message FULL_CONTENT": {
+            "base": {
+              "plaintextBody": "L9v OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9v OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_message: base and head deep-equal (attachment ids masked)": true,
+          "get_thread FULL_CONTENT, this message": {
+            "base": {
+              "plaintextBody": "L9v INNER PART TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            },
+            "head": {
+              "plaintextBody": "L9v OUTER BODY TEXT",
+              "htmlBody": "absent",
+              "attachments": [
+                {
+                  "filename": "(no filename)",
+                  "mimeType": "text/plain",
+                  "partId": "0.1",
+                  "id": "404 characters"
+                }
+              ],
+              "attachmentIds": "1 id(s)"
+            }
+          },
+          "get_thread: base and head deep-equal": false,
+          "download_attachment (head) on each part get_message lists with an id and no filename": [
+            {
+              "partId": "0.1",
+              "bytes": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": "L10 the same shapes as drafts: reads, then update_draft with only `subject`, one draft per server",
+      "i": {
+        "sent": "text/plain with Content-Disposition: attachment and no filename (small), ahead of a 1.25 MB text/plain body",
+        "base": {
+          "draftId": "r8667307230154096987",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 i base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r7074036109165432269",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 i head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "p": {
+        "sent": "a nested multipart/mixed with Content-Disposition: attachment and no filename, holding one 1.25 MB text/plain part; no other text",
+        "base": {
+          "draftId": "r8067189634771182093",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.0",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 p base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r-5869400665715695555",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 p head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "q": {
+        "sent": "that disposed multipart/mixed holding a small text/html part and then the 1.25 MB text/plain part; beside it notes.txt (Content-Disposition: attachment; filename)",
+        "base": {
+          "draftId": "r5679840520556840362",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 26,
+              "data": "36 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "notes.txt",
+              "contentDisposition": "attachment",
+              "bodySize": 24,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.1",
+                "id": "404 characters"
+              },
+              {
+                "filename": "notes.txt",
+                "mimeType": "text/plain",
+                "partId": "1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "2 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 q base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r-8841442710694582228",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/html",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 26,
+              "data": "36 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "notes.txt",
+              "contentDisposition": "attachment",
+              "bodySize": 24,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "notes.txt",
+                "mimeType": "text/plain",
+                "partId": "1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 q head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "r": {
+        "sent": "that disposed multipart/mixed holding a small text/plain part with no disposition of its own, then the 1.25 MB text/plain part; no other text",
+        "base": {
+          "draftId": "r-5291917916393481158",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 r base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r8786977597006795787",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 r head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "s": {
+        "sent": "that disposed multipart/mixed holding a small text/plain part that carries Content-Disposition: attachment itself, then the 1.25 MB text/plain part with no disposition; no other text",
+        "base": {
+          "draftId": "r7438066667107176873",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 28,
+              "data": "40 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 s base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r3621260763465912679",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 28,
+              "data": "40 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 s head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "t": {
+        "sent": "the pair of s one level down: the disposed multipart/mixed holds a multipart/mixed with no disposition, which holds the small disposed text/plain part and then the 1.25 MB text/plain part",
+        "base": {
+          "draftId": "r1720386575131945912",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 28,
+              "data": "40 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.0.1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 t base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r-5554710016058992972",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 28,
+              "data": "40 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 t head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "u": {
+        "sent": "a small text/plain with Content-Disposition: attachment and no filename at the top level, then the disposed multipart/mixed holding only the 1.25 MB text/plain part; no other text",
+        "base": {
+          "draftId": "r8239302652230055649",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "1.0",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 u base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r4074619669595860384",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "1.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 u head renamed",
+            "plaintextBody": {
+              "characters": 1084595,
+              "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+              "comparedToSent": "identical to the text sent"
+            },
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "383 characters"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "behind an attachmentId",
+              "bodySize": 1268425,
+              "text": {
+                "characters": 1084595,
+                "sha256": "917cc40422514ce3c2a91a86a5cc8766be217223760dbcabc105c2ab6f271542",
+                "comparedToSent": "identical to the text sent"
+              }
+            }
+          ]
+        }
+      },
+      "v": {
+        "sent": "the disposed multipart/mixed of r (small text/plain in place, then the 1.25 MB text/plain part), then a small text/plain body outside it with no disposition",
+        "base": {
+          "draftId": "r5982831313634122910",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "L10vbase OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "L10vbase OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "L10vbase OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 v base renamed",
+            "plaintextBody": "L10vbase OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 24,
+              "text": "L10vbase OUTER BODY TEXT"
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r8965548910128584905",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0.1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 1268425,
+              "data": "none",
+              "attachmentId": "404 characters"
+            },
+            {
+              "partId": "1",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "L10vhead OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "L10vhead OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "L10vhead OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": [
+              {
+                "filename": "(no filename)",
+                "mimeType": "text/plain",
+                "partId": "0.1",
+                "id": "404 characters"
+              }
+            ],
+            "attachmentIds": "1 id(s)"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 v head renamed",
+            "plaintextBody": "L10vhead OUTER BODY TEXT",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 24,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 24,
+              "text": "L10vhead OUTER BODY TEXT"
+            }
+          ]
+        }
+      },
+      "d": {
+        "sent": "text/plain with Content-Disposition: attachment and no filename, the only text in the message",
+        "base": {
+          "draftId": "r8093464812105452604",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 d base renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        },
+        "head": {
+          "draftId": "r-4724581994227793529",
+          "Gmail users.drafts.get format=full as created, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "multipart/mixed",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            },
+            {
+              "partId": "0",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "attachment",
+              "bodySize": 22,
+              "data": "32 base64url characters",
+              "attachmentId": "none"
+            }
+          ],
+          "get_draft FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_draft PLAIN_TEXT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "get_message FULL_CONTENT": {
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "update_draft with only `subject`, result": {
+            "subject": "issue-446-proof mxuu0uia L10 d head renamed",
+            "plaintextBody": "absent",
+            "htmlBody": "absent",
+            "attachments": "absent",
+            "attachmentIds": "absent"
+          },
+          "Gmail users.drafts.get format=full afterwards, MIME parts": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "filename": "",
+              "contentDisposition": "none",
+              "bodySize": 0,
+              "data": "none",
+              "attachmentId": "none"
+            }
+          ],
+          "text parts Gmail holds afterwards": [
+            {
+              "partId": "",
+              "mimeType": "text/plain",
+              "held": "in place",
+              "bodySize": 0,
+              "text": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": "L11 users.messages.attachments.get requests made by the head's handlers (imported from src/, counting client)",
+      "L3 draft (a small plain body and a stored HTML body)": {
+        "get_message FULL_CONTENT": 1,
+        "get_message PLAIN_TEXT": 1,
+        "get_message MINIMAL": 0,
+        "get_message METADATA_ONLY": 0,
+        "get_draft FULL_CONTENT": 1,
+        "get_draft MINIMAL": 0
+      },
+      "a draft with one small body in place": {
+        "get_message FULL_CONTENT": 0,
+        "get_draft FULL_CONTENT": 0,
+        "update_draft with only `subject`": 0
+      },
+      "a draft with a stored plain body and a stored HTML body": {
+        "get_message FULL_CONTENT": 2,
+        "get_draft FULL_CONTENT": 2,
+        "update_draft with only `subject` (the read before the replacement, then the read-back of the new draft)": 4
+      }
+    },
+    {
+      "step": "cleanup: everything this pass created, deleted and confirmed gone",
+      "created": {
+        "drafts": 33,
+        "insertedMessages": 18
+      },
+      "anything STILL PRESENT": false,
+      "cleanup": [
+        {
+          "created": "L1 control",
+          "draftId": "r-5233069710480640163",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdb48fc22984": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L2 threshold 500000",
+          "draftId": "r7194785452777874908",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdb5da3e7a76": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L2 threshold 1000000",
+          "draftId": "r3627350429638685002",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdb64820896e": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L3 stored html",
+          "draftId": "r-7750121373624468761",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdb703aeb961": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6v0base keep",
+          "draftId": "r-6509009070870969747",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdbb5ef0a8c6": "gone (HTTP 404)",
+            "1a28fdbbbdd8789f": "gone (HTTP 404)",
+            "1a28fdbc002f2daa": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6v0head keep",
+          "draftId": "r-4252505676224439009",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdbcc1597cca": "gone (HTTP 404)",
+            "1a28fdbd9ba0c159": "gone (HTTP 404)",
+            "1a28fdbe6a3819fa": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6v1base keep",
+          "draftId": "r-5843961801258686679",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdbf6f52c224": "gone (HTTP 404)",
+            "1a28fdbff31e3380": "gone (HTTP 404)",
+            "1a28fdc04849c9e6": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6v1head keep",
+          "draftId": "r1160562175274060390",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc0f8649125": "gone (HTTP 404)",
+            "1a28fdc1ef7e62b4": "gone (HTTP 404)",
+            "1a28fdc30b0cb521": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6b base small",
+          "draftId": "r-473570232791552533",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc3d093e94a": "gone (HTTP 404)",
+            "1a28fdc43830a37a": "gone (HTTP 404)",
+            "1a28fdc481fbe809": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L6b head small",
+          "draftId": "r-5979167561121510428",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc4cdc96c6e": "gone (HTTP 404)",
+            "1a28fdc5242b038f": "gone (HTTP 404)",
+            "1a28fdc5976df422": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L7 base replace",
+          "draftId": "r7271288806534565268",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc5c79b656f": "gone (HTTP 404)",
+            "1a28fdc6773048bc": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L7 head replace",
+          "draftId": "r-2779611831255311273",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc6cc046007": "gone (HTTP 404)",
+            "1a28fdc7601cd7a3": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L8 stored html beside files",
+          "draftId": "r-1510970771972720895",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdc82d5aaf63": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 i base",
+          "draftId": "r8667307230154096987",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd120a33c28": "gone (HTTP 404)",
+            "1a28fdd1df0c1705": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 i head",
+          "draftId": "r7074036109165432269",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd23bac43da": "gone (HTTP 404)",
+            "1a28fdd3441cd569": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 p base",
+          "draftId": "r8067189634771182093",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd3e1ff9a80": "gone (HTTP 404)",
+            "1a28fdd47e41f95e": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 p head",
+          "draftId": "r-5869400665715695555",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd4f3d19b75": "gone (HTTP 404)",
+            "1a28fdd5f2af9e4d": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 q base",
+          "draftId": "r5679840520556840362",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd6a98a5c7c": "gone (HTTP 404)",
+            "1a28fdd729a24d0e": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 q head",
+          "draftId": "r-8841442710694582228",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd79e08cb8d": "gone (HTTP 404)",
+            "1a28fdd8a04d3adc": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 r base",
+          "draftId": "r-5291917916393481158",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdd948c7043e": "gone (HTTP 404)",
+            "1a28fdd9c118ee8f": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 r head",
+          "draftId": "r8786977597006795787",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fdda549cbdd3": "gone (HTTP 404)",
+            "1a28fddb5a8b41c1": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 s base",
+          "draftId": "r7438066667107176873",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fddbf5a0858c": "gone (HTTP 404)",
+            "1a28fddc7dfdb5a3": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 s head",
+          "draftId": "r3621260763465912679",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fddcef4e0ab0": "gone (HTTP 404)",
+            "1a28fdde15a21754": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 t base",
+          "draftId": "r1720386575131945912",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fddea67c8864": "gone (HTTP 404)",
+            "1a28fddf23c370fd": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 t head",
+          "draftId": "r-5554710016058992972",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fddf834dc0f5": "gone (HTTP 404)",
+            "1a28fde0a3855255": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 u base",
+          "draftId": "r8239302652230055649",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde13e21aef5": "gone (HTTP 404)",
+            "1a28fde1cd627823": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 u head",
+          "draftId": "r4074619669595860384",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde22493ec35": "gone (HTTP 404)",
+            "1a28fde33cd5d9c7": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 v base",
+          "draftId": "r5982831313634122910",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde3d1ce1512": "gone (HTTP 404)",
+            "1a28fde473ab38f1": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 v head",
+          "draftId": "r8965548910128584905",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde4e85b00c3": "gone (HTTP 404)",
+            "1a28fde563dfa60b": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 d base",
+          "draftId": "r8093464812105452604",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde5aca9c7ad": "gone (HTTP 404)",
+            "1a28fde63b95c09c": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L10 d head",
+          "draftId": "r-4724581994227793529",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde64f0e7768": "gone (HTTP 404)",
+            "1a28fde6d97c01cb": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L11 small",
+          "draftId": "r-8582647767995291539",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde73cc6085f": "gone (HTTP 404)",
+            "1a28fde8fd764d85": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L11 both stored",
+          "draftId": "r6671154168981809224",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28fde7ef368189": "gone (HTTP 404)",
+            "1a28fdea04d14a97": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "L5 inserted message",
+          "messageId": "1a28fdba3175f7b8",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 a",
+          "messageId": "1a28fdc8c67ff924",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 b",
+          "messageId": "1a28fdc954800143",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 c",
+          "messageId": "1a28fdc9816554fa",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 d",
+          "messageId": "1a28fdc9e8ae4cd7",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 g",
+          "messageId": "1a28fdca22e9f86d",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 h",
+          "messageId": "1a28fdca8b5ef29b",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 i",
+          "messageId": "1a28fdcaf9f120d8",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 j",
+          "messageId": "1a28fdcb87301cee",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 k",
+          "messageId": "1a28fdcc33e8461b",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 n",
+          "messageId": "1a28fdccb5dd1f86",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 p",
+          "messageId": "1a28fdcd07bf8c22",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 q",
+          "messageId": "1a28fdcda29d6df7",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 r",
+          "messageId": "1a28fdce59174593",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 s",
+          "messageId": "1a28fdcef3cf39bf",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 t",
+          "messageId": "1a28fdcf7577a7b1",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 u",
+          "messageId": "1a28fdcffd985247",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        },
+        {
+          "created": "L9 v",
+          "messageId": "1a28fdd08f5f03e9",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        }
+      ],
+      "drafts still matching subject:\"issue-446-proof mxuu0uia\"": 0,
+      "messages still matching subject:\"issue-446-proof mxuu0uia\" (spam and trash included)": 0
+    }
+  ]
+}

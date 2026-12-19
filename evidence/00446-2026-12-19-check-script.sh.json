@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "package.json"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "written by hand; runs `bun run check` and reports the tracked tree before and after",
+  "content_hash": "sha256:5b34775b3c9949850e1a84983ba592314ce55f3b308561f255198112a997302b"
+}

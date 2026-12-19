@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "evidence/00446-2026-12-19-head-tests-on-previous-9a124b7.sh <clean installed checkout at f2504ad> <checkout at 4cb49a3> (the script is unchanged): the head's four test files copied over the source of f2504ad, run, and restored; local checkout paths replaced with <previous-head checkout>",
+  "content_hash": "sha256:fc6b63c8483f0adad36c6ece261bb9fabf191b1cfcf47a525465e5311826abd2"
+}

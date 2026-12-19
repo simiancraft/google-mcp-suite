@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "tsconfig.base.json",
+    "bun.lock"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "written by hand; builds two checkouts and compares dist/ file for file by SHA-256, plus src/, bun.lock, and the dependency and entry fields of package.json between the two commits",
+  "content_hash": "sha256:e60c7e88e6aec0601bd5bfb9f11ba19f408abcb3c4cdda34746784f110fb211b"
+}

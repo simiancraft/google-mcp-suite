@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json"
+  ],
+  "capture_commit": "4cb49a32667f881f95ca446f6b4a43e2a863c679",
+  "capture_method": "written by hand from .github/workflows/ci.yml at 4cb49a3; evidence/00446-2026-12-19-ci-steps.sh with the `bun run check:pack` step that main added at 79005ef",
+  "content_hash": "sha256:5ff2db84634516571ee6747f1c02727a5482887c3e58127e746bdc7201056fdf"
+}
