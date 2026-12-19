@@ -1,3 +1,9 @@
+## [1.107.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.106.0...v1.107.0) (2026-12-19)
+
+### Features
+
+* **drive:** add get_start_page_token and list_changes ([ff8cb50](https://github.com/simiancraft/google-mcp-suite/commit/ff8cb50eeb5e924a6819c82410ce6f7fcd334694)), references [#40](https://github.com/simiancraft/google-mcp-suite/issues/40) [#420](https://github.com/simiancraft/google-mcp-suite/issues/420)
+
 ## [1.106.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.1...v1.106.0) (2026-12-19)
 
 ### Features
