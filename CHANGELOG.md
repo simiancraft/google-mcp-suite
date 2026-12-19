@@ -1,3 +1,9 @@
+## [1.104.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.103.0...v1.104.0) (2026-12-19)
+
+### Features
+
+* **slides:** add create_presentation from presentations.create ([0b3047f](https://github.com/simiancraft/google-mcp-suite/commit/0b3047fc2b0a1f68c0132815c5769c406969969d))
+
 ## [1.103.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.102.0...v1.103.0) (2026-12-19)
 
 ### Features
