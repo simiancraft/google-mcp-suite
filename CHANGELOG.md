@@ -1,3 +1,13 @@
+## [2.4.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.3.0...v2.4.0) (2026-12-19)
+
+### Features
+
+* **sheets:** accept dropdown chip fields in set_data_validation ([f0baea1](https://github.com/simiancraft/google-mcp-suite/commit/f0baea1fe261836551121ff01addc40e7c9b6720))
+
+### Refactoring
+
+* **sheets:** take the customUiMode vocabulary from the readout entity ([f694bbf](https://github.com/simiancraft/google-mcp-suite/commit/f694bbf12485177fd237964fd5e33a2c067f3c6e))
+
 ## [2.3.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.2...v2.3.0) (2026-12-19)
 
 ### Features
