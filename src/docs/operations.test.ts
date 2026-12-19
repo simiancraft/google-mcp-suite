@@ -69,6 +69,24 @@ describe('docs operations', () => {
   });
 });
 
+describe('suggestion decisions', () => {
+  for (const name of ['accept_suggestion', 'reject_suggestion', 'delete_suggestion'] as const) {
+    it(`${name} does not infer an outcome when Docs reports only a revision`, async () => {
+      const { handler, schema } = methods[name];
+      const docs = {
+        documents: {
+          batchUpdate: async () => ({ data: { writeControl: { requiredRevisionId: 'rev-2' } } }),
+        },
+      } as unknown as docs_v1.Docs;
+      const input = schema.input.parse({ documentId: 'D1', suggestionId: 's1' });
+      expect(schema.output.parse(await handler(docs, input))).toStrictEqual({
+        documentId: 'D1',
+        revisionId: 'rev-2',
+      });
+    });
+  }
+});
+
 describe('curated write controls', () => {
   const range = { startIndex: 1, endIndex: 3 };
   const tableStartLocation = { index: 1 };
