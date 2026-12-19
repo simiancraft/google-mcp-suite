@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "drive",
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/tools/share_file/",
+    "src/drive/tools/registry.ts",
+    "src/drive/service.ts"
+  ],
+  "capture_commit": "1e5679171d8b23e162daf9cf2acda40341bdae15",
+  "capture_method": "Registered share_file with parsed inputs and outputs, permission readbacks, direct REST control, and deletion checks on disposable Docs",
+  "content_hash": "sha256:33d7650d2d23dca3b1793f3c164234c8de5d145de64db0a9a2696ed0cfb2c0de"
+}
