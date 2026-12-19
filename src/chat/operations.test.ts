@@ -15,7 +15,7 @@ describe('chat operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/rest/v1/',
-    counts: { tools: 13, methods: 0 },
+    counts: { tools: 14, methods: 0 },
     readOnly: [
       'list_messages',
       'search_messages',
@@ -25,6 +25,6 @@ describe('chat operations', () => {
     ],
     destructive: ['remove_membership', 'mark_as_read', 'mark_as_unread'],
     openWorld: ['add_reaction', 'send_message'],
-    nonIdempotent: ['send_message'],
+    nonIdempotent: ['create_conversation', 'send_message'],
   });
 });
