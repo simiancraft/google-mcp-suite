@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/"
+  ],
+  "capture_commit": "dd2cc442373008431ba31d5f6da02ff67d3573bb",
+  "capture_method": "the script that produced 00450-2026-12-19-account-watch-offline-rejection.txt",
+  "content_hash": "sha256:47280b666745ac3b1e9fa237e48349f9351bf83324364d4f2122aa1cf0084e9d"
+}

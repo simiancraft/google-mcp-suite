@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "dd2cc442373008431ba31d5f6da02ff67d3573bb",
+  "capture_method": "curl of https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest (revision 20261216) and of the calendarList/watch and settings/watch reference pages; parameters printed per method, Parameters section text extracted per page",
+  "content_hash": "sha256:52d5d0527fad66e97ed654ab99fedafe79693189b52123265fd40ac976f30ecb"
+}

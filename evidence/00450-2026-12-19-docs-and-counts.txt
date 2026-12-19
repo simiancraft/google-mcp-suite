@@ -1,0 +1,51 @@
+# Generated and counted documentation, and the focused tests, 2026-12-19 UTC
+# code under proof: dd2cc442373008431ba31d5f6da02ff67d3573bb (the same clean checkout the CI commands ran in)
+#
+# commit: dd2cc442373008431ba31d5f6da02ff67d3573bb
+# date: 2026-12-19T15:08:17Z; bun 1.4.4
+
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (38 operations)
+Wrote CAPABILITIES.md (11 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+
+$ git status --porcelain --untracked-files=no | wc -l
+0
+
+$ bun test src/suite/counts.test.ts src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 19 pass
+ 0 fail
+ 464 expect() calls
+Ran 19 tests across 2 files. [140.00ms]
+[exit 0]
+
+$ bun test src/calendar/methods/watch_calendar_entries src/calendar/methods/watch_settings
+bun test v1.4.4 (38afee6c8)
+
+ 10 pass
+ 0 fail
+ 25 expect() calls
+Ran 10 tests across 2 files. [25.00ms]
+[exit 0]
+
+$ bun test src/calendar
+bun test v1.4.4 (38afee6c8)
+
+ 302 pass
+ 0 fail
+ 1057 expect() calls
+Ran 302 tests across 50 files. [184.00ms]
+[exit 0]
+
+$ grep -c "^| \[" src/calendar/CAPABILITIES.md   # rows in the operations table
+38

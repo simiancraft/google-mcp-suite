@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "docs",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/operations.test.ts",
+    "src/calendar/methods/registry.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/"
+  ],
+  "capture_commit": "dd2cc442373008431ba31d5f6da02ff67d3573bb",
+  "capture_method": "in the same clean checkout: bun run capabilities; git status --porcelain --untracked-files=no | wc -l; bun test src/suite/counts.test.ts src/calendar/operations.test.ts; bun test of the two new handler test folders; bun test src/calendar; grep -c of CAPABILITIES rows",
+  "content_hash": "sha256:a1b23388e8dfe11b02de5646c0bc9c2a34aec162d2562a91dc9a99318909ec75"
+}

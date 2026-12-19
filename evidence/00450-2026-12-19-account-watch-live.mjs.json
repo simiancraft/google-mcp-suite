@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/"
+  ],
+  "capture_commit": "dd2cc442373008431ba31d5f6da02ff67d3573bb",
+  "capture_method": "the driver for run 4 of 00450-2026-12-19-account-watch-live.txt",
+  "content_hash": "sha256:104ea85f58e7af2e31178753a8a05b34ae8580539b9ebec2dfb8af0e50440fa0"
+}

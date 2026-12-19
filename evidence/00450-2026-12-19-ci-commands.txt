@@ -1,0 +1,133 @@
+# commit: dd2cc442373008431ba31d5f6da02ff67d3573bb
+# tracked changes before: 0
+# bun 1.4.4 (CI pins 1.4.5); Linux 7.0.0-48-generic
+# date: 2026-12-19T15:03:30Z
+
+$ bun install --frozen-lockfile
+bun install v1.4.4 (38afee6c8)
+
++ @biomejs/biome@2.6.11
++ @semantic-release/changelog@8.0.0
++ @semantic-release/git@12.0.0
++ @semantic-release/npm@14.0.0
++ @types/addressparser@1.0.3
++ @types/bun@1.4.5
++ conventional-changelog-conventionalcommits@10.4.1
++ fast-check@5.0.1
++ knip@6.56.2
++ semantic-release@26.0.2
++ typescript@7.1.2
++ @googleapis/calendar@20.2.0
++ @googleapis/chat@51.7.0
++ @googleapis/docs@14.1.1
++ @googleapis/drive@28.0.0
++ @googleapis/gmail@22.2.0
++ @googleapis/sheets@18.3.0
++ @googleapis/slides@10.1.1
++ @googleapis/tasks@19.0.0
++ @modelcontextprotocol/sdk@1.32.3
++ addressparser@1.0.1
++ google-auth-library@11.4.1
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+
+437 packages installed [71.00ms]
+[exit 0]
+
+$ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1877 files in 153ms. No fixes applied.
+Found 2 infos.
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2322 pass
+ 0 fail
+ 27747 expect() calls
+Ran 2322 tests across 443 files. [4.80s]
+[exit 0]
+
+$ bun run check:knip
+$ knip
+[exit 0]
+
+# tracked changes after: 0
+# overall: 0
+
+# appendix: coverage of the files this change adds, from coverage/lcov.info written by the test command above
+#   src/calendar/methods/watch_calendar_entries/handler.ts: 15 of 15 lines
+#   src/calendar/methods/watch_calendar_entries/index.ts: 16 of 16 lines
+#   src/calendar/methods/watch_calendar_entries/schema.ts: 28 of 28 lines
+#   src/calendar/methods/watch_settings/handler.ts: 6 of 6 lines
+#   src/calendar/methods/watch_settings/index.ts: 16 of 16 lines
+#   src/calendar/methods/watch_settings/schema.ts: 5 of 5 lines
+#   whole suite: 31899 of 31899 lines across the instrumented files
+#   bunfig.toml coverageThreshold: 7:coverageThreshold = 1.0 
