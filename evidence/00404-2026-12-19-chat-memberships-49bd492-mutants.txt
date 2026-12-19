@@ -1,0 +1,38 @@
+# Hand-written mutants of the membership code against the membership tests, clean checkout of the head
+# head: 49bd492df8fb6d87e3ad8ccb8c982214133b8362
+# date (UTC): 2026-12-19; bun 1.4.4
+# A mutant is 'killed' when the membership tests exit non-zero with it applied. Script: the -mutants.sh artifact beside this file.
+
+killed       list: page size cap 50 -> 100
+killed       list: default page size 20 -> 100
+killed       list: non-positive page size passed through
+killed       list: apps phase lists unfiltered
+killed       list: people phase filters to humans
+killed       list: showInvited sent for JOINED_ONLY too
+killed       list: showGroups also sent in the apps phase
+killed       list: apps kept in the people phase
+killed       list: groupMemberships returned when not asked for
+killed       list: Google cursor dropped
+killed       token: people phase ends without an apps token
+killed       token: apps phase never ends
+killed       token: foreign token accepted as people
+killed       projection: ROLE_ prefix kept
+killed       projection: group name not surfaced
+killed       spaceName: nested resource accepted
+killed       emailAlias: slash accepted
+killed       memberSegment: users\/me accepted
+killed       memberSegment: users\/app accepted
+killed       add: groupEmail not refused
+killed       add: both identities accepted
+killed       add: member type HUMAN dropped
+killed       add: users\/ prefix dropped
+killed       update: mask role -> *
+killed       update: role sent without ROLE_ prefix
+killed       update: patch by email alias, not canonical name
+killed       update: lookup result not checked
+killed       remove: both identities accepted (email wins)
+killed       remove: memberId passed whole
+killed       remove: email not validated
+
+mutants: 30  killed: 30  survived or not applied: 0
+tree entries after: 0

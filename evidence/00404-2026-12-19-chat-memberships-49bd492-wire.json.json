@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/service.ts",
+    "src/chat/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/operation.ts"
+  ],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "bun run <the -wire-capture.ts artifact, copied to the repository root> wire.json, in a clean checkout of the capture commit after bun install --frozen-lockfile; loopback only, 127.0.0.1:44174",
+  "content_hash": "sha256:f77840498718e6121be67955941077dc138960de5f70797207b262d92b1c6ca7"
+}

@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage",
+    "generated-docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/lib/membership.test.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/capabilities.ts"
+  ],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "clean checkout of the capture commit; bun test <membership test files>; bun run capabilities; git status --porcelain; git diff --exit-code --stat; per-file LH/LF and FNH/FNF read with awk from coverage/lcov.info written by the whole-suite coverage run",
+  "content_hash": "sha256:ec2dd9c3f38b4db8e58da45addabfb8bdfada0196f6955d45cfd17158ba96adf"
+}

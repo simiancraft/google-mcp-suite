@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "the script that produced the -mutants.txt artifact",
+  "content_hash": "sha256:58226e56fe8d7363bb19ec46864d57a46a6febd3bb813cc41316e5194135b831"
+}

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "bash <the -mutants.sh artifact> from the repository root of a clean checkout of the capture commit",
+  "content_hash": "sha256:0d147fdcb925094d04b3969ea6256e664864ce7c319a395dba670a1f0c0184ed"
+}

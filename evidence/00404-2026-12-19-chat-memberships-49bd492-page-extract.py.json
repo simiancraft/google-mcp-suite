@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs",
+    "script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "the script that turns a fetched tool page into the article text the comparison reads",
+  "content_hash": "sha256:da6cdfbd44c793f344055ef5d92a1a6f9e80ccf566b524ddea7a505a9e5b6ea6"
+}

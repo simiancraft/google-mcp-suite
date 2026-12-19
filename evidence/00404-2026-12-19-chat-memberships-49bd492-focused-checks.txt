@@ -1,0 +1,53 @@
+# Focused checks for the Chat membership tools, clean checkout of the head
+# head: 49bd492df8fb6d87e3ad8ccb8c982214133b8362
+# date (UTC): 2026-12-19T06:27:44Z
+# bun: 1.4.4
+
+$ bun test src/chat/lib/membership.test.ts src/chat/tools/list_memberships src/chat/tools/add_membership src/chat/tools/update_membership src/chat/tools/remove_membership src/chat/operations.test.ts src/chat/service.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 57 pass
+ 0 fail
+ 230 expect() calls
+Ran 57 tests across 7 files. [101.00ms]
+[exit 0]
+
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (34 operations)
+Wrote CAPABILITIES.md (6 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+
+$ git status --porcelain
+[exit 0]
+
+$ git diff --exit-code --stat
+[exit 0]
+
+# Line and function coverage of the files this change adds, read from coverage/lcov.info
+# (written by: bun test --coverage --coverage-reporter=lcov, whole suite, same head)
+src/chat/entities/Membership.ts                      lines 17/17  functions 0/0
+src/chat/lib/membership.ts                           lines 44/44  functions 7/7
+src/chat/tools/add_membership/handler.ts             lines 16/16  functions 1/1
+src/chat/tools/add_membership/index.ts               lines 17/17  functions 0/0
+src/chat/tools/add_membership/schema.ts              lines 20/20  functions 0/0
+src/chat/tools/list_memberships/handler.ts           lines 29/29  functions 1/1
+src/chat/tools/list_memberships/index.ts             lines 17/17  functions 0/0
+src/chat/tools/list_memberships/schema.ts            lines 42/42  functions 0/0
+src/chat/tools/registry.ts                           lines 14/14  functions 0/0
+src/chat/tools/remove_membership/handler.ts          lines 11/11  functions 1/1
+src/chat/tools/remove_membership/index.ts            lines 17/17  functions 0/0
+src/chat/tools/remove_membership/schema.ts           lines 19/19  functions 0/0
+src/chat/tools/update_membership/handler.ts          lines 18/18  functions 1/1
+src/chat/tools/update_membership/index.ts            lines 17/17  functions 0/0
+src/chat/tools/update_membership/schema.ts           lines 12/12  functions 0/0
+
+# Whole suite totals from the same lcov file
+files 1281  lines 29178/29178  functions 1125/1125

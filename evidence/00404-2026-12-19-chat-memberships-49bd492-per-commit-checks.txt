@@ -1,0 +1,50 @@
+# Each commit of the change checked out on its own (clean checkout), CI job 'check' step commands plus capabilities regeneration
+# date (UTC): 2026-12-19T06:28:25Z; bun: 1.4.4 (CI pins 1.4.5)
+
+## 24c7abc455c48f3aff3f996ccb8f104180e16a1f  feat(chat): list space memberships
+files:  11 files changed, 481 insertions(+), 5 deletions(-)
+CAPABILITIES.md in this commit:  src/chat/CAPABILITIES.md | 3 ++-
+$ bun install --frozen-lockfile                  exit 0  
+$ bun run lint                                   exit 0  
+$ bun run build                                  exit 0  
+$ bun run typecheck                              exit 0  
+$ bun test --coverage --coverage-reporter=lcov   exit 0   2016 pass; 0 fail;Ran 2016 tests across 409 files. [4.64s];
+$ bun run check:knip                             exit 0  
+$ bun run capabilities                           exit 0  
+$ git diff --exit-code --stat                    exit 0  
+
+## e3fe4eddf43fcc22433581ab78d39488acfe056c  feat(chat): add a person to a space
+files:  10 files changed, 205 insertions(+), 6 deletions(-)
+CAPABILITIES.md in this commit:  src/chat/CAPABILITIES.md | 3 ++-
+$ bun install --frozen-lockfile                  exit 0  
+$ bun run lint                                   exit 0  
+$ bun run build                                  exit 0  
+$ bun run typecheck                              exit 0  
+$ bun test --coverage --coverage-reporter=lcov   exit 0   2024 pass; 0 fail;Ran 2024 tests across 410 files. [4.69s];
+$ bun run check:knip                             exit 0  
+$ bun run capabilities                           exit 0  
+$ git diff --exit-code --stat                    exit 0  
+
+## 1635649c96d513333fb06e37dbc159f17fdf7e91  feat(chat): update a space member's role
+files:  11 files changed, 199 insertions(+), 8 deletions(-)
+CAPABILITIES.md in this commit:  src/chat/CAPABILITIES.md | 3 ++-
+$ bun install --frozen-lockfile                  exit 0  
+$ bun run lint                                   exit 0  
+$ bun run build                                  exit 0  
+$ bun run typecheck                              exit 0  
+$ bun test --coverage --coverage-reporter=lcov   exit 0   2032 pass; 0 fail;Ran 2032 tests across 411 files. [4.64s];
+$ bun run check:knip                             exit 0  
+$ bun run capabilities                           exit 0  
+$ git diff --exit-code --stat                    exit 0  
+
+## 49bd492df8fb6d87e3ad8ccb8c982214133b8362  feat(chat): remove a space member
+files:  10 files changed, 201 insertions(+), 3 deletions(-)
+CAPABILITIES.md in this commit:  src/chat/CAPABILITIES.md | 3 ++-
+$ bun install --frozen-lockfile                  exit 0  
+$ bun run lint                                   exit 0  
+$ bun run build                                  exit 0  
+$ bun run typecheck                              exit 0  
+$ bun test --coverage --coverage-reporter=lcov   exit 0   2041 pass; 0 fail;Ran 2041 tests across 412 files. [4.64s];
+$ bun run check:knip                             exit 0  
+$ bun run capabilities                           exit 0  
+$ git diff --exit-code --stat                    exit 0  

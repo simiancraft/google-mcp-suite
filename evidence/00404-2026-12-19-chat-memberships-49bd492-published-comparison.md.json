@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/entities/Membership.ts",
+    "src/chat/entities/User.ts"
+  ],
+  "capture_commit": "49bd492df8fb6d87e3ad8ccb8c982214133b8362",
+  "capture_method": "curl -sL each https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/<tool> to pages/<tool>.html (2026-12-19); python3 -I <the -page-extract.py artifact> pages/<tool>.html > pages/<tool>.txt; the page's 'last updated YYYY-MM-DD UTC' line saved lowercased as pages/<tool>.updated; python3 -I <the -page-compare.py artifact> pages <the -wire.json artifact> <capture commit>",
+  "content_hash": "sha256:3afe0e2febdcaf93b960f2b62e9828255c4830394ea29062b0fb65bb3c28f1a7"
+}
