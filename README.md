@@ -48,7 +48,7 @@ The design has two internal concepts and nothing else:
 
 That is the whole surface. Read one operation folder and you understand all of them.
 
-- **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [76 operations](./src/gmail/CAPABILITIES.md) (19 curated MCP tools plus 57 REST methods), Calendar with [39](./src/calendar/CAPABILITIES.md) (8 plus 31), Drive with [53](./src/drive/CAPABILITIES.md) (13 plus 40), Sheets with [82](./src/sheets/CAPABILITIES.md) (REST only), and Docs with [58](./src/docs/CAPABILITIES.md) (1 plus 57). The split is explained in [MCP, and then some](#mcp-and-then-some).
+- **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [76 operations](./src/gmail/CAPABILITIES.md) (30 curated MCP tools plus 46 REST methods), Calendar with [39](./src/calendar/CAPABILITIES.md) (8 plus 31), Drive with [53](./src/drive/CAPABILITIES.md) (13 plus 40), Sheets with [82](./src/sheets/CAPABILITIES.md) (REST only), and Docs with [58](./src/docs/CAPABILITIES.md) (1 plus 57). The split is explained in [MCP, and then some](#mcp-and-then-some).
 - **The folder tree mirrors Google's docs.** A Google tools-list reference page becomes a `tools/` folder; a Google REST method reference page becomes a `methods/` folder. If you can find the operation in Google's docs, you can find it in this repo.
 
 | Google's reference page | This repo's folder |

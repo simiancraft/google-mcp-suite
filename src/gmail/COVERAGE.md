@@ -7,15 +7,18 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 19 of 30)
+## Tools: the MCP toolset (`tools/`, 30 of 30)
 
-The registry exposes 19 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
+The registry exposes all 30 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
 Each operation cites its reference page in `index.ts`.
 
-`search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `forward`, `list_labels`,
-`create_label`, `label_message`, `update_message_labels`, `label_thread`, `unlabel_message` ⚠️,
+`search_threads`, `get_thread`, `get_message`, `list_drafts`, `get_draft`, `create_draft`,
+`update_draft`, `send_message`, `reply`, `forward`, `list_labels`, `create_label`, `update_label`,
+`label_message`, `update_message_labels`, `label_thread`, `unlabel_message` ⚠️,
 `unlabel_thread` ⚠️, `apply_sensitive_message_label` ⚠️, `apply_sensitive_thread_label` ⚠️,
-`mark_message_spam` ⚠️, `unmark_message_spam`, `mark_thread_spam` ⚠️, and `unmark_thread_spam`.
+`trash_message` ⚠️, `untrash_message`, `trash_thread` ⚠️, `untrash_thread`,
+`mark_message_spam` ⚠️, `unmark_message_spam`, `mark_thread_spam` ⚠️, `unmark_thread_spam`,
+`create_filter`, and `list_filters`.
 
 `update_message_labels` excludes `TRASH` and `SPAM`.
 The sensitive label tools apply `TRASH` via `trash` or `SPAM` via `modify` to
@@ -52,7 +55,70 @@ visibilities, and incomplete color pairs instead of fetching each label.
 Use `get_label` for details. Both hex values must match a tile to identify a
 preset. Other complete pairs return `LABEL_COLOR_PRESET_UNSPECIFIED`.
 
-## Methods: REST reference (`methods/`, 57)
+### Tools that replaced REST methods
+
+Eleven names shipped as REST methods until Google published a GA tool page
+under the same name (issue #140): `get_message`, `get_draft`, `send_message`,
+`update_draft`, `update_label`, `create_filter`, `list_filters`,
+`trash_message`, `trash_thread`, `untrash_message`, and `untrash_thread`. Each
+is now a transcription of its tool page: the page's input names and its four
+annotations. The REST methods of those names are retired; none is kept beside
+its tool, because a wire name resolves once.
+
+The hints that changed with the switch: `send_message` and `create_filter` are
+no longer destructive, `create_filter` is idempotent, and `update_draft` and
+`update_label` are not idempotent. The server replays only idempotent
+operations after a credential refresh, so it no longer replays those two
+updates.
+
+`get_message` and `get_draft` take `messageFormat` and default to `PLAIN_TEXT`:
+text and attachment details without HTML, with a plain rendering derived from
+the HTML when a message has no text part. `METADATA_ONLY` omits subject and
+snippet, `MINIMAL` adds them, and `FULL_CONTENT` adds `htmlBody` (for
+`get_message`, also `threadId`, `historyId`, `internalDate`, and
+`sizeEstimate`). `RAW` is served only for a body-only message or draft and is
+refused when there are attachments. Both return the sender and recipients as
+address strings and the date as RFC 3339 UTC; `get_message` carries display
+names in `addressDisplayNames` and returns only system and user label IDs.
+`get_draft` links to the draft's compose view by message ID.
+
+`send_message` sends a new message or, with `draftId`, an existing draft
+unchanged through `drafts.send` (recipients, subject, and bodies are then
+ignored, and attachments or a reply target are rejected). `replyToMessageId`
+reads the original for its thread and `Message-ID`; `replyThreadId` sets the
+thread without that read, and the two are exclusive. It returns the message
+ID, thread ID, and Gmail link, plus `labelIds` for a sent draft, not the full
+message. `send_draft` stays as the REST method for `drafts.send`.
+
+`update_draft` reads the draft, then replaces its message. Recipients and the
+subject keep their current values when omitted or empty, and both bodies are
+kept when neither is supplied. Supplying one body format clears the other; no
+HTML alternative is derived here. Attachments are replaced as a set, so
+omitting them removes the files on the draft. It returns what `get_draft`
+returns for `FULL_CONTENT`.
+
+`update_label` still wraps `labels.patch`. `displayName` is sent as the REST
+`name`, `colorPreset` overrides the deprecated hex `color`, and
+`messageListVisibility` and `labelListVisibility` map to the REST visibility
+values. The returned label keeps `name` for the display name.
+
+`create_filter` takes the tool's criteria and label actions. `containWords`
+and `doesNotContainWords` become the REST `query` and `negatedQuery` as a
+braced list of quoted words, so `query` cannot accompany them;
+`sizeComparison` is upper case and travels with `size`. The tool has no
+`forward` action and no `excludeChats` or `negatedQuery` criterion, so
+`create_filter` can no longer set them. `list_filters` pages over the
+unpaginated `filters.list` response: `pageSize` defaults to 20 (maximum 50)
+and `pageToken` is the offset of the next filter. Both project the tool
+shape, which drops `forward` and `excludeChats` and folds a `negatedQuery`
+that is not a word list into `query`; `get_filter` and `delete_filter` remain
+REST methods, and `get_filter` returns the full REST filter.
+
+The four trash tools take the same ID as before and return `{}`; their GA
+responses have no fields, so the REST response is discarded. Read the message
+or thread afterward for its labels.
+
+## Methods: REST reference (`methods/`, 46)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
@@ -60,11 +126,11 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 |----------|-------------|
 | users | `get_profile` |
 | history | `list_history` |
-| messages | `get_message`, `list_messages`, `insert_message`, `import_message`, `send_message` ⚠️, `trash_message` ⚠️, `untrash_message`, `delete_message` ⚠️, `download_attachment`, `batch_modify_messages` ⚠️, `batch_delete_messages` ⚠️ |
-| drafts | `get_draft`, `update_draft`, `delete_draft` ⚠️, `send_draft` ⚠️ |
-| labels | `get_label`, `update_label`, `delete_label` ⚠️ |
-| threads | `trash_thread` ⚠️, `untrash_thread`, `delete_thread` ⚠️ |
-| filters | `create_filter` ⚠️, `get_filter`, `list_filters`, `delete_filter` ⚠️ |
+| messages | `list_messages`, `insert_message`, `import_message`, `delete_message` ⚠️, `download_attachment`, `batch_modify_messages` ⚠️, `batch_delete_messages` ⚠️ |
+| drafts | `delete_draft` ⚠️, `send_draft` ⚠️ |
+| labels | `get_label`, `delete_label` ⚠️ |
+| threads | `delete_thread` ⚠️ |
+| filters | `get_filter`, `delete_filter` ⚠️ |
 | sendAs | `get_send_as`, `list_send_as`, `update_send_as` |
 | forwardingAddresses | `get_forwarding_address`, `list_forwarding_addresses` |
 | sendAs.smimeInfo | `get_smime_info`, `list_smime_info`, `add_smime_info`, `set_default_smime_info`, `delete_smime_info` ⚠️ |
@@ -73,8 +139,9 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | settings | `get_vacation`, `update_vacation` ⚠️, `get_auto_forwarding`, `get_imap`, `update_imap` ⚠️, `get_pop`, `update_pop` ⚠️, `get_language`, `update_language` |
 
 ⚠️ = destructive (`destructiveHint`): a removal (delete, trash, unlabel), a
-send, or a standing side effect like a forwarding filter, a vacation responder,
-or an IMAP or POP rule that deletes mail as clients act.
+send, or a standing side effect like a vacation responder or an IMAP or POP
+rule that deletes mail as clients act. Tools carry their page's hints instead,
+which is why `send_message` and `create_filter` are unmarked.
 Other settings updates and additive modifications are not destructive (see
 EXTENDING.md's annotation rubric). Permanent deletes also require the
 `https://mail.google.com/` scope. Sends and `update_vacation` are open-world
@@ -116,8 +183,8 @@ delegated service accounts, and the patch page does not repeat that
 restriction; the suite applies the same primary-only input policy to the patch.
 Administrator policy can silently prevent primary display-name changes.
 Gmail applies signatures automatically in the web UI. For `create_draft`,
-`reply`, and `forward`, set `includeSignature: true` to append the configured
-web signature.
+`send_message`, `reply`, and `forward`, set `includeSignature: true` to append
+the configured web signature.
 
 Forwarding reads expose destinations and verification without enabling mail
 forwarding or sending email. All five methods have stub-client tests and were
@@ -249,9 +316,8 @@ FULL_CONTENT for those messages. The shared Message schema also serves REST
 methods, but get_thread emits only the fields listed for each GA format.
 
 Thread retains optional historyId for list_history. The Gmail link uses the
-thread ID, and messageCount comes from the returned messages array. Sparse
-trash and untrash responses can omit that array, so an unknown count stays
-absent.
+thread ID, and messageCount comes from the returned messages array, so an
+unknown count stays absent.
 
 [search_threads](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)
 matches the GA views and all four annotations. IDs only returns just the ID.
@@ -298,21 +364,27 @@ can be sparse, so only the message ID is required. Missing recipient headers
 are omitted, while an explicitly empty list yields `[]`. Attachment metadata
 uses the MIME part fields available, including named inline files without a
 download ID. Only supplied IDs appear in `attachmentIds`. The message link uses
-the same ID-based Gmail URL as `send_message`. We retain the original RFC 5322
-Date header instead of converting to GA UTC to preserve the sender's offset
-and nonstandard dates. No current Message read requests RAW, so `raw` stays
-absent. REST provides no forwarded Gmail `originalMessageId`, which cannot
-be inferred from an Internet Message-ID or reply headers.
+the same ID-based Gmail URL as `send_message`. The shared projection retains
+the original RFC 5322 Date header instead of converting to GA UTC, to preserve
+the sender's offset and nonstandard dates; `get_message`, `get_draft`, and
+`update_draft` convert it to RFC 3339 UTC. Only `get_message` and `get_draft`
+request RAW, so `raw` stays absent elsewhere. REST provides no forwarded Gmail
+`originalMessageId`, which cannot be inferred from an Internet Message-ID or
+reply headers.
 
 Gmail holds a large text body apart from the message: its `text/plain` or
 `text/html` part carries an `attachmentId` and no data (seen live from about
-1 MB; a 0.5 MB body was still in place). `get_message`, `get_draft`, and the
-draft `update_draft` returns read such a body with
+1 MB; a 0.5 MB body was still in place). `get_message`, `get_draft`, and
+`update_draft` read such a body with
 [`users.messages.attachments.get`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get)
-and return it as `plaintextBody` or `htmlBody`; it is not listed under
-`attachments` or `attachmentIds`. Only the part that is the body is read, so a
-message costs at most two extra requests. A stored body over 25 MiB is refused
-with an error.
+and return it as `plaintextBody` or, for `FULL_CONTENT`, `htmlBody`; it is not
+listed under `attachments` or `attachmentIds`. Only the part that is the body
+is read, so a read costs at most two extra requests. A stored body over 25 MiB
+is refused with an error. `MINIMAL` and `METADATA_ONLY` read no body, and `RAW`
+is refused for a message or draft with a stored body, which is not body-only.
+`update_draft` also reads a stored body it keeps, when neither `body` nor
+`htmlBody` is supplied, before it replaces the message, so the kept body goes
+into the new message.
 
 One rule picks the body of each type (`text/plain`, `text/html`), stored or in
 place. A file part is never the body, and neither is text inside one, even
@@ -328,6 +400,12 @@ Inside that part, text with no disposition of its own comes ahead of a sibling
 that carries one, so a stored body there is read even when such a sibling,
 with its data in place, precedes it.
 
+That rule is the shared projection's, and it chooses the stored body the three
+tools read. `get_message`, `get_draft`, and `update_draft` are stricter about
+text with its data in place: text that carries the disposition, or sits inside
+a part that does, is never their body, so a message with no other text of that
+type returns none. A stored body they read is returned wherever it sits.
+
 `get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
 differ in what is left. `get_thread` lists the part under `attachments` and
 `attachmentIds`, so `download_attachment` can read it. A full `list_drafts`
@@ -337,22 +415,24 @@ sends it on as a file named `attachment`. Where the stored body is not read,
 the next text part of that type with its data in place, when the message has
 one, is returned as the body in its stead.
 
-`sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
-objects (`{ name?, address }`), not bare strings, so callers can act on the
-display name rather than infer it from the address. Address headers are parsed
-with `addressparser` (RFC 5322: quoted names, escaped commas, groups).
+In the shared projection, `sender` and the `to`/`cc`/`bcc` recipient fields
+are structured `EmailAddress` objects (`{ name?, address }`), not bare strings,
+so callers can act on the display name rather than infer it from the address.
+Address headers are parsed with `addressparser` (RFC 5322: quoted names,
+escaped commas, groups). `get_message`, `get_draft`, `update_draft`, and
+`send_message` return the GA address strings instead.
 
 The address shape is asymmetric by direction: compose **inputs** (`to`/`cc`/`bcc`
 on send/draft tools) are plain address strings handed to the MIME builder, while
 projected **outputs** (`toRecipients`/`ccRecipients`/`bccRecipients`, `sender`)
-are structured `EmailAddress`. Inbound parsing and outbound assembly are
+are structured `EmailAddress` or, on the four tools above, address strings. Inbound parsing and outbound assembly are
 different operations and intentionally do not share a type.
 
 Before replacing the message, `update_draft` reads the draft and carries over
 its `threadId`, `In-Reply-To`, and `References`. It keeps the existing subject
 when omitted. Changing the subject can move the draft to a different thread.
 
-The compose operations (`create_draft`, `update_draft`, `send_message`) derive
+`create_draft` and `send_message` derive
 an HTML alternative when given `body` without `htmlBody`. Google's
 `create_draft` page defines `body` as plain text, treated as the plain-text
 alternative only when `htmlBody` is also provided; here `body` alone becomes
@@ -361,20 +441,22 @@ display it) renders the text as written: line breaks, indentation, runs of
 spaces, and tabs are kept, and only blank leading and trailing lines are
 dropped. A supplied `htmlBody` replaces the derived HTML. Both text parts are sent
 quoted-printable, so no body line approaches RFC 5322's 998-octet limit.
-`get_draft` reads the derived part back as `htmlBody`, so revising a draft
-means sending the new `body` without that `htmlBody`.
+`update_draft` derives nothing: a `body` sent alone leaves the draft without
+an HTML part.
 
 The compose operations (`create_draft`, `update_draft`, `send_message`) accept
-an optional `attachments` array (`AttachmentFile`: `path`, `filename?`,
-`mimeType?`), a suite extension. The server reads each local file (issue #101).
-`create_draft` also accepts base64 `Attachment` entries (`content`, `filename?`,
-`mimeType?`, and `inline?`) in the same array, with a combined decoded limit
-of 25 MiB across both forms. For inline images, set `inline: true` and
+an optional `attachments` array of base64 `Attachment` entries (`content`,
+`filename?`, `mimeType?`, and `inline?`), with a combined decoded limit of
+25 MiB. `create_draft` also accepts `AttachmentFile` entries (`path`,
+`filename?`, `mimeType?`) in the same array, a suite extension under the same
+limit: the server reads each local file (issue #101). `update_draft` and
+`send_message` take no paths. For inline images, set `inline: true` and
 use `src="cid:attN"` in `htmlBody`, counting all entries from zero. Other
-entries are downloads.
-With `includeSignature: true`, `create_draft` appends the sender's Gmail web
-signature to the supplied or derived HTML, leaving plain text unchanged.
-The default is false.
+entries are downloads. `update_draft` and `send_message` remove every other
+`<img>` from `htmlBody`.
+With `includeSignature: true`, `create_draft` and `send_message` append the
+sender's Gmail web signature to the supplied or derived HTML, leaving plain
+text unchanged. The default is false.
 
 Attachment paths, and `download_attachment`'s `savePath` (another suite
 extension, which writes the decoded bytes to a local file instead of returning
@@ -383,7 +465,8 @@ override; with `GOOGLE_MCP_FILES_DIR` set they must resolve inside that
 directory ([File paths](../auth/README.md#file-paths)).
 
 All compose calls upload `message/rfc822`
-media alongside JSON metadata, without outer base64url encoding. The complete
+media alongside JSON metadata, without outer base64url encoding (`send_message`
+with `draftId` uploads nothing). The complete
 MIME-encoded message, including headers, bodies, and attachments, is capped at
 36,700,160 bytes (35 MiB). Attachment base64 encoding and line folding count
 against this limit; decoded attachment size alone does not determine whether
@@ -409,7 +492,7 @@ their patches: `update_label` wraps `labels.patch` and `update_send_as` wraps
 fields omitted from a request, including label visibility settings.
 A patch leaves those fields alone.
 `update_send_as` accepts every field writable under user OAuth; `update_label`
-edits a label's name and color. The four settings updates stay PUTs because
+edits a label's display name, color, and visibility settings. The four settings updates stay PUTs because
 Gmail publishes no patch for them, and each settings resource is projected
 whole.
 
