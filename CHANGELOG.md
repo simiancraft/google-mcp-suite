@@ -1,3 +1,12 @@
+## [1.102.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.101.0...v1.102.0) (2026-12-19)
+
+### Features
+
+* **chat:** add a person to a space ([e3fe4ed](https://github.com/simiancraft/google-mcp-suite/commit/e3fe4eddf43fcc22433581ab78d39488acfe056c))
+* **chat:** list space memberships ([24c7abc](https://github.com/simiancraft/google-mcp-suite/commit/24c7abc455c48f3aff3f996ccb8f104180e16a1f))
+* **chat:** remove a space member ([49bd492](https://github.com/simiancraft/google-mcp-suite/commit/49bd492df8fb6d87e3ad8ccb8c982214133b8362))
+* **chat:** update a space member's role ([1635649](https://github.com/simiancraft/google-mcp-suite/commit/1635649c96d513333fb06e37dbc159f17fdf7e91))
+
 ## [1.101.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.100.0...v1.101.0) (2026-12-19)
 
 ### Features
