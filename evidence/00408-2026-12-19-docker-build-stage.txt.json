@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "docker",
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/suite/stamp-registry-entry.ts",
+    "src/suite/registry-entry.ts",
+    "server.json"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "git archive of the .dockerignore allow-list at the head, then the Dockerfile build stage commands (bun install --frozen-lockfile; bun run build) outside a container; the image itself was not built",
+  "content_hash": "sha256:d2da8352db39d819af0dcec8e9c8938e9a5b1a18859f46d8090bee5e3c588e1c"
+}

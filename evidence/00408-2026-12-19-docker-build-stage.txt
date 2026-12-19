@@ -1,0 +1,34 @@
+# The build stage of the Dockerfile, run outside a container: the same commands over the same files.
+# The image itself was not built here (this machine's docker has no BuildKit; the Dockerfile needs $BUILDPLATFORM).
+# head: 18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83; bun 1.4.4 (the image pins oven/bun:1.4.5)
+# date: 2026-12-19T07:37:54Z
+
+$ git archive HEAD package.json bun.lock tsconfig.base.json tsconfig.json tsconfig.build.json src LICENSE NOTICE.md | tar -x -C ctx   # the .dockerignore allow-list
+$ cd ctx; ls -A
+LICENSE
+NOTICE.md
+bun.lock
+package.json
+src
+tsconfig.base.json
+tsconfig.build.json
+tsconfig.json
+$ ls server.json
+ls: cannot access 'server.json': No such file or directory
+
+$ bun install --frozen-lockfile
++ open@11.0.4
++ zod@4.6.7
+
+437 packages installed [55.00ms]
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ node dist/suite/index.js help | head -1; node dist/host/index.js --help | head -1
+google-mcp-suite: per-account Google MCP servers, one process per service
+google-mcp-host: every service, every account, one Streamable HTTP process
+$ ls dist/suite/
+bins.d.ts bins.js dispatch.d.ts dispatch.js index.d.ts index.js mark-bins.d.ts mark-bins.js registry-entry.d.ts registry-entry.js stamp-registry-entry.d.ts stamp-registry-entry.js 
