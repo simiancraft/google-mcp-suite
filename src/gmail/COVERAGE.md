@@ -7,9 +7,9 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, <!-- count:gmail.tools -->19<!-- /count --> of 30)
+## Tools: the MCP toolset (`tools/`, 19<!-- count:gmail.tools --> of 30)
 
-The registry exposes <!-- count:gmail.tools -->19<!-- /count --> tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
+The registry exposes 19<!-- count:gmail.tools --> tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
 Each operation cites its reference page in `index.ts`.
 
 `search_threads`, `get_thread`, `list_drafts`, `create_draft`, `reply`, `forward`, `list_labels`,
@@ -52,7 +52,7 @@ visibilities, and incomplete color pairs instead of fetching each label.
 Use `get_label` for details. Both hex values must match a tile to identify a
 preset. Other complete pairs return `LABEL_COLOR_PRESET_UNSPECIFIED`.
 
-## Methods: REST reference (`methods/`, <!-- count:gmail.methods -->57<!-- /count -->)
+## Methods: REST reference (`methods/`, 57<!-- count:gmail.methods -->)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 

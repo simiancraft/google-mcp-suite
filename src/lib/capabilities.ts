@@ -74,32 +74,37 @@ export function writeCapabilities<Client>(
   console.error(`Wrote CAPABILITIES.md (${count} operations)`);
 }
 
-/** Where a marked count begins; every opening must be closed by `<!-- /count -->`. */
-const COUNT_OPENING = /<!-- count:/g;
+/** Every count marker, well formed or not; each one must be claimed by `COUNT_MARKER`. */
+const COUNT_COMMENT = /<!-- count:/g;
 
-/** A marked count: the key in the opening comment, and whatever text the pair encloses. */
-const COUNT_MARKER = /<!-- count:([\w.]+) -->[^<]*<!-- \/count -->/g;
+/** A marked count: the digits, then the comment that names their key. */
+const COUNT_MARKER = /\d+<!-- count:([\w.]+) -->/g;
 
 /**
  * Rewrite every marked count in a prose document from `counts`. A marked count
- * is the text between `<!-- count:<key> -->` and `<!-- /count -->`; HTML
- * comments do not render, so a marked sentence reads as it would unmarked.
- * Prose that restates a registry size carries the marker instead of a
- * hand-typed number, and `bun run capabilities` owns the digits. Pure. Throws
- * on a key `counts` does not hold and on an opening that is never closed,
- * because either would leave a count nobody regenerates.
+ * is a number directly followed by `<!-- count:<key> -->`; HTML comments do
+ * not render, so a marked sentence reads as it would unmarked. The number
+ * comes first because a line that begins with `<!--` is an HTML block in
+ * CommonMark and would break the paragraph around it; a marker always has its
+ * digits before it, so it can never open a line. Prose that restates a
+ * registry size carries the marker instead of a hand-typed number, and
+ * `bun run capabilities` owns the digits. Pure. Throws on a key `counts` does
+ * not hold and on a marker that does not directly follow a number, because
+ * either would leave a count nobody regenerates.
  */
 export function renderCounts(markdown: string, counts: Record<string, number>): string {
-  let closed = 0;
+  let marked = 0;
   const rendered = markdown.replace(COUNT_MARKER, (_marker, key: string) => {
-    closed += 1;
+    marked += 1;
     const count = ownLookup(counts, key);
     if (count === undefined) throw new Error(`Unknown count key "${key}"`);
-    return `<!-- count:${key} -->${count}<!-- /count -->`;
+    return `${count}<!-- count:${key} -->`;
   });
-  const opened = markdown.match(COUNT_OPENING)?.length ?? 0;
-  if (opened !== closed) {
-    throw new Error(`${opened - closed} count marker(s) are malformed or never closed`);
+  const comments = markdown.match(COUNT_COMMENT)?.length ?? 0;
+  if (comments !== marked) {
+    throw new Error(
+      `${comments - marked} count marker(s) are malformed or do not directly follow a number`,
+    );
   }
   return rendered;
 }

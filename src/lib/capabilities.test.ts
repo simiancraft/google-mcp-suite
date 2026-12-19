@@ -100,36 +100,43 @@ describe('renderCapabilities', () => {
 describe('renderCounts', () => {
   const counts = { 'drive.methods': 40, 'suite.operations': 304 };
 
-  it('rewrites the text between each marker pair and leaves the rest alone', () => {
+  it('rewrites the number before each marker and leaves the rest alone', () => {
     const stale =
-      'Ships <!-- count:suite.operations -->1<!-- /count --> operations; Drive adds <!-- count:drive.methods --><!-- /count --> methods and 18 others.';
+      'Ships 1<!-- count:suite.operations --> operations; Drive adds 1039<!-- count:drive.methods --> methods and 18 others.';
     expect(renderCounts(stale, counts)).toBe(
-      'Ships <!-- count:suite.operations -->304<!-- /count --> operations; Drive adds <!-- count:drive.methods -->40<!-- /count --> methods and 18 others.',
+      'Ships 304<!-- count:suite.operations --> operations; Drive adds 40<!-- count:drive.methods --> methods and 18 others.',
     );
   });
 
   it('returns a current document unchanged, and one without markers as is', () => {
-    const current = 'Drive adds <!-- count:drive.methods -->40<!-- /count --> methods.';
+    const current = 'Drive adds 40<!-- count:drive.methods --> methods.';
     expect(renderCounts(current, counts)).toBe(current);
     expect(renderCounts('No counts here.', counts)).toBe('No counts here.');
   });
 
   it('rejects a key the counts do not hold, including an inherited one', () => {
-    expect(() => renderCounts('<!-- count:drive.tools -->13<!-- /count -->', counts)).toThrow(
+    expect(() => renderCounts('13<!-- count:drive.tools -->', counts)).toThrow(
       'Unknown count key "drive.tools"',
     );
-    expect(() => renderCounts('<!-- count:constructor -->1<!-- /count -->', counts)).toThrow(
+    expect(() => renderCounts('1<!-- count:constructor -->', counts)).toThrow(
       'Unknown count key "constructor"',
     );
   });
 
-  it('rejects an opening that is never closed', () => {
+  it('rejects a marker that does not directly follow a number', () => {
+    const message = '1 count marker(s) are malformed or do not directly follow a number';
+    // A marker that opens a line would start an HTML block and break its paragraph.
+    expect(() =>
+      renderCounts('Drive adds 40\n<!-- count:drive.methods --> methods.', counts),
+    ).toThrow(message);
     expect(() =>
       renderCounts(
-        '<!-- count:drive.methods -->40 methods, <!-- count:drive.methods -->40<!-- /count -->',
+        '<!-- count:drive.methods -->40 methods, 40<!-- count:drive.methods -->',
         counts,
       ),
-    ).toThrow('1 count marker(s) are malformed or never closed');
+    ).toThrow(message);
+    expect(() => renderCounts('40 <!-- count:drive.methods --> methods.', counts)).toThrow(message);
+    expect(() => renderCounts('40<!-- count:drive.methods> methods.', counts)).toThrow(message);
   });
 });
 
@@ -139,11 +146,11 @@ describe('writeCounts', () => {
     const errSpy = spyOn(console, 'error').mockImplementation(() => {});
     try {
       mkdirSync(path.join(root, 'src/drive'), { recursive: true });
-      const current = 'Drive: <!-- count:drive.methods -->40<!-- /count --> methods.';
+      const current = 'Drive: 40<!-- count:drive.methods --> methods.';
       writeFileSync(path.join(root, 'README.md'), current);
       writeFileSync(
         path.join(root, 'src/drive/README.md'),
-        'Drive: <!-- count:drive.methods -->39<!-- /count --> methods.',
+        'Drive: 39<!-- count:drive.methods --> methods.',
       );
       const documents = ['README.md', 'src/drive/README.md'];
       expect(writeCounts(root, documents, { 'drive.methods': 40 })).toEqual([

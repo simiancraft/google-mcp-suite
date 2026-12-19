@@ -7,7 +7,7 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list,
 - MCP reference: `https://developers.google.com/workspace/calendar/api/v3/reference/mcp`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, <!-- count:calendar.tools -->8<!-- /count --> of 9)
+## Tools: the MCP toolset (`tools/`, 8<!-- count:calendar.tools --> of 9)
 
 Eight of the nine tools on the MCP reference are implemented (`tools/`). Each
 operation's `index.ts` cites its page. `search_events` is the gap: Google added
@@ -153,7 +153,7 @@ hints match GA. The local computation has these constraints.
   keep one representation of each bound instead of duplicating it in GA's
   nested `start` and `end` objects.
 
-## Methods: REST reference (`methods/`, <!-- count:calendar.methods -->28<!-- /count -->)
+## Methods: REST reference (`methods/`, 28<!-- count:calendar.methods -->)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 

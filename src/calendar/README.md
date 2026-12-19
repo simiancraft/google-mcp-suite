@@ -8,7 +8,7 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-<!-- count:calendar.operations -->36<!-- /count --> operations across events, calendars, the user's calendar list, sharing,
+36<!-- count:calendar.operations --> operations across events, calendars, the user's calendar list, sharing,
 availability, settings, and notification channels: read (`list_events`, `get_event`,
 `list_event_changes`, `list_event_instances`), write (`create_event`,
 `update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,

@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with <!-- count:docs.methods -->57<!-- /count --> REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 57<!-- count:docs.methods --> REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-<!-- count:docs.operations -->58<!-- /count --> operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
+58<!-- count:docs.operations --> operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage

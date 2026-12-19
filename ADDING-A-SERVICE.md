@@ -135,8 +135,8 @@ one of them is the kind of drift reviewers catch later:
   `src/calendar/README.md`.
 - `src/<svc>/CAPABILITIES.md`: regenerated, never hand-edited.
 - Operation counts in prose: add the service's registries to
-  `src/suite/counts.ts`, then write each count as a marker
-  (`<!-- count:<svc>.operations -->0<!-- /count -->`) and let
+  `src/suite/counts.ts`, then write each count as a number with its marker
+  directly after it (`0<!-- count:<svc>.operations -->`) and let
   `bun run capabilities` fill in the digits.
 - Root `README.md`: services table row flips to Implemented with the operation
   count linked; the hero caption; the icon row (see below); the quickstart

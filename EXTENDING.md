@@ -93,12 +93,13 @@ stub client. Keep them split.
    pins CAPABILITIES.md to the registries, so the suite stays red until
    `bun run capabilities` regenerates it. The same command rewrites the
    marked prose counts in the root README, ADOPTING.md, and each service's
-   README and COVERAGE: a count sits between `<!-- count:<service>.methods -->` and
-   `<!-- /count -->` (keys: `<service>.tools`, `<service>.methods`,
-   `<service>.operations`, and `suite.operations`), and
-   `src/suite/counts.test.ts` fails while a marked count is stale. Never type
-   those digits by hand; the pinned `counts` in `operations.test.ts` is the one
-   count you edit.
+   README and COVERAGE: a marked count is the number with its marker directly
+   after it, `40<!-- count:<service>.methods -->` (keys: `<service>.tools`,
+   `<service>.methods`, `<service>.operations`, and `suite.operations`). The
+   number leads because a line that begins with `<!--` breaks out of its
+   paragraph when rendered. `src/suite/counts.test.ts` fails while a marked
+   count is stale. Never type those digits by hand; the pinned `counts` in
+   `operations.test.ts` is the one count you edit.
 9. `bun run check`, then verify live against a real account (see
    [Live verification](#live-verification)).
 

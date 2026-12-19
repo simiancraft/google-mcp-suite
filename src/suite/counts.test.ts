@@ -8,7 +8,7 @@ import { services } from './dispatch.js';
 const root = join(import.meta.dir, '../..');
 const read = (document: string) => readFileSync(join(root, document), 'utf8');
 /** The document as a reader sees it: the count markers are HTML comments, so they do not render. */
-const visible = (document: string) => read(document).replace(/<!-- \/?count[^>]*-->/g, '');
+const visible = (document: string) => read(document).replace(/<!-- count:[\w.]+ -->/g, '');
 
 const operations = (service: string) => counts[`${service}.operations`];
 const total = counts['suite.operations'];
@@ -54,6 +54,12 @@ describe('marked operation counts', () => {
       const markdown = read(document);
       expect(markdown).toContain('<!-- count:');
       expect(renderCounts(markdown, counts)).toBe(markdown);
+    });
+
+    // A line that begins with `<!--` is an HTML block: it drops out of its
+    // paragraph, and the Markdown on it prints raw.
+    it(`${document} opens no line with a marker`, () => {
+      expect(read(document)).not.toMatch(/^\s*<!-- count:/m);
     });
   }
 });

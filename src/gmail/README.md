@@ -7,7 +7,7 @@ The Gmail MCP server, and the reference (canary) implementation for the
 
 ## Capabilities
 
-<!-- count:gmail.operations -->76<!-- /count --> operations across threads, messages, drafts, labels, filters, and account
+76<!-- count:gmail.operations --> operations across threads, messages, drafts, labels, filters, and account
 settings: search and read (`search_threads`, `get_thread`, `get_message`, `list_messages`), compose
 and send (`create_draft`, `reply`, `forward`, `send_message`, `send_draft`), organize (labels,
 `batch_modify_messages`, trash/untrash, and spam controls for messages and threads),
