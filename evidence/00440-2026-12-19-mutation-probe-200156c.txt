@@ -1,0 +1,188 @@
+head: 200156cce4e7ed998471d1927cb2f77d2ac6c319
+bun: 1.4.4
+baseline `bun test src/chat`: exit 0; 209 pass; 0 fail
+
+M01 killed   exit 1  14 fail  [src/chat/lib/read-state.ts] write mask spelled lastReadTime instead of last_read_time
+      caught by: accepts the epoch itself for a thread and a time before it for a conversation
+      caught by: advances each conversation with one masked write of the latest instant
+      caught by: gets the current state, then writes only an earlier lastReadTime, masked
+      caught by: handles conversations before threads, each list in request order
+      and 10 more
+M02 killed   exit 1  8 fail  [src/chat/tools/mark_as_read/handler.ts] conversation marked read with the wall clock instead of the fixed latest instant
+      caught by: advances each conversation with one masked write of the latest instant
+      caught by: handles conversations before threads, each list in request order
+      caught by: lets stale credentials reach the server instead of reporting them per item
+      caught by: marks a repeated ID each time it is listed
+      and 4 more
+M03 killed   exit 1  1 fail  [src/chat/tools/mark_as_read/handler.ts] thread with no newest message gets a guessed wall-clock write
+      caught by: writes nothing for a thread whose newest message is unavailable
+M04 killed   exit 1  7 fail  [src/chat/lib/read-state.ts] thread list asks oldest first
+      caught by: handles conversations before threads, each list in request order
+      caught by: marks each thread at the create time of its newest listed message
+      caught by: newestThreadMessage > lists one message of the thread, newest first, in the thread’s own space
+      caught by: processes a full request of ten conversations and ten threads
+      and 3 more
+M05 killed   exit 1  7 fail  [src/chat/lib/read-state.ts] thread list asks for two messages
+      caught by: handles conversations before threads, each list in request order
+      caught by: marks each thread at the create time of its newest listed message
+      caught by: newestThreadMessage > lists one message of the thread, newest first, in the thread’s own space
+      caught by: processes a full request of ten conversations and ten threads
+      and 3 more
+M06 killed   exit 1  7 fail  [src/chat/lib/read-state.ts] thread list drops the thread filter
+      caught by: handles conversations before threads, each list in request order
+      caught by: marks each thread at the create time of its newest listed message
+      caught by: newestThreadMessage > lists one message of the thread, newest first, in the thread’s own space
+      caught by: processes a full request of ten conversations and ten threads
+      and 3 more
+M07 killed   exit 1  17 fail  [src/chat/lib/read-state.ts] read state addressed to another user than me
+      caught by: accepts the epoch itself for a thread and a time before it for a conversation
+      caught by: advances each conversation with one masked write of the latest instant
+      caught by: gets the current state, then writes only an earlier lastReadTime, masked
+      caught by: handles conversations before threads, each list in request order
+      and 13 more
+M08 killed   exit 1  13 fail  [src/chat/lib/read-state.ts] thread read state addressed to another user than me
+      caught by: accepts the epoch itself for a thread and a time before it for a conversation
+      caught by: gets the current state, then writes only an earlier lastReadTime, masked
+      caught by: handles conversations before threads, each list in request order
+      caught by: marks each thread at the create time of its newest listed message
+      and 9 more
+M09 killed   exit 1  3 fail  [src/chat/lib/read-state.ts] unread writes on a tie (<= instead of <)
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: precedesReadState > treats the same instant as a tie whatever its spelling
+      caught by: succeeds without a write when the request ties the current state or is later
+M10 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] unread comparison ignores nanoseconds
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: precedesReadState > compares instants, not offsets or clock digits
+      caught by: precedesReadState > is true only for a strictly earlier instant, down to one nanosecond
+      caught by: writes the requested timestamp verbatim when it is earlier by one nanosecond or by offset
+M11 killed   exit 1  11 fail  [src/chat/lib/read-state.ts] unread comparison ignores the UTC offset
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: precedesReadState > compares instants, not offsets or clock digits
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: precedesReadState > treats the same instant as a tie whatever its spelling
+      and 7 more
+M12 killed   exit 1  8 fail  [src/chat/lib/read-state.ts] unread comparison applies a negative offset with the wrong sign
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: precedesReadState > treats the same instant as a tie whatever its spelling
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      and 4 more
+M13 killed   exit 1  2 fail  [src/chat/lib/read-state.ts] missing current timestamp is assumed to be the epoch instead of refused
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses, after the read and with no write, when Google reports no usable timestamp
+M14 killed   exit 1  2 fail  [src/chat/lib/read-state.ts] stale credentials recorded per item instead of rethrown
+      caught by: failedReadStates > lets stale credentials propagate instead of recording them per item
+      caught by: lets stale credentials reach the server instead of reporting them per item
+M15 killed   exit 1  6 fail  [src/chat/lib/read-state.ts] failures keyed by ID instead of zero-based index
+      caught by: failedReadStates > keys each failure by its zero-based position and keeps going, in order
+      caught by: failedReadStates > reports every item when all of them fail
+      caught by: keeps one list succeeding while every item of the other fails
+      caught by: records a malformed ID against its index without calling Google for it
+      and 2 more
+M16 killed   exit 1  5 fail  [src/chat/lib/read-state.ts] first item failure stops the rest
+      caught by: failedReadStates > keys each failure by its zero-based position and keeps going, in order
+      caught by: failedReadStates > reports every item when all of them fail
+      caught by: keeps one list succeeding while every item of the other fails
+      caught by: records a malformed ID against its index without calling Google for it
+      and 1 more
+M17 killed   exit 1  2 fail  [src/chat/lib/read-state.ts] calendar dates that do not exist are accepted
+      caught by: refuses a lastReadTime that is not RFC 3339 before calling Google
+      caught by: requestedInstant > refuses anything that is not an RFC 3339 timestamp
+M18 killed   exit 1  1 fail  [src/chat/tools/mark_as_read/handler.ts] mark_as_read accepts a call with no IDs
+      caught by: refuses a call that names no conversation and no thread
+M19 killed   exit 1  4 fail  [src/chat/tools/mark_as_read/handler.ts] mark_as_read handles threads before conversations
+      caught by: advances each conversation with one masked write of the latest instant
+      caught by: lets stale credentials reach the server instead of reporting them per item
+      caught by: processes a full request of ten conversations and ten threads
+      caught by: reports mixed failures by original index and still processes the rest
+M20 killed   exit 1  1 fail  [src/chat/tools/mark_as_read/schema.ts] mark_as_read conversationIds cap raised to 11
+      caught by: accepts ten IDs per list and refuses an eleventh, or an unknown key, at the schema
+M21 killed   exit 1  1 fail  [src/chat/tools/mark_as_read/schema.ts] mark_as_read threadIds cap raised to 11
+      caught by: accepts ten IDs per list and refuses an eleventh, or an unknown key, at the schema
+M22 killed   exit 1  2 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread conversation always writes
+      caught by: reads but does not write at the latest instant of the Timestamp range
+      caught by: succeeds without a write when the request ties the current state or is later
+M23 killed   exit 1  2 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread thread always writes
+      caught by: reads but does not write at the latest instant of the Timestamp range
+      caught by: succeeds without a write when the request ties the current state or is later
+M24 killed   exit 1  1 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread thread accepts a pre-1970 time
+      caught by: refuses a thread lastReadTime before 1970 before calling Google
+M25 killed   exit 1  1 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread accepts both targets
+      caught by: refuses both targets, neither target, or a malformed one before calling Google
+M26 killed   exit 1  4 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread writes without the update mask
+      caught by: accepts the epoch itself for a thread and a time before it for a conversation
+      caught by: gets the current state, then writes only an earlier lastReadTime, masked
+      caught by: writes the earliest instant of the Timestamp range for a conversation
+      caught by: writes the requested timestamp verbatim when it is earlier by one nanosecond or by offset
+M27 killed   exit 1  4 fail  [src/chat/tools/mark_as_unread/handler.ts] mark_as_unread writes an extra field beside lastReadTime
+      caught by: accepts the epoch itself for a thread and a time before it for a conversation
+      caught by: gets the current state, then writes only an earlier lastReadTime, masked
+      caught by: writes the earliest instant of the Timestamp range for a conversation
+      caught by: writes the requested timestamp verbatim when it is earlier by one nanosecond or by offset
+M28 killed   exit 1  2 fail  [src/chat/tools/mark_as_read/index.ts] mark_as_read destructive hint flipped to false
+      caught by: chat operations > CAPABILITIES.md is the current render of these registries
+      caught by: chat operations > marks exactly the destructive operations
+M29 killed   exit 1  1 fail  [src/chat/tools/mark_as_unread/index.ts] mark_as_unread idempotent hint flipped to false
+      caught by: chat operations > marks exactly the non-idempotent operations
+M30 killed   exit 1  2 fail  [src/chat/tools/mark_as_unread/index.ts] mark_as_unread cites the mark_as_read page
+      caught by: chat operations > CAPABILITIES.md is the current render of these registries
+      caught by: chat operations > cites the matching reference page on every operation
+M31 killed   exit 1  4 fail  [src/chat/tools/registry.ts] mark_as_unread dropped from the registry
+      caught by: chat operations > CAPABILITIES.md is the current render of these registries
+      caught by: chat operations > exposes the full surface (pinned counts)
+      caught by: chat operations > marks exactly the destructive operations
+      caught by: registers Chat with shared OAuth
+M32 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the earliest bound is not checked
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      caught by: refuses, after the read and with no write, a current state outside the Timestamp range
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M33 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the latest bound is not checked
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      caught by: refuses, after the read and with no write, a current state outside the Timestamp range
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M34 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: no bound is checked at all
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      caught by: refuses, after the read and with no write, a current state outside the Timestamp range
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M35 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: checked on the written digits, before the offset is applied
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      caught by: refuses, after the read and with no write, a current state outside the Timestamp range
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M36 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the earliest instant itself is refused (<= instead of <)
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: refuses a thread lastReadTime before 1970 before calling Google
+      caught by: requestedInstant > reads seconds and nanoseconds from every documented RFC 3339 form
+      caught by: writes the earliest instant of the Timestamp range for a conversation
+M37 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the latest second itself is refused (>= instead of >)
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: reads but does not write at the latest instant of the Timestamp range
+      caught by: requestedInstant > reads seconds and nanoseconds from every documented RFC 3339 form
+      caught by: succeeds without a write when the request ties the current state or is later
+M38 killed   exit 1  1 fail  [src/chat/lib/read-state.ts] range: the earliest bound is one second too early
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M39 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the earliest bound is one second too late
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: refuses a thread lastReadTime before 1970 before calling Google
+      caught by: requestedInstant > reads seconds and nanoseconds from every documented RFC 3339 form
+      caught by: writes the earliest instant of the Timestamp range for a conversation
+M40 killed   exit 1  1 fail  [src/chat/lib/read-state.ts] range: the latest bound is one second too late
+      caught by: requestedInstant > refuses an instant its offset carries outside the Timestamp range
+M41 killed   exit 1  4 fail  [src/chat/lib/read-state.ts] range: the latest bound is one second too early
+      caught by: precedesReadState > compares both ends of the Timestamp range
+      caught by: reads but does not write at the latest instant of the Timestamp range
+      caught by: requestedInstant > reads seconds and nanoseconds from every documented RFC 3339 form
+      caught by: succeeds without a write when the request ties the current state or is later
+M42 killed   exit 1  2 fail  [src/chat/lib/read-state.ts] range: a written year 0000 is accepted when its offset carries it into year 0001
+      caught by: refuses a lastReadTime outside the Timestamp range before calling Google
+      caught by: requestedInstant > refuses year zero, whatever its offset
+M43 killed   exit 1  3 fail  [src/chat/lib/read-state.ts] range: an unusable current state is treated as the latest instant instead of refused
+      caught by: precedesReadState > refuses a current state without a usable timestamp instead of assuming one
+      caught by: refuses, after the read and with no write, a current state outside the Timestamp range
+      caught by: refuses, after the read and with no write, when Google reports no usable timestamp
+
+mutants: 43; killed: 43; survived or not applied: 0
+tree clean after: yes

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "written by hand; script-served-tools.mjs plus five out-of-range lastReadTime calls",
+  "content_hash": "sha256:f0985efceeccd127390749fdd480d3274d349a59718e9f6f75e927555b873e78"
+}

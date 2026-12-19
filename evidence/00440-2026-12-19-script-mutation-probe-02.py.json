@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "written by hand; the 31 mutants of script-mutation-probe.py plus 12 for the Timestamp range",
+  "content_hash": "sha256:2380c26632cafa82a6fb947c9bf7362e6593d2a465e244319dc5b1db6ca7f8a1"
+}

@@ -1,0 +1,329 @@
+{
+  "fakeAccount": {
+    "currentLastReadTime": "2026-03-04T05:06:07Z",
+    "newestThreadMessageCreateTime": "2026-03-04T05:06:07.123456789Z",
+    "outOfRangeSpacesReport": "0001-01-01T00:00:00+01:00",
+    "noStateSpacesReport": "no lastReadTime"
+  },
+  "scenarios": [
+    {
+      "scenario": "mark_as_read: one conversation, then a thread that works, a thread with no listable message, and a thread Google denies",
+      "arguments": {
+        "conversationIds": [
+          "spaces/ABC"
+        ],
+        "threadIds": [
+          "spaces/ABC/threads/T1",
+          "spaces/EMPTY/threads/T2",
+          "spaces/DENIED/threads/T3"
+        ]
+      },
+      "httpRequests": [
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "9999-12-31T23:59:59Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/spaces/ABC/messages",
+          "query": {
+            "filter": "thread.name = spaces/ABC/threads/T1",
+            "orderBy": "create_time DESC",
+            "pageSize": "1"
+          }
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/threads/T1/threadReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "2026-03-04T05:06:07.123456789Z"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/spaces/EMPTY/messages",
+          "query": {
+            "filter": "thread.name = spaces/EMPTY/threads/T2",
+            "orderBy": "create_time DESC",
+            "pageSize": "1"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/spaces/DENIED/messages",
+          "query": {
+            "filter": "thread.name = spaces/DENIED/threads/T3",
+            "orderBy": "create_time DESC",
+            "pageSize": "1"
+          }
+        }
+      ],
+      "result": {
+        "failedConversationReadStates": {},
+        "failedThreadReadStates": {
+          "1": "Google returned no newest message for the thread, so its read boundary is unknown; nothing was written.",
+          "2": "The caller does not have permission"
+        }
+      }
+    },
+    {
+      "scenario": "mark_as_unread: conversation, requested one nanosecond before the current boundary (writes)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "2026-03-04T05:06:06.999999999Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "2026-03-04T05:06:06.999999999Z"
+          }
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "mark_as_unread: thread, requested earlier through an offset, 10:36:06+05:30 is 05:06:06Z (writes the string verbatim)",
+      "arguments": {
+        "threadId": "spaces/ABC/threads/T1",
+        "lastReadTime": "2026-03-04T10:36:06+05:30"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/threads/T1/threadReadState",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/threads/T1/threadReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "2026-03-04T10:36:06+05:30"
+          }
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "mark_as_unread: conversation, requested instant equals the current boundary through an offset (no write)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "2026-03-04T10:36:07+05:30"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "mark_as_unread: thread, requested later than the current boundary (no write)",
+      "arguments": {
+        "threadId": "spaces/ABC/threads/T1",
+        "lastReadTime": "2026-03-04T05:06:07.000000001Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/threads/T1/threadReadState",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "mark_as_unread: conversation Google denies on the read (no write)",
+      "arguments": {
+        "conversationId": "spaces/DENIED",
+        "lastReadTime": "2026-03-04T05:06:06Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/DENIED/spaceReadState",
+          "query": {}
+        }
+      ],
+      "thrown": "The caller does not have permission"
+    },
+    {
+      "scenario": "range: conversation, 0001-01-01T00:00:00+01:00 is one hour before the earliest instant (no request)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "0001-01-01T00:00:00+01:00"
+      },
+      "httpRequests": [],
+      "thrown": "lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z."
+    },
+    {
+      "scenario": "range: conversation, 9999-12-31T23:59:59-01:00 is one hour after the latest second (no request)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "9999-12-31T23:59:59-01:00"
+      },
+      "httpRequests": [],
+      "thrown": "lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z."
+    },
+    {
+      "scenario": "range: thread, 9999-12-31T23:59:59-01:00 (no request)",
+      "arguments": {
+        "threadId": "spaces/ABC/threads/T1",
+        "lastReadTime": "9999-12-31T23:59:59-01:00"
+      },
+      "httpRequests": [],
+      "thrown": "lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z."
+    },
+    {
+      "scenario": "range: conversation, 0000-12-31T23:59:59.999999999Z is one nanosecond before the earliest instant (no request)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "0000-12-31T23:59:59.999999999Z"
+      },
+      "httpRequests": [],
+      "thrown": "lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z."
+    },
+    {
+      "scenario": "range: conversation, year 0000 whose offset carries it into year 0001, 0000-12-31T23:59:59-23:59 (no request)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "0000-12-31T23:59:59-23:59"
+      },
+      "httpRequests": [],
+      "thrown": "lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z."
+    },
+    {
+      "scenario": "range: conversation, the earliest instant 0001-01-01T00:00:00Z (reads, then writes it verbatim)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "0001-01-01T00:00:00Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "0001-01-01T00:00:00Z"
+          }
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "range: conversation, the earliest instant through an offset, 0001-01-01T05:30:00+05:30 (reads, then writes it verbatim)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "0001-01-01T05:30:00+05:30"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {
+            "updateMask": "last_read_time"
+          },
+          "body": {
+            "lastReadTime": "0001-01-01T05:30:00+05:30"
+          }
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "range: conversation, the latest instant 9999-12-31T23:59:59.999999999Z (reads, no write)",
+      "arguments": {
+        "conversationId": "spaces/ABC",
+        "lastReadTime": "9999-12-31T23:59:59.999999999Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/ABC/spaceReadState",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "scenario": "range: conversation whose current state is outside the range (reads, no write)",
+      "arguments": {
+        "conversationId": "spaces/OUTOFRANGE",
+        "lastReadTime": "2026-03-04T05:06:06Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/OUTOFRANGE/spaceReadState",
+          "query": {}
+        }
+      ],
+      "thrown": "Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed."
+    },
+    {
+      "scenario": "range: thread whose current state is outside the range (reads, no write)",
+      "arguments": {
+        "threadId": "spaces/OUTOFRANGE/threads/T1",
+        "lastReadTime": "2026-03-04T05:06:06Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/OUTOFRANGE/threads/T1/threadReadState",
+          "query": {}
+        }
+      ],
+      "thrown": "Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed."
+    },
+    {
+      "scenario": "missing state: conversation whose current state has no lastReadTime (reads, no write)",
+      "arguments": {
+        "conversationId": "spaces/NOSTATE",
+        "lastReadTime": "2026-03-04T05:06:06Z"
+      },
+      "httpRequests": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/NOSTATE/spaceReadState",
+          "query": {}
+        }
+      ],
+      "thrown": "Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed."
+    }
+  ]
+}

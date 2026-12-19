@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "knip.json"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "bash 00440-2026-12-19-script-check.sh (bun run check) in a clean detached checkout of the capture commit after bun install --frozen-lockfile; bun 1.4.4, node 22.22.1",
+  "content_hash": "sha256:ae7420125ef2456c3a27fff01876530740890e9b1fe2f4a3c3019d3a82a01307"
+}

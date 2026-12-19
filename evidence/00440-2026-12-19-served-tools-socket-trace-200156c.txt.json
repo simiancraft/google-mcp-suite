@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire",
+    "security"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/auth/",
+    "src/lib/",
+    "package.json"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "strace -f -e trace=connect,sendto,sendmsg over node 00440-2026-12-19-script-served-tools-02.mjs dist/chat/index.js after bun run build; a positive control with the same filter over 00440-2026-12-19-script-http-requests-02.mjs is appended",
+  "content_hash": "sha256:fcbe6f43e0160b8f87e3feda83c82d3e720eae031793b6993711ae61928a2e40"
+}

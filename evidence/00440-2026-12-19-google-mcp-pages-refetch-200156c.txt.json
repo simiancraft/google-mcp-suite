@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/lib/read-state.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "curl of the two Google Chat MCP tool pages at 2026-12-19T14:52:04Z, article text extracted with the appended script and compared with the stored captures",
+  "content_hash": "sha256:04819e50dd9af7cab1ba64bef17e69361bce668382bfe37b76cf583a962f01f7"
+}

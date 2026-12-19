@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/lib/read-state.test.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "python3 00440-2026-12-19-script-mutation-probe-02.py in a clean detached checkout of the capture commit after bun install --frozen-lockfile; bun 1.4.4, node 22.22.1; 43 hand-written single-edit mutants, each run against bun test src/chat and restored",
+  "content_hash": "sha256:50f8a655debf13e8cf7d3c0fba972f770dd977bf15eab126c682d51f19085bd2"
+}

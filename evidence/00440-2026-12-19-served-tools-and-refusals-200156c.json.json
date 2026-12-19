@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/lib/",
+    "package.json"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "node 00440-2026-12-19-script-served-tools-02.mjs dist/chat/index.js after bun run build in a clean detached checkout of the capture commit after bun install --frozen-lockfile; bun 1.4.4, node 22.22.1; throwaway credentials folder, refusal paths only",
+  "content_hash": "sha256:b00a0d2a40fb4490f5ef60fd5f780c3a6227e5a87d696dfaae67c79564ba38c1"
+}

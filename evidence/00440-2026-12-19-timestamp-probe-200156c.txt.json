@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "node 00440-2026-12-19-script-timestamp-probe-02.mjs after bun run build in a clean detached checkout of the capture commit after bun install --frozen-lockfile; bun 1.4.4, node 22.22.1",
+  "content_hash": "sha256:0df446820785d87be0eeef175fe80b90f343a5eeca295fb280fe6b9c01f29271"
+}

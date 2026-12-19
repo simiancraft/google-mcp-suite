@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/handler.ts",
+    "src/chat/tools/mark_as_unread/handler.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "written by hand; script-http-requests.mjs plus the Timestamp range and unusable-state scenarios",
+  "content_hash": "sha256:6b06504e25812559c13366c49f6ec56e5c0a30528c660a2654698246b84f0373"
+}

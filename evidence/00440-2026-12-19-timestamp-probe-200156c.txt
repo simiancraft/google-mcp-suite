@@ -1,0 +1,67 @@
+head: 200156cce4e7ed998471d1927cb2f77d2ac6c319 (dist built by bun run build at this commit)
+$ node 00440-2026-12-19-script-timestamp-probe-02.mjs
+
+# Form (unchanged behavior)
+"2026-03-04T05:06:07Z"  ->  {"seconds":1772600767,"nanos":0}
+"2026-03-04T05:06:07z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04t05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2016-12-31T23:59:60Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T24:00:00Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T05:06:07-00:00"  ->  {"seconds":1772600767,"nanos":0}
+"2026-03-04T05:06:07+24:00"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T05:06:07.1234567890Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04 05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"1969-12-31T23:59:59.5Z"  ->  {"seconds":-1,"nanos":500000000}
+"1970-01-01T05:30:00+05:30"  ->  {"seconds":0,"nanos":0}
+"2024-02-29T00:00:00Z"  ->  {"seconds":1709164800,"nanos":0}
+"2023-02-29T00:00:00Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+" 2026-03-04T05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T05:06:07Z\n"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T05:06:07.Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"2026-03-04T05:06:07+0530"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+
+# The Timestamp range: 0001-01-01T00:00:00Z (-62135596800 s) through 9999-12-31T23:59:59.999999999Z (253402300799 s)
+"0001-01-01T00:00:00Z"  ->  {"seconds":-62135596800,"nanos":0}
+"0001-01-01T00:00:00.000000001Z"  ->  {"seconds":-62135596800,"nanos":1}
+"0001-01-01T05:30:00+05:30"  ->  {"seconds":-62135596800,"nanos":0}
+"0001-01-01T00:00:00+00:01"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0001-01-01T00:00:00+01:00"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0001-01-01T00:00:00-01:00"  ->  {"seconds":-62135593200,"nanos":0}
+"0000-12-31T23:59:59.999999999Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0000-12-31T23:59:59Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0000-01-01T00:00:00Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0000-12-31T23:59:59-23:59"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"0000-12-31T00:00:00-23:59"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"9999-12-31T23:59:59Z"  ->  {"seconds":253402300799,"nanos":0}
+"9999-12-31T23:59:59.999999999Z"  ->  {"seconds":253402300799,"nanos":999999999}
+"9999-12-31T18:29:59-05:30"  ->  {"seconds":253402300799,"nanos":0}
+"9999-12-31T23:59:00-00:01"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"9999-12-31T23:59:59-00:01"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"9999-12-31T23:59:59-01:00"  ->  refused: lastReadTime must be an RFC 3339 timestamp from 0001-01-01T00:00:00Z through 9999-12-31T23:59:59.999999999Z.
+"9999-12-31T23:59:59+01:00"  ->  {"seconds":253402297199,"nanos":0}
+
+# Comparison: does the requested instant precede the current read state
+1969-12-31T23:59:59.5Z precedes 1969-12-31T23:59:59.6Z  ->  true
+1969-12-31T23:59:59.6Z precedes 1969-12-31T23:59:59.5Z  ->  false
+2026-03-04T05:06:07.1Z precedes 2026-03-04T05:06:07.100000000Z  ->  false
+2026-03-04T05:06:07Z precedes 2026-03-04T05:06:07.000Z  ->  false
+9999-12-31T23:59:59Z precedes 9999-12-31T23:59:59.999999999Z  ->  true
+0001-01-01T00:00:00Z precedes 9999-12-31T23:59:59.999999999Z  ->  true
+0001-01-01T00:00:00Z precedes 0001-01-01T00:00:00Z  ->  false
+9999-12-31T23:59:59.999999999Z precedes 0001-01-01T00:00:00Z  ->  false
+
+# A current read state the library cannot use (in-range request 2026-03-04T05:06:07Z)
+current undefined  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current null  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current ""  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current "not a time"  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current "0001-01-01T00:00:00+01:00"  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current "9999-12-31T23:59:59-01:00"  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current "0000-12-31T23:59:59-23:59"  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+current "0000-01-01T00:00:00Z"  ->  refused: Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.
+
+# The bounds, computed by the runtime
+Date.parse('0001-01-01T00:00:00Z') / 1000  ->  -62135596800
+Date.parse('9999-12-31T23:59:59Z') / 1000  ->  253402300799
+
+--- exit 0 ---

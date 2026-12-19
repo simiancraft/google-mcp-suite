@@ -1,0 +1,33 @@
+head: 200156cce4e7ed998471d1927cb2f77d2ac6c319 (dist built by bun run build at this commit)
+$ strace -f -e trace=connect,sendto,sendmsg -o trace.txt node 00440-2026-12-19-script-served-tools-02.mjs dist/chat/index.js > served.json   [exit 0]
+served.json from this traced run is byte-identical to 00440-2026-12-19-served-tools-and-refusals-200156c.json
+The trace follows the driver script, its 'unshare -rn true' probe (which exits 1 here, so the server ran in the host network namespace), and the server process with its threads.
+It records every connect, sendto, and sendmsg call any of them made, plus signals and exits.
+connect/sendto/sendmsg lines: 0
+
+--- trace.txt ---
+1499274 +++ exited with 1 +++
+1499257 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1499274, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+1499275 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=1499257, si_uid=1000} ---
+1499275 --- SIGTERM {si_signo=SIGTERM, si_code=SI_TKILL, si_pid=1499275, si_uid=1000} ---
+1499287 +++ killed by SIGTERM +++
+1499283 +++ killed by SIGTERM +++
+1499281 +++ killed by SIGTERM +++
+1499282 +++ killed by SIGTERM +++
+1499284 +++ killed by SIGTERM +++
+1499280 +++ killed by SIGTERM +++
+1499275 +++ killed by SIGTERM +++
+1499257 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=1499275, si_uid=1000, si_status=SIGTERM, si_utime=33 /* 0.33 s */, si_stime=4 /* 0.04 s */} ---
+1499270 +++ exited with 0 +++
+1499267 +++ exited with 0 +++
+1499269 +++ exited with 0 +++
+1499268 +++ exited with 0 +++
+1499266 +++ exited with 0 +++
+1499273 +++ exited with 0 +++
+1499257 +++ exited with 0 +++
+
+--- positive control: the same strace filter does record socket calls when a process makes them ---
+$ strace -f -e trace=connect,sendto,sendmsg -o control.txt node 00440-2026-12-19-script-http-requests-02.mjs 44416   [exit 0]
+That script sends its requests to a loopback fake. connect() lines to 127.0.0.1 in control.txt: 1
+connect() lines to any other address in control.txt: 0
+first such line: connect(22, {sa_family=AF_INET, sin_port=htons(44416), sin_addr=inet_addr("127.0.0.1")}, 16) = -1 EINPROGRESS (Operation now in progress)

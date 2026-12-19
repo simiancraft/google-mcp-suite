@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "written by hand; prints requestedInstant and precedesReadState results from dist/chat/lib/read-state.js",
+  "content_hash": "sha256:39bfde4da0b34cef8fb4d9a557669362caf1eaf33737f14f3bb0d334b0fe1625"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/handler.ts",
+    "src/chat/tools/mark_as_unread/handler.ts"
+  ],
+  "capture_commit": "200156cce4e7ed998471d1927cb2f77d2ac6c319",
+  "capture_method": "node 00440-2026-12-19-script-http-requests-02.mjs 44416 after bun run build in a clean detached checkout of the capture commit after bun install --frozen-lockfile; bun 1.4.4, node 22.22.1; the real @googleapis/chat client with rootUrl on 127.0.0.1, nothing sent to Google",
+  "content_hash": "sha256:15a69259a289946da0f3d4c35e681ee211b0ef9ddcd2d7631220ad6fdd933a9b"
+}
