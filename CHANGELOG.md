@@ -1,3 +1,13 @@
+## [1.109.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.108.0...v1.109.0) (2026-12-19)
+
+### Features
+
+* **drive:** create a file from a guarded local path by resumable upload ([4e4f286](https://github.com/simiancraft/google-mcp-suite/commit/4e4f2866e989d9c1bec997b646b9a9f7fec8c4c6)), references [#422](https://github.com/simiancraft/google-mcp-suite/issues/422) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** open the upload path without blocking on a FIFO ([2469657](https://github.com/simiancraft/google-mcp-suite/commit/246965737769dc2ea71e2c9aab1b0d118e21f661))
+
 ## [1.108.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.107.0...v1.108.0) (2026-12-19)
 
 ### Features
