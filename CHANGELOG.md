@@ -1,3 +1,9 @@
+## [1.106.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.1...v1.106.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_events and stop_channel ([0baeadf](https://github.com/simiancraft/google-mcp-suite/commit/0baeadf02b15c85c908f4c3db7c645ceb07b6025)), references [#429](https://github.com/simiancraft/google-mcp-suite/issues/429)
+
 ## [1.105.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.0...v1.105.1) (2026-12-19)
 
 ### Bug Fixes
