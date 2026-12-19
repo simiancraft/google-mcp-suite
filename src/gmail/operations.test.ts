@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'bun:test';
+import { z } from 'zod';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
 import { tools } from './tools/registry.js';
 
 describe('gmail operations', () => {
+  it('advertises a single unpaginated label catalog', () => {
+    const { input, output } = tools.list_labels.schema;
+    expect(z.toJSONSchema(input)).toMatchObject({ properties: {}, additionalProperties: false });
+    expect(input.parse({})).toEqual({});
+    for (const args of [{ pageSize: 10 }, { pageToken: 'next' }]) {
+      expect(input.safeParse(args).success).toBe(false);
+    }
+    expect(Object.keys(z.toJSONSchema(output).properties ?? {})).toEqual(['labels']);
+    expect(JSON.stringify(z.toJSONSchema(output))).not.toContain('nextPageToken');
+  });
+
   pinOperationSurface({
     moduleUrl: import.meta.url,
     capabilitiesTitle: 'Gmail capabilities',
