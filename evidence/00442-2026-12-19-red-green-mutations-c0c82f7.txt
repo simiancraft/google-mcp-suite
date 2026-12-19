@@ -1,0 +1,92 @@
+base checkout: 063989513f94e5ad60020f074e5e1f69797d4239
+head checkout: c0c82f7c5632d33809d6732a582709c20e16cab9
+bun: 1.4.4
+
+## Part 1. head's handler.test.ts on the base's handler.ts and schema.ts
+exit 1; 5 pass, 3 fail
+  (fail) list_calendar_entries > resumes a full read with a paginated delta from its final sync token
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+  (fail) list_calendar_entries > forwards syncToken with paging and explicit true flags
+
+## Part 2. head, unmutated (control)
+exit 0; 8 pass, 0 fail
+
+## mutation in handler.ts: handler stops returning nextSyncToken
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > resumes a full read with a paginated delta from its final sync token
+
+## mutation in handler.ts: handler drops syncToken from the request
+exit 1; 6 pass, 2 fail
+  (fail) list_calendar_entries > resumes a full read with a paginated delta from its final sync token
+  (fail) list_calendar_entries > forwards syncToken with paging and explicit true flags
+
+## mutation in handler.ts: handler stops carrying the deleted flag
+exit 1; 6 pass, 2 fail
+  (fail) list_calendar_entries > forwards paging and filters and distinguishes hidden and deleted entries
+  (fail) list_calendar_entries > resumes a full read with a paginated delta from its final sync token
+
+## mutation in schema.ts: minAccessRole rule removed
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: showOwnOrganizationOnly rule removed
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: showOwnOrganizationOnly rule weakened to reject only true
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: showDeleted rule removed
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: showHidden rule removed
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: showDeleted rule tightened to reject true as well
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > forwards syncToken with paging and explicit true flags
+
+## mutation in schema.ts: showHidden rule tightened to reject true as well
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > forwards syncToken with paging and explicit true flags
+
+## mutation in schema.ts: showDeleted rule applied to reads without syncToken
+exit 1; 6 pass, 2 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+  (fail) list_calendar_entries > forwards explicit false flags on a read without syncToken
+
+## mutation in schema.ts: showOwnOrganizationOnly rule applied to reads without syncToken
+exit 1; 5 pass, 3 fail
+  (fail) list_calendar_entries > forwards paging and filters and distinguishes hidden and deleted entries
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+  (fail) list_calendar_entries > forwards explicit false flags on a read without syncToken
+
+## mutation in schema.ts: minAccessRole issue reported on the wrong field
+exit 1; 7 pass, 1 fail
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+
+## mutation in schema.ts: syncToken input removed
+exit 1; 5 pass, 3 fail
+  (fail) list_calendar_entries > resumes a full read with a paginated delta from its final sync token
+  (fail) list_calendar_entries > rejects each option that conflicts with syncToken
+  (fail) list_calendar_entries > forwards syncToken with paging and explicit true flags
+
+## mutation in schema.ts: nextSyncToken output removed (z.object strips the unknown key)
+exit 0; 8 pass, 0 fail
+  no test caught this mutation; bun run typecheck exit 2
+  src/calendar/methods/list_calendar_entries/handler.test.ts(119,57): error TS2339: Property 'nextSyncToken' does not exist on type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(121,27): error TS2339: Property 'nextSyncToken' does not exist on type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(124,58): error TS2339: Property 'nextSyncToken' does not exist on type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(137,59): error TS2769: No overload matches this call.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(139,53): error TS2769: No overload matches this call.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(140,47): error TS2769: No overload matches this call.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(141,22): error TS2339: Property 'nextSyncToken' does not exist on type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+  src/calendar/methods/list_calendar_entries/handler.test.ts(142,23): error TS2339: Property 'nextSyncToken' does not exist on type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+  src/calendar/methods/list_calendar_entries/handler.ts(18,5): error TS2353: Object literal may only specify known properties, and 'nextSyncToken' does not exist in type '{ entries: { id: string; summary?: string | undefined; summaryOverride?: string | undefined; description?: string | undefined; location?: string | undefined; timeZone?: string | undefined; ... 8 more ...; deleted?: boolean | undefined; }[]; nextPageToken?: string | undefined; }'.
+
+15 mutations: 14 caught by the tests, 1 missed by the tests and caught by typecheck, 0 survived both
+base checkout clean: true
+head checkout clean: true

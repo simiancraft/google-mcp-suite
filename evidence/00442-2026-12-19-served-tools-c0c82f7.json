@@ -1,0 +1,366 @@
+{
+  "networkNamespace": "host",
+  "serverInfo": {
+    "name": "calendar",
+    "version": "1.111.0",
+    "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+    "title": "Google Calendar (google-mcp-suite)",
+    "description": "Per-account Google Calendar MCP server: events, calendars, sharing, free/busy, and meeting-time suggestions."
+  },
+  "instructionsSha256": "7ab0a538c58d31ab9dc1eb99ff271c7622ac73994a8b6e30929df0fda8ef99f4",
+  "toolCount": 36,
+  "toolDefinitionSha256": {
+    "list_events": "3cbca058f5472b3c8f336b0235127faf1bd5ca33067d39d5526c961598158b5b",
+    "get_event": "11e50e2272d22e84168bf7954af7165d123d80cbd25751a7a188fac969bfaeee",
+    "list_calendars": "84190d107e7ef6c262e786e7c5664667b3c22828827b527dade012f4e1b21a1a",
+    "suggest_time": "f1f12ad48207674fd7236088c7dd84afea74117504cbce4d7b38db9e7daa4837",
+    "create_event": "80911ad801d7b26dc8b85577f4b5f2ba62bad51c59080cf9fb10436206534b0e",
+    "update_event": "343d801179d99b9badc485e302f67e370ce62976fd04f158457b466e644c17da",
+    "delete_event": "1917e68a83ab2d4694587bc48b1460ec98a8dcb0a2416e9310009d28d7e57f97",
+    "respond_to_event": "c1a474cf38afcf90b15b233a64defccc67c9fd63355993f9f6a4e8bf8880e51e",
+    "list_event_changes": "ea28dadb6ef6e3c5fa0c4715b51630aa4810784762ea5e7d220d5ddd9019a011",
+    "list_event_instances": "0c34269608de2c64837ad7736877743ece248867f4e89c4da9f0892ff52354ee",
+    "move_event": "f9dbc4cdfc8a0b50b2dad4769228cab77bd9c25a66ff484cd714a3474cd79a3a",
+    "quick_add_event": "8d2f44ff57149270a1ababbe874e246b93b14f13b4530021be2891b3f10e5754",
+    "import_event": "aaefefb0bce3221a1cab1489b5504328e1aac3d77250aa344842a070ef01cc53",
+    "patch_event": "1bd9d800ce679d06a96a44211a91190a127ad20d1cdbcfe6fd6408b22721b611",
+    "watch_events": "d32f0663665cf7f14382afb8ce9eec8ce06dda1358ba99b02b85fe5106cdd12b",
+    "get_calendar": "46f6958855b583fc987f098a506c156846379335ef95be5e24d914be88aa12ac",
+    "create_calendar": "580225c2f30512406634919d7ea53834460e8b03846a821fce6945561c6c255e",
+    "update_calendar": "7dc9a78d3d82355741b89f42275121367c7363a1b52f7200c25dc880932cd605",
+    "delete_calendar": "5d83cadb00177b389a2aef8d74bdb08fdfd91fc9d90d20888f577555b435248d",
+    "clear_calendar": "cc58f3c5f032674d83f0ab03476edbb36b86cc6689cff8d7a47c64f54d9d0cf7",
+    "list_calendar_entries": "8ccbc87181cc3940e501a5924f3629f50a52d79463910b79ecfb8c023e13107b",
+    "get_calendar_entry": "8eb6295024ab0a119d802c1e5870f8be942bc75725eac23e7a4e9b3d3160ed22",
+    "add_calendar_entry": "bacc21b95624b99d59fc84d6243e171e53c46cb07d5ee83143e26dd62473a91b",
+    "update_calendar_entry": "e932a7859327f22659d9418139d0bcd0a53baf211ffdf823f684432bc77a7879",
+    "remove_calendar_entry": "38ad6d6eaca468749ce0e767ee9db59f0ba8d6b557dc701beff465a8ff42902b",
+    "list_acl_rules": "b5bb70a7f90de486b04f71322833ac20a9735c5f9bf188a62c98bab531dee9fe",
+    "get_acl_rule": "e792d8f41be84b8c5417f158c7525928156aabb5bdcbc6ae5156f2751f0c0cce",
+    "add_acl_rule": "80a0e2c7e8ce8ee82317e6b27e20ee289eb20d27c8d3ca839e584f7480882c6d",
+    "update_acl_rule": "78b7e169fe7334c6cd994ab0ed76d5e42674f63376f1ee9e3e6770ee7ea1039a",
+    "patch_acl_rule": "53e3c0a2c7d537af4aff17ad597be0a0f806e180e3f384b271b349c298aaee7e",
+    "delete_acl_rule": "a02726d99a61982683317b0fab14807ab98c67e534d84a7be809fdb6efac7c0b",
+    "query_free_busy": "20985d8d9806de9d6243d6bec09c81868ad7704c2a5bb0148ed46f07f518999e",
+    "get_colors": "c1e0deff79bd06246f1959f9b857e90a034d0c01147b44d0b812c83bd3aabae7",
+    "list_settings": "7f624a083f3eba57e2df3948e7760320def53dc1c55fd332c662daf413759c40",
+    "get_setting": "37c68d6a4eb2f6f79d6aa5b7bf01ccbd9577758d1e9ee23ebda95b906171f30c",
+    "stop_channel": "fff352dfd261b5c1a9294df508ea64440298db8c1d192477bb7e92acc57c25e7"
+  },
+  "list_calendar_entries": {
+    "name": "list_calendar_entries",
+    "description": "List calendar entries with the user's access role, primary status, visibility, colors, and default reminders, paginated, optionally limited to changes since a syncToken.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "maxResults": {
+          "description": "Maximum number of entries returned on one result page (default 100, max 250).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 250
+        },
+        "minAccessRole": {
+          "description": "Minimum access role the user has on the returned calendars. Defaults to no restriction.",
+          "type": "string",
+          "enum": [
+            "freeBusyReader",
+            "reader",
+            "writerWithoutPrivateAccess",
+            "writer",
+            "owner"
+          ]
+        },
+        "pageToken": {
+          "description": "Token specifying which result page to return.",
+          "type": "string"
+        },
+        "showDeleted": {
+          "description": "Include deleted calendar list entries. Defaults to false.",
+          "type": "boolean"
+        },
+        "showHidden": {
+          "description": "Include hidden entries. Defaults to false.",
+          "type": "boolean"
+        },
+        "showOwnOrganizationOnly": {
+          "description": "Only include calendars from the user's organization (Google Workspace only). Defaults to false.",
+          "type": "boolean"
+        },
+        "syncToken": {
+          "description": "The nextSyncToken from the previous final page. Returns only entries changed since then, always including hidden and deleted ones. Omit minAccessRole and showOwnOrganizationOnly, and leave showDeleted and showHidden unset or true.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identifier of the calendar."
+              },
+              "summary": {
+                "description": "Title of the calendar.",
+                "type": "string"
+              },
+              "summaryOverride": {
+                "description": "The title the user has set for this calendar, overriding the calendar's own.",
+                "type": "string"
+              },
+              "description": {
+                "description": "Description of the calendar.",
+                "type": "string"
+              },
+              "location": {
+                "description": "Geographic location of the calendar as free-form text.",
+                "type": "string"
+              },
+              "timeZone": {
+                "description": "The time zone of the calendar, as an IANA Time Zone Database name.",
+                "type": "string"
+              },
+              "accessRole": {
+                "description": "The user's effective access role on this calendar. One of: freeBusyReader, reader, writerWithoutPrivateAccess, writer, owner.",
+                "type": "string"
+              },
+              "colorId": {
+                "description": "The color of the calendar: an ID referring to an entry in the calendar section of the colors definition.",
+                "type": "string"
+              },
+              "backgroundColor": {
+                "description": "The main color of the calendar in the hexadecimal format \"#0088aa\"; supersedes colorId.",
+                "type": "string"
+              },
+              "foregroundColor": {
+                "description": "The foreground color of the calendar in the hexadecimal format \"#ffffff\"; supersedes colorId.",
+                "type": "string"
+              },
+              "hidden": {
+                "description": "Whether the calendar has been hidden from the list. Only returned when true.",
+                "type": "boolean"
+              },
+              "selected": {
+                "description": "Whether the calendar content shows up in the calendar UI.",
+                "type": "boolean"
+              },
+              "primary": {
+                "description": "Whether this is the user's primary calendar.",
+                "type": "boolean"
+              },
+              "defaultReminders": {
+                "description": "The default reminders the user has for this calendar.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "method": {
+                      "description": "The delivery method of the reminder: email or a UI popup. Required when writing a reminder; absent on read only if Google reports a method this server does not know.",
+                      "type": "string",
+                      "enum": [
+                        "email",
+                        "popup"
+                      ]
+                    },
+                    "minutes": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Number of minutes before the event start that the reminder should be delivered."
+                    }
+                  },
+                  "required": [
+                    "minutes"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "deleted": {
+                "description": "Whether this entry was removed from the user's calendar list.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Entries on the user's calendar list."
+        },
+        "nextPageToken": {
+          "description": "Token used to access the next page of this result.",
+          "type": "string"
+        },
+        "nextSyncToken": {
+          "description": "Token from the final page to use as syncToken on the next read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/list"
+    }
+  },
+  "calls": [
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "minAccessRole": "reader"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit minAccessRole when using syncToken.\n  → at minAccessRole"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "showOwnOrganizationOnly": true
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit showOwnOrganizationOnly when using syncToken.\n  → at showOwnOrganizationOnly"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "showOwnOrganizationOnly": false
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit showOwnOrganizationOnly when using syncToken.\n  → at showOwnOrganizationOnly"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "showDeleted": false
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "showHidden": false
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit showHidden or set it to true when using syncToken.\n  → at showHidden"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "minAccessRole": "owner",
+        "showOwnOrganizationOnly": false,
+        "showDeleted": false,
+        "showHidden": false
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Omit minAccessRole when using syncToken.\n  → at minAccessRole\n✖ Omit showOwnOrganizationOnly when using syncToken.\n  → at showOwnOrganizationOnly\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted\n✖ Omit showHidden or set it to true when using syncToken.\n  → at showHidden"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "unknownOption": true
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for list_calendar_entries:\n✖ Unrecognized key: \"unknownOption\""
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "syncToken": "sync-1",
+        "pageToken": "delta-2",
+        "maxResults": 50,
+        "showDeleted": true,
+        "showHidden": true
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: invalid_client"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "arguments": {
+        "showDeleted": false,
+        "showHidden": false,
+        "showOwnOrganizationOnly": false,
+        "minAccessRole": "reader"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: invalid_client"
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}

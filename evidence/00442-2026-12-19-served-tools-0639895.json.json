@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/",
+    "src/lib/server.ts",
+    "src/lib/operation.ts"
+  ],
+  "capture_commit": "063989513f94e5ad60020f074e5e1f69797d4239",
+  "capture_method": "node 00442-2026-12-19-script-served-tools.mjs dist/calendar/index.js after bun run build at the base commit (the merge base of the head and main): an MCP client over stdio with fake credentials; tool names, a SHA-256 per served tool definition, the list_calendar_entries definition, and nine calls",
+  "content_hash": "sha256:3e3060af3ab9c1a30fd627e45dd60b810e738459d88dcd7cd8734a878ee6d760"
+}

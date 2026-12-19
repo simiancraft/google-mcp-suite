@@ -1,0 +1,195 @@
+{
+  "steps": [
+    {
+      "step": "full read, page 1",
+      "arguments": {},
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList"
+      ],
+      "result": {
+        "entries": [
+          {
+            "id": "home",
+            "accessRole": "owner",
+            "primary": true
+          }
+        ],
+        "nextPageToken": "full-2"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "full read, last page (pageToken from page 1)",
+      "arguments": {
+        "pageToken": "full-2"
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?pageToken=full-2"
+      ],
+      "result": {
+        "entries": [
+          {
+            "id": "work",
+            "accessRole": "writer"
+          }
+        ],
+        "nextSyncToken": "sync-1"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "delta, page 1 (syncToken from the full read)",
+      "arguments": {
+        "syncToken": "sync-1"
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?syncToken=sync-1"
+      ],
+      "result": {
+        "entries": [
+          {
+            "id": "hidden",
+            "hidden": true
+          },
+          {
+            "id": "removed",
+            "deleted": true
+          }
+        ],
+        "nextPageToken": "delta-2"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "delta, last page (same syncToken, pageToken from delta page 1)",
+      "arguments": {
+        "syncToken": "sync-1",
+        "pageToken": "delta-2"
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?pageToken=delta-2&syncToken=sync-1"
+      ],
+      "result": {
+        "entries": [
+          {
+            "id": "work",
+            "summaryOverride": "Office"
+          }
+        ],
+        "nextSyncToken": "sync-2"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "empty delta (syncToken from the delta)",
+      "arguments": {
+        "syncToken": "sync-2"
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?syncToken=sync-2"
+      ],
+      "result": {
+        "entries": [],
+        "nextSyncToken": "sync-3"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "delta with page size and explicit true flags",
+      "arguments": {
+        "syncToken": "sync-2",
+        "maxResults": 50,
+        "showDeleted": true,
+        "showHidden": true
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?maxResults=50&showDeleted=true&showHidden=true&syncToken=sync-2"
+      ],
+      "result": {
+        "entries": [],
+        "nextSyncToken": "sync-3"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "read without syncToken, every filter set, flags explicitly false",
+      "arguments": {
+        "maxResults": 250,
+        "minAccessRole": "reader",
+        "showDeleted": false,
+        "showHidden": false,
+        "showOwnOrganizationOnly": false
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?maxResults=250&minAccessRole=reader&showDeleted=false&showHidden=false&showOwnOrganizationOnly=false"
+      ],
+      "result": {
+        "entries": [
+          {
+            "id": "home",
+            "accessRole": "owner",
+            "primary": true
+          }
+        ],
+        "nextPageToken": "full-2"
+      },
+      "outputSchemaAccepts": true
+    },
+    {
+      "step": "delta from a token the fake calls expired (scripted 410)",
+      "arguments": {
+        "syncToken": "expired"
+      },
+      "httpRequests": [
+        "GET /calendar/v3/users/me/calendarList?syncToken=expired"
+      ],
+      "thrown": "Sync token is no longer valid, a full sync is required.",
+      "status": 410
+    },
+    {
+      "step": "refused by the input schema; no HTTP request is sent",
+      "arguments": {
+        "syncToken": "sync-1",
+        "minAccessRole": "reader"
+      },
+      "httpRequests": [],
+      "thrown": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"minAccessRole\"\n    ],\n    \"message\": \"Omit minAccessRole when using syncToken.\"\n  }\n]"
+    },
+    {
+      "step": "refused by the input schema; no HTTP request is sent",
+      "arguments": {
+        "syncToken": "sync-1",
+        "showOwnOrganizationOnly": true
+      },
+      "httpRequests": [],
+      "thrown": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"showOwnOrganizationOnly\"\n    ],\n    \"message\": \"Omit showOwnOrganizationOnly when using syncToken.\"\n  }\n]"
+    },
+    {
+      "step": "refused by the input schema; no HTTP request is sent",
+      "arguments": {
+        "syncToken": "sync-1",
+        "showOwnOrganizationOnly": false
+      },
+      "httpRequests": [],
+      "thrown": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"showOwnOrganizationOnly\"\n    ],\n    \"message\": \"Omit showOwnOrganizationOnly when using syncToken.\"\n  }\n]"
+    },
+    {
+      "step": "refused by the input schema; no HTTP request is sent",
+      "arguments": {
+        "syncToken": "sync-1",
+        "showDeleted": false
+      },
+      "httpRequests": [],
+      "thrown": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"showDeleted\"\n    ],\n    \"message\": \"Omit showDeleted or set it to true when using syncToken.\"\n  }\n]"
+    },
+    {
+      "step": "refused by the input schema; no HTTP request is sent",
+      "arguments": {
+        "syncToken": "sync-1",
+        "showHidden": false
+      },
+      "httpRequests": [],
+      "thrown": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [\n      \"showHidden\"\n    ],\n    \"message\": \"Omit showHidden or set it to true when using syncToken.\"\n  }\n]"
+    }
+  ]
+}

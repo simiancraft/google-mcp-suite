@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/",
+    "src/calendar/operations.test.ts",
+    "src/lib/capabilities.test.ts",
+    "src/calendar/CAPABILITIES.md"
+  ],
+  "capture_commit": "c0c82f7c5632d33809d6732a582709c20e16cab9",
+  "capture_method": "bash 00442-2026-12-19-script-focused-tests.sh from the checkout root: the test command issue #414 names. Run in an environment without bun's agent-detection variables, because bun otherwise omits the names of passing tests; the counts and exit code are the same either way",
+  "content_hash": "sha256:bcc38dd700eca44c7fc8d78b61d2dc5a454503e4d38e6928b092ec610ab1ae40"
+}

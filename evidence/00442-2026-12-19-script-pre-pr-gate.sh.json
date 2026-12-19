@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "package.json"
+  ],
+  "capture_commit": "c0c82f7c5632d33809d6732a582709c20e16cab9",
+  "capture_method": "the script that produced the pre-pr-gate transcript",
+  "content_hash": "sha256:e39a7c3c358482851e422f0dde99b9a834d2c62c5cc9e68323b3bec8da48b03d"
+}

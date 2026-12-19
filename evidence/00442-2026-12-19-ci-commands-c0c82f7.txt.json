@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml"
+  ],
+  "capture_commit": "c0c82f7c5632d33809d6732a582709c20e16cab9",
+  "capture_method": "bash 00442-2026-12-19-script-ci-commands.sh from the checkout root: the steps of ci.yml job `check` in order (install, lint, build, typecheck, test with lcov coverage, knip), each exit code recorded, then line coverage of the changed source files read from coverage/lcov.info. Local bun 1.4.4; ci.yml pins 1.4.5",
+  "content_hash": "sha256:22c4c0b114228cbb6a17c933fd01880274aa12ff14923093820ae3385bf24310"
+}
