@@ -1,6 +1,7 @@
 import { expect, it } from 'bun:test';
 import type { chat_v1 } from '@googleapis/chat';
 import { handler } from './handler.js';
+import { create_conversation } from './index.js';
 import { schema } from './schema.js';
 
 const sam = 'sam@example.org';
@@ -362,6 +363,22 @@ it('rejects input fields the published schema does not have', () => {
   expect(schema.input.safeParse({ displayName: 'Launch', requestId: 'r1' }).success).toBe(false);
   expect(schema.input.safeParse({ members: sam }).success).toBe(false);
   expect(schema.input.parse({})).toEqual({});
+});
+
+it('serves the confirmation and caller-exclusion requirements the server cannot enforce', () => {
+  const { members, externalUserAllowed, historyOn } = schema.input.shape;
+  expect(externalUserAllowed.description).toContain(
+    "Setting this to true always requires the user's confirmation first.",
+  );
+  expect(historyOn.description).toContain(
+    "Setting either value always requires the user's confirmation first.",
+  );
+  expect(members.description).toContain(
+    'Email addresses of the people to add, excluding the caller,',
+  );
+  expect(create_conversation.description).toContain(
+    'Confirm with the user before setting externalUserAllowed to true or giving historyOn.',
+  );
 });
 
 it('surfaces a history failure after setup, naming the conversation, without a second attempt', async () => {
