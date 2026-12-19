@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bunfig.toml",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "10726e6d39abe014f21676217fb13d46503842d7",
+  "capture_method": "script-ci-commands.sh run in a clean detached checkout of the first commit, followed by bun run capabilities and git status --short",
+  "content_hash": "sha256:96851c4f85fd9ea3d812460fdd21ca7c5f967e17c37211524e2c891e366b432c"
+}

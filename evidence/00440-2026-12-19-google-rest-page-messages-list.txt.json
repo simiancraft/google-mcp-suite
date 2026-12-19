@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "curl of https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/list on 2026-12-19; text of the article body",
+  "content_hash": "sha256:145b26b6fefad46f1dcbfce608a9d773c353f0775a6b86ef6729754f72edb225"
+}

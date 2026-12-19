@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "node script-http-requests.mjs 44416 after bun run build: the built handlers called through the real @googleapis/chat client with rootUrl set to a loopback fake of the Chat REST API that records each HTTP request",
+  "content_hash": "sha256:d7efd372c6e2e6e2d67f82478f000b0ff12fbec1517f125377632be23f19e1eb"
+}

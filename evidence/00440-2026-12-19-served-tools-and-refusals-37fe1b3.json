@@ -1,0 +1,348 @@
+{
+  "networkNamespace": "host",
+  "serverInfo": {
+    "name": "chat",
+    "version": "1.108.0",
+    "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+    "title": "Google Chat (google-mcp-suite)",
+    "description": "Per-account Google Chat MCP server for spaces, messages, and memberships."
+  },
+  "toolNames": [
+    "list_messages",
+    "search_messages",
+    "send_message",
+    "add_reaction",
+    "list_memberships",
+    "add_membership",
+    "update_membership",
+    "remove_membership",
+    "mark_as_read",
+    "mark_as_unread"
+  ],
+  "tools": [
+    {
+      "name": "mark_as_read",
+      "description": "Mark conversations and threads read for the account, up to 10 of each per call. Items are processed independently and the call is not atomic: failures come back keyed by zero-based index, and both maps are empty when everything succeeded. A conversation is marked read through its newest top-level message only; thread replies have their own read state, so pass threadIds for them. A thread is marked read at its newest listed message, and fails without a write when that message cannot be listed.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "conversationIds": {
+            "description": "Conversations to mark read, each spaces/{space}, up to 10. Provide at least one conversationIds or threadIds entry.",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "threadIds": {
+            "description": "Threads to mark read, each spaces/{space}/threads/{thread}, up to 10. Provide at least one conversationIds or threadIds entry.",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "failedConversationReadStates": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Conversations that were not marked read: the key is the zero-based index in conversationIds and the value is the error message. Empty when every conversation succeeded."
+          },
+          "failedThreadReadStates": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Threads that were not marked read: the key is the zero-based index in threadIds and the value is the error message. Empty when every thread succeeded."
+          }
+        },
+        "required": [
+          "failedConversationReadStates",
+          "failedThreadReadStates"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/mark_as_read"
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "description": "Mark one conversation or one thread unread for the account from lastReadTime, so later messages become unread. The current read state is fetched first and lastReadTime is written only when it is earlier; an equal or later time changes nothing and still succeeds. The fetch and the write are separate requests, not an atomic compare, so a read state that changes between them is overwritten. Refused when Google reports no current lastReadTime, and for a thread when lastReadTime is before 1970.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "lastReadTime": {
+            "type": "string",
+            "description": "RFC 3339 timestamp to mark unread from, such as 2014-10-02T15:01:23Z, 2014-10-02T15:01:23.045123456Z, or 2014-10-02T15:01:23+05:30. Messages after it become unread. Written only when it is before the current read state; otherwise nothing changes."
+          },
+          "conversationId": {
+            "description": "Conversation to mark unread, spaces/{space}. Set exactly one of conversationId or threadId.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "Thread to mark unread, spaces/{space}/threads/{thread}. Set exactly one of conversationId or threadId.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lastReadTime"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/mark_as_unread"
+      }
+    }
+  ],
+  "calls": [
+    {
+      "name": "mark_as_read",
+      "arguments": {},
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Provide at least one conversationIds or threadIds entry."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_read",
+      "arguments": {
+        "conversationIds": [],
+        "threadIds": []
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Provide at least one conversationIds or threadIds entry."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_read",
+      "arguments": {
+        "conversationIds": [
+          "spaces/S0",
+          "spaces/S1",
+          "spaces/S2",
+          "spaces/S3",
+          "spaces/S4",
+          "spaces/S5",
+          "spaces/S6",
+          "spaces/S7",
+          "spaces/S8",
+          "spaces/S9",
+          "spaces/S10"
+        ]
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for mark_as_read:\n✖ Too big: expected array to have <=10 items\n  → at conversationIds"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_read",
+      "arguments": {
+        "conversationIds": [
+          "spaces/A"
+        ],
+        "userId": "users/2"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for mark_as_read:\n✖ Unrecognized key: \"userId\""
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_read",
+      "arguments": {
+        "conversationIds": [
+          "not-a-space",
+          "users/me/spaces/A"
+        ],
+        "threadIds": [
+          "spaces/A"
+        ]
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"failedConversationReadStates\": {\n    \"0\": \"conversationId must be a conversation resource name, spaces/{space}.\",\n    \"1\": \"conversationId must be a conversation resource name, spaces/{space}.\"\n  },\n  \"failedThreadReadStates\": {\n    \"0\": \"threadId must be a thread resource name, spaces/{space}/threads/{thread}.\"\n  }\n}"
+          }
+        ],
+        "structuredContent": {
+          "failedConversationReadStates": {
+            "0": "conversationId must be a conversation resource name, spaces/{space}.",
+            "1": "conversationId must be a conversation resource name, spaces/{space}."
+          },
+          "failedThreadReadStates": {
+            "0": "threadId must be a thread resource name, spaces/{space}/threads/{thread}."
+          }
+        }
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "conversationId": "spaces/A"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Invalid arguments for mark_as_unread:\n✖ Invalid input: expected string, received undefined\n  → at lastReadTime"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "2026-03-04T05:06:07Z"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Provide exactly one of conversationId or threadId."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "2026-03-04T05:06:07Z",
+        "conversationId": "spaces/A",
+        "threadId": "spaces/A/threads/T"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: Provide exactly one of conversationId or threadId."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "2026-02-30T00:00:00Z",
+        "conversationId": "spaces/A"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: lastReadTime must be an RFC 3339 timestamp."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "yesterday",
+        "threadId": "spaces/A/threads/T"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: lastReadTime must be an RFC 3339 timestamp."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "1969-12-31T23:59:59.999999999Z",
+        "threadId": "spaces/A/threads/T"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: lastReadTime before 1970-01-01T00:00:00Z is not supported for a thread: Google rejects it for the thread read state."
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "name": "mark_as_unread",
+      "arguments": {
+        "lastReadTime": "2026-03-04T05:06:07Z",
+        "threadId": "spaces/A"
+      },
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Error: threadId must be a thread resource name, spaces/{space}/threads/{thread}."
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}

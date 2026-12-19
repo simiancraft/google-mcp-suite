@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "node script-served-tools.mjs dist/chat/index.js after bun run build: MCP initialize, tools/list, and tools/call on refusal paths over stdio, with a throwaway GOOGLE_MCP_DIR holding fake credentials; no request reaches Google",
+  "content_hash": "sha256:2b534dddf98437cf2441e76f3fddee5f8f86b2f3e450a1a76a77bc1f1e2ea358"
+}

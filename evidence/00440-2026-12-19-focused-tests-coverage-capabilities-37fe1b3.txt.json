@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "bun test on the five focused test files; bun test --coverage --coverage-reporter=lcov, then per-file totals summed from coverage/lcov.info with awk; bun run capabilities && git status --short",
+  "content_hash": "sha256:5b00ed88974c059579745614614cb992ccbfa093beb5873c73f5e0800161790d"
+}

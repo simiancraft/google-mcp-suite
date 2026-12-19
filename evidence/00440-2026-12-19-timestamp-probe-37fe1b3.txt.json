@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "node probe.mjs after bun run build; the script is appended to the file",
+  "content_hash": "sha256:4b684c441af399c22a9c2668d0a896a2db507ecf6cf441caff1a9eb357006733"
+}

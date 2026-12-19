@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/index.ts"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "the script that produced served-tools-and-refusals",
+  "content_hash": "sha256:9f02e081943cbc07f5c8037191b8f9fb5570ff58f84aac2e5699fdb690a55c14"
+}

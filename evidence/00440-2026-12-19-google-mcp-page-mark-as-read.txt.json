@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/mark_as_read/"
+  ],
+  "capture_commit": "37fe1b3880fdde8c8088594e36097188a6fd70de",
+  "capture_method": "curl of https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/mark_as_read on 2026-12-19; text of the article body",
+  "content_hash": "sha256:b91de99d456820818dcdf5b4f745181cd86bb471fbba8822325e41376a5ef7e1"
+}
