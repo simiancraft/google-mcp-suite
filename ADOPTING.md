@@ -41,8 +41,10 @@ Most agent clients ship, or will ship, some built-in Google integration. This
 suite exists because a thin slice is not enough to actually run an account, and
 the differences are concrete:
 
-- **MCP and then some.** Gmail, Calendar, Drive, and Docs combine
-  Google MCP tools with REST methods. Sheets uses REST methods throughout.
+- **MCP and then some.** Each service merges two registries: tools
+  transcribed from Google's MCP toolset, and methods transcribed from the REST
+  reference. How many of each a service ships is
+  [counted in the README](./README.md#what-it-does).
   The suite exposes [308<!-- count:suite.operations --> operations](./README.md#services)
   across Gmail (76<!-- count:gmail.operations -->), Calendar (39<!-- count:calendar.operations -->), Drive (53<!-- count:drive.operations -->), Sheets (82<!-- count:sheets.operations -->), and Docs (58<!-- count:docs.operations -->). Each
   service's `CAPABILITIES.md` enumerates its operations with provenance.
