@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "evidence/00446-2026-12-19-ci-steps-merged-with-main.sh <installed clean checkout at 9a124b7> 79005eff218726bba15609f239069e5a42b24152: a local merge of the head with main at 79005ef (never pushed), then the seven steps of that main's .github/workflows/ci.yml job check, in order; bun 1.4.4 (the workflow pins 1.4.5); the checkout was restored to 9a124b7 afterwards",
+  "content_hash": "sha256:623107ee278757f4204932c66cab1c02877ec3a4cfb3c9fb0130a2be86bca14e"
+}

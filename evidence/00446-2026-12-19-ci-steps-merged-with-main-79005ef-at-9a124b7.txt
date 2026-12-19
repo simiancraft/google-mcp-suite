@@ -1,0 +1,104 @@
+head: 9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3
+main: 79005eff218726bba15609f239069e5a42b24152
+tracked changes before: 0
+ create mode 100644 scripts/packlist.ts
+merge parents: 9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3 79005eff218726bba15609f239069e5a42b24152
+conflicts: 0
+bun: 1.4.4 (ci.yml pins 1.4.5)
+
+=== bun install --frozen-lockfile ===
+bun install v1.4.4 (38afee6c8)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+--- exit code: 0 (bun install --frozen-lockfile)
+
+=== bun run lint ===
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1866 files in 168ms. No fixes applied.
+Found 2 infos.
+--- exit code: 0 (bun run lint)
+
+=== bun run build ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+--- exit code: 0 (bun run build)
+
+=== bun run check:pack ===
+$ bun run scripts/check-pack.ts
+--- exit code: 0 (bun run check:pack)
+
+=== bun run typecheck ===
+$ tsc --noEmit
+--- exit code: 0 (bun run typecheck)
+
+=== bun test --coverage --coverage-reporter=lcov ===
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2509 pass
+ 0 fail
+ 28654 expect() calls
+Ran 2509 tests across 442 files. [5.46s]
+--- exit code: 0 (bun test --coverage --coverage-reporter=lcov)
+
+=== bun run check:knip ===
+$ knip
+--- exit code: 0 (bun run check:knip)
+
+=== overall exit code: 0 ===
+restored to: 9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3

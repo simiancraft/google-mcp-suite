@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "the script that produced ci-steps-merged-with-main-79005ef-at-9a124b7.txt",
+  "content_hash": "sha256:5a8bbc0c95d9789e89c8ea02b8207e0617424eb981d4de679e1f1a7eb32a0224"
+}
