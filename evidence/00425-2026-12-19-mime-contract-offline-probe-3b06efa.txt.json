@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/update_file/schema.ts",
+    "src/drive/lib/content.ts",
+    "src/drive/CAPABILITIES.md",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "after bun run build in a checkout of the head and one of fc33d48: node 00425-2026-12-19-mime-contract-offline-probe.mjs <head checkout> <fc33d48 checkout>; the schema called directly and the built stdio server on a made-up account; no network; every check passed",
+  "content_hash": "sha256:7e0a3eaeb312f12b0541287a0cf414d91751ce1f1d5fb50eb05384b95423e9f3"
+}

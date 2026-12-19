@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "the script that produced 00425-2026-12-19-live-mime-contract-3b06efa.txt",
+  "content_hash": "sha256:e0d2ff09d4b9b9d3d4618db41488856e35974f8f8cf9b22473da104a079c0296"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "after bun run build: node 00425-2026-12-19-live-octet-stream-probe.mjs <head checkout> <workdir>; the built dist/drive/index.js over stdio MCP, bound to the dedicated test account; application/octet-stream given 5 times on a file of another type and never became the file's type; exit 1; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:5c2e7b7b60f62e3c9fb796a02eb71c9a8af415fb61e9d912dab28b4741f3ab3f"
+}

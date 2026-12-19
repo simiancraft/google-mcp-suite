@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/update_file/schema.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "after bun run build: node 00425-2026-12-19-live-mime-contract.mjs <head checkout> <fc33d48 checkout> <workdir>; the built dist/drive/index.js over stdio MCP, bound to the dedicated test account; 55 checks passed and 1 FAILED (a given application/octet-stream did not become the file's MIME type); exit 1; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:763cd0c8c86da3cdd5bfc8c87341b7dff92ec34b7fbded8a1e26c756daf19f07"
+}

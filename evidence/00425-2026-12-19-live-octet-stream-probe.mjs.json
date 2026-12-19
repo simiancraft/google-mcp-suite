@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "the script that produced 00425-2026-12-19-live-octet-stream-probe-3b06efa.txt",
+  "content_hash": "sha256:e540af38941482919f3421adf9e328ac7337a146c91849d2b8c29b55e6418aff"
+}

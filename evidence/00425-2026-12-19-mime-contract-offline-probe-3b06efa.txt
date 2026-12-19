@@ -1,0 +1,126 @@
+# update_file_from_path: the MIME contract before and after, offline
+date: 2026-12-19T18:17:00.338Z   node v22.22.1
+after  (head):   3b06efa6ec03d87a475c4b3db3eb923a6b22d035
+before (parent): fc33d48d39a162cf08df5f0f2934974c73785e26
+
+## 1. schema.input.safeParse({ fileId: "F1", path, mimeType }) from each build of dist/drive/methods/update_file_from_path/schema.js
+"application/vnd.google-apps.document"  [a Workspace type, lower case]
+    before: REFUSED: must not be a Google Workspace type
+    after:  REFUSED: must not be a Google Workspace type
+"Application/Vnd.Google-Apps.Document"  [a Workspace type, mixed case]
+    before: accepted, parsed value "Application/Vnd.Google-Apps.Document"
+    after:  REFUSED: must not be a Google Workspace type
+"APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"  [a Workspace type, upper case]
+    before: accepted, parsed value "APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"
+    after:  REFUSED: must not be a Google Workspace type
+"application/vnd.Google-apps.folder"  [a Workspace type, one capital]
+    before: accepted, parsed value "application/vnd.Google-apps.folder"
+    after:  REFUSED: must not be a Google Workspace type
+"application/VND.google-apps.presentation"  [a Workspace type, capitals in the tree only]
+    before: accepted, parsed value "application/VND.google-apps.presentation"
+    after:  REFUSED: must not be a Google Workspace type
+"text/csv"  [a blob type]
+    before: accepted, parsed value "text/csv"
+    after:  accepted, parsed value "text/csv"
+"Text/CSV"  [a blob type, mixed case]
+    before: accepted, parsed value "Text/CSV"
+    after:  accepted, parsed value "Text/CSV"
+"application/vnd.google-earth.kml+xml"  [a Google type outside the Workspace prefix]
+    before: accepted, parsed value "application/vnd.google-earth.kml+xml"
+    after:  accepted, parsed value "application/vnd.google-earth.kml+xml"
+"application/vnd.google-appsXdocument"  [a near miss of the prefix (no dot after apps)]
+    before: accepted, parsed value "application/vnd.google-appsXdocument"
+    after:  accepted, parsed value "application/vnd.google-appsXdocument"
+"text/plain; charset=utf-8"  [a type with parameters]
+    before: REFUSED: must be a type/subtype MIME type, without parameters
+    after:  REFUSED: must be a type/subtype MIME type, without parameters
+  PASS  before: every mixed-case Workspace type passes the schema (the gap)
+  PASS  after: every mixed-case Workspace type is refused with the Workspace message
+  PASS  the lower-case Workspace type is refused in both
+  PASS  after: a blob type is accepted and its value is not rewritten, in either case
+  PASS  after: types outside the application/vnd.google-apps. prefix are still accepted
+  PASS  a type with parameters is refused in both, for its shape
+  PASS  the only rows that differ between the builds are the four mixed-case Workspace types
+
+## 2. create_file_from_path is left as it was: the same table from each build of its schema
+"application/vnd.google-apps.document"  before: REFUSED: must not be a Google Workspace type   after: REFUSED: must not be a Google Workspace type
+"Application/Vnd.Google-Apps.Document"  before: accepted, parsed value "Application/Vnd.Google-Apps.Document"   after: accepted, parsed value "Application/Vnd.Google-Apps.Document"
+"APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"  before: accepted, parsed value "APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"   after: accepted, parsed value "APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"
+"application/vnd.Google-apps.folder"  before: accepted, parsed value "application/vnd.Google-apps.folder"   after: accepted, parsed value "application/vnd.Google-apps.folder"
+"application/VND.google-apps.presentation"  before: accepted, parsed value "application/VND.google-apps.presentation"   after: accepted, parsed value "application/VND.google-apps.presentation"
+"text/csv"  before: accepted, parsed value "text/csv"   after: accepted, parsed value "text/csv"
+"Text/CSV"  before: accepted, parsed value "Text/CSV"   after: accepted, parsed value "Text/CSV"
+"application/vnd.google-earth.kml+xml"  before: accepted, parsed value "application/vnd.google-earth.kml+xml"   after: accepted, parsed value "application/vnd.google-earth.kml+xml"
+"application/vnd.google-appsXdocument"  before: accepted, parsed value "application/vnd.google-appsXdocument"   after: accepted, parsed value "application/vnd.google-appsXdocument"
+"text/plain; charset=utf-8"  before: REFUSED: must be a type/subtype MIME type, without parameters   after: REFUSED: must be a type/subtype MIME type, without parameters
+  PASS  create_file_from_path answers every row the same in both builds
+  observed: create_file_from_path accepts the mixed-case Workspace types in both builds (4 of 4); this change does not touch it
+
+## 3. The compiled files: what differs between the two builds
+dist/drive/methods/update_file_from_path/handler.js: differs in // comment lines only  (sha256 before 2d8681b9c593, after 176d9ca371ce)
+  PASS  update_file_from_path/handler.js has the same code in both builds
+dist/drive/lib/upload.js: byte-identical  (sha256 before 3c4bef2f3785, after 3c4bef2f3785)
+  PASS  lib/upload.js has the same code in both builds
+dist/drive/lib/content.js: byte-identical  (sha256 before f1e0d9372cb0, after f1e0d9372cb0)
+  PASS  lib/content.js has the same code in both builds
+dist/drive/methods/create_file_from_path/schema.js: byte-identical  (sha256 before ceb2aa12fd4a, after ceb2aa12fd4a)
+  PASS  create_file_from_path/schema.js has the same code in both builds
+dist/drive/methods/create_file_from_path/handler.js: byte-identical  (sha256 before a163c6b8af66, after a163c6b8af66)
+  PASS  create_file_from_path/handler.js has the same code in both builds
+dist/drive/methods/update_file/schema.js: byte-identical  (sha256 before 79d522200149, after 79d522200149)
+  PASS  update_file/schema.js has the same code in both builds
+dist/drive/tools/upload_file_revision/handler.js: byte-identical  (sha256 before fbfa55381176, after fbfa55381176)
+  PASS  upload_file_revision/handler.js has the same code in both builds
+dist/auth/files.js: byte-identical  (sha256 before e934d5ed7543, after e934d5ed7543)
+  PASS  auth/files.js has the same code in both builds
+dist/drive/instructions.js: byte-identical  (sha256 before 9cd948e7aca7, after 9cd948e7aca7)
+  PASS  drive/instructions.js has the same code in both builds
+every compiled file that differs between the builds (diff -rq dist dist):
+Files dist/drive/methods/update_file_from_path/handler.d.ts.map and dist/drive/methods/update_file_from_path/handler.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/handler.js and dist/drive/methods/update_file_from_path/handler.js differ
+Files dist/drive/methods/update_file_from_path/handler.js.map and dist/drive/methods/update_file_from_path/handler.js.map differ
+Files dist/drive/methods/update_file_from_path/index.d.ts.map and dist/drive/methods/update_file_from_path/index.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/index.js and dist/drive/methods/update_file_from_path/index.js differ
+Files dist/drive/methods/update_file_from_path/index.js.map and dist/drive/methods/update_file_from_path/index.js.map differ
+Files dist/drive/methods/update_file_from_path/schema.d.ts.map and dist/drive/methods/update_file_from_path/schema.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/schema.js and dist/drive/methods/update_file_from_path/schema.js differ
+Files dist/drive/methods/update_file_from_path/schema.js.map and dist/drive/methods/update_file_from_path/schema.js.map differ
+
+## 4. tools/list from each built server (dist/drive/index.js over stdio; a made-up account, no network)
+### before: 54 tools
+description: Replace the content of an existing Drive blob with a file on this server, by absolute path, with a resumable upload: the way to replace content too large for upload_file_revision, whose content travels inline. The server streams the bytes from disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file keeps its ID, name, and location, and gains a new revision; Google Workspace files are refused, and nothing is converted. The call returns when the whole file is uploaded and lasts as long as the transfer. An interrupted transfer continues from the last byte Drive acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new call starts a new upload from the first byte. Metadata changes are update_file.
+inputSchema.properties.mimeType: {"description":"The MIME type of the new file data. Defaults to the MIME type the file has now. The content is stored as uploaded, never converted to a Google Workspace type.","type":"string","pattern":"^[\\w.+-]+\\/[\\w.+-]+$"}
+### after: 54 tools
+description: Replace the content of an existing Drive blob with a file on this server, by absolute path, with a resumable upload: the way to replace content too large for upload_file_revision, whose content travels inline. The server streams the bytes from disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file keeps its ID, name, and location, and gains a new revision; Google Workspace files are refused, and nothing is converted. Omit mimeType to keep the MIME type the file has now; a given mimeType becomes the file's MIME type, so a different one changes it. The call returns when the whole file is uploaded and lasts as long as the transfer. An interrupted transfer continues from the last byte Drive acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new call starts a new upload from the first byte. Other metadata changes are update_file.
+inputSchema.properties.mimeType: {"description":"The MIME type of the new file data. When omitted, the file keeps the MIME type it has now. When given, it becomes the file's MIME type, so a type that differs from the current one changes it. The content is stored as uploaded, never converted to a Google Workspace type.","type":"string","pattern":"^[\\w.+-]+\\/[\\w.+-]+$"}
+  PASS  after: the description says omitting mimeType keeps the type
+  PASS  after: the description says a given mimeType becomes the type, so a different one changes it
+  PASS  after: the description sends other metadata changes to update_file
+  PASS  before: the description said none of the three
+  PASS  after: the mimeType field says omitted keeps and given becomes
+  PASS  before: the mimeType field said only what the default is
+  PASS  every other tool is listed byte for byte the same in both builds  (53 tools)
+  PASS  update_file_from_path differs on the wire in those two texts only (annotations, source, pattern, required keys, output schema the same)
+  PASS  src/drive/CAPABILITIES.md at the head carries the served description word for word
+
+## 5. tools/call update_file_from_path on the head build: refused by the input schema, before any handler or request
+> update_file_from_path {"fileId":"F1","path":"<local file>","mimeType":"application/vnd.google-apps.document"}
+< isError: Error: Invalid arguments for update_file_from_path: | ✖ must not be a Google Workspace type |   → at mimeType
+  PASS  application/vnd.google-apps.document is refused as invalid arguments
+> update_file_from_path {"fileId":"F1","path":"<local file>","mimeType":"Application/Vnd.Google-Apps.Document"}
+< isError: Error: Invalid arguments for update_file_from_path: | ✖ must not be a Google Workspace type |   → at mimeType
+  PASS  Application/Vnd.Google-Apps.Document is refused as invalid arguments
+> update_file_from_path {"fileId":"F1","path":"<local file>","mimeType":"APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"}
+< isError: Error: Invalid arguments for update_file_from_path: | ✖ must not be a Google Workspace type |   → at mimeType
+  PASS  APPLICATION/VND.GOOGLE-APPS.SPREADSHEET is refused as invalid arguments
+> update_file_from_path {"fileId":"F1","path":"<local file>","mimeType":"application/vnd.Google-apps.folder"}
+< isError: Error: Invalid arguments for update_file_from_path: | ✖ must not be a Google Workspace type |   → at mimeType
+  PASS  application/vnd.Google-apps.folder is refused as invalid arguments
+> update_file_from_path {"fileId":"F1","path":"<local file>","mimeType":"application/VND.google-apps.presentation"}
+< isError: Error: Invalid arguments for update_file_from_path: | ✖ must not be a Google Workspace type |   → at mimeType
+  PASS  application/VND.google-apps.presentation is refused as invalid arguments
+> update_file {"fileId":"F1","mimeType":"text/csv"}
+< isError: Error: Invalid arguments for update_file: | ✖ Unrecognized key: "mimeType"
+  PASS  update_file does not take a MIME type: the key is refused by its schema
+
+## verdict PASS: every check passed

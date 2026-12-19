@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts"
+  ],
+  "capture_commit": "3b06efa6ec03d87a475c4b3db3eb923a6b22d035",
+  "capture_method": "the script that produced 00425-2026-12-19-mime-contract-offline-probe-3b06efa.txt",
+  "content_hash": "sha256:f885cf006ecd90141b9afef28371611f47258752204416ed075ce293435ae0fa"
+}
