@@ -26,9 +26,10 @@ Requires Node >= 22. Bins: `google-mcp-gmail`, `google-mcp-calendar`,
 
 Without a global install, `npx -y google-mcp-suite <name>` runs the same
 programs: `<name>` is a service (`gmail`, `calendar`, `drive`, `docs`,
-`sheets`) or `doctor`, so `npx -y google-mcp-suite doctor auth you@example.com`
-equals `google-mcp-doctor auth you@example.com`. An entry installed from the
-MCP registry launches this way.
+`sheets`), `doctor`, or `host`, so
+`npx -y google-mcp-suite doctor auth you@example.com` equals
+`google-mcp-doctor auth you@example.com`. An entry installed from the MCP
+registry launches this way.
 
 ## 2. Provision and authorize (human-in-the-loop)
 
