@@ -1,3 +1,9 @@
+## [1.97.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.1...v1.97.0) (2026-12-19)
+
+### Features
+
+* **drive:** add permission reads and sharing writes ([b39be01](https://github.com/simiancraft/google-mcp-suite/commit/b39be01a7bc686a06fbcc3bb4029aec3c3676ed7))
+
 ## [1.96.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.0...v1.96.1) (2026-12-19)
 
 ### Bug Fixes
