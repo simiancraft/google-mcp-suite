@@ -1,0 +1,10 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live"
+  ],
+  "covered_paths": [],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "The leftovers scan run after the live runs (get_calendar on each temporary calendar, then a calendar-list scan)",
+  "content_hash": "sha256:d29a95fafa8984a4e7bbd533ba2af43e2ec890d92f8595edcedaa26c479af7c6"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/calendar/operations.test.ts",
+    "src/suite/counts.test.ts",
+    "src/calendar/methods/watch_acl_rules/handler.test.ts"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "On the same clean checkout: bun run capabilities, then git status --porcelain --untracked-files=no; greps of the counted documents; bun test src/suite/counts.test.ts src/calendar/operations.test.ts; bun test src/calendar/methods/watch_acl_rules; bun test src/calendar; bun run typecheck",
+  "content_hash": "sha256:d65d61c542fddb1e0db8800e8907694e54e0e6441d990c3ba02f757d75fe3e27"
+}

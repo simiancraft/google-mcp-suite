@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "calendar",
+    "wire",
+    "validation"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/lib/channel.ts",
+    "src/calendar/entities/Channel.ts",
+    "src/calendar/methods/registry.ts"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "The script that produced the offline refusal transcript; an MCP client over stdio against the built Calendar server",
+  "content_hash": "sha256:8f5a4425a72c50615a12136303b4225a17f0bf059b0f5e92b8334428882dfc76"
+}

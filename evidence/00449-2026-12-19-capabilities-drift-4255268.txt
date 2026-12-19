@@ -1,0 +1,57 @@
+# CAPABILITIES.md, counts, and the issue's focused commands at 42552680539cf8056ff5144cf740323b37e00698, 2026-12-19T14:57:37Z
+# clean checkout; tracked changes before: 0
+$ bun run capabilities
+Wrote CAPABILITIES.md (37 operations)
+Wrote CAPABILITIES.md (11 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+$ git status --porcelain --untracked-files=no   (empty means the committed files equal the regenerated ones)
+[tracked changes: 0]
+$ grep -n "watch_acl_rules" src/calendar/CAPABILITIES.md | cut -c1-200
+40:| [`watch_acl_rules`](https://developers.google.com/workspace/calendar/api/v3/reference/acl/watch) ⚠️ | REST Method | Open a notification channel that makes Google POST to the caller's public HTTPS
+$ grep -n "37\|305\|29 " README.md ADOPTING.md src/calendar/README.md src/calendar/COVERAGE.md | grep -i "calendar\|operations\|methods" | cut -c1-220
+README.md:17:  The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service per acc
+README.md:33:  <sub><strong>305 operations</strong> ship today: <strong>Gmail</strong> (<a href="./src/gmail/CAPABILITIES.md">76</a>), <strong>Calendar</strong> (<a href="./src/calendar/CAPABILITIES.md">37</a>), <strong>
+README.md:51:- **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [76 operations](./src/gmail/CAPABILITIES.md) (19 curated MCP tools plus 57 R
+README.md:67:This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an account wit
+README.md:242:| **Calendar** | ✅ Implemented | [37 operations](./src/calendar/CAPABILITIES.md): events, resumable event reads, event and sharing change notifications, calendars, sharing, free/busy, meeting-time suggestio
+ADOPTING.md:46:  The suite exposes [305 operations](./README.md#services)
+ADOPTING.md:47:  across Gmail (76), Calendar (37), Drive (53), Sheets (81), and Docs (58). Each
+src/calendar/README.md:11:37 operations across events, calendars, the user's calendar list, sharing,
+$ grep -n "acl.watch\|except" src/calendar/COVERAGE.md | cut -c1-260
+215:**`acl.update` is the deliberate exception to that PUT policy.** The reason the
+231:`watch_acl_rules` uses [`acl.watch`](https://developers.google.com/workspace/calendar/api/v3/reference/acl/watch),
+351:other parameter, as on the `acl.watch` reference page; the discovery document
+$ bun test src/suite/counts.test.ts src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 19 pass
+ 0 fail
+ 451 expect() calls
+Ran 19 tests across 2 files. [135.00ms]
+[exit 0]
+$ bun test src/calendar/methods/watch_acl_rules
+bun test v1.4.4 (38afee6c8)
+
+ 4 pass
+ 0 fail
+ 12 expect() calls
+Ran 4 tests across 1 file. [21.00ms]
+[exit 0]
+$ bun test src/calendar
+bun test v1.4.4 (38afee6c8)
+
+ 296 pass
+ 0 fail
+ 1031 expect() calls
+Ran 296 tests across 49 files. [176.00ms]
+[exit 0]
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]

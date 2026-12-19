@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/lib/channel.ts",
+    "src/calendar/entities/Channel.ts",
+    "src/calendar/methods/registry.ts"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "The driver for the order probe run",
+  "content_hash": "sha256:7e4465cbc310188531a2a8fd9bdeb90ae7feee50160e6316cfd0cebddf9c2b79"
+}

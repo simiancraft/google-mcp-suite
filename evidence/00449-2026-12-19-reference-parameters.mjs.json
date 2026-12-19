@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "convention"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/schema.ts"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "The script that produced the reference-parameters transcript",
+  "content_hash": "sha256:8ed2c60417063b0f525734be74c9ac35cf8416aba0055bab3ef63393e8ab94f9"
+}

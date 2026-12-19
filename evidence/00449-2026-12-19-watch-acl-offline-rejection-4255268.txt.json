@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "calendar",
+    "wire",
+    "validation"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/lib/channel.ts",
+    "src/calendar/entities/Channel.ts",
+    "src/calendar/methods/registry.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "docker run --rm --network none -e GOOGLE_MCP_DIR=<placeholder credentials> -v <checkout>:<checkout>:ro node:26-trixie-slim node 00449-2026-12-19-watch-acl-offline-rejection.mjs <checkout>, against dist/ built from the capture commit",
+  "content_hash": "sha256:6bd4bb15dd8caa40023fbc25f5952b23cfa351838037f7a30b23a4e8e6916c4d"
+}
