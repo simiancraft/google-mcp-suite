@@ -43,6 +43,23 @@ describe('create_label', () => {
     });
   });
 
+  it('prefers a specific preset over legacy colors and defaults unspecified label visibility', async () => {
+    await create(
+      {
+        displayName: 'Work',
+        color: { backgroundColor: '#ffffff', textColor: '#000000' },
+        colorPreset: 'LABEL_COLOR_PRESET_RED',
+        labelListVisibility: 'LABEL_LIST_VISIBILITY_UNSPECIFIED',
+      },
+      {
+        name: 'Work',
+        color: { backgroundColor: '#fb4c2f', textColor: '#ffffff' },
+        messageListVisibility: 'show',
+        labelListVisibility: 'labelShow',
+      },
+    );
+  });
+
   it('uses visible defaults and leaves the color unset by default', async () => {
     const result = await create(
       { displayName: 'Work' },
