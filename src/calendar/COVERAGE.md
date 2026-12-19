@@ -121,36 +121,42 @@ hints match GA. The local computation has these constraints.
   keep one representation of each bound instead of duplicating it in GA's
   nested `start` and `end` objects.
 
-## Methods: REST reference (`methods/`, 26)
+## Methods: REST reference (`methods/`, 28)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
 | Resource | Implemented |
 |----------|-------------|
-| events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event` |
+| events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event`, `watch_events` ⚠️🌐 |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
 | settings | `list_settings` (including incremental sync), `get_setting` |
+| channels | `stop_channel` ⚠️ |
 
 ⚠️ = destructive (`destructiveHint`), which on this surface covers two of the
 rubric's clusters in EXTENDING.md. Most are removals: `remove_calendar_entry`
 ⚠️ only unsubscribes (the calendar and its events are untouched, and re-adding
 the entry reverses it), but a removal is annotated destructive, matching
-Google's own `unlabel_message` precedent. The three ACL writes that are not
+Google's own `unlabel_message` precedent. `stop_channel` ⚠️ is a removal on the
+same ground: it ends a channel's delivery. The three ACL writes that are not
 removals are destructive as standing side effects instead, the `create_filter`
 and `sheets/add_protected_range` cluster: a grant keeps conferring access until
 something revokes it, and `owner` additionally confers control over the
-calendar's own sharing.
+calendar's own sharing. `watch_events` ⚠️ joins that cluster: it removes
+nothing, but its channel keeps reporting the calendar's activity to an address
+until the channel expires or is stopped.
 
-🌐 = open-world (`openWorldHint`), and, on this surface, non-idempotent for the
-same reason. These three take `sendNotifications`, which Google defaults to
+🌐 = open-world (`openWorldHint`), and, on this surface, non-idempotent too.
+The three ACL writes take `sendNotifications`, which Google defaults to
 true, so these writes can send sharing notifications, potentially outside the
 organization, and a replay can send another round. That puts them in the sends cluster rather
 than its updates cluster. `delete_acl_rule` takes no such parameter, because
-Google never notifies on access removal.
+Google never notifies on access removal. `watch_events` is open-world because
+Google delivers its notifications to an external HTTPS address the caller
+names, and non-idempotent on the creates precedent: each call opens a channel.
 
 The tools additionally transcribe the Tool Annotations published on their MCP
 pages (notably: `update_event` and `respond_to_event` are non-destructive per
@@ -187,6 +193,10 @@ edit methods do not.
 to page through events and resume with the final page's `nextSyncToken`.
 A request with `syncToken` includes cancellations and rejects `updatedMin`
 and `showDeleted: false`.
+
+**Event watch channels.** `watch_events` uses [`events.watch`](https://developers.google.com/workspace/calendar/api/v3/reference/events/watch)
+and `stop_channel` uses [`channels.stop`](https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop);
+the contract is under [Watch channels](#watch-channels) below.
 
 **Calendar list views.** `list_calendars` returns the four MCP fields (id,
 summary, description, and timeZone). `list_calendar_entries` returns the
@@ -273,10 +283,62 @@ live API rather than inferred from the reference:
 `AclRole` is sourced from the discovery document rather than the bundled
 `@googleapis/calendar` types, which omit `writerWithoutPrivateAccess`.
 
+## Watch channels
+
+A watch channel makes Google send an HTTPS POST to an address whenever a
+watched resource changes ([push notifications guide](https://developers.google.com/workspace/calendar/api/guides/push)).
+The suite opens and stops channels. It neither receives nor relays a
+notification: the caller supplies the address and operates the receiver
+behind it, on the ruling in issue #20 (hosting a receiver would make the suite
+a long-running public service, which neither the stdio servers nor
+`google-mcp-host` are).
+
+`watch_events` opens a channel on one calendar's events, optionally limited
+to `eventTypes`. The channel fields are the shared `ChannelInput` entity, sent
+as the request body apart from `calendarId` and the filter; the result is the
+shared `Channel` entity. `stop_channel` ends any channel, whichever resource it
+watches.
+
+What the caller does around those two operations:
+
+- **Operate the receiver.** `address` must be a public HTTPS URL with a valid
+  certificate (not self-signed, not revoked, issued by a trusted authority,
+  and matching the hostname). The input rejects anything that is not an
+  `https://` URL before a request is sent; Google decides the rest. The
+  receiver answers 200, 201, 202, 204, or 102 to acknowledge a notification.
+- **Correlate each POST.** Choose a unique `channelId` (64 characters at most)
+  and, optionally, a `token` (256 at most). Google echoes them in the
+  `X-Goog-Channel-ID` and `X-Goog-Channel-Token` headers of every POST; check
+  both to verify and route it. Do not put secrets in the token.
+- **Read the changes.** A notification has no body and does not say what
+  changed. The first one (`X-Goog-Resource-State: sync`) only announces the
+  channel; later ones (`exists`) mean something changed. Read the change with
+  `list_event_changes`.
+- **Keep your own checkpoints.** The `nextSyncToken` from `list_event_changes`
+  is the caller's to store between notifications; the suite stores nothing.
+  Notifications can be dropped, so a periodic read from the saved token
+  remains the source of truth.
+- **Renew before expiry.** A channel ends at the returned `expiration` (Unix
+  milliseconds) and is never renewed automatically. `ttl` requests a lifetime
+  in seconds (the default is 604800, seven days) and Google may shorten it.
+  Open a replacement with a new `channelId` before the old one expires, and
+  expect an overlap in which both deliver.
+- **Stop with the returned IDs.** Keep `id` and `resourceId` from the watch
+  result and pass them to `stop_channel` as `channelId` and `resourceId`. Only
+  the same account, through the same OAuth client, that opened a channel can
+  stop it. Google answers with an empty body, so the result confirms the two
+  IDs sent.
+
+Two deliberate choices in the shapes: the delivery `type` is not an input,
+because `web_hook` is the only mechanism Google offers, and the request body's
+optional absolute `expiration` (documented in the guide, not on the
+`events.watch` reference page) is not exposed; `ttl` is the reference page's
+field for the same purpose.
+
 ## Deferred
 
 Tracked as issues, not missing by accident:
 
-- **Watch channels** (events.watch, calendarList.watch, settings.watch,
-  channels.stop): issue #20.
+- **Remaining watch channels** (calendarList.watch, acl.watch,
+  settings.watch): issue #20. `watch_events` and `stop_channel` ship.
 - **ACL sync** (`acl.list`), issue #21.
