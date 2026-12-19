@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "biome.jsonc",
+    "bunfig.toml",
+    "knip.json",
+    "scripts/check-pack.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "bash 00413-2026-12-19-ci-steps-pinned-bun.sh in a clean checkout of the head, with bun 1.5.0 first on PATH and TMPDIR set",
+  "content_hash": "sha256:1950c77f18a93ce11e4240d7fd1e7d756eb24b4e3483046405523549647b5fb8"
+}

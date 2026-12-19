@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/lib/rules.ts",
+    "src/sheets/methods/set_data_validation/"
+  ],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "node 00413-2026-12-19-transcript-compare.mjs 00413-2026-12-19-live-base-7de21de.txt 00413-2026-12-19-live-head-f694bbf.txt; reads the two transcripts, calls nothing",
+  "content_hash": "sha256:fdad2b134fdf2460f906e60821b9c324dea7f8dda986cc62f09bab97943db565"
+}

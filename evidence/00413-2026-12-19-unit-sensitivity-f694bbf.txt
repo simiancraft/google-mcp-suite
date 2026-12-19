@@ -1,0 +1,257 @@
+date: 2026-12-19T23:28:44Z  bun: 1.5.0
+
+===== head source, head tests: f694bbf12485177fd237964fd5e33a2c067f3c6e =====
+$ bun test src/sheets/lib/rules.test.ts src/sheets/methods/set_data_validation
+bun test v1.5.0 (9749a871a)
+
+src/sheets/lib/rules.test.ts:
+(pass) toConditionValue > carries a literal value [0.05ms]
+(pass) toConditionValue > carries a relative date [0.01ms]
+(pass) toConditionValue > refuses both set and neither set [0.04ms]
+(pass) toConditionalFormatRule > carries a boolean rule with condition values [0.09ms]
+(pass) toConditionalFormatRule > carries a gradient rule, dropping the absent midpoint [0.06ms]
+(pass) toConditionalFormatRule > refuses a rule with both or neither of booleanRule and gradientRule [0.02ms]
+(pass) toDataValidationRule > carries the condition and the optional flags provided [0.06ms]
+(pass) toDataValidationRule > sends no chip field when none is provided [0.03ms]
+(pass) toDataValidationRule > carries a multi-select chip dropdown, each chip field at its own level [0.12ms]
+(pass) toDataValidationRule > carries the arrow mode and an explicit false multi-select flag [0.03ms]
+(pass) toDataValidationRule > keeps the condition value and color oneofs on a styled value [0.03ms]
+(pass) toEditors > drops absent fields [0.02ms]
+(pass) toEditors > carries groups and domain access
+(pass) projectProtectedRange > cleans nulls to undefined at every level [0.05ms]
+
+src/sheets/methods/set_data_validation/handler.test.ts:
+(pass) set_data_validation > sets a dropdown rule over a range [1.45ms]
+(pass) set_data_validation > carries filteredRowsIncluded when provided [0.13ms]
+(pass) set_data_validation > sets a multi-select chip dropdown with per-option styles [2.06ms]
+(pass) set_data_validation > sets an arrow dropdown with multiple selections explicitly off [0.12ms]
+(pass) set_data_validation > sends no chip field for a rule that names none [0.06ms]
+(pass) set_data_validation > refuses an unknown UI mode and unknown style keys [0.27ms]
+
+ 20 pass
+ 0 fail
+ 37 expect() calls
+Ran 20 tests across 2 files. [27.00ms]
+exit 0
+
+===== base source, head tests: 7de21de1bf314a4f907f8015015ac18e64ced662 with the head's test files =====
+files differing from the base commit:  M src/sheets/lib/rules.test.ts  M src/sheets/methods/set_data_validation/handler.test.ts 
+bun test v1.5.0 (9749a871a)
+
+src/sheets/lib/rules.test.ts:
+(pass) toConditionValue > carries a literal value [0.05ms]
+(pass) toConditionValue > carries a relative date [0.01ms]
+(pass) toConditionValue > refuses both set and neither set [0.03ms]
+(pass) toConditionalFormatRule > carries a boolean rule with condition values [0.09ms]
+(pass) toConditionalFormatRule > carries a gradient rule, dropping the absent midpoint [0.06ms]
+(pass) toConditionalFormatRule > refuses a rule with both or neither of booleanRule and gradientRule [0.03ms]
+(pass) toDataValidationRule > carries the condition and the optional flags provided [0.03ms]
+(pass) toDataValidationRule > sends no chip field when none is provided [0.02ms]
+138 |           allowMultipleSelections: true,
+139 |         },
+140 |         showCustomUi: true,
+141 |         customUiMode: 'CHIP',
+142 |       }),
+143 |     ).toStrictEqual({
+            ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "condition": {
+-     "allowMultipleSelections": true,
+      "type": "ONE_OF_LIST",
+      "values": [
+        {
+-         "dropdownStyle": {
+-           "backgroundColorStyle": {
+-             "rgbColor": {
+-               "blue": 1,
+-               "green": 0.9,
+-               "red": 0.8,
+-             },
+-           },
+-           "foregroundColorStyle": {
+-             "themeColor": "ACCENT1",
+-           },
+-         },
+          "userEnteredValue": "open",
+        },
+        {
+-         "dropdownStyle": {
+-           "backgroundColorStyle": {
+-             "themeColor": "ACCENT2",
+-           },
+-         },
+          "userEnteredValue": "closed",
+        },
+        {
+          "userEnteredValue": "unstyled",
+        },
+      ],
+    },
+-   "customUiMode": "CHIP",
+    "showCustomUi": true,
+  }
+
+- Expected  - 19
++ Received  + 0
+
+      at <anonymous> (/home/the-simian/Simiancraft_Programming/MCP/.google-mcp-suite-loop/issue-413-proof-base/src/sheets/lib/rules.test.ts:143:7)
+(fail) toDataValidationRule > carries a multi-select chip dropdown, each chip field at its own level [0.21ms]
+173 |           allowMultipleSelections: false,
+174 |         },
+175 |         showCustomUi: true,
+176 |         customUiMode: 'ARROW',
+177 |       }),
+178 |     ).toStrictEqual({
+            ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "condition": {
+-     "allowMultipleSelections": false,
+      "type": "ONE_OF_RANGE",
+      "values": [
+        {
+          "userEnteredValue": "=Lists!A1:A5",
+        },
+      ],
+    },
+-   "customUiMode": "ARROW",
+    "showCustomUi": true,
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (/home/the-simian/Simiancraft_Programming/MCP/.google-mcp-suite-loop/issue-413-proof-base/src/sheets/lib/rules.test.ts:178:7)
+(fail) toDataValidationRule > carries the arrow mode and an explicit false multi-select flag [0.09ms]
+207 |               },
+208 |             },
+209 |           ],
+210 |         },
+211 |       }),
+212 |     ).toThrow('exactly one of rgbColor or themeColor');
+            ^
+error: expect(received).toThrow(expected)
+
+Expected substring: "exactly one of rgbColor or themeColor"
+
+Received function did not throw
+Received value: {
+  condition: {
+    type: "ONE_OF_LIST",
+    values: [
+      {
+        userEnteredValue: "open",
+      }
+    ],
+  },
+}
+
+      at <anonymous> (/home/the-simian/Simiancraft_Programming/MCP/.google-mcp-suite-loop/issue-413-proof-base/src/sheets/lib/rules.test.ts:212:7)
+(fail) toDataValidationRule > keeps the condition value and color oneofs on a styled value [0.07ms]
+(pass) toEditors > drops absent fields [0.02ms]
+(pass) toEditors > carries groups and domain access [0.02ms]
+(pass) projectProtectedRange > cleans nulls to undefined at every level [0.05ms]
+
+src/sheets/methods/set_data_validation/handler.test.ts:
+(pass) set_data_validation > sets a dropdown rule over a range [0.89ms]
+(pass) set_data_validation > carries filteredRowsIncluded when provided [0.06ms]
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dropdownStyle"
+    ],
+    "path": [
+      "rule",
+      "condition",
+      "values",
+      0
+    ],
+    "message": "Unrecognized key: \"dropdownStyle\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "dropdownStyle"
+    ],
+    "path": [
+      "rule",
+      "condition",
+      "values",
+      1
+    ],
+    "message": "Unrecognized key: \"dropdownStyle\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "allowMultipleSelections"
+    ],
+    "path": [
+      "rule",
+      "condition"
+    ],
+    "message": "Unrecognized key: \"allowMultipleSelections\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "customUiMode"
+    ],
+    "path": [
+      "rule"
+    ],
+    "message": "Unrecognized key: \"customUiMode\""
+  }
+]
+(fail) set_data_validation > sets a multi-select chip dropdown with per-option styles [1.72ms]
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "allowMultipleSelections"
+    ],
+    "path": [
+      "rule",
+      "condition"
+    ],
+    "message": "Unrecognized key: \"allowMultipleSelections\""
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "customUiMode"
+    ],
+    "path": [
+      "rule"
+    ],
+    "message": "Unrecognized key: \"customUiMode\""
+  }
+]
+(fail) set_data_validation > sets an arrow dropdown with multiple selections explicitly off [0.13ms]
+(pass) set_data_validation > sends no chip field for a rule that names none [0.10ms]
+161 |   });
+162 | 
+163 |   it('refuses an unknown UI mode and unknown style keys', () => {
+164 |     const parse = (rule: unknown) =>
+165 |       schema.input.safeParse({ spreadsheetId: 'SS', range, rule }).success;
+166 |     expect(parse({ condition: { type: 'ONE_OF_LIST' }, customUiMode: 'CHIP' })).toBe(true);
+                                                                                      ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/home/the-simian/Simiancraft_Programming/MCP/.google-mcp-suite-loop/issue-413-proof-base/src/sheets/methods/set_data_validation/handler.test.ts:166:81)
+(fail) set_data_validation > refuses an unknown UI mode and unknown style keys [0.13ms]
+
+ 14 pass
+ 6 fail
+ 26 expect() calls
+Ran 20 tests across 2 files. [23.00ms]
+exit 1
+
+base checkout restored: 0 changes

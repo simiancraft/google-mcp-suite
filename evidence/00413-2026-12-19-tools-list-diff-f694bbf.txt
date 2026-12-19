@@ -1,0 +1,305 @@
+base 7de21de1bf314a4f907f8015015ac18e64ced662: 82 tools
+head f694bbf12485177fd237964fd5e33a2c067f3c6e: 82 tools
+added: []  removed: []  changed: ["set_data_validation"]
+byte-identical tools: 81
+
+tools whose input or output schema carries a condition "type" enum with ONE_OF_LIST:
+  get_spreadsheet: identical at base and head
+  get_spreadsheet_by_data_filter: identical at base and head
+  create_spreadsheet: identical at base and head
+  set_basic_filter: identical at base and head
+  add_filter_view: identical at base and head
+  update_filter_view: identical at base and head
+  duplicate_filter_view: identical at base and head
+  add_conditional_format_rule: identical at base and head
+  update_conditional_format_rule: identical at base and head
+  set_data_validation: CHANGED
+  add_slicer: identical at base and head
+  update_slicer_spec: identical at base and head
+
+tools whose schema carries dataValidation, dropdownStyle, customUiMode, or allowMultipleSelections:
+  get_spreadsheet: identical at base and head
+  get_spreadsheet_by_data_filter: identical at base and head
+  set_data_validation: CHANGED
+
+===== set_data_validation: leaves removed (-) and added (+), base to head =====
+- /description = "Set a data validation rule on every cell in a range (filtered-out rows only when filteredRowsIncluded), replacing any validation already there: a dropdown (ONE_OF_LIST or ONE_OF_RANGE with showCustomUi), a constraint (number, date, or text conditions), or a checkbox (BOOLEAN); strict rules reject invalid input."
+- /inputSchema/properties/rule/properties/condition/properties/values/description = "The values of the condition; how many are required depends on the type (comparisons take one, the BETWEEN family exactly two, ONE_OF_LIST any number, the no-argument checks none, and BOOLEAN zero, one, or two)."
++ /description = "Set a data validation rule on every cell in a range (filtered-out rows only when filteredRowsIncluded), replacing any validation already there: a dropdown (ONE_OF_LIST or ONE_OF_RANGE with showCustomUi, drawn as arrows or, with customUiMode CHIP, as chips that can allow multiple selections; each ONE_OF_LIST option can carry a dropdownStyle), a constraint (number, date, or text conditions), or a checkbox (BOOLEAN); strict rules reject invalid input."
++ /inputSchema/properties/rule/properties/condition/properties/values/description = "The values of the condition; how many are required depends on the type (comparisons take one, the BETWEEN family exactly two, ONE_OF_LIST any number, one per item in the list, the no-argument checks none, and BOOLEAN zero, one, or two)."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/description = "The dropdown styling to use for this value: the background and text color of its option. Supported for ONE_OF_LIST conditions."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/type = "object"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/description = "Background color of the dropdown."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/type = "object"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/description = "A concrete RGB color."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/type = "object"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/red/description = "The amount of red in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/red/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/red/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/red/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/green/description = "The amount of green in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/green/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/green/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/green/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/blue/description = "The amount of blue in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/blue/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/blue/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/properties/blue/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/rgbColor/additionalProperties = false
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/description = "A color from the spreadsheet's theme."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/type = "string"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/0 = "TEXT"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/1 = "BACKGROUND"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/2 = "ACCENT1"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/3 = "ACCENT2"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/4 = "ACCENT3"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/5 = "ACCENT4"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/6 = "ACCENT5"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/7 = "ACCENT6"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/properties/themeColor/enum/8 = "LINK"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/backgroundColorStyle/additionalProperties = false
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/description = "Text color of the dropdown."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/type = "object"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/description = "A concrete RGB color."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/type = "object"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/red/description = "The amount of red in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/red/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/red/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/red/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/green/description = "The amount of green in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/green/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/green/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/green/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/blue/description = "The amount of blue in the color, from 0 to 1."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/blue/type = "number"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/blue/minimum = 0
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/properties/blue/maximum = 1
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/rgbColor/additionalProperties = false
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/description = "A color from the spreadsheet's theme."
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/type = "string"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/0 = "TEXT"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/1 = "BACKGROUND"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/2 = "ACCENT1"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/3 = "ACCENT2"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/4 = "ACCENT3"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/5 = "ACCENT4"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/6 = "ACCENT5"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/7 = "ACCENT6"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/properties/themeColor/enum/8 = "LINK"
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/properties/foregroundColorStyle/additionalProperties = false
++ /inputSchema/properties/rule/properties/condition/properties/values/items/properties/dropdownStyle/additionalProperties = false
++ /inputSchema/properties/rule/properties/condition/properties/allowMultipleSelections/description = "Whether multiple selections are allowed. Supported for ONE_OF_LIST and ONE_OF_RANGE conditions with the CHIP custom UI mode."
++ /inputSchema/properties/rule/properties/condition/properties/allowMultipleSelections/type = "boolean"
++ /inputSchema/properties/rule/properties/customUiMode/description = "The custom UI mode to use for dropdowns, used only if showCustomUi is true: ARROW is an arrow dropdown and CHIP is a chip dropdown. Omitted, dropdowns render as arrows."
++ /inputSchema/properties/rule/properties/customUiMode/type = "string"
++ /inputSchema/properties/rule/properties/customUiMode/enum/0 = "ARROW"
++ /inputSchema/properties/rule/properties/customUiMode/enum/1 = "CHIP"
+
+===== head: set_data_validation inputSchema.properties.rule, as served =====
+{
+  "type": "object",
+  "properties": {
+    "condition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "NUMBER_GREATER",
+            "NUMBER_GREATER_THAN_EQ",
+            "NUMBER_LESS",
+            "NUMBER_LESS_THAN_EQ",
+            "NUMBER_EQ",
+            "NUMBER_NOT_EQ",
+            "NUMBER_BETWEEN",
+            "NUMBER_NOT_BETWEEN",
+            "TEXT_CONTAINS",
+            "TEXT_NOT_CONTAINS",
+            "TEXT_STARTS_WITH",
+            "TEXT_ENDS_WITH",
+            "TEXT_EQ",
+            "TEXT_IS_EMAIL",
+            "TEXT_IS_URL",
+            "DATE_EQ",
+            "DATE_BEFORE",
+            "DATE_AFTER",
+            "DATE_ON_OR_BEFORE",
+            "DATE_ON_OR_AFTER",
+            "DATE_BETWEEN",
+            "DATE_NOT_BETWEEN",
+            "DATE_IS_VALID",
+            "ONE_OF_RANGE",
+            "ONE_OF_LIST",
+            "BLANK",
+            "NOT_BLANK",
+            "CUSTOM_FORMULA",
+            "BOOLEAN",
+            "FILTER_EXPRESSION"
+          ],
+          "description": "The type of condition. Support varies by context: TEXT_IS_EMAIL, TEXT_IS_URL, DATE_ON_OR_BEFORE, DATE_ON_OR_AFTER, DATE_BETWEEN, DATE_NOT_BETWEEN, DATE_IS_VALID, ONE_OF_RANGE, ONE_OF_LIST, and BOOLEAN apply only to data validation; TEXT_STARTS_WITH, TEXT_ENDS_WITH, BLANK, and NOT_BLANK apply only to conditional formatting and filters; FILTER_EXPRESSION is a filter pattern and takes one value."
+        },
+        "values": {
+          "description": "The values of the condition; how many are required depends on the type (comparisons take one, the BETWEEN family exactly two, ONE_OF_LIST any number, one per item in the list, the no-argument checks none, and BOOLEAN zero, one, or two).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "relativeDate": {
+                "description": "A date relative to the current date; provide this or userEnteredValue, not both. Valid only with date-comparison condition types in conditional formatting and filters, never in data validation; in practice that pairs it with DATE_BEFORE and DATE_AFTER (Google documents the ON_OR variants as data-validation types).",
+                "type": "string",
+                "enum": [
+                  "PAST_YEAR",
+                  "PAST_MONTH",
+                  "PAST_WEEK",
+                  "YESTERDAY",
+                  "TODAY",
+                  "TOMORROW"
+                ]
+              },
+              "userEnteredValue": {
+                "description": "A value the condition is based on; provide this or relativeDate, not both. Parsed as if the user typed it into a cell, so a value beginning with = or + becomes a live formula that executes in the sheet; do not pass untrusted text that starts with either. ONE_OF_LIST values do not support formulas.",
+                "type": "string"
+              },
+              "dropdownStyle": {
+                "description": "The dropdown styling to use for this value: the background and text color of its option. Supported for ONE_OF_LIST conditions.",
+                "type": "object",
+                "properties": {
+                  "backgroundColorStyle": {
+                    "description": "Background color of the dropdown.",
+                    "type": "object",
+                    "properties": {
+                      "rgbColor": {
+                        "description": "A concrete RGB color.",
+                        "type": "object",
+                        "properties": {
+                          "red": {
+                            "description": "The amount of red in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "green": {
+                            "description": "The amount of green in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "blue": {
+                            "description": "The amount of blue in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "themeColor": {
+                        "description": "A color from the spreadsheet's theme.",
+                        "type": "string",
+                        "enum": [
+                          "TEXT",
+                          "BACKGROUND",
+                          "ACCENT1",
+                          "ACCENT2",
+                          "ACCENT3",
+                          "ACCENT4",
+                          "ACCENT5",
+                          "ACCENT6",
+                          "LINK"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "foregroundColorStyle": {
+                    "description": "Text color of the dropdown.",
+                    "type": "object",
+                    "properties": {
+                      "rgbColor": {
+                        "description": "A concrete RGB color.",
+                        "type": "object",
+                        "properties": {
+                          "red": {
+                            "description": "The amount of red in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "green": {
+                            "description": "The amount of green in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "blue": {
+                            "description": "The amount of blue in the color, from 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "themeColor": {
+                        "description": "A color from the spreadsheet's theme.",
+                        "type": "string",
+                        "enum": [
+                          "TEXT",
+                          "BACKGROUND",
+                          "ACCENT1",
+                          "ACCENT2",
+                          "ACCENT3",
+                          "ACCENT4",
+                          "ACCENT5",
+                          "ACCENT6",
+                          "LINK"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "allowMultipleSelections": {
+          "description": "Whether multiple selections are allowed. Supported for ONE_OF_LIST and ONE_OF_RANGE conditions with the CHIP custom UI mode.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "The condition that data in the cell must match; relative dates are not supported in data validation."
+    },
+    "inputMessage": {
+      "description": "A message to show the user when adding data to the cell.",
+      "type": "string"
+    },
+    "strict": {
+      "description": "True if invalid data should be rejected.",
+      "type": "boolean"
+    },
+    "showCustomUi": {
+      "description": "True if the UI should be customized based on the kind of condition; ONE_OF_LIST and ONE_OF_RANGE conditions show a dropdown.",
+      "type": "boolean"
+    },
+    "customUiMode": {
+      "description": "The custom UI mode to use for dropdowns, used only if showCustomUi is true: ARROW is an arrow dropdown and CHIP is a chip dropdown. Omitted, dropdowns render as arrows.",
+      "type": "string",
+      "enum": [
+        "ARROW",
+        "CHIP"
+      ]
+    }
+  },
+  "required": [
+    "condition"
+  ],
+  "additionalProperties": false,
+  "description": "The data validation rule to set on each cell in the range, replacing any validation already there."
+}

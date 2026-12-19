@@ -1,0 +1,49 @@
+date: 2026-12-19T23:29:43Z
+base: 7de21de1bf314a4f907f8015015ac18e64ced662
+head: f694bbf12485177fd237964fd5e33a2c067f3c6e
+merge base: 7de21de1bf314a4f907f8015015ac18e64ced662
+
+===== $ git diff --stat 7de21de1bf314a4f907f8015015ac18e64ced662 f694bbf12485177fd237964fd5e33a2c067f3c6e =====
+ src/sheets/CAPABILITIES.md                         |   2 +-
+ src/sheets/COVERAGE.md                             |  10 +-
+ src/sheets/entities/DataValidationRule.ts          |  50 +++++++++-
+ src/sheets/lib/rules.test.ts                       | 108 +++++++++++++++++++++
+ src/sheets/lib/rules.ts                            |  55 ++++++++++-
+ .../methods/set_data_validation/handler.test.ts    |  86 ++++++++++++++++
+ src/sheets/methods/set_data_validation/index.ts    |   2 +-
+ 7 files changed, 303 insertions(+), 10 deletions(-)
+
+===== files outside src/sheets that differ =====
+0
+
+===== read-side and shared files: blob at the base and at the head =====
+identical  src/sheets/entities/DataValidationRuleReadout.ts  98617a6c9d5b96a37df27d7259b190f41bf7778f
+identical  src/sheets/lib/grid.ts  f9c1064c66a7270d6278bd8ee371dc10d1972cb0
+identical  src/sheets/entities/BooleanCondition.ts  02a91b0309f15c47adac2a9246c256d504a00c8b
+identical  src/sheets/entities/ConditionValue.ts  9c2c2e6e10de2bdf1087a223c433a786ec5a4fc2
+identical  src/sheets/entities/DropdownStyle.ts  e02908446de2fff0dcc4650ceee7e320e2bce632
+identical  src/sheets/methods/clear_data_validation/handler.ts  df64606ff8f15612fe77b1015e19ae59c7bce730
+identical  src/sheets/methods/set_data_validation/schema.ts  19b15b4cbe0cea0c32524a89d194c1002bf37771
+identical  src/sheets/methods/set_data_validation/handler.ts  5a4c3d9174bd3b6b273cf71ce2fbc84b4dc02544
+
+===== at the head: which data validation entity each file imports =====
+src/sheets/entities/DataValidationRuleReadout.ts:
+src/sheets/lib/grid.ts:
+  7:import { DataValidationRuleReadout } from '../entities/DataValidationRuleReadout.js';
+src/sheets/entities/DataValidationRule.ts:
+  4:import { DataValidationRuleReadout } from './DataValidationRuleReadout.js';
+src/sheets/lib/rules.ts:
+  7:import type { DataValidationRule } from '../entities/DataValidationRule.js';
+
+DataValidationRuleReadout.ts imports of ./DataValidationRule.js: 0
+grid.ts imports of entities/DataValidationRule.js: 0
+
+===== at the head: where customUiMode is declared =====
+DataValidationRule.ts: 69:  customUiMode: DataValidationRuleReadout.shape.customUiMode.describe(
+DataValidationRule.ts: 70-    'The custom UI mode to use for dropdowns, used only if showCustomUi is true: ARROW is an arrow dropdown and CHIP is a chip dropdown. Omitted, dropdowns render as arrows.',
+DataValidationRule.ts: 71-  ),
+DataValidationRuleReadout.ts: 60:  customUiMode: z
+DataValidationRuleReadout.ts: 61-    .enum(['ARROW', 'CHIP'])
+DataValidationRuleReadout.ts: 62-    .optional()
+
+overall: 0

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "diff"
+  ],
+  "covered_paths": [
+    "src/sheets/"
+  ],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "bash 00413-2026-12-19-diff-scope.sh 7de21de1bf314a4f907f8015015ac18e64ced662 f694bbf12485177fd237964fd5e33a2c067f3c6e in a clone",
+  "content_hash": "sha256:10f044a82833bf604d9279d9b46673b88112a6e1f7c50b5a2927ac181b9cddae"
+}

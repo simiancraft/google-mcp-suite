@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "reference",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "node 00413-2026-12-19-reference-check.mjs <head-checkout>, built with bun run build; reads the public discovery document and two public reference pages",
+  "content_hash": "sha256:5516449e28434103438e612f19672f599b5e6d0a87688c05d215d6e9faf333e3"
+}

@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "source of the capture; wrote 00413-2026-12-19-diff-scope-f694bbf.txt",
+  "content_hash": "sha256:f6a2d0f5013ac4c79d0078b108bd3d07ac4186d9d9a5f9fce5efa20d2d444656"
+}
