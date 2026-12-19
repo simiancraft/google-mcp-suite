@@ -1,0 +1,58 @@
+head: c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb   bun: 1.4.4   date: 2026-12-19T15:46:58Z
+tree: 0 tracked or untracked changes (the lcov output directory of the CI steps run excluded)
+
+===== $ bun test src/sheets/methods/get_spreadsheet_by_data_filter =====
+bun test v1.4.4 (38afee6c8)
+
+src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts:
+(pass) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [3.36ms]
+(pass) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.20ms]
+(pass) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [2.68ms]
+(pass) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.12ms]
+(pass) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.19ms]
+(pass) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.09ms]
+(pass) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.39ms]
+(pass) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.11ms]
+
+ 8 pass
+ 0 fail
+ 22 expect() calls
+Ran 8 tests across 1 file. [32.00ms]
+===== exit 0 =====
+
+===== $ bun test src/sheets src/suite/counts.test.ts (failures and summary lines only) =====
+ 342 pass
+ 0 fail
+ 1786 expect() calls
+Ran 342 tests across 96 files. [246.00ms]
+===== exit 0 =====
+
+===== $ bun test src/sheets/methods/get_spreadsheet_by_data_filter --coverage --coverage-reporter=text --coverage-dir=<temp> (header and the rows for handler.ts and schema.ts) =====
+File                                                          | % Funcs | % Lines | Uncovered Line #s
+ src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts |  100.00 |  100.00 | 
+ src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts  |  100.00 |  100.00 | 
+
+===== $ bun run capabilities; git status --porcelain (CAPABILITIES.md is the generator output when nothing is listed) =====
+generator exit 0
+===== 0 changes =====
+
+===== $ git diff --stat 1bbfcfbd6d3ca6adacf0ca5162f46e4a253333a9 HEAD (what this head adds to the head proved before) =====
+ src/sheets/CAPABILITIES.md                         |  2 +-
+ src/sheets/COVERAGE.md                             |  7 +++-
+ src/sheets/README.md                               |  5 ++-
+ src/sheets/instructions.ts                         |  5 ++-
+ .../get_spreadsheet_by_data_filter/handler.test.ts | 42 ++++++++++++++++++++++
+ .../get_spreadsheet_by_data_filter/index.ts        |  7 ++--
+ .../get_spreadsheet_by_data_filter/schema.ts       |  4 +--
+ 7 files changed, 64 insertions(+), 8 deletions(-)
+
+===== $ git grep -c "is the only filter" HEAD -- src/sheets (files that state the warning) =====
+HEAD:src/sheets/CAPABILITIES.md:1
+HEAD:src/sheets/COVERAGE.md:1
+HEAD:src/sheets/README.md:1
+HEAD:src/sheets/instructions.ts:1
+HEAD:src/sheets/methods/get_spreadsheet_by_data_filter/index.ts:1
+HEAD:src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts:1
+
+===== $ git diff --name-only 1bbfcfbd6d3ca6adacf0ca5162f46e4a253333a9 HEAD -- src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts src/sheets/lib (handler and projection unchanged when nothing is listed) =====
+===== end =====

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "evidence/00428-2026-12-19-negative-controls-scope-warning.sh run against a disposable detached checkout of the head",
+  "content_hash": "sha256:e2e40627729c333177521d0f91bfcb01a77fccc002ebb64810e33b6bff6621e1"
+}

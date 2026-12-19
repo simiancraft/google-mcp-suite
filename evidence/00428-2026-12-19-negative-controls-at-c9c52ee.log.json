@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/suite/counts.test.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "evidence/00428-2026-12-19-negative-controls.sh (unchanged; sha256 433e74c0481b7c452434ddac68458f3e559a4e36145e4e0ce6646c81dca365e3) run against a disposable detached checkout of the head",
+  "content_hash": "sha256:671b1b681ce18a96580ae7eace174fb14e439867c393f726a1bf737e7500aacd"
+}

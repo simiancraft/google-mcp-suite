@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "written for this proof; seven single-edit mutations: three of the handler, four that remove a warning sentence",
+  "content_hash": "sha256:317ee8d64431721e4d4bc392e298ae51d5c2143151eebe0fa78d737685e9d833"
+}

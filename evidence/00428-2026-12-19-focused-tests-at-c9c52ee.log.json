@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets",
+    "src/suite/counts.test.ts",
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "the commands printed in the log, run in a clean detached checkout of the head after bun install --frozen-lockfile and bun run build; bun 1.4.4",
+  "content_hash": "sha256:1f7fbcb7184051f015a625bb0660397b662e09990c572940d7c01e2924e23ffa"
+}

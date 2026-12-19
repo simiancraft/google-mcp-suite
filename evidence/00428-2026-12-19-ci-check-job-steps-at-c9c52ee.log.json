@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "knip.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "src"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "evidence/00428-2026-12-19-ci-check-job-steps.sh (unchanged; sha256 b207c0226ae4557c0ced60a6b19321987bbebd752e0e68e9d4e886665d60f999) run from the root of a clean detached checkout of the head; it runs the steps of job `check` in .github/workflows/ci.yml in order; local bun 1.4.4, ci.yml pins 1.4.5",
+  "content_hash": "sha256:a68a09d9770152d31bf84d46ce5417c6d8f4f3c418202bea20634e51a5f19b67"
+}

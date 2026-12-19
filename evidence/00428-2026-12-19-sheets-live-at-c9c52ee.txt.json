@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/filters.ts",
+    "src/sheets/lib/grid.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb",
+  "capture_method": "node 00428-2026-12-19-sheets-live-at-c9c52ee.mjs <built checkout of the head>; first and only run at this head; stdio Sheets and Drive servers of the build driven as an MCP client on the test account; one disposable spreadsheet created, read, deleted, and confirmed gone",
+  "content_hash": "sha256:5c47aa0456e65f410859d7f6d6841104ef57fd9df7764e3b49854c1276275a84"
+}

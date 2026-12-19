@@ -1,0 +1,55 @@
+head: c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb   bun: 1.4.4   date: 2026-12-19T15:45:57Z
+tests run per control: src/sheets/methods/get_spreadsheet_by_data_filter, src/sheets/operations.test.ts, src/sheets/service.test.ts, src/suite/counts.test.ts
+
+===== baseline: the head, unmutated =====
+ 31 pass
+ 0 fail
+
+===== mutation: handler: return only the first sheet Google sends =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.36ms]
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.36ms]
+ 30 pass
+ 1 fail
+
+===== mutation: handler: drop the cells when more than one sheet comes back =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toEqual(expected)
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.34ms]
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.34ms]
+ 30 pass
+ 1 fail
+
+===== mutation: handler: refuse a lone developerMetadataLookup before calling Google =====
+ 1 file changed, 1 insertion(+)
+error: refused
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.21ms]
+(fail) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.21ms]
+ 30 pass
+ 1 fail
+
+===== mutation: index: description without the warning sentence =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+error: expect(received).toBe(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.52ms]
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.52ms]
+ 30 pass
+ 1 fail
+
+===== mutation: schema: dataFilters field doc without the warning sentence =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ 31 pass
+ 0 fail
+
+===== mutation: schema: includeGridData field doc without the warning sentence =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ 31 pass
+ 0 fail
+
+===== mutation: instructions: served instructions without the warning sentence =====
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+ 31 pass
+ 0 fail
+
+tree after: 0 changes
