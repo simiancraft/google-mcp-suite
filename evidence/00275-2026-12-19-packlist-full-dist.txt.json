@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["ci", "packaging"],
+  "covered_paths": [".github/workflows/ci.yml", "scripts/check-pack.ts", "scripts/packlist.ts", "scripts/check-pack.test.ts", "scripts/packlist.test.ts", "package.json", "bun.lock", "tsconfig.build.json", "tsconfig.json", "tsconfig.base.json", "src/**"],
+  "capture_commit": "9a25d568479280896ce8512f0ef59b36db882a4a",
+  "capture_method": "Bash script in transcript, focused Bun tests and six independent builds with npm pack --dry-run --json and bun run check:pack",
+  "content_hash": "sha256:4c036837c8d7794aaea03252503afc6e38b2b2b5468d784c6d661b5cc70edc95"
+}

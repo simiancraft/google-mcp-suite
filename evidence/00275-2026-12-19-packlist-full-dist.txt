@@ -1,0 +1,106 @@
+Reproduce from the repository root with Bash after bun install --frozen-lockfile
+mkdir -p .proof90
+set -eu
+git rev-parse HEAD
+date -u
+bun --version
+node --version
+npm --version
+bun run --silent npm --version || true
+bun test scripts/packlist.test.ts scripts/check-pack.test.ts
+for scenario in clean test paths count bytes rebuilt
+do
+  echo "=== $scenario ==="
+  bun run build
+  case $scenario in
+    test) touch dist/example.test.js ;;
+    paths) mkdir -p dist/{tests,coverage,.github,fixtures,src}
+      touch dist/{tests,coverage,.github,fixtures,src}/example.js dist/tsconfig.build.json ;;
+    count) touch dist/extra{1..1250}.js ;;
+    bytes) truncate -s 2200000 dist/extra.js ;;
+  esac
+  npm pack --dry-run --json > .proof90/pack.json
+  node -e 'const p=Object.values(require("./.proof90/pack.json"))[0]; console.log(p.files.length,"files",p.unpackedSize,"unpacked bytes"); for(const suffix of [".d.ts",".d.ts.map"])console.log(suffix,p.files.filter(f=>f.path.endsWith(suffix)).length)'
+  rc=0
+  bun run check:pack || rc=$?
+  echo "bun run check:pack exit $rc"
+  case $scenario in clean|rebuilt) test "$rc" = 0 ;; *) test "$rc" = 1 ;; esac
+done
+
+Captured output
+9a25d568479280896ce8512f0ef59b36db882a4a
+Sat Dec 19 19:23:53 UTC 2026
+1.4.4
+v22.22.1
+9.2.0
+npm warn cli npm v12.2.3 does not support Node.js v22.22.1. This version of npm supports the following node versions: `^22.22.2 || ^24.15.0 || >=26.0.0`. You can find the latest version at https://nodejs.org/.
+12.2.3
+bun test v1.4.4 (38afee6c8)
+
+scripts/packlist.test.ts:
+(pass) accepts a package at both limits and rejects either overage [4.82ms]
+(pass) reports every prohibited package path [0.07ms]
+(pass) rejects incomplete npm output [0.33ms]
+
+scripts/check-pack.test.ts:
+(pass) the package check exits unsuccessfully and names a prohibited file [509.36ms]
+
+ 4 pass
+ 0 fail
+ 8 expect() calls
+Ran 4 tests across 2 files. [534.00ms]
+=== clean ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+5551 files 9752218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+bun run check:pack exit 0
+=== test ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+5552 files 9752218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/example.test.js
+error: script "check:pack" exited with code 1
+bun run check:pack exit 1
+=== paths ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+5557 files 9752218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/.github/example.js
+Prohibited package path: dist/coverage/example.js
+Prohibited package path: dist/fixtures/example.js
+Prohibited package path: dist/src/example.js
+Prohibited package path: dist/tests/example.js
+Prohibited package path: dist/tsconfig.build.json
+error: script "check:pack" exited with code 1
+bun run check:pack exit 1
+=== count ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+6801 files 9752218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+6801 files exceed the limit of 6800
+error: script "check:pack" exited with code 1
+bun run check:pack exit 1
+=== bytes ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+5552 files 11952218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+11952218 unpacked bytes exceed the limit of 11900000
+error: script "check:pack" exited with code 1
+bun run check:pack exit 1
+=== rebuilt ===
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+5551 files 9752218 unpacked bytes
+.d.ts 1386
+.d.ts.map 1386
+$ bun run scripts/check-pack.ts
+bun run check:pack exit 0
