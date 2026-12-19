@@ -1,0 +1,38 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts",
+    "src/docs/tools/registry.ts",
+    "src/docs/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "aae491ee0ef98beb13fb6623679c0def51db9510",
+  "capture_method": "The script that produced the add-an-operation drill log; byte-identical to the script stored for e3dfaee.",
+  "content_hash": "sha256:11b019f49e998b8c14a7e5ecb5e4f415c8f85938743109ed581eb80fbc898778"
+}

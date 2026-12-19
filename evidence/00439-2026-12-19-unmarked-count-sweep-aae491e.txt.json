@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md",
+    "src/suite/counts.ts"
+  ],
+  "capture_commit": "aae491ee0ef98beb13fb6623679c0def51db9510",
+  "capture_method": "The sibling .sh with D set to a checkout of the capture commit; read-only grep of the documents with marked counts removed.",
+  "content_hash": "sha256:c34880c3c5575d98b91396ae7d0ec4093cedc7dd2dc3232a5d6b6be9a28097d5"
+}

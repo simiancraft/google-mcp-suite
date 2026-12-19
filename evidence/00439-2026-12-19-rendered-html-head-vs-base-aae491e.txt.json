@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "aae491ee0ef98beb13fb6623679c0def51db9510",
+  "capture_method": "The sibling .sh with HEAD_SHA set to the capture commit, BASE_SHA=79005eff218726bba15609f239069e5a42b24152 (origin/main and the merge base), and D set to a checkout of the capture commit; two read-only GETs per document against the GitHub contents API.",
+  "content_hash": "sha256:4cd874e38699fd4291d4fcd8ab120442e843eb17d1f0d35184ef7a3a5eb34965"
+}

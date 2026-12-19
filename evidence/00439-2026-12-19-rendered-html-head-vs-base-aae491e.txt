@@ -1,0 +1,125 @@
+# GitHub-rendered HTML of each document the branch touches, head against base
+# head: aae491ee0ef98beb13fb6623679c0def51db9510
+# base: 79005eff218726bba15609f239069e5a42b24152 (origin/main, and the merge base)
+# method: gh api 'repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>' -H 'Accept: application/vnd.github.html'; each SHA replaced with the constant SHA; then cmp
+# columns: document, count markers in the head source, rendered bytes at the head, sha256 (first 16) of head and base HTML, verdict, occurrences of a real marker ('count:<service>.<kind> --') in the head HTML
+# fetched: 2026-12-19T19:43:40Z
+
+README.md                  markers=33 bytes=40203  head=9960d63d0634f044 base=d2bfb063027859d8 DIFFERS   marker-text=0
+ADOPTING.md                markers=6  bytes=54325  head=74f654d70dc3d212 base=74f654d70dc3d212 identical marker-text=0
+src/gmail/README.md        markers=1  bytes=12388  head=be657c5eabad30ac base=be657c5eabad30ac identical marker-text=0
+src/gmail/COVERAGE.md      markers=3  bytes=58629  head=f2dfdccbeba8fac8 base=f2dfdccbeba8fac8 identical marker-text=0
+src/calendar/README.md     markers=1  bytes=17544  head=6cef3399c84861a4 base=6cef3399c84861a4 identical marker-text=0
+src/calendar/COVERAGE.md   markers=3  bytes=44642  head=3c64b2d9d3f26cc0 base=1b5e36945c43194b DIFFERS   marker-text=0
+src/drive/README.md        markers=4  bytes=19439  head=5b6c8b7ce6c7bdcb base=5b6c8b7ce6c7bdcb identical marker-text=0
+src/drive/COVERAGE.md      markers=5  bytes=53955  head=ea81307acb1163b2 base=ea81307acb1163b2 identical marker-text=0
+src/docs/README.md         markers=2  bytes=21476  head=e945895f4b980784 base=e945895f4b980784 identical marker-text=0
+src/docs/COVERAGE.md       markers=2  bytes=23488  head=3cbdd0db2e10b650 base=87336bc939a28fd0 DIFFERS   marker-text=0
+src/sheets/README.md       markers=1  bytes=13128  head=8acfc185fafd27f3 base=8acfc185fafd27f3 identical marker-text=0
+src/sheets/COVERAGE.md     markers=5  bytes=43145  head=2e6fd89e33476ff2 base=e72f34871380cd7b DIFFERS   marker-text=0
+AGENTS.md                  markers=0  bytes=23297  head=0cd0501124b763d8 base=5d35bbe47a3c2321 DIFFERS   marker-text=0
+EXTENDING.md               markers=0  bytes=40248  head=19214db24af203bf base=d3e77a439762e218 DIFFERS   marker-text=0
+ADDING-A-SERVICE.md        markers=0  bytes=25228  head=326f8c942f812b5d base=f7fdc4abe5a6b6e4 DIFFERS   marker-text=0
+
+8 of 15 identical; differing: README.md src/calendar/COVERAGE.md src/docs/COVERAGE.md src/sheets/COVERAGE.md AGENTS.md EXTENDING.md ADDING-A-SERVICE.md
+
+# for each differing document: unified diff of the visible text (one line per block element, tags dropped), base to head
+
+## README.md
+--- base README.md
++++ head README.md
+-REST plus MCP in one surface. Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with 76 operations (30 curated MCP tools plus 46 REST methods), Calendar with 39 (8 plus 31), Drive with 53 (13 plus 40), Sheets with 82 (REST only), and Docs with 58 (1 plus 57). The split is explained in MCP, and then some.
++REST plus MCP in one surface. Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with 76 operations (30 curated MCP tools plus 46 REST methods), Calendar with 39 (8 plus 31), Drive with 53 (13 plus 40), Sheets with 82 (0 plus 82), and Docs with 58 (1 plus 57). The split is explained in MCP, and then some.
+-The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one Operation type, one merged wire surface where everything is an MCP tool). The breadth of the operation list is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool read_doc with 57 REST methods. Sheets merges both registries and currently ships 82 REST methods and zero GA tools. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in EXTENDING.md.
++The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one Operation type, one merged wire surface where everything is an MCP tool). The breadth of the operation list is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool read_doc with 57 REST methods. Sheets merges both registries and currently ships 82 operations: 0 from the GA toolset and 82 from the REST reference. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in EXTENDING.md.
+(block elements at base and head: 80, 80)
+
+## src/calendar/COVERAGE.md
+--- base src/calendar/COVERAGE.md
++++ head src/calendar/COVERAGE.md
+-Eight of the nine tools on the MCP reference are implemented (tools/). Each
++The registry implements 8 of the nine tools on the MCP reference (tools/). Each
+(block elements at base and head: 91, 91)
+
+## src/docs/COVERAGE.md
+--- base src/docs/COVERAGE.md
++++ head src/docs/COVERAGE.md
+-One uses documents.create to create a document. The other 53 methods each send
++One uses documents.create to create a document. Every other method sends
+-The 57 methods are those 53 plus the four that never call
+-documents.batchUpdate.
+(block elements at base and head: 56, 56)
+
+## src/sheets/COVERAGE.md
+--- base src/sheets/COVERAGE.md
++++ head src/sheets/COVERAGE.md
+-It currently ships zero GA tools and 82 REST methods.
++It currently ships 0 of the GA tools and 82 REST methods.
+-None of the nine GA tools below ships here yet. The baseline is the 82
++This server ships 0 of the nine GA tools below. The baseline is the 82
+(block elements at base and head: 78, 78)
+
+## AGENTS.md
+--- base AGENTS.md
++++ head AGENTS.md
+-├── drive/       # the Drive server; MCP toolset (13 tools) + REST methods
+-├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals
++├── drive/       # the Drive server; MCP toolset + REST methods
++├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals (counts.ts, which the bin never loads, reads every registry for `bun run capabilities`)
+-bun run capabilities     # regenerate CAPABILITIES.md from the registries
++bun run capabilities     # regenerate CAPABILITIES.md and the marked prose counts from the registries
+(block elements at base and head: 26, 26)
+
+## EXTENDING.md
+--- base EXTENDING.md
++++ head EXTENDING.md
+-bun run capabilities regenerates it.
++bun run capabilities regenerates it. The same command rewrites the
++marked prose counts in the root README, ADOPTING.md, and each service's
++README and COVERAGE: a marked count is the number with its marker directly
++after it, 40<!-- count:<service>.methods --> (keys: <service>.tools,
++<service>.methods, <service>.operations, and suite.operations). The
++number leads because a line that begins with <!-- breaks out of its
++paragraph when rendered. src/suite/counts.test.ts fails while a marked
++count is stale. Never type those digits by hand; the pinned counts in
++operations.test.ts is the one count you edit. Never restate a registry
++count as a word (zero tools) or as arithmetic on another number either;
++nothing regenerates those.
+(block elements at base and head: 70, 70)
+
+## ADDING-A-SERVICE.md
+--- base ADDING-A-SERVICE.md
++++ head ADDING-A-SERVICE.md
++Operation counts in prose: add the service's registries to
++src/suite/counts.ts, then write each count as a number with its marker
++directly after it (0<!-- count:<svc>.operations -->) and let
++bun run capabilities fill in the digits.
+(block elements at base and head: 60, 61)
+
+# source: lines of each marked document at the head that open with a marker (an HTML block in CommonMark)
+README.md: 0
+ADOPTING.md: 0
+src/gmail/README.md: 0
+src/gmail/COVERAGE.md: 0
+src/calendar/README.md: 0
+src/calendar/COVERAGE.md: 0
+src/drive/README.md: 0
+src/drive/COVERAGE.md: 0
+src/docs/README.md: 0
+src/docs/COVERAGE.md: 0
+src/sheets/README.md: 0
+src/sheets/COVERAGE.md: 0
+
+# source: head documents with every '<!-- count:<key> -->' removed, against the base document
+README.md: 2 base line(s) reworded
+ADOPTING.md: byte-identical after stripping
+src/gmail/README.md: byte-identical after stripping
+src/gmail/COVERAGE.md: byte-identical after stripping
+src/calendar/README.md: byte-identical after stripping
+src/calendar/COVERAGE.md: 1 base line(s) reworded
+src/drive/README.md: byte-identical after stripping
+src/drive/COVERAGE.md: byte-identical after stripping
+src/docs/README.md: byte-identical after stripping
+src/docs/COVERAGE.md: 3 base line(s) reworded
+src/sheets/README.md: byte-identical after stripping
+src/sheets/COVERAGE.md: 2 base line(s) reworded

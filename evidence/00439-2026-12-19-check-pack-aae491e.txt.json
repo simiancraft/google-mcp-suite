@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "packaging"
+  ],
+  "covered_paths": [
+    "scripts/packlist.ts",
+    "scripts/check-pack.ts",
+    "package.json",
+    "tsconfig.build.json",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts"
+  ],
+  "capture_commit": "aae491ee0ef98beb13fb6623679c0def51db9510",
+  "capture_method": "bun run build, then bun run check:pack and npm pack --dry-run --json (summarized: entryCount, unpackedSize, and the dist/suite/counts.* and dist/suite/write-counts.* entries) in a clean detached checkout of the capture commit.",
+  "content_hash": "sha256:11a76b1b1f348c3032b7d162941e05e0a3978e5885bb15d3040e92b11d5eb35f"
+}

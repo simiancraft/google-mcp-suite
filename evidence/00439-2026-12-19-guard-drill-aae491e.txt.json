@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "AGENTS.md"
+  ],
+  "capture_commit": "aae491ee0ef98beb13fb6623679c0def51db9510",
+  "capture_method": "The sibling .sh with D set to a scratch detached checkout of the capture commit (bun 1.4.5 first on PATH).",
+  "content_hash": "sha256:a567b4e1a6efc348c098aa1bce9f132db1fae05cd9082ed187543e8251c94961"
+}
