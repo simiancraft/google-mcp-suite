@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gmail",
+    "live"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/create_draft/",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/lib/message.ts",
+    "src/gmail/entities/Attachment.ts",
+    "src/lib/limits.ts"
+  ],
+  "capture_commit": "613428e11ed47230914b2307741d723af4c97fe3",
+  "capture_method": "create_draft on test account, drafts.get raw MIME parsed with Python email, drafts.delete, drafts.get",
+  "content_hash": "sha256:141f20cda3a407dd8d37fe9063d8cd839e5f493fb6a6f4f36d5787357d93ebac"
+}

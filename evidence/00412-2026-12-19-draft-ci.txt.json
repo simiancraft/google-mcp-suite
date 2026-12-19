@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gmail",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/"
+  ],
+  "capture_commit": "613428e11ed47230914b2307741d723af4c97fe3",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:73e197352f46c3b9dafcfb89aa50b342ff16f2a196b451b8f55020562b7fca6c"
+}

@@ -1,0 +1,8 @@
+2026-12-19T08:30:11.066Z r8068746146441482813 undefined
+text/plain proof.txt attachment None 18 bytes
+text/html None None None 53 bytes
+image/png pixel.png inline <att1> 68 bytes
+PASS both files byte-identical, plain text unchanged, HTML equals input with cid:att1 + <br> + configured Simian Agents signature
+
+DELETE r8068746146441482813 204
+GET r8068746146441482813 404

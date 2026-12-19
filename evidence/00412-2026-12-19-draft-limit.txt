@@ -1,0 +1,3 @@
+26214400 path bytes accepted
+26214400 path bytes + 1 base64 decoded bytes The decoded attachment total is 26214401 bytes; this server caps draft attachments at 26214400 bytes (25 MiB).
+26214401 path bytes + 0 base64 decoded bytes The decoded attachment total is 26214401 bytes; this server caps draft attachments at 26214400 bytes (25 MiB).
