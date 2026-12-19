@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "merge"
+  ],
+  "covered_paths": [
+    "src/",
+    "scripts/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".github/workflows/ci.yml",
+    "README.md",
+    "AGENTS.md"
+  ],
+  "capture_commit": "e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32",
+  "capture_method": "The run steps of the check job as .github/workflows/ci.yml lists them at 79005eff218726bba15609f239069e5a42b24152, then bun run capabilities, on the uncommitted local merge of that commit into the capture commit (bun 1.4.5, the version CI pins). The merge was aborted afterwards and never pushed.",
+  "content_hash": "sha256:76d54c26e1c2081ede7014bf9b5bccfd0f3dde5f1940a542d3f95b07fa8c3f1a"
+}
