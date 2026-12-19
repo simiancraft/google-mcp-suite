@@ -1,0 +1,63 @@
+head: 2a9f901ca13ce279cb524a83e459471c1d6dbd89
+discovery.json sha256: 3b7b0b25a2165324f0baa2d90fa056e1b52ee8bf8f0848285d8b7af3b28f04bd, revision 20261217
+request.html   sha256: aa55df890faaa59b1b1e1b511bb60161ca9f79ffc588bb601e7d9b60e8a345de
+
+== 1. Every 'preview' in the Markdown reference text (case-insensitive) ==
+AGENTS.md:54:preview compilers like `tsgo`.
+EXTENDING.md:128:on 2026-11-24. People remains in Developer Preview.
+add-chat-service.md:67:* [Markdown](https://developers.google.com/workspace/chat/format-messages) includes bold, italic, strike, code, lists, quotes, links, and pipe tables (20 rows including header b
+add-slides-service.md:25:   `commentsIncluded` to `commentsViewMode` and check preview availability.
+src/docs/CAPABILITIES.md:10:| [`get_document`](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/get) | REST Method | Get a document by id: its title, revision, body as text
+src/docs/COVERAGE.md:11:this option Developer Preview. Use `get_document` for indexed text blocks
+src/docs/COVERAGE.md:176:preview all suggestions accepted or rejected. Omission preserves Google's
+src/docs/COVERAGE.md:180:[Preview indices can differ](https://developers.google.com/workspace/docs/api/how-tos/suggestions),
+src/docs/README.md:119:Suggestion previews require `COMMENTS_VIEW_MODE_OMITTED` (the default).
+src/docs/README.md:131:preview the document with all suggestions accepted or rejected. Omit it to
+src/docs/README.md:136:Preview indices can differ, and indices shift on every edit.
+src/gmail/CAPABILITIES.md:9:| [`search_threads`](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads) | MCP Tool | Search Gmail threads with up to five recent mes
+src/gmail/COVERAGE.md:259:and structured addresses. GA caps previews at five without specifying which
+
+== 2. 'preview' in src/docs TypeScript, minus the suggestionsViewMode enum members ==
+src/docs/instructions.ts:23:  're-read with suggestionsViewMode set to SUGGESTIONS_INLINE. Preview indices ' +
+src/docs/methods/get_document/index.ts:14:    'Get a document by id: its title, revision, body as text blocks with UTF-16 index ranges, and its headers, footers, and footnotes keyed by the segmentId t
+src/docs/methods/get_document/schema.ts:22:        'Show suggestions inline or preview all suggestions accepted or rejected. Omit to use the default for your access level.',
+src/docs/methods/get_document_comments/handler.test.ts:33:    ...previews.map((suggestionsViewMode) => ({ commentsViewMode: omitted, suggestionsViewMode })),
+src/docs/methods/get_document_comments/handler.test.ts:53:      ...previews,
+src/docs/methods/get_document_comments/handler.ts:46:    suggestionsViewMode?.startsWith('PREVIEW_')
+src/docs/methods/get_document_comments/handler.ts:48:    throw new Error('Suggestion previews require COMMENTS_VIEW_MODE_OMITTED.');
+src/docs/methods/get_document_comments/schema.ts:43:        'INCLUDED requires inline suggestions and selects them automatically. Previews require omitted comments.',
+
+== 3. Lines that mention both a comment request (or its method) and 'preview': expected none ==
+(count: 0)
+
+== 4. Discovery: the five request descriptions, and any preview label ==
+insertComment -> InsertCommentRequest: Inserts a CommentThread into the document.
+addCommentReply -> AddCommentReplyRequest: Adds a reply to a CommentThread or SuggestionThread.
+updateCommentPost -> UpdateCommentPostRequest: Updates an existing post (head post or reply) of a CommentThread or SuggestionThread.
+deleteCommentReply -> DeleteCommentReplyRequest: Deletes a reply Post from a CommentThread or SuggestionThread.
+deleteComment -> DeleteCommentRequest: Deletes a CommentThread.
+'Developer Preview' occurrences in the Discovery document: 0
+'preview' in the five request schemas: 0
+
+== 5. Google's REST reference page for Request, against Discovery ==
+request types with a section on the page: 53; in Discovery: 53
+only on the page:    []
+only in Discovery:   []
+page body characters scanned: 113691
+'preview' occurrences in the page body: 0
+
+== 6. Published Docs counts (each line is the Docs clause only) ==
+README.md:72:with 57 REST methods
+README.md:244:[58 operations](./src/docs/CAPABILITIES.md)
+ADOPTING.md:47:Docs (58)
+src/docs/README.md:3:with 57 REST methods
+src/docs/README.md:12:58 operations cover
+src/docs/CAPABILITIES.md:5:58 operations across
+src/docs/COVERAGE.md:5:`tools/`, 1
+src/docs/COVERAGE.md:28:`methods/`, 57
+src/docs/operations.test.ts:19:counts: { tools: 1, methods: 57 }
+
+== 7. Older tallies still in the tree (not changed by this pull request) ==
+ADDING-A-SERVICE.md:214:Docs shipped June 2026 (also methods-only): a curated `batchUpdate` subset
+ADDING-A-SERVICE.md:216:styling four), with the rest of the 40-type union tracked in #35 and
+AGENTS.md:27:    ├── docs/        # the Docs server with read_doc and REST methods (curated batchUpdate subset is the editing surface)

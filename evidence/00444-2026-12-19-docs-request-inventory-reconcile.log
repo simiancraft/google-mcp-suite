@@ -1,0 +1,109 @@
+head            2a9f901ca13ce279cb524a83e459471c1d6dbd89
+discovery       revision 20261217, sha256 3b7b0b25a2165324f0baa2d90fa056e1b52ee8bf8f0848285d8b7af3b28f04bd
+discovery       schemas.Request.properties: 53 keys
+types           @googleapis/docs 14.1.1 Schema$Request: 53 keys
+registry        57 registered methods; 57 method folders
+
+== The union ==
+PASS  Discovery Request has 53 request types  [53]
+PASS  Discovery revision is 20261217, as COVERAGE.md states  [20261217]
+PASS  Discovery keys equal the Schema$Request keys the code compiles against  [only in Discovery: none; only in types: none]
+
+== What ships ==
+PASS  registry has 57 methods  [57]
+PASS  registered names equal the method folders
+PASS  every batch method sends exactly one request key through applyUpdate  [no exceptions]
+PASS  53 methods send a batchUpdate request  [53]
+PASS  the methods that never call applyUpdate are exactly the four documents methods  [create_document,get_document,get_document_comments,get_document_suggestions]
+PASS  the four non-batch handlers do not call documents.batchUpdate directly
+PASS  no request key is sent by two methods  [53 sent, 53 distinct]
+PASS  each method is named for its request in snake_case  [no exceptions]
+
+== Residual ==
+PASS  Discovery request types not shipped: none  [empty]
+PASS  shipped request keys absent from Discovery: none  [empty]
+
+== The five comment requests ==
+PASS  insertComment: in Discovery, in the types, and sent by exactly one registered method  [sent by insert_comment]
+PASS  addCommentReply: in Discovery, in the types, and sent by exactly one registered method  [sent by add_comment_reply]
+PASS  updateCommentPost: in Discovery, in the types, and sent by exactly one registered method  [sent by update_comment_post]
+PASS  deleteCommentReply: in Discovery, in the types, and sent by exactly one registered method  [sent by delete_comment_reply]
+PASS  deleteComment: in Discovery, in the types, and sent by exactly one registered method  [sent by delete_comment]
+
+== src/docs/COVERAGE.md ==
+PASS  the method table lists 57 methods  [57]
+PASS  no method is listed twice
+PASS  the listed methods equal the registry  [only in table: none; only in registry: none]
+PASS  the 53 methods under documents.batchUpdate rows equal the 53 that send a request  [53]
+PASS  insertComment appears exactly once in the method table  [1]
+PASS  addCommentReply appears exactly once in the method table  [1]
+PASS  updateCommentPost appears exactly once in the method table  [1]
+PASS  deleteCommentReply appears exactly once in the method table  [1]
+PASS  deleteComment appears exactly once in the method table  [1]
+PASS  every request name the table spells out is the one its method sends
+PASS  the section heading counts 57 methods  [57]
+PASS  the reconciliation paragraph is present
+
+paragraph under proof:
+  The Discovery `Request` schema (revision 20261217) is a union of 53 request types. All 53 ship, each as exactly one method named for its request in snake_case (`insertComment` is `insert_comment`), and none remain. That count includes the five comment requests (`insertComment`, `addCommentReply`, `updateCommentPost`, `deleteCommentReply`, and `deleteComment`), each once. The 57 methods are those 53 plus the four that never call `documents.batchUpdate`.
+
+== Inventory (request type -> method) ==
+  acceptSuggestion                   accept_suggestion
+  addCommentReply                    add_comment_reply   <- comment request
+  addDocumentTab                     add_document_tab
+  createDropdownDefinition           create_dropdown_definition
+  createFooter                       create_footer
+  createFootnote                     create_footnote
+  createHeader                       create_header
+  createNamedRange                   create_named_range
+  createParagraphBullets             create_paragraph_bullets
+  deleteComment                      delete_comment   <- comment request
+  deleteCommentReply                 delete_comment_reply   <- comment request
+  deleteContentRange                 delete_content_range
+  deleteDropdownDefinition           delete_dropdown_definition
+  deleteFooter                       delete_footer
+  deleteHeader                       delete_header
+  deleteNamedRange                   delete_named_range
+  deleteParagraphBullets             delete_paragraph_bullets
+  deletePositionedObject             delete_positioned_object
+  deleteSuggestion                   delete_suggestion
+  deleteTab                          delete_tab
+  deleteTableColumn                  delete_table_column
+  deleteTableRow                     delete_table_row
+  insertComment                      insert_comment   <- comment request
+  insertDate                         insert_date
+  insertDropdown                     insert_dropdown
+  insertInlineImage                  insert_inline_image
+  insertPageBreak                    insert_page_break
+  insertPerson                       insert_person
+  insertRichLink                     insert_rich_link
+  insertSectionBreak                 insert_section_break
+  insertTable                        insert_table
+  insertTableColumn                  insert_table_column
+  insertTableRow                     insert_table_row
+  insertText                         insert_text
+  mergeTableCells                    merge_table_cells
+  pinTableHeaderRows                 pin_table_header_rows
+  rejectSuggestion                   reject_suggestion
+  replaceAllText                     replace_all_text
+  replaceImage                       replace_image
+  replaceNamedRangeContent           replace_named_range_content
+  unmergeTableCells                  unmerge_table_cells
+  updateCommentPost                  update_comment_post   <- comment request
+  updateDocumentStyle                update_document_style
+  updateDocumentTabProperties        update_document_tab_properties
+  updateDropdownDefinitionProperties update_dropdown_definition_properties
+  updateDropdownProperties           update_dropdown_properties
+  updateNamedStyle                   update_named_style
+  updateParagraphStyle               update_paragraph_style
+  updateSectionStyle                 update_section_style
+  updateTableCellStyle               update_table_cell_style
+  updateTableColumnProperties        update_table_column_properties
+  updateTableRowStyle                update_table_row_style
+  updateTextStyle                    update_text_style
+  (no batchUpdate request)           create_document
+  (no batchUpdate request)           get_document
+  (no batchUpdate request)           get_document_comments
+  (no batchUpdate request)           get_document_suggestions
+
+ALL CHECKS PASS

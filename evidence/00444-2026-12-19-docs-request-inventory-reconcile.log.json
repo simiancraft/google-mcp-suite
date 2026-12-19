@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "inventory"
+  ],
+  "covered_paths": [
+    "src/docs/COVERAGE.md",
+    "src/docs/methods/registry.ts",
+    "src/docs/methods/*/handler.ts",
+    "node_modules/@googleapis/docs/build/v1.d.ts"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "bun run 00444-2026-12-19-docs-request-inventory-reconcile.ts \"$PWD\" 00444-2026-12-19-docs-discovery-rev-20261217.json, from the repository root after bun install --frozen-lockfile",
+  "content_hash": "sha256:31c426cb446684ed7905e15fc217574b6092ac8e9386d91524876eda45894cdf"
+}

@@ -1,0 +1,31 @@
+Negative control: the same reconcile script, same head, fed a copy of the Discovery document with one invented request type added
+(jq '.schemas.Request.properties.fakeFutureRequest = {"$ref":"FakeFutureRequest"}'). The script must fail, and name the residual.
+
+head            2a9f901ca13ce279cb524a83e459471c1d6dbd89
+discovery       revision 20261217, sha256 21d219bc0def189fb396f556496579f58975f4b324ba05a8e7aa696b528e0aa6
+discovery       schemas.Request.properties: 54 keys
+types           @googleapis/docs 14.1.1 Schema$Request: 53 keys
+registry        57 registered methods; 57 method folders
+
+== The union ==
+FAIL  Discovery Request has 53 request types  [54]
+PASS  Discovery revision is 20261217, as COVERAGE.md states  [20261217]
+FAIL  Discovery keys equal the Schema$Request keys the code compiles against  [only in Discovery: fakeFutureRequest; only in types: none]
+
+== What ships ==
+PASS  registry has 57 methods  [57]
+PASS  registered names equal the method folders
+PASS  every batch method sends exactly one request key through applyUpdate  [no exceptions]
+PASS  53 methods send a batchUpdate request  [53]
+PASS  the methods that never call applyUpdate are exactly the four documents methods  [create_document,get_document,get_document_comments,get_document_suggestions]
+PASS  the four non-batch handlers do not call documents.batchUpdate directly
+PASS  no request key is sent by two methods  [53 sent, 53 distinct]
+PASS  each method is named for its request in snake_case  [no exceptions]
+
+== Residual ==
+FAIL  Discovery request types not shipped: none  [fakeFutureRequest]
+PASS  shipped request keys absent from Discovery: none  [empty]
+
+...
+3 CHECK(S) FAILED
+exit code: 1

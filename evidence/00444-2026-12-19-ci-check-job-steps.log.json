@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "lint",
+    "build",
+    "typecheck",
+    "test",
+    "knip"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "00444-2026-12-19-ci-check-job-steps.sh from the repository root: the run steps of job check in .github/workflows/ci.yml, in order, on a local machine with bun 1.4.4 (the workflow pins 1.4.5)",
+  "content_hash": "sha256:a8ab65b04bab0fc495036c9821900b7d1f761ea820d4b46f70fcfdfbd79b1ac6"
+}

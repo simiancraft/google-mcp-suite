@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "inventory",
+    "script"
+  ],
+  "covered_paths": [
+    "src/docs/COVERAGE.md",
+    "src/docs/methods/registry.ts",
+    "src/docs/methods/*/handler.ts",
+    "node_modules/@googleapis/docs/build/v1.d.ts"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "hand-written read-only script; parses with oxc-parser from the lockfile",
+  "content_hash": "sha256:7947598512a88241fc4cac59592e7e27b52f5e6d4c277366020ce4b2b05092ab"
+}

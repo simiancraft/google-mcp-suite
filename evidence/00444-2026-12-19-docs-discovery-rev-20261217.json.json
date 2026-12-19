@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "upstream-snapshot"
+  ],
+  "covered_paths": [
+    "src/docs/COVERAGE.md"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "curl -sS 'https://docs.googleapis.com/$discovery/rest?version=v1' on 2026-12-19; bytes unmodified",
+  "content_hash": "sha256:3b7b0b25a2165324f0baa2d90fa056e1b52ee8bf8f0848285d8b7af3b28f04bd"
+}

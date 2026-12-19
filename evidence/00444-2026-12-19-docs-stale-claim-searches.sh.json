@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "search",
+    "script"
+  ],
+  "covered_paths": [
+    "*.md",
+    "src/docs/**"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "hand-written read-only script: git grep, jq, and text tools",
+  "content_hash": "sha256:29486a5a9ff6db139aa318acad01f948c21e0d8aacfb147074707deedf2c859f"
+}

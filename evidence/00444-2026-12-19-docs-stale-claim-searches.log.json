@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "search"
+  ],
+  "covered_paths": [
+    "*.md",
+    "src/docs/**"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "00444-2026-12-19-docs-stale-claim-searches.sh discovery.json request.html, from the repository root; request.html is https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request fetched 2026-12-19",
+  "content_hash": "sha256:88ef7205cbaa03a7375332e155ef78950745a72c3d3ccf62c664e2de0077e803"
+}

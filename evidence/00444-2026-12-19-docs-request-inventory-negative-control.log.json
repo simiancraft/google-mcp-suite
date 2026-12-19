@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "inventory",
+    "negative-control"
+  ],
+  "covered_paths": [
+    "src/docs/COVERAGE.md",
+    "src/docs/methods/registry.ts",
+    "src/docs/methods/*/handler.ts",
+    "node_modules/@googleapis/docs/build/v1.d.ts"
+  ],
+  "capture_commit": "2a9f901ca13ce279cb524a83e459471c1d6dbd89",
+  "capture_method": "the same script fed the Discovery snapshot with one invented key added: jq '.schemas.Request.properties.fakeFutureRequest = {\"$ref\":\"FakeFutureRequest\"}'",
+  "content_hash": "sha256:d1818cfadb2d16556a6ba8308426ab373f120c695ef0d231c8704bd38f6b0520"
+}

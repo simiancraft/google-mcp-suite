@@ -1,0 +1,10 @@
+head: 2a9f901ca13ce279cb524a83e459471c1d6dbd89
+bun:  1.4.4
+$ bun test src/docs
+bun test v1.4.4 (38afee6c8)
+
+ 361 pass
+ 0 fail
+ 4191 expect() calls
+Ran 361 tests across 63 files. [237.00ms]
+exit code: 0
