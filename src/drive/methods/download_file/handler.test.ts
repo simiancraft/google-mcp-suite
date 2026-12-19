@@ -9,13 +9,16 @@ import {
   rm,
   stat,
   symlink,
+  writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { drive_v3 } from '@googleapis/drive';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
+import { callOperation } from '../../../lib/server.js';
 import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
+import { service } from '../../service.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -205,10 +208,46 @@ describe('download_file', () => {
       ),
     ).rejects.toThrow(
       'Operation OP1 is done, but its content was not saved; get_operation with that name ' +
-        `tries again. Saving to ${savePath} failed, and that path is as it was: socket hang up`,
+        `tries again. Saving to ${savePath} failed, and that path is as it was: ` +
+        'the transfer from Drive stopped before the content ended',
     );
     await expect(lstat(savePath)).rejects.toThrow(/ENOENT/);
     expect(await readdir(dir)).toEqual([]);
+  });
+
+  it('tells the caller of no download URI when the request for the content fails', async () => {
+    const savePath = join(dir, 'clip.mp4');
+    await writeFile(savePath, 'earlier');
+    const uri = `${URI}&marker=PRIVATE_TEST`;
+    const finished = { ...done, response: { ...done.response, downloadUri: uri } };
+    const refused = () => {
+      throw Object.assign(new Error(`request to ${uri} failed, reason: connect ECONNREFUSED`), {
+        code: 'ECONNREFUSED',
+      });
+    };
+    const result = await callOperation(
+      service.operations,
+      fakeDrive([], finished, refused),
+      'download_file',
+      { fileId: 'V1', savePath },
+    );
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toBeUndefined();
+    expect(result.content).toEqual([
+      {
+        type: 'text',
+        text:
+          'Error: Operation OP1 is done, but its content was not saved; get_operation with ' +
+          'that name tries again. The request for the content failed before Drive answered ' +
+          '(ECONNREFUSED).',
+      },
+    ]);
+    const told = JSON.stringify(result);
+    for (const part of ['https://', 'googleapis.com', 'alt=media', 'PRIVATE_TEST']) {
+      expect(told).not.toContain(part);
+    }
+    expect(await readFile(savePath, 'utf8')).toBe('earlier');
+    expect(await readdir(dir)).toEqual(['clip.mp4']);
   });
 
   it('starts no operation when Drive refuses the request', async () => {

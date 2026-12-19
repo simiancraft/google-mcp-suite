@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'bun:test';
-import { lstat, mkdtemp, readdir, readFile, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -24,6 +24,8 @@ afterEach(async () => {
 });
 
 const URI = 'https://docs.google.com/spreadsheets/export?id=S1&exportFormat=xlsx';
+/** A download URI no error may repeat: its query stands for what a signed address carries. */
+const LEAKY = 'https://docs.google.com/spreadsheets/export?id=S1&marker=PRIVATE_TEST';
 
 type Answer = { status: number; headers: Headers; data: Readable };
 
@@ -226,37 +228,89 @@ describe('settleDownload', () => {
 
   it('names the operation when the content is interrupted, leaving the destination as it was', async () => {
     const destination = join(dir, 'clip.mp4');
-    const interrupted = () =>
+    await writeFile(destination, 'earlier');
+    const interrupted = (failure: Error) =>
       Readable.from(
         (async function* () {
           yield Buffer.from('partial');
-          throw new Error('socket hang up');
+          throw failure;
         })(),
       );
-    const failure = await settleDownload(
-      fakeDrive([], () => answer(interrupted(), 'video/mp4')),
-      finished(),
-      destination,
-    ).catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(Error);
-    expect((failure as Error).message).toBe(
-      'Operation OP1 is done, but its content was not saved; get_operation with that name ' +
-        `tries again. Saving to ${destination} failed, and that path is as it was: socket hang up`,
-    );
-    expect((failure as Error).cause).toBeInstanceOf(Error);
-    await expect(lstat(destination)).rejects.toThrow(/ENOENT/);
-    expect(await readdir(dir)).toEqual([]);
+    // Only a bare-word error code is kept of what the transport says.
+    for (const [failure, code] of [
+      [new Error(`Invalid response body while trying to fetch ${LEAKY}: aborted`), ''],
+      [
+        Object.assign(new Error(`read ECONNRESET ${LEAKY}`), { code: 'ECONNRESET' }),
+        ' (ECONNRESET)',
+      ],
+      [Object.assign(new Error('aborted'), { code: LEAKY }), ''],
+    ] as const) {
+      const rejection = await settleDownload(
+        fakeDrive([], () => answer(interrupted(failure), 'video/mp4')),
+        finished(LEAKY),
+        destination,
+      ).catch((error: unknown) => error);
+      expect(rejection).toBeInstanceOf(Error);
+      expect((rejection as Error).message).toBe(
+        'Operation OP1 is done, but its content was not saved; get_operation with that name ' +
+          `tries again. Saving to ${destination} failed, and that path is as it was: ` +
+          `the transfer from Drive stopped before the content ended${code}`,
+      );
+      expect((rejection as Error).cause).toBeInstanceOf(Error);
+    }
+    expect(await readFile(destination, 'utf8')).toBe('earlier');
+    expect(await readdir(dir)).toEqual(['clip.mp4']);
   });
 
-  it('passes on a request that fails before any answer, under the operation name', async () => {
-    const drive = fakeDrive([], () => {
-      throw new Error('getaddrinfo ENOTFOUND docs.google.com');
-    });
-    await expect(settleDownload(drive, finished(), join(dir, 'out.bin'))).rejects.toThrow(
-      'Operation OP1 is done, but its content was not saved; get_operation with that name ' +
-        'tries again. getaddrinfo ENOTFOUND docs.google.com',
+  it('names the operation, and no URI, when the request fails before any answer', async () => {
+    const destination = join(dir, 'out.bin');
+    await writeFile(destination, 'earlier');
+    for (const [failure, code] of [
+      [new Error(`request to ${LEAKY} failed, reason: getaddrinfo ENOTFOUND`), ''],
+      [
+        Object.assign(new Error(`request to ${LEAKY} failed`), { code: 'ENOTFOUND' }),
+        ' (ENOTFOUND)',
+      ],
+      [Object.assign(new Error('fetch failed'), { code: LEAKY }), ''],
+      [Object.assign(new Error('fetch failed'), { code: 404 }), ''],
+      [`request to ${LEAKY} failed`, ''],
+    ] as const) {
+      const requests: unknown[] = [];
+      const drive = fakeDrive(requests, () => {
+        throw failure;
+      });
+      const rejection = await settleDownload(drive, finished(LEAKY), destination).catch(
+        (error: unknown) => error,
+      );
+      expect(rejection).toBeInstanceOf(Error);
+      const { message } = rejection as Error;
+      expect(message).toBe(
+        'Operation OP1 is done, but its content was not saved; get_operation with that name ' +
+          `tries again. The request for the content failed before Drive answered${code}.`,
+      );
+      expect(message).not.toContain('https://');
+      expect(message).not.toContain('PRIVATE_TEST');
+      expect(requests).toHaveLength(1);
+    }
+    expect(await readFile(destination, 'utf8')).toBe('earlier');
+    expect(await readdir(dir)).toEqual(['out.bin']);
+  });
+
+  it('reports a write that fails in its own words, and closes the content', async () => {
+    await writeFile(join(dir, 'taken'), 'a file, not a directory');
+    const body = new Readable({ read() {} });
+    body.push('content');
+    await expect(
+      settleDownload(
+        fakeDrive([], () => answer(body, 'video/mp4')),
+        finished(),
+        join(dir, 'taken', 'clip.mp4'),
+      ),
+    ).rejects.toThrow(
+      /^Operation OP1 is done, but its content was not saved; get_operation with that name tries again\. Saving to .*clip\.mp4 failed, and that path is as it was: E(?:NOTDIR|EXIST)\b/,
     );
-    expect(await readdir(dir)).toEqual([]);
+    expect(body.destroyed).toBe(true);
+    expect(await readdir(dir)).toEqual(['taken']);
   });
 
   it('needs a client authorized for an account', async () => {

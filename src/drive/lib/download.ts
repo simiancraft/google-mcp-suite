@@ -1,4 +1,4 @@
-import type { Readable } from 'node:stream';
+import { PassThrough, type Readable } from 'node:stream';
 import type { drive_v3 } from '@googleapis/drive';
 import type { OAuth2Client } from 'google-auth-library';
 import { errorMessage } from '../../lib/utils/error.js';
@@ -44,7 +44,9 @@ type Transport = Pick<OAuth2Client, 'request'>;
  *
  * A finished download whose content cannot be saved throws, and the error
  * names the operation: the caller who started it has no other way to learn
- * the name, and reading the operation again repeats the save.
+ * the name, and reading the operation again repeats the save. The error
+ * never names the download URI: a failure of the transport is reported in
+ * this module's words, with no more of the transport's than its error code.
  */
 export async function settleDownload(
   drive: drive_v3.Drive,
@@ -89,17 +91,49 @@ async function saveDownload(
   uri: string,
   destination: string,
 ): Promise<SavedFile> {
-  const response = await transportOf(drive).request<Readable>({
-    url: uri,
-    responseType: 'stream',
-    validateStatus: () => true,
-  });
+  const response = await transportOf(drive)
+    .request<Readable>({ url: uri, responseType: 'stream', validateStatus: () => true })
+    .catch((error: unknown) => {
+      throw new Error(
+        `The request for the content failed before Drive answered${failureCode(error)}.`,
+        { cause: error },
+      );
+    });
   if (response.status !== 200) {
     response.data.destroy();
     throw new Error(`Drive answered the request for the content with HTTP ${response.status}.`);
   }
   const declared = response.headers.get('content-type')?.split(';', 1)[0]?.trim();
-  return saveContent(destination, response.data, declared || UNNAMED_TYPE);
+  return saveContent(destination, transferOf(response.data), declared || UNNAMED_TYPE);
+}
+
+/**
+ * `source` as a stream that fails in this module's words when the transfer
+ * itself fails. A failure of the write still reaches `saveContent` as it is,
+ * and closing the result closes `source`.
+ */
+function transferOf(source: Readable): Readable {
+  const content = new PassThrough();
+  source.once('error', (error: unknown) => {
+    content.destroy(
+      new Error(`the transfer from Drive stopped before the content ended${failureCode(error)}`, {
+        cause: error,
+      }),
+    );
+  });
+  content.once('close', () => source.destroy());
+  return source.pipe(content);
+}
+
+/**
+ * The error code of a transport failure (`ECONNRESET`, `ENOTFOUND`,
+ * `TimeoutError`), in parentheses, when it is a bare word. It is all a
+ * caller is told of the transport's own account: the message can quote the
+ * address the request went to, and a download URI is never shown.
+ */
+function failureCode(error: unknown): string {
+  const code: unknown = error instanceof Error && 'code' in error ? error.code : undefined;
+  return typeof code === 'string' && /^\w{1,40}$/.test(code) ? ` (${code})` : '';
 }
 
 /** The client's own auth transport: no generated method requests a download URI. */

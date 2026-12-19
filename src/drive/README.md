@@ -190,7 +190,9 @@ URI itself and writes the bytes to `savePath`.
   true, `error` says why, and no file is written. A finished operation whose
   content cannot be fetched, or whose transfer is interrupted, is an error
   that names the operation; `savePath` is left as it was, and `get_operation`
-  with that name tries the save again.
+  with that name tries the save again. The error does not include the
+  download URI; a failed connection is reported with its error code (such as
+  `ECONNRESET`) at most.
 - **How long an operation lasts.** The `files.download` page says operations
   are valid for 24 hours from creation; the guide says at least 12 hours.
   Only the account that started an operation can read it, and the guide warns

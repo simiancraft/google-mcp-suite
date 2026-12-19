@@ -415,8 +415,10 @@ guard and the same completion rule as `export_file`, so both methods take
   streamed to disk, so the 25 MiB cap on inline content does not apply.
 - **Failures.** When the content cannot be fetched or the transfer is
   interrupted, the call returns an error that names the operation, `savePath`
-  is as it was, and `get_operation` with that name tries again. A receipt
-  exists only for a file that is complete.
+  is as it was, and `get_operation` with that name tries again. The error
+  never names the download URI: a connection that fails is reported in the
+  server's own words, with the transport's error code (such as `ECONNRESET`)
+  and none of its message. A receipt exists only for a file that is complete.
 - **Validity.** The `files.download` page says operations are valid for 24
   hours from creation; the guide says at least 12 hours and that the duration
   can differ between file types. Only the account that started an operation
