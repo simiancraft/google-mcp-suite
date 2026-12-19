@@ -256,24 +256,6 @@ export async function readStoredBodies(
   return { message: { ...message, payload: withBodies(message.payload, 0) }, holders };
 }
 
-/** A full-format message with its stored bodies in place; see `readStoredBodies`. */
-export async function messageWithStoredBodies(
-  gmail: gmail_v1.Gmail,
-  message: gmail_v1.Schema$Message,
-): Promise<gmail_v1.Schema$Message> {
-  return (await readStoredBodies(gmail, message)).message;
-}
-
-/** A full-format draft whose message has its stored bodies in place. */
-export async function draftWithStoredBodies(
-  gmail: gmail_v1.Gmail,
-  draft: gmail_v1.Schema$Draft,
-): Promise<gmail_v1.Schema$Draft> {
-  return draft.message
-    ? { ...draft, message: await messageWithStoredBodies(gmail, draft.message) }
-    : draft;
-}
-
 type Attachments = NonNullable<Message['attachments']>;
 
 function collectAttachments(

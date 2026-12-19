@@ -349,3 +349,46 @@ for (const view of ['PLAIN_TEXT', 'FULL_CONTENT'] as const) {
     expect(schema.output.parse(result)).toEqual({ ...sparse, plaintextBody: 'REAL BODY' });
   });
 }
+
+const textFile = { mimeType: 'text/plain', filename: 'notes.txt' };
+for (const [preceding, first, listed] of [
+  ['a text file with inline data', textFile, { attachments: [textFile] }],
+  [
+    'text with an attachment disposition',
+    { filename: '', headers: [{ name: 'Content-Disposition', value: 'attachment' }] },
+    {},
+  ],
+] satisfies [string, gmail_v1.Schema$MessagePart, object][]) {
+  it(`returns the stored body, not ${preceding} that precedes it`, async () => {
+    const data = Buffer.from('FILE').toString('base64url');
+    const body = { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY', size: 9 } };
+    const payload = {
+      mimeType: 'multipart/mixed',
+      parts: [{ mimeType: 'text/plain', ...first, body: { data } }, body],
+    };
+    const stores = mock(async (_params: { userId: string; messageId: string; id: string }) => ({
+      data: { data: Buffer.from('REAL BODY').toString('base64url') },
+    }));
+    const gmail = {
+      users: {
+        messages: {
+          get: async () => ({ data: { id: 'M', payload } }),
+          attachments: { get: stores },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    for (const messageFormat of ['PLAIN_TEXT', 'FULL_CONTENT']) {
+      const result = await handler(gmail, schema.input.parse({ messageId: 'M', messageFormat }));
+      // The stored part is the body, so its ID is not listed; a named file still is.
+      expect(schema.output.parse(result)).toEqual({
+        ...sparse,
+        plaintextBody: 'REAL BODY',
+        ...listed,
+      });
+    }
+    expect(stores.mock.calls).toEqual([
+      [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+      [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+    ]);
+  });
+}

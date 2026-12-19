@@ -6,8 +6,6 @@ import { Message } from '../entities/Message.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import {
   buildMessageBytes,
-  draftWithStoredBodies,
-  messageWithStoredBodies,
   plainTextToHtml,
   projectDraft,
   projectMessage,
@@ -627,6 +625,9 @@ describe('stored bodies', () => {
     } as unknown as gmail_v1.Gmail;
     return { gmail, calls };
   }
+  /** The message `readStoredBodies` returns, for the tests that do not look at the holders. */
+  const withStoredBodies = async (gmail: gmail_v1.Gmail, message: gmail_v1.Schema$Message) =>
+    (await readStoredBodies(gmail, message)).message;
   const stored = (mimeType: string, attachmentId: string, size = 1_060_393) => ({
     mimeType,
     filename: '',
@@ -656,7 +657,7 @@ describe('stored bodies', () => {
     expect(projectMessage(message).htmlBody).toBeUndefined();
 
     const { gmail, calls } = storedGmail({ BODY: b64('<p>large</p>') });
-    const result = projectMessage(await messageWithStoredBodies(gmail, message));
+    const result = projectMessage(await withStoredBodies(gmail, message));
     expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
     expect(result.plaintextBody).toBe('plain');
     expect(result.htmlBody).toBe('<p>large</p>');
@@ -675,7 +676,7 @@ describe('stored bodies', () => {
       },
     };
     const first = storedGmail({ P: b64('plain'), H: b64('<p>html</p>') });
-    const result = projectMessage(await messageWithStoredBodies(first.gmail, both));
+    const result = projectMessage(await withStoredBodies(first.gmail, both));
     expect(first.calls.map(({ id }) => id)).toEqual(['P', 'H']);
     expect(result).toMatchObject({ plaintextBody: 'plain', htmlBody: '<p>html</p>' });
     expect(result.attachments).toBeUndefined();
@@ -683,7 +684,7 @@ describe('stored bodies', () => {
 
     const single = storedGmail({ P: b64('only') });
     const message = { id: 'M2', payload: stored('text/plain', 'P') };
-    const read = await messageWithStoredBodies(single.gmail, message);
+    const read = await withStoredBodies(single.gmail, message);
     expect(single.calls).toEqual([{ userId: 'me', messageId: 'M2', id: 'P' }]);
     expect(read.payload?.body).toEqual({ attachmentId: null, size: 1_060_393, data: b64('only') });
     expect(projectMessage(read).plaintextBody).toBe('only');
@@ -697,7 +698,7 @@ describe('stored bodies', () => {
       { id: 'M1', payload: { mimeType: 'text/plain', body: { size: 0 } } },
       { id: 'M1', payload: { mimeType: 'multipart/mixed', parts: [pdf] } },
     ]) {
-      expect(await messageWithStoredBodies(gmail, message)).toBe(message);
+      expect(await withStoredBodies(gmail, message)).toBe(message);
     }
   });
 
@@ -720,7 +721,7 @@ describe('stored bodies', () => {
         ],
       },
     };
-    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, message)).toBe(message);
+    expect(await withStoredBodies({} as gmail_v1.Gmail, message)).toBe(message);
     expect(projectMessage(message).attachmentIds).toEqual([
       'NAMED',
       'DISPOSED',
@@ -741,7 +742,7 @@ describe('stored bodies', () => {
         ],
       },
     };
-    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, inlineFirst)).toBe(inlineFirst);
+    expect(await withStoredBodies({} as gmail_v1.Gmail, inlineFirst)).toBe(inlineFirst);
 
     const storedFirst = {
       id: 'M1',
@@ -751,7 +752,7 @@ describe('stored bodies', () => {
       },
     };
     const { gmail, calls } = storedGmail({ FIRST: b64('<p>first</p>') });
-    const result = projectMessage(await messageWithStoredBodies(gmail, storedFirst));
+    const result = projectMessage(await withStoredBodies(gmail, storedFirst));
     expect(calls.map(({ id }) => id)).toEqual(['FIRST']);
     expect(result.htmlBody).toBe('<p>first</p>');
     expect(result.attachmentIds).toEqual(['SECOND']);
@@ -775,7 +776,7 @@ describe('stored bodies', () => {
     });
 
     const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
-    const read = await messageWithStoredBodies(gmail, message);
+    const read = await withStoredBodies(gmail, message);
     expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
     const result = projectMessage(read);
     expect(result.plaintextBody).toBe('REAL BODY');
@@ -827,7 +828,7 @@ describe('stored bodies', () => {
     };
     const alone = { id: 'M1', payload: { mimeType: 'multipart/mixed', parts: [container] } };
     const { gmail, calls } = storedGmail({ INNER: b64('<p>inner</p>') });
-    const result = projectMessage(await messageWithStoredBodies(gmail, alone));
+    const result = projectMessage(await withStoredBodies(gmail, alone));
     expect(calls.map(({ id }) => id)).toEqual(['INNER']);
     expect(result.htmlBody).toBe('<p>inner</p>');
     expect(result.attachmentIds).toBeUndefined();
@@ -839,7 +840,7 @@ describe('stored bodies', () => {
         parts: [container, { mimeType: 'text/html', body: { data: b64('<p>body</p>') } }],
       },
     };
-    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, behind)).toBe(behind);
+    expect(await withStoredBodies({} as gmail_v1.Gmail, behind)).toBe(behind);
     expect(projectMessage(behind)).toMatchObject({
       htmlBody: '<p>body</p>',
       attachmentIds: ['INNER'],
@@ -894,7 +895,7 @@ describe('stored bodies', () => {
       },
     };
     const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
-    const read = await messageWithStoredBodies(gmail, message);
+    const read = await withStoredBodies(gmail, message);
     expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
     const result = projectMessage(read);
     expect(result.plaintextBody).toBe('REAL BODY');
@@ -912,7 +913,7 @@ describe('stored bodies', () => {
       return node;
     };
     const deepOnly = { id: 'M1', payload: chain(stored('text/plain', 'DEEP')) };
-    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, deepOnly)).toBe(deepOnly);
+    expect(await withStoredBodies({} as gmail_v1.Gmail, deepOnly)).toBe(deepOnly);
 
     const deepLeaf = { mimeType: 'text/html', body: { data: b64('<p>deep</p>') } };
     const mixed = {
@@ -923,7 +924,7 @@ describe('stored bodies', () => {
       },
     };
     const { gmail } = storedGmail({ P: b64('shallow') });
-    const read = await messageWithStoredBodies(gmail, mixed);
+    const read = await withStoredBodies(gmail, mixed);
     expect(projectMessage(read).plaintextBody).toBe('shallow');
     let node = read.payload?.parts?.[1];
     while (node?.parts?.[0]) {
@@ -939,46 +940,23 @@ describe('stored bodies', () => {
     });
     const refusal = `Message body is ${MAX_DOWNLOAD_BYTES + 1} bytes; this server caps body reads at`;
     const unread = storedGmail({});
-    await expect(
-      messageWithStoredBodies(unread.gmail, message(MAX_DOWNLOAD_BYTES + 1)),
-    ).rejects.toThrow(refusal);
+    await expect(withStoredBodies(unread.gmail, message(MAX_DOWNLOAD_BYTES + 1))).rejects.toThrow(
+      refusal,
+    );
     expect(unread.calls).toEqual([]);
 
     const oversize = Buffer.alloc(MAX_DOWNLOAD_BYTES + 1).toString('base64url');
     const arrived = storedGmail({ BIG: oversize });
-    await expect(messageWithStoredBodies(arrived.gmail, message())).rejects.toThrow(refusal);
+    await expect(withStoredBodies(arrived.gmail, message())).rejects.toThrow(refusal);
     expect(arrived.calls).toHaveLength(1);
   });
 
   it('fails when Gmail returns no content for a stored body', async () => {
     const { gmail } = storedGmail({});
     const message = { id: 'M1', payload: stored('text/plain', 'GONE') };
-    await expect(messageWithStoredBodies(gmail, message)).rejects.toThrow(
+    await expect(withStoredBodies(gmail, message)).rejects.toThrow(
       'Missing stored message body content.',
     );
-  });
-
-  it("reads a draft's stored bodies through its message id", async () => {
-    const draft = {
-      id: 'D1',
-      message: {
-        id: 'M9',
-        payload: {
-          mimeType: 'multipart/alternative',
-          parts: [stored('text/plain', 'P'), stored('text/html', 'H')],
-        },
-      },
-    };
-    const { gmail, calls } = storedGmail({ P: b64('plain'), H: b64('<p>html</p>') });
-    const result = projectDraft(await draftWithStoredBodies(gmail, draft));
-    expect(calls).toEqual([
-      { userId: 'me', messageId: 'M9', id: 'P' },
-      { userId: 'me', messageId: 'M9', id: 'H' },
-    ]);
-    expect(result).toMatchObject({ id: 'D1', plaintextBody: 'plain', htmlBody: '<p>html</p>' });
-
-    const bare = { id: 'D2' };
-    expect(await draftWithStoredBodies({} as gmail_v1.Gmail, bare)).toBe(bare);
   });
 });
 
