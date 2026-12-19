@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/list_drafts/handler.ts"
+  ],
+  "capture_commit": "d35a98222f27fcc73edc59a121d61dcf19e47edf",
+  "capture_method": "the script that produced list-drafts-live-d35a982.json",
+  "content_hash": "sha256:1b471effbbf89d12958c156992a4643ebd1db018d1e5fb3b443fd229a65b485f"
+}

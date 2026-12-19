@@ -1,0 +1,159 @@
+checkout: d35a98222f27fcc73edc59a121d61dcf19e47edf (the head); tracked changes: 0
+bun: 1.4.4
+$ bun test src/gmail/lib/message.test.ts src/gmail/methods/get_draft/handler.test.ts src/gmail/methods/get_message/handler.test.ts src/gmail/methods/update_draft/handler.test.ts src/gmail/tools/get_draft/handler.test.ts src/gmail/tools/get_message/handler.test.ts src/gmail/tools/update_draft/handler.test.ts 
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/lib/message.test.ts:
+(pass) plainTextToHtml > converts "" to "" [0.09ms]
+(pass) plainTextToHtml > converts " \t\r\n \n" to "" [0.01ms]
+(pass) plainTextToHtml > converts "a\n\nb" to "<div>a<br>\n<br>\nb</div>" [0.05ms]
+(pass) plainTextToHtml > converts "a\nb" to "<div>a<br>\nb</div>"
+(pass) plainTextToHtml > converts "\n\na\n\n\nb\n\n" to "<div>a<br>\n<br>\n<br>\nb</div>"
+(pass) plainTextToHtml > converts "a\r\nb\r\n\r\nc\rd" to "<div>a<br>\nb<br>\n<br>\nc<br>\nd</div>"
+(pass) plainTextToHtml > converts "a\n \t\nb" to "<div>a<br>\n&nbsp;<span style=\"white-space:pre\">\t</span><br>\nb</div>" [0.03ms]
+(pass) plainTextToHtml > converts "\n    indented" to "<div>&nbsp;&nbsp;&nbsp;&nbsp;indented</div>"
+(pass) plainTextToHtml > converts "one two  three   four" to "<div>one two&nbsp; three&nbsp; &nbsp;four</div>"
+(pass) plainTextToHtml > converts "trailing  " to "<div>trailing&nbsp;&nbsp;</div>"
+(pass) plainTextToHtml > converts "a\tb \t c" to "<div>a<span style=\"white-space:pre\">\t</span>b&nbsp;<span style=\"white-space:pre\">\t</span>&nbsp;c</div>"
+(pass) plainTextToHtml > converts "<&\"'> &amp;" to "<div>&lt;&amp;&quot;&#39;&gt; &amp;amp;</div>"
+(pass) plainTextToHtml > renders indentation exactly as the plain text [0.11ms]
+(pass) plainTextToHtml > renders aligned columns exactly as the plain text [0.03ms]
+(pass) plainTextToHtml > renders tabs exactly as the plain text [0.05ms]
+(pass) plainTextToHtml > renders runs of spaces exactly as the plain text [0.01ms]
+(pass) plainTextToHtml > renders blank inner lines exactly as the plain text [0.03ms]
+(pass) plainTextToHtml > drops only blank outer lines, keeping the first line indented [0.03ms]
+(pass) plainTextToHtml > renders any text as written, apart from blank outer lines [7.06ms]
+(pass) buildMessageBytes > derives an HTML alternative from body, with From and To [1.17ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a single 5,000-character paragraph with spaces [0.40ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: a long line with no spaces (a URL) [0.28ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: indentation [0.13ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: aligned columns [0.10ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: tabs [0.12ms]
+(pass) buildMessageBytes > keeps every line within 76 octets and renders whitespace as written: non-ASCII text [1.36ms]
+(pass) buildMessageBytes > keeps a long supplied htmlBody within 76 octets per line [0.11ms]
+(pass) buildMessageBytes > keeps an omitted body as a single empty plain-text part [0.08ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "" [0.08ms]
+(pass) buildMessageBytes > uses supplied HTML unchanged in place of the derived part: "<p title=\"a & b\">  Hello &amp; goodbye\n</p>" [0.08ms]
+(pass) buildMessageBytes > adds an HTML alternative for an explicitly empty body [0.07ms]
+(pass) buildMessageBytes > HTML only [0.07ms]
+(pass) buildMessageBytes > multipart/alternative when both bodies given, with cc/bcc and reply headers [0.18ms]
+(pass) buildMessageBytes > RFC 2047-encodes a non-ASCII subject (the hand-rolled builder could not) [0.12ms]
+(pass) buildMessageBytes > multipart/mixed with an attachment part, bodies intact [0.22ms]
+(pass) buildMessageBytes > wraps the derived alternative in multipart/mixed with attachments [0.17ms]
+(pass) buildMessageBytes > strips CR/LF from header fields to block header injection [0.18ms]
+(pass) projectMessage > walks nested parts for both bodies and collects attachment ids [0.53ms]
+(pass) projectMessage body extraction > extracts an html-only message with no plaintext part [0.03ms]
+(pass) projectMessage body extraction > collects attachment ids with no text body present [0.02ms]
+(pass) projectMessage body extraction > treats an empty body as no body [0.01ms]
+(pass) projectMessage body extraction > ignores a part whose mimeType is absent [0.02ms]
+(pass) projectMessage body extraction > finds a text/plain part nested several levels deep [0.02ms]
+(pass) projectMessage body extraction > round-trips a non-ASCII body through base64url decoding [0.01ms]
+(pass) projectMessage body extraction > never takes a body from a file part or from inside one [0.17ms]
+(pass) projectMessage body extraction > keeps text that is a file only by its disposition as the body [0.08ms]
+(pass) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it [0.06ms]
+(pass) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text [0.03ms]
+(pass) projectMessage body extraction > treats text inside a part with that disposition as the same fallback [0.03ms]
+(pass) projectMessage body extraction > handles a message with no payload [0.01ms]
+(pass) projectMessage hostile-input guards > bounds an oversized address header instead of parsing all of it [76.57ms]
+(pass) projectMessage hostile-input guards > stops flattening pathologically nested address groups [1.55ms]
+(pass) projectMessage hostile-input guards > stops walking a pathologically deep MIME tree [0.16ms]
+(pass) projectMessage address parsing > keeps a comma in a quoted display name as one address [0.12ms]
+(pass) projectMessage address parsing > keeps the sender display name alongside the address [0.03ms]
+(pass) projectMessage address parsing > flattens an RFC 5322 group into its member addresses [0.04ms]
+(pass) projectMessage address parsing > omits recipient lists for absent headers [0.01ms]
+(pass) projectDraft > handles a missing message gracefully [0.04ms]
+(pass) projectDraft > only exposes raw MIME for RAW responses [0.02ms]
+(pass) stored bodies > reads a stored HTML body and stops listing it as an attachment [2.58ms]
+(pass) stored bodies > reads both stored bodies, and a single-part stored body [0.22ms]
+(pass) stored bodies > returns a message with no stored body as is, with no request [0.10ms]
+(pass) stored bodies > leaves stored files alone, whatever their type [0.09ms]
+(pass) stored bodies > reads only the part that is the body [0.10ms]
+(pass) stored bodies > reads a stored body ahead of text that is a file only by its disposition [0.10ms]
+(pass) stored bodies > reads a stored fallback body only when the message has no genuine body [0.13ms]
+(pass) stored bodies > puts the stored body ahead of a text file with inline data that precedes it [0.09ms]
+(pass) stored bodies > bounds the walk and the rebuild on a pathologically deep tree [0.20ms]
+(pass) stored bodies > refuses a stored body over the transfer ceiling, before and after the read [7.52ms]
+(pass) stored bodies > fails when Gmail returns no content for a stored body [0.56ms]
+(pass) stored bodies > reads a draft's stored bodies through its message id [0.22ms]
+(pass) message upload limit > accepts exactly the limit in complete encoded MIME bytes and refuses one more [542.34ms]
+(pass) preserves message history checkpoints and omits null or absent IDs [0.49ms]
+(pass) resolveReplyContext > reads the thread id and Message-ID of the original, matching the header name in any case [0.32ms]
+(pass) resolveReplyContext > leaves inReplyTo undefined when the original carries no Message-ID header [0.10ms]
+
+src/gmail/methods/get_draft/handler.test.ts:
+(pass) get_draft > projects the draft [0.94ms]
+(pass) get_draft > reads a body Gmail stores behind attachmentId [0.23ms]
+(pass) get_draft > returns the stored body, not a text file with inline data that precedes it [0.14ms]
+(pass) get_draft > returns the stored body, not text with an attachment disposition that precedes it [0.11ms]
+
+src/gmail/methods/get_message/handler.test.ts:
+(pass) get_message > extracts both the plain-text and HTML bodies [0.23ms]
+(pass) get_message > reads a body Gmail stores behind attachmentId and does not list it as an attachment [0.17ms]
+(pass) get_message > returns the stored body, not a text file with inline data that precedes it [0.13ms]
+(pass) get_message > returns the stored body, not text with an attachment disposition that precedes it [0.13ms]
+(pass) get_message > returns text that is a file only by its disposition as the body [0.08ms]
+
+src/gmail/methods/update_draft/handler.test.ts:
+(pass) update_draft > reads back a replaced body that Gmail stores behind attachmentId [0.88ms]
+(pass) update_draft > replaces the draft content and projects it [1.53ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.30ms]
+(pass) update_draft > reads attachments from disk into the MIME media [2.16ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [77.22ms]
+(pass) update_draft through the real Gmail client > uploads the message as multipart media with the draft metadata [16.96ms]
+(pass) update_draft through the real Gmail client > surfaces a 503 rather than resending the consumed body [5.27ms]
+
+src/gmail/tools/get_draft/handler.test.ts:
+(pass) transcribes the get_draft contract [0.59ms]
+(pass) projects only the requested fields for omission [1.12ms]
+(pass) projects only the requested fields for MESSAGE_FORMAT_UNSPECIFIED [0.19ms]
+(pass) projects only the requested fields for PLAIN_TEXT [0.16ms]
+(pass) projects only the requested fields for MINIMAL [0.10ms]
+(pass) projects only the requested fields for METADATA_ONLY [0.09ms]
+(pass) projects only the requested fields for FULL_CONTENT [0.10ms]
+(pass) projects only the requested fields for RAW [0.11ms]
+(pass) converts HTML to text when no text alternative exists [0.34ms]
+(pass) rejects RAW for attachments, remote bodies, and non-body MIME parts [0.19ms]
+(pass) uses the HTML body even when a text attachment has inline data [0.32ms]
+(pass) skips entire attached MIME subtrees when selecting bodies [0.14ms]
+(pass) reads bodies Gmail stores behind attachmentId, never stored files [0.40ms]
+
+src/gmail/tools/get_message/handler.test.ts:
+(pass) transcribes the GA get_message contract [0.32ms]
+(pass) projects omitted format on populated and sparse messages [0.92ms]
+(pass) projects MESSAGE_FORMAT_UNSPECIFIED on populated and sparse messages [0.12ms]
+(pass) projects PLAIN_TEXT on populated and sparse messages [0.09ms]
+(pass) projects FULL_CONTENT on populated and sparse messages [0.30ms]
+(pass) projects MINIMAL on populated and sparse messages [0.06ms]
+(pass) projects METADATA_ONLY on populated and sparse messages [0.05ms]
+(pass) falls back to text for HTML-only mail [0.29ms]
+(pass) excludes attachment subtrees from the default body [0.17ms]
+(pass) excludes attachment subtrees from the MESSAGE_FORMAT_UNSPECIFIED body [0.07ms]
+(pass) excludes attachment subtrees from the PLAIN_TEXT body [0.05ms]
+(pass) excludes attachment subtrees from the FULL_CONTENT body [0.06ms]
+(pass) returns only the ID and raw bytes for body-only MIME [0.19ms]
+(pass) rejects RAW for attachments and non-body parts [0.08ms]
+(pass) checks for remote text bodies throughout the follow-up full read for RAW [0.09ms]
+(pass) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT [0.20ms]
+(pass) reads bodies Gmail stores behind attachmentId for FULL_CONTENT [0.06ms]
+
+src/gmail/tools/update_draft/handler.test.ts:
+(pass) matches the staged update_draft contract with no compose defaults [1.05ms]
+(pass) updates one list, preserves reply metadata and both bodies, and returns the refreshed GA Draft [1.54ms]
+(pass) keeps a plain-only draft plain when all fields are omitted [0.39ms]
+(pass) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.66ms]
+(pass) keeps a stored body that follows text with an attachment disposition [0.44ms]
+(pass) does not read a stored body that the update replaces [0.41ms]
+(pass) replaces with plain text alone and leaves quoted Drive links in history only [0.33ms]
+(pass) replaces with HTML alone, retaining active links and dropping stale ones [0.27ms]
+(pass) uses supplied plain text as the alternative and replaces subject, to, and bcc [0.38ms]
+(pass) surfaces a failed upload after stream consumption without retry or refresh [0.27ms]
+(pass) clears files and stale images with an empty list while keeping Drive links [0.61ms]
+(pass) replaces files and keeps only images referencing inline files by full list index [0.85ms]
+(pass) places a plain-only replacement inside the multipart message [0.36ms]
+(pass) accepts 25 MiB decoded and rejects invalid base64 or one extra byte before PUT [86.66ms]
+
+ 135 pass
+ 0 fail
+ 3619 expect() calls
+Ran 135 tests across 7 files. [936.00ms]
+--- exit code: 0

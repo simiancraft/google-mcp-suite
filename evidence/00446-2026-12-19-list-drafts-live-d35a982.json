@@ -1,0 +1,112 @@
+{
+  "issue": 446,
+  "runId": "mxupgzjt",
+  "account": "a dedicated test account",
+  "sent": {
+    "second part": {
+      "characters": 1086958,
+      "sha256": "e8eda8e658514fe3c26c0e7e56d91519cca54c7ab749e7a3ef3b6c66fc365ba6"
+    }
+  },
+  "Gmail users.drafts.get format=full, MIME parts": [
+    {
+      "partId": "0",
+      "mimeType": "text/plain",
+      "filename": "",
+      "contentDisposition": "attachment",
+      "bodySize": 17,
+      "data": "in place",
+      "attachmentId": "none"
+    },
+    {
+      "partId": "1",
+      "mimeType": "text/plain",
+      "filename": "",
+      "contentDisposition": "none",
+      "bodySize": 1268118,
+      "data": "none",
+      "attachmentId": "404 characters"
+    }
+  ],
+  "results": {
+    "aa7d6435509444483704c4eb991b4b587859d6a7": {
+      "request": {
+        "list_drafts": {
+          "view": "DRAFT_VIEW_FULL"
+        },
+        "get_draft": {
+          "draftId": "r-8339026762687900177"
+        }
+      },
+      "list_drafts DRAFT_VIEW_FULL, this draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": "S10 DISPOSED TEXT",
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      },
+      "get_draft, the same draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": "S10 DISPOSED TEXT",
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      }
+    },
+    "ef5096bbd9fa0830223d709ff8d8b933b60768c9": {
+      "request": {
+        "list_drafts": {
+          "view": "DRAFT_VIEW_FULL"
+        },
+        "get_draft": {
+          "draftId": "r-8339026762687900177"
+        }
+      },
+      "list_drafts DRAFT_VIEW_FULL, this draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": "S10 DISPOSED TEXT",
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      },
+      "get_draft, the same draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": "S10 DISPOSED TEXT",
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      }
+    },
+    "d35a98222f27fcc73edc59a121d61dcf19e47edf": {
+      "request": {
+        "list_drafts": {
+          "view": "DRAFT_VIEW_FULL"
+        },
+        "get_draft": {
+          "draftId": "r-8339026762687900177"
+        }
+      },
+      "list_drafts DRAFT_VIEW_FULL, this draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": "S10 DISPOSED TEXT",
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      },
+      "get_draft, the same draft": {
+        "subject": "issue-446-proof mxupgzjt S10 disposition only then stored body",
+        "plaintextBody": {
+          "characters": 1086958,
+          "sha256": "e8eda8e658514fe3c26c0e7e56d91519cca54c7ab749e7a3ef3b6c66fc365ba6",
+          "identicalToTheTextSent": true
+        },
+        "htmlBody": "absent",
+        "attachmentIds": "absent"
+      }
+    }
+  },
+  "cleanup": {
+    "delete_draft": "ok",
+    "draft": "gone (HTTP 404)",
+    "message": "gone (HTTP 404)",
+    "drafts still matching subject:\"issue-446-proof mxupgzjt\"": 0,
+    "messages still matching subject:\"issue-446-proof mxupgzjt\" (spam and trash included)": 0
+  },
+  "draftId": "r-8339026762687900177",
+  "capturedAt": "2026-12-19T17:43:21.640Z"
+}

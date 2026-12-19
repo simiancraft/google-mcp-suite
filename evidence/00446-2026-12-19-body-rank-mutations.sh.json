@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts"
+  ],
+  "capture_commit": "d35a98222f27fcc73edc59a121d61dcf19e47edf",
+  "capture_method": "the script that produced body-rank-mutations-d35a982.txt",
+  "content_hash": "sha256:5beee4d0342f8af345b3968b0a57314993eaee6f8793a4a5824be3fb4b09eae9"
+}
