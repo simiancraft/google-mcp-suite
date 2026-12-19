@@ -49,6 +49,12 @@ versus Google's full surface is mapped in [`COVERAGE.md`](./COVERAGE.md). An MCP
 discovers the live surface, with input and output JSON Schema, from the server's
 `tools/list`.
 
+`create_draft` accepts local files and base64 content in the same `attachments`
+array, up to 25 MiB combined before encoding. For inline images, set `inline: true`
+on a base64 entry and use `src="cid:attN"` in `htmlBody`, counting all entries
+from zero. Set `includeSignature: true` to append the Gmail web signature to
+the supplied or derived HTML while keeping the plain text unchanged.
+
 Compose operations upload RFC 822 media with JSON metadata for threading.
 The complete MIME-encoded message, including headers, bodies, and attachments,
 is limited to 36,700,160 bytes (35 MiB). Attachment base64 encoding and line

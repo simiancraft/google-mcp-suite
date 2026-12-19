@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import { File } from '../entities/File.js';
-import { Permission } from '../entities/Permission.js';
-import { METHOD_FILE_FIELDS, projectFile, projectPermission, TOOL_FILE_FIELDS } from './file.js';
+import { Permission, RestPermission } from '../entities/Permission.js';
+import {
+  METHOD_FILE_FIELDS,
+  PERMISSION_FIELDS,
+  projectFile,
+  projectPermission,
+  projectRestPermission,
+  TOOL_FILE_FIELDS,
+} from './file.js';
 
 describe('projectFile', () => {
   it('maps the REST resource onto the toolset vocabulary', () => {
@@ -180,4 +187,33 @@ describe('projectPermission', () => {
     expect(projected.view).toBeUndefined();
     expect(() => Permission.parse(projected)).not.toThrow();
   });
+});
+
+it('requests and projects REST grant details without widening the tool projection', () => {
+  const data = {
+    id: 'P',
+    pendingOwner: false,
+    expirationTime: '2027-01-01T00:00:00Z',
+    domain: null,
+    permissionDetails: [
+      { permissionType: 'member', inherited: true, inheritedFrom: 'D', role: 'reader' },
+      { permissionType: 'file', inherited: false, role: 'unknown' },
+    ],
+  };
+  expect(PERMISSION_FIELDS).toContain(
+    'permissionDetails(permissionType,inherited,inheritedFrom,role)',
+  );
+  expect(RestPermission.parse(projectRestPermission(data))).toEqual({
+    id: 'P',
+    pendingOwner: false,
+    expirationTime: data.expirationTime,
+    permissionDetails: [
+      { permissionType: 'member', inherited: true, inheritedFrom: 'D', role: 'reader' },
+      { permissionType: 'file', inherited: false },
+    ],
+  });
+  const tool = projectPermission(data);
+  expect(Permission.parse(tool)).toEqual({ id: 'P', expirationTime: data.expirationTime });
+  expect(tool.pendingOwner).toBeUndefined();
+  expect(tool).not.toHaveProperty('permissionDetails');
 });
