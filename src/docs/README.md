@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 56 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 57 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-57 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
+58 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -51,6 +51,11 @@ For each post operation, pass `documentId` and exactly one of `commentId` or
   comment head or reply. Docs rejects edits to suggestion heads.
 - `delete_comment_reply` takes the `postId` of your own reply and leaves the thread
   intact. Docs rejects removal of replies with actions or assignments.
+
+To delete an entire comment thread and all its replies, pass `documentId` and
+`commentId` to `delete_comment`. Use `commentThread.commentId` from `insert_comment`
+or the thread's `commentId` from `get_document_comments`. Check `commentUpdateState`
+even when Docs returns no reply.
 
 Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
 paragraph keeps its flattened `text` and exposes `paragraphStyle` and

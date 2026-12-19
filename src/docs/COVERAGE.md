@@ -25,12 +25,11 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 56)
+## Methods: REST reference (`methods/`, 57)
 
 Three methods use `documents.get` to read document content, comments, or suggestion threads.
-One uses `documents.create` to create a document. The other 52 methods each send
+One uses `documents.create` to create a document. The other 53 methods each send
 one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client also defines `deleteComment`, which this server does not expose.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
@@ -41,7 +40,8 @@ an unguarded retry. Successful edits return the new `revisionId` when supplied.
 Each edit can also return the request's `suggestionResponse`.
 
 `insert_comment` anchors plain text to a UTF-16 range and accepts an optional
-`assigneeEmailAddress`. All four comment writes report `commentUpdateState` when supplied.
+`assigneeEmailAddress`. `delete_comment` removes a whole thread by `commentId`,
+including all replies. All five comment writes report `commentUpdateState` when supplied.
 Check it even if Docs returns no thread or post, since the batch can report
 a comment failure without a reply.
 
@@ -49,7 +49,7 @@ a comment failure without a reply.
 |----------|-------------|
 | documents | `get_document`, `get_document_comments`, `get_document_suggestions`, `create_document` |
 | documents.batchUpdate (suggestions) | `accept_suggestion` (`acceptSuggestion`) ⚠️, `reject_suggestion` (`rejectSuggestion`) ⚠️, `delete_suggestion` (`deleteSuggestion`) ⚠️ |
-| documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `add_comment_reply` (`addCommentReply`), `update_comment_post` (`updateCommentPost`), `delete_comment_reply` (`deleteCommentReply`) ⚠️ |
+| documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `add_comment_reply` (`addCommentReply`), `update_comment_post` (`updateCommentPost`), `delete_comment_reply` (`deleteCommentReply`) ⚠️, `delete_comment` (`deleteComment`) ⚠️ |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
 | documents.batchUpdate (dropdown chips) | `insert_dropdown` (`insertDropdown`), `update_dropdown_properties` (`updateDropdownProperties`) |
