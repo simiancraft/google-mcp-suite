@@ -1,0 +1,50 @@
+32a1083b5675c14f8cce7640a488e1df927f941d
+Sat Dec 19 08:18:41 UTC 2026
+reader 1x-uEtQPYg94G49LVFnfG4mq9J-lYHaVr_kFY2-LEYyU
+observed []
+seed {"fileId":"1x-uEtQPYg94G49LVFnfG4mq9J-lYHaVr_kFY2-LEYyU","sendNotificationEmail":false,"requestBody":{"type":"user","emailAddress":"info@simiancraft.com","role":"reader"}}
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"reader"}]
+share_file {"emailAddress":"info@simiancraft.com","role":"reader","expirationTime":"2026-12-26T08:18:41.278Z"}
+update {"fileId":"1x-uEtQPYg94G49LVFnfG4mq9J-lYHaVr_kFY2-LEYyU","supportsAllDrives":true,"permissionId":"11965239617943260751","requestBody":{"role":"reader","expirationTime":"2026-12-26T08:18:41.278Z"}}
+403 Expiration dates cannot be set on this item.
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"reader"}]
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"reader"}]
+revoke 11965239617943260751 204
+observed []
+delete 204
+GET 404
+writer 1TjvBr7AgR0mx7-xMstncuyPns4MPDqdFmFwfx7GmhH0
+observed []
+seed {"fileId":"1TjvBr7AgR0mx7-xMstncuyPns4MPDqdFmFwfx7GmhH0","sendNotificationEmail":false,"requestBody":{"type":"user","emailAddress":"info@simiancraft.com","role":"reader"}}
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"reader"}]
+share_file {"emailAddress":"info@simiancraft.com","role":"writer"}
+update {"fileId":"1TjvBr7AgR0mx7-xMstncuyPns4MPDqdFmFwfx7GmhH0","supportsAllDrives":true,"permissionId":"11965239617943260751","requestBody":{"role":"writer"}}
+output {}
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"writer"}]
+share_file {"emailAddress":"info@simiancraft.com","role":"reader"}
+output {}
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"writer"}]
+share_file {"emailAddress":"info@simiancraft.com","role":"reader","expirationTime":"2026-12-26T08:18:41.278Z"}
+update {"fileId":"1TjvBr7AgR0mx7-xMstncuyPns4MPDqdFmFwfx7GmhH0","supportsAllDrives":true,"permissionId":"11965239617943260751","requestBody":{"role":"writer","expirationTime":"2026-12-26T08:18:41.278Z"}}
+403 Expiration dates cannot be set on this item.
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"writer"}]
+observed [{"id":"11965239617943260751","type":"user","emailAddress":"info@simiancraft.com","role":"writer"}]
+revoke 11965239617943260751 204
+observed []
+delete 204
+GET 404
+link 1d4jzRTu2tmH5v7VjeRdNWAFXLFlnsoiobKD5SVximHc
+observed []
+share_file {"chatSpaceId":"spaces/test"}
+Chat refused
+observed []
+share_file {"permissionId":"anyoneWithLink"}
+create {"fileId":"1d4jzRTu2tmH5v7VjeRdNWAFXLFlnsoiobKD5SVximHc","supportsAllDrives":true,"requestBody":{"type":"anyone","role":"reader","allowFileDiscovery":false}}
+output {"shareableLink":"https://docs.google.com/document/d/1d4jzRTu2tmH5v7VjeRdNWAFXLFlnsoiobKD5SVximHc/edit?usp=drivesdk"}
+webViewLink matched
+observed [{"id":"anyoneWithLink","type":"anyone","role":"reader","allowFileDiscovery":false}]
+observed [{"id":"anyoneWithLink","type":"anyone","role":"reader","allowFileDiscovery":false}]
+revoke anyoneWithLink 204
+observed []
+delete 204
+GET 404

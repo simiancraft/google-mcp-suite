@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "drive",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/drive/tools/share_file/",
+    "src/drive/tools/registry.ts",
+    "src/drive/operations.test.ts"
+  ],
+  "capture_commit": "32a1083b5675c14f8cce7640a488e1df927f941d",
+  "capture_method": "bun install --frozen-lockfile, bun test src/drive, bun test --coverage --coverage-reporter=lcov (selected lines)",
+  "content_hash": "sha256:3491f318c1335496e50e835fe5096a6a0f15f19bd67a00ffe5d7a4161d131316"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "drive",
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/tools/share_file/",
+    "src/drive/tools/registry.ts",
+    "src/drive/operations.test.ts"
+  ],
+  "capture_commit": "32a1083b5675c14f8cce7640a488e1df927f941d",
+  "capture_method": "Bun Drive handler, silent reader setup, permissions.list after each call, revoke, delete, and GET",
+  "content_hash": "sha256:ec6f82929678be5162dcf493e217eb2f12e195eb29ce272cb6c02655a7969769"
+}
