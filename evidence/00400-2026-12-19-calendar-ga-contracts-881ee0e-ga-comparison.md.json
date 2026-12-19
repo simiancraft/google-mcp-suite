@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "schema",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/",
+    "src/calendar/entities/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "curl of the eight GA tool pages, 00400-2026-12-19-calendar-ga-contracts-881ee0e-ga-parse.py, then bun compare-ga.ts ga-fields.json at the capture commit and at a4f9159131865bd81483e1a229170e843dfed44e",
+  "content_hash": "sha256:f835d4d9c9b38c012e9269b86de13f7d14ff5537261ec46ddb9d108c661aeabc"
+}

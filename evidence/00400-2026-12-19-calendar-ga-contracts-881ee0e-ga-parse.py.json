@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/",
+    "src/calendar/entities/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "hand-written; parses saved GA tool pages into a field inventory",
+  "content_hash": "sha256:9850987fd6055f5fc96020079b4d433bdca7284f26b232f44a73e8771c9a3faa"
+}

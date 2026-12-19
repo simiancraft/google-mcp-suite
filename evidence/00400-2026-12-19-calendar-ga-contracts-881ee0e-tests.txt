@@ -1,0 +1,112 @@
+# Focused tests at head, then the head's three changed test files run against the base source.
+
+head: 881ee0ed14220b5354fff83889fd820323bb963a
+bun: 1.4.4
+
+$ bun test src/calendar
+bun test v1.4.4 (38afee6c8)
+
+ 281 pass
+ 0 fail
+ 916 expect() calls
+Ran 281 tests across 46 files. [173.00ms]
+[exit 0]
+
+$ bun test src/calendar/tools/delete_event src/calendar/tools/respond_to_event src/calendar/tools/list_calendars
+bun test v1.4.4 (38afee6c8)
+
+ 19 pass
+ 0 fail
+ 44 expect() calls
+Ran 19 tests across 3 files. [30.00ms]
+[exit 0]
+
+$ bun run capabilities && git status --porcelain
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (34 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+git status --porcelain: []
+
+# line coverage of the changed source files, from coverage/lcov.info written by the CI test step
+src/calendar/tools/delete_event/handler.ts  lines hit 17 of 17
+src/calendar/tools/delete_event/schema.ts  lines hit 20 of 20
+src/calendar/tools/list_calendars/handler.ts  lines hit 19 of 19
+src/calendar/tools/list_calendars/schema.ts  lines hit 22 of 22
+src/calendar/tools/respond_to_event/handler.ts  lines hit 23 of 23
+src/calendar/tools/respond_to_event/schema.ts  lines hit 27 of 27
+
+## The same three test files from 881ee0ed14220b5354fff83889fd820323bb963a on the base source (a4f9159131865bd81483e1a229170e843dfed44e)
+
+head: a4f9159131865bd81483e1a229170e843dfed44e (base source) with the three handler.test.ts files from 881ee0ed14220b5354fff83889fd820323bb963a
+$ bun test src/calendar/tools/delete_event src/calendar/tools/respond_to_event src/calendar/tools/list_calendars
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/delete_event/handler.test.ts:
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "NONE",
+      "EXTERNAL_ONLY",
+      "ALL"
+    ],
+    "path": [
+      "notificationLevel"
+    ],
+    "message": "Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\""
+  }
+]
+(fail) delete_event > sends no notifications for the unspecified notification level [0.59ms]
+
+src/calendar/tools/list_calendars/handler.test.ts:
+66 |     });
+67 |     expect(() => schema.output.parse(result)).not.toThrow();
+68 |   });
+69 | 
+70 |   it('declares only the four documented fields on each calendar', () => {
+71 |     expect(Object.keys(schema.output.shape.calendars.element.shape)).toEqual([
+                                                                          ^
+error: expect(received).toEqual(expected)
+
+@@ -2,2 +2,4 @@
+    "id",
++   "labelProperties",
++   "workingHours",
+    "summary",
+
+- Expected  - 0
++ Received  + 2
+
+      at <anonymous> (src/calendar/tools/list_calendars/handler.test.ts:71:70)
+(fail) list_calendars > declares only the four documented fields on each calendar [0.14ms]
+
+src/calendar/tools/respond_to_event/handler.test.ts:
+ZodError: [
+  {
+    "code": "invalid_value",
+    "values": [
+      "NONE",
+      "EXTERNAL_ONLY",
+      "ALL"
+    ],
+    "path": [
+      "notificationLevel"
+    ],
+    "message": "Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\""
+  }
+]
+(fail) respond_to_event > sends no notifications for the unspecified notification level [0.31ms]
+
+ 16 pass
+ 3 fail
+ 40 expect() calls
+Ran 19 tests across 3 files. [29.00ms]
+[exit 1]

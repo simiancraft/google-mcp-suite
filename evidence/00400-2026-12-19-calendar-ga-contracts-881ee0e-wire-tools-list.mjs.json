@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "hand-written; run from the repository root after bun run build",
+  "content_hash": "sha256:85ef6d35283ccf0fdd1aa0d8af9308a36d052b6ceff2749d6c2c72d4067522f1"
+}

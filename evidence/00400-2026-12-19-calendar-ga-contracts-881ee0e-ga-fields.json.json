@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference-data"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/",
+    "src/calendar/entities/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "python3 -I 00400-2026-12-19-calendar-ga-contracts-881ee0e-ga-parse.py over the eight GA tool pages fetched 2026-12-19T05:29Z",
+  "content_hash": "sha256:f00a32db59c26499d02c17afce98aa48e22ecdbb046eb238bf5f2cb35155f128"
+}

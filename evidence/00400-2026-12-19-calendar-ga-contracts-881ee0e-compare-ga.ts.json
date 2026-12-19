@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/",
+    "src/calendar/entities/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "hand-written; run from the repository root as bun compare-ga.ts ga-fields.json",
+  "content_hash": "sha256:06bb463d2ea67e34e792c83a21c594a6b9c4c70f71a7add766d3836a4095bc84"
+}

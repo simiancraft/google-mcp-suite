@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "bun test src/calendar; bun test of the three changed tool folders; bun run capabilities; lcov line counts; then the three changed handler.test.ts files run on the base source",
+  "content_hash": "sha256:f365b56a64adb5b134fe209b9be98a794b6c368d41e82cb32c99cb5f9a548396"
+}

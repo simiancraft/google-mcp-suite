@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "schema"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md"
+  ],
+  "capture_commit": "881ee0ed14220b5354fff83889fd820323bb963a",
+  "capture_method": "node wire-tools-list.mjs against dist/calendar/index.js built at the capture commit and at a4f9159131865bd81483e1a229170e843dfed44e",
+  "content_hash": "sha256:782e868cfa9ca907193e943cfaba8647443e2491a3dd5f1d8898084d8111c2d9"
+}
