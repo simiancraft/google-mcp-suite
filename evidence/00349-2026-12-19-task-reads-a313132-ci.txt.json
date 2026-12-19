@@ -1,0 +1,30 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/tasks/tools/list_tasks/",
+    "src/tasks/tools/get_task/",
+    "src/tasks/tools/registry.ts",
+    "src/tasks/lib/",
+    "src/tasks/entities/Task.ts",
+    "src/tasks/entities/TaskFilter.ts",
+    "src/tasks/operations.test.ts",
+    "src/lib/testing/tasks-account.ts",
+    "src/tasks/CAPABILITIES.md",
+    "src/tasks/COVERAGE.md",
+    "package.json",
+    "bun.lock",
+    ".github/workflows/ci.yml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "bunfig.toml",
+    "knip.json"
+  ],
+  "capture_commit": "a313132f92d29397c0ce266b8012d0bbb391a228",
+  "capture_method": "ci-steps.sh (printed in the capture): the steps of the check job in .github/workflows/ci.yml on Bun 1.4.5, on a clean checkout",
+  "content_hash": "sha256:e73eac462b25f8eee862cea19d2c07edb5778f05e6b1ac0838dc5d4041e56003"
+}

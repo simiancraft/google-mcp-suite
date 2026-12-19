@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "tasks",
+    "wire",
+    "paging",
+    "counterexample"
+  ],
+  "covered_paths": [
+    "src/tasks/tools/list_tasks/",
+    "src/tasks/tools/get_task/",
+    "src/tasks/tools/registry.ts",
+    "src/tasks/lib/",
+    "src/tasks/entities/Task.ts",
+    "src/tasks/entities/TaskFilter.ts",
+    "src/tasks/operations.test.ts",
+    "src/lib/testing/tasks-account.ts",
+    "src/tasks/service.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "71824b7462bb136c478d11c6a2e966c0ccc5f975",
+  "capture_method": "node .proof-reads.mjs (printed in the capture): the built stdio server driven by the MCP SDK client over a fake REST account that honors the tasks.list query parameters",
+  "content_hash": "sha256:70ff1204b546419017979ce058796b321061e5466c72a4df2c8ef98a2693709c"
+}

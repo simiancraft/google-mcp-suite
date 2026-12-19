@@ -1,0 +1,42 @@
+commit: 71824b7462bb136c478d11c6a2e966c0ccc5f975 (dist built from it by bun run build)
+command: node .proof-bound-edge.mjs
+Pacific/Kiritimati: completedMin=2026-12-10T10:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-10T10:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=false
+  last instant of the day 2026-12-11T09:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+Etc/GMT+12: completedMin=2026-12-10T10:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-11T12:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+  last instant of the day 2026-12-12T11:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+UTC: completedMin=2026-12-10T10:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-11T00:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+  last instant of the day 2026-12-11T23:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+matching instants not strictly inside the bounds sent to REST: 1
+exit 1
+
+Reproduction script (.proof-bound-edge.mjs in the repository root, after bun run build)
+// The candidate window list_tasks sends to REST against the exact local-day
+// filter, at the first and last instants of a day in the zones at both ends of
+// the UTC offset range. Run from the repository root after `bun run build`:
+//   node .proof-bound-edge.mjs
+import { matchesTaskQuery, taskPageParams, taskQuery } from './dist/tasks/lib/task-query.js';
+
+let outside = 0;
+for (const [timeZone, first, last] of [
+  ['Pacific/Kiritimati', '2026-12-10T10:00:00.000Z', '2026-12-11T09:59:59.999Z'], // UTC+14
+  ['Etc/GMT+12', '2026-12-11T12:00:00.000Z', '2026-12-12T11:59:59.999Z'], // UTC-12
+  ['UTC', '2026-12-11T00:00:00.000Z', '2026-12-11T23:59:59.999Z'],
+]) {
+  const query = taskQuery({
+    timeFilter: { property: 'COMPLETED_TIME', startDate: '2026-12-11', endDate: '2026-12-11', timeZone },
+  });
+  const { completedMin, completedMax } = taskPageParams(query);
+  console.log(`${timeZone}: completedMin=${completedMin} completedMax=${completedMax}`);
+  for (const [label, completed] of [['first instant of the day', first], ['last instant of the day', last]]) {
+    const matches = matchesTaskQuery(query, { status: 'completed', completed });
+    const strictlyInside = completed > completedMin && completed < completedMax;
+    const within = completed >= completedMin && completed <= completedMax;
+    if (matches && !strictlyInside) outside += 1;
+    console.log(`  ${label} ${completed}: local filter matches=${matches}; inside inclusive bounds=${within}; strictly inside=${strictlyInside}`);
+  }
+}
+console.log(`matching instants not strictly inside the bounds sent to REST: ${outside}`);
+process.exitCode = outside === 0 ? 0 : 1;

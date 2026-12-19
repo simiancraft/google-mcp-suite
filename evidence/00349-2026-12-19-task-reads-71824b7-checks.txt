@@ -1,0 +1,403 @@
+Checks at 71824b7462bb136c478d11c6a2e966c0ccc5f975 that passed. The one that did not is in the wire and bound-edge captures.
+
+## 1. Focused tests: bun test src/tasks src/lib/testing (clean checkout, first line is the commit)
+71824b7462bb136c478d11c6a2e966c0ccc5f975
+bun test v1.4.4 (38afee6c8)
+
+ 77 pass
+ 0 fail
+ 933 expect() calls
+Ran 77 tests across 13 files. [143.00ms]
+
+## 2. Coverage of the files this change adds or edits, from coverage/lcov.info written by
+##    `bun test --coverage --coverage-reporter=lcov` in the CI-steps run at the same commit (hit/found)
+src/lib/testing/tasks-account.ts: functions 10/10, lines 39/39
+src/tasks/entities/Task.ts: functions 0/0, lines 37/37
+src/tasks/entities/TaskFilter.ts: functions 0/0, lines 44/44
+src/tasks/lib/task-lookup.ts: functions 1/1, lines 8/8
+src/tasks/lib/task-paging.ts: functions 8/8, lines 58/58
+src/tasks/lib/task-query.ts: functions 8/8, lines 64/64
+src/tasks/lib/task.ts: functions 3/3, lines 29/29
+src/tasks/tools/get_task/handler.ts: functions 2/2, lines 24/24
+src/tasks/tools/get_task/index.ts: functions 0/0, lines 16/16
+src/tasks/tools/get_task/schema.ts: functions 0/0, lines 11/11
+src/tasks/tools/list_tasks/handler.ts: functions 5/5, lines 45/45
+src/tasks/tools/list_tasks/index.ts: functions 0/0, lines 16/16
+src/tasks/tools/list_tasks/schema.ts: functions 0/0, lines 30/30
+src/tasks/tools/registry.ts: functions 0/0, lines 12/12
+all 1275 source files: functions 1149/1149, lines 29109/29109
+
+## 3. Single-line mutants against the Tasks tests: bash mutants.sh (clean checkout; script below)
+commit: 71824b7462bb136c478d11c6a2e966c0ccc5f975; bun 1.4.4
+baseline | 77 pass  0 fail 
+CAUGHT | end day exclusive | 72 pass  5 fail 
+    -    (window.endDate === null || day <= window.endDate)
+    +    (window.endDate === null || day < window.endDate)
+    first failing test: (fail) includes both boundary days of a scheduled window and nothing outside it
+CAUGHT | start day exclusive | 72 pass  5 fail 
+    -    (window.startDate === null || day >= window.startDate) &&
+    +    (window.startDate === null || day > window.startDate) &&
+    first failing test: (fail) includes both boundary days of a scheduled window and nothing outside it
+CAUGHT | hidden tasks not requested | 71 pass  6 fail 
+    -    showHidden: closed,
+    +    showHidden: false,
+    first failing test: (fail) requests hidden tasks whenever completed tasks are wanted, and deleted ones on request
+CAUGHT | assigned tasks not requested | 65 pass  12 fail 
+    -    showAssigned: true,
+    +    showAssigned: false,
+    first failing test: (fail) defaults to open, undeleted tasks in every list, 100 per page
+CAUGHT | lower bound widened 13 h | 73 pass  4 fail 
+    -  const from = startDate ? new Date(Date.parse(startDate) - 14 * HOUR).toISOString() : undefined;
+    +  const from = startDate ? new Date(Date.parse(startDate) - 13 * HOUR).toISOString() : undefined;
+    first failing test: (fail) sends date bounds as a widened superset on the windowed property only
+CAUGHT | upper bound widened 35 h | 73 pass  4 fail 
+    -  const to = endDate ? new Date(Date.parse(endDate) + 36 * HOUR).toISOString() : undefined;
+    +  const to = endDate ? new Date(Date.parse(endDate) + 35 * HOUR).toISOString() : undefined;
+    first failing test: (fail) sends date bounds as a widened superset on the windowed property only
+CAUGHT | lower bound one millisecond late | 74 pass  3 fail 
+    -  const from = startDate ? new Date(Date.parse(startDate) - 14 * HOUR).toISOString() : undefined;
+    +  const from = startDate ? new Date(Date.parse(startDate) - 14 * HOUR + 1).toISOString() : undefined;
+    first failing test: (fail) sends date bounds as a widened superset on the windowed property only
+CAUGHT | COMPLETED_TIME default state dropped | 72 pass  5 fail 
+    -  return query('COMPLETED', { property: 'COMPLETED_TIME', ...bounds, timeZone });
+    +  return query('UNCOMPLETED', { property: 'COMPLETED_TIME', ...bounds, timeZone });
+    first failing test: (fail) defaults a COMPLETED_TIME window to COMPLETED in UTC and refuses UNCOMPLETED
+CAUGHT | deleted tasks not excluded | 70 pass  7 fail 
+    -  if (task.deleted === true && !query.includeDeleted) return false;
+    +  
+    first failing test: (fail) matches state and deletion exactly, whatever REST sent back
+CAUGHT | lists not sorted | 67 pass  10 fail 
+    -  return [...new Set(known)].sort();
+    +  return [...new Set(known)];
+    first failing test: (fail) orders lists by ID, once each, and refuses a list without one
+CAUGHT | filter binding off | 75 pass  2 fail 
+    -  if (continuation.data.query !== fingerprint(query)) {
+    +  if (false) {
+    first failing test: (fail) accepts a token under an equivalent request and refuses any other
+CAUGHT | resume row check off | 75 pass  2 fail 
+    -  if (position.skip > 0 && matched[position.skip - 1]?.id !== position.after) {
+    +  if (false && matched[position.skip - 1]?.id !== position.after) {
+    first failing test: (fail) refuses to resume when the rows before the resume point changed
+CAUGHT | exhausted off by one | 74 pass  3 fail 
+    -    exhausted: rest.length <= room,
+    +    exhausted: rest.length < room,
+    first failing test: (fail) takes rows without skipping or repeating across a resumed REST page
+CAUGHT | foreign list accepted | 74 pass  3 fail 
+    -  if (!lists.includes(resumed.list)) {
+    +  if (false) {
+    first failing test: (fail) starts at the first list, or where a continuation of this account stopped
+CAUGHT | pageSize not in the binding | 61 pass  16 fail 
+    -    pageSize,
+    +    pageSize: 0,
+    first failing test: (fail) accepts a token under an equivalent request and refuses any other
+CAUGHT | ambiguous ID accepted | 75 pass  2 fail 
+    -  if (others.length > 0) {
+    +  if (false) {
+    first failing test: (fail) refuses a task found more than once, in different lists or the same one
+CAUGHT | lookup skips deleted tasks | 75 pass  2 fail 
+    -  const everyTask = taskPageParams(taskQuery({ state: 'ALL', includeDeleted: true }));
+    +  const everyTask = taskPageParams(taskQuery({ state: 'ALL' }));
+    first failing test: (fail) scans every list with every record visible, then gets the task from its list
+CAUGHT | lookup reads first page only | 76 pass  1 fail 
+    -      pageToken = data.nextPageToken ?? undefined;
+    +      pageToken = undefined;
+    first failing test: (fail) follows every REST page of lists and of tasks
+CAUGHT | requested list ID reported, not the actual one | 76 pass  1 fail 
+    -      .map((task) => projectTask(task, list));
+    +      .map((task) => projectTask(task, query.taskListId ?? list));
+    first failing test: (fail) resolves the default list to its actual REST ID
+tracked files modified after: 0
+
+## 4. `bun run capabilities` on a clean checkout of the commit: exit 0, no tracked file modified.
+
+## 5. Source pages, fetched with curl and stripped of markup (text below is verbatim page text)
+https://developers.google.com/workspace/tasks/reference/mcp/tools_list/list_tasks  fetched 2026-12-19T05:36:02Z  sha256 of the HTML 73143f91d3b58a4846303e771b44322061d00792d58e3ca4cf233fb72a17a551
+https://developers.google.com/workspace/tasks/reference/mcp/tools_list/get_task  fetched 2026-12-19T05:36:02Z  sha256 of the HTML 2ea21cce70917853493d7fb079a1161ef455992a3b9f8e26ccfef67c6b15e4a5
+https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/list  fetched 2026-12-19T05:36:03Z  sha256 of the HTML 6bac86b469b8eb39d32c5b2ef53277b170dc2be445520bd451ee4c1eed240779
+https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/get  fetched 2026-12-19T05:36:03Z  sha256 of the HTML fa8ea82e402837913876675163b8686308d7c9841521742f83efc6fdb5b5002b
+https://developers.google.com/workspace/tasks/reference/rest/v1/tasks  fetched 2026-12-19T05:36:03Z  sha256 of the HTML 40d6df4e16606da0cd4a22c8d8d2b994d527fc44128e20be38cc661df524d68b
+
+### list_tasks: input schema, enums, and response token (MCP page)
+ Input Schema
+ Request to list tasks, optionally filtered by task list.
+ ListTasksRequest
+ JSON representation
+{
+ "filter": {
+ object (TaskFilter)
+ },
+ "pageSize": integer,
+ "pageToken": string
+}
+ Fields
+ Union field _filter.
+_filter can be only one of the following:
+ filter
+ object (TaskFilter)
+ Optional. Structured filtering criteria to filter returned tasks.
+ Union field _page_size.
+_page_size can be only one of the following:
+ pageSize
+ integer
+ Optional. The maximum number of tasks to return, from 1 to 100. Defaults to 100. If more tasks match, the response contains a nextPageToken to get the next page.
+ Union field _page_token.
+_page_token can be only one of the following:
+ pageToken
+ string
+ Optional. The nextPageToken received from a previous list_tasks call. All other request fields must match the call that returned the token.
+ TaskFilter
+ JSON representation
+{
+ "taskListId": string,
+ "state": enum (State),
+ "timeFilter": {
+ object (TimeFilter)
+ },
+ "includeDeleted": boolean,
+ "starred": boolean
+}
+ Fields
+ Union field _task_list_id.
+_task_list_id can be only one of the following:
+ taskListId
+ string
+ Optional. Filter tasks belonging to a specific task list. Use list_task_lists to find the ID, or "~default" for the user's default task list. If omitted, tasks from all task lists are returned.
+ Union field _state.
+_state can be only one of the following:
+ state
+ enum (State)
+ Optional. Filter tasks by completion state. Defaults to UNCOMPLETED (or COMPLETED when timeFilter.property is COMPLETED_TIME).
+ Union field _time_filter.
+_time_filter can be only one of the following:
+ timeFilter
+ object (TimeFilter)
+ Optional. Filter tasks by one of their date properties falling into a time window.
+ Union field _include_deleted.
+_include_deleted can be only one of the following:
+ includeDeleted
+ boolean
+ Optional. Whether to include deleted tasks. Deleted tasks are returned with deleted set to true and can be restored with undelete_task. Defaults to false.
+ Union field _starred.
+_starred can be only one of the following:
+ starred
+ boolean
+ Optional. Filter tasks by whether they are starred. Set to true when the user asks about starred tasks (for example, "What are my starred tasks?"). Set to false only when the user explicitly asks for tasks that aren't starred. Omit otherwise to return both starred and unstarred tasks. Combined with state, which defaults to UNCOMPLETED: to find completed starred tasks, also set state to COMPLETED or ALL.
+ TimeFilter
+ JSON representation
+{
+ "property": enum (Property),
+ "startDate": string,
+ "endDate": string,
+ "timeZone": string
+}
+ Fields
+ property
+ enum (Property)
+ Required. The task property the date window applies to.
+ Union field _start_date.
+_start_date can be only one of the following:
+ startDate
+ string
+ Optional. Inclusive first day of the window in YYYY-MM-DD format (for example, 2026-10-25). Omit startDate to query all tasks up to endDate (for example, "everything that is still open and scheduled up to Friday, including overdue tasks").
+ Union field _end_date.
+_end_date can be only one of the following:
+ endDate
+ string
+ Optional. Inclusive last day of the window in YYYY-MM-DD format (for example, 2026-10-25). Set startDate and endDate to the same day to query a single day. Omit endDate to query all tasks from startDate onwards (for example, "tasks scheduled after today").
+ Union field _time_zone.
+_time_zone can be only one of the following:
+ timeZone
+ string
+ Optional. The IANA time zone ID (such as "America/New_York" or "UTC") used to determine day boundaries for COMPLETED_TIME. Ignored for SCHEDULED_TIME.
+ State
+ Completion state of the task.
+ Enums
+ STATE_UNSPECIFIED
+ Unspecified state. Invalid; omit state to use the default.
+ UNCOMPLETED
+ Uncompleted (open) tasks. Use when answering "What do I still need to do?". Cannot be combined with a COMPLETED_TIME time filter.
+ COMPLETED
+ Completed tasks. Use when answering "What did I accomplish?".
+ ALL
+ Both completed and uncompleted tasks. Use when the completion state doesn't matter (for example, "What was scheduled for last Monday?").
+ Property
+ A time property of a task that can be filtered on. The window is day-granular.
+ Enums
+ PROPERTY_UNSPECIFIED
+ Unspecified property. Invalid; a property must be specified.
+ SCHEDULED_TIME
+ The day the task is scheduled for (scheduledDate). Use when searching for tasks scheduled for a specific date or date range (such as today or next week).
+ COMPLETED_TIME
+ The day the task was completed. Use when searching for tasks completed within a timeframe (for example, finished yesterday or this month).
+ ListTasksResponse
+ JSON representation
+{
+ "tasks": [
+ {
+ object (Task)
+ }
+ ],
+ "nextPageToken": string
+}
+ Fields
+ tasks[]
+ object (Task)
+ List of tasks returned.
+ nextPageToken
+ string
+ The token to pass as pageToken to get the next page of tasks. Empty if there are no more tasks.
+
+### list_tasks: annotations (MCP page)
+Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌
+
+### get_task: input schema and annotations (MCP page)
+ Input Schema
+ Request to get a single task.
+ GetTaskRequest
+ JSON representation
+{
+ "taskId": string
+}
+ Fields
+ taskId
+ string
+ Required. The ID of the task to return. Use list_tasks to find the ID.
+Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌
+parentTaskId
+ string
+ Output only. ID of the parent task if this task is a subtask. Unset for top-level tasks. Only returned by list_tasks and move_task. Unset for completed and deleted tasks.
+position
+ integer
+ Output only. 0-based position of the task among its siblings in the user's custom order of the task list ("My order" in the Google Tasks apps): the task with position 0 is at the top. Siblings are the top-level tasks of the task list, or the subtasks of the same parentTaskId. Sort the siblings by position to get their order. Positions may have gaps for tasks that aren't returned, such as tasks on other pages. Only returned by list_tasks and move_task. Unset for completed and deleted tasks.
+
+### tasks.list: query parameters (REST page)
+ Query parameters
+ Parameters
+ completedMax
+ string
+ Optional. Upper bound for a task's completion date (as a RFC 3339 timestamp) to filter by. The default is not to filter by completion date.
+ completedMin
+ string
+ Optional. Lower bound for a task's completion date (as a RFC 3339 timestamp) to filter by. The default is not to filter by completion date.
+ dueMax
+ string
+ Optional. Upper bound for a task's due date (as a RFC 3339 timestamp) to filter by. The default is not to filter by due date.
+ dueMin
+ string
+ Optional. Lower bound for a task's due date (as a RFC 3339 timestamp) to filter by. The default is not to filter by due date.
+ maxResults
+ integer
+ Optional. Maximum number of tasks returned on one page. The default is 20 (max allowed: 100).
+ pageToken
+ string
+ Optional. Token specifying the result page to return.
+ showCompleted
+ boolean
+ Optional. Flag indicating whether completed tasks are returned in the result. Note that showHidden must also be True to show tasks completed in first party clients, such as the web UI and Google's mobile apps. The default is True.
+ showDeleted
+ boolean
+ Optional. Flag indicating whether deleted tasks are returned in the result. The default is False.
+ showHidden
+ boolean
+ Optional. Flag indicating whether hidden tasks are returned in the result. The default is False.
+ updatedMin
+ string
+ Optional. Lower bound for a task's last modification time (as a RFC 3339 timestamp) to filter by. The default is not to filter by last modification time.
+ showAssigned
+ boolean
+ Optional. Flag indicating whether tasks assigned to the current user are returned in the result. The default is False.
+
+### tasks.get (REST page)
+ Returns the specified task.
+ HTTP request
+ GET https://tasks.googleapis.com/tasks/v1/lists/{tasklist}/tasks/{task}
+The URL uses gRPC Transcoding syntax.
+ Path parameters
+ Parameters
+ tasklist
+ string
+ Task list identifier.
+ task
+ string
+ Task identifier.
+
+### Task resource: the fields the projection reads (REST page)
+position
+ string
+ Output only. String indicating the position of the task among its sibling tasks under the same parent task or at the top level. If this string is greater than another task's corresponding position string according to lexicographical ordering, the task is positioned after the other task under the same parent task (or at the top level). Use the "move" method to move the task to another position.
+ notes
+due
+ string
+ Optional. Scheduled date for the task (as an RFC 3339 timestamp). This represents the day that the task should be done, or that the task is visible on the calendar grid. It doesn't represent the deadline of the task; use deadline for that. Only date information is recorded; the time portion of the timestamp is discarded when setting this field. It isn't possible to read or write the time that a task is scheduled for using the API.
+ completed
+completed
+ string
+ Optional. Completion date of the task (as a RFC 3339 timestamp). This field is omitted if the task has not been completed.
+ deleted
+deleted
+ boolean
+ Optional. Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False.
+ hidden
+hidden
+ boolean
+ Flag indicating whether the task is hidden. This is the case if the task had been marked completed when the task list was last cleared. The default is False. This field is read-only.
+ links[]
+deadline
+ object (Deadline)
+ Optional. The date by which the task should be completed. Not permitted to be set on recurring tasks. In tasks.update, omitting deadline leaves an existing deadline unchanged; to clear it, pass an empty deadline object ({}). Clearing or omitting it never fails.
+ AssignmentInfo
+surfaceType
+ enum (ContextType)
+ Output only. The type of surface this assigned task originates from. Currently limited to DOCUMENT or SPACE.
+ Information about the surface (Docs, Chat Spaces) where this task was assigned from. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response:
+
+### How the schemas at the commit compare
+- list_tasks input: filter, pageSize (integer 1 to 100, default 100), pageToken; all optional. Matches.
+- TaskFilter: taskListId, state (UNCOMPLETED, COMPLETED, ALL; the UNSPECIFIED value is rejected, as the page calls it invalid), timeFilter, includeDeleted. Matches, except that starred is not declared and the strict schema rejects it; COVERAGE.md and the description say so.
+- TimeFilter: property required (SCHEDULED_TIME, COMPLETED_TIME), startDate and endDate inclusive YYYY-MM-DD, timeZone. Matches.
+- nextPageToken: the page says "Empty if there are no more tasks"; the schema makes it an optional string that is absent at the end, as the other list operations in the suite do.
+- get_task input: taskId, required. Matches.
+- Hints for both tools: destructive false, idempotent true, read-only true, open-world false. Matches the pages and tools/list over the wire.
+- Task.position: the MCP page types it as an integer; REST supplies a lexicographic string, and the schema keeps the string and says so.
+- parentTaskId and position: the MCP page says only list_tasks and move_task return them; get_task here returns them whenever REST supplies them, and COVERAGE.md says so.
+- tasks.list: maxResults 100 is the documented maximum; showAssigned, showCompleted, showHidden, showDeleted, dueMin, dueMax, completedMin, and completedMax are the documented parameters. The page does not say whether the four date bounds are inclusive.
+
+mutants.sh
+#!/usr/bin/env bash
+# Apply one single-line change at a time to a clean checkout, run the Tasks
+# tests, and restore the file. A change the tests do not notice is a gap.
+run() {
+  local name="$1" file="$2" expr="$3"
+  sed -i -E "$expr" "$file"
+  if git diff --quiet -- "$file"; then echo "NOT APPLIED | $name"; return; fi
+  local out; out=$(bun test src/tasks src/lib/testing 2>&1)
+  local counts; counts=$(grep -E '^ *[0-9]+ (pass|fail)$' <<< "$out" | tr -s ' ' | tr '\n' ' ')
+  local verdict=CAUGHT; grep -qE '^ *0 fail$' <<< "$out" && verdict=MISSED
+  echo "$verdict | $name |$counts"
+  git diff -U0 -- "$file" | grep -E '^[-+][^-+]' | sed 's/^/    /'
+  echo "    first failing test: $(grep -m1 -E '^\(fail\)' <<< "$out" | sed -E 's/ \[[0-9.]+ms\]$//')"
+  git checkout -q -- "$file"
+}
+echo "commit: $(git rev-parse HEAD); bun $(bun --version)"
+echo "baseline |$(bun test src/tasks src/lib/testing 2>&1 | grep -E '^ *[0-9]+ (pass|fail)$' | tr -s ' ' | tr '\n' ' ')"
+Q=src/tasks/lib/task-query.ts; P=src/tasks/lib/task-paging.ts
+run "end day exclusive" $Q 's/day <= window\.endDate/day < window.endDate/'
+run "start day exclusive" $Q 's/day >= window\.startDate/day > window.startDate/'
+run "hidden tasks not requested" $Q 's/showHidden: closed,/showHidden: false,/'
+run "assigned tasks not requested" $Q 's/showAssigned: true,/showAssigned: false,/'
+run "lower bound widened 13 h" $Q 's/- 14 \* HOUR/- 13 * HOUR/'
+run "upper bound widened 35 h" $Q 's/\+ 36 \* HOUR/+ 35 * HOUR/'
+run "lower bound one millisecond late" $Q 's/- 14 \* HOUR\)/- 14 * HOUR + 1)/'
+run "COMPLETED_TIME default state dropped" $Q "s/return query\('COMPLETED', \{ property: 'COMPLETED_TIME'/return query('UNCOMPLETED', { property: 'COMPLETED_TIME'/"
+run "deleted tasks not excluded" $Q 's/if \(task\.deleted === true && !query\.includeDeleted\) return false;//'
+run "lists not sorted" $P 's/\[\.\.\.new Set\(known\)\]\.sort\(\)/[...new Set(known)]/'
+run "filter binding off" $P 's/if \(continuation\.data\.query !== fingerprint\(query\)\)/if (false)/'
+run "resume row check off" $P 's/if \(position\.skip > 0 && /if (false \&\& /'
+run "exhausted off by one" $P 's/exhausted: rest\.length <= room/exhausted: rest.length < room/'
+run "foreign list accepted" $P 's/if \(!lists\.includes\(resumed\.list\)\)/if (false)/'
+run "pageSize not in the binding" $Q 's/^    pageSize,$/    pageSize: 0,/'
+run "ambiguous ID accepted" src/tasks/lib/task-lookup.ts 's/if \(others\.length > 0\)/if (false)/'
+run "lookup skips deleted tasks" src/tasks/tools/get_task/handler.ts "s/taskQuery\(\{ state: 'ALL', includeDeleted: true \}\)/taskQuery({ state: 'ALL' })/"
+run "lookup reads first page only" src/tasks/tools/get_task/handler.ts 's/pageToken = data\.nextPageToken \?\? undefined;/pageToken = undefined;/'
+run "requested list ID reported, not the actual one" src/tasks/tools/list_tasks/handler.ts "s/\.map\(\(task\) => projectTask\(task, list\)\)/.map((task) => projectTask(task, query.taskListId ?? list))/"
+echo "tracked files modified after: $(git status --porcelain --untracked-files=no | wc -l)"
