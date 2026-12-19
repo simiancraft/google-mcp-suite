@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/tools/create_conversation/handler.test.ts"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "MUTANT_TEST=\"bun test\" python3 -I 00419-2026-12-19-script-mutants-descriptions.py (locker commit 15b705cb38ce6042f6f61e68458d7000ee50838c, unmodified) <throwaway checkout, built>: 10 single mutations of served wording and hints, the entire bun test suite after each, source restored after each",
+  "content_hash": "sha256:892659071584cbfb3f5695010d18ad12138c2f1a9a364124d9af5aed045ed03e"
+}

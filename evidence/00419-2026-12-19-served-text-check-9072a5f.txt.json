@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "00419-2026-12-19-script-served-text-check.py <served tool definition>: the four pinned sentences looked up in the tools/list entry",
+  "content_hash": "sha256:3c0cf16f925b3d8f79bbc9f4c69880d5bf7338374d88e316516e340ce194f311"
+}

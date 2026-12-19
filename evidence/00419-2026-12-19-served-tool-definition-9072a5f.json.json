@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "written by 00419-2026-12-19-script-wire-probe.ts: the tools/list entry for create_conversation as served by createServer with the Chat definition",
+  "content_hash": "sha256:042fa993216b0abf5866e7c92005f238948f0e6a9762104a090aee86b13fe4f0"
+}

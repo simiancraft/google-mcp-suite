@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/conversation.test.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/lib/",
+    "src/auth/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "bun run check in the lane worktree at the commit, after bun install --frozen-lockfile; stdout and stderr redirected to a file, with a header naming the command, head, bun version, and exit code; bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:e8062a75dfc5b01ec3053743c936905a447f9f77a4a724ca23a023ef853d021d"
+}

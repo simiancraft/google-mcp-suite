@@ -1,0 +1,13 @@
+# head: 9072a5fa4e696f78a34f01bec2c51ad84fbd21ab
+# input: the tools/list entry written by the wire probe at that head (00419-2026-12-19-served-tool-definition-9072a5f.json)
+# served tool: create_conversation
+ok   inputSchema.properties.externalUserAllowed.description
+       contains: Setting this to true always requires the user's confirmation first.
+ok   inputSchema.properties.historyOn.description
+       contains: Setting either value always requires the user's confirmation first.
+ok   inputSchema.properties.members.description
+       contains: Email addresses of the people to add, excluding the caller,
+ok   description
+       contains: Confirm with the user before setting externalUserAllowed to true or giving historyOn.
+
+# ALL FOUR SENTENCES ARE SERVED

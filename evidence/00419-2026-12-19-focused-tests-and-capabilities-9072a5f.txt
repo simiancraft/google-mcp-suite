@@ -1,0 +1,121 @@
+## head: 9072a5fa4e696f78a34f01bec2c51ad84fbd21ab
+## bun: 1.4.4 (ci.yml pins 1.4.5)
+## date: 2026-12-19T16:22:52Z
+
+## $ bun test src/chat/tools/create_conversation src/chat/lib/conversation.test.ts src/chat/operations.test.ts src/chat/service.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/chat/operations.test.ts:
+(pass) chat operations > exposes the full surface (pinned counts)
+(pass) chat operations > every operation has a description, a schema, and a handler
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively)
+(pass) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(pass) chat operations > cites the matching reference page on every operation
+(pass) chat operations > annotates every operation with the four MCP hints, explicitly
+(pass) chat operations > marks exactly the read-only operations
+(pass) chat operations > marks exactly the non-idempotent operations
+(pass) chat operations > marks exactly the destructive operations
+(pass) chat operations > marks exactly the open-world operations
+(pass) chat operations > CAPABILITIES.md is the current render of these registries
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth
+(pass) builds the Chat client from the bound account’s stored credentials
+(pass) never replays a send after a credential refresh, and replays a reaction once
+
+src/chat/lib/conversation.test.ts:
+(pass) projectConversation > projects a named space under the hosted names
+(pass) projectConversation > maps every concrete REST space type
+(pass) projectConversation > drops unspecified and unknown space types instead of coercing them
+(pass) projectConversation > leaves every absent or null field out
+(pass) projectConversation > keeps a direct message that has no display name
+(pass) matchesSpaceName > matches a case-insensitive substring anywhere in the name
+(pass) matchesSpaceName > does not match text that is absent, split, or longer than the name
+(pass) matchesSpaceName > matches every name, even a missing one, when the query is empty
+(pass) matchesSpaceName > never matches a missing name against a real query
+(pass) conversationSearch > searches named spaces when no participant is given
+(pass) conversationSearch > looks up the direct message for one participant, by email alias
+(pass) conversationSearch > counts one person named twice as one participant
+(pass) conversationSearch > scans group chats for several participants, lowercased and deduplicated
+(pass) conversationSearch > refuses a participant that is not one email address
+(pass) conversationSearch > refuses the development modes together
+(pass) conversationSearch > refuses a development mode combined with participants
+(pass) conversationSearch > refuses each development mode on its own as unsupported
+(pass) conversationSearch > refuses a page token for a direct message lookup
+(pass) joinedHumanEmails > returns the lowercased emails of joined people
+(pass) joinedHumanEmails > leaves out invited members, apps, groups, and people without a visible email
+(pass) isNotFound > recognizes HTTP 404 on the error or on its response
+(pass) isNotFound > rejects every other status and anything that is not an error object
+(pass) conversationCreation > sets up a named space from a display name alone
+(pass) conversationCreation > carries the description, external access, members, and history of a named space
+(pass) conversationCreation > omits external access unless it is true, and an empty description or member list
+(pass) conversationCreation > never looks for an existing named space, with or without history
+(pass) conversationCreation > maps historyOn to the two history states and its absence to none
+(pass) conversationCreation > accepts a display name of 128 characters and a description of 4096, counted by code point
+(pass) conversationCreation > refuses a display name or description past its limit
+(pass) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+(pass) conversationCreation > looks up the direct message first when a history state is asked for
+(pass) conversationCreation > counts one person named twice as one member
+(pass) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+(pass) conversationCreation > treats an empty display name as absent
+(pass) conversationCreation > refuses more than 20 unique members, for every kind of conversation
+(pass) conversationCreation > refuses a member that is not one email address
+(pass) conversationCreation > refuses a description or external access without a display name
+(pass) conversationCreation > allows external access set to false without a display name
+(pass) conversationCreation > refuses a call with neither a display name nor members
+(pass) exactGroupChat > returns the first chat whose head count is the caller plus the others
+(pass) exactGroupChat > passes over chats that are missing people, or hold more
+(pass) exactGroupChat > refuses a chat that reports no head count
+(pass) exactGroupChat > returns an exact chat even when it carries no name
+(pass) reusableConversation > returns any existing conversation when no history state is asked for
+(pass) reusableConversation > returns a conversation that reports the history state asked for
+(pass) reusableConversation > refuses a conversation that reports the other history state
+(pass) reusableConversation > refuses a conversation whose history state is unspecified, null, or missing
+
+src/chat/tools/create_conversation/handler.test.ts:
+(pass) sets up a named space with its description, external access, and unique members
+(pass) sets up a named space from a display name alone, omitting external access unless true
+(pass) never looks for an existing named space, so each call sets one up
+(pass) sets the history of a new named space with a history-only patch, after setup
+(pass) sets up a direct message without looking first, since setup returns an existing one
+(pass) returns an existing direct message that already has the history asked for, writing nothing
+(pass) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+(pass) sets up a direct message Google reports missing, then sets its history
+(pass) creates nothing when the direct message lookup is refused
+(pass) returns the existing group chat that holds exactly the members
+(pass) pages past chats that are missing blocked members until an exact one, then stops
+(pass) sets up a group chat when every page holds only chats missing members, or none
+(pass) returns an existing group chat that already has the history asked for, writing nothing
+(pass) fails with FAILED_PRECONDITION on an existing group chat with another history, writing nothing
+(pass) sets the history of a group chat it had to set up, never of a chat missing members
+(pass) creates nothing when the group chat lookup is refused or cannot be judged
+(pass) refuses invalid input before any request
+(pass) rejects input fields the published schema does not have
+(pass) serves the confirmation and caller-exclusion requirements the server cannot enforce
+(pass) surfaces a history failure after setup, naming the conversation, without a second attempt
+(pass) leaves history alone when setup returns no resource name to patch
+(pass) surfaces a setup failure without touching history
+(pass) projects a setup reply with nothing in it
+
+ 84 pass
+ 0 fail
+ 365 expect() calls
+Ran 84 tests across 4 files.
+## exit: 0
+
+## $ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (37 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (82 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+## exit: 0
+## $ git diff --exit-code --stat   (tracked files, which is every CAPABILITIES.md)
+## exit: 0 (0 means the regenerated files are byte-identical to the committed ones)
+## $ git ls-files --others --exclude-standard -- src   (new untracked files under src)
+## end of list

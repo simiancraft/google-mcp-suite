@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/handler.ts",
+    "src/chat/lib/conversation.ts",
+    "src/chat/tools/create_conversation/handler.test.ts",
+    "src/chat/lib/conversation.test.ts"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "python3 -I 00419-2026-12-19-script-mutants.py (locker commit 15b705cb38ce6042f6f61e68458d7000ee50838c, unmodified) <throwaway checkout>: 58 single mutations, bun test src/chat after each, source restored after each",
+  "content_hash": "sha256:ed0d872dad87caa9018b55365eecd7b2603d5188025f69fe39238234bbb211af"
+}

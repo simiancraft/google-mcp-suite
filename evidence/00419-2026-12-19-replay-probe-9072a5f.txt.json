@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/lib/server.ts",
+    "src/chat/service.ts"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "00419-2026-12-19-script-replay-probe.ts (locker commit 15b705cb38ce6042f6f61e68458d7000ee50838c, unmodified) saved as proof/replay-probe.ts in a checkout of the commit, run with bun: createServer with a scripted client that raises invalid_grant on spaces.setup or on spaces.patch; no network",
+  "content_hash": "sha256:124e65f927d1af4ece08b47e0d808d2e6c9a64064ea5275da0e4d5f75237027c"
+}

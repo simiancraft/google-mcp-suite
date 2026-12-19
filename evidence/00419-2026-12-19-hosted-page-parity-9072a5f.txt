@@ -1,0 +1,39 @@
+
+## Input (CreateConversationRequest)
+wire name             hosted page                 served                      verdict
+displayName           string                      string                      same
+members               array of string             array of string             same
+description           string                      string                      same
+externalUserAllowed   boolean                     boolean                     same
+historyOn             boolean                     boolean                     same
+field order: same
+required inputs served: [] (the page marks every input Optional)
+unknown input keys rejected (additionalProperties false): True
+
+## Output (Conversation)
+wire name             hosted page                 served                      verdict
+conversationId        string                      string                      same
+displayName           string                      string                      same
+conversationType      enum (ConversationType)     enum (ConversationType)     same
+lastActiveTimestamp   string                      string                      same
+field order: same
+required outputs served: []
+
+## Tool annotations
+hosted page: Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ❌
+readOnlyHint      hosted False  served False  same
+destructiveHint   hosted False  served False  same
+idempotentHint    hosted False  served False  same
+openWorldHint     hosted False  served False  same
+annotation keys served beyond the four: []
+
+## Name and citation
+wire name: create_conversation
+source: https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/create_conversation (the hosted page)
+
+## KNOWN difference (reported, not counted)
+ConversationType on the page: ['CONVERSATION_TYPE_UNSPECIFIED', 'NAMED_SPACE', 'GROUP_CHAT', 'DIRECT_MESSAGE']
+ConversationType served:      ['NAMED_SPACE', 'GROUP_CHAT', 'DIRECT_MESSAGE']
+on the page but not served: ['CONVERSATION_TYPE_UNSPECIFIED']; served but not on the page: []
+
+# PARITY HOLDS (one known difference above)

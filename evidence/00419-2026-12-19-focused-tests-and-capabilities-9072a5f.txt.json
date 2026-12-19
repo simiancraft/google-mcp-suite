@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "9072a5fa4e696f78a34f01bec2c51ad84fbd21ab",
+  "capture_method": "00419-2026-12-19-script-focused.sh (locker commit 15b705cb38ce6042f6f61e68458d7000ee50838c, unmodified) <checkout>: the focused bun test command with every test listed by name, then bun run capabilities and git diff --exit-code",
+  "content_hash": "sha256:8a0995cf439481a1af1fe9cda4c69c084e808d4c319ccd8e20fa58036f6f74a3"
+}
