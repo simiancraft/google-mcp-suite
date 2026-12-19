@@ -1,0 +1,39 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.simiancraft/google-mcp-suite",
+  "description": "Gmail, Calendar, Drive, Docs, and Sheets MCP servers; one per service, each bound to one account.",
+  "repository": {
+    "url": "https://github.com/simiancraft/google-mcp-suite",
+    "source": "github",
+    "id": "1259697804"
+  },
+  "version": "2.2.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "google-mcp-suite",
+      "version": "2.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "valueHint": "service",
+          "description": "The Google service this instance serves. Each instance serves exactly one; add one entry per service.",
+          "isRequired": true,
+          "choices": ["gmail", "calendar", "drive", "docs", "sheets"]
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "GOOGLE_MCP_ACCOUNT",
+          "description": "The Google account this instance acts as: the label given to `google-mcp-doctor auth`, a bare email address or a roster alias. Fixed at startup; add one entry per account.",
+          "isRequired": true,
+          "placeholder": "you@example.com"
+        }
+      ]
+    }
+  ]
+}
