@@ -90,11 +90,20 @@ function fixture(parts: gmail_v1.Schema$MessagePart[] = original, fail = false) 
   const gmail = {
     users: {
       getProfile: async () => ({ data: { emailAddress: 'me@example.com' } }),
+      messages: {
+        attachments: {
+          get: async (params: { userId: string; messageId: string; id: string }) => {
+            expect(params.userId).toBe('me');
+            calls.push(`read ${params.messageId} ${params.id}`);
+            return { data: { data: Buffer.from(`stored ${params.id}`).toString('base64url') } };
+          },
+        },
+      },
       drafts: {
         get: async (params: unknown) => {
           expect(params).toEqual({ userId: 'me', id: 'D', format: 'full' });
           calls.push('get');
-          const refreshed = calls.length > 1;
+          const refreshed = calls.includes('put');
           const headers = Object.entries({
             To: 'Alice <a@example.com>',
             Cc: 'b@example.com',
@@ -194,6 +203,123 @@ it('keeps a plain-only draft plain when all fields are omitted', async () => {
   await handler(f.gmail, target);
   expect(f.decoded()).toEndWith(`\r\n\r\n${drive}`);
   expect(f.decoded()).not.toContain('text/html');
+});
+
+const storedBody = (mimeType: string, attachmentId: string) => ({
+  mimeType,
+  filename: '',
+  body: { attachmentId, size: 1_060_393 },
+});
+
+it('keeps bodies Gmail stores behind attachmentId when both body fields are omitted', async () => {
+  const f = fixture([
+    ...original.slice(0, 1),
+    storedBody('text/plain', 'P'),
+    storedBody('text/html', 'H'),
+  ]);
+  await handler(f.gmail, target);
+  expect(f.calls).toEqual(['get', 'read M1 P', 'read M1 H', 'put', 'get']);
+  expect(f.decoded()).toMatch(
+    /multipart\/alternative[\s\S]*text\/plain[\s\S]*stored P[\s\S]*text\/html[\s\S]*stored H/,
+  );
+  expect(f.decoded()).not.toContain('private file');
+});
+
+it('keeps a stored body that follows text with an attachment disposition', async () => {
+  const disposed = {
+    ...part('text/plain', 'disposed file'),
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+  };
+  const f = fixture([disposed, storedBody('text/plain', 'P')]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  expect(f.raw()).toContain('Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=');
+  expect(f.decoded()).toEndWith('\r\n\r\nstored P');
+  expect(f.decoded()).not.toContain('disposed file');
+  expect(f.decoded()).not.toContain('multipart/');
+});
+
+it('keeps a stored body that sits inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [part('text/html', '<p>inner file</p>'), storedBody('text/plain', 'P')],
+  };
+  const f = fixture([container, ...original.slice(0, 1)]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  const mime = f.decoded();
+  for (const field of [
+    'To: <a@example.com>',
+    'Cc: <b@example.com>',
+    'Bcc: <c@example.com>',
+    'Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=',
+    'Content-Type: text/plain; charset=UTF-8',
+  ])
+    expect(mime).toContain(field);
+  expect(mime).toEndWith('\r\n\r\nstored P');
+  for (const dropped of ['inner file', 'private file', 'secret.txt', 'multipart/', 'text/html'])
+    expect(mime).not.toContain(dropped);
+});
+
+it('keeps a stored body beside a sibling that carries the disposition itself', async () => {
+  const headers = [{ name: 'Content-Disposition', value: 'attachment' }];
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers,
+    body: { size: 0 },
+    parts: [
+      { ...part('text/plain', 'inner file'), filename: '', headers },
+      storedBody('text/plain', 'P'),
+    ],
+  };
+  const f = fixture([container]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  const mime = f.decoded();
+  for (const field of [
+    'Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=',
+    'Content-Type: text/plain; charset=UTF-8',
+  ])
+    expect(mime).toContain(field);
+  expect(mime).toEndWith('\r\n\r\nstored P');
+  for (const dropped of ['inner file', 'multipart/', 'text/html'])
+    expect(mime).not.toContain(dropped);
+});
+
+it('keeps a stored body behind text in place inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [{ ...part('text/plain', 'inline text'), filename: '' }, storedBody('text/plain', 'P')],
+  };
+  const f = fixture([container]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  const mime = f.decoded();
+  for (const field of [
+    'Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=',
+    'Content-Type: text/plain; charset=UTF-8',
+  ])
+    expect(mime).toContain(field);
+  // The replacement carries the stored body, not an empty one.
+  expect(mime).toEndWith('\r\n\r\nstored P');
+  for (const dropped of ['inline text', 'multipart/', 'text/html'])
+    expect(mime).not.toContain(dropped);
+});
+
+it('does not read a stored body that the update replaces', async () => {
+  const f = fixture([storedBody('text/plain', 'P'), storedBody('text/html', 'H')]);
+  await handler(f.gmail, { ...target, body: 'replacement' });
+  expect(f.calls).toEqual(['get', 'put', 'get']);
+  expect(f.decoded()).toEndWith('\r\n\r\nreplacement');
+  expect(f.decoded()).not.toContain('stored');
 });
 
 it('replaces with plain text alone and leaves quoted Drive links in history only', async () => {
