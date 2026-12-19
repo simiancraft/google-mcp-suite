@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "f794e930b97c04796e6a07853ca63bf0c8923040",
+  "capture_method": "GitHub contents API with Accept: application/vnd.github.html for README.md and ADOPTING.md at the capture commit; the two reworded list items, their links, and the heading ids extracted. Script: 00439-2026-12-19-rendered-reworded-bullets-f794e93.sh.",
+  "content_hash": "sha256:84ee9ae1f0dd0c3449dc0d20ec2480be1ba745bacaa0096c04d24df976c873b4"
+}

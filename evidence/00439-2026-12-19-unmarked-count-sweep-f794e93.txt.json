@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md",
+    "src/suite/counts.ts"
+  ],
+  "capture_commit": "f794e930b97c04796e6a07853ca63bf0c8923040",
+  "capture_method": "00439-2026-12-19-unmarked-count-sweep-f794e93.sh in a checkout of the capture commit; read-only.",
+  "content_hash": "sha256:1cd8a13066a6acaaa509ba59abb25deff98d75e8d06c6b3f24d325d868aaa26d"
+}

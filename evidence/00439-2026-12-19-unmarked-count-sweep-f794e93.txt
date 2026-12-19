@@ -1,0 +1,61 @@
+# Sweep for unmarked registry counts
+# head: f794e930b97c04796e6a07853ca63bf0c8923040
+# date: 2026-12-19T20:33:25Z
+# documents: the 12 marked documents, AGENTS.md, EXTENDING.md, and ADDING-A-SERVICE.md
+# live counts: gmail.tools=30 gmail.methods=46 gmail.operations=76 calendar.tools=8 calendar.methods=31 calendar.operations=39 drive.tools=13 drive.methods=40 drive.operations=53 docs.tools=1 docs.methods=57 docs.operations=58 sheets.tools=0 sheets.methods=82 sheets.operations=82 suite.operations=308
+# method: each line has its marked counts (N<!-- count:key -->) removed first, so only unmarked text is searched
+
+## 1. Any unmarked numeral equal to a service or suite total, or to a tools or methods count of 30 or more
+##    (308, 82, 76, 58, 57, 53, 46, 40, 39, 31, 30; as a whole number, anywhere)
+src/gmail/README.md:37:obliteration after more than 30 disabled days cannot be undone. Prerequisite
+src/gmail/COVERAGE.md:10:## Tools: the MCP toolset (`tools/`,  of 30)
+src/gmail/COVERAGE.md:245:requires more than 30 disabled days and cannot be undone. Identity deletion
+src/calendar/COVERAGE.md:147:- The scan emits consecutive slots of exactly `durationMinutes` (default 30)
+src/drive/README.md:32:Drive purges trash after about 30 days; `delete_file` and `empty_trash`
+src/docs/COVERAGE.md:34:The Discovery `Request` schema (revision 20261217) is a union of 53 request
+src/docs/COVERAGE.md:35:types. All 53 ship, each as exactly one method named for its request in
+EXTENDING.md:97:   after it, `40<!-- count:<service>.methods -->` (keys: `<service>.tools`,
+
+## 2. An unmarked small count (13, 8, 1, 0, or a number word up to thirteen, or none/no) directly before tool(s), method(s), or operation(s),
+##    with up to two words between (GA, MCP, REST, curated, Drive, ...)
+README.md:49:one operation
+ADOPTING.md:56:no operation
+ADOPTING.md:477:no tools
+src/gmail/README.md:78:one folder per tool
+src/gmail/COVERAGE.md:352:No draft operation
+src/calendar/README.md:136:one folder per tool
+src/calendar/COVERAGE.md:114:no respond method
+src/drive/README.md:67:one folder per tool
+src/drive/COVERAGE.md:49:no method
+src/drive/COVERAGE.md:328:no trash method
+src/docs/README.md:180:one folder per method
+src/docs/COVERAGE.md:35:one method
+src/sheets/README.md:81:one folder per tool
+src/sheets/README.md:82:one folder per method
+src/sheets/COVERAGE.md:45:one operation
+src/sheets/COVERAGE.md:373:No raw method
+src/sheets/COVERAGE.md:375:No dedicated method
+AGENTS.md:21:one folder per tool
+EXTENDING.md:103:zero tools
+EXTENDING.md:133:no Tool
+ADDING-A-SERVICE.md:188:one entry per operation
+ADDING-A-SERVICE.md:213:no shipped operation
+ADDING-A-SERVICE.md:219:one operation
+ADDING-A-SERVICE.md:225:8 MCP toolset tools
+
+## 3. Counts of marked numbers, by document
+README.md: 33
+ADOPTING.md: 6
+src/gmail/README.md: 1
+src/gmail/COVERAGE.md: 3
+src/calendar/README.md: 1
+src/calendar/COVERAGE.md: 3
+src/drive/README.md: 4
+src/drive/COVERAGE.md: 5
+src/docs/README.md: 2
+src/docs/COVERAGE.md: 2
+src/sheets/README.md: 3
+src/sheets/COVERAGE.md: 5
+AGENTS.md: 0
+EXTENDING.md: 0
+ADDING-A-SERVICE.md: 0

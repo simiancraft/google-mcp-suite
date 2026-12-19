@@ -1,0 +1,27 @@
+{
+  "scope_tags": [
+    "test",
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "f794e930b97c04796e6a07853ca63bf0c8923040",
+  "capture_method": "00439-2026-12-19-guard-drill-f794e93.sh in a scratch checkout of the capture commit (bun 1.4.5).",
+  "content_hash": "sha256:858c575b3549ee69eedb87b3ca196959d1e726d79afdbb6bf8f9628a0b0be6c9"
+}

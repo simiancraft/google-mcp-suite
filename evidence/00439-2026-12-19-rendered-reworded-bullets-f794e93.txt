@@ -1,0 +1,25 @@
+# The two reworded bullets as GitHub renders them
+# head: f794e930b97c04796e6a07853ca63bf0c8923040
+# method: gh api 'repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>' -H 'Accept: application/vnd.github.html'
+# fetched: 2026-12-19T20:33:43Z
+
+## ADOPTING.md: list items holding 'MCP and then some.': 1
+  visible text: MCP and then some. Each service merges two registries: tools transcribed from Google's MCP toolset, and methods transcribed from the REST reference. How many of each a service ships is counted in the README. The suite exposes 308 operations across Gmail (76), Calendar (39), Drive (53), Sheets (82), and Docs (58). Each service's CAPABILITIES.md enumerates its operations with provenance. Built-in connectors document a narrower surface; as of this writing, Anthropic documents its claude.ai Gmail connector as searching, reading, and drafting, but not sending. This suite's Gmail server sends mail, manages filters and labels, and downloads attachments.
+  link: [counted in the README] -> ./README.md#what-it-does
+  link: [308 operations] -> ./README.md#services
+  marker text in the item ('count:' or '<!--'): 0
+
+## README.md: list items holding 'REST plus MCP in one surface.': 1
+  visible text: REST plus MCP in one surface. Each service merges a registry of curated MCP tools with a registry of REST methods. Gmail ships with 76 operations (30 curated MCP tools plus 46 REST methods), Calendar with 39 (8 plus 31), Drive with 53 (13 plus 40), Sheets with 82 (0 plus 82), and Docs with 58 (1 plus 57). The split is explained in MCP, and then some.
+  link: [76 operations] -> ./src/gmail/CAPABILITIES.md
+  link: [39] -> ./src/calendar/CAPABILITIES.md
+  link: [53] -> ./src/drive/CAPABILITIES.md
+  link: [82] -> ./src/sheets/CAPABILITIES.md
+  link: [58] -> ./src/docs/CAPABILITIES.md
+  link: [MCP, and then some] -> #mcp-and-then-some
+  marker text in the item ('count:' or '<!--'): 0
+
+## README.md headings the new and existing links point at
+  #what-it-does: elements with id user-content-what-it-does: 1; heading text: ['What it does']
+  #services: elements with id user-content-services: 1; heading text: ['Services']
+  #mcp-and-then-some: elements with id user-content-mcp-and-then-some: 1; heading text: ['MCP, and then some']

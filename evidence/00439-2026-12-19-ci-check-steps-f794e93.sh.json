@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "f794e930b97c04796e6a07853ca63bf0c8923040",
+  "capture_method": "The script that produced 00439-2026-12-19-ci-check-steps-f794e93.txt; stored so the capture can be re-run.",
+  "content_hash": "sha256:cf75957b67b98137132528eefa6e35db5dce1c137934d16d78ea3647dbe8dbc0"
+}

@@ -1,0 +1,43 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts",
+    "src/docs/tools/registry.ts",
+    "src/docs/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts",
+    "src/gmail/operations.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/drive/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "f794e930b97c04796e6a07853ca63bf0c8923040",
+  "capture_method": "Second run of 00439-2026-12-19-add-operation-drill-f794e93.sh in a scratch checkout of the capture commit (bun 1.4.5, dist built). This is the run the pull request cites; the first run is stored as -01.",
+  "content_hash": "sha256:30437b09afa7dc6064b401ae8ca3d78623aaa59bc573c779583b13048ac2ff6a"
+}

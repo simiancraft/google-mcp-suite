@@ -1,0 +1,268 @@
+# Wide sweep for counts typed by hand
+# head: f794e930b97c04796e6a07853ca63bf0c8923040
+# date: 2026-12-19T20:33:57Z
+# files: 32 tracked Markdown files (CHANGELOG.md and the generated CAPABILITIES.md files left out)
+# method: marked counts removed; fenced code blocks and table rows kept; one line per match: file:line: [match] line text (cut at 200 characters)
+
+ADDING-A-SERVICE.md:22: [one). Check the [current toolset] real one). Check the [current toolset status](./EXTENDING.md).
+ADDING-A-SERVICE.md:23: [no `tools] If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
+ADDING-A-SERVICE.md:26: [both registries] COVERAGE.md leads with why. Sheets merges both registries and pins both
+ADDING-A-SERVICE.md:30: [2. **The REST surface] 2. **The REST surface size**, from the discovery document
+ADDING-A-SERVICE.md:64: [two tables. `tools] - **The operation list**, two tables. `tools/`: every operation on the MCP
+ADDING-A-SERVICE.md:65: [one row] reference, names verbatim, one row per page, with mapping notes. `methods/`:
+ADDING-A-SERVICE.md:151: [both registries] - `src/suite/dispatch.ts` and `src/host/services.ts`: verify that both registries
+ADDING-A-SERVICE.md:170: [1. **Unit**: every operation] 1. **Unit**: every operation already has its colocated stub-client test from
+ADDING-A-SERVICE.md:188: [one entry] for Calendar in #22, Sheets in #29, Docs in #41, and Drive in #44): one entry per operation
+ADDING-A-SERVICE.md:211: [2026: 15 methods] Sheets shipped from this playbook in June 2026: 15 methods-only operations,
+ADDING-A-SERVICE.md:213: [no shipped operation] A1-notation `lib/` helper turned out unnecessary; no shipped operation
+ADDING-A-SERVICE.md:218: [2026 (also methods] Docs shipped June 2026 (also methods-only): a curated `batchUpdate` subset
+ADDING-A-SERVICE.md:219: [one operation] instead of a deferral, one operation per request type (editing trio, then the
+ADDING-A-SERVICE.md:220: [40-type] styling four), with the rest of the 40-type union tracked in #35 and
+ADDING-A-SERVICE.md:225: [2026: all 8 MCP toolset] Drive shipped June 2026: all 8 MCP toolset tools plus 27 REST methods. The
+ADDING-A-SERVICE.md:225: [27 REST methods] Drive shipped June 2026: all 8 MCP toolset tools plus 27 REST methods. The
+ADOPTING.md:44: [two registries] - **MCP and then some.** Each service merges two registries: tools
+ADOPTING.md:56: [no operation] instance at startup via `GOOGLE_MCP_ACCOUNT`; no operation takes an account
+ADOPTING.md:84: [3. **MCP server] 3. **MCP server entries**, named `<service>-<account>` (`gmail-personal`,
+ADOPTING.md:85: [one per service] `calendar-work`), one per service per account, registered at the client's
+ADOPTING.md:87: [8765/<account>/<service] host) a `url` per entry pointing at `http://127.0.0.1:8765/<account>/<service>`.
+ADOPTING.md:183: [4. Register the servers] ### 4. Register the servers
+ADOPTING.md:259: [8765/<account>/<service] roster account at `http://127.0.0.1:8765/<account>/<service>`.
+ADOPTING.md:261: [one name] Moving to HTTP is **one name, one transport**: remove the stdio entry first,
+ADOPTING.md:303: [8765/<account>/<service] Use `<url>` = `http://127.0.0.1:8765/<account>/<service>`. Register each
+ADOPTING.md:325: [8765/<account>/<service] "url": "http://127.0.0.1:8765/<account>/<service>",
+ADOPTING.md:418: [both surfaces] Ask the human to uninstall it, or to choose; do not run both surfaces for
+ADOPTING.md:439: [One server] connector. One server per service per account; identity is fixed at startup,
+ADOPTING.md:462: [2. The tools] 2. The tools resolve, and identity matches: call a read-only operation on
+ADOPTING.md:475: [3. The superseded surfaces] 3. The superseded surfaces are gone. Claude Code: in a fresh session, no
+ADOPTING.md:477: [no tools] Google plugins expose no tools. Gemini CLI: the Workspace extension is
+ADOPTING.md:502: [3. **Remove the server] 3. **Remove the server entries**, every name matching `<service>-<account>`
+AGENTS.md:3: [one version; each service] A single package of **Google MCP servers**: one thin [Model Context Protocol](https://modelcontextprotocol.io/) server per Google service, each authorized per account, all sharing one auth implementat
+AGENTS.md:21: [one folder per tool] │   ├── tools/             # MCP-sourced ops; registry.ts + one folder per tool
+AGENTS.md:30: [no service] ├── host/        # google-mcp-host: every service, every account, one Streamable HTTP process, plus the opt-in setup page (host/setup/); knows the services, no service imports it; see src/host/README.
+AGENTS.md:43: [two primitives, `operation] - **Thin servers, folder-per-operation.** Each operation is a folder with three files: `schema.ts` (a single `schema: { input, output }` zod object, composing `entities/`), `handler.ts` (the work; a s
+AGENTS.md:44: [both operations] - **Tools vs methods, both operations.** `tools/` mirrors Google's MCP toolset reference; `methods/` covers the broader REST reference (operations the toolset omits). Identical construction; both use 
+AGENTS.md:44: [both use `operation] - **Tools vs methods, both operations.** `tools/` mirrors Google's MCP toolset reference; `methods/` covers the broader REST reference (operations the toolset omits). Identical construction; both use 
+AGENTS.md:44: [both registries] - **Tools vs methods, both operations.** `tools/` mirrors Google's MCP toolset reference; `methods/` covers the broader REST reference (operations the toolset omits). Identical construction; both use 
+AGENTS.md:46: [no service] - **Provisioning and auth health live in `doctor`.** `src/doctor` is a peer micro-CLI (bin `google-mcp-doctor`) for setup, authorization, and health checks; it **knows the services but no service impo
+AGENTS.md:47: [both mandatory for every operation] - **Tests: stub-client units, then pairwise live verification.** Two layers, both mandatory for every operation. (1) A colocated `handler.test.ts` drives the handler with a hand-rolled stub client (ne
+CONTRIBUTING.md:3: [one server] Thanks for considering a contribution. This is a single Bun package of Google MCP servers (one server per Google service, sharing one auth implementation); it is small and opinionated, the bar for mer
+CONTRIBUTING.md:23: [two MCP primitives (`operation] - `src/lib`: the two MCP primitives (`operation` + `server`).
+CONTRIBUTING.md:24: [one thin MCP server] - `src/<service>`: one thin MCP server per Google service. `src/gmail` is the reference (canary) implementation; new services mirror its shape.
+EXTENDING.md:23: [one folder per service] <svc>/        # one folder per service (gmail, calendar, ...)
+EXTENDING.md:57: [2. **Make the folder** `tools] 2. **Make the folder** `tools/<tool_name>/` (snake_case, exactly the wire name).
+EXTENDING.md:64: [no-op] no-op). The wire schema carries `additionalProperties: false` on every
+EXTENDING.md:89: [7. **Register** it in `tools] 7. **Register** it in `tools/registry.ts`.
+EXTENDING.md:90: [8. **Update the surface] 8. **Update the surface pins and regenerate the doc.** `operations.test.ts`
+EXTENDING.md:112: [both are `operation] operations the MCP toolset omits. Identical construction; both are `operation()`
+EXTENDING.md:113: [both into one wire surface] definitions. The server merges both into one wire surface (via
+EXTENDING.md:126: [one key] of the split, a tool and a method colliding on one key, fails loudly rather than
+EXTENDING.md:133: [no Tool] that page URL becomes the definition's `source`, and the annotations follow the rubric below, since REST pages publish no Tool
+EXTENDING.md:154: [one place both names] `update_event`. Calendar's `acl` resource is the one place both names
+EXTENDING.md:155: [both REST methods] appear side by side, because it is the one resource where both REST methods
+EXTENDING.md:157: [both, the PUT method] Elsewhere, where a resource offers both, the PUT method is skipped and the
+EXTENDING.md:191: [four); methods] verbatim** (each page publishes all four); methods follow the rubric those
+EXTENDING.md:318: [2. Add the service] 2. Add the service's scopes to the shared `SCOPES` union in `src/auth/config.ts`
+EXTENDING.md:320: [3. `service] 3. `service.ts`: export `const service: ServiceDefinition<Client> = {
+EXTENDING.md:347: [both registries] `src/host/services.ts`; drift tests tie both registries to the published
+EXTENDING.md:358: [4. Stamp tools] 4. Stamp tools (above), one per page on the service's MCP reference (or, where
+NOTICE.md:9: [no Google-issued keys] You bring your own Google Cloud OAuth application and credentials; this project ships no Google-issued keys, secrets, or proprietary data. Your use of Google's APIs through these servers is subject to
+PROVISIONING.md:13: [two independent surfaces] There are **two independent surfaces** in Google Cloud, in different menus, and you
+PROVISIONING.md:24: [both, for every service] `403 ... has not been used in project`. You need both, for every service.
+PROVISIONING.md:118: [1. **APIs & Services] 1. **APIs & Services > Credentials** (new: *Google Auth Platform > Clients*),
+PROVISIONING.md:121: [3. Application type] 3. Application type: **Desktop app**. Name it anything (e.g. `google-mcp`).
+PROVISIONING.md:159: [100+ row] 2. Click **Add or remove scopes**. This opens a side panel with a 100+ row table
+PROVISIONING.md:284: [6: register the MCP server] ## Phase 6: register the MCP server
+PROVISIONING.md:286: [One server] One server instance per account, each pinned via `GOOGLE_MCP_ACCOUNT`. The
+README.md:16: [one per service] <strong>Google Workspace MCP servers you can read in an afternoon, one per service.</strong><br />
+README.md:17: [one server] The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service pe
+README.md:17: [five Google services] The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service pe
+README.md:17: [one. Every operation] The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service pe
+README.md:46: [1. An **operation] 1. An **operation** is a folder of `schema.ts` + `handler.ts` + `index.ts` + `handler.test.ts`, conforming to one `operation()` shape.
+README.md:46: [one `operation] 1. An **operation** is a folder of `schema.ts` + `handler.ts` + `index.ts` + `handler.test.ts`, conforming to one `operation()` shape.
+README.md:47: [2. A **server] 2. A **server function**, `server(...)`, wires those operations into a running MCP server.
+README.md:49: [one operation] That is the whole surface. Read one operation folder and you understand all of them.
+README.md:51: [one surface] - **REST plus MCP in one surface.** Each service merges a registry of curated MCP tools with a registry of REST methods. Gmail ships with [ operations](./src/gmail/CAPABILITIES.md) ( curated MCP tools
+README.md:67: [9 Calendar tools] This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an acco
+README.md:72: [one `Operation] The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where e
+README.md:72: [one merged wire surface] The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where e
+README.md:72: [both registries] The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where e
+README.md:72: [two sourced surfaces] The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where e
+README.md:92: [one instance per service] Then point your MCP client at the servers, one instance per service per account:
+README.md:135: [one client. Each stdio entry] Stdio is fine for one client. Each stdio entry above is a process per client
+README.md:144: [8765/<account>/<service] google-mcp-host                     # http://127.0.0.1:8765/<account>/<service>
+README.md:156: [one name] Remove each old stdio entry before registering its URL: one name, one transport.
+README.md:177: [no single-account tool] Then ask your agent for something no single-account tool can do:
+README.md:186: [two MCP primitives: operation] lib/       # the two MCP primitives: operation() + server()
+README.md:200: [two primitives: `operation] - **`src/lib`** owns the protocol with two primitives: `operation()` (a typed definition every operation conforms to) and `server()` (turns a service's definition into a running stdio MCP server; `cre
+README.md:202: [one process, every service] - **`src/host`** is the shared Streamable HTTP host: one process, every service, every account, one session per client. It knows the services the same way doctor does. See [its README](./src/host/READ
+README.md:209: [three instances of a service] - **Identity by instance.** A running server is bound to one account via the `GOOGLE_MCP_ACCOUNT` environment variable. To command three accounts, you run three instances of a service, each with a dif
+README.md:218: [4. Run a service] 4. Run a service with `GOOGLE_MCP_ACCOUNT=<account>` to act as that account.
+add-chat-service.md:5: [59 operations] Ship 59 operations (14 hosted names with explicit user OAuth limits and 45 REST methods) on the account-bound Chat bin, suite, and host. Require green checks, a passing doctor probe per authorized acc
+add-chat-service.md:5: [14 hosted names] Ship 59 operations (14 hosted names with explicit user OAuth limits and 45 REST methods) on the account-bound Chat bin, suite, and host. Require green checks, a passing doctor probe per authorized acc
+add-chat-service.md:5: [45 REST methods] Ship 59 operations (14 hosted names with explicit user OAuth limits and 45 REST methods) on the account-bound Chat bin, suite, and host. Require green checks, a passing doctor probe per authorized acc
+add-chat-service.md:13: [5. **Hostile surfaces] 5. **Hostile surfaces.** Keep binary transfers separate from metadata. Bound inline custom emoji payloads per CustomEmojiPayload (under 256 KB, square 64 to 500 pixels). Reject import mode, admin acce
+add-chat-service.md:18: [14, rows] Surveyed 2026-12-18. [Hosted index](https://developers.google.com/workspace/chat/api/reference/mcp) compared by distinct tools_list link basename against the rows below and their Tool headings. Index 
+add-chat-service.md:18: [20261215 has 64 distinct method] Surveyed 2026-12-18. [Hosted index](https://developers.google.com/workspace/chat/api/reference/mcp) compared by distinct tools_list link basename against the rows below and their Tool headings. Index 
+add-chat-service.md:24: [8601 strings. Keep full names] Inputs are strings unless marked, ! required, [] array, b boolean. P(default,max) expands to optional integer pageSize and optional string pageToken. conversationId = spaces/{space}, threadId = spaces
+add-chat-service.md:29: [1010|M + S for names] |[search_messages](https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_messages)|searchParameters!:SearchParameters, P(25,100)|{messages:ChatMessage[], nextPageToken}|1010
+add-chat-service.md:59: [one conversation, sender.name] * [Message search](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/search) is user POST with parent=spaces/- only, no administrator privilege. Put filter, Markdown m
+add-chat-service.md:62: [20 unique. Name] * [Setup](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/setup) with space.spaceType and memberships[].member={name:users/{email},type:HUMAN}, excluding caller, at most 20 u
+add-chat-service.md:67: [20 rows] * [Markdown](https://developers.google.com/workspace/chat/format-messages) includes bold, italic, strike, code, lists, quotes, links, and pipe tables (20 rows including header by 10 columns, single-li
+add-chat-service.md:67: [no images, unique nonempty name] * [Markdown](https://developers.google.com/workspace/chat/format-messages) includes bold, italic, strike, code, lists, quotes, links, and pipe tables (20 rows including header by 10 columns, single-li
+add-chat-service.md:79: [both space read methods] Inspected [@googleapis/chat 51.7.0 tarball](https://registry.npmjs.org/@googleapis/chat/-/chat-51.7.0.tgz), [build/v1.d.ts](https://unpkg.com/@googleapis/chat@51.7.0/build/v1.d.ts) in chat_v1. Resourc
+add-chat-service.md:79: [both thread read methods] Inspected [@googleapis/chat 51.7.0 tarball](https://registry.npmjs.org/@googleapis/chat/-/chat-51.7.0.tgz), [build/v1.d.ts](https://unpkg.com/@googleapis/chat@51.7.0/build/v1.d.ts) in chat_v1. Resourc
+add-chat-service.md:81: [4 rows] **Conservative subtraction by complete hosted contract** (4 rows, 5 distinct IDs including the mandatory role lookup):
+add-chat-service.md:93: [one folder and wire name] Each row is one folder and wire name. Tools retain MCP input names and all four page hints verbatim. Methods retain REST parameter and body field names, types, flags, enums, and response vocabulary fr
+add-chat-service.md:93: [four page hints verbatim. Methods] Each row is one folder and wire name. Tools retain MCP input names and all four page hints verbatim. Methods retain REST parameter and body field names, types, flags, enums, and response vocabulary fr
+add-chat-service.md:98: [0110 | name] | [chat.customEmojis.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/delete) | `delete_custom_emoji` | 0110 | name | none → Empty |
+add-chat-service.md:99: [1010 | name] | [chat.customEmojis.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/customEmojis/get) | `get_custom_emoji` | 1010 | name | none → CustomEmoji |
+add-chat-service.md:102: [0110 | name] | [chat.spaces.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/delete) | `delete_space` | 0110 | name, useAdminAccess | none → Empty |
+add-chat-service.md:103: [1010 | name] | [chat.spaces.findDirectMessage](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/findDirectMessage) | `find_direct_message_space` | 1010 | name | none → Space |
+add-chat-service.md:105: [1010 | name] | [chat.spaces.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/get) | `get_space` | 1010 | name, useAdminAccess | none → Space |
+add-chat-service.md:108: [0110 | name] | [chat.spaces.members.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/delete) | `delete_space_membership` | 0110 | name, useAdminAccess | none → Membership |
+add-chat-service.md:110: [0110 | name] | [chat.spaces.messagePins.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messagePins/delete) | `delete_message_pin` | 0110 | name | none → Empty |
+add-chat-service.md:113: [0110 | force, name] | [chat.spaces.messages.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/delete) | `delete_space_message` | 0110 | force, name | none → Empty |
+add-chat-service.md:114: [1010 | markupSyntax, name] | [chat.spaces.messages.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/get) | `get_space_message` | 1010 | markupSyntax, name | none → Message |
+add-chat-service.md:115: [0010 | allowMissing, name] | [chat.spaces.messages.patch](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages/patch) | `update_space_message` | 0010 | allowMissing, name, updateMask | Message → Me
+add-chat-service.md:116: [0110 | name] | [chat.spaces.messages.reactions.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.reactions/delete) | `delete_message_reaction` | 0110 | name | none → Empty 
+add-chat-service.md:119: [0010 | name] | [chat.spaces.patch](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/patch) | `update_space` | 0010 | name, updateMask, useAdminAccess | Space → Space |
+add-chat-service.md:122: [1010 | name] | [chat.spaces.spaceEvents.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.spaceEvents/get) | `get_space_event` | 1010 | name | none → SpaceEvent |
+add-chat-service.md:124: [1010 | name] | [chat.users.availability.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/get) | `get_user_availability` | 1010 | name | none → Availability |
+add-chat-service.md:125: [0010 | name] | [chat.users.availability.markAsActive](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsActive) | `mark_user_as_active` | 0010 | name | MarkAsActiveRequest
+add-chat-service.md:126: [0010 | name] | [chat.users.availability.markAsAway](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsAway) | `mark_user_as_away` | 0010 | name | MarkAsAwayRequest → Avail
+add-chat-service.md:127: [0010 | name] | [chat.users.availability.markAsDoNotDisturb](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/markAsDoNotDisturb) | `mark_user_as_do_not_disturb` | 0010 | name |
+add-chat-service.md:128: [0010 | name] | [chat.users.availability.patch](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.availability/patch) | `update_user_availability` | 0010 | name, updateMask | Availability → A
+add-chat-service.md:130: [0110 | name] | [chat.users.sections.delete](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/delete) | `delete_user_section` | 0110 | name | none → Empty |
+add-chat-service.md:132: [0010 | name] | [chat.users.sections.items.move](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections.items/move) | `move_section_item` | 0010 | name | MoveSectionItemRequest → MoveSect
+add-chat-service.md:134: [0010 | name] | [chat.users.sections.patch](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/patch) | `update_user_section` | 0010 | name, updateMask | GoogleChatV1Section → GoogleC
+add-chat-service.md:135: [0010 | name] | [chat.users.sections.position](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.sections/position) | `position_user_section` | 0010 | name | PositionSectionRequest → Position
+add-chat-service.md:136: [1010 | name] | [chat.users.spaces.getSpaceReadState](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces/getSpaceReadState) | `get_space_read_state` | 1010 | name | none → SpaceReadStat
+add-chat-service.md:137: [1010 | name] | [chat.users.spaces.spaceNotificationSetting.get](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.spaceNotificationSetting/get) | `get_space_notification_setting` | 10
+add-chat-service.md:138: [0010 | name] | [chat.users.spaces.spaceNotificationSetting.patch](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.spaceNotificationSetting/patch) | `update_space_notification_settin
+add-chat-service.md:139: [1010 | name] | [chat.users.spaces.threads.getThreadReadState](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.threads/getThreadReadState) | `get_thread_read_state` | 1010 | name | n
+add-chat-service.md:140: [0010 | name] | [chat.users.spaces.threads.updateThreadReadState](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces.threads/updateThreadReadState) | `update_thread_read_state` | 0010 |
+add-chat-service.md:141: [0010 | name] | [chat.users.spaces.updateSpaceReadState](https://developers.google.com/workspace/chat/api/reference/rest/v1/users.spaces/updateSpaceReadState) | `update_space_read_state` | 0010 | name, updateMask |
+add-chat-service.md:156: [45 table rows] Recursively collect every resources.*.methods.*.id into D. Compare lowercased IDs without chat. to generated Params$Resource paths with dollar separators converted to dots. Of 64 IDs (drift 0), 59 mat
+add-chat-service.md:159: [four lists total 64 entries] - D minus (T union M union X union F) and the reverse difference are both empty. The four lists total 64 entries and 64 distinct IDs, with no overlap.
+add-chat-service.md:161: [two tables above. Keep tool] For #152, carve one point per folder or two for a few on the same resource. Folder names are exactly the two tables above. Keep tool ownership with [#171](https://github.com/simiancraft/google-mcp-sui
+add-chat-service.md:205: [zero tools] 2. #170 adds @googleapis/chat, lockfile, planned scopes, refresh hooks, typed ServiceDefinition, merged empty registries, stdio bootstrap, and capabilities generator. Require scope drift tests, clean 
+add-chat-service.md:207: [4. After all operations] 4. After all operations, register the google-mcp-chat bin, suite dispatch, host service, and doctor implemented flag together. Mock spaces.list({pageSize: 1}) in services.probe.test.ts. Require bin pa
+add-chat-service.md:207: [1}) in services] 4. After all operations, register the google-mcp-chat bin, suite dispatch, host service, and doctor implemented flag together. Mock spaces.list({pageSize: 1}) in services.probe.test.ts. Require bin pa
+add-chat-service.md:207: [59 tools] 4. After all operations, register the google-mcp-chat bin, suite dispatch, host service, and doctor implemented flag together. Mock spaces.list({pageSize: 1}) in services.probe.test.ts. Require bin pa
+add-chat-service.md:208: [3 documents the finished surface] 5. Phase 3 documents the finished surface after registration. Require the docs checklist, working links, pinned served instructions, and clean capability regeneration.
+add-photos-service.md:7: [four operations] inline or to disk. Each `photos-*` instance serves four operations through
+add-photos-service.md:10: [four operations] adoption and coverage docs, and a live matrix for all four operations.
+add-photos-service.md:119: [No Photos toolset] | No Photos toolset found in the [Google MCP catalog](https://developers.google.com/workspace/guides/mcp-server-tools) or Picker reference | Zero tools. Omit the folder. Any future tools retain Google
+add-photos-service.md:119: [Zero tools] | No Photos toolset found in the [Google MCP catalog](https://developers.google.com/workspace/guides/mcp-server-tools) or Picker reference | Zero tools. Omit the folder. Any future tools retain Google
+add-photos-service.md:143: [No public deletion method] after downloads. No public deletion method in #97. #232 records exclusions
+add-photos-service.md:183: [one REST Method] | #221 feat(photos) scaffold | Stage grant, tests, provisioning, and doctor attribution with implemented false. Verify fake account isolation, authenticated request client, `mergeOperations(methods)`,
+add-photos-service.md:183: [zero listed operations] | #221 feat(photos) scaffold | Stage grant, tests, provisioning, and doctor attribution with implemented false. Verify fake account isolation, authenticated request client, `mergeOperations(methods)`,
+add-photos-service.md:184: [two names] | #223 feat(photos) sessions | Add binder and `pinOperationSurface` with first operations. Pin two names, sources, and hint sets. Test pending, ready, and error responses. |
+add-photos-service.md:185: [no search arguments. Extend surface] | #225 feat(photos) listing | Test pagination, absent metadata, premature list, and no search arguments. Extend surface pins. |
+add-photos-service.md:195: [four methods] Pin four methods, zero MCP transcriptions, sources, and all hints.
+add-slides-service.md:5: [five operations] Serve five operations per account over stdio and HTTP, with a green
+add-slides-service.md:7: [five Slides v1 methods] coverage docs, and a completed live matrix. Cover all five Slides v1 methods.
+add-slides-service.md:61: [No Slides v1 method] No Slides v1 method is deferred. The four MCP mappings need no duplicate
+add-slides-service.md:106: [zero tools] | #160 dependency, scope, planned doctor entry, and empty service | Mock account binding, check drift, build, and list zero tools over stdio |
+add-slides-service.md:118: [100% coverage, and five operations] - [ ] Verify offline tests, 100% coverage, and five operations on the wire.
+add-tasks-service.md:5: [16 operations] Serve 16 operations per account (17 with proven restoration) through
+add-tasks-service.md:7: [14 REST methods] tools and 14 REST methods. Require green `bun run check`, a passing doctor
+add-tasks-service.md:80: [five additional methods] EXTENDING.md hints for the five additional methods. Distinguish task lists
+add-tasks-service.md:135: [100% coverage. Each registry] Every commit requires green `bun run check` at 100% coverage. Each registry
+add-tasks-service.md:155: [9. #353 service] 9. #353 service docs, tested instructions, icon, metadata, and suite
+llms-install.md:4: [one stdio server] Sheets, and Docs, one stdio server per service per Google account. Identity is
+llms-install.md:43: [One instance per service] One instance per service per account, named `<service>-<account>`:
+llms-install.md:65: [one process, every service] instead (one process, every service, every account) and register each
+llms-install.md:66: [8765/<account>/<service] `<service>-<account>` name by URL: `http://127.0.0.1:8765/<account>/<service>`
+llms-install.md:86: [one read-only tool] call one read-only tool per service (Gmail `list_labels`, Calendar
+src/calendar/COVERAGE.md:4: [Two reference surfaces] Two reference surfaces: the **MCP toolset** (Google's curated tool list,
+src/calendar/COVERAGE.md:12: [nine tools] The registry implements  of the nine tools on the MCP reference (`tools/`). Each
+src/calendar/COVERAGE.md:77: [six validated REST names] `eventType` is absent and retain the six validated REST names for existing
+src/calendar/COVERAGE.md:78: [no filter requests] callers. An empty effective filter or no filter requests regular, out-of-office,
+src/calendar/COVERAGE.md:114: [no respond method] - REST has no respond method. `respond_to_event` rewrites the account's own
+src/calendar/COVERAGE.md:207: [one place both names] toolset owns `update_event`. The `acl` resource is the one place both names
+src/calendar/COVERAGE.md:208: [both REST methods] appear side by side, because it is the one resource where both REST methods
+src/calendar/COVERAGE.md:260: [Six tools] Six tools and six methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
+src/calendar/COVERAGE.md:260: [six methods] Six tools and six methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
+src/calendar/README.md:118: [four watches are the surface] Those same three sharing writes and the four watches are the surface's only
+src/calendar/README.md:136: [one folder per tool] tools/          # MCP-sourced ops; registry.ts + one folder per tool
+src/chat/COVERAGE.md:12: [Both tools] Both tools address only the calling account (`users/me`) and write only
+src/chat/COVERAGE.md:27: [two requests] between the two requests stays unread.
+src/chat/COVERAGE.md:60: [no method] - Chat has no method that names the caller, so each call with valid options
+src/docs/COVERAGE.md:30: [Three methods] Three methods use `documents.get` to read document content, comments, or suggestion threads.
+src/docs/COVERAGE.md:32: [one `documents.batchUpdate` request] one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
+src/docs/COVERAGE.md:34: [53 request] The Discovery `Request` schema (revision 20261217) is a union of 53 request
+src/docs/COVERAGE.md:35: [one method] types. All 53 ship, each as exactly one method named for its request in
+src/docs/COVERAGE.md:37: [five comment requests] includes the five comment requests (`insertComment`, `addCommentReply`,
+src/docs/COVERAGE.md:96: [no-op] or removal is a no-op, and the update masks are derived from the provided
+src/docs/COVERAGE.md:205: [No batch request] for reading only. No batch request sets tab stops (issue #251).
+src/docs/README.md:104: [one field and name] of the update mask. Set or reset at least one field and name each field only once.
+src/docs/README.md:144: [both registries] [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from both registries with
+src/docs/README.md:180: [one folder per method] methods/        # REST-sourced ops; registry.ts + one folder per method
+src/drive/COVERAGE.md:49: [no method] lists no method to submit a new request. [`permissions.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions/create)
+src/drive/COVERAGE.md:53: [no Chat space resource name] exposes no Chat space resource name. The output schema accepts it, and the
+src/drive/COVERAGE.md:54: [eight fields. The tool] field mask requests the other eight fields. The tool returns `pendingOwner`
+src/drive/COVERAGE.md:67: [no relevance key] because REST has no relevance key to guarantee hosted ranking.
+src/drive/COVERAGE.md:237: [Both methods] Both methods accept `driveId` for one shared drive's feed. Three
+src/drive/COVERAGE.md:261: [three operations] What the caller does around those three operations:
+src/drive/COVERAGE.md:328: [no trash method] - v3 has no trash method (trashing is `files.update {trashed}`), so the
+src/drive/COVERAGE.md:377: [15 tool] and `create_file`. The original 15 tool fields remain, including deprecated
+src/drive/COVERAGE.md:378: [three existing method] `canAddChildren`. The tool mask now requests three existing method fields
+src/drive/README.md:67: [one folder per tool] tools/          # Google's MCP toolset reference; registry.ts + one folder per tool
+src/drive/README.md:109: [one week, but the server] Drive keeps an upload session for one week, but the server neither returns
+src/drive/README.md:138: [one the server] one the server wrote), `mimeType` (the format requested), and `size` (the
+src/gmail/COVERAGE.md:4: [Two reference surfaces] Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
+src/gmail/COVERAGE.md:49: [no color-name] requires two six-digit hex strings because REST has no color-name resolver.
+src/gmail/COVERAGE.md:60: [Eleven names] Eleven names shipped as REST methods until Google published a GA tool page
+src/gmail/COVERAGE.md:112: [Both project the tool] and `pageToken` is the offset of the next filter. Both project the tool
+src/gmail/COVERAGE.md:117: [four trash tools] The four trash tools take the same ID as before and return `{}`; their GA
+src/gmail/COVERAGE.md:150: [nine account-settings methods] All nine account-settings methods accept the existing `gmail.settings.basic`
+src/gmail/COVERAGE.md:167: [five identity and access methods] The five identity and access methods (issue #6) accept the existing
+src/gmail/COVERAGE.md:190: [five methods] forwarding or sending email. All five methods have stub-client tests and were
+src/gmail/COVERAGE.md:196: [twenty specialized methods] The twenty specialized methods (issue #5) accept already-held scopes; no
+src/gmail/COVERAGE.md:274: [no administrator-only or service] eligibility; the description has no administrator-only or service-account-only
+src/gmail/COVERAGE.md:310: [four tool] matches all four tool hints and the input formats. METADATA_ONLY excludes
+src/gmail/COVERAGE.md:352: [No draft operation] Date header for the same reasons as messages below. No draft operation requests
+src/gmail/COVERAGE.md:382: [two extra requests] is read, so a read costs at most two extra requests. A stored body over 25 MiB
+src/gmail/COVERAGE.md:408: [no text of a type] stored body either. When no text of a type is free of the disposition, the
+src/gmail/COVERAGE.md:409: [three tools] three tools read the first stored body of that type inside a part that carries
+src/gmail/COVERAGE.md:426: [5322: quoted names] Address headers are parsed with `addressparser` (RFC 5322: quoted names,
+src/gmail/COVERAGE.md:433: [four tools] are structured `EmailAddress` or, on the four tools above, address strings. Inbound parsing and outbound assembly are
+src/gmail/COVERAGE.md:526: [both require delegated service] Neither is shipped because both require delegated service accounts. The issue's
+src/gmail/COVERAGE.md:528: [no verify entry] resource's Methods section has no verify entry.
+src/gmail/README.md:42: [both sensitive label tools] both sensitive label tools, CSE key disabling, `send_draft`,
+src/gmail/README.md:78: [one folder per tool] tools/          # MCP-sourced ops; registry.ts + one folder per tool
+src/host/README.md:20: [no service] Host knows the services; no service imports host. Its repository dependencies
+src/host/README.md:53: [8765/<account>/<service] Sessions live at `http://127.0.0.1:8765/<account>/<service>`. Accounts come
+src/host/README.md:175: [8765/<account>/<service] `http://127.0.0.1:8765/<account>/<service>` with the token from `host-token`.
+src/host/README.md:180: [0700), or set the service] (`chown 1000:1000`, mode 0700), or set the service's `user:` to its owner.
+src/host/README.md:302: [one name] Moving to the host is **one name, one transport**. Remove each old stdio
+src/host/README.md:315: [8765/<account>/<service] Use `<url>` = `http://127.0.0.1:8765/<account>/<service>` and the token from
+src/host/README.md:334: [8765/<account>/<service] url = "http://127.0.0.1:8765/<account>/<service>"
+src/host/README.md:358: [8765/<account>/<service] "url": "http://127.0.0.1:8765/<account>/<service>",
+src/host/README.md:429: [one DELETE per server] its sessions on exit (one DELETE per server entry); Claude Code's
+src/sheets/COVERAGE.md:42: [74 request] are a curated subset of `spreadsheets.batchUpdate`'s 74 request types.
+src/sheets/COVERAGE.md:43: [one purpose-named operation] Each is one purpose-named operation wrapping exactly one request, cited
+src/sheets/COVERAGE.md:43: [one request] Each is one purpose-named operation wrapping exactly one request, cited
+src/sheets/COVERAGE.md:45: [one operation] split into more than one operation where the halves' annotations differ, the
+src/sheets/COVERAGE.md:148: [six operations] and overwrites its destination, so those six operations are destructive.
+src/sheets/COVERAGE.md:270: [74 request] body is a union of 74 request types (sheet management, formatting, charts,
+src/sheets/COVERAGE.md:311: [no row] - **Grid data beyond the bounded cell readout**: a grid read carries no row or
+src/sheets/COVERAGE.md:317: [nine GA tools] This server ships  of the nine GA tools below. The baseline is the
+src/sheets/COVERAGE.md:327: [one call, including requests] in one call, including requests outside the curated subset. Splitting it into
+src/sheets/COVERAGE.md:330: [7,"dimension":"ROWS] For example, let `r` be `{"sheetId":7,"dimension":"ROWS","startIndex":2,"endIndex":4}`.
+src/sheets/COVERAGE.md:331: [three calls insert two rows] These three calls insert two rows before row 3 in spreadsheet `s` (zero-based
+src/sheets/COVERAGE.md:336: [7, dimension: "ROWS] - GA `insert_dimension` takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFro
+src/sheets/COVERAGE.md:356: [three GA names] The other three GA names are new. In particular, `copy_sheet` stays available
+src/sheets/COVERAGE.md:373: [No raw method] | [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `insert_dimension` and `delete_dimension` | 
+src/sheets/COVERAGE.md:375: [No dedicated method] | [`update_formulas`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas) | F F F T | No dedicated method. Compare `update_values` with `USER_ENTERED` | F F T 
+src/sheets/COVERAGE.md:385: [both surfaces] data again on repetition, so both surfaces mark them non-idempotent.
+src/sheets/README.md:81: [one folder per tool] tools/          # MCP-sourced ops; registry.ts + one folder per tool
+src/sheets/README.md:82: [one folder per method] methods/        # REST-sourced ops; registry.ts + one folder per method
+src/slides/COVERAGE.md:23: [one call per request] Splitting a batch into one call per request would lose both guarantees, and
+src/slides/COVERAGE.md:46: [50 request] 2026-12-19, the tool page describes 50 request kinds and the v1 discovery
+src/slides/COVERAGE.md:60: [one tool] no purpose-named edit, so one tool reaches every request kind and none is
+src/slides/COVERAGE.md:62: [one by the tool] a deleting one by the tool name or its hints; it must read the requests.
+src/slides/COVERAGE.md:75: [One wire name] - Do not alias the tool or dispatch by argument shape. One wire name maps to
+src/slides/COVERAGE.md:82: [No service] Annotations, transcribed verbatim. No service ships a raw batch method, so
+src/slides/COVERAGE.md:83: [one request] the other rows apply the [suite rubric](../../EXTENDING.md) to one request
