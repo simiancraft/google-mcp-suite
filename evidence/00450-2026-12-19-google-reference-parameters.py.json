@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "4a9d0c989d6320c8b41bc05dd8dfe6802a330133",
+  "capture_method": "the script that produced 00450-2026-12-19-google-reference-parameters-4a9d0c9.txt",
+  "content_hash": "sha256:9ffa8fb77ed3890ba94826c599b7eb94eb5a539fbc71304453f41d6c49e329b2"
+}

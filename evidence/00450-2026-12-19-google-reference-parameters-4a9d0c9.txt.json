@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "4a9d0c989d6320c8b41bc05dd8dfe6802a330133",
+  "capture_method": "curl of https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest and of the calendarList/watch and settings/watch reference pages (?hl=en), then python3 00450-2026-12-19-google-reference-parameters.py <fetched files> <checkout>: parameters per watch and stop method, the Parameters section text per page, and the source URL registered for each operation",
+  "content_hash": "sha256:d7ea6bf452d8c0359b58fbf26becc759ce121b7ba731f2de69e62a008298a4c6"
+}

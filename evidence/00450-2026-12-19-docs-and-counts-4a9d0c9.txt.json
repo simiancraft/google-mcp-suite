@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "docs",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/operations.test.ts",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/instructions.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/calendar/methods/watch_calendar_entries/",
+    "src/calendar/methods/watch_settings/"
+  ],
+  "capture_commit": "4a9d0c989d6320c8b41bc05dd8dfe6802a330133",
+  "capture_method": "in the same clean checkout, 00450-2026-12-19-docs-and-counts.sh <checkout>: bun run capabilities; git status; bun run typecheck; bun test of the two new handler test folders; bun test src/calendar; bun test src/suite/counts.test.ts src/calendar/operations.test.ts; grep counts of CAPABILITIES rows and of the counts stated in the documentation; the Deferred section as it stands on origin/main",
+  "content_hash": "sha256:2703e33bec6653c592b1d14b0bf75fd46b07ffbff2852f686dcdb444eccd608b"
+}

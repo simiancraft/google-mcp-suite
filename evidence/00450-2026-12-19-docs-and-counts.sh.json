@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/calendar/"
+  ],
+  "capture_commit": "4a9d0c989d6320c8b41bc05dd8dfe6802a330133",
+  "capture_method": "the script that produced 00450-2026-12-19-docs-and-counts-4a9d0c9.txt",
+  "content_hash": "sha256:1734581048496ed40a62c21fdc2a99886a1b07e2c9dc89b2d53a0dafb23968a1"
+}

@@ -1,0 +1,122 @@
+# commit: 4a9d0c989d6320c8b41bc05dd8dfe6802a330133
+# date: 2026-12-19T16:28:51Z; bun 1.4.4
+
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (13 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (82 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+
+$ git status --porcelain --untracked-files=no | wc -l   # tracked changes after regenerating
+0
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test src/calendar/methods/watch_calendar_entries src/calendar/methods/watch_settings
+bun test v1.4.4 (38afee6c8)
+
+ 10 pass
+ 0 fail
+ 25 expect() calls
+Ran 10 tests across 2 files. [24.00ms]
+[exit 0]
+
+$ bun test src/calendar
+bun test v1.4.4 (38afee6c8)
+
+ 310 pass
+ 0 fail
+ 1094 expect() calls
+Ran 310 tests across 51 files. [179.00ms]
+[exit 0]
+
+$ bun test src/suite/counts.test.ts src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 19 pass
+ 0 fail
+ 477 expect() calls
+Ran 19 tests across 2 files. [121.00ms]
+[exit 0]
+
+$ grep -c "^| \[" src/calendar/CAPABILITIES.md   # rows in the Calendar operations table
+39
+[exit 0]
+
+$ grep -c "REST Method" src/calendar/CAPABILITIES.md; grep -c "MCP Tool" src/calendar/CAPABILITIES.md   # methods, then tools
+31
+8
+[exit 0]
+
+$ for s in gmail calendar drive sheets docs; do printf "%s %s\n" $s $(grep -c "^| \[" src/$s/CAPABILITIES.md); done | awk "{print; n+=\$2} END{print \"sum\", n}"   # operation rows per service
+gmail 76
+calendar 39
+drive 53
+sheets 82
+docs 58
+sum 308
+[exit 0]
+
+$ grep -n -o -E "(308|306) (self-describing )?operations|\[39\]|\(39\)|39 operations|37 operations|8 plus (29|31)|adds (29|31) REST methods|REST reference \(.methods/., [0-9]+\)" README.md ADOPTING.md src/calendar/README.md src/calendar/COVERAGE.md src/calendar/CAPABILITIES.md
+README.md:17:308 self-describing operations
+README.md:33:308 operations
+README.md:51:[39]
+README.md:51:8 plus 31
+README.md:67:adds 31 REST methods
+README.md:242:39 operations
+ADOPTING.md:46:308 operations
+ADOPTING.md:47:(39)
+src/calendar/README.md:11:39 operations
+src/calendar/COVERAGE.md:156:REST reference (`methods/`, 31)
+src/calendar/CAPABILITIES.md:5:39 operations
+[exit 0]
+
+$ grep -n "watch_calendar_entries\|watch_settings" src/calendar/methods/registry.ts src/calendar/operations.test.ts
+src/calendar/methods/registry.ts:31:import { watch_calendar_entries } from './watch_calendar_entries/index.js';
+src/calendar/methods/registry.ts:33:import { watch_settings } from './watch_settings/index.js';
+src/calendar/methods/registry.ts:49: * The watches (watch_events, watch_calendar_entries, watch_acl_rules, and
+src/calendar/methods/registry.ts:50: * watch_settings) are the other standing side effects and the other
+src/calendar/methods/registry.ts:75:  watch_calendar_entries,
+src/calendar/methods/registry.ts:90:  watch_settings,
+src/calendar/operations.test.ts:48:      'watch_calendar_entries',
+src/calendar/operations.test.ts:50:      'watch_settings',
+src/calendar/operations.test.ts:57:      'watch_calendar_entries',
+src/calendar/operations.test.ts:59:      'watch_settings',
+src/calendar/operations.test.ts:70:      'watch_calendar_entries',
+src/calendar/operations.test.ts:72:      'watch_settings',
+[exit 0]
+
+$ grep -n -i "^## \|deferred" src/calendar/COVERAGE.md
+10:## Tools: the MCP toolset (`tools/`, 8 of 9)
+15:rather than a transcription of a REST method, so it is deferred to its own
+156:## Methods: REST reference (`methods/`, 31)
+258:## The MCP Event projection and its gap-filler
+296:## Custom event labels
+308:## ACL sharing
+343:## Watch channels
+[exit 0]
+
+$ git show origin/main:src/calendar/COVERAGE.md | sed -n "/^## Deferred/,\$p"   # the section on main that this change removes
+## Deferred
+
+Tracked as issues, not missing by accident:
+
+- **Remaining watch channels** (calendarList.watch and settings.watch):
+  issue #20. `watch_events`, `watch_acl_rules`, and `stop_channel` ship.
+[exit 0]
+
+$ grep -n "watch_events, watch_calendar_entries, and watch_settings" src/calendar/instructions.ts
+23:  'watch_events, watch_calendar_entries, and watch_settings make Google POST ' +
+[exit 0]
+
+# overall: PASS

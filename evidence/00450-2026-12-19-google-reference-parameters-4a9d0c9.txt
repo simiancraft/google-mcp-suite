@@ -1,0 +1,65 @@
+# Calendar watch methods: what Google's two reference surfaces list, and what this repository registers
+# captured 2026-12-19T16:30:30Z; public pages, no credentials
+# code under proof: 4a9d0c989d6320c8b41bc05dd8dfe6802a330133
+
+## Discovery document: https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest
+revision 20261216  sha256 of the fetched document: fcf549a3a2d81fee926f300813d8df560c749edce55f31e4e18b1571c51ab3e8
+
+acl.watch: POST calendars/{calendarId}/acl/watch
+    calendarId (path, string, required)
+    maxResults (query, integer)
+    pageToken (query, string)
+    showDeleted (query, boolean)
+    syncToken (query, string)
+
+calendarList.watch: POST users/me/calendarList/watch
+    maxResults (query, integer)
+    minAccessRole (query, string) enum ["freeBusyReader", "owner", "reader", "writer", "writerWithoutPrivateAccess"]
+    pageToken (query, string)
+    showDeleted (query, boolean)
+    showHidden (query, boolean)
+    showOwnOrganizationOnly (query, boolean)
+    syncToken (query, string)
+
+channels.stop: POST channels/stop
+
+events.watch: POST calendars/{calendarId}/events/watch
+    alwaysIncludeEmail (query, boolean)
+    calendarId (path, string, required)
+    eventTypes (query, string) enum ["birthday", "default", "focusTime", "fromGmail", "outOfOffice", "workingLocation"]
+    iCalUID (query, string)
+    maxAttendees (query, integer)
+    maxResults (query, integer)
+    orderBy (query, string) enum ["startTime", "updated"]
+    pageToken (query, string)
+    privateExtendedProperty (query, string)
+    q (query, string)
+    sharedExtendedProperty (query, string)
+    showDeleted (query, boolean)
+    showHiddenInvitations (query, boolean)
+    singleEvents (query, boolean)
+    syncToken (query, string)
+    timeMax (query, string)
+    timeMin (query, string)
+    timeZone (query, string)
+    updatedMin (query, string)
+
+settings.watch: POST users/me/settings/watch
+    maxResults (query, integer)
+    pageToken (query, string)
+    syncToken (query, string)
+
+every method named watch or stop in the document: acl.watch, calendarList.watch, channels.stop, events.watch, settings.watch
+
+## Reference pages: the Parameters section of each page, tags stripped
+https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/watch
+    Parameters section text: "Parameters Parameter name Value Description"   table rows including the header row: 1
+https://developers.google.com/workspace/calendar/api/v3/reference/settings/watch
+    Parameters section text: "Parameters Parameter name Value Description"   table rows including the header row: 1
+
+## This repository at the commit above: the operation registered for each watch method
+    watch_events: source https://developers.google.com/workspace/calendar/api/v3/reference/events/watch
+    watch_calendar_entries: source https://developers.google.com/workspace/calendar/api/v3/reference/calendarList/watch
+    watch_acl_rules: source https://developers.google.com/workspace/calendar/api/v3/reference/acl/watch
+    watch_settings: source https://developers.google.com/workspace/calendar/api/v3/reference/settings/watch
+    stop_channel: source https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop
