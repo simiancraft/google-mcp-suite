@@ -1,3 +1,5 @@
+## [2.2.2](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.1...v2.2.2) (2026-12-19)
+
 ## [2.2.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.0...v2.2.1) (2026-12-19)
 
 ### Documentation
