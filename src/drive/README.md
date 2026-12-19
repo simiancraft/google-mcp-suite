@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-53 operations in total. The 13 MCP tools cover search and listing
+55 operations in total. The 13 MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,11 +17,12 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 40 REST methods cover creating a file from a local path by resumable
+The 42 REST methods cover creating a file from a local path by resumable
 upload (`create_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,
 `trash_file`, `untrash_file`, `delete_file`, `empty_trash`), exporting a
-Google Workspace document to a local file (`export_file`), sharing
+Google Workspace document to a local file (`export_file`), long-running
+downloads to a local file (`download_file`, `get_operation`), sharing
 (`list_permissions`, `get_permission`, `create_permission`, `update_permission`, and
 `delete_permission`), comments and replies (full CRUD), revisions,
 shared drives, the changes feed (`get_start_page_token`, `list_changes`),
@@ -34,7 +35,9 @@ bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary.
 `create_file_from_path` goes past it for new files by reading a path on the
 server ([below](#upload-from-a-local-path)), and `export_file` keeps an export
-off the wire by writing it to one ([below](#export-to-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
+off the wire by writing it to one ([below](#export-to-a-local-path)).
+`download_file` and `get_operation` do the same for Google Vids video and for
+blobs of any size ([below](#download-to-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
 `get_start_page_token`, read pages with `list_changes`, and save
 `newStartPageToken` only after consuming the final page. The server stores no
 tokens and runs no poller.
@@ -71,7 +74,8 @@ entities/       # PascalCase zod domain objects (File, Comment, SharedDrive, ...
 lib/            # projections (file, comment, revision, shared-drive, change, channel) +
                 # the search-query translator (query) + the content boundary (content)
                 # + the resumable upload from a local path (upload) + the streaming
-                # write to a local destination (save)
+                # write to a local destination (save) + the long-running download
+                # that uses it (download)
 ```
 
 Scopes are not declared here; every account is authorized once for the
@@ -153,6 +157,50 @@ receipt back.
 
 For content inline in the response, use `read_file_content` (text) or
 `download_file_content` (base64).
+
+## Download to a local path
+
+`download_file` and `get_operation` are Drive's long-running download
+([`files.download`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/download)
+and [`operations.get`](https://developers.google.com/workspace/drive/api/reference/rest/v3/operations/get),
+described in Google's [long-running operations guide](https://developers.google.com/workspace/drive/api/guides/long-running-operations)).
+Drive prepares the content in the background and answers with an operation
+to follow. Google documents it as the only way to download Google Vids
+video; it also takes blobs, with no size cap from this server, and Google
+Workspace documents, including earlier revisions of Docs and Sheets. The
+`savePath` input and the receipt are the suite extension `export_file` uses
+([#38](https://github.com/simiancraft/google-mcp-suite/issues/38)): REST
+answers a finished operation with a download URI, and the server fetches that
+URI itself and writes the bytes to `savePath`.
+
+- **Start** with `download_file`: `fileId` and `savePath`, plus `mimeType`
+  (Google Workspace documents only; without it Drive chooses a default, MP4
+  for Vids) or `revisionId` (blobs, Docs, and Sheets).
+- **The result** of both methods is the operation: `name`, `done`, and, once
+  done, either `error` (`code` and `message`) or `file`, the receipt
+  `export_file` returns: `path`, `mimeType` (the type Drive served the content
+  as), and `size`. No content and no download URI is returned.
+- **Follow** an operation whose `done` is false with `get_operation`, passing
+  its `name` and a `savePath`, until `done` is true. Google suggests
+  exponential backoff between reads, such as 10 seconds. Nothing is written
+  while an operation is in progress. Drive can also answer `download_file`
+  with an operation that is already done; the server saves the content in
+  that same call, and there is nothing to follow.
+- **Failures.** An operation that failed is a result, not an error: `done` is
+  true, `error` says why, and no file is written. A finished operation whose
+  content cannot be fetched, or whose transfer is interrupted, is an error
+  that names the operation; `savePath` is left as it was, and `get_operation`
+  with that name tries the save again.
+- **How long an operation lasts.** The `files.download` page says operations
+  are valid for 24 hours from creation; the guide says at least 12 hours.
+  Only the account that started an operation can read it, and the guide warns
+  that Drive may answer 403 for one that has already completed. In either
+  case, start again with `download_file`.
+- **The path** follows the rules above for `export_file`, checked before
+  Drive is contacted, and the content is completed the same way: written to
+  a `.google-mcp-<uuid>.part` file beside the destination and renamed over
+  `savePath` once it has all arrived. The suite's 25 MiB inline cap does not
+  apply, because the bytes stream to disk.
 
 ## Run
 

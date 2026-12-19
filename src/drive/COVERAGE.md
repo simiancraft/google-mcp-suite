@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 53 operations across 13 Drive MCP tools and 40 REST methods.
+This server exposes 55 operations across 13 Drive MCP tools and 42 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -107,9 +107,10 @@ its contracts through REST v3, which cannot do everything those backends do:
   for blob revision downloads. This read never changes retention. For native
   files, `files.export` has no revision selector. Drive documents
   [browser export links and long-running downloads](https://developers.google.com/workspace/drive/api/guides/manage-downloads)
-  for earlier versions. Browser links do not satisfy the inline bytes contract,
-  and long-running downloads are deferred to #38, so the tool rejects native
-  revision requests instead of exporting the latest version.
+  for earlier versions. Neither satisfies the inline bytes contract: a browser
+  link is not content, and a long-running download writes to a local path
+  (`download_file` takes a `revisionId` for Docs and Sheets). The tool rejects
+  native revision requests instead of exporting the latest version.
 - **`list_file_revisions`** follows every page token internally. The separate
   `list_revisions` method returns one page per call. [REST](https://developers.google.com/workspace/drive/api/reference/rest/v3/revisions/list)
   can omit older history. The tool uses the file download capability and treats
@@ -124,11 +125,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 40)
+## Methods: REST reference (`methods/`, 42)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `watch_file` ⚠️ |
+| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `download_file`, `watch_file` ⚠️ |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
@@ -136,6 +137,7 @@ its contracts through REST v3, which cannot do everything those backends do:
 | drives | `list_shared_drives`, `get_shared_drive`, `create_shared_drive`, `update_shared_drive`, `delete_shared_drive` ⚠️, `hide_shared_drive`, `unhide_shared_drive` |
 | changes | `get_start_page_token`, `list_changes`, `watch_changes` ⚠️ |
 | channels | `stop_channel` ⚠️ |
+| operations | `get_operation` |
 | about | `get_about` |
 
 ⚠️ = destructive (`destructiveHint`), per the annotation rubric in
@@ -324,6 +326,9 @@ pass's own files.
   adds, as `copy_file_with_comments` is.
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
+- `get_operation` keeps the bare REST name although it takes a `savePath`:
+  `files.download` is the only Drive v3 method that returns an Operation, so
+  every operation it reads is a download.
 
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
   `files.update` page is transcribed three times: `update_file`
@@ -370,6 +375,56 @@ before Drive is contacted, and the server writes only the resolved path.
 - **Annotations.** A read under the rubric, as `download_attachment` is: it
   changes nothing in Drive, and repeating it replaces the same local file.
 
+`download_file` is [`files.download`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/download)
+and `get_operation` is [`operations.get`](https://developers.google.com/workspace/drive/api/reference/rest/v3/operations/get):
+the [long-running download](https://developers.google.com/workspace/drive/api/guides/long-running-operations).
+REST answers both with an [Operation](https://developers.google.com/workspace/drive/api/reference/rest/v3/operations),
+and a finished one's `response` names a download URI for the content. The
+server fetches that URI and writes the content to `savePath`, under the same
+guard and the same completion rule as `export_file`, so both methods take
+`savePath` and return the `DownloadOperation` entity: the Operation with the
+`SavedFile` receipt in the `response`'s place.
+
+- **Inputs.** `download_file` takes REST's `fileId`, `mimeType`, and
+  `revisionId`, plus `savePath`. `get_operation` takes REST's `name`, plus
+  `savePath`. Both check `savePath` before contacting Drive.
+- **Output.** `name`, `done` (false when Drive omits it, as it does while an
+  operation is in progress), `error` (`code` and `message`) for an operation
+  that failed, and `file` (`SavedFile`) once the content is written. `file`
+  is the suite's; REST's `response` (`downloadUri`, `partialDownloadAllowed`),
+  `metadata`, and the error's `details` are not projected. The URI answers
+  only to the account's token, which the server holds, and the server sends
+  no range request.
+- **Lifecycle.** An operation in progress is returned as it stands and
+  nothing is written; the caller reads it again with `get_operation`. A
+  failed operation is returned with its `error`, and nothing is written.
+  A finished operation is saved by whichever call sees it finished,
+  `download_file` included: Drive can answer the start with an operation
+  that is already done, and its guide warns that reading a completed
+  operation again may be refused with 403. The server neither waits nor
+  polls; one call makes one Drive request, plus the request for the content.
+- **Retrieval.** The request for the content is signed with the account's
+  token, so the download URI must be HTTPS at `google.com` or
+  `googleapis.com` (or a host under them); any other is refused before a
+  request is sent. Those cover the hosts Drive named on 2026-12-19:
+  `www.googleapis.com` for a blob, `docs.google.com` for a Sheet, and
+  `docs.usercontent.google.com` for Vids. Only a 200 is saved. The receipt's
+  `mimeType` is the `Content-Type` of that answer without its parameters, or
+  `application/octet-stream` when the answer names none. The content is
+  streamed to disk, so the 25 MiB cap on inline content does not apply.
+- **Failures.** When the content cannot be fetched or the transfer is
+  interrupted, the call returns an error that names the operation, `savePath`
+  is as it was, and `get_operation` with that name tries again. A receipt
+  exists only for a file that is complete.
+- **Validity.** The `files.download` page says operations are valid for 24
+  hours from creation; the guide says at least 12 hours and that the duration
+  can differ between file types. Only the account that started an operation
+  can read it. The server stores no operation names.
+- **Annotations.** Both are reads under the rubric, as `export_file` is.
+  `download_file` is a POST that starts an operation, but it changes nothing
+  in Drive: the operation is a handle on the read that Drive discards, and
+  repeating the call starts another and replaces the same local file.
+
 ## The File projection
 
 The [GA File output](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/get_file_metadata)
@@ -398,9 +453,10 @@ as follows.
 ## Deferred (issues)
 
 - **#38 media beyond the toolset's base64 boundary**: content updates
-  beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
-  downloads for video and large blobs). Resumable creates ship as
-  `create_file_from_path`, and direct `files.export` ships as `export_file`.
+  beyond `upload_file_revision`. Resumable creates ship as
+  `create_file_from_path`, direct `files.export` ships as `export_file`, and
+  the long-running download (`files.download` + `operations.get`) ships as
+  `download_file` and `get_operation`.
 
 ## Intentionally not exposed
 
@@ -421,7 +477,6 @@ as follows.
 - `apps.*`: the user's installed Drive apps, an app-integration surface, not
   file work.
 - `approvals.*` / `accessproposals.*`: Workspace approval workflows.
-- `operations.get`: rides with #38.
 
 ## Staged update_file migration (#182, switch in #189)
 

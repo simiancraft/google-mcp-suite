@@ -37,7 +37,12 @@ export const instructions =
   'and demote the current owner. Serialize permission changes on the same file. ' +
   'export_file writes a Google Workspace document, exported to the MIME type ' +
   'requested, to an absolute savePath on this server and returns the path, MIME ' +
-  "type, and size instead of content. The savePath never reaches the suite's " +
+  'type, and size instead of content. download_file starts a long-running download ' +
+  '(Google Vids video, blobs over 25 MiB, and earlier revisions of Docs and Sheets) ' +
+  'and returns an operation: when done is true the content is already written to ' +
+  'savePath; when it is false nothing is written, so wait and call get_operation ' +
+  'with the returned name until done is true or an error is reported. ' +
+  "A savePath never reaches the suite's " +
   'config directory; when GOOGLE_MCP_FILES_DIR is set, it must be inside it. ' +
   'The changes feed keeps no state here: get_start_page_token returns a page token ' +
   'for the caller to hold, and list_changes reads one page after a token. Follow ' +
