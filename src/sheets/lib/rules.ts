@@ -5,6 +5,7 @@ import type { BooleanRule } from '../entities/BooleanRule.js';
 import type { ConditionalFormatRule } from '../entities/ConditionalFormatRule.js';
 import type { ConditionValue } from '../entities/ConditionValue.js';
 import type { DataValidationRule } from '../entities/DataValidationRule.js';
+import type { DropdownStyle } from '../entities/DropdownStyle.js';
 import type { Editors } from '../entities/Editors.js';
 import type { GradientRule } from '../entities/GradientRule.js';
 import type { GridRange } from '../entities/GridRange.js';
@@ -90,15 +91,59 @@ export function toConditionalFormatRule(
   });
 }
 
-/** Carry a DataValidationRule across the Google boundary. */
-export function toDataValidationRule(
-  rule: DataValidationRule,
-): sheets_v4.Schema$DataValidationRule {
+/**
+ * The dropdown chip fields are in the Sheets discovery document (revision
+ * 20261215) but not in the bundled client types, so the validation rule is
+ * carried through these local widenings until the types catch up.
+ */
+type DropdownStyleBody = {
+  backgroundColorStyle?: sheets_v4.Schema$ColorStyle;
+  foregroundColorStyle?: sheets_v4.Schema$ColorStyle;
+};
+type DataValidationRuleBody = sheets_v4.Schema$DataValidationRule & {
+  condition: sheets_v4.Schema$BooleanCondition & {
+    values?: Array<sheets_v4.Schema$ConditionValue & { dropdownStyle?: DropdownStyleBody }>;
+    allowMultipleSelections?: boolean;
+  };
+  customUiMode?: string;
+};
+
+/** Carry a DropdownStyle across the Google boundary. */
+function toDropdownStyle(style: DropdownStyle): DropdownStyleBody {
   return forGoogle({
-    condition: toBooleanCondition(rule.condition),
+    backgroundColorStyle: style.backgroundColorStyle
+      ? toColorStyle(style.backgroundColorStyle)
+      : undefined,
+    foregroundColorStyle: style.foregroundColorStyle
+      ? toColorStyle(style.foregroundColorStyle)
+      : undefined,
+  });
+}
+
+/**
+ * Carry a DataValidationRule across the Google boundary, its dropdown chip
+ * fields each at its own level: the UI mode on the rule, the multi-select
+ * flag on the condition, and the option styling on each condition value.
+ */
+export function toDataValidationRule(rule: DataValidationRule): DataValidationRuleBody {
+  const { condition } = rule;
+  return forGoogle({
+    condition: forGoogle({
+      type: condition.type,
+      values: condition.values
+        ? condition.values.map((value) =>
+            forGoogle({
+              ...toConditionValue(value),
+              dropdownStyle: value.dropdownStyle ? toDropdownStyle(value.dropdownStyle) : undefined,
+            }),
+          )
+        : undefined,
+      allowMultipleSelections: condition.allowMultipleSelections,
+    }),
     inputMessage: rule.inputMessage,
     strict: rule.strict,
     showCustomUi: rule.showCustomUi,
+    customUiMode: rule.customUiMode,
   });
 }
 

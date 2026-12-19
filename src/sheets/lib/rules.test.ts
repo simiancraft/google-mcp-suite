@@ -103,6 +103,114 @@ describe('toDataValidationRule', () => {
       showCustomUi: true,
     });
   });
+
+  it('sends no chip field when none is provided', () => {
+    expect(
+      toDataValidationRule({
+        condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'never' }] },
+        showCustomUi: true,
+      }),
+    ).toStrictEqual({
+      condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'never' }] },
+      showCustomUi: true,
+    });
+  });
+
+  it('carries a multi-select chip dropdown, each chip field at its own level', () => {
+    expect(
+      toDataValidationRule({
+        condition: {
+          type: 'ONE_OF_LIST',
+          values: [
+            {
+              userEnteredValue: 'open',
+              dropdownStyle: {
+                backgroundColorStyle: { rgbColor: { red: 0.8, green: 0.9, blue: 1 } },
+                foregroundColorStyle: { themeColor: 'ACCENT1' },
+              },
+            },
+            {
+              userEnteredValue: 'closed',
+              dropdownStyle: { backgroundColorStyle: { themeColor: 'ACCENT2' } },
+            },
+            { userEnteredValue: 'unstyled' },
+          ],
+          allowMultipleSelections: true,
+        },
+        showCustomUi: true,
+        customUiMode: 'CHIP',
+      }),
+    ).toStrictEqual({
+      condition: {
+        type: 'ONE_OF_LIST',
+        values: [
+          {
+            userEnteredValue: 'open',
+            dropdownStyle: {
+              backgroundColorStyle: { rgbColor: { red: 0.8, green: 0.9, blue: 1 } },
+              foregroundColorStyle: { themeColor: 'ACCENT1' },
+            },
+          },
+          {
+            userEnteredValue: 'closed',
+            dropdownStyle: { backgroundColorStyle: { themeColor: 'ACCENT2' } },
+          },
+          { userEnteredValue: 'unstyled' },
+        ],
+        allowMultipleSelections: true,
+      },
+      showCustomUi: true,
+      customUiMode: 'CHIP',
+    });
+  });
+
+  it('carries the arrow mode and an explicit false multi-select flag', () => {
+    expect(
+      toDataValidationRule({
+        condition: {
+          type: 'ONE_OF_RANGE',
+          values: [{ userEnteredValue: '=Lists!A1:A5' }],
+          allowMultipleSelections: false,
+        },
+        showCustomUi: true,
+        customUiMode: 'ARROW',
+      }),
+    ).toStrictEqual({
+      condition: {
+        type: 'ONE_OF_RANGE',
+        values: [{ userEnteredValue: '=Lists!A1:A5' }],
+        allowMultipleSelections: false,
+      },
+      showCustomUi: true,
+      customUiMode: 'ARROW',
+    });
+  });
+
+  it('keeps the condition value and color oneofs on a styled value', () => {
+    expect(() =>
+      toDataValidationRule({
+        condition: {
+          type: 'ONE_OF_LIST',
+          values: [{ dropdownStyle: { backgroundColorStyle: { themeColor: 'ACCENT1' } } }],
+        },
+      }),
+    ).toThrow('exactly one of userEnteredValue or relativeDate');
+    expect(() =>
+      toDataValidationRule({
+        condition: {
+          type: 'ONE_OF_LIST',
+          values: [
+            {
+              userEnteredValue: 'open',
+              dropdownStyle: {
+                foregroundColorStyle: { rgbColor: { red: 1 }, themeColor: 'TEXT' },
+              },
+            },
+          ],
+        },
+      }),
+    ).toThrow('exactly one of rgbColor or themeColor');
+  });
 });
 
 describe('toEditors', () => {
