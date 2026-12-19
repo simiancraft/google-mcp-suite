@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/doctor/services.probe.test.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "six hand-applied mutations of photosProbe/isPickerNotFound in a throwaway checkout, each followed by bun test src/doctor/services.probe.test.ts; diffs are in the file",
+  "content_hash": "sha256:7f0d80aa89781d52c57d3f04ae0782508fbb197ee47515cbad33a888794323c6"
+}

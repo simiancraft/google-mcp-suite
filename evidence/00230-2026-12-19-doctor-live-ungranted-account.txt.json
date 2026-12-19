@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "read-only",
+    "doctor"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/doctor/diagnose.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "node dist/doctor/index.js with a config directory holding one dedicated test account whose token lacks the Picker scope, then node probe-live.mjs <repo> <account>; read-only; emails and paths redacted",
+  "content_hash": "sha256:67432087cbc404986e6c2fa226c6f927edbf7a4f8d874123b280999e180d5614"
+}

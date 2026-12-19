@@ -1,0 +1,60 @@
+# Smoke test of the built Photos entry points, fake credentials (client id 'ci', token 'ci'; no Google call is made)
+# commit: 24877d9a70d6edf5c1aae53e8f4b40b243f551a2; dist built from it by 'bun run build'; node v22.22.1; captured 2026-12-19T18:10:18Z
+# package.json bin: {"google-mcp-suite":"./dist/suite/index.js","google-mcp-photos":"./dist/photos/index.js"}
+# built entry: -rwxr-xr-x dist/photos/index.js; first line: #!/usr/bin/env node
+
+$ GOOGLE_MCP_ACCOUNT=ci node dist/photos/index.js   # MCP over stdio
+  initialize -> serverInfo {"name":"photos","version":"1.121.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Photos (google-mcp-suite)","description":"Per-account Google Photos Picker MCP server for user-selected media."}, protocolVersion 2025-06-18
+  initialize -> instructions present: true
+  tools/list -> 4 tools
+    create_picker_session  readOnly=false destructive=false idempotent=false openWorld=false
+    get_session  readOnly=true destructive=false idempotent=true openWorld=false
+    list_picked_media_items  readOnly=true destructive=false idempotent=true openWorld=false
+    download_media_item  readOnly=true destructive=false idempotent=true openWorld=false
+
+$ GOOGLE_MCP_ACCOUNT=ci node dist/suite/index.js photos   # MCP over stdio
+  initialize -> serverInfo {"name":"photos","version":"1.121.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Photos (google-mcp-suite)","description":"Per-account Google Photos Picker MCP server for user-selected media."}, protocolVersion 2025-06-18
+  initialize -> instructions present: true
+  tools/list -> 4 tools
+    create_picker_session  readOnly=false destructive=false idempotent=false openWorld=false
+    get_session  readOnly=true destructive=false idempotent=true openWorld=false
+    list_picked_media_items  readOnly=true destructive=false idempotent=true openWorld=false
+    download_media_item  readOnly=true destructive=false idempotent=true openWorld=false
+
+$ node dist/suite/index.js help
+  google-mcp-suite: per-account Google MCP servers, one process per service
+  
+  Usage:
+    google-mcp-suite <service>    start a server on stdio (gmail, calendar, drive, docs, sheets, photos)
+    google-mcp-suite host [...]   serve every service and account over Streamable HTTP (same as google-mcp-host)
+    google-mcp-suite doctor [...] provisioning + auth health (same as google-mcp-doctor)
+    google-mcp-suite help
+  
+  On stdio the account is chosen by the GOOGLE_MCP_ACCOUNT environment variable;
+  run one instance per service per account. Each server also ships as its own bin
+  (google-mcp-gmail, google-mcp-calendar, google-mcp-drive, google-mcp-docs, google-mcp-sheets, google-mcp-photos). The host
+  serves them all from one process at http://127.0.0.1:8765/<account>/<service>.
+  [exit 0]
+
+$ GOOGLE_MCP_HOST_TOKEN=<fake> node dist/host/index.js --account ci --port 44230   # Streamable HTTP, loopback
+  POST /ci/photos initialize, no bearer token -> HTTP 401
+  POST /ci/photos initialize, bearer token -> HTTP 200, serverInfo {"name":"photos","version":"1.121.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Photos (google-mcp-suite)","description":"Per-account Google Photos Picker MCP server for user-selected media."}
+  POST /ci/photos tools/list -> HTTP 200, 4 tools
+    create_picker_session  readOnly=false destructive=false idempotent=false openWorld=false
+    get_session  readOnly=true destructive=false idempotent=true openWorld=false
+    list_picked_media_items  readOnly=true destructive=false idempotent=true openWorld=false
+    download_media_item  readOnly=true destructive=false idempotent=true openWorld=false
+  POST /ci/gmail initialize, bearer token -> HTTP 200   (control: an already published service)
+  POST /ci/nosuchservice initialize, bearer token -> HTTP 404   (control: an unregistered service)
+  host stopped
+
+[smoke exit 0]
+
+$ npm pack --dry-run --json --ignore-scripts | jq (the published tarball's entries for the changed registrations; mode 493 is 0755)
+  name=google-mcp-suite version=1.121.0 entryCount=5683
+  420 dist/doctor/services.js
+  420 dist/host/services.js
+  493 dist/photos/index.js
+  420 dist/photos/service.js
+  420 dist/suite/dispatch.js
+  493 dist/suite/index.js

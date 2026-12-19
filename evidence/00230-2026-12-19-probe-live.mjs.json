@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live",
+    "script"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "the script that produced the second half of doctor-live-ungranted-account.txt; usage in its header",
+  "content_hash": "sha256:ee4301b4f7ce7ed553666df1c73f503ec8a94c0caaa458bf5c425676ab42cda7"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/**",
+    ".github/workflows/ci.yml",
+    "bunfig.toml"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "ci-steps.sh <clean checkout of the capture commit> <bun 1.4.5 binary>: the six steps of the check job in .github/workflows/ci.yml, then bun run capabilities and git status",
+  "content_hash": "sha256:6f14a5200afb95f7626206ca44dd6e0355a2a80d388fdceb6a9893739d63afa7"
+}

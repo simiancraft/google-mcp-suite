@@ -1,0 +1,57 @@
+# Focused tests for the publish flip: probe, doctor registration, dispatch drift, host drift
+# commit: 24877d9a70d6edf5c1aae53e8f4b40b243f551a2; bun 1.4.4; captured 2026-12-19T18:09:31Z
+$ bun test src/doctor/services.probe.test.ts src/doctor/services.test.ts src/suite/dispatch.test.ts src/host/services.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/doctor/services.probe.test.ts:
+(pass) gmail probe > returns the profile email address [17.36ms]
+(pass) gmail probe > falls back to a reachable marker when no email is returned [0.24ms]
+(pass) sheets probe > returns the public sample spreadsheet title [0.23ms]
+(pass) sheets probe > falls back to a reachable marker when the title is absent [0.14ms]
+(pass) drive probe > returns the authenticated user's email address [0.17ms]
+(pass) drive probe > falls back to a reachable marker when no email is returned [0.14ms]
+(pass) docs probe > treats a clean 404 on the sentinel as reachable [0.32ms]
+(pass) docs probe > reports reachable if the sentinel somehow resolves [0.15ms]
+(pass) docs probe > rethrows non-404 failures (auth, disabled API) [0.22ms]
+(pass) photos probe > treats Google's NOT_FOUND on the sentinel session as reachable [2.21ms]
+(pass) photos probe > reports reachable if the sentinel somehow resolves [0.32ms]
+(pass) photos probe > rethrows a 404 that is not the Google NOT_FOUND body [0.82ms]
+(pass) photos probe > rethrows every other Google error status after one request [0.72ms]
+(pass) photos probe > rethrows transport failures [0.36ms]
+(pass) calendar probe > returns the primary calendar summary [0.22ms]
+(pass) calendar probe > falls back to the time zone when there is no summary [0.13ms]
+(pass) calendar probe > falls back to a reachable marker when the calendar is bare [0.13ms]
+
+src/doctor/services.test.ts:
+(pass) scopeRegistryDrift > is clean: the registry matches the canonical SCOPES [0.13ms]
+(pass) scopeRegistryDrift > reports scopes declared but not canonical (extra) [0.03ms]
+(pass) scopeRegistryDrift > reports canonical scopes not declared (missing) [0.02ms]
+(pass) SERVICES registration > attributes the presentations scope to the planned Slides API [0.02ms]
+(pass) SERVICES registration > attributes only the Picker grant to the implemented Photos service [0.02ms]
+(pass) SERVICES registration > attributes the tasks scope to the planned Tasks API
+(pass) SERVICES registration > attributes the user scopes to the planned Chat API [0.01ms]
+(pass) SERVICES registration > every implemented service has a live probe [0.02ms]
+(pass) SERVICES registration > the implemented set matches the published bins [0.03ms]
+(pass) requiredScopes / requiredApis > requiredScopes equals the SCOPES union [0.03ms]
+(pass) requiredScopes / requiredApis > requiredApis are googleapis identifiers [0.04ms]
+
+src/host/services.test.ts:
+(pass) services > serves exactly the services the suite dispatches [0.05ms]
+(pass) dependency direction > limits host imports to service definitions, auth, lib, and the dispatch drift test [2.61ms]
+(pass) dependency direction > prevents services from importing host [33.13ms]
+(pass) factory > builds a Server for the account it is given, through the definition client [3.53ms]
+
+src/suite/dispatch.test.ts:
+(pass) published bins > the dispatchable names mirror the published bins [0.05ms]
+(pass) published bins > each dispatch target is that bin entry point, relative to dist/suite/ [0.04ms]
+(pass) resolve > maps every service to its entry module [0.01ms]
+(pass) resolve > maps the peer CLIs to their entry modules
+(pass) resolve > misses on unknown names
+(pass) resolve > misses on inherited object keys
+(pass) usage > names every dispatchable target and the account variable [0.03ms]
+
+ 39 pass
+ 0 fail
+ 3766 expect() calls
+Ran 39 tests across 4 files. [197.00ms]
+[exit 0]

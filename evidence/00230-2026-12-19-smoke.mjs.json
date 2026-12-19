@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "script"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "the script that produced built-smoke.txt; usage in its header",
+  "content_hash": "sha256:293038872ba67f279c0a6c5586f2d247c44256179716e7ccb39f7cb76c481b0f"
+}

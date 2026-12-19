@@ -1,0 +1,51 @@
+# Live, read-only: the built doctor at 24877d9a70d6edf5c1aae53e8f4b40b243f551a2 against one dedicated test account whose token predates the Picker grant
+# The config directory holds only that account, so no other account is contacted. Email addresses and local paths are redacted.
+# node v22.22.1; captured 2026-12-19T18:12:09Z
+
+$ GOOGLE_MCP_DIR=<config dir holding one account> node dist/doctor/index.js
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  <config dir>/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ agents  MISSING 12 scope(s)  5d 8h left
+       missing: https://www.googleapis.com/auth/presentations
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth agents
+
+Services
+  ✓ gmail  agents → <account-email>
+  ✓ drive  agents → <account-email>
+  ✓ sheets  agents → Example Spreadsheet
+  ✓ docs  agents → (reachable)
+  · slides  planned
+  ✗ photos  agents → Request had insufficient authentication scopes.
+  · tasks  planned
+  ✓ calendar  agents → <account-email>
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth agents
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+[exit 0]
+
+$ GOOGLE_MCP_DIR=<config dir holding one account> node probe-live.mjs <repo> agents   # only the Photos probe; prints the shape of what it throws
+photos entry: implemented=true, api=photospicker.googleapis.com, scopes=["https://www.googleapis.com/auth/photospicker.mediaitems.readonly"]
+probe threw:
+  request: GET https://photospicker.googleapis.com/v1/sessions/google-mcp-doctor-probe-sentinel
+  HTTP status: 403
+  error.status: PERMISSION_DENIED
+  error.message: Request had insufficient authentication scopes.
+  error.details[].reason: ["ACCESS_TOKEN_SCOPE_INSUFFICIENT"]

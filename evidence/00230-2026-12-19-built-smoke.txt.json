@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "build",
+    "packaging"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "src/doctor/services.ts",
+    "src/photos/index.ts",
+    "src/photos/service.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "bun run build, then node smoke.mjs <repo> <fake config dir> <port>: MCP initialize and tools/list over stdio (bin and dispatcher) and over a private Streamable HTTP host; npm pack --dry-run for the tarball entries. Fake credentials; no Google call",
+  "content_hash": "sha256:e12d4a4a7b609be0670c25aa5ff094112046fb7ae643d7327c610d6dde4e8afc"
+}

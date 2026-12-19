@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "public"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "three curl commands against photospicker.googleapis.com without credentials (sentinel URL, a wrong path, the discovery document); commands are in the file",
+  "content_hash": "sha256:d703f1afc80222dce7f7051065e5157d7a8daab2ccc3a8b222436644ee4a4601"
+}

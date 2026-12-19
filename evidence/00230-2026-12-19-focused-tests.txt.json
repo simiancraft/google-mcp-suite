@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/doctor/services.probe.test.ts",
+    "src/doctor/services.test.ts",
+    "src/suite/dispatch.ts",
+    "src/suite/dispatch.test.ts",
+    "src/host/services.ts",
+    "src/host/services.test.ts",
+    "package.json"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "bun test src/doctor/services.probe.test.ts src/doctor/services.test.ts src/suite/dispatch.test.ts src/host/services.test.ts (bun 1.4.4)",
+  "content_hash": "sha256:3502c198d77ae42e9d0a5ddd12b57048221c3ef44652770385778d2f633ec49d"
+}

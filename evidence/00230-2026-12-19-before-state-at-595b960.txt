@@ -1,0 +1,27 @@
+# Before state: the same entry points built from the base commit 595b9602d33bd98f176b51517b00622d1becb924 (the parent of the change)
+# fake credentials; node v22.22.1; captured 2026-12-19T18:11:33Z
+
+$ jq '.bin | keys' package.json
+["google-mcp-calendar","google-mcp-docs","google-mcp-doctor","google-mcp-drive","google-mcp-gmail","google-mcp-host","google-mcp-sheets","google-mcp-suite"]
+
+$ GOOGLE_MCP_ACCOUNT=ci node dist/suite/index.js photos </dev/null
+  Unknown service: "photos"
+  
+  google-mcp-suite: per-account Google MCP servers, one process per service
+  
+  Usage:
+    google-mcp-suite <service>    start a server on stdio (gmail, calendar, drive, docs, sheets)
+    google-mcp-suite host [...]   serve every service and account over Streamable HTTP (same as google-mcp-host)
+    google-mcp-suite doctor [...] provisioning + auth health (same as google-mcp-doctor)
+    google-mcp-suite help
+  
+  On stdio the account is chosen by the GOOGLE_MCP_ACCOUNT environment variable;
+  run one instance per service per account. Each server also ships as its own bin
+  (google-mcp-gmail, google-mcp-calendar, google-mcp-drive, google-mcp-docs, google-mcp-sheets). The host
+  serves them all from one process at http://127.0.0.1:8765/<account>/<service>.
+  [exit 1]
+
+$ GOOGLE_MCP_HOST_TOKEN=<fake> node dist/host/index.js --account ci --port 44231
+  POST /ci/photos initialize, bearer token -> HTTP 404
+  POST /ci/gmail initialize, bearer token -> HTTP 200
+  host stopped

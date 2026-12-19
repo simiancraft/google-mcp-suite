@@ -1,0 +1,85 @@
+# Mutation checks on photosProbe / isPickerNotFound (src/doctor/services.ts)
+# Each mutation is applied to a throwaway checkout of 24877d9a70d6edf5c1aae53e8f4b40b243f551a2, the probe tests are run, and the file is restored.
+# A mutation is KILLED when at least one test fails. bun 1.4.4; captured 2026-12-19T18:09:45Z
+
+## Mutation: accept any HTTP 404 (drop the body check)
+```diff
+@@ -111 +111 @@ function isPickerNotFound(error: unknown): boolean {
+-  return body?.error?.status === 'NOT_FOUND';
++  return true;
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > rethrows a 404 that is not the Google NOT_FOUND body [0.47ms]
+ 16 pass
+ 1 fail
+[exit 1]
+
+## Mutation: drop the HTTP status check (accept NOT_FOUND under any status)
+```diff
+@@ -109,2 +109 @@ function isPickerNotFound(error: unknown): boolean {
+-  if (response?.status !== 404) return false;
+-  const body = response.data as { error?: { status?: unknown } } | null | undefined;
++  const body = response?.data as { error?: { status?: unknown } } | null | undefined;
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > rethrows every other Google error status after one request [1.00ms]
+ 16 pass
+ 1 fail
+[exit 1]
+
+## Mutation: drop the sentinel branch (always rethrow)
+```diff
+@@ -120 +119,0 @@ async function photosProbe(account: string): Promise<string> {
+-    if (isPickerNotFound(error)) return '(reachable)';
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > treats Google's NOT_FOUND on the sentinel session as reachable [2.65ms]
+ 16 pass
+ 1 fail
+[exit 1]
+
+## Mutation: swallow every error (always reachable)
+```diff
+@@ -120,2 +120 @@ async function photosProbe(account: string): Promise<string> {
+-    if (isPickerNotFound(error)) return '(reachable)';
+-    throw error;
++    return '(reachable)';
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > rethrows a 404 that is not the Google NOT_FOUND body [0.48ms]
+(fail) photos probe > rethrows every other Google error status after one request [0.40ms]
+(fail) photos probe > rethrows transport failures [0.31ms]
+ 14 pass
+ 3 fail
+[exit 1]
+
+## Mutation: send a POST instead of a GET
+```diff
+@@ -117 +117 @@ async function photosProbe(account: string): Promise<string> {
+-    await client.request({ method: 'GET', url: PHOTOS_PROBE_SENTINEL_URL });
++    await client.request({ method: 'POST', url: PHOTOS_PROBE_SENTINEL_URL });
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > treats Google's NOT_FOUND on the sentinel session as reachable [2.38ms]
+ 16 pass
+ 1 fail
+[exit 1]
+
+## Mutation: probe the collection instead of the sentinel id
+```diff
+@@ -104 +104 @@ const PHOTOS_PROBE_SENTINEL_URL =
+-  'https://photospicker.googleapis.com/v1/sessions/google-mcp-doctor-probe-sentinel';
++  'https://photospicker.googleapis.com/v1/sessions';
+```
+$ bun test src/doctor/services.probe.test.ts
+(fail) photos probe > treats Google's NOT_FOUND on the sentinel session as reachable [2.46ms]
+ 16 pass
+ 1 fail
+[exit 1]
+
+## Control: unmutated file
+# git diff: clean
+$ bun test src/doctor/services.probe.test.ts
+ 17 pass
+ 0 fail
+[exit 0]

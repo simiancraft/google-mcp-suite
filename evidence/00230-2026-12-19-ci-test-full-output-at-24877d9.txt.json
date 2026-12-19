@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/**"
+  ],
+  "capture_commit": "24877d9a70d6edf5c1aae53e8f4b40b243f551a2",
+  "capture_method": "the complete output of the Test step (bun test --coverage --coverage-reporter=lcov) from the same ci-steps.sh run",
+  "content_hash": "sha256:8f92b6d568a4bb12bf20998e1db7b94b8bdaeb6fa6db606f7b5691d620c6f6cb"
+}

@@ -1,0 +1,63 @@
+# What Google answers at the probe's URL, without credentials, and what the API's discovery document says
+# captured 2026-12-19T18:11:01Z; anyone can re-run these three commands
+
+$ curl -s -w "\n[HTTP %{http_code}, content-type %{content_type}]\n" https://photospicker.googleapis.com/v1/sessions/google-mcp-doctor-probe-sentinel
+{
+  "error": {
+    "code": 401,
+    "message": "Request is missing required authentication credential. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.",
+    "status": "UNAUTHENTICATED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+        "reason": "CREDENTIALS_MISSING",
+        "domain": "googleapis.com",
+        "metadata": {
+          "method": "google.photos.picker.v1.PhotosThirdPartyPickerService.GetSession",
+          "service": "photospicker.googleapis.com"
+        }
+      }
+    ]
+  }
+}
+
+[HTTP 401, content-type application/json; charset=UTF-8]
+
+$ curl -s -w "\n[HTTP %{http_code}, content-type %{content_type}]\n" https://photospicker.googleapis.com/v1/no-such-collection/google-mcp-doctor-probe-sentinel | head -c 600
+<!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:u ...
+[HTTP 404, content-type text/html; charset=UTF-8]
+
+$ curl -s 'https://photospicker.googleapis.com/$discovery/rest?version=v1' | jq '{revision, get: .resources.sessions.methods.get | {httpMethod, path, flatPath, description, parameters, scopes}, sessionMethods: (.resources.sessions.methods | keys), mediaItemsMethods: (.resources.mediaItems.methods | keys)}'
+{
+  "revision": "20261217",
+  "get": {
+    "httpMethod": "GET",
+    "path": "v1/sessions/{+sessionId}",
+    "flatPath": "v1/sessions/{sessionsId}",
+    "description": "Retrieves information about the specified session. If the specified session does not exist or is not owned by the user, a `NOT_FOUND` error is returned. If the session exists but access to the session has expired, a `PERMISSION_DENIED` error is returned.",
+    "parameters": {
+      "sessionId": {
+        "type": "string",
+        "location": "path",
+        "pattern": "^[^/]+$",
+        "description": "Required. The Google-generated identifier for this session.",
+        "required": true
+      }
+    },
+    "scopes": null
+  },
+  "sessionMethods": [
+    "create",
+    "delete",
+    "get"
+  ],
+  "mediaItemsMethods": [
+    "list"
+  ]
+}

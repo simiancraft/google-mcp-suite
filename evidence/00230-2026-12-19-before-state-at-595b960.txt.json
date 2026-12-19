@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "before"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "595b9602d33bd98f176b51517b00622d1becb924",
+  "capture_method": "bun run build at the base commit in a throwaway checkout, then the dispatcher and a private HTTP host asked for photos; fake credentials",
+  "content_hash": "sha256:a9fad77164157e4d09a0575778321c8baa16ff8eaab6b54ca8ea883c72250583"
+}
