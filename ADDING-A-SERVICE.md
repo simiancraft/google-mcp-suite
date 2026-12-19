@@ -149,6 +149,9 @@ one of them is the kind of drift reviewers catch later:
   `src/<svc>/service.ts`.
 - `package.json`: the `bin` entry landed with the doctor flip; now the
   `description` names the new service and `keywords` gain its terms.
+- `server.json` (the MCP registry entry): the `service` argument's `choices`
+  gain the service, and the `description` (100 characters at most) names it; a
+  drift test ties `choices` to `src/suite/dispatch.ts`.
 - Sweep for stale parentheticals: `grep -rn "Gmail, Drive"` style example
   lists in PROVISIONING.md, EXTENDING.md, and the PR template have gone stale
   twice now; check them every time a service ships.
