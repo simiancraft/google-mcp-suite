@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-53 operations in total. The 13 MCP tools cover search and listing
+54 operations in total. The 13 MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,8 +17,9 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 40 REST methods cover creating a file from a local path by resumable
-upload (`create_file_from_path`), copying open comments with a file
+The 41 REST methods cover creating a file from a local path by resumable
+upload (`create_file_from_path`), replacing a blob's content from one
+(`update_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,
 `trash_file`, `untrash_file`, `delete_file`, `empty_trash`), exporting a
 Google Workspace document to a local file (`export_file`), sharing
@@ -32,8 +33,9 @@ The trash is the reversible lane: `trash_file`/`untrash_file` round-trip, and
 Drive purges trash after about 30 days; `delete_file` and `empty_trash`
 bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary.
-`create_file_from_path` goes past it for new files by reading a path on the
-server ([below](#upload-from-a-local-path)), and `export_file` keeps an export
+`create_file_from_path` and `update_file_from_path` go past it, for new files
+and for existing blobs, by reading a path on the server
+([below](#upload-from-a-local-path)), and `export_file` keeps an export
 off the wire by writing it to one ([below](#export-to-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
 `get_start_page_token`, read pages with `list_changes`, and save
 `newStartPageToken` only after consuming the final page. The server stores no
@@ -116,6 +118,47 @@ cannot carry, so the caller passes `path` and the server reads the bytes.
 
 The file is stored as uploaded. Conversion to a Google Workspace type stays
 with `create_file`.
+
+### Replace a file's content
+
+`update_file_from_path` replaces the content of an existing blob from a local
+file. It takes the `fileId`, the `path`, and optionally the `mimeType` of the
+new data, and sends the bytes to [`files.update`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update)
+through the same path guard and the same resumable transfer, with the same
+interruption handling. It is the path counterpart of `upload_file_revision`,
+whose content travels inline within the 25 MiB cap; over that cap,
+`upload_file_revision` refuses and names this method.
+
+- **The target** keeps its ID, name, and location, and gains a new revision.
+  The server reads the file's MIME type first and refuses a Google Workspace
+  file, as `upload_file_revision` does; nothing is converted.
+- **The MIME type.** Give `mimeType` and it is sent as the content type of
+  the new data; Drive sets the file's MIME type from it. A type that differs
+  from the current one can change it: a `text/plain` file replaced with
+  `mimeType: "text/csv"` is a `text/csv` file afterwards, under the same ID.
+  Omit `mimeType` and a file of any type other than
+  `application/octet-stream` keeps the type it has now. The generic type is
+  the exception, in two ways. Given `application/octet-stream` (or
+  `binary/octet-stream`) on a file of another type, Drive replaces the
+  content and leaves the file's type as it is, so this method cannot set a
+  file of another type back to `application/octet-stream`. On a file whose
+  type is `application/octet-stream`, with `mimeType` omitted or given as
+  the generic type, Drive sets a type it detects from the new bytes when it
+  recognizes them: in the calls tried, PNG, PDF, GIF, and HTML content
+  changed the file's type, while an empty ZIP archive, JSON, CSV, plain
+  text, and random bytes left it `application/octet-stream`. The `mimeType`
+  in the result is the type the file has after the call, in either case, so
+  read the outcome there. Google Workspace types are refused, in any letter
+  case. Every other metadata change stays with `update_file`.
+- **The order of checks.** The MIME type read comes first, then the path
+  checks, then the upload session. A refused path costs that one read; no
+  session starts and no byte is sent, so Drive is never asked to change
+  anything.
+- **Failures** return no file. The open outcome is the same as on a create:
+  if the request carrying the end of the file got no answer, and no later
+  status check did either, Drive may have replaced the content. The error
+  reports that the end of the file was sent; check the file's revisions
+  (`list_revisions`) before uploading again.
 
 ## Export to a local path
 
