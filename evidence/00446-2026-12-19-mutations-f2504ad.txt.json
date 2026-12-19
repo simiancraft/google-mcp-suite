@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "evidence/00446-2026-12-19-mutations-04c4f3d.sh <clean installed checkout at f2504ad> (the script is unchanged from the earlier capture): 46 source edits, each followed by bun test src/gmail and reverted",
+  "content_hash": "sha256:31cc824573db110f56649a928ed720a51d4667010a3f38310417da20aca2b1da"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "capture script for the head-tests-on-main artifact",
+  "content_hash": "sha256:3f0761c45daf459d9f34aff7dbe299f9d30ca2c64103483449699ecc0f7488dd"
+}

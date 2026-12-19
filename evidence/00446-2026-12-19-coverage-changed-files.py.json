@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "capture script for the coverage-changed-files artifact",
+  "content_hash": "sha256:6902c33e8aedc03d1da74571de76f7cb3aa07c2d7c83d6b7271b38d49de9a374"
+}

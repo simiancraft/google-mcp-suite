@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "stub-client",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "the same script and arguments as body-selection-stubs-5652fb5-f2504ad.json, with mutation O4 of evidence/00446-2026-12-19-mutations-04c4f3d.sh applied to src/gmail/lib/message.ts in the head checkout (`const ordered = fallback` replaced by `const ordered = hasAttachmentDisposition(part)`); the file records that checkout as modified; the edit was reverted afterwards",
+  "content_hash": "sha256:c076bfc421dde2176163cc30167e1c1496d511467d37c86af0169c5e1c949c23"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "python3 evidence/00446-2026-12-19-coverage-changed-files.py <the checkout the CI-steps run left at f2504ad> 5652fb5: extract of coverage/lcov.info as written by the test step of that run: the four changed source files and the all-files totals",
+  "content_hash": "sha256:5984b7e0e28024fdd470a07ddcb07bd796a776454d727d7c6f9fab18b7f432e3"
+}

@@ -1,0 +1,643 @@
+head: f2504ad92311a1c48b6e79f8f9ed69b1ec615209
+tracked changes before: 0
+bun: 1.4.4
+tests per mutation: bun test src/gmail
+
+### M1 a filename no longer makes a part a file
+file: src/gmail/lib/message.ts
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.body?.attachmentId && hasAttachmentDisposition(part);
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+ 431 pass
+ 7 fail
+result: caught (exit 1)
+
+### M2 the disposition alone makes a part a file
+file: src/gmail/lib/message.ts
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || hasAttachmentDisposition(part);
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 422 pass
+ 16 fail
+result: caught (exit 1)
+
+### M3 an attachmentId alone makes a part a file
+file: src/gmail/lib/message.ts
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || !!part.body?.attachmentId;
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > bounds the walk and the rebuild on a pathologically deep tree
+(fail) stored bodies > fails when Gmail returns no content for a stored body
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+(fail) stored bodies > reads a stored HTML body and stops listing it as an attachment
+(fail) stored bodies > reads both stored bodies, and a single-part stored body
+(fail) stored bodies > reads only the part that is the body
+(fail) stored bodies > refuses a stored body over the transfer ceiling, before and after the read
+ 410 pass
+ 28 fail
+result: caught (exit 1)
+
+### M4 only a filename makes a part a file
+file: src/gmail/lib/message.ts
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### M5 the disposition counts only without an attachmentId
+file: src/gmail/lib/message.ts
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || (!part.body?.attachmentId && hasAttachmentDisposition(part));
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 420 pass
+ 18 fail
+result: caught (exit 1)
+
+### M6 the body walk no longer skips file parts
+file: src/gmail/lib/message.ts
+-  if (!part || depth > MAX_DEPTH || isFilePart(part)) {
++  if (!part || depth > MAX_DEPTH) {
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+ 431 pass
+ 7 fail
+result: caught (exit 1)
+
+### M7 the body walk enters a non-text part held behind an attachmentId
+file: src/gmail/lib/message.ts
+-  } else if (part.body?.attachmentId) {
+-    return;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### M8 a stored part is read even behind an earlier candidate of its type with data in place
+file: src/gmail/lib/message.ts
+-    if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
++    if (settled.has(mimeType) || !body?.attachmentId) {
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+(fail) stored bodies > reads only the part that is the body
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### M9 no fallback rank: disposition-only text is an ordinary candidate, in tree order
+file: src/gmail/lib/message.ts
+-  const fallback = disposed || hasAttachmentDisposition(part);
++  const fallback = false;
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 425 pass
+ 13 fail
+result: caught (exit 1)
+
+### M10 the fallback rank is not inherited by the parts inside a disposed part
+file: src/gmail/lib/message.ts
+-  const fallback = disposed || hasAttachmentDisposition(part);
++  const fallback = hasAttachmentDisposition(part);
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 435 pass
+ 3 fail
+result: caught (exit 1)
+
+### M11 fallbacks are taken ahead of genuine parts
+file: src/gmail/lib/message.ts
+-  return [...found.genuine, ...found.fallback];
++  return [...found.fallback, ...found.genuine];
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 431 pass
+ 7 fail
+result: caught (exit 1)
+
+### M12 fallbacks are never the body
+file: src/gmail/lib/message.ts
+-  return [...found.genuine, ...found.fallback];
++  return found.genuine;
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 422 pass
+ 16 fail
+result: caught (exit 1)
+
+### M13 every candidate is a fallback (no genuine rank)
+file: src/gmail/lib/message.ts
+-    (fallback ? found.fallback : found.genuine).push(part);
++    found.fallback.push(part);
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 431 pass
+ 7 fail
+result: caught (exit 1)
+
+### M14 where the stored body is not read, it blocks later text of its type instead of yielding to it
+file: src/gmail/lib/message.ts
++  const blocked = new Set<unknown>();
++      if (body?.attachmentId) blocked.add(mimeType);
++    if (blocked.has(mimeType)) continue;
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### O1 inside a disposed part the children are walked in message order (the walk at c038276)
+file: src/gmail/lib/message.ts
+-  const ordered = fallback
++  const ordered = false
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 432 pass
+ 6 fail
+result: caught (exit 1)
+
+### O2 inside a disposed part a child with a disposition of its own comes first
+file: src/gmail/lib/message.ts
+-        ...children.filter((child) => !hasAttachmentDisposition(child)),
++        ...children.filter((child) => !hasAttachmentDisposition(child)),
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 432 pass
+ 6 fail
+result: caught (exit 1)
+
+### O3 inside a disposed part a child with a disposition of its own is not walked at all
+file: src/gmail/lib/message.ts
+-        ...children.filter(hasAttachmentDisposition),
+(fail) projectMessage body extraction > inside a part with that disposition, puts text with none of its own ahead of a sibling that has one
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### O4 the reordering uses the part's own disposition only, not one inherited from a part around it
+file: src/gmail/lib/message.ts
+-  const ordered = fallback
++  const ordered = hasAttachmentDisposition(part)
+ 438 pass
+ 0 fail
+result: SURVIVED (exit 0)
+
+### C1 no size check on the part's reported size before the read
+file: src/gmail/lib/message.ts
+-    assertWithinCap(part.body?.size, cap);
+(fail) stored bodies > refuses a stored body over the transfer ceiling, before and after the read
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### C2 no size check on the decoded bytes after the read
+file: src/gmail/lib/message.ts
+-    assertWithinCap(Buffer.byteLength(data.data, 'base64url'), cap);
+(fail) stored bodies > refuses a stored body over the transfer ceiling, before and after the read
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### C3 a read that returns no content is not an error
+file: src/gmail/lib/message.ts
+-    if (data.data == null) {
+-      throw new Error('Missing stored message body content.');
+-    }
+-    inPlace.set(part, { ...part, body: { ...part.body, attachmentId: null, data: data.data } });
++    inPlace.set(part, { ...part, body: { ...part.body, attachmentId: null, data: data.data ?? undefined } });
+(fail) stored bodies > fails when Gmail returns no content for a stored body
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### C4 the read copy keeps its attachmentId
+file: src/gmail/lib/message.ts
+-    inPlace.set(part, { ...part, body: { ...part.body, attachmentId: null, data: data.data } });
++    inPlace.set(part, { ...part, body: { ...part.body, data: data.data } });
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+(fail) stored bodies > reads a stored HTML body and stops listing it as an attachment
+(fail) stored bodies > reads both stored bodies, and a single-part stored body
+(fail) stored bodies > reads only the part that is the body
+ 422 pass
+ 16 fail
+result: caught (exit 1)
+
+### C5 the read asks for the attachment under an empty message id
+file: src/gmail/lib/message.ts
+-      messageId: message.id ?? '',
++      messageId: '',
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored HTML body and stops listing it as an attachment
+(fail) stored bodies > reads both stored bodies, and a single-part stored body
+ 416 pass
+ 22 fail
+result: caught (exit 1)
+
+### C6 only the first stored body is read (one type, not both)
+file: src/gmail/lib/message.ts
+-  for (const part of stored) {
++  for (const part of stored.slice(0, 1)) {
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) stored bodies > reads both stored bodies, and a single-part stored body
+ 433 pass
+ 5 fail
+result: caught (exit 1)
+
+### H1 the part a stored body was read into is not named as a holder
+file: src/gmail/lib/message.ts
+-      holders.add(body);
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 428 pass
+ 10 fail
+result: caught (exit 1)
+
+### H2 the read copy is not the holder; the stored part it replaced is
+file: src/gmail/lib/message.ts
+-      holders.add(body);
++      holders.add(part);
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 428 pass
+ 10 fail
+result: caught (exit 1)
+
+### H3 the parts around a read body are not holders
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
+-      holders.add(around);
+-    }
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 432 pass
+ 6 fail
+result: caught (exit 1)
+
+### H4 every part with children is a holder, whether or not it holds a read body
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
+-      holders.add(around);
+-    }
++    holders.add(around);
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### H5 a part is a holder only when its first child is (not when any child is)
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
++    if (around.parts.slice(0, 1).some((child) => holders.has(child))) {
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it
+ 432 pass
+ 6 fail
+result: caught (exit 1)
+
+### G0 get_message: stored bodies are never read (the handler on main)
+file: src/gmail/tools/get_message/handler.ts
+-  const read = metadata ? undefined : await readStoredBodies(gmail, data);
++  const read = metadata ? undefined : { message: data, holders: new Set<gmail_v1.Schema$MessagePart>() };
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+ 430 pass
+ 8 fail
+result: caught (exit 1)
+
+### G1 get_message: withoutAttachmentData blanks a holder like any other attachment
+file: src/gmail/tools/get_message/handler.ts
+-  if (attached && part.body && !holders.has(part)) copy.body = { ...part.body, data: null };
++  if (attached && part.body) copy.body = { ...part.body, data: null };
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+ 434 pass
+ 4 fail
+result: caught (exit 1)
+
+### G2 get_message: data inside an attachment is kept whenever the message has a holder
+file: src/gmail/tools/get_message/handler.ts
+-  if (attached && part.body && !holders.has(part)) copy.body = { ...part.body, data: null };
++  if (attached && part.body && !holders.size) copy.body = { ...part.body, data: null };
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### G3 get_message: a part inside an attachment is not itself treated as attached
+file: src/gmail/tools/get_message/handler.ts
+-      withoutAttachmentData(child, holders, attached, depth + 1),
++      withoutAttachmentData(child, holders, false, depth + 1),
+(fail) excludes attachment subtrees from the default body
+(fail) excludes attachment subtrees from the FULL_CONTENT body
+(fail) excludes attachment subtrees from the MESSAGE_FORMAT_UNSPECIFIED body
+(fail) excludes attachment subtrees from the PLAIN_TEXT body
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+ 433 pass
+ 5 fail
+result: caught (exit 1)
+
+### G4 get_message: the holders handed to withoutAttachmentData are an empty set
+file: src/gmail/tools/get_message/handler.ts
+-    ? { ...read.message, payload: withoutAttachmentData(read.message.payload, read.holders) }
++    ? { ...read.message, payload: withoutAttachmentData(read.message.payload, new Set()) }
+(fail) reads a stored body beside a sibling that carries the disposition itself for FULL_CONTENT
+(fail) reads a stored body beside a sibling that carries the disposition itself for PLAIN_TEXT
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+ 434 pass
+ 4 fail
+result: caught (exit 1)
+
+### G5 get_message: stored bodies are read for MINIMAL and METADATA_ONLY too
+file: src/gmail/tools/get_message/handler.ts
+-  const read = metadata ? undefined : await readStoredBodies(gmail, data);
++  const read = await readStoredBodies(gmail, data);
+ 438 pass
+ 0 fail
+result: SURVIVED (exit 0)
+
+### D0 get_draft: stored bodies are never read (the handler on main)
+file: src/gmail/tools/get_draft/handler.ts
+-  const { message: read, holders } = await readStoredBodies(gmail, message);
++  const { message: read, holders } = { message, holders: new Set<gmail_v1.Schema$MessagePart>() };
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+ 433 pass
+ 5 fail
+result: caught (exit 1)
+
+### D1 get_draft: withoutAttachments drops a holder like any other attachment
+file: src/gmail/tools/get_draft/handler.ts
+-  if (depth > 100 || (inside && !holders.has(part))) return {};
++  if (depth > 100 || inside) return {};
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### D2 get_draft: a part inside an attachment is not itself treated as attached
+file: src/gmail/tools/get_draft/handler.ts
+-    parts: part.parts.map((child) => withoutAttachments(child, holders, inside, depth + 1)),
++    parts: part.parts.map((child) => withoutAttachments(child, holders, false, depth + 1)),
+(fail) reads a stored body inside a part with an attachment disposition
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### D3 get_draft: the holders handed to withoutAttachments are an empty set
+file: src/gmail/tools/get_draft/handler.ts
+-    message: { payload: withoutAttachments(read.payload ?? message.payload, holders) },
++    message: { payload: withoutAttachments(read.payload ?? message.payload, new Set()) },
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### D4 get_draft: the filter runs on the payload as Gmail returned it, not on the one with the bodies read
+file: src/gmail/tools/get_draft/handler.ts
+-    message: { payload: withoutAttachments(read.payload ?? message.payload, holders) },
++    message: { payload: withoutAttachments(message.payload, holders) },
+(fail) reads a stored body beside a sibling that carries the disposition itself
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) returns the stored body, not a text file with inline data that precedes it
+(fail) returns the stored body, not text with an attachment disposition that precedes it
+ 433 pass
+ 5 fail
+result: caught (exit 1)
+
+### U0 update_draft: a kept body is never read (the handler on main)
+file: src/gmail/tools/update_draft/handler.ts
+-  const read = preserve && data.message ? await readStoredBodies(gmail, data.message) : undefined;
++  const read = undefined as Awaited<ReturnType<typeof readStoredBodies>> | undefined;
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+ 434 pass
+ 4 fail
+result: caught (exit 1)
+
+### U1 update_draft: withoutFiles drops a holder like any other file
+file: src/gmail/tools/update_draft/handler.ts
+-  if (depth > 100 || (file && !holders?.has(part))) return {};
++  if (depth > 100 || file) return {};
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### U2 update_draft: the holders are not handed to withoutFiles
+file: src/gmail/tools/update_draft/handler.ts
+-  const current = projectDraft({ message: { payload: withoutFiles(payload, read?.holders) } });
++  const current = projectDraft({ message: { payload: withoutFiles(payload) } });
+(fail) keeps a stored body beside a sibling that carries the disposition itself
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 436 pass
+ 2 fail
+result: caught (exit 1)
+
+### U3 update_draft: a part inside a file is not itself treated as a file
+file: src/gmail/tools/update_draft/handler.ts
+-    parts: part.parts.map((child) => withoutFiles(child, holders, file, depth + 1)),
++    parts: part.parts.map((child) => withoutFiles(child, holders, false, depth + 1)),
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### U4 update_draft: when a body was read, a filename or an attachmentId no longer makes a part a file, and the inside of a holder is not inside a file
+file: src/gmail/tools/update_draft/handler.ts
+-    !!part.filename ||
+-    !!part.body?.attachmentId ||
++    (!holders?.size && (!!part.filename || !!part.body?.attachmentId)) ||
+-    parts: part.parts.map((child) => withoutFiles(child, holders, file, depth + 1)),
++    parts: part.parts.map((child) => withoutFiles(child, holders, file && !holders?.has(part), depth + 1)),
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+### U5 update_draft: the stored bodies are read even when the call supplies a new body
+file: src/gmail/tools/update_draft/handler.ts
+-  const read = preserve && data.message ? await readStoredBodies(gmail, data.message) : undefined;
++  const read = data.message ? await readStoredBodies(gmail, data.message) : undefined;
+(fail) does not read a stored body that the update replaces
+ 437 pass
+ 1 fail
+result: caught (exit 1)
+
+tracked changes after: 0
+applied: 46; caught: 44; survived: 2; not applied: 0

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/lib/server.ts",
+    "package.json"
+  ],
+  "capture_commit": "f2504ad92311a1c48b6e79f8f9ed69b1ec615209",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<a test account> bun evidence/00446-2026-12-19-stored-bodies-live-04c4f3d.ts <checkout at f2504ad> <checkout of main at 5652fb5> out.json, both installed and built (the script is unchanged from the earlier capture); MCP stdio against node dist/gmail/index.js of each checkout; step L11 imports the head's handlers from src/ with a counting client; every draft and message created by the pass, deleted by it, and confirmed gone; the account's address is replaced with <account>",
+  "content_hash": "sha256:1142f3836d11d62d133d822872cbe2d0ef2ed190a6a3714a18f9ea4039f7dbbd"
+}

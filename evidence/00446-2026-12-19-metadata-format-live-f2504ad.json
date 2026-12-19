@@ -1,0 +1,90 @@
+{
+  "issue": 446,
+  "runId": "mxusuwyc",
+  "capturedAt": "2026-12-19T19:18:07.006Z",
+  "draftId": "r6336368376886852851",
+  "messageId": "1a28fbd7069b9f20",
+  "users.drafts.get format=full, payload": {
+    "mimeType": "multipart/alternative",
+    "headerNames": [
+      "Received",
+      "From",
+      "To",
+      "Subject",
+      "MIME-Version",
+      "Content-Type",
+      "Date",
+      "Message-Id"
+    ],
+    "body": {
+      "size": 0,
+      "data": "none",
+      "attachmentId": "none"
+    },
+    "parts": [
+      {
+        "mimeType": "text/plain",
+        "headerNames": [
+          "Content-Type"
+        ],
+        "body": {
+          "size": 16,
+          "data": "present",
+          "attachmentId": "none"
+        },
+        "parts": "(absent)"
+      },
+      {
+        "mimeType": "text/html",
+        "headerNames": [
+          "Content-Type",
+          "Content-Transfer-Encoding"
+        ],
+        "body": {
+          "size": 1250063,
+          "data": "none",
+          "attachmentId": "present"
+        },
+        "parts": "(absent)"
+      }
+    ]
+  },
+  "users.drafts.get format=metadata, payload": {
+    "mimeType": "multipart/alternative",
+    "headerNames": [
+      "Received",
+      "From",
+      "To",
+      "Subject",
+      "MIME-Version",
+      "Content-Type",
+      "Date",
+      "Message-Id"
+    ],
+    "body": "(absent)",
+    "parts": "(absent)"
+  },
+  "users.messages.get format=metadata, payload": {
+    "mimeType": "multipart/alternative",
+    "headerNames": [
+      "Received",
+      "From",
+      "To",
+      "Subject",
+      "MIME-Version",
+      "Content-Type",
+      "Date",
+      "Message-Id"
+    ],
+    "body": "(absent)",
+    "parts": "(absent)"
+  },
+  "cleanup": {
+    "draft": "gone (HTTP 404)",
+    "message": "gone (HTTP 404)",
+    "still matching subject:\"issue-446-proof mxusuwyc\"": {
+      "drafts": 0,
+      "messages": 0
+    }
+  }
+}
