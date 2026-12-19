@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/handler.ts",
+    "src/chat/lib/conversation.ts"
+  ],
+  "capture_commit": "6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44",
+  "capture_method": "hand-written capture script, revised from 00438-2026-12-19-script-mutants.py with two added mutants (the earlier filter order, and a skipped membership failure)",
+  "content_hash": "sha256:261b6f1124013f344dd8235b2f94057d3d61122ec4536a22e1ce5e43cbd61955"
+}

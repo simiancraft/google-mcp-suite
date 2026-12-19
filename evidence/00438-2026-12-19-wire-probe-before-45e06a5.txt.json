@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/service.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "45e06a577508c2f82df463baf43c5a5fffb2aea5",
+  "capture_method": "the same probe (00438-2026-12-19-script-wire-probe-6d10d62.ts) run in a checkout of the parent commit 45e06a5, as the before state; it exits 1 there with 8 failed checks",
+  "content_hash": "sha256:66584cb855d8122e01d8aaa398de6bac65068258a2742da9c45530f71b3f1710"
+}

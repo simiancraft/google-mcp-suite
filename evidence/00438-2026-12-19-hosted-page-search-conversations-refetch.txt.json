@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/schema.ts",
+    "src/chat/tools/search_conversations/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44",
+  "capture_method": "curl of https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_conversations on 2026-12-19 (second fetch of the day); script and style elements removed, tags stripped, entities decoded, whitespace collapsed; from the Tool heading through the Authorization Scopes section; word for word identical to 00438-2026-12-19-hosted-page-search-conversations.txt",
+  "content_hash": "sha256:49dcdf0d70914e7d39c9035fbe5b5d57c34f43363c5f54574a62b14771a7b683"
+}

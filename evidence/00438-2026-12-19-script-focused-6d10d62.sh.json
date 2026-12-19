@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44",
+  "capture_method": "hand-written capture script, revised from 00438-2026-12-19-script-focused.sh to list every test by name",
+  "content_hash": "sha256:e3a39fc70ef0472ed22870e9154cc098ff96eaf4e60a5f2fc5b9ec67c481d5d1"
+}

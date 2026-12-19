@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44",
+  "capture_method": "00438-2026-12-19-script-ci-steps.sh <checkout>: the six commands of .github/workflows/ci.yml job check, in order, on a clean detached checkout of the commit; bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:baa7913bd72fa8d8c05218236baecccc2d65304e19dd88c26f6b896b9382f764"
+}

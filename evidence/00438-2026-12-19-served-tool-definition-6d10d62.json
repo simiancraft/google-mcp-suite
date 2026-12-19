@@ -1,0 +1,94 @@
+{
+  "name": "search_conversations",
+  "description": "Find conversations the account has joined, to get their conversation IDs; this searches conversation names and members, not message text. With no participants it lists named spaces whose display name contains spaceNameQuery (every joined named space when omitted). One participant email finds the direct message with that person; several find group chats that include all of them, which reads the membership of each group chat on the page and matches only people whose email Google shows to the account. An empty page with a nextPageToken is not the end, so keep paging. Group chats with no messages yet are not found. Direct messages and group chats usually carry no display name for spaceNameQuery to match. discoverableSpaces and pendingInvites are refused.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spaceNameQuery": {
+        "description": "Text to find within conversation display names, as a case-insensitive substring. Without participants only named spaces are searched, so a person's name here never finds a direct message with them; give their email address in participants instead. With participants this further filters the matched conversations by display name.",
+        "type": "string"
+      },
+      "pageSize": {
+        "description": "Maximum conversations, default 20, capped at 1000. A page can hold fewer, or none, and still have a nextPageToken.",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "pageToken": {
+        "description": "Token from the previous search_conversations page; keep spaceNameQuery and participants identical to the call that returned it.",
+        "type": "string"
+      },
+      "participants": {
+        "description": "Email addresses of the participants, excluding the caller. One finds the direct message with that person; several find group chats containing all of them. Named spaces are not returned when this is set.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "discoverableSpaces": {
+        "description": "Field in development; do not set unless explicitly instructed. Refused when true: this server cannot search spaces the caller has not joined. Mutually exclusive with pendingInvites and participants.",
+        "type": "boolean"
+      },
+      "pendingInvites": {
+        "description": "Field in development; do not set unless explicitly instructed. Refused when true: this server cannot list the caller's pending invitations. Mutually exclusive with discoverableSpaces and participants.",
+        "type": "boolean"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "conversations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "conversationId": {
+              "description": "Resource name spaces/{space}.",
+              "type": "string"
+            },
+            "displayName": {
+              "description": "The space name for a named space. Direct messages and unnamed group chats usually carry none.",
+              "type": "string"
+            },
+            "conversationType": {
+              "description": "NAMED_SPACE is a named space, GROUP_CHAT is a group chat between 3 or more people, and DIRECT_MESSAGE is a direct message between two humans or a human and a Chat app.",
+              "type": "string",
+              "enum": [
+                "NAMED_SPACE",
+                "GROUP_CHAT",
+                "DIRECT_MESSAGE"
+              ]
+            },
+            "lastActiveTimestamp": {
+              "description": "Last active time of the conversation, an RFC 3339 timestamp.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": "Conversations that match the search."
+      },
+      "nextPageToken": {
+        "description": "Pass as pageToken to continue, even after an empty page; absent on the last page.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "conversations"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/search_conversations"
+  }
+}
