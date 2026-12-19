@@ -6,10 +6,13 @@
       "name": "google-mcp",
       "dependencies": {
         "@googleapis/calendar": "^20.2.0",
+        "@googleapis/chat": "^51.7.0",
         "@googleapis/docs": "^14.1.1",
         "@googleapis/drive": "^28.0.0",
         "@googleapis/gmail": "^22.2.0",
         "@googleapis/sheets": "^18.3.0",
+        "@googleapis/slides": "^10.1.1",
+        "@googleapis/tasks": "^19.0.0",
         "@modelcontextprotocol/sdk": "^1.32.3",
         "addressparser": "^1.0.1",
         "google-auth-library": "^11.4.1",
@@ -79,6 +82,8 @@
 
     "@googleapis/calendar": ["@googleapis/calendar@20.2.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-w5z+D0z3RlikxjT311ykEcWQpPFN5CJPbA8QkISGIPfA8D2tbyFoFYLBwXZQwq8u+twZdpp1FnboSiLY/bjLcA=="],
 
+    "@googleapis/chat": ["@googleapis/chat@51.7.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-3l2KHqx5G6VuG8LIHsTNhgwm0GK4xjR+IeoiORJDiVXvn5E1+EhfxSd8m6Vk7Wk7738kbu4U/+1hrWcwIauM+A=="],
+
     "@googleapis/docs": ["@googleapis/docs@14.1.1", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-trSnsaDWDIt+nZDUMn0sSuSwBzLvic2QOplmWogJgMX3pcDLadyw8G72UZKfmYQFZzt6ObUy5lcd95lJJUgajQ=="],
 
     "@googleapis/drive": ["@googleapis/drive@28.0.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-GoQ153rwqsGl6Xc3mqxARVKgJmSusC+AfZdnyasRdjADsvjK6VvEuHHT9uQ/uQxVvlyxk5d4yQ+r+oT4GMBc4A=="],
@@ -86,6 +91,10 @@
     "@googleapis/gmail": ["@googleapis/gmail@22.2.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-xfIgwoTBGKlShgNXc8D4oy/px203YplCrD/3SORXF7BUWD6NKymm8NDTeR2riJt9JWbES5caJRIDteZnI3mSKw=="],
 
     "@googleapis/sheets": ["@googleapis/sheets@18.3.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-4Yj2MSnUPzPbAXIZeH6T9ULaMGkNs1T9RMziHOZIEJFEcop397tkmqzSuIcsX/2LHMk8nSj7xt1Drp/psq8Omw=="],
+
+    "@googleapis/slides": ["@googleapis/slides@10.1.1", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-tcONZLDyKXE82NKEQjkeDeiVwrT0NElsooj4A4hy4oepJrgYR5OCe+eSRJG+c5MgbsR+lfAmijiomPXUUnBb9Q=="],
+
+    "@googleapis/tasks": ["@googleapis/tasks@19.0.0", "", { "dependencies": { "googleapis-common": "^9.0.0" } }, "sha512-ko4+IN66D/cjQvQmM0tJr4tRZWtHgSmxXLZSK2KqUbVKvh8YHkTlJ9CDOU5PsjsIt/ERWgvPTODdpCQx+o+jbA=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.11", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog=="],
 

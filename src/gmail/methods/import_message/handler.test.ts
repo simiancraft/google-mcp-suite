@@ -1,12 +1,21 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdtemp, rm, truncate, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
 import type { gmail_v1 } from '@googleapis/gmail';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
+import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
 import { MAX_STORED_MESSAGE_BYTES } from '../../lib/limits.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
+
+// Message file paths are checked against the config directory; point it at a
+// throwaway one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
 
 function fakeGmail(
   data: object,
@@ -58,8 +67,7 @@ describe('import_message', () => {
       id: 'message-1',
       snippet: 'hello',
       subject: 'Imported',
-      toRecipients: [],
-      ccRecipients: [],
+      viewUrl: 'https://mail.google.com/mail/#all/message-1',
     });
     expect(() => schema.output.parse(result)).not.toThrow();
     expect(JSON.stringify(result)).not.toContain('write-only');
@@ -78,8 +86,6 @@ describe('import_message', () => {
       });
       expect(JSON.parse(JSON.stringify(result))).toEqual({
         id: '',
-        toRecipients: [],
-        ccRecipients: [],
       });
       expect(() => schema.output.parse(result)).not.toThrow();
     }
@@ -135,6 +141,32 @@ describe('import_message', () => {
       expect(captured.params).toBeUndefined();
     } finally {
       await rm(dir, { recursive: true, force: true });
+    }
+  });
+  it('refuses a message file in the config directory or outside GOOGLE_MCP_FILES_DIR before calling Gmail', async () => {
+    const captured: { params?: gmail_v1.Params$Resource$Users$Messages$Import } = {};
+    const gmail = fakeGmail({ id: 'stored' }, captured);
+    const token = join(process.env['GOOGLE_MCP_DIR'] ?? '', 'tokens', 'me.json');
+    await expect(handler(gmail, { path: token })).rejects.toThrow(
+      /is refused: file paths may not reach the suite's credentials/,
+    );
+    const allowed = await mkdtemp(join(process.cwd(), 'gmail-import-allowed-'));
+    const elsewhere = await mkdtemp(join(process.cwd(), 'gmail-import-elsewhere-'));
+    const message = 'Subject: confined\r\n\r\n';
+    process.env['GOOGLE_MCP_FILES_DIR'] = allowed;
+    try {
+      await writeFile(join(elsewhere, 'message.eml'), message);
+      await expect(handler(gmail, { path: join(elsewhere, 'message.eml') })).rejects.toThrow(
+        /is refused: it is outside GOOGLE_MCP_FILES_DIR/,
+      );
+      expect(captured.params).toBeUndefined();
+      await writeFile(join(allowed, 'message.eml'), message);
+      await handler(gmail, { path: join(allowed, 'message.eml') });
+      expect(captured.params?.media?.mimeType).toBe('message/rfc822');
+    } finally {
+      delete process.env['GOOGLE_MCP_FILES_DIR'];
+      await rm(allowed, { recursive: true, force: true });
+      await rm(elsewhere, { recursive: true, force: true });
     }
   });
   it('validates raw base64url, date sources, and optional false flags', async () => {

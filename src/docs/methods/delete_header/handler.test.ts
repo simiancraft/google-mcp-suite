@@ -26,7 +26,7 @@ describe('delete_header', () => {
       fakeDocs(captured, { documentId: 'D1', writeControl: { requiredRevisionId: 'rev-5' } }),
       { documentId: 'D1', headerId: 'kix.h1' },
     );
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: { requests: [{ deleteHeader: { headerId: 'kix.h1' } }] },
     });
@@ -36,5 +36,26 @@ describe('delete_header', () => {
 
   it('rejects an empty headerId at the schema', () => {
     expect(schema.input.safeParse({ documentId: 'D2', headerId: '' }).success).toBe(false);
+  });
+
+  it('targets a specific tab at the request level', async () => {
+    const captured: Captured = {};
+    const tabId = 't.1';
+    const request = { headerId: 'h1', tabId };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ deleteHeader: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabId', () => {
+    for (const tabId of ['', 1]) {
+      expect(schema.input.safeParse({ documentId: 'D1', headerId: 'h1', tabId }).success).toBe(
+        false,
+      );
+    }
   });
 });

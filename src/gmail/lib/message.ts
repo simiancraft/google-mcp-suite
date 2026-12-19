@@ -48,7 +48,7 @@ const MAX_DEPTH = 100;
  * `"Doe, John" <j@x.com>` into two broken tokens. Group syntax is flattened to
  * its member addresses; a name is included only when the header carried one.
  */
-function addresses(value?: string): EmailAddress[] {
+export function addresses(value?: string): EmailAddress[] {
   if (!value) {
     return [];
   }
@@ -87,8 +87,6 @@ type Bodies = { plain?: string; html?: string };
 
 /**
  * Walk the MIME tree collecting the first text/plain and first text/html parts.
- * Both are surfaced (an intentional extension beyond Google's plaintext-only
- * projection): callers need plain and HTML bodies extracted reliably.
  */
 function collectBodies(
   part: gmail_v1.Schema$MessagePart | undefined,
@@ -110,61 +108,134 @@ function collectBodies(
   }
 }
 
-/** Walk the MIME tree collecting attachment ids. */
-function collectAttachmentIds(
+type Attachments = NonNullable<Message['attachments']>;
+
+function collectAttachments(
   part: gmail_v1.Schema$MessagePart | undefined,
-  ids: string[],
+  attachments: Attachments,
   depth = 0,
 ): void {
   if (!part || depth > MAX_DEPTH) {
     return;
   }
-  if (part.body?.attachmentId) {
-    ids.push(part.body.attachmentId);
+  const id = part.body?.attachmentId;
+  if (id || part.filename) {
+    attachments.push({
+      id: id ?? undefined,
+      filename: part.filename ?? undefined,
+      mimeType: part.mimeType ?? undefined,
+      partId: part.partId ?? undefined,
+    });
   }
   for (const child of part.parts ?? []) {
-    collectAttachmentIds(child, ids, depth + 1);
+    collectAttachments(child, attachments, depth + 1);
   }
+}
+
+/** Bound each recipient list across repeated header lines before parsing. */
+function recipientList(payload: gmail_v1.Schema$MessagePart | undefined, name: string) {
+  let value: string | undefined;
+  for (const header of payload?.headers ?? []) {
+    if (header.name?.toLowerCase() === name && header.value != null) {
+      value = value === undefined ? header.value : `${value}, ${header.value}`;
+      if (value.length >= MAX_HEADER_LENGTH) {
+        break;
+      }
+    }
+  }
+  return value === undefined ? undefined : addresses(value);
+}
+
+export function projectMessageMetadata(message: gmail_v1.Schema$Message): Message {
+  const headers = headerMap(message.payload);
+  const sender = firstAddress(headers['from']);
+  const toRecipients = recipientList(message.payload, 'to');
+  const ccRecipients = recipientList(message.payload, 'cc');
+  const bccRecipients = recipientList(message.payload, 'bcc');
+  const participants = [
+    sender,
+    ...(toRecipients ?? []),
+    ...(ccRecipients ?? []),
+    ...(bccRecipients ?? []),
+  ];
+  const names = participants.flatMap((entry) =>
+    entry?.name ? [{ emailAddress: entry.address, displayName: entry.name }] : [],
+  );
+  return {
+    id: message.id ?? '',
+    threadId: message.threadId ?? undefined,
+    historyId: message.historyId ?? undefined,
+    labelIds: message.labelIds ?? undefined,
+    internalDate: message.internalDate ?? undefined,
+    sizeEstimate: message.sizeEstimate ?? undefined,
+    viewUrl: message.id
+      ? `https://mail.google.com/mail/#all/${encodeURIComponent(message.id)}`
+      : undefined,
+    snippet: message.snippet ?? undefined,
+    subject: headers['subject'],
+    sender,
+    toRecipients,
+    ccRecipients,
+    bccRecipients,
+    addressDisplayNames: names.length ? names : undefined,
+    date: headers['date'],
+  };
 }
 
 /** Project a raw Gmail message onto the documented Message shape. */
 export function projectMessage(message: gmail_v1.Schema$Message): Message {
-  const headers = headerMap(message.payload);
-  const attachmentIds: string[] = [];
-  collectAttachmentIds(message.payload, attachmentIds);
+  const attachments: Attachments = [];
+  collectAttachments(message.payload, attachments);
+  const attachmentIds = attachments.flatMap(({ id }) => (id ? [id] : []));
   const bodies: Bodies = {};
   collectBodies(message.payload, bodies);
   return {
-    id: message.id ?? '',
-    historyId: message.historyId ?? undefined,
-    snippet: message.snippet ?? undefined,
-    subject: headers['subject'],
-    sender: firstAddress(headers['from']),
-    toRecipients: addresses(headers['to']),
-    ccRecipients: addresses(headers['cc']),
-    date: headers['date'],
+    ...projectMessageMetadata(message),
     plaintextBody: bodies.plain || undefined,
     htmlBody: bodies.html || undefined,
+    attachments: attachments.length ? attachments : undefined,
     attachmentIds: attachmentIds.length ? attachmentIds : undefined,
   };
 }
 
 /** Project a raw Gmail draft onto the documented Draft shape. */
-export function projectDraft(draft: gmail_v1.Schema$Draft): Draft {
+export function projectDraft(
+  draft: gmail_v1.Schema$Draft,
+  format: 'created' | 'metadata' | 'full' | 'raw' = 'full',
+): Draft {
   const message = draft.message;
+  const threadId = message?.threadId ?? undefined;
+  const identity = { id: draft.id ?? '', threadId };
+  const viewUrl = threadId
+    ? `https://mail.google.com/mail/#drafts/${encodeURIComponent(threadId)}`
+    : undefined;
+  if (format === 'created') {
+    return { ...identity, viewUrl };
+  }
   const headers = headerMap(message?.payload);
+  const metadata = {
+    ...identity,
+    toRecipients: recipientList(message?.payload, 'to'),
+    ccRecipients: recipientList(message?.payload, 'cc'),
+    bccRecipients: recipientList(message?.payload, 'bcc'),
+    date: headers['date'],
+  };
+  if (format === 'metadata') {
+    return metadata;
+  }
   const bodies: Bodies = {};
   collectBodies(message?.payload, bodies);
   return {
-    id: draft.id ?? '',
-    threadId: message?.threadId ?? undefined,
+    ...metadata,
+    viewUrl,
+    messageId: message?.id ?? undefined,
+    sender: firstAddress(headers['from']),
+    snippet: message?.snippet ?? undefined,
+    labelIds: message?.labelIds ?? undefined,
+    ...(format === 'raw' ? { raw: message?.raw ?? undefined } : {}),
     subject: headers['subject'],
-    toRecipients: addresses(headers['to']),
-    ccRecipients: addresses(headers['cc']),
-    bccRecipients: addresses(headers['bcc']),
     plaintextBody: bodies.plain || undefined,
     htmlBody: bodies.html || undefined,
-    date: headers['date'],
   };
 }
 
@@ -228,11 +299,11 @@ export function plainTextToHtml(body: string): string {
 /**
  * Build RFC 822 bytes for Gmail media upload, via
  * mail-mime-builder (RFC 2822/2045/2049 compliant: encoded-word headers,
- * multipart, transfer encoding). `from` is required by the builder; pass the
- * authenticated account's address.
+ * multipart, transfer encoding). Pass undefined for `from` when Gmail must
+ * supply the sender for a send-only request.
  */
 export function buildMessageBytes(args: {
-  from: string;
+  from: string | undefined;
   to: string[];
   cc?: Optional<string[]>;
   bcc?: Optional<string[]>;
@@ -242,12 +313,22 @@ export function buildMessageBytes(args: {
   inReplyTo?: Optional<string>;
   references?: Optional<string>;
   attachments?: Optional<MimeAttachment[]>;
+  generateHtml?: boolean;
 }): Buffer {
   // Strip CR/LF and control characters from every header-bound field: a line
   // break in an address or subject would otherwise inject a new header (e.g. a
   // silent Bcc). Schemas reject these too; this is the choke-point guarantee.
   const msg = createMimeMessage();
-  msg.setSender(stripBreaks(args.from));
+  if (args.from === undefined) {
+    // The builder derives Message-ID from From. Leave both headers to Gmail.
+    for (const field of msg.headers.fields) {
+      if (field.name === 'From' || field.name === 'Message-ID') {
+        field.disabled = true;
+      }
+    }
+  } else {
+    msg.setSender(stripBreaks(args.from));
+  }
   msg.setTo(args.to.map(stripBreaks));
   if (args.cc?.length) {
     msg.setCc(args.cc.map(stripBreaks));
@@ -278,7 +359,7 @@ export function buildMessageBytes(args: {
   }
   if (args.htmlBody !== undefined) {
     addText('text/html', args.htmlBody);
-  } else if (args.body !== undefined) {
+  } else if (args.body !== undefined && args.generateHtml !== false) {
     addText('text/html', plainTextToHtml(args.body));
   }
   if (args.body === undefined && args.htmlBody === undefined) {
@@ -289,12 +370,38 @@ export function buildMessageBytes(args: {
   // header-bound, so the choke-point guarantee applies to them too: sanitize
   // here regardless of what the producer did. Their presence switches the
   // builder to a multipart/mixed structure.
-  for (const attachment of args.attachments ?? []) {
-    msg.addAttachment({
+  for (const [index, attachment] of (args.attachments ?? []).entries()) {
+    const inline = !!attachment.inline;
+    const part = msg.addAttachment({
       filename: headerParamSafe(attachment.filename) || 'attachment',
       contentType: headerParamSafe(attachment.contentType) || 'application/octet-stream',
       data: attachment.data,
+      ...(inline ? { inline, headers: { 'Content-ID': `att${index}` } } : {}),
     });
+    // The builder searches the entire disposition, including the filename,
+    // for "attachment" and "inline". Classify each part by its flag alone.
+    part.isAttachment = () => !inline;
+    part.isInlineAttachment = () => inline;
+  }
+  // mail-mime-builder drops the plain alternative when inline files are present.
+  // Supply the related container's first part on this message only.
+  if (msg.hasInlineAttachments()) {
+    const plain = msg.getMessageByType('text/plain');
+    const html = msg.getMessageByType('text/html');
+    if (plain && html) {
+      const { related, alt } = msg.boundaries;
+      msg.dumpTextContent = () =>
+        [
+          `--${related}`,
+          `Content-Type: multipart/alternative; boundary=${alt}`,
+          '',
+          `--${alt}`,
+          plain.dump(),
+          `--${alt}`,
+          html.dump(),
+          `--${alt}--`,
+        ].join('\r\n');
+    }
   }
   const bytes = Buffer.from(msg.asRaw());
   assertWithinCap(bytes.byteLength, {

@@ -11,7 +11,7 @@ import { schema } from './schema.js';
  */
 export const create_footer = docsOperation({
   description:
-    'Create a footer, returning its footerId: pass that as segmentId to insert_text and the styling ranges to put content in it (footer content starts at index 0). Applies to the whole document, or to one section when sectionBreakIndex names a later section break; creating a footer where one already exists fails with a 400.',
+    'Create a footer, returning its footerId: pass that as segmentId to insert_text and the styling ranges to put content in it (footer content starts at index 0). Applies to the whole document, or to one section when sectionBreakIndex names a later section break; creating a footer where one already exists fails with a 400. Supply tabId with sectionBreakIndex to target a section in another tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

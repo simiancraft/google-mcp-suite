@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { BandedRange } from './BandedRange.js';
 import { BasicFilterReadout } from './BasicFilter.js';
+import { CommentAnchor, CommentThread } from './CommentThread.js';
 import { ConditionalFormatRuleReadout } from './ConditionalFormatRuleReadout.js';
 import { DimensionGroup } from './DimensionGroup.js';
 import { Drawing } from './Drawing.js';
 import { EmbeddedImage } from './EmbeddedImage.js';
 import { FilterViewReadout } from './FilterView.js';
+import { GridData } from './GridData.js';
 import { GridRange } from './GridRange.js';
 import { NamedRange } from './NamedRange.js';
 import { ProtectedRange } from './ProtectedRange.js';
@@ -112,3 +114,32 @@ export const Spreadsheet = z.object({
 });
 
 export type Spreadsheet = z.infer<typeof Spreadsheet>;
+
+/**
+ * The spreadsheet as a read returns it: the Spreadsheet projection plus the
+ * two opt-in views only a read can request, comments with their sheet
+ * anchors and grid data (each sheet's cells, as bounded CellData blocks).
+ * Both are absent unless requested.
+ */
+export const SpreadsheetReadout = Spreadsheet.extend({
+  comments: z.array(CommentThread).optional().describe('Comment threads when requested.'),
+  sheets: z
+    .array(
+      Sheet.extend({
+        commentAnchors: z
+          .array(CommentAnchor)
+          .optional()
+          .describe('Cell ranges linked to threads by anchorId when comments are requested.'),
+        data: z
+          .array(GridData)
+          .optional()
+          .describe(
+            'Grid data when requested: one block of cells per requested range on this sheet, in request order, or one block for the whole sheet when no range is requested.',
+          ),
+      }),
+    )
+    .optional()
+    .describe('Each sheet in tab order with its properties and sheet-level collections.'),
+});
+
+export type SpreadsheetReadout = z.infer<typeof SpreadsheetReadout>;

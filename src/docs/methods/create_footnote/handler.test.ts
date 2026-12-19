@@ -20,6 +20,17 @@ function fakeDocs(
 }
 
 describe('create_footnote', () => {
+  it.each([
+    [{ tabId: 't.2', index: 3 }, { location: { tabId: 't.2', index: 3 } }],
+    [{ tabId: 't.2' }, { endOfSegmentLocation: { tabId: 't.2' } }],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ documentId: 'D1', ...address });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([{ createFootnote: { ...expected } }]);
+    schema.output.parse(result);
+  });
+
   it('creates at an explicit index and projects the created footnoteId', async () => {
     const captured: Captured = {};
     const result = await handler(

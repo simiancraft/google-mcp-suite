@@ -7,7 +7,16 @@ function fakeGmail(): gmail_v1.Gmail {
   return {
     users: {
       labels: {
-        get: async () => ({ data: { id: 'L1', name: 'Work', threadsTotal: 3, threadsUnread: 1 } }),
+        get: async () => ({
+          data: {
+            id: 'L1',
+            name: 'Work',
+            threadsTotal: 3,
+            messagesTotal: 5,
+            messagesUnread: 0,
+            threadsUnread: 1,
+          },
+        }),
       },
     },
   } as unknown as gmail_v1.Gmail;
@@ -20,6 +29,8 @@ describe('get_label', () => {
       labelId: 'L1',
       name: 'Work',
       threadsTotal: 3,
+      messagesTotal: 5,
+      messagesUnread: 0,
       threadsUnread: 1,
     });
     expect(() => schema.output.parse(result)).not.toThrow();
