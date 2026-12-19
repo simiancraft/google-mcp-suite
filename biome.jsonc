@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["src/**", "*.json", "*.jsonc"]
+    "includes": ["src/**", "scripts/**", "*.json", "*.jsonc"]
   },
   "formatter": {
     "enabled": true,
