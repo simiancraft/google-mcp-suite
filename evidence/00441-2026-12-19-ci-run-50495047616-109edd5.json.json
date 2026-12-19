@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "Dockerfile",
+    "src/"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "gh run view 50495047616 --json databaseId,url,event,headBranch,headSha,status,conclusion,createdAt,updatedAt,workflowName,jobs; a snapshot of the GitHub Actions run started when the pull request was marked ready",
+  "content_hash": "sha256:d2fba6d9900f97fdbd5768e99c3ce5d35a981acb5209f7e7788883a986eb62ff"
+}

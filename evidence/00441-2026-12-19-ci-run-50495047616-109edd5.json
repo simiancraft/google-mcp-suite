@@ -1,0 +1,206 @@
+{
+    "conclusion": "success",
+    "createdAt": "2026-12-19T13:48:39Z",
+    "databaseId": 50495047616,
+    "event": "pull_request",
+    "headBranch": "fix/chat-notification-settings-417",
+    "headSha": "109edd524f4041ac7cab1050d71f6164170c767f",
+    "jobs": [
+        {
+            "completedAt": "2026-12-19T13:49:30Z",
+            "conclusion": "success",
+            "databaseId": 155805862538,
+            "name": "Docker image (build and smoke test)",
+            "startedAt": "2026-12-19T13:48:46Z",
+            "status": "completed",
+            "steps": [
+                {
+                    "completedAt": "2026-12-19T13:48:47Z",
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "number": 1,
+                    "startedAt": "2026-12-19T13:48:47Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:49Z",
+                    "conclusion": "success",
+                    "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                    "number": 2,
+                    "startedAt": "2026-12-19T13:48:47Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:13Z",
+                    "conclusion": "success",
+                    "name": "Build the image (amd64)",
+                    "number": 3,
+                    "startedAt": "2026-12-19T13:48:49Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:28Z",
+                    "conclusion": "success",
+                    "name": "Smoke-test the image",
+                    "number": 4,
+                    "startedAt": "2026-12-19T13:49:13Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:28Z",
+                    "conclusion": "skipped",
+                    "name": "Container logs",
+                    "number": 5,
+                    "startedAt": "2026-12-19T13:49:28Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:29Z",
+                    "conclusion": "success",
+                    "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                    "number": 10,
+                    "startedAt": "2026-12-19T13:49:28Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:29Z",
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "number": 11,
+                    "startedAt": "2026-12-19T13:49:29Z",
+                    "status": "completed"
+                }
+            ],
+            "url": "https://github.com/simiancraft/google-mcp-suite/actions/runs/50495047616/job/155805862538"
+        },
+        {
+            "completedAt": "2026-12-19T13:49:13Z",
+            "conclusion": "success",
+            "databaseId": 155805862905,
+            "name": "Lint, Typecheck, Build, Test",
+            "startedAt": "2026-12-19T13:48:46Z",
+            "status": "completed",
+            "steps": [
+                {
+                    "completedAt": "2026-12-19T13:48:48Z",
+                    "conclusion": "success",
+                    "name": "Set up job",
+                    "number": 1,
+                    "startedAt": "2026-12-19T13:48:46Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:50Z",
+                    "conclusion": "success",
+                    "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                    "number": 2,
+                    "startedAt": "2026-12-19T13:48:48Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:51Z",
+                    "conclusion": "success",
+                    "name": "Setup Bun",
+                    "number": 3,
+                    "startedAt": "2026-12-19T13:48:50Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:52Z",
+                    "conclusion": "success",
+                    "name": "Install dependencies",
+                    "number": 4,
+                    "startedAt": "2026-12-19T13:48:51Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:56Z",
+                    "conclusion": "success",
+                    "name": "Biome check",
+                    "number": 5,
+                    "startedAt": "2026-12-19T13:48:52Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:57Z",
+                    "conclusion": "success",
+                    "name": "Build",
+                    "number": 6,
+                    "startedAt": "2026-12-19T13:48:56Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:48:59Z",
+                    "conclusion": "success",
+                    "name": "Typecheck (tsc)",
+                    "number": 7,
+                    "startedAt": "2026-12-19T13:48:57Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:06Z",
+                    "conclusion": "success",
+                    "name": "Test (with coverage)",
+                    "number": 8,
+                    "startedAt": "2026-12-19T13:48:59Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:09Z",
+                    "conclusion": "success",
+                    "name": "Upload coverage to Codecov",
+                    "number": 9,
+                    "startedAt": "2026-12-19T13:49:06Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:10Z",
+                    "conclusion": "success",
+                    "name": "Dead code (knip)",
+                    "number": 10,
+                    "startedAt": "2026-12-19T13:49:09Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:11Z",
+                    "conclusion": "success",
+                    "name": "Post Setup Bun",
+                    "number": 19,
+                    "startedAt": "2026-12-19T13:49:10Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:11Z",
+                    "conclusion": "success",
+                    "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                    "number": 20,
+                    "startedAt": "2026-12-19T13:49:11Z",
+                    "status": "completed"
+                },
+                {
+                    "completedAt": "2026-12-19T13:49:11Z",
+                    "conclusion": "success",
+                    "name": "Complete job",
+                    "number": 21,
+                    "startedAt": "2026-12-19T13:49:11Z",
+                    "status": "completed"
+                }
+            ],
+            "url": "https://github.com/simiancraft/google-mcp-suite/actions/runs/50495047616/job/155805862905"
+        },
+        {
+            "completedAt": "2026-12-19T13:49:13Z",
+            "conclusion": "skipped",
+            "databaseId": 155806023146,
+            "name": "Release",
+            "startedAt": "2026-12-19T13:49:13Z",
+            "status": "completed",
+            "steps": [],
+            "url": "https://github.com/simiancraft/google-mcp-suite/actions/runs/50495047616/job/155806023146"
+        }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-19T13:49:31Z",
+    "url": "https://github.com/simiancraft/google-mcp-suite/actions/runs/50495047616",
+    "workflowName": "CI"
+}
