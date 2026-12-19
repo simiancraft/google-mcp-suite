@@ -263,6 +263,7 @@ describe('update_file_from_path', () => {
       const result = await handler(drive, schema.input.parse({ fileId: 'F1', path: report }));
       expect(sent).toHaveLength(2);
       expect(result).toEqual({ id: 'F1' });
+      expect(() => schema.output.parse(result)).not.toThrow();
     } finally {
       delete process.env['GOOGLE_MCP_FILES_DIR'];
     }
