@@ -320,6 +320,15 @@ describe('update_file_from_path', () => {
       { fileId: 'F1', path: report, mimeType: 'application/vnd.google-apps.document' },
       /must not be a Google Workspace type/,
     );
+    // MIME types are case-insensitive, so the Workspace prefix is refused in any case.
+    for (const mimeType of [
+      'Application/Vnd.Google-Apps.Document',
+      'APPLICATION/VND.GOOGLE-APPS.SPREADSHEET',
+      'application/vnd.Google-apps.folder',
+    ]) {
+      expect(schema.input.safeParse({ fileId: 'F1', path: report, mimeType }).success).toBe(false);
+      rejects({ fileId: 'F1', path: report, mimeType }, /must not be a Google Workspace type/);
+    }
     rejects({ fileId: 'F1', path: report, name: 'renamed.pdf' }, /name/);
     rejects({ fileId: 'F1', path: report, base64Content: 'AAAA' }, /base64Content/);
   });

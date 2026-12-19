@@ -20,10 +20,12 @@ export const update_file_from_path = driveOperation({
     'upload_file_revision, whose content travels inline. The server streams the bytes from ' +
     'disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file ' +
     'keeps its ID, name, and location, and gains a new revision; Google Workspace files are ' +
-    'refused, and nothing is converted. The call returns when the whole file is uploaded and ' +
+    'refused, and nothing is converted. Omit mimeType to keep the MIME type the file has now; ' +
+    "a given mimeType becomes the file's MIME type, so a different one changes it. " +
+    'The call returns when the whole file is uploaded and ' +
     'lasts as long as the transfer. An interrupted transfer continues from the last byte Drive ' +
     'acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new ' +
-    'call starts a new upload from the first byte. Metadata changes are update_file.',
+    'call starts a new upload from the first byte. Other metadata changes are update_file.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

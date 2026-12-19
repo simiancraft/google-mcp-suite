@@ -10,11 +10,17 @@ export const schema = {
     mimeType: z
       .string()
       .regex(/^[\w.+-]+\/[\w.+-]+$/, 'must be a type/subtype MIME type, without parameters')
-      .refine((mimeType) => !isGoogleNative(mimeType), 'must not be a Google Workspace type')
+      // MIME types are case-insensitive (RFC 2045), so the prefix is matched in lower case.
+      .refine(
+        (mimeType) => !isGoogleNative(mimeType.toLowerCase()),
+        'must not be a Google Workspace type',
+      )
       .optional()
       .describe(
-        'The MIME type of the new file data. Defaults to the MIME type the file has now. ' +
-          'The content is stored as uploaded, never converted to a Google Workspace type.',
+        'The MIME type of the new file data. When omitted, the file keeps the MIME type it ' +
+          "has now. When given, it becomes the file's MIME type, so a type that differs " +
+          'from the current one changes it. The content is stored as uploaded, never ' +
+          'converted to a Google Workspace type.',
       ),
   }),
   output: File,

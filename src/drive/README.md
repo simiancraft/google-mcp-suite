@@ -131,9 +131,13 @@ whose content travels inline within the 25 MiB cap; over that cap,
 
 - **The target** keeps its ID, name, and location, and gains a new revision.
   The server reads the file's MIME type first and refuses a Google Workspace
-  file, as `upload_file_revision` does; nothing is converted. Metadata changes
-  stay with `update_file`.
-- **The MIME type** of the new data defaults to the type the file has now.
+  file, as `upload_file_revision` does; nothing is converted.
+- **The MIME type.** Omit `mimeType` and the file keeps the type it has now.
+  Give one and it becomes the file's MIME type, so a type that differs from
+  the current one changes it: a `text/plain` file replaced with
+  `mimeType: "text/csv"` is a `text/csv` file afterwards, under the same ID.
+  Google Workspace types are refused, in any letter case. Every other
+  metadata change stays with `update_file`.
 - **The order of checks.** The MIME type read comes first, then the path
   checks, then the upload session. A refused path costs that one read; no
   session starts and no byte is sent, so Drive is never asked to change

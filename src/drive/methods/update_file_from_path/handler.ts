@@ -23,9 +23,11 @@ export async function handler(
     method: 'PATCH',
     url: `${FILES_UPLOAD_URL}/${encodeURIComponent(args.fileId)}`,
     params: { fields: METHOD_FILE_FIELDS, supportsAllDrives: true },
-    // No metadata changes: the session request patches nothing but the content.
+    // An empty file resource: the session request patches no metadata field.
     metadata: {},
     path: args.path,
+    // Drive stores the upload's content type as the file's MIME type, so a given
+    // mimeType can change it; sending the current type when it is omitted keeps it.
     mimeType: args.mimeType ?? file.mimeType,
   });
   return projectFile(data);

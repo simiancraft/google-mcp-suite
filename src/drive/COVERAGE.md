@@ -219,9 +219,13 @@ with media, sent through the same guard and the same resumable transfer
 toolset's `upload_file_revision`.
 
 - **Inputs.** REST's `fileId`, plus `path` and `mimeType`. `mimeType` is sent
-  as the upload's content type and defaults to the MIME type the file has
-  now; Google Workspace types are rejected. The session request carries an
-  empty file resource, so no metadata changes: those stay with `update_file`.
+  as the upload's content type, and Drive stores it as the file's MIME type.
+  When it is omitted the handler sends the type the file has now, so the type
+  is kept; a given type that differs changes it (observed live:
+  `text/plain` became `text/csv` on the same file ID, with no conversion).
+  Google Workspace types are rejected, in any letter case. The session
+  request carries an empty file resource, so no other metadata changes:
+  those stay with `update_file`, which does not take a MIME type.
   The query parameters `keepRevisionForever`, `ocrLanguage`, and
   `useContentAsIndexableText` are not exposed.
 - **Target.** Blobs only. The handler reads the file's `mimeType` first and
@@ -358,7 +362,7 @@ pass's own files.
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
   `files.update` page is transcribed four times: `update_file`
   (metadata-only, no `trashed` field), `update_file_from_path` (content
-  only), and the `trash_file`/`untrash_file` pair, which reuses Gmail's trash vocabulary and carries its own
+  and its MIME type), and the `trash_file`/`untrash_file` pair, which reuses Gmail's trash vocabulary and carries its own
   annotations.
 - The REST resource `drives` reads as "the drive" in a wire name
   (`delete_drive` invites misreading as something account-wide), so the
