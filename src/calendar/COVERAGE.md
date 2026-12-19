@@ -9,7 +9,7 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list,
 
 ## Tools: the MCP toolset (`tools/`, 8<!-- count:calendar.tools --> of 9)
 
-Eight of the nine tools on the MCP reference are implemented (`tools/`). Each
+The registry implements 8<!-- count:calendar.tools --> of the nine tools on the MCP reference (`tools/`). Each
 operation's `index.ts` cites its page. `search_events` is the gap: Google added
 it to the toolset after this wing shipped, and it is a semantic-search contract
 rather than a transcription of a REST method, so it is deferred to its own

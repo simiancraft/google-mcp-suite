@@ -7,11 +7,77 @@ import { services } from './dispatch.js';
 
 const root = join(import.meta.dir, '../..');
 const read = (document: string) => readFileSync(join(root, document), 'utf8');
-/** The document as a reader sees it: the count markers are HTML comments, so they do not render. */
-const visible = (document: string) => read(document).replace(/<!-- count:[\w.]+ -->/g, '');
 
-const operations = (service: string) => counts[`${service}.operations`];
-const total = counts['suite.operations'];
+type Counts = Record<string, number>;
+/** One rendering of the documents: the counts, and each document as a reader sees it. */
+type Rendering = { counts: Counts; visible: (document: string) => string };
+
+/** The count markers are HTML comments, so they do not render. */
+const unmarked = (markdown: string) => markdown.replace(/<!-- count:[\w.]+ -->/g, '');
+
+/** The committed documents, against the live registries. */
+const committed: Rendering = { counts, visible: (document) => unmarked(read(document)) };
+
+/** The documents as `bun run capabilities` would rewrite them from `from`. */
+const regenerated = (from: Counts): Rendering => ({
+  counts: from,
+  visible: (document) => unmarked(renderCounts(read(document), from)),
+});
+
+/** The counts after one more entry lands in one of a service's registries. */
+const grown = (service: string, registry: 'tools' | 'methods'): Counts => {
+  const more = { ...counts };
+  for (const key of [`${service}.${registry}`, `${service}.operations`, 'suite.operations']) {
+    more[key] = (more[key] as number) + 1;
+  }
+  return more;
+};
+
+// The assertions on the text a reader sees. Each takes a rendering, so the
+// same checks run on the committed documents and on the documents a grown
+// registry would regenerate.
+
+function expectReadmeTotals({ counts, visible }: Rendering) {
+  const total = counts['suite.operations'];
+  const readme = visible('README.md');
+  expect(readme).toContain(`${total} self-describing operations`);
+  expect(readme).toContain(`<strong>${total} operations</strong> ship today`);
+}
+
+function expectCapabilitiesLinkCounts({ counts, visible }: Rendering) {
+  const readme = visible('README.md');
+  const links = [
+    ...readme.matchAll(/href="\.\/src\/(\w+)\/CAPABILITIES\.md">(\d+)<\/a>/g),
+    ...readme.matchAll(/\[(\d+)(?: operations)?\]\(\.\/src\/(\w+)\/CAPABILITIES\.md\)/g),
+  ];
+  expect(links.length).toBeGreaterThan(0);
+  for (const match of links) {
+    const [, first, second] = match;
+    const [service, count] = /^\d+$/.test(first as string)
+      ? [second as string, Number(first)]
+      : [first as string, Number(second)];
+    expect({ service, count }).toEqual({
+      service,
+      count: counts[`${service}.operations`] as number,
+    });
+  }
+}
+
+function expectAdoptingCounts({ counts, visible }: Rendering) {
+  const operations = (service: string) => counts[`${service}.operations`];
+  const adopting = visible('ADOPTING.md');
+  expect(adopting).toContain(`[${counts['suite.operations']} operations]`);
+  expect(adopting).toContain(
+    `Gmail (${operations('gmail')}), Calendar (${operations('calendar')}), Drive (${operations('drive')}), Sheets (${operations('sheets')}), and Docs (${operations('docs')})`,
+  );
+}
+
+function expectServiceReadmeCount({ counts, visible }: Rendering, service: string) {
+  const summary = visible(`src/${service}/README.md`).match(
+    /^## Capabilities\s+(\d+) operations\b/m,
+  );
+  expect(summary?.[1]).toBe(String(counts[`${service}.operations`]));
+}
 
 describe('operationCounts', () => {
   it('counts tools, methods, and their sum per service, and every operation for the suite', () => {
@@ -65,44 +131,40 @@ describe('marked operation counts', () => {
 });
 
 describe('front-door operation counts', () => {
-  const readme = visible('README.md');
-  const adopting = visible('ADOPTING.md');
-
   it('README totals match the registries', () => {
-    expect(readme).toContain(`${total} self-describing operations`);
-    expect(readme).toContain(`<strong>${total} operations</strong> ship today`);
+    expectReadmeTotals(committed);
   });
 
   it('every count beside a CAPABILITIES.md link matches its registry', () => {
-    const links = [
-      ...readme.matchAll(/href="\.\/src\/(\w+)\/CAPABILITIES\.md">(\d+)<\/a>/g),
-      ...readme.matchAll(/\[(\d+)(?: operations)?\]\(\.\/src\/(\w+)\/CAPABILITIES\.md\)/g),
-    ];
-    expect(links.length).toBeGreaterThan(0);
-    for (const match of links) {
-      const [, first, second] = match;
-      const [service, count] = /^\d+$/.test(first as string)
-        ? [second as string, Number(first)]
-        : [first as string, Number(second)];
-      expect({ service, count }).toEqual({ service, count: operations(service) as number });
-    }
+    expectCapabilitiesLinkCounts(committed);
   });
 
   it('ADOPTING totals and per-service counts match the registries', () => {
-    expect(adopting).toContain(`[${total} operations]`);
-    expect(adopting).toContain(
-      `Gmail (${operations('gmail')}), Calendar (${operations('calendar')}), Drive (${operations('drive')}), Sheets (${operations('sheets')}), and Docs (${operations('docs')})`,
-    );
+    expectAdoptingCounts(committed);
   });
 });
 
 describe('service README operation counts', () => {
   for (const service of services) {
     it(`${service} capabilities match the registry count`, () => {
-      const summary = visible(`src/${service}/README.md`).match(
-        /^## Capabilities\s+(\d+) operations\b/m,
-      );
-      expect(summary?.[1]).toBe(String(operations(service)));
+      expectServiceReadmeCount(committed, service);
     });
+  }
+});
+
+// Regeneration alone must carry every checked count. A count marked with the
+// wrong key passes above while the two keys happen to be equal (a service with
+// no tools has as many methods as operations) and goes wrong the day they part.
+describe('counts regenerated for a grown registry', () => {
+  for (const service of services) {
+    for (const registry of ['tools', 'methods'] as const) {
+      it(`one more entry in ${service} ${registry} leaves every checked count right`, () => {
+        const after = regenerated(grown(service, registry));
+        expectReadmeTotals(after);
+        expectCapabilitiesLinkCounts(after);
+        expectAdoptingCounts(after);
+        for (const each of services) expectServiceReadmeCount(after, each);
+      });
+    }
   }
 });

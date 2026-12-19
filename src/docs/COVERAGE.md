@@ -28,7 +28,7 @@ use the suite rubric for reads bound to the account's data.
 ## Methods: REST reference (`methods/`, 57<!-- count:docs.methods -->)
 
 Three methods use `documents.get` to read document content, comments, or suggestion threads.
-One uses `documents.create` to create a document. The other 53 methods each send
+One uses `documents.create` to create a document. Every other method sends
 one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
 
 The Discovery `Request` schema (revision 20261217) is a union of 53 request
@@ -36,8 +36,6 @@ types. All 53 ship, each as exactly one method named for its request in
 snake_case (`insertComment` is `insert_comment`), and none remain. That count
 includes the five comment requests (`insertComment`, `addCommentReply`,
 `updateCommentPost`, `deleteCommentReply`, and `deleteComment`), each once.
-The 57<!-- count:docs.methods --> methods are those 53 plus the four that never call
-`documents.batchUpdate`.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
