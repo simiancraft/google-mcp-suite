@@ -1,0 +1,132 @@
+# The pipeline's own run of the check job at the head
+captured: 2026-12-19T13:16:43Z with gh (run view --log, api actions/runs/<id>/jobs)
+
+## The run
+workflow: CI (.github/workflows/ci.yml)
+run: https://github.com/simiancraft/google-mcp-suite/actions/runs/50491211780 (attempt 1)
+event: pull_request, pull request #436
+head_sha: feecc42f8ebb5e90725b396dcc1064b2c513b0b1
+head_branch: fix/drive-export-file-to-guarded-path-423
+conclusion: success
+
+## Jobs and steps
+Docker image (build and smoke test): success  (job 155794049236, 2026-12-19T13:08:42Z to 2026-12-19T13:09:17Z)
+   1. Set up job: success
+   2. Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+   3. Build the image (amd64): success
+   4. Smoke-test the image: success
+   5. Container logs: skipped
+   10. Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+   11. Complete job: success
+Lint, Typecheck, Build, Test: success  (job 155794049498, 2026-12-19T13:08:43Z to 2026-12-19T13:09:09Z)
+   1. Set up job: success
+   2. Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+   3. Setup Bun: success
+   4. Install dependencies: success
+   5. Biome check: success
+   6. Build: success
+   7. Typecheck (tsc): success
+   8. Test (with coverage): success
+   9. Upload coverage to Codecov: success
+   10. Dead code (knip): success
+   19. Post Setup Bun: success
+   20. Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+   21. Complete job: success
+Release: skipped  (job 155794210175, 2026-12-19T13:09:10Z to 2026-12-19T13:09:10Z)
+
+## What the check job checked out
+HEAD is now at c226fb2 Merge feecc42f8ebb5e90725b396dcc1064b2c513b0b1 into eab91bac9cb5b51185ddbfce95ec4b31d9643aa0
+A pull_request run tests the merge of the head into the base. main (eab91bac9cb5b51185ddbfce95ec4b31d9643aa0) is already an ancestor of the head, so that merge commit has the head's tree:
+  refs/pull/436/merge = c226fb28db39ee9b6260a89739e6ef4dc2fbe267, parents eab91bac9cb5b51185ddbfce95ec4b31d9643aa0 feecc42f8ebb5e90725b396dcc1064b2c513b0b1
+  tree of refs/pull/436/merge:                       393decc040dcd671b592c458a0e64282bf655420
+  tree of feecc42f8ebb5e90725b396dcc1064b2c513b0b1: 393decc040dcd671b592c458a0e64282bf655420
+
+## Excerpts from the check job's log (job 155794049498), timestamps removed
+
+### step: Setup Bun
+##[group]Run oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+  bun-version: 1.4.5
+
+### step: Install dependencies
+##[group]Run bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+437 packages installed [1013.00ms]
+
+### step: Biome check
+##[group]Run bun run lint
+$ biome check
+Checked 1851 files in 508ms. No fixes applied.
+Found 2 infos.
+
+### step: Build
+##[group]Run bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+
+### step: Typecheck (tsc)
+##[group]Run bun run typecheck
+$ tsc --noEmit
+
+### step: Dead code (knip)
+##[group]Run bun run check:knip
+$ knip
+
+### step: Test (with coverage)
+##[group]Run bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+
+the two test files this change adds:
+src/drive/lib/save.test.ts:
+(pass) savePath > accepts an absolute path [0.38ms]
+(pass) savePath > rejects a relative or empty path [0.28ms]
+(pass) saveDestination > returns the path with symlinks resolved, for a file that does not exist yet [1.26ms]
+(pass) saveDestination > returns an existing file, which the content will replace [0.95ms]
+(pass) saveDestination > refuses the suite's credentials, by name or through a symlink [1.36ms]
+(pass) saveDestination > refuses a path outside GOOGLE_MCP_FILES_DIR, however it leaves [3.03ms]
+(pass) saveDestination > refuses a directory, GOOGLE_MCP_FILES_DIR itself included [1.48ms]
+(pass) saveContent > writes every chunk, creates parent directories, and returns the receipt [3.91ms]
+(pass) saveContent > saves bytes that are not text exactly [3.10ms]
+(pass) saveContent > saves empty content as an empty file [0.63ms]
+(pass) saveContent > replaces a file already at the destination [91.71ms]
+(pass) saveContent > leaves nothing at the destination when the stream is interrupted [2.63ms]
+(pass) saveContent > keeps the file already at the destination when the stream is interrupted [1.68ms]
+(pass) saveContent > replaces a symlink placed at the destination after the check, without writing through it [18.54ms]
+(pass) saveContent > removes the new file when it cannot be renamed over the destination [1.90ms]
+(pass) saveContent > closes the stream when the parent directory cannot be created [0.66ms]
+
+src/drive/methods/export_file/handler.test.ts:
+(pass) export_file > requests the export as a stream and saves it, returning the receipt [16.12ms]
+(pass) export_file > requests the format the caller names [1.78ms]
+(pass) export_file > returns the resolved path, not the one it was given [1.57ms]
+(pass) export_file > leaves nothing at savePath when the export is interrupted [1.44ms]
+(pass) export_file > writes nothing when Drive refuses the export, as it does past Drive's 10 MB limit [0.92ms]
+(pass) export_file > refuses a savePath that reaches the credentials, without calling Drive or writing [1.88ms]
+(pass) export_file > refuses a savePath that escapes GOOGLE_MCP_FILES_DIR, without calling Drive or writing [3.48ms]
+(pass) export_file > requires an absolute savePath, and every input [0.65ms]
+
+
+the registry pins that count and classify it:
+(pass) drive operations > exposes the full surface (pinned counts)
+(pass) drive operations > every operation has a description, a schema, and a handler [0.10ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [9.08ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.06ms]
+(pass) drive operations > cites the matching reference page on every operation [0.07ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.07ms]
+(pass) drive operations > marks exactly the read-only operations [0.03ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) drive operations > marks exactly the destructive operations [0.01ms]
+(pass) drive operations > marks exactly the open-world operations [0.01ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.13ms]
+
+totals:
+ 2227 pass
+ 0 fail
+ 27269 expect() calls
+Ran 2227 tests across 436 files. [7.43s]
+(fail) lines in the step: 0
+
+## Commit statuses and checks on the head
+codecov/patch: success
+codecov/project: success
+Release: skipped
+Lint, Typecheck, Build, Test: success
+Docker image (build and smoke test): success

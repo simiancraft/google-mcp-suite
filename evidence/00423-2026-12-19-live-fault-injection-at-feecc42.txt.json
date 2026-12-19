@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "bun run build, then node evidence/00423-2026-12-19-live-fault-injection-at-feecc42.mjs <checkout> <scratch dir>: the built handler with the real Drive client, the response stream watched or broken by the script",
+  "content_hash": "sha256:069cdf66e8121524264cc676fbd009e410614d6b34af191b963115d6daf595cd"
+}

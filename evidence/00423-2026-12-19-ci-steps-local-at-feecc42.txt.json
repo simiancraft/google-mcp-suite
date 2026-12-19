@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "(the whole tree: every step of the CI check job)",
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/methods/export_file/index.ts",
+    "src/drive/methods/export_file/schema.ts",
+    "src/drive/entities/SavedFile.ts",
+    "src/drive/lib/save.test.ts",
+    "src/drive/methods/export_file/handler.test.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/CAPABILITIES.md",
+    "src/auth/files.ts",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "on a clean detached checkout of this head, bun 1.4.4: each run step of the check job in .github/workflows/ci.yml in order, then `bun test src/drive` and `bun run capabilities`; coverage read from coverage/lcov.info; diffs with `git diff origin/main...HEAD`",
+  "content_hash": "sha256:aa001f9b8cf4b3613d3230f86322ac2d1db0de46fdb44bbc01334031783ff3c7"
+}

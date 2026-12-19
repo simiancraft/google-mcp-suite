@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "gate",
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "(the whole tree: every step of the CI check job)",
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/methods/export_file/index.ts",
+    "src/drive/methods/export_file/schema.ts",
+    "src/drive/entities/SavedFile.ts",
+    "src/drive/lib/save.test.ts",
+    "src/drive/methods/export_file/handler.test.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/CAPABILITIES.md",
+    "package.json",
+    "bun.lock",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "GitHub Actions run 50491211780 (CI, pull_request, attempt 1) at this head; read with `gh run view 50491211780 --job 155794049498 --log`, `gh api repos/simiancraft/google-mcp-suite/actions/runs/50491211780/jobs`, and `git rev-parse refs/pull/436/merge^{tree}`",
+  "content_hash": "sha256:de59ed844272009a729100f6798d4fc819892edacbae88fbaeb2be450862e607"
+}

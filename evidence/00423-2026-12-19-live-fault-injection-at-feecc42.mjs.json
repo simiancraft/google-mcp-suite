@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "the script that produced 00423-2026-12-19-live-fault-injection-at-feecc42.txt",
+  "content_hash": "sha256:edfe85b620c7bf9174eb4e2eaec16d68f2c04f56c0be171113a60ff85f05dcfe"
+}

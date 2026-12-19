@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/lib/save.test.ts",
+    "src/drive/methods/export_file/handler.test.ts"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "python3 evidence/00423-2026-12-19-mutation-probe.py <clean checkout of this head with dependencies installed> (the script is the one stored at locker commit 59ac1399f02c105d6bb703f0bf48b67dcdb6558f, unchanged)",
+  "content_hash": "sha256:fdcc92a6fd8ee84efc937e7f11ebf07eb9a764145c02a14b467498409028ce76"
+}

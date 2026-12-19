@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/methods/export_file/index.ts",
+    "src/drive/methods/export_file/schema.ts",
+    "src/drive/entities/SavedFile.ts"
+  ],
+  "capture_commit": "feecc42f8ebb5e90725b396dcc1064b2c513b0b1",
+  "capture_method": "the script that produced 00423-2026-12-19-live-mcp-pass-at-feecc42.txt",
+  "content_hash": "sha256:609cfd01f329b21c970fe92a5f768e34cee406e454673d2b42fc1e25ec29c22a"
+}

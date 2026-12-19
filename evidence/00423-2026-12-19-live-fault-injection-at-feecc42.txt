@@ -1,0 +1,67 @@
+# export_file fault injection, 2026-12-19T13:15:28.669Z
+code under test: feecc42f8ebb5e90725b396dcc1064b2c513b0b1 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+
+## Antecedents
+folder 1UqXLNF0EKCxvLWL3Fn6mhBhOuYakYetz
+sheet 1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0 (application/vnd.google-apps.spreadsheet), from 80000 rows, 8400000 bytes of CSV
+its text/csv export is expected to be the same rows with CRLF line endings and no final line ending: 8479998 bytes, md5 a95d3dbe655e5f43b89fa75a0bcabfc0
+
+## 1. Nothing injected: watch the bytes arrive and the file appear
+  handler -> Drive: files.export {"fileId":"1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  receipt: {"path":"/tmp/prove-423/work-fault/one/export.csv","mimeType":"text/csv","size":8479998}
+  the body arrived in 2671 chunks, the largest 16384 bytes
+  during the transfer the directory held: .google-mcp-03420c31-ff48-4fc4-a7c1-51d37ce3df3b.part
+  samples: 58010 on disk when 58014 had arrived; 111745 on disk when 114330 had arrived; 176102 on disk when 178723 had arrived; 204422 on disk when 207011 had arrived
+  PASS  the body arrived in many chunks, none close to the whole  (2671 chunks, largest 16384)
+  PASS  the bytes went to one file named .google-mcp-<uuid>.part beside the destination
+  PASS  savePath did not exist while the transfer ran
+  PASS  afterwards the directory holds only export.csv
+  PASS  receipt.size equals the file size on disk  (8479998 vs 8479998)
+  PASS  the saved bytes are the expected export, byte for byte  (md5 a95d3dbe655e5f43b89fa75a0bcabfc0 vs a95d3dbe655e5f43b89fa75a0bcabfc0)
+
+## 2. [injected] the connection drops after 3 MiB; nothing was at savePath
+  handler -> Drive: files.export {"fileId":"1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  [injected] the stream failed with "socket hang up" once 3145728 bytes of Drive's body had gone by
+  handler threw: Saving to /tmp/prove-423/work-fault/two/not-there-yet/export.csv failed, and that path is as it was: socket hang up
+  PASS  the call threw; no receipt was returned
+  PASS  the error names the path and says it is as it was
+  PASS  nothing is at savePath
+  PASS  no .part file remains  ([])
+  observed: the parent directory the transfer created (two/not-there-yet) is still there, empty: true
+
+## 3. [injected] the connection drops after 3 MiB; a file was already at savePath
+  handler -> Drive: files.export {"fileId":"1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  [injected] the stream failed once 3145728 bytes had gone by
+  handler threw: Saving to /tmp/prove-423/work-fault/three/export.csv failed, and that path is as it was: socket hang up
+  PASS  the call threw
+  PASS  the file at savePath is byte for byte what it was
+  PASS  the directory holds only that file  (["export.csv"])
+
+## 4. The local write fails: the destination directory is read-only (nothing injected into the stream)
+  handler -> Drive: files.export {"fileId":"1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  handler threw after 1234 ms: Saving to /tmp/prove-423/work-fault/four/export.csv failed, and that path is as it was: EACCES: permission denied, open '/tmp/prove-423/work-fault/four/.google-mcp-e32fd866-456c-40bb-9751-d345346e21ca.part'
+  PASS  the call threw, naming the path
+  PASS  the file at savePath is byte for byte what it was
+  PASS  the directory holds only that file
+
+## 5. [injected] the server process is killed (SIGKILL) partway through a slowed transfer
+  [injected] SIGKILL when the .part file held 262144 bytes; the process ended with {"code":null,"signal":"SIGKILL"}
+  the directory afterwards: [".google-mcp-2ac23f74-40f8-40b7-b005-d6937d3c943a.part","export.csv"]; the .part file holds 262144 of 8479998 bytes
+  PASS  the process was killed mid-transfer
+  PASS  the file at savePath is byte for byte what it was; the partial bytes are not under that name
+  PASS  the partial bytes stay behind in the .part file, as the README says they can
+
+## Cleanup
+  files.delete 1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0 -> 204; files.get afterwards -> 404
+  PASS  1vy2UTa2yNALu7ZHvIUbvUDYr8qeYRBSx6KqIUvPAvl0 is gone
+  files.delete 1UqXLNF0EKCxvLWL3Fn6mhBhOuYakYetz -> 204; files.get afterwards -> 404
+  PASS  1UqXLNF0EKCxvLWL3Fn6mhBhOuYakYetz is gone
+  working directory removed: true
+
+## Result
+every check passed
