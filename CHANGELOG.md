@@ -1,3 +1,13 @@
+## [1.110.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.109.0...v1.110.0) (2026-12-19)
+
+### Features
+
+* **chat:** add search_conversations ([8932c6d](https://github.com/simiancraft/google-mcp-suite/commit/8932c6deee7ae0633e64fbe89a55f17a6a3fc441))
+
+### Bug Fixes
+
+* **chat:** match group membership before the search_conversations name filter ([6d10d62](https://github.com/simiancraft/google-mcp-suite/commit/6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44))
+
 ## [1.109.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.108.0...v1.109.0) (2026-12-19)
 
 ### Features
