@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/methods/list_acl_rules/",
+    "src/calendar/methods/stop_channel/",
+    "src/calendar/lib/channel.ts",
+    "src/calendar/lib/acl.ts",
+    "src/calendar/entities/Channel.ts",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/service.ts",
+    "src/lib/",
+    "src/auth/"
+  ],
+  "capture_commit": "5ef9f89da5b1c8302e028f76ff141af60895e4c3",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<test account> SETTLE_MS=60000 GAP_MS=20000 READBACK_POLLS=60 node <driver> <checkout> <public https address>/hook-430 <receiver log>, two runs (run 1 with 00449-2026-12-19-watch-acl-live-sync-run1.mjs, run 2 with 00449-2026-12-19-watch-acl-live-sync.mjs), against the dedicated test account and dist/ built from the capture commit; receiver 00433-2026-12-19-watch-receiver.mjs (unchanged, sha256 1b7efa731f184594a15d98a34ab02137747098819c9c21d3eddbdd2e9c98b27c) behind a temporary HTTPS tunnel; correlation token, emails, and project number redacted by the drivers; public address shortened; receiver log rendered with token values withheld; leftovers scan by 00449-2026-12-19-watch-leftovers-scan.mjs",
+  "content_hash": "sha256:0ebc17e52c01efb312f10e27b1c3f49e33e4e2978970df3fa45d802f5605d1ea"
+}

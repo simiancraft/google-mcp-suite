@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live",
+    "driver"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/methods/list_acl_rules/",
+    "src/calendar/methods/stop_channel/"
+  ],
+  "capture_commit": "5ef9f89da5b1c8302e028f76ff141af60895e4c3",
+  "capture_method": "The driver used for run 2: the run 1 driver with the no-change expectation corrected (same nextSyncToken when no rule is returned, advanced when one is) and sync tokens printed in full",
+  "content_hash": "sha256:56189f4c1361fe4201bad18342fec1b6b6bb753cd334e12170aee3ce3de6f5c8"
+}

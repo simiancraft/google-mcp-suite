@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live",
+    "driver"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/methods/list_acl_rules/",
+    "src/calendar/methods/stop_channel/"
+  ],
+  "capture_commit": "5ef9f89da5b1c8302e028f76ff141af60895e4c3",
+  "capture_method": "The driver used for run 1: 00449-2026-12-19-watch-acl-live.mjs plus a list_acl_rules read from the saved syncToken after every sharing change. Its check on a read that returns no rules is wrong (it requires a different nextSyncToken); kept as run, superseded by 00449-2026-12-19-watch-acl-live-sync.mjs",
+  "content_hash": "sha256:74469513823a725810590c2e7456d803faed75be4076f04d4b5d8a811204a716"
+}

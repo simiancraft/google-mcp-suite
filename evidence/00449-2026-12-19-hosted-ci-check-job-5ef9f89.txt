@@ -1,0 +1,195 @@
+# Hosted CI for pull request 449 at head 5ef9f89da5b1c8302e028f76ff141af60895e4c3
+# Source: gh run view 50508025242 -R simiancraft/google-mcp-suite --json ... and --job 155845848957 --log, read 2026-12-19T16:09:13Z
+# Run:  https://github.com/simiancraft/google-mcp-suite/actions/runs/50508025242
+# Job:  https://github.com/simiancraft/google-mcp-suite/actions/runs/50508025242/job/155845848957
+#
+# Run and job metadata from the API:
+workflow: CI
+event: pull_request
+headBranch: fix/calendar-watch-acl-rules-430
+headSha: 5ef9f89da5b1c8302e028f76ff141af60895e4c3
+status: completed
+conclusion: success
+createdAt: 2026-12-19T15:58:24Z
+
+job: Lint, Typecheck, Build, Test  [success]  2026-12-19T15:58:30Z to 2026-12-19T15:58:49Z
+  step: Set up job: success
+  step: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step: Setup Bun: success
+  step: Install dependencies: success
+  step: Biome check: success
+  step: Build: success
+  step: Typecheck (tsc): success
+  step: Test (with coverage): success
+  step: Upload coverage to Codecov: success
+  step: Dead code (knip): success
+  step: Post Setup Bun: success
+  step: Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step: Complete job: success
+
+job: Docker image (build and smoke test)  [success]  2026-12-19T15:58:30Z to 2026-12-19T15:59:09Z
+  step: Set up job: success
+  step: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step: Build the image (amd64): success
+  step: Smoke-test the image: success
+  step: Container logs: skipped
+  step: Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+  step: Complete job: success
+
+job: Release  [skipped]  2026-12-19T15:58:50Z to 2026-12-19T15:58:49Z
+
+# Checks reported on the pull request for this head (gh pr view 449 --json statusCheckRollup):
+headRefOid: 5ef9f89da5b1c8302e028f76ff141af60895e4c3
+  Lint, Typecheck, Build, Test: SUCCESS
+  Docker image (build and smoke test): SUCCESS
+  Release: SKIPPED
+  codecov/patch: SUCCESS
+  codecov/project: SUCCESS
+
+# Log of the check job, steps 'Install dependencies' through 'Dead code (knip)'. Color codes are stripped.
+# Omitted, to keep this readable: the checkout, setup, Codecov upload, and post-job steps; and, inside the
+# test step, the per-file group markers and 2359 of the 2374 '(pass)' lines: all but the 15 of
+# src/calendar/methods/watch_acl_rules/handler.test.ts and src/calendar/operations.test.ts.
+# The log holds 0 '(fail)' lines. Nothing else is removed or edited.
+
+Install dependencies	2026-12-19T15:58:34.2756815Z ##[group]Run bun install --frozen-lockfile
+Install dependencies	2026-12-19T15:58:34.2757164Z bun install --frozen-lockfile
+Install dependencies	2026-12-19T15:58:34.2791201Z shell: /usr/bin/bash -e {0}
+Install dependencies	2026-12-19T15:58:34.2791389Z ##[endgroup]
+Install dependencies	2026-12-19T15:58:34.2872777Z bun install v1.4.5 (a7733435c)
+Install dependencies	2026-12-19T15:58:34.9614989Z 
+Install dependencies	2026-12-19T15:58:34.9615892Z + @biomejs/biome@2.6.11
+Install dependencies	2026-12-19T15:58:34.9629652Z + @semantic-release/changelog@8.0.0
+Install dependencies	2026-12-19T15:58:34.9630043Z + @semantic-release/git@12.0.0
+Install dependencies	2026-12-19T15:58:34.9630289Z + @semantic-release/npm@14.0.0
+Install dependencies	2026-12-19T15:58:34.9630607Z + @types/addressparser@1.0.3
+Install dependencies	2026-12-19T15:58:34.9630865Z + @types/bun@1.4.5
+Install dependencies	2026-12-19T15:58:34.9631115Z + conventional-changelog-conventionalcommits@10.4.1
+Install dependencies	2026-12-19T15:58:34.9631402Z + fast-check@5.0.1
+Install dependencies	2026-12-19T15:58:34.9631596Z + knip@6.56.2
+Install dependencies	2026-12-19T15:58:34.9632144Z + semantic-release@26.0.2
+Install dependencies	2026-12-19T15:58:34.9632353Z + typescript@7.1.2
+Install dependencies	2026-12-19T15:58:34.9632558Z + @googleapis/calendar@20.2.0
+Install dependencies	2026-12-19T15:58:34.9632777Z + @googleapis/chat@51.7.0
+Install dependencies	2026-12-19T15:58:34.9632975Z + @googleapis/docs@14.1.1
+Install dependencies	2026-12-19T15:58:34.9633128Z + @googleapis/drive@28.0.0
+Install dependencies	2026-12-19T15:58:34.9633268Z + @googleapis/gmail@22.2.0
+Install dependencies	2026-12-19T15:58:34.9633435Z + @googleapis/sheets@18.3.0
+Install dependencies	2026-12-19T15:58:34.9633586Z + @googleapis/slides@10.1.1
+Install dependencies	2026-12-19T15:58:34.9633889Z + @googleapis/tasks@19.0.0
+Install dependencies	2026-12-19T15:58:34.9634233Z + @modelcontextprotocol/sdk@1.32.3
+Install dependencies	2026-12-19T15:58:34.9634416Z + addressparser@1.0.1
+Install dependencies	2026-12-19T15:58:34.9634553Z + google-auth-library@11.4.1
+Install dependencies	2026-12-19T15:58:34.9634701Z + mail-mime-builder@1.0.4
+Install dependencies	2026-12-19T15:58:34.9634831Z + open@11.0.4
+Install dependencies	2026-12-19T15:58:34.9634945Z + zod@4.6.7
+Install dependencies	2026-12-19T15:58:34.9635016Z 
+Install dependencies	2026-12-19T15:58:34.9635089Z 437 packages installed [674.00ms]
+Biome check	2026-12-19T15:58:34.9693109Z ##[group]Run bun run lint
+Biome check	2026-12-19T15:58:34.9693321Z bun run lint
+Biome check	2026-12-19T15:58:34.9722726Z shell: /usr/bin/bash -e {0}
+Biome check	2026-12-19T15:58:34.9722884Z ##[endgroup]
+Biome check	2026-12-19T15:58:34.9788987Z $ biome check
+Biome check	2026-12-19T15:58:35.5214137Z src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+Biome check	2026-12-19T15:58:35.5214564Z 
+Biome check	2026-12-19T15:58:35.5214734Z   i Template literals are preferred over string concatenation.
+Biome check	2026-12-19T15:58:35.5215035Z   
+Biome check	2026-12-19T15:58:35.5215514Z     22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+Biome check	2026-12-19T15:58:35.5215978Z     23 │   const limit = '📋'.repeat(512);
+Biome check	2026-12-19T15:58:35.5216337Z   > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+Biome check	2026-12-19T15:58:35.5216709Z        │                                              ^^^^^^^^^^^
+Biome check	2026-12-19T15:58:35.5217143Z     25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+Biome check	2026-12-19T15:58:35.5217710Z     26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+Biome check	2026-12-19T15:58:35.5218050Z   
+Biome check	2026-12-19T15:58:35.5218486Z   i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+Biome check	2026-12-19T15:58:35.5218965Z   
+Biome check	2026-12-19T15:58:35.5219144Z   i Unsafe fix: Use a template literal.
+Biome check	2026-12-19T15:58:35.5219382Z   
+Biome check	2026-12-19T15:58:35.5219765Z     22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+Biome check	2026-12-19T15:58:35.5220207Z     23 23 │     const limit = '📋'.repeat(512);
+Biome check	2026-12-19T15:58:35.5220799Z     24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+Biome check	2026-12-19T15:58:35.5221280Z        24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+Biome check	2026-12-19T15:58:35.5221757Z     25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+Biome check	2026-12-19T15:58:35.5222257Z     26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+Biome check	2026-12-19T15:58:35.5222614Z   
+Biome check	2026-12-19T15:58:35.5222729Z 
+Biome check	2026-12-19T15:58:35.5223058Z src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+Biome check	2026-12-19T15:58:35.5223390Z 
+Biome check	2026-12-19T15:58:35.5223544Z   i Template literals are preferred over string concatenation.
+Biome check	2026-12-19T15:58:35.5223838Z   
+Biome check	2026-12-19T15:58:35.5224414Z     31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+Biome check	2026-12-19T15:58:35.5224842Z     32 │   const limit = '📋'.repeat(512);
+Biome check	2026-12-19T15:58:35.5225206Z   > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+Biome check	2026-12-19T15:58:35.5225585Z        │                                              ^^^^^^^^^^^
+Biome check	2026-12-19T15:58:35.5226037Z     34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+Biome check	2026-12-19T15:58:35.5226612Z     35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+Biome check	2026-12-19T15:58:35.5226991Z   
+Biome check	2026-12-19T15:58:35.5227405Z   i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+Biome check	2026-12-19T15:58:35.5228214Z   
+Biome check	2026-12-19T15:58:35.5228384Z   i Unsafe fix: Use a template literal.
+Biome check	2026-12-19T15:58:35.5228611Z   
+Biome check	2026-12-19T15:58:35.5228974Z     31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+Biome check	2026-12-19T15:58:35.5229402Z     32 32 │     const limit = '📋'.repeat(512);
+Biome check	2026-12-19T15:58:35.5229810Z     33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+Biome check	2026-12-19T15:58:35.5230254Z        33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+Biome check	2026-12-19T15:58:35.5230759Z     34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+Biome check	2026-12-19T15:58:35.5231361Z     35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+Biome check	2026-12-19T15:58:35.5231736Z   
+Biome check	2026-12-19T15:58:35.5232075Z 
+Biome check	2026-12-19T15:58:35.5232194Z Checked 1888 files in 412ms. No fixes applied.
+Biome check	2026-12-19T15:58:35.5232448Z Found 2 infos.
+Build	2026-12-19T15:58:35.5372605Z ##[group]Run bun run build
+Build	2026-12-19T15:58:35.5372803Z bun run build
+Build	2026-12-19T15:58:35.5401909Z shell: /usr/bin/bash -e {0}
+Build	2026-12-19T15:58:35.5402073Z ##[endgroup]
+Build	2026-12-19T15:58:35.5464761Z $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+Typecheck (tsc)	2026-12-19T15:58:36.8727654Z ##[group]Run bun run typecheck
+Typecheck (tsc)	2026-12-19T15:58:36.8727858Z bun run typecheck
+Typecheck (tsc)	2026-12-19T15:58:36.8757007Z shell: /usr/bin/bash -e {0}
+Typecheck (tsc)	2026-12-19T15:58:36.8757170Z ##[endgroup]
+Typecheck (tsc)	2026-12-19T15:58:36.8857149Z $ tsc --noEmit
+Test (with coverage)	2026-12-19T15:58:38.2723881Z ##[group]Run bun test --coverage --coverage-reporter=lcov
+Test (with coverage)	2026-12-19T15:58:38.2724304Z bun test --coverage --coverage-reporter=lcov
+Test (with coverage)	2026-12-19T15:58:38.2753368Z shell: /usr/bin/bash -e {0}
+Test (with coverage)	2026-12-19T15:58:38.2753519Z ##[endgroup]
+Test (with coverage)	2026-12-19T15:58:38.2850985Z bun test v1.4.5 (a7733435c)
+Test (with coverage)	2026-12-19T15:58:39.4871659Z ##[group]src/calendar/operations.test.ts:
+Test (with coverage)	2026-12-19T15:58:39.4875128Z (pass) calendar operations > exposes the full surface (pinned counts)
+Test (with coverage)	2026-12-19T15:58:39.4875608Z (pass) calendar operations > every operation has a description, a schema, and a handler [0.05ms]
+Test (with coverage)	2026-12-19T15:58:39.4951645Z (pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [7.55ms]
+Test (with coverage)	2026-12-19T15:58:39.4952421Z (pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.04ms]
+Test (with coverage)	2026-12-19T15:58:39.4953017Z (pass) calendar operations > cites the matching reference page on every operation [0.03ms]
+Test (with coverage)	2026-12-19T15:58:39.4953557Z (pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+Test (with coverage)	2026-12-19T15:58:39.4956044Z (pass) calendar operations > marks exactly the read-only operations [0.04ms]
+Test (with coverage)	2026-12-19T15:58:39.4956507Z (pass) calendar operations > marks exactly the non-idempotent operations [0.01ms]
+Test (with coverage)	2026-12-19T15:58:39.4956939Z (pass) calendar operations > marks exactly the destructive operations
+Test (with coverage)	2026-12-19T15:58:39.4957328Z (pass) calendar operations > marks exactly the open-world operations
+Test (with coverage)	2026-12-19T15:58:39.4957776Z (pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.09ms]
+Test (with coverage)	2026-12-19T15:58:39.4958350Z ##[endgroup]
+Test (with coverage)	2026-12-19T15:58:39.6880453Z Authorizing: plain
+Test (with coverage)	2026-12-19T15:58:39.6881074Z → plain
+Test (with coverage)	2026-12-19T15:58:39.6881818Z   done.
+Test (with coverage)	2026-12-19T15:58:39.6882022Z Done. Confirm with: google-mcp-doctor status
+Test (with coverage)	2026-12-19T15:58:39.6924958Z Authorizing: plain
+Test (with coverage)	2026-12-19T15:58:39.6974578Z → plain
+Test (with coverage)	2026-12-19T15:58:44.2082468Z ##[group]src/calendar/methods/watch_acl_rules/handler.test.ts:
+Test (with coverage)	2026-12-19T15:58:44.2088567Z (pass) watch_acl_rules > sends the webhook channel as the body, apart from the calendar [0.39ms]
+Test (with coverage)	2026-12-19T15:58:44.2089173Z (pass) watch_acl_rules > watches the primary calendar with only the required channel fields [0.09ms]
+Test (with coverage)	2026-12-19T15:58:44.2089748Z (pass) watch_acl_rules > keeps the caller channel ID when the response omits its identifiers [0.05ms]
+Test (with coverage)	2026-12-19T15:58:44.2091478Z (pass) watch_acl_rules > refuses a non-HTTPS address and the acl.list parameters the page does not document [0.15ms]
+Test (with coverage)	2026-12-19T15:58:44.2092211Z ##[endgroup]
+Test (with coverage)	2026-12-19T15:58:44.3192428Z  2374 pass
+Test (with coverage)	2026-12-19T15:58:44.3192700Z  0 fail
+Test (with coverage)	2026-12-19T15:58:44.3192865Z  28251 expect() calls
+Test (with coverage)	2026-12-19T15:58:44.3193075Z Ran 2374 tests across 446 files. [6.03s]
+Dead code (knip)	2026-12-19T15:58:46.8119515Z ##[group]Run bun run check:knip
+Dead code (knip)	2026-12-19T15:58:46.8119710Z bun run check:knip
+Dead code (knip)	2026-12-19T15:58:46.8149340Z shell: /usr/bin/bash -e {0}
+Dead code (knip)	2026-12-19T15:58:46.8149486Z env:
+Dead code (knip)	2026-12-19T15:58:46.8149617Z   CC_FORK: false
+Dead code (knip)	2026-12-19T15:58:46.8149879Z   CC_TOKEN: ***
+Dead code (knip)	2026-12-19T15:58:46.8150000Z   CC_BRANCH: 
+Dead code (knip)	2026-12-19T15:58:46.8150137Z   CC_SHA: 5ef9f89da5b1c8302e028f76ff141af60895e4c3
+Dead code (knip)	2026-12-19T15:58:46.8150309Z   CC_PR: 
+Dead code (knip)	2026-12-19T15:58:46.8150427Z ##[endgroup]
+Dead code (knip)	2026-12-19T15:58:46.8212454Z $ knip

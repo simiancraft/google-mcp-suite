@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage",
+    "docker"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    "Dockerfile",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "5ef9f89da5b1c8302e028f76ff141af60895e4c3",
+  "capture_method": "gh run view 50508025242 -R simiancraft/google-mcp-suite --json headSha,headBranch,event,workflowName,status,conclusion,createdAt,jobs; gh pr view 449 --json headRefOid,statusCheckRollup; gh run view 50508025242 --job 155845848957 --log, condensed as the file's header states (the run is the pull_request CI run GitHub Actions made for the capture commit; bun 1.4.5)",
+  "content_hash": "sha256:20e5a270a37418c21158279f774af10b5a2b7a24621b68b3a37986932e0939ab"
+}

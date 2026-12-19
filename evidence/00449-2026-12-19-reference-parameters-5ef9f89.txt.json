@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "convention"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/schema.ts",
+    "src/calendar/methods/watch_events/schema.ts",
+    "AGENTS.md",
+    "node_modules/@googleapis/calendar/build/v3.d.ts"
+  ],
+  "capture_commit": "5ef9f89da5b1c8302e028f76ff141af60895e4c3",
+  "capture_method": "node 00449-2026-12-19-reference-parameters.mjs <checkout> (the script stored at locker commit c3c0dfcc87080913468efc9832ed3efc9df47313, unchanged; fetches the acl.watch, acl.list, and events.watch reference pages with hl=en and prints each Parameters table beside the client library type), then sed and grep of the schema files and AGENTS.md at the capture commit",
+  "content_hash": "sha256:122f82cb726123da68e66a19998fe114241ce39c6dfcf9482d479d9a5f83e009"
+}

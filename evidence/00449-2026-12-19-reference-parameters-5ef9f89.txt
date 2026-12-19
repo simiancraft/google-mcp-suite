@@ -1,0 +1,65 @@
+# Reference-page parameters beside the client library type, at 5ef9f89da5b1c8302e028f76ff141af60895e4c3
+# node 00449-2026-12-19-reference-parameters.mjs <checkout>
+# fetched 2026-12-19T16:09:35.584Z; @googleapis/calendar 20.2.0
+
+## https://developers.google.com/workspace/calendar/api/v3/reference/acl/watch?hl=en  [HTTP 200]
+Parameters section of the page:
+  [Path parameters]
+    calendarId (string): Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the pri
+Documented on the page: calendarId
+Listed by Params$Resource$Acl$Watch: calendarId, maxResults, pageToken, showDeleted, syncToken, requestBody
+In the type but not on the page: maxResults, pageToken, showDeleted, syncToken
+
+## https://developers.google.com/workspace/calendar/api/v3/reference/acl/list?hl=en  [HTTP 200]
+Parameters section of the page:
+  [Path parameters]
+    calendarId (string): Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the pri
+  [Optional query parameters]
+    maxResults (integer): Maximum number of entries returned on one result page. By default the value is 100 entries. The page size can 
+    pageToken (string): Token specifying which result page to return. Optional.
+    showDeleted (boolean): Whether to include deleted ACLs in the result. Deleted ACLs are represented by role equal to "none". Deleted A
+    syncToken (string): Token obtained from the nextSyncToken field returned on the last page of results from the previous list reques
+Documented on the page: calendarId, maxResults, pageToken, showDeleted, syncToken
+Listed by Params$Resource$Acl$List: calendarId, maxResults, pageToken, showDeleted, syncToken
+In the type but not on the page: (none)
+
+## https://developers.google.com/workspace/calendar/api/v3/reference/events/watch?hl=en  [HTTP 200]
+Parameters section of the page:
+  [Path parameters]
+    calendarId (string): Calendar identifier. To retrieve calendar IDs call the calendarList.list method. If you want to access the pri
+  [Optional query parameters]
+    eventTypes (string): Event types of resources to watch. Optional. This parameter can be repeated multiple times to watch resources 
+Documented on the page: calendarId, eventTypes
+Listed by Params$Resource$Events$Watch: alwaysIncludeEmail, calendarId, eventTypes, iCalUID, maxAttendees, maxResults, orderBy, pageToken, privateExtendedProperty, q, sharedExtendedProperty, showDeleted, showHiddenInvitations, singleEvents, syncToken, timeMax, timeMin, timeZone, updatedMin, requestBody
+In the type but not on the page: alwaysIncludeEmail, iCalUID, maxAttendees, maxResults, orderBy, pageToken, privateExtendedProperty, q, sharedExtendedProperty, showDeleted, showHiddenInvitations, singleEvents, syncToken, timeMax, timeMin, timeZone, updatedMin
+[exit 0]
+
+$ sed -n 1,21p src/calendar/methods/watch_acl_rules/schema.ts
+import { z } from 'zod';
+import { Channel, ChannelInput } from '../../entities/Channel.js';
+
+/**
+ * The reference page documents `calendarId` as the method's only parameter.
+ * The discovery document also carries the `acl.list` paging and sync
+ * parameters on this method; they are not on the page, so they are not
+ * inputs here.
+ */
+export const schema = {
+  input: z.strictObject({
+    ...ChannelInput.shape,
+    calendarId: z
+      .string()
+      .optional()
+      .describe(
+        "The calendar ID whose access control rules to watch. The default is the user's primary calendar.",
+      ),
+  }),
+  output: Channel,
+};
+
+$ grep -n "All vocabulary is sourced from the docs" AGENTS.md | cut -c1-120
+44:- **Tools vs methods, both operations.** `tools/` mirrors Google's MCP toolset reference; `methods/` covers the broad
+a reference page maps onto one `schema`/`handler`/`index` triple
+
+$ grep -n "eventTypes" src/calendar/methods/watch_events/schema.ts | head -3
+11:    eventTypes: z
