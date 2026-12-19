@@ -1,3 +1,21 @@
+## [1.114.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.1...v1.114.0) (2026-12-19)
+
+### Features
+
+* **sheets:** read ranges and grid data through get_spreadsheet ([3949d41](https://github.com/simiancraft/google-mcp-suite/commit/3949d41784b7a43cbb54cd292f94d969b1d30c34))
+
+## [1.113.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.0...v1.113.1) (2026-12-19)
+
+### Documentation
+
+* **docs:** reconcile batchUpdate request coverage with the Discovery union ([2a9f901](https://github.com/simiancraft/google-mcp-suite/commit/2a9f901ca13ce279cb524a83e459471c1d6dbd89))
+
+## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume list_calendar_entries with syncToken ([20daf94](https://github.com/simiancraft/google-mcp-suite/commit/20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c))
+
 ## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
 
 ### Features
