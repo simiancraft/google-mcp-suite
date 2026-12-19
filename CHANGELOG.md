@@ -1,3 +1,13 @@
+## [1.111.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.110.0...v1.111.0) (2026-12-19)
+
+### Features
+
+* **drive:** export a native file to a guarded local path ([761c104](https://github.com/simiancraft/google-mcp-suite/commit/761c104b2c306df22c0a064bcfbe53041835080c)), references [#423](https://github.com/simiancraft/google-mcp-suite/issues/423) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** reject saveContent when the source fails before the pipeline starts ([6cf265a](https://github.com/simiancraft/google-mcp-suite/commit/6cf265ab16906fcec43d1add39542b7e9e882570))
+
 ## [1.110.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.109.0...v1.110.0) (2026-12-19)
 
 ### Features
