@@ -19,11 +19,15 @@ export const instructions =
   'permanent deletes bypass the trash entirely (trash_* and untrash_* are ' +
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
-  'For compose operations, body alone also derives an HTML alternative; ' +
-  'htmlBody overrides that alternative. Set includeSignature to true in ' +
-  'create_draft to append the Gmail web signature to the HTML only. ' +
-  'To revise a draft with update_draft, send the new body without the ' +
-  'htmlBody read back from get_draft, so the alternative is derived again. ' +
+  'get_message and get_draft return plain text by default; request ' +
+  'FULL_CONTENT for htmlBody. ' +
+  'For create_draft and send_message, body alone also derives an HTML ' +
+  'alternative; htmlBody overrides that alternative. Set includeSignature ' +
+  'to true in either to append the Gmail web signature to the HTML only. ' +
+  'send_message with draftId sends that draft unchanged. ' +
+  'update_draft keeps the recipients, subject, and bodies it is not given; ' +
+  'supplying only one of body and htmlBody clears the other, and omitting ' +
+  'attachments removes the files on the draft. ' +
   'A vacation responder auto-replies to real senders once enabled. ' +
   'update_vacation, update_imap, update_pop, and update_language are PUTs; ' +
   'read the current value first and send every field you want kept. ' +
@@ -47,10 +51,11 @@ export const instructions =
   'requires hardware key encryption, and S/MIME writes support only the ' +
   'primary address. ' +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
-  'Use local file paths in attachments for create_draft, update_draft, or send_message. ' +
-  'create_draft can mix paths and base64 content up to 25 MiB combined before encoding. ' +
+  'Attachments take base64 content, up to 25 MiB combined before encoding; ' +
+  'only create_draft also accepts local file paths in the same array. ' +
   'For inline images, set inline to true and use cid:attN in htmlBody, ' +
-  'counting all attachments from zero. ' +
+  'counting all attachments from zero; outside create_draft, every other ' +
+  'img tag is dropped from htmlBody. ' +
   "Attachment paths, download_attachment's savePath, and the path of " +
   "insert_message and import_message never reach the suite's config " +
   'directory; when GOOGLE_MCP_FILES_DIR is set, they must be inside it. ' +
