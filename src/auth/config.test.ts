@@ -19,6 +19,7 @@ describe('loadConfig', () => {
     expect(c.clientSecretPath).toMatch(/\.google-mcp\/client_secret\.json$/);
     expect(c.tokenOverride).toBeUndefined();
     expect(c.account).toBeUndefined();
+    expect(c.filesDir).toBeUndefined();
   });
 
   it('honors a dir override and threads it through derived paths', () => {
@@ -34,13 +35,15 @@ describe('loadConfig', () => {
     expect(c.tokenOverride).toBeUndefined();
   });
 
-  it('surfaces the token override and account when set', () => {
+  it('surfaces the token override, account, and files directory when set', () => {
     const c = loadConfig({
       GOOGLE_MCP_TOKEN: '/tmp/t.json',
       GOOGLE_MCP_ACCOUNT: 'simiancraft',
+      GOOGLE_MCP_FILES_DIR: '/srv/files',
     });
     expect(c.tokenOverride).toBe('/tmp/t.json');
     expect(c.account).toBe('simiancraft');
+    expect(c.filesDir).toBe('/srv/files');
   });
 
   it('ignores unrelated environment keys', () => {

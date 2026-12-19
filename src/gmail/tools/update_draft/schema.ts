@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Attachment } from '../../entities/Attachment.js';
 import { headerSafe } from '../../lib/headers.js';
 import { schema as getDraft } from '../get_draft/schema.js';
 
@@ -20,7 +21,15 @@ export const schema = {
     htmlBody: z
       .string()
       .optional()
-      .describe('Rich HTML content. Leave both bodies empty to retain existing content.'),
+      .describe(
+        'Rich HTML content. Only images referencing inline attachments are retained. Leave both bodies empty to retain existing content.',
+      ),
+    attachments: z
+      .array(Attachment)
+      .optional()
+      .describe(
+        'Replacement files, up to 25 MiB combined. Omit or pass an empty list to remove existing files without affecting Drive links.',
+      ),
   }),
   output: getDraft.output,
 };

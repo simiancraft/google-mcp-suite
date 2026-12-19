@@ -132,6 +132,9 @@ only the compose sender address is cached by the shared profile helper.
 Insert and import accept exactly one whole RFC 822 message source. Supply
 base64url `raw` for JSON transfers up to 25 MiB decoded or an absolute local
 `path` for a `message/rfc822` media upload up to 150 MiB (157286400 bytes).
+The `path` never reaches the suite's config directory, client secret, or token
+override; with `GOOGLE_MCP_FILES_DIR` set it must resolve inside that directory
+([File paths](../auth/README.md#file-paths)).
 Both paths preserve labels and query parameters and bypass the compose builder.
 Gmail may reject smaller messages. Insert
 bypasses most scanning; import uses delivery classification without SPF checks
@@ -219,9 +222,34 @@ helper is uncached so checkpoints remain fresh; `senderAddress` retains only
 its existing per-client cache of the stable email address.
 
 The [GA get_thread reference](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_thread)
-matches all four tool hints. The current MINIMAL view projects metadata and
-snippets. FULL_CONTENT remains the default and adds both body formats and
-attachment details. The additional formats and Thread changes belong to #205.
+matches all four tool hints and the input formats. METADATA_ONLY excludes
+subjects and snippets. MINIMAL adds both. PLAIN_TEXT (also the omitted and
+unspecified default) adds plain text and attachment details. FULL_CONTENT
+adds HTML. The REST projector decodes MIME parts without an HTML renderer,
+so HTML-only messages lack Google's synthesized plain text. Request
+FULL_CONTENT for those messages. The shared Message schema also serves REST
+methods, but get_thread emits only the fields listed for each GA format.
+
+Thread retains optional historyId for list_history. The Gmail link uses the
+thread ID, and messageCount comes from the returned messages array. Sparse
+trash and untrash responses can omit that array, so an unknown count stays
+absent.
+
+[search_threads](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/search_threads)
+matches the GA views and all four annotations. IDs only returns just the ID.
+Other views fetch thread metadata and retain the suite's optional historyId
+and structured addresses. GA caps previews at five without specifying which
+five, so search returns the latest five in chronological order (one for
+summary), counting all messages before truncation. Empty pages retain an
+empty threads array and any next page token.
+
+[threads.list](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/list)
+couples spam and trash in includeSpamTrash, so includeTrash includes both.
+REST supplies threads, nextPageToken, and resultSizeEstimate (returned as
+the decimal string resultCountEstimate). It provides no hosted security or
+DLP omittedReasonCounts, including PROMPT_INJECTION_SUSPECTED. Search omits
+omittedContent because neither page length nor the estimate identifies
+policy exclusions.
 
 [create_draft](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_draft)
 returns the draft ID and, when Gmail supplies the thread ID, that ID and a
@@ -290,6 +318,11 @@ same key with a different shape (inline `Attachment` objects with base64
 `content`), while each entry here names a local file. The server reads each
 path and assembles the MIME message itself (issue #101); transcribing the
 page's inline entries and its `includeSignature` flag is issue #138.
+Attachment paths, and `download_attachment`'s `savePath` (another suite
+extension, which writes the decoded bytes to a local file instead of returning
+them), never reach the suite's config directory, client secret, or token
+override; with `GOOGLE_MCP_FILES_DIR` set they must resolve inside that
+directory ([File paths](../auth/README.md#file-paths)).
 Attachments are delivered
 as downloads, not inline images. All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete

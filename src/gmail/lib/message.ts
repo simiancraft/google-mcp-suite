@@ -313,6 +313,7 @@ export function buildMessageBytes(args: {
   inReplyTo?: Optional<string>;
   references?: Optional<string>;
   attachments?: Optional<MimeAttachment[]>;
+  generateHtml?: boolean;
 }): Buffer {
   // Strip CR/LF and control characters from every header-bound field: a line
   // break in an address or subject would otherwise inject a new header (e.g. a
@@ -358,7 +359,7 @@ export function buildMessageBytes(args: {
   }
   if (args.htmlBody !== undefined) {
     addText('text/html', args.htmlBody);
-  } else if (args.body !== undefined) {
+  } else if (args.body !== undefined && args.generateHtml !== false) {
     addText('text/html', plainTextToHtml(args.body));
   }
   if (args.body === undefined && args.htmlBody === undefined) {

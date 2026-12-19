@@ -91,6 +91,27 @@ describe('gmail operations', () => {
   });
 });
 
+it('advertises thread links and counts and limits search previews to messages', () => {
+  const thread = tools.get_thread.schema.output;
+  expect(thread.shape).not.toHaveProperty('snippet');
+  const value = {
+    id: 'T',
+    messages: [],
+    viewUrl: 'https://mail.google.com/mail/#all/T',
+    messageCount: 0,
+  };
+  expect(thread.parse(value)).toEqual(value);
+  const search = tools.search_threads.schema.output.shape.threads.element;
+  expect(search.shape).not.toHaveProperty('snippet');
+  expect(search.parse({ id: 'T' })).toEqual({ id: 'T' });
+  const preview = {
+    ...value,
+    messageCount: 1,
+    messages: [{ id: 'M', subject: 'Hi', snippet: 'preview' }],
+  };
+  expect(search.parse(preview)).toEqual(preview);
+});
+
 it('advertises optional GA message fields on get_thread', () => {
   const message = tools.get_thread.schema.output.shape.messages.element;
   const fields = {

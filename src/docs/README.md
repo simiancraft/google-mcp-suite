@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 54 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 56 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,11 +9,11 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-55 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
+57 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
-tabs, dropdown definitions, tables, and named ranges, and work with headers, footers, footnotes,
+tabs, dropdown definitions and chips, tables, and named ranges, and work with headers, footers, footnotes,
 and images.
 
 Use `read_doc` with a `documentId` for document JSON under `content`, including
@@ -64,6 +64,17 @@ Use `create_dropdown_definition` with 2 to 50 options. Pass its
 `delete_dropdown_definition`. Use the same `tabId` throughout (default first tab).
 To change options, supply the complete list and use `selectedOptionIdReplacements`
 to map removed selections to surviving option IDs.
+
+Pass the same `dropdownDefinitionId` to `insert_dropdown` with an optional
+`selectedOptionId` (defaults to the first option). Supply `index` or omit it
+to append. Use the returned `dropdown.dropdownId` as `dropdownId` with
+`update_dropdown_properties` and set `dropdownProperties.selectedOptionId`.
+
+In `get_document`, paragraph `dropdowns` carry the chip IDs, index spans,
+`dropdownProperties`, and `suggestedDropdownPropertiesChanges` by suggestion ID.
+Read the selected label from `dropdownProperties.displayValue`. Docs can return
+a label that differs from the definition. Paragraph text keeps one U+FFFC per
+UTF-16 unit occupied by the chip so label length never shifts edit offsets.
 
 Edits by range or location default to the first tab. To target another tab,
 set `tabId` inside the range or location, including

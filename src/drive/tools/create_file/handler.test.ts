@@ -54,14 +54,60 @@ describe('create_file', () => {
 
   it('retains the content type when conversion is disabled', async () => {
     const captured: Captured = {};
-    await handler(fakeDrive(captured, { id: 'F2' }), {
-      title: 'raw.txt',
-      contentMimeType: 'text/plain',
-      textContent: 'hello',
-      disableConversionToGoogleType: true,
-    });
-    expect(captured.params?.requestBody).toEqual({ name: 'raw.txt' });
+    await handler(
+      fakeDrive(captured, { id: 'F2' }),
+      schema.input.parse({
+        pregeneratedId: 'F2',
+        title: 'raw.txt',
+        contentMimeType: 'text/plain',
+        textContent: 'hello',
+        disableConversionToGoogleType: true,
+      }),
+    );
+    expect(captured.params?.requestBody).toEqual({ id: 'F2', name: 'raw.txt' });
     expect(captured.params?.media).toEqual({ mimeType: 'text/plain', body: 'hello' });
+  });
+
+  it('creates a folder with a reserved ID, restricted inheritance, and separate property maps', async () => {
+    const captured: Captured = {};
+    const folder = {
+      id: 'F5',
+      mimeType: 'application/vnd.google-apps.folder',
+      inheritedPermissionsDisabled: true,
+      appProperties: { tag: '' },
+      properties: { tag: 'shared' },
+    };
+    const result = await handler(
+      fakeDrive(captured, folder),
+      schema.input.parse({
+        title: 'Plans',
+        contentMimeType: folder.mimeType,
+        pregeneratedId: 'F5',
+        inheritedPermissionsDisabled: true,
+        addAppProperties: [{ name: 'tag' }, { name: 'tag', value: 'shared', isPublic: true }],
+      }),
+    );
+    expect(captured.params?.requestBody).toEqual({ name: 'Plans', ...folder });
+    expect(schema.output.parse(result)).toMatchObject({
+      id: 'F5',
+      inheritedPermissionsDisabled: true,
+      appProperties: [
+        { name: 'tag', value: '', isPublic: false },
+        { name: 'tag', value: 'shared', isPublic: true },
+      ],
+    });
+  });
+
+  it('requires a property name and rejects reserved IDs for native documents and converting uploads', () => {
+    const args = { title: 'notes', pregeneratedId: 'F6' };
+    for (const options of [
+      { addAppProperties: [{ value: 'missing name' }] },
+      { contentMimeType: 'application/vnd.google-apps.document' },
+      { contentMimeType: 'text/plain', textContent: '' },
+      { contentMimeType: 'image/png', base64Content: 'YQ==', disableConversionToGoogleType: false },
+    ]) {
+      expect(schema.input.safeParse({ ...args, ...options }).success).toBe(false);
+    }
   });
 
   it('decodes base64 content into the upload stream', async () => {
