@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["gate", "tests", "coverage"],
+  "covered_paths": ["src", "package.json", "bun.lock", "bunfig.toml", "biome.jsonc", "tsconfig.json", "tsconfig.build.json", "knip.json"],
+  "capture_commit": "25f015e226666d78432b38a20c457c03f8286afd",
+  "capture_method": "Bun 1.4.4. bun install --frozen-lockfile, then bun run check (lint:fix, build, typecheck, bun test --coverage with the per-file text table, knip); full output with the exit code appended. Absolute local paths were replaced with repository-relative ones.",
+  "content_hash": "sha256:b09567c656254b0bf3448787f4a5b0a87d45e02dd9959f94a9baa1b1fb3ac9a4"
+}
