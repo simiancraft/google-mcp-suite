@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "the script that produced the -mutation-check.txt artifact",
+  "content_hash": "sha256:05c98fcfbdd975ec56697c9b87e8d8cf8823af03e6f7c9aa5dc6bec3f1a86c97"
+}

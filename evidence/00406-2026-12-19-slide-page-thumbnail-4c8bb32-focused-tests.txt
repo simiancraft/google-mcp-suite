@@ -1,0 +1,22 @@
+# head: 4c8bb3210e933324312ed34aec9a48520f433225; bun 1.4.4; 2026-12-19T06:48:31Z
+
+$ bun test src/slides
+bun test v1.4.4 (38afee6c8)
+
+ 28 pass
+ 0 fail
+ 82 expect() calls
+Ran 28 tests across 5 files. [97.00ms]
+[exit 0] bun test src/slides
+
+$ bun run capabilities && git status --porcelain -- src
+[exit 0] (no lines above this one from git status means the committed CAPABILITIES.md files equal the regenerated ones)
+
+$ bun test src/slides/tools/read_slide_page_thumbnail
+bun test v1.4.4 (38afee6c8)
+
+ 8 pass
+ 0 fail
+ 21 expect() calls
+Ran 8 tests across 1 file. [20.00ms]
+[exit 0] bun test src/slides/tools/read_slide_page_thumbnail

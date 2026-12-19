@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "reference",
+    "snapshot"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/schema.ts",
+    "src/slides/tools/read_slide_page_thumbnail/index.ts",
+    "src/slides/tools/read_slide_page_thumbnail/handler.ts",
+    "src/slides/entities/ThumbnailProperties.ts"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "curl of https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page_thumbnail on 2026-12-19, markup stripped, article body only",
+  "content_hash": "sha256:815d6dcf42f0077b1c71263c057f9777da3fbe2a27f0968faacf9b6336030621"
+}

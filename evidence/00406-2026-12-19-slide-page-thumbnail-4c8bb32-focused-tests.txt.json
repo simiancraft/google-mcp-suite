@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "capabilities"
+  ],
+  "covered_paths": [
+    "src/slides/"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "bun test src/slides; bun run capabilities followed by git status --porcelain -- src; bun test src/slides/tools/read_slide_page_thumbnail",
+  "content_hash": "sha256:03f7d53409320ec73618ae79c6292f5df46f06e4b02c9aa45ab0576dd228194f"
+}

@@ -1,0 +1,37 @@
+# published-check.py run against the stored snapshots: wire.json, google-mcp-page.txt, google-discovery-excerpt.json
+# capture commit 4c8bb3210e933324312ed34aec9a48520f433225; Google pages fetched 2026-12-19
+SAME            | tool name | read_slide_page_thumbnail
+DIFF (declared) | tool description | published "Reads a thumbnail representation of a single slide page in a presentation, returning the thumbnail image URL along with its width and height dimensions."; emitted "Read a thumbnail representation of a single slide page in a Google Slides presentation, returning the thumbnail image URL along with its width and height dimensions."
+SAME            | four hints | {"destructiveHint": false, "idempotentHint": true, "openWorldHint": false, "readOnlyHint": true}
+SAME            | source URL | https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page_thumbnail
+SAME            | input field names and order | presentationId, pageId, thumbnailProperties
+SAME            | required inputs | published ['presentationId', 'pageId']; emitted ['presentationId', 'pageId']
+SAME            | thumbnailProperties is optional
+SAME            | description of presentationId | "The ID of the presentation containing the page to retrieve a thumbnail for."
+SAME            | description of pageId | "The ID of the slide page to retrieve a thumbnail for."
+SAME            | description of thumbnailProperties | "The optional properties of the thumbnail image to be returned."
+SAME            | ThumbnailProperties field names and order | mimeType, thumbnailSize
+SAME            | description of mimeType (both published sentences) | "The optional mime type of the thumbnail image. If a mime type is not specified, the default mime type is PNG."
+DIFF (declared) | description of thumbnailSize | composed from the field text and the per-value enum text; emitted "The optional thumbnail image size, by image width: LARGE is 1600px, MEDIUM is 800px, SMALL is 200px, and WIDTH2000_PX is 2000px. When the page height is greater than the width, the width may be less than the specified size. If a thumbnail size is not specified, the server chooses a default size of the image."
+SAME            | width stated for LARGE | 1600px
+SAME            | width stated for MEDIUM | 800px
+SAME            | width stated for SMALL | 200px
+SAME            | width stated for WIDTH2000_PX | 2000px
+SAME            | unknown keys rejected at both depths
+SAME            | MimeType values other than *_UNSPECIFIED | published ['MIME_TYPE_UNSPECIFIED', 'PNG']; emitted ['PNG']
+DIFF (declared) | MimeType unspecified value withheld | MIME_TYPE_UNSPECIFIED
+SAME            | ThumbnailSize values other than *_UNSPECIFIED | published ['THUMBNAIL_SIZE_UNSPECIFIED', 'LARGE', 'MEDIUM', 'SMALL', 'WIDTH2000_PX']; emitted ['LARGE', 'MEDIUM', 'SMALL', 'WIDTH2000_PX']
+DIFF (declared) | ThumbnailSize unspecified value withheld | THUMBNAIL_SIZE_UNSPECIFIED
+SAME            | output field names and types | {"widthPx": "integer", "heightPx": "integer", "contentUrl": "string"}
+SAME            | description of widthPx | "The width of the thumbnail image in pixels."
+SAME            | description of heightPx | "The height of the thumbnail image in pixels."
+SAME            | description of contentUrl | "The content URL of the thumbnail image."
+INFO            | output fields required by the emitted schema | []; the page marks none of them Required
+INFO            | discovery revision | 20261217
+SAME            | all 11 captured requests are GET v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail
+SAME            | origin addressed | https://slides.googleapis.com
+SAME            | query parameter names sent | published ['thumbnailProperties.mimeType', 'thumbnailProperties.thumbnailSize']; sent ['thumbnailProperties.mimeType', 'thumbnailProperties.thumbnailSize']
+SAME            | every exposed mimeType value is a discovery enum value | discovery ['PNG']
+SAME            | every exposed thumbnailSize value is a discovery enum value | discovery ['THUMBNAIL_SIZE_UNSPECIFIED', 'LARGE', 'MEDIUM', 'SMALL', 'WIDTH2000_PX']
+SAME            | REST Thumbnail fields projected | width -> widthPx, height -> heightPx, contentUrl -> contentUrl
+[exit 0]

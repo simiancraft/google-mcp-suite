@@ -1,0 +1,29 @@
+# head: 4c8bb3210e933324312ed34aec9a48520f433225; bun 1.4.4
+baseline: suite passes unmutated
+M1 KILLED   | handler sends pageId instead of pageObjectId
+M2 KILLED   | handler misspells the mimeType query parameter
+M3 KILLED   | handler misspells the thumbnailSize query parameter
+M4 KILLED   | handler drops the thumbnailSize query parameter
+M5 KILLED   | handler drops the mimeType query parameter
+M6 KILLED   | handler sends mimeType's value as thumbnailSize
+M7 KILLED   | handler skips forGoogle (undefined keys reach the call)
+M8 KILLED   | projection swaps width and height
+M9 KILLED   | projection drops heightPx
+M10 KILLED   | projection defaults a missing contentUrl to an empty string
+M11 KILLED   | projection defaults a missing width to 0
+M12 KILLED   | entity exposes THUMBNAIL_SIZE_UNSPECIFIED
+M13 KILLED   | entity exposes MIME_TYPE_UNSPECIFIED
+M14 KILLED   | entity drops WIDTH2000_PX
+M15 KILLED   | entity drops SMALL
+M16 KILLED   | entity accepts unknown keys
+M17 KILLED   | input accepts unknown keys
+M18 SURVIVED | input makes pageId optional
+M19 KILLED   | output renames widthPx to width
+M20 KILLED   | readOnlyHint false
+M21 KILLED   | destructiveHint true
+M22 KILLED   | idempotentHint false
+M23 KILLED   | openWorldHint true
+M24 KILLED   | source URL points at the REST reference
+M25 KILLED   | source URL names a sibling tool
+M26 KILLED   | registry omits the tool
+killed 25, survived 1, of 26

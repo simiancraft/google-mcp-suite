@@ -1,0 +1,463 @@
+{
+  "capturedAt": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "note": "Requests were answered by a scripted loopback responder, not by Google.",
+  "originsTheClientAddressed": [
+    "https://slides.googleapis.com"
+  ],
+  "toolsListEntry": {
+    "name": "read_slide_page_thumbnail",
+    "description": "Read a thumbnail representation of a single slide page in a Google Slides presentation, returning the thumbnail image URL along with its width and height dimensions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "presentationId": {
+          "type": "string",
+          "description": "The ID of the presentation containing the page to retrieve a thumbnail for."
+        },
+        "pageId": {
+          "type": "string",
+          "description": "The ID of the slide page to retrieve a thumbnail for."
+        },
+        "thumbnailProperties": {
+          "description": "The optional properties of the thumbnail image to be returned.",
+          "type": "object",
+          "properties": {
+            "mimeType": {
+              "description": "The optional mime type of the thumbnail image. If a mime type is not specified, the default mime type is PNG.",
+              "type": "string",
+              "enum": [
+                "PNG"
+              ]
+            },
+            "thumbnailSize": {
+              "description": "The optional thumbnail image size, by image width: LARGE is 1600px, MEDIUM is 800px, SMALL is 200px, and WIDTH2000_PX is 2000px. When the page height is greater than the width, the width may be less than the specified size. If a thumbnail size is not specified, the server chooses a default size of the image.",
+              "type": "string",
+              "enum": [
+                "LARGE",
+                "MEDIUM",
+                "SMALL",
+                "WIDTH2000_PX"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "presentationId",
+        "pageId"
+      ],
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "widthPx": {
+          "description": "The width of the thumbnail image in pixels.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "heightPx": {
+          "description": "The height of the thumbnail image in pixels.",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "contentUrl": {
+          "description": "The content URL of the thumbnail image.",
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page_thumbnail"
+    }
+  },
+  "toolNamesListed": [
+    "read_presentation",
+    "read_slide_page",
+    "read_slide_page_thumbnail"
+  ],
+  "calls": [
+    {
+      "note": "thumbnailProperties omitted",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {}
+        }
+      ],
+      "result": {
+        "widthPx": 1600,
+        "heightPx": 900,
+        "contentUrl": "https://thumbnails.example.test/1600.png"
+      }
+    },
+    {
+      "note": "thumbnailProperties supplied but empty",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {}
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {}
+        }
+      ],
+      "result": {
+        "widthPx": 1600,
+        "heightPx": 900,
+        "contentUrl": "https://thumbnails.example.test/1600.png"
+      }
+    },
+    {
+      "note": "both properties supplied",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "mimeType": "PNG",
+          "thumbnailSize": "WIDTH2000_PX"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.mimeType=PNG&thumbnailProperties.thumbnailSize=WIDTH2000_PX",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.mimeType": "PNG",
+            "thumbnailProperties.thumbnailSize": "WIDTH2000_PX"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 2000,
+        "heightPx": 1125,
+        "contentUrl": "https://thumbnails.example.test/2000.png"
+      }
+    },
+    {
+      "note": "only mimeType supplied",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "mimeType": "PNG"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.mimeType=PNG",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.mimeType": "PNG"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 1600,
+        "heightPx": 900,
+        "contentUrl": "https://thumbnails.example.test/1600.png"
+      }
+    },
+    {
+      "note": "only thumbnailSize supplied: LARGE",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "LARGE"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.thumbnailSize=LARGE",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.thumbnailSize": "LARGE"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 1600,
+        "heightPx": 900,
+        "contentUrl": "https://thumbnails.example.test/1600.png"
+      }
+    },
+    {
+      "note": "only thumbnailSize supplied: MEDIUM",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "MEDIUM"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.thumbnailSize=MEDIUM",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.thumbnailSize": "MEDIUM"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 800,
+        "heightPx": 450,
+        "contentUrl": "https://thumbnails.example.test/800.png"
+      }
+    },
+    {
+      "note": "only thumbnailSize supplied: SMALL",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "SMALL"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.thumbnailSize=SMALL",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.thumbnailSize": "SMALL"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 200,
+        "heightPx": 113,
+        "contentUrl": "https://thumbnails.example.test/200.png"
+      }
+    },
+    {
+      "note": "only thumbnailSize supplied: WIDTH2000_PX",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "WIDTH2000_PX"
+        }
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/slide-2/thumbnail?thumbnailProperties.thumbnailSize=WIDTH2000_PX",
+          "path": "/v1/presentations/deck/pages/slide-2/thumbnail",
+          "query": {
+            "thumbnailProperties.thumbnailSize": "WIDTH2000_PX"
+          }
+        }
+      ],
+      "result": {
+        "widthPx": 2000,
+        "heightPx": 1125,
+        "contentUrl": "https://thumbnails.example.test/2000.png"
+      }
+    },
+    {
+      "note": "thumbnailSize outside the published enum",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "HUGE"
+        }
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid option: expected one of \"LARGE\"|\"MEDIUM\"|\"SMALL\"|\"WIDTH2000_PX\"\n  → at thumbnailProperties.thumbnailSize"
+      }
+    },
+    {
+      "note": "thumbnailSize THUMBNAIL_SIZE_UNSPECIFIED (published, not exposed)",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "thumbnailSize": "THUMBNAIL_SIZE_UNSPECIFIED"
+        }
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid option: expected one of \"LARGE\"|\"MEDIUM\"|\"SMALL\"|\"WIDTH2000_PX\"\n  → at thumbnailProperties.thumbnailSize"
+      }
+    },
+    {
+      "note": "mimeType outside the published enum",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "mimeType": "JPEG"
+        }
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid input: expected \"PNG\"\n  → at thumbnailProperties.mimeType"
+      }
+    },
+    {
+      "note": "mimeType MIME_TYPE_UNSPECIFIED (published, not exposed)",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "mimeType": "MIME_TYPE_UNSPECIFIED"
+        }
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid input: expected \"PNG\"\n  → at thumbnailProperties.mimeType"
+      }
+    },
+    {
+      "note": "unknown top-level key",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "size": "LARGE"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Unrecognized key: \"size\""
+      }
+    },
+    {
+      "note": "unknown key inside thumbnailProperties",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "slide-2",
+        "thumbnailProperties": {
+          "size": "LARGE"
+        }
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Unrecognized key: \"size\"\n  → at thumbnailProperties"
+      }
+    },
+    {
+      "note": "REST name pageObjectId in place of pageId",
+      "arguments": {
+        "presentationId": "deck",
+        "pageObjectId": "slide-2"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Unrecognized key: \"pageObjectId\"\n✖ Invalid input: expected string, received undefined\n  → at pageId"
+      }
+    },
+    {
+      "note": "pageId missing",
+      "arguments": {
+        "presentationId": "deck"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid input: expected string, received undefined\n  → at pageId"
+      }
+    },
+    {
+      "note": "presentationId missing",
+      "arguments": {
+        "pageId": "slide-2"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for read_slide_page_thumbnail:\n✖ Invalid input: expected string, received undefined\n  → at presentationId"
+      }
+    },
+    {
+      "note": "response with no fields",
+      "arguments": {
+        "presentationId": "sparse",
+        "pageId": "slide-2"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/sparse/pages/slide-2/thumbnail",
+          "path": "/v1/presentations/sparse/pages/slide-2/thumbnail",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "note": "upstream 404",
+      "arguments": {
+        "presentationId": "missing",
+        "pageId": "slide-2"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/missing/pages/slide-2/thumbnail",
+          "path": "/v1/presentations/missing/pages/slide-2/thumbnail",
+          "query": {}
+        }
+      ],
+      "result": {
+        "isError": true,
+        "text": "Error: Requested entity was not found."
+      }
+    },
+    {
+      "note": "identifiers carrying URL syntax",
+      "arguments": {
+        "presentationId": "deck",
+        "pageId": "a/b?thumbnailProperties.thumbnailSize=SMALL&x=1#frag"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "rawUrl": "/v1/presentations/deck/pages/a%2Fb%3FthumbnailProperties.thumbnailSize%3DSMALL%26x%3D1%23frag/thumbnail",
+          "path": "/v1/presentations/deck/pages/a%2Fb%3FthumbnailProperties.thumbnailSize%3DSMALL%26x%3D1%23frag/thumbnail",
+          "query": {}
+        }
+      ],
+      "result": {
+        "widthPx": 1600,
+        "heightPx": 900,
+        "contentUrl": "https://thumbnails.example.test/1600.png"
+      }
+    }
+  ]
+}

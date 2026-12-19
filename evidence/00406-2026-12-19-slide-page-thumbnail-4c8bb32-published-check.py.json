@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference",
+    "script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/schema.ts",
+    "src/slides/tools/read_slide_page_thumbnail/index.ts",
+    "src/slides/tools/read_slide_page_thumbnail/handler.ts",
+    "src/slides/entities/ThumbnailProperties.ts"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "the script that produced the -published-check.txt artifact",
+  "content_hash": "sha256:0fc551a2c56a30fdd5ebacc4e75df523dbb9730f3dfc52ebe47536c3c76ffc5a"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/schema.ts",
+    "src/slides/tools/read_slide_page_thumbnail/index.ts",
+    "src/slides/tools/read_slide_page_thumbnail/handler.ts",
+    "src/slides/entities/ThumbnailProperties.ts"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "python3 <the -published-check.py artifact> <the -wire.json artifact> <the -google-mcp-page.txt artifact> <the -google-discovery-excerpt.json artifact>; the same output was produced against the pages fetched live on 2026-12-19",
+  "content_hash": "sha256:2851135e97b1b489ef05443c3a7b6129a335e30e7336a92bd05e05790e86962a"
+}

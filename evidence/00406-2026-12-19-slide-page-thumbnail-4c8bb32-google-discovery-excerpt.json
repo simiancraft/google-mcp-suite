@@ -1,0 +1,92 @@
+{
+  "source": "https://slides.googleapis.com/$discovery/rest?version=v1",
+  "fetched": "2026-12-19",
+  "revision": "20261217",
+  "rootUrl": "https://slides.googleapis.com/",
+  "method": {
+    "description": "Generates a thumbnail of the latest version of the specified page in the presentation and returns a URL to the thumbnail image. This request counts as an [expensive read request](https://developers.google.com/workspace/slides/limits) for quota purposes.",
+    "id": "slides.presentations.pages.getThumbnail",
+    "path": "v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail",
+    "parameters": {
+      "thumbnailProperties.thumbnailSize": {
+        "description": "The optional thumbnail image size. If you don't specify the size, the server chooses a default size of the image.",
+        "type": "string",
+        "enumDescriptions": [
+          "The default thumbnail image size. The unspecified thumbnail size implies that the server chooses the size of the image in a way that might vary in the future.",
+          "The thumbnail image width of 1600px.",
+          "The thumbnail image width of 800px.",
+          "The thumbnail image width of 200px.",
+          "The thumbnail image width of 2000px."
+        ],
+        "enum": [
+          "THUMBNAIL_SIZE_UNSPECIFIED",
+          "LARGE",
+          "MEDIUM",
+          "SMALL",
+          "WIDTH2000_PX"
+        ],
+        "location": "query"
+      },
+      "pageObjectId": {
+        "required": true,
+        "location": "path",
+        "description": "The object ID of the page whose thumbnail to retrieve.",
+        "type": "string"
+      },
+      "presentationId": {
+        "required": true,
+        "description": "The ID of the presentation to retrieve.",
+        "location": "path",
+        "type": "string"
+      },
+      "thumbnailProperties.mimeType": {
+        "enum": [
+          "PNG"
+        ],
+        "type": "string",
+        "location": "query",
+        "description": "The optional mime type of the thumbnail image. If you don't specify the mime type, the mime type defaults to PNG.",
+        "enumDescriptions": [
+          "The default mime type."
+        ]
+      }
+    },
+    "flatPath": "v1/presentations/{presentationId}/pages/{pageObjectId}/thumbnail",
+    "response": {
+      "$ref": "Thumbnail"
+    },
+    "scopes": [
+      "https://www.googleapis.com/auth/drive",
+      "https://www.googleapis.com/auth/drive.file",
+      "https://www.googleapis.com/auth/drive.readonly",
+      "https://www.googleapis.com/auth/presentations",
+      "https://www.googleapis.com/auth/presentations.readonly"
+    ],
+    "httpMethod": "GET",
+    "parameterOrder": [
+      "presentationId",
+      "pageObjectId"
+    ]
+  },
+  "Thumbnail": {
+    "description": "The thumbnail of a page.",
+    "id": "Thumbnail",
+    "properties": {
+      "width": {
+        "format": "int32",
+        "description": "The positive width in pixels of the thumbnail image.",
+        "type": "integer"
+      },
+      "height": {
+        "description": "The positive height in pixels of the thumbnail image.",
+        "type": "integer",
+        "format": "int32"
+      },
+      "contentUrl": {
+        "description": "The content URL of the thumbnail image. The URL to the image has a default lifetime of 30 minutes. This URL is tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester. Access to the image may be lost if the presentation's sharing settings change. The mime type of the thumbnail image is the same as specified in the `GetPageThumbnailRequest`.",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "bash <the -mutation-check.sh artifact> <a throwaway detached checkout of the capture commit with dependencies installed>; 26 single-defect mutants, each judged by bun test src/slides",
+  "content_hash": "sha256:698040a9745a4ad89cff3e716d863e6dc4dbd201f28093e14692adaf810d9722"
+}

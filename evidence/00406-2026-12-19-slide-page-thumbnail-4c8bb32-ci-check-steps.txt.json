@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate",
+    "test",
+    "coverage",
+    "lint",
+    "typecheck",
+    "build",
+    "knip"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "bun.lock"
+  ],
+  "capture_commit": "4c8bb3210e933324312ed34aec9a48520f433225",
+  "capture_method": "the six run steps of the CI 'check' job in .github/workflows/ci.yml, in order, on a clean checkout of the capture commit: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip (bun 1.4.4 locally; CI pins 1.4.5)",
+  "content_hash": "sha256:b9afc061f7311650041e1332d4b868296a2b29012cc35454e78a07216bd74bf1"
+}
