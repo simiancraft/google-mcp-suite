@@ -108,6 +108,15 @@ with `gcloud services list --available | grep -i <word>` before relying on it.
    Either the `installed` or `web` JSON shape is accepted. All accounts share this
    one client.
 
+   The host's [setup page](./src/host/README.md#browser-setup) can install this
+   JSON instead of the file copy above, into an install with no client yet (or
+   as a rotated secret for the same `client_id`). A Desktop client works for
+   setup reached on a loopback address. A `web` client needs its redirect URI
+   registered exactly: `<setup-origin>/oauth2callback` for setup behind HTTPS
+   (`--setup-origin`), or the loopback address the page is opened on, such as
+   `http://127.0.0.1:8766/oauth2callback`. Google accepts plain `http` redirect
+   URIs only for localhost and loopback addresses.
+
 > There is **no public API** to create a Desktop OAuth client or download its
 > secret; this step is manual by design (see the agent appendix).
 
@@ -205,6 +214,9 @@ GOOGLE_MCP_ACCOUNT=<account> node ./dist/gmail/index.js auth
 
 - The account label becomes the token filename. Use the same label in the MCP
   registration (Phase 6).
+- With `google-mcp-host --setup` (or the Docker image's compose file), the
+  setup page authorizes accounts from a browser instead
+  ([Browser setup](./src/host/README.md#browser-setup)).
 - On WSL2 the browser may not auto-open; the URL is printed to stderr. Copy it
   into your browser. The callback uses `http://127.0.0.1:<port>/oauth2callback`,
   preferring port 3000; with the Desktop client created above, a busy 3000

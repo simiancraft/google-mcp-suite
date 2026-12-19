@@ -248,6 +248,16 @@ Both templates read `$HOME/.google-mcp/host.env` (mode 0600) containing
 for headless operation. WSL2 requires `[boot]` with `systemd=true` in
 `/etc/wsl.conf`. On macOS, bootstrap the user agent as shown in the template.
 
+**In Docker:** the repository's `docker-compose.yml` runs the same host from
+the published image, with both ports on `127.0.0.1` and the setup page on; the
+human installs the OAuth client and authorizes accounts in a browser at
+`http://127.0.0.1:8766/` ([Run in Docker](./src/host/README.md#run-in-docker)).
+The token lives in a `host-token` file mounted as a secret instead of
+`host.env`; register clients with it the same way. An agent keeps both
+published ports on `127.0.0.1` and never publishes them on another interface;
+reaching the host from another machine is the human's decision, through an SSH
+tunnel or a TLS proxy.
+
 Before launching, probe a served route without a session id:
 
 ```sh

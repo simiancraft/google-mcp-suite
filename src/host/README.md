@@ -151,6 +151,73 @@ launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.simiancraft.g
 The agent starts at login and stays running for that user's login session;
 see [Apple's launchd guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html).
 
+## Run in Docker
+
+The image `ghcr.io/simiancraft/google-mcp-suite` runs the host on Node 26 as
+uid 1000, for `linux/amd64` and `linux/arm64`. Each release publishes the tags
+`X.Y.Z`, `X.Y`, `X`, and `latest`, with a signed build provenance attestation:
+
+```sh
+gh attestation verify oci://ghcr.io/simiancraft/google-mcp-suite:<version> --repo simiancraft/google-mcp-suite
+```
+
+The repository's `docker-compose.yml` runs it with the setup page on. Write
+the bearer token to a file the container's user can read, then start it:
+
+```sh
+(umask 077; openssl rand -hex 32 > host-token)   # chown it to 1000 if your uid differs
+docker compose up -d
+docker compose logs google-mcp                   # the setup login code
+```
+
+Open `http://127.0.0.1:8766/`, install the OAuth client, and authorize each
+account ([Browser setup](#browser-setup)). MCP clients use
+`http://127.0.0.1:8765/<account>/<service>` with the token from `host-token`.
+
+- **Config.** `/data` is the config directory (`GOOGLE_MCP_DIR`):
+  `client_secret.json`, `tokens/`, and `accounts.json`. The compose file keeps
+  it in the `google-mcp-data` volume. A bind mount must be owned by uid 1000
+  (`chown 1000:1000`, mode 0700), or set the service's `user:` to its owner.
+- **Token.** The host binds `0.0.0.0` inside the container, so it refuses to
+  start without a bearer token. The compose file mounts `host-token` as a file
+  secret named by `GOOGLE_MCP_HOST_TOKEN_FILE`, so the token stays out of the
+  container's environment and `docker inspect`.
+- **Setup.** The image's default command (`--host 0.0.0.0`) keeps setup off;
+  the compose file turns it on with `GOOGLE_MCP_HOST_SETUP=1` and
+  `--setup-host 0.0.0.0`. Drop both to run without the page.
+- **Ports.** Both publish on `127.0.0.1` only. Before Docker Engine 28, hosts
+  on the same network segment can reach ports published to `127.0.0.1`, so use
+  Engine 28 or later; containers on the same Docker network reach the ports
+  however they are published.
+- **Hardening.** The compose file runs the container with a read-only root, a
+  `/tmp` tmpfs, every capability dropped, and `no-new-privileges`.
+- **Files.** `GOOGLE_MCP_FILES_DIR=/files`, and the image has no `/files`, so
+  every local file path Gmail reads or writes is refused
+  ([File paths](../auth/README.md#file-paths)) until you mount a directory
+  there (owned by uid 1000).
+- **Health.** The image's `HEALTHCHECK` runs `google-mcp-host --healthcheck`
+  against `127.0.0.1:8765`; a host moved to another `--port` needs a matching
+  healthcheck.
+- **Doctor.** `docker compose exec google-mcp google-mcp-doctor status` reads
+  the same `/data`. Authorize through the setup page: `google-mcp-doctor auth`
+  inside the container waits for Google's redirect on the container's own
+  loopback, which a browser on the host cannot reach.
+
+On a NAS or a remote box, keep both ports on that machine's `127.0.0.1` and
+reach them over SSH:
+
+```sh
+ssh -L 8765:127.0.0.1:8765 -L 8766:127.0.0.1:8766 <box>
+```
+
+To serve MCP to other machines, put a TLS proxy in front of port 8765, and
+behind HTTPS give setup its public origin with `--setup-origin`; never publish
+port 8766 beyond loopback. Where the volume is snapshotted or backed up,
+**Forget here** leaves the token in those copies; use **Revoke at Google and
+forget** instead.
+
+`docker compose build` builds the image from a checkout (BuildKit required).
+
 ## Browser setup
 
 `--setup` (or `GOOGLE_MCP_HOST_SETUP=1`) opens a second listener, on

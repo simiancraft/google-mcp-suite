@@ -56,6 +56,11 @@ against silent drift.
 chosen, and when it falls back, is in
 [the auth README](../auth/README.md#the-callback-port).
 
+In the Docker image, `docker compose exec google-mcp google-mcp-doctor status`
+reads the container's config volume. Authorize there through the host's setup
+page instead of `auth`, whose callback listens on the container's own loopback
+([Run in Docker](../host/README.md#run-in-docker)).
+
 ## The onboarding flow it drives
 
 1. `doctor` / `doctor scopes` prints the APIs and scopes to enable in Google Cloud
