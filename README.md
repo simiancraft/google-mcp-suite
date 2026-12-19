@@ -229,7 +229,7 @@ For the full, step-by-step Google Cloud walkthrough (enabling APIs, declaring sc
 
 ```sh
 bun install
-bun run check     # lint-fix, build, typecheck, test, knip
+bun run check     # lint-fix, build, package check, typecheck, test, and knip
 ```
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full task list, [AGENTS.md](./AGENTS.md) for the per-service pattern, [EXTENDING.md](./EXTENDING.md) for the add-a-service recipe, [ADDING-A-SERVICE.md](./ADDING-A-SERVICE.md) for the end-to-end service playbook, and [CHANGELOG.md](./CHANGELOG.md) for release history.

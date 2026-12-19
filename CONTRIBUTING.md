@@ -40,7 +40,9 @@ One package: `auth`, `lib`, and each service are folders under `src/`, compiled 
 | Run every gate end-to-end | `bun run check` |
 | Build the container image | `docker compose build` |
 
-After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files. The npm package includes the compiled JavaScript and its source maps from `dist/`. TypeScript declarations and their maps stay in the local build. The merged package contains about 2,779 files and 4.68 MB unpacked. Review the packlist before raising the limits of 4,400 files and 6,500,000 unpacked bytes in `scripts/packlist.ts`.
+After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files. The npm package includes the compiled JavaScript and its source maps from `dist/`. TypeScript declarations and their maps stay in the local build.
+
+Set the file count and unpacked byte limits in `scripts/packlist.ts` about 20% to 25% above a clean build. Before raising either limit, run `bun run build` and `npm pack --dry-run --json`. Review the file list for unintended additions, then use `entryCount` and `unpackedSize` to recalibrate the affected limit and update its boundary test in `scripts/packlist.test.ts`.
 
 `bun run check` is the full pre-PR gate: lint-fix, build, package check, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
 
