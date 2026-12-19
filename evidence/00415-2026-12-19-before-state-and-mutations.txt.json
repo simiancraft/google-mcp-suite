@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "before-after", "mutation"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/handler.ts", "src/calendar/methods/list_acl_rules/schema.ts", "src/calendar/methods/list_acl_rules/index.ts", "src/calendar/methods/list_acl_rules/handler.test.ts"],
+  "capture_commit": "879958607243429acea297a354d23190d0c23d78",
+  "capture_method": "head test file run on a checkout of base 365092f4166349c294107fba85d2cd67d99ccd92; then five one-line mutations of the head handler and schema, each run against the unmodified head tests and reverted",
+  "content_hash": "sha256:bd54fe4124e0724df6bf9154c421687504da619d9e3c070e2bc64104b6adb3fc"
+}

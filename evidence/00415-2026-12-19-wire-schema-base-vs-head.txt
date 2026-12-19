@@ -1,0 +1,221 @@
+# The built Calendar server driven over stdio (MCP JSON-RPC) with fake credentials; Google is never contacted.
+# Script: evidence/00415-2026-12-19-wire.mjs. Base = 365092f4166349c294107fba85d2cd67d99ccd92, head = 879958607243429acea297a354d23190d0c23d78, each built with 'bun run build'.
+
+$ node wire.mjs schema <base>/dist/calendar/index.js > wire-base.txt
+$ node wire.mjs schema <head>/dist/calendar/index.js > wire-head.txt
+$ diff wire-base.txt wire-head.txt
+17c17
+<   "description": "List the rules on a calendar's access control list: who the calendar is shared with and at what role. Paginated.",
+---
+>   "description": "List the rules on a calendar's access control list: who the calendar is shared with and at what role. Paginated; optionally limited to changes since a syncToken.",
+37c37
+<         "description": "Whether to include deleted rules in the result. Deleted rules are represented by a role of none. The default is false.",
+---
+>         "description": "Whether to include deleted rules in the result. Deleted rules are represented by a role of none. The default is false. Changes since a sync token always include deleted rules.",
+38a39,42
+>       },
+>       "syncToken": {
+>         "description": "The nextSyncToken from the last page of the previous read, to list only rules changed since then. Leave showDeleted unset or true.",
+>         "type": "string"
+120a125,128
+>       },
+>       "nextSyncToken": {
+>         "description": "Token from the last page to use as syncToken on the next read.",
+>         "type": "string"
+148c156
+<   "text": "Error: Invalid arguments for list_acl_rules:\n✖ Unrecognized key: \"syncToken\""
+---
+>   "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+162c170
+<   "text": "Error: Invalid arguments for list_acl_rules:\n✖ Unrecognized key: \"syncToken\""
+---
+>   "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+exit code: 1   (1 = the transcripts differ, only in the lines above)
+
+===== wire-base.txt, first 12 lines =====
+<<< initialize: serverInfo
+{
+  "name": "calendar",
+  "version": "1.112.0",
+  "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+  "title": "Google Calendar (google-mcp-suite)",
+  "description": "Per-account Google Calendar MCP server: events, calendars, sharing, free/busy, and meeting-time suggestions."
+}
+
+<<< tools/list: 36 tools
+sha256 of every tool except list_acl_rules: c8efb4f0e5c405d191c1b2610638b3fb93dd3b9589ebc3cc69c6c84b5f777f95
+names: list_events get_event list_calendars suggest_time create_event update_event delete_event respond_to_event list_event_changes list_event_instances move_event quick_add_event import_event patch_event watch_events get_calendar create_calendar update_calendar delete_calendar clear_calendar list_calendar_entries get_calendar_entry add_calendar_entry update_calendar_entry remove_calendar_entry list_acl_rules get_acl_rule add_acl_rule update_acl_rule patch_acl_rule delete_acl_rule query_free_busy get_colors list_settings get_setting stop_channel
+
+===== wire-head.txt, complete =====
+<<< initialize: serverInfo
+{
+  "name": "calendar",
+  "version": "1.112.0",
+  "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+  "title": "Google Calendar (google-mcp-suite)",
+  "description": "Per-account Google Calendar MCP server: events, calendars, sharing, free/busy, and meeting-time suggestions."
+}
+
+<<< tools/list: 36 tools
+sha256 of every tool except list_acl_rules: c8efb4f0e5c405d191c1b2610638b3fb93dd3b9589ebc3cc69c6c84b5f777f95
+names: list_events get_event list_calendars suggest_time create_event update_event delete_event respond_to_event list_event_changes list_event_instances move_event quick_add_event import_event patch_event watch_events get_calendar create_calendar update_calendar delete_calendar clear_calendar list_calendar_entries get_calendar_entry add_calendar_entry update_calendar_entry remove_calendar_entry list_acl_rules get_acl_rule add_acl_rule update_acl_rule patch_acl_rule delete_acl_rule query_free_busy get_colors list_settings get_setting stop_channel
+
+<<< tools/list entry for list_acl_rules
+{
+  "name": "list_acl_rules",
+  "description": "List the rules on a calendar's access control list: who the calendar is shared with and at what role. Paginated; optionally limited to changes since a syncToken.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "calendarId": {
+        "description": "The calendar ID whose access control rules to list. The default is the user's primary calendar.",
+        "type": "string"
+      },
+      "maxResults": {
+        "description": "Maximum number of rules returned on one result page (default 100, max 250).",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 250
+      },
+      "pageToken": {
+        "description": "Token specifying which result page to return.",
+        "type": "string"
+      },
+      "showDeleted": {
+        "description": "Whether to include deleted rules in the result. Deleted rules are represented by a role of none. The default is false. Changes since a sync token always include deleted rules.",
+        "type": "boolean"
+      },
+      "syncToken": {
+        "description": "The nextSyncToken from the last page of the previous read, to list only rules changed since then. Leave showDeleted unset or true.",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "Identifier of the access control rule."
+            },
+            "role": {
+              "description": "The role assigned to the scope.",
+              "type": "string",
+              "enum": [
+                "none",
+                "freeBusyReader",
+                "reader",
+                "writerWithoutPrivateAccess",
+                "writer",
+                "owner"
+              ]
+            },
+            "scope": {
+              "description": "The extent to which calendar access is granted by this rule.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "default",
+                      "description": "The public scope: access is granted to any user, authenticated or not."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "group",
+                        "domain"
+                      ],
+                      "description": "The type of the scope: a single user, a group, or a whole domain."
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "The email address of a user or group, or the name of a domain, depending on the scope type."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "description": "The rules on the calendar's access control list."
+      },
+      "nextPageToken": {
+        "description": "Token used to access the next page of this result.",
+        "type": "string"
+      },
+      "nextSyncToken": {
+        "description": "Token from the last page to use as syncToken on the next read.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "rules"
+    ],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/calendar/api/v3/reference/acl/list"
+  }
+}
+
+>>> tools/call list_acl_rules
+{
+  "syncToken": "<token len=6 sha256=25c9f956bc06>",
+  "showDeleted": false
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+}
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<address>",
+  "syncToken": "<token len=6 sha256=25c9f956bc06>",
+  "showDeleted": false,
+  "maxResults": 1
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+}
+

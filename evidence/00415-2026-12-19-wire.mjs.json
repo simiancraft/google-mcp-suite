@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": [],
+  "capture_commit": "879958607243429acea297a354d23190d0c23d78",
+  "capture_method": "the stdio JSON-RPC driver that produced the wire and live transcripts",
+  "content_hash": "sha256:66537cb4d2bc3d6432f5fb2e43d4dee9cd51b65c2a0ac990325a47b3069e9d9c"
+}

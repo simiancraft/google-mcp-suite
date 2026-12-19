@@ -1,0 +1,148 @@
+# Part 1. The head's test file run against the base's handler and schema (before state).
+$ git rev-parse HEAD   # base checkout
+365092f4166349c294107fba85d2cd67d99ccd92
+$ git show 879958607243429acea297a354d23190d0c23d78:src/calendar/methods/list_acl_rules/handler.test.ts > src/calendar/methods/list_acl_rules/handler.test.ts
+$ git status --porcelain
+ M src/calendar/methods/list_acl_rules/handler.test.ts
+$ bun test src/calendar/methods/list_acl_rules
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/methods/list_acl_rules/handler.test.ts:
+112 |     const first = schema.output.parse(await handler(calendar, schema.input.parse(full)));
+113 |     expect(first).toEqual({ rules: [writer], nextPageToken: 'page-2' });
+114 |     const last = schema.output.parse(
+115 |       await handler(calendar, schema.input.parse({ ...full, pageToken: first.nextPageToken })),
+116 |     );
+117 |     expect(last).toEqual({ rules: [reader], nextSyncToken: 'sync-1' });
+                       ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,3 @@
+  {
+-   "nextSyncToken": "sync-1",
++   "nextPageToken": undefined,
+    "rules": [
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (<worktrees>/issue-415-proof-base/src/calendar/methods/list_acl_rules/handler.test.ts:117:18)
+(fail) list_acl_rules > reads a calendar in full, then resumes from the final sync token across pages [0.74ms]
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "syncToken"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"syncToken\""
+  }
+]
+(fail) list_acl_rules > resumes the primary calendar and returns a fresh token when nothing changed [0.39ms]
+13 |             throw new core.$ZodAsyncError();
+14 |         }
+15 |         if (result.issues.length) {
+16 |             const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())));
+17 |             util.captureStackTrace(e, _params?.callee ?? fn);
+18 |             throw e;
+                       ^
+ZodError: [
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "syncToken"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"syncToken\""
+  }
+]
+      at fn (<worktrees>/issue-415-proof-base/node_modules/zod/v4/core/parse.js:18:19)
+      at <anonymous> (<worktrees>/issue-415-proof-base/src/calendar/methods/list_acl_rules/handler.test.ts:157:25)
+(fail) list_acl_rules > allows a sync token alone or with showDeleted true and rejects showDeleted false [0.09ms]
+
+ 4 pass
+ 3 fail
+ 9 expect() calls
+Ran 7 tests across 1 file. [21.00ms]
+exit code: 1
+
+# Part 2. Single-line mutations of the head's handler and schema, each run against the unmodified head test file, then reverted.
+$ git rev-parse HEAD   # head checkout
+879958607243429acea297a354d23190d0c23d78
+
+## Mutation: handler stops forwarding syncToken
+$ git diff --unified=0 -- src/calendar/methods/list_acl_rules/handler.ts
+-      syncToken: args.syncToken,
+$ bun test src/calendar/methods/list_acl_rules
+error: expect(received).toStrictEqual(expected)
+- Expected  - 2
++ Received  + 0
+(fail) list_acl_rules > reads a calendar in full, then resumes from the final sync token across pages [0.97ms]
+error: expect(received).toStrictEqual(expected)
+- Expected  - 1
++ Received  + 0
+(fail) list_acl_rules > resumes the primary calendar and returns a fresh token when nothing changed [0.49ms]
+ 5 pass
+ 2 fail
+Ran 7 tests across 1 file. [23.00ms]
+exit code: 1
+
+## Mutation: handler stops projecting nextSyncToken
+$ git diff --unified=0 -- src/calendar/methods/list_acl_rules/handler.ts
+-    nextSyncToken: data.nextSyncToken ?? undefined,
+$ bun test src/calendar/methods/list_acl_rules
+error: expect(received).toEqual(expected)
+- Expected  - 1
++ Received  + 1
+(fail) list_acl_rules > reads a calendar in full, then resumes from the final sync token across pages [0.79ms]
+error: expect(received).toEqual(expected)
+- Expected  - 1
++ Received  + 1
+(fail) list_acl_rules > resumes the primary calendar and returns a fresh token when nothing changed [0.14ms]
+ 5 pass
+ 2 fail
+Ran 7 tests across 1 file. [21.00ms]
+exit code: 1
+
+## Mutation: schema accepts showDeleted false with syncToken (refine always passes)
+$ git diff --unified=0 -- src/calendar/methods/list_acl_rules/schema.ts
+-    .refine((args) => args.syncToken === undefined || args.showDeleted !== false, {
++    .refine((args) => true, {
+$ bun test src/calendar/methods/list_acl_rules
+error: expect(received).toBe(expected)
+Expected: false
+Received: true
+(fail) list_acl_rules > allows a sync token alone or with showDeleted true and rejects showDeleted false [0.14ms]
+ 6 pass
+ 1 fail
+Ran 7 tests across 1 file. [22.00ms]
+exit code: 1
+
+## Mutation: schema rejects syncToken unless showDeleted is true (refine too strict)
+$ git diff --unified=0 -- src/calendar/methods/list_acl_rules/schema.ts
+-    .refine((args) => args.syncToken === undefined || args.showDeleted !== false, {
++    .refine((args) => args.syncToken === undefined || args.showDeleted === true, {
+$ bun test src/calendar/methods/list_acl_rules
+(fail) list_acl_rules > reads a calendar in full, then resumes from the final sync token across pages [0.90ms]
+(fail) list_acl_rules > allows a sync token alone or with showDeleted true and rejects showDeleted false [0.11ms]
+ 5 pass
+ 2 fail
+Ran 7 tests across 1 file. [22.00ms]
+exit code: 1
+
+## Mutation: schema rejects an explicit showDeleted false on a token-free read
+$ git diff --unified=0 -- src/calendar/methods/list_acl_rules/schema.ts
+-    .refine((args) => args.syncToken === undefined || args.showDeleted !== false, {
++    .refine((args) => args.showDeleted !== false, {
+$ bun test src/calendar/methods/list_acl_rules
+(fail) list_acl_rules > sends an explicit showDeleted false on a read without a sync token [0.31ms]
+ 6 pass
+ 1 fail
+Ran 7 tests across 1 file. [22.00ms]
+exit code: 1
+
+$ git status --porcelain   # head checkout after reverting every mutation
+$ bun test src/calendar/methods/list_acl_rules   # unmodified head
+ 7 pass
+ 0 fail
+Ran 7 tests across 1 file. [21.00ms]

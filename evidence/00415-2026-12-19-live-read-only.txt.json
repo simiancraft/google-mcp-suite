@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire", "live", "read-only"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/handler.ts", "src/calendar/methods/list_acl_rules/schema.ts"],
+  "capture_commit": "879958607243429acea297a354d23190d0c23d78",
+  "capture_method": "node 00415-2026-12-19-wire.mjs live and node 00415-2026-12-19-google-direct.mjs against the built head; read-only acl.list calls on a test account's primary calendar; addresses and tokens redacted",
+  "content_hash": "sha256:d436bb063fe62ae0fe342d3b2b7c73182236dd29875ec2185fddf58ea43ab307"
+}

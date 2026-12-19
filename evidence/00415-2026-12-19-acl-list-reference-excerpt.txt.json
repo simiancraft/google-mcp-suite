@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["reference", "docs"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/schema.ts", "src/calendar/COVERAGE.md", "src/calendar/README.md"],
+  "capture_commit": "879958607243429acea297a354d23190d0c23d78",
+  "capture_method": "curl of https://developers.google.com/workspace/calendar/api/v3/reference/acl/list on 2026-12-19; tags stripped",
+  "content_hash": "sha256:81cdd49c51fc4d000bea2784759c735b65f022f68d2ae806cb601ccf6268f467"
+}

@@ -1,0 +1,33 @@
+$ git rev-parse HEAD
+879958607243429acea297a354d23190d0c23d78
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (11 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit code: 0
+$ git status --porcelain   # empty: the committed CAPABILITIES.md files are what the generator emits
+$ git diff --stat 365092f4166349c294107fba85d2cd67d99ccd92 HEAD
+ src/calendar/CAPABILITIES.md                       |  2 +-
+ src/calendar/COVERAGE.md                           | 10 ++-
+ src/calendar/README.md                             |  4 +
+ .../methods/list_acl_rules/handler.test.ts         | 98 ++++++++++++++++++++++
+ src/calendar/methods/list_acl_rules/handler.ts     |  2 +
+ src/calendar/methods/list_acl_rules/index.ts       |  5 +-
+ src/calendar/methods/list_acl_rules/schema.ts      | 63 ++++++++------
+ 7 files changed, 152 insertions(+), 32 deletions(-)
+$ git diff --numstat 365092f4166349c294107fba85d2cd67d99ccd92 HEAD -- src/calendar/methods/registry.ts src/calendar/tools/registry.ts src/calendar/operations.test.ts src/calendar/instructions.ts README.md   # empty: registration, pins, served instructions, and the root README are untouched
+$ git diff 365092f4166349c294107fba85d2cd67d99ccd92 HEAD -- src/calendar/methods/list_acl_rules/handler.test.ts | grep -c '^-[^-]'   # 0: no existing test line was removed or edited
+0
+$ grep -rn 'issue #21\|#21' src/calendar   # the only remaining deferral to #21 is the sibling read
+src/calendar/methods/list_calendar_entries/schema.ts:5:// Incremental sync (syncToken and nextSyncToken) is deferred to issue #21.
+$ grep -n 'operations' src/calendar/README.md | head -3
+11:36 operations across events, calendars, the user's calendar list, sharing,
+93:open-world operations (`openWorldHint`), and are also non-idempotent, alongside
+109:index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry

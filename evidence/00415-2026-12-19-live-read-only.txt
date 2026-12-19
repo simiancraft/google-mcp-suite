@@ -1,0 +1,109 @@
+# Read-only calls against Google Calendar, on the primary calendar of a dedicated test account, through the server built from the head (879958607243429acea297a354d23190d0c23d78).
+# Account addresses are replaced with <address>; sync tokens are replaced with their length and a hash prefix, so equal tokens show equal tags.
+# Captured 2026-12-19. Nothing was created, changed, or deleted.
+
+===== Part 1. Over the wire: node wire.mjs live <head>/dist/calendar/index.js <account>   (script: evidence/00415-2026-12-19-wire.mjs) =====
+<<< initialize: serverInfo
+{
+  "name": "calendar",
+  "version": "1.112.0",
+  "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+  "title": "Google Calendar (google-mcp-suite)",
+  "description": "Per-account Google Calendar MCP server: events, calendars, sharing, free/busy, and meeting-time suggestions."
+}
+
+>>> tools/call list_acl_rules
+{}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<address>"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=9f247566cfe2>"
+  },
+  "text": "(same as structuredContent)"
+}
+
+>>> tools/call list_acl_rules
+{
+  "syncToken": "<token len=20 sha256=9f247566cfe2>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [],
+    "nextSyncToken": "<token len=20 sha256=9f247566cfe2>"
+  },
+  "text": "(same as structuredContent)"
+}
+
+>>> tools/call list_acl_rules
+{
+  "syncToken": "<token len=20 sha256=9f247566cfe2>",
+  "showDeleted": true
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [],
+    "nextSyncToken": "<token len=20 sha256=9f247566cfe2>"
+  },
+  "text": "(same as structuredContent)"
+}
+
+>>> tools/call list_acl_rules
+{
+  "syncToken": "<token len=20 sha256=9f247566cfe2>",
+  "showDeleted": false
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+}
+
+The next call sends a syncToken Google never issued (the literal string "not-a-real-sync-token").
+
+>>> tools/call list_acl_rules
+{
+  "syncToken": "<token len=21 sha256=d56592916995>"
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Sync token is no longer valid, a full sync is required."
+}
+
+
+===== Part 2. The built handler called directly, input schema bypassed: node google-direct.mjs <head>/dist <account>   (script: evidence/00415-2026-12-19-google-direct.mjs) =====
+acl.list {calendarId: primary}
+  params passed to acl.list: {"calendarId":"primary"}
+  request: GET https://www.googleapis.com/calendar/v3/calendars/primary/acl  ->  HTTP 200
+  accepted: 1 rules, nextSyncToken present
+
+acl.list {calendarId: primary, syncToken: <token from the read above>, showDeleted: false}   (schema bypassed)
+  params passed to acl.list: {"calendarId":"primary","showDeleted":false,"syncToken":"<token>"}
+  request: GET https://www.googleapis.com/calendar/v3/calendars/primary/acl?showDeleted=false&syncToken=<token>  ->  HTTP 200
+  accepted: 0 rules, nextSyncToken present
+
+acl.list {calendarId: primary, syncToken: "not-a-real-sync-token"}
+  params passed to acl.list: {"calendarId":"primary","syncToken":"not-a-real-sync-token"}
+  request: GET https://www.googleapis.com/calendar/v3/calendars/primary/acl?syncToken=<token>  ->  HTTP 410
+  refused by Google: HTTP 410; Sync token is no longer valid, a full sync is required.
+

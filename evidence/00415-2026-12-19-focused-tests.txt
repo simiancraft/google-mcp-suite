@@ -1,0 +1,14 @@
+# Clean checkout of the head; the three-path command the issue names as its proof.
+$ git rev-parse HEAD
+879958607243429acea297a354d23190d0c23d78
+$ git status --porcelain
+$ bun --version
+1.4.4
+$ bun test src/calendar/methods/list_acl_rules src/calendar/operations.test.ts src/lib/capabilities.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 21 pass
+ 0 fail
+ 438 expect() calls
+Ran 21 tests across 3 files. [75.00ms]
+exit code: 0
