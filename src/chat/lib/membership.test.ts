@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { Membership } from '../entities/Membership.js';
 import {
   emailAlias,
+  memberSegment,
   membershipName,
   nextMembershipPageToken,
   projectMembership,
@@ -123,6 +124,32 @@ describe('membershipName', () => {
 
   it('refuses a conversation that is not exactly spaces/{space}', () => {
     expect(() => membershipName('spaces/ABC/members/2', '1')).toThrow('conversationId');
+  });
+});
+
+describe('memberSegment', () => {
+  it('returns the user segment of a users/{user} name', () => {
+    expect(memberSegment('users/123456789')).toBe('123456789');
+    expect(memberSegment('users/sam@example.org')).toBe('sam@example.org');
+  });
+
+  it('refuses users/me with the way to leave instead', () => {
+    expect(() => memberSegment('users/me')).toThrow('To leave, identify yourself by memberEmail');
+  });
+
+  it('refuses the calling app, groups, and anything that is not one user name', () => {
+    for (const id of [
+      'users/app',
+      'groups/G',
+      'users',
+      'users/',
+      '123',
+      'users/1/2',
+      'users/1#x',
+      ' users/1',
+    ]) {
+      expect(() => memberSegment(id)).toThrow('memberId must be a users/{user} name');
+    }
   });
 });
 

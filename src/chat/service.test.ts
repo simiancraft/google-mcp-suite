@@ -9,6 +9,7 @@ it('registers Chat with shared OAuth', () => {
     'add_membership',
     'list_memberships',
     'list_messages',
+    'remove_membership',
     'search_messages',
     'update_membership',
   ]);

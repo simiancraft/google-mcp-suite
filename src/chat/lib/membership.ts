@@ -62,3 +62,23 @@ export function emailAlias(memberEmail: string): string {
 export function membershipName(conversationId: string, member: string): string {
   return `${spaceName(conversationId)}/members/${member}`;
 }
+
+/**
+ * The {member} segment for a users/{user} name from list_memberships. The hosted
+ * users/me alias has no documented REST equivalent, and users/app is the calling
+ * app, which this user-authorized service is not.
+ */
+export function memberSegment(memberId: string): string {
+  if (memberId === 'users/me') {
+    throw new Error(
+      "memberId users/me is not supported: the Chat REST API documents no alias for the caller's own membership. To leave, identify yourself by memberEmail or by your users/{user} name from list_memberships.",
+    );
+  }
+  const user = /^users\/([^\s/?#%]+)$/.exec(memberId)?.[1];
+  if (!user || user === 'app') {
+    throw new Error(
+      'memberId must be a users/{user} name from list_memberships; users/app and groups/{group} are not supported.',
+    );
+  }
+  return user;
+}
