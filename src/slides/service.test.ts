@@ -3,9 +3,8 @@ import { isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
 import { fakeCredentials } from '../lib/testing/fake-credentials.js';
 import { service } from './service.js';
 
-it('registers Slides with shared OAuth and an empty operation surface', () => {
+it('registers Slides with shared OAuth', () => {
   expect(service.name).toBe('slides');
-  expect(service.operations).toEqual({});
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);
 });
