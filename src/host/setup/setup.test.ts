@@ -525,8 +525,14 @@ describe('setup listener', () => {
 
   describe('removing an account', () => {
     const tokenFile = (label: string) => path.join(loadConfig().tokensDir, `${label}.json`);
-    const seed = (label: string) =>
-      writeFileSync(tokenFile(label), JSON.stringify({ refresh_token: `refresh-${label}` }));
+    const seed = (label: string, token = `refresh-${label}`) =>
+      writeFileSync(tokenFile(label), JSON.stringify({ refresh_token: token }));
+    /**
+     * Answer the host's outbound requests (gaxios calls `fetch` under Bun;
+     * these tests reach setup through node:http); the spy records each.
+     */
+    const google = (answer: () => Promise<Response>) =>
+      spyOn(globalThis, 'fetch').mockImplementation((() => answer()) as never);
 
     it('shows both ways to remove, with the project-wide warning', async () => {
       const s = await start();
@@ -555,7 +561,7 @@ describe('setup listener', () => {
       seed('gone');
       const roster = path.join(loadConfig().dir, 'accounts.json');
       writeFileSync(roster, JSON.stringify([{ label: 'work' }, { label: 'gone' }]));
-      const revoke = spyOn(OAuth2Client.prototype, 'revokeToken');
+      const revoke = google(async () => new Response(''));
       const reply = await post(s, '/remove', { csrf, label: 'gone' }, { cookie });
       expect(reply.status).toBe(200);
       expect(reply.body).toContain(
@@ -574,9 +580,7 @@ describe('setup listener', () => {
       const s = await start();
       const { cookie, csrf } = await signIn(s);
       seed('revoked');
-      const revoke = spyOn(OAuth2Client.prototype, 'revokeToken').mockRejectedValueOnce(
-        new Error('Google said no') as never,
-      );
+      const revoke = google(async () => Response.json({ error: 'invalid_token' }, { status: 400 }));
       const refused = await post(
         s,
         '/remove',
@@ -584,16 +588,43 @@ describe('setup listener', () => {
         { cookie },
       );
       expect(refused.status).toBe(502);
-      expect(refused.body).toContain('Google did not confirm the revocation (Google said no)');
+      expect(refused.body).toContain('Google did not confirm the revocation (invalid_token)');
       expect(existsSync(tokenFile('revoked'))).toBe(true);
-      revoke.mockResolvedValueOnce({} as never);
+      revoke.mockImplementation((async () => new Response('')) as never);
       const done = await post(s, '/remove', { csrf, label: 'revoked', revoke: 'yes' }, { cookie });
       expect(done.status).toBe(200);
       expect(done.body).toContain(
         'revoked at Google; token deleted; not in the roster file; 0 sessions closed',
       );
-      expect(revoke).toHaveBeenLastCalledWith('refresh-revoked');
+      const [url, init] = revoke.mock.lastCall as unknown as [URL | string, RequestInit];
+      expect(String(url)).toBe('https://oauth2.googleapis.com/revoke');
+      expect(init.body).toBe('token=refresh-revoked');
       expect(existsSync(tokenFile('revoked'))).toBe(false);
+    });
+
+    it('keeps the token off the 502 page when the revocation request fails', async () => {
+      const s = await start();
+      const { cookie, csrf } = await signIn(s);
+      const token = '1//0g-live/refresh+token';
+      seed('unreachable', token);
+      // The message node-fetch gives a request that never reached Google.
+      google(async () => {
+        throw new Error(
+          `request to https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(token)} failed, reason: getaddrinfo ENOTFOUND oauth2.googleapis.com`,
+        );
+      });
+      const refused = await post(
+        s,
+        '/remove',
+        { csrf, label: 'unreachable', revoke: 'yes' },
+        { cookie },
+      );
+      expect(refused.status).toBe(502);
+      expect(refused.body).toContain('?token=[redacted] failed, reason: getaddrinfo ENOTFOUND');
+      for (const spelling of [token, encodeURIComponent(token)]) {
+        expect(refused.body).not.toContain(spelling);
+      }
+      expect(existsSync(tokenFile('unreachable'))).toBe(true);
     });
 
     it('refuses a bad label, and removal while an authorization holds the lock', async () => {

@@ -257,7 +257,9 @@ deletes the token file and the roster entry and closes the account's live MCP
 sessions; the grant at Google stays. **Revoke at Google and forget** revokes
 first: Google's revocation removes every scope the Google account granted to
 the Cloud project, for every client in it, so every install sharing the
-project loses that account. If Google does not confirm, nothing is removed.
+project loses that account. The token goes to Google in a POST body, never in
+a URL. If Google does not confirm, nothing is removed, and the page shows the
+reason with the token taken out.
 
 The page answers only on a loopback IP address, on any port, so a published
 container port or `ssh -L 8766:127.0.0.1:8766 <box>` works with no flag;
@@ -391,7 +393,8 @@ per session, chosen by the path instead of `GOOGLE_MCP_ACCOUNT`.
   Content-Security-Policy of `default-src 'none'`, `frame-ancestors 'none'`,
   and the related headers. The session cookie is `HttpOnly` and
   `SameSite=Strict` (`Secure` with a `__Host-` name behind HTTPS). The page
-  never shows the client secret or any token.
+  never shows the client secret or any token, including inside an error from
+  Google or the network.
 
 ## Session semantics
 

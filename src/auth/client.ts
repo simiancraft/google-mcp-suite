@@ -175,12 +175,20 @@ const StoredToken = z.object({
   access_token: z.string().optional(),
 });
 
+/** Google's token revocation endpoint (RFC 7009 section 2.1). */
+const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
+
 /**
  * Revoke `account`'s grant at Google with its stored refresh token (or
  * access token). Google's revocation removes every scope the Google account
  * granted to the Cloud project, for every client registered in it, so every
  * install sharing the project loses that account. The token file is left in
  * place; removing it is `removeAccount`.
+ *
+ * The token goes in a form-encoded POST body, never the URL, so no proxy log
+ * or transport error that names the request carries it. One attempt: the
+ * setup page asks the person to try again. A failure rethrows a new error
+ * holding only the message, with the token removed from it.
  */
 export async function revokeToken(account: string): Promise<void> {
   const config = loadConfig();
@@ -191,7 +199,34 @@ export async function revokeToken(account: string): Promise<void> {
   const stored = readJsonFile(tokenPath(label, config), StoredToken);
   const token = stored.refresh_token ?? stored.access_token;
   if (!token) throw new Error(`${label} has no stored token to revoke.`);
-  await oauthClient(loadClientSecret()).revokeToken(token);
+  const client = oauthClient(loadClientSecret());
+  try {
+    await client.transporter.request({
+      url: REVOKE_URL,
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      data: new URLSearchParams({ token }).toString(),
+    });
+  } catch (error) {
+    // The library's error object holds the request, body included; only the
+    // scrubbed message leaves.
+    throw new Error(withoutToken(errorMessage(error), token));
+  }
+}
+
+/**
+ * `message` with `token` replaced, as written and in both URL encodings, and
+ * with the value of any `token=` parameter replaced, so an error that quotes
+ * the request or an echoed body cannot carry the token out.
+ */
+function withoutToken(message: string, token: string): string {
+  const formEncoded = new URLSearchParams({ token }).toString().slice('token='.length);
+  let scrubbed = message;
+  for (const spelling of [token, encodeURIComponent(token), formEncoded]) {
+    scrubbed = scrubbed.replaceAll(spelling, '[redacted]');
+  }
+  // A token, raw or URL-encoded, uses only these characters.
+  return scrubbed.replace(/(token=)[\w.~%+/=-]+/gi, '$1[redacted]');
 }
 
 /** An `OAuth2Client` for the shared client, redirecting to `redirectUri`. */

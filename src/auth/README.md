@@ -16,7 +16,9 @@ imports this module instead of reimplementing auth.
   consent surface reuses; `client.ts` reads the shared client secret and,
   for the host's setup page, describes it without the secret
   (`clientSummary()`), installs it (`installClientSecret()`), and revokes an
-  account's grant (`revokeToken()`; project-wide at Google).
+  account's grant (`revokeToken()`; project-wide at Google; the token goes in
+  a form-encoded POST body, never a URL, and is removed from any error it
+  rethrows).
 - `SCOPES`: the front-loaded scope union across all planned services.
 - `loadAccounts()` from `src/auth/accounts.ts`: the account roster shared by
   doctor and host. Auth owns account identity: each entry has a `label` and an

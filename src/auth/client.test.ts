@@ -11,7 +11,6 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { OAuth2Client } from 'google-auth-library';
 import { clientSummary, installClientSecret, loadClientSecret, revokeToken } from './client.js';
 
 const ENV = ['GOOGLE_MCP_DIR', 'GOOGLE_MCP_CLIENT_SECRET', 'GOOGLE_MCP_TOKEN'] as const;
@@ -153,16 +152,27 @@ describe('revokeToken', () => {
     mkdirSync(path.join(dir, tokens), { recursive: true });
     writeFileSync(path.join(dir, tokens, `${label}.json`), JSON.stringify(value));
   };
+  // A refresh token with the characters URL encoding changes.
+  const REFRESH = '1//0g-refresh/token+x';
+  const ENCODED = encodeURIComponent(REFRESH);
 
-  it('revokes the stored refresh token with the shared client, leaving the file', async () => {
+  /** Answer every outbound request (gaxios calls `fetch` under Bun); the spy records each. */
+  const google = (answer: () => Promise<Response>) =>
+    spyOn(globalThis, 'fetch').mockImplementation((() => answer()) as never);
+
+  it('posts the stored refresh token in a form body, never the URL, leaving the file', async () => {
     write({ installed: { client_id: 'id', client_secret: 'secret' } });
-    store('work', { refresh_token: 'refresh', access_token: 'access' });
-    const revoke = spyOn(OAuth2Client.prototype, 'revokeToken').mockResolvedValue({} as never);
+    store('work', { refresh_token: REFRESH, access_token: 'access' });
+    const revoke = google(async () => new Response(''));
     await revokeToken('work');
-    expect(revoke).toHaveBeenCalledWith('refresh');
+    const [url, init] = revoke.mock.lastCall as unknown as [URL | string, RequestInit];
+    expect(String(url)).toBe('https://oauth2.googleapis.com/revoke');
+    expect(init.method).toBe('POST');
+    expect(new Headers(init.headers).get('content-type')).toBe('application/x-www-form-urlencoded');
+    expect(init.body).toBe(`token=${ENCODED}`);
     store('access-only', { access_token: 'access' });
     await revokeToken('access-only');
-    expect(revoke).toHaveBeenLastCalledWith('access');
+    expect((revoke.mock.lastCall as unknown as [string, RequestInit])[1].body).toBe('token=access');
     expect(existsSync(path.join(dir, tokens, 'work.json'))).toBe(true);
   });
 
@@ -177,10 +187,32 @@ describe('revokeToken', () => {
 
   it("passes Google's refusal through", async () => {
     write({ installed: { client_id: 'id', client_secret: 'secret' } });
-    store('work', { refresh_token: 'refresh' });
-    spyOn(OAuth2Client.prototype, 'revokeToken').mockRejectedValue(
-      new Error('invalid_token') as never,
-    );
+    store('work', { refresh_token: REFRESH });
+    google(async () => Response.json({ error: 'invalid_token' }, { status: 400 }));
     await expect(revokeToken('work')).rejects.toThrow('invalid_token');
+  });
+
+  it('keeps the token out of a transport error that names it', async () => {
+    write({ installed: { client_id: 'id', client_secret: 'secret' } });
+    store('work', { refresh_token: REFRESH });
+    const formEncoded = new URLSearchParams({ token: REFRESH }).toString();
+    // The shape node-fetch gives a failed request; this one also echoes the
+    // token raw and form-encoded, and in a second parameter.
+    google(async () => {
+      throw new Error(
+        `request to https://oauth2.googleapis.com/revoke?token=${ENCODED} failed, reason: getaddrinfo ENOTFOUND (sent ${REFRESH}; ${formEncoded}; refresh_token=${REFRESH.toUpperCase()})`,
+      );
+    });
+    const failure = await revokeToken('work').then(
+      () => undefined,
+      (error: unknown) => error as Error,
+    );
+    expect(failure?.message).toBe(
+      'request to https://oauth2.googleapis.com/revoke?token=[redacted] failed, reason: getaddrinfo ENOTFOUND (sent [redacted]; token=[redacted]; refresh_token=[redacted])',
+    );
+    expect(failure?.cause).toBeUndefined();
+    for (const spelling of [REFRESH, ENCODED, formEncoded, REFRESH.toUpperCase()]) {
+      expect(String(failure?.stack)).not.toContain(spelling);
+    }
   });
 });
