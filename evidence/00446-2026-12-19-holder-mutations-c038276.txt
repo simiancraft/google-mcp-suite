@@ -1,0 +1,173 @@
+head: c0382766d4503de8b4304546ab591fc766621bf7
+tracked changes before: 0
+bun: 1.4.4
+tests per mutation: bun test src/gmail
+
+### H1 the part a stored body was read into is not named as a holder
+file: src/gmail/lib/message.ts
+-      holders.add(body);
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 455 pass
+ 5 fail
+result: caught (exit 1)
+
+### H2 the read copy is not the holder; the stored part it replaced is
+file: src/gmail/lib/message.ts
+-      holders.add(body);
++      holders.add(part);
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 455 pass
+ 5 fail
+result: caught (exit 1)
+
+### H3 the parts around a read body are not holders
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
+-      holders.add(around);
+-    }
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 457 pass
+ 3 fail
+result: caught (exit 1)
+
+### H4 every part with children is a holder, whether or not it holds a read body
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
+-      holders.add(around);
+-    }
++    holders.add(around);
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### H5 a part is a holder only when its first child is (not when any child is)
+file: src/gmail/lib/message.ts
+-    if (around.parts.some((child) => holders.has(child))) {
++    if (around.parts.slice(0, 1).some((child) => holders.has(child))) {
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+ 457 pass
+ 3 fail
+result: caught (exit 1)
+
+### U1 update_draft: withoutFiles drops a holder like any other file (the handler at 7885a36)
+file: src/gmail/tools/update_draft/handler.ts
+-  if (depth > 100 || (file && !holders?.has(part))) return {};
++  if (depth > 100 || file) return {};
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### U2 update_draft: the holders are not handed to withoutFiles
+file: src/gmail/tools/update_draft/handler.ts
+-  const current = projectDraft({ message: { payload: withoutFiles(payload, read?.holders) } });
++  const current = projectDraft({ message: { payload: withoutFiles(payload) } });
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### U3 update_draft: a part inside a file is not itself treated as a file
+file: src/gmail/tools/update_draft/handler.ts
+-    parts: part.parts.map((child) => withoutFiles(child, holders, file, depth + 1)),
++    parts: part.parts.map((child) => withoutFiles(child, holders, false, depth + 1)),
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### U4 update_draft: when a body was read, a filename or an attachmentId no longer makes a part a file, and the inside of a holder is not inside a file
+file: src/gmail/tools/update_draft/handler.ts
+-    !!part.filename ||
+-    !!part.body?.attachmentId ||
++    (!holders?.size && (!!part.filename || !!part.body?.attachmentId)) ||
+-    parts: part.parts.map((child) => withoutFiles(child, holders, file, depth + 1)),
++    parts: part.parts.map((child) => withoutFiles(child, holders, file && !holders?.has(part), depth + 1)),
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### D1 get_draft: withoutAttachments drops a holder like any other attachment (the handler at 7885a36)
+file: src/gmail/tools/get_draft/handler.ts
+-  if (depth > 100 || (inside && !holders.has(part))) return {};
++  if (depth > 100 || inside) return {};
+(fail) reads a stored body inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### D2 get_draft: a part inside an attachment is not itself treated as attached
+file: src/gmail/tools/get_draft/handler.ts
+-    parts: part.parts.map((child) => withoutAttachments(child, holders, inside, depth + 1)),
++    parts: part.parts.map((child) => withoutAttachments(child, holders, false, depth + 1)),
+(fail) reads a stored body inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### D3 get_draft: the holders handed to withoutAttachments are an empty set
+file: src/gmail/tools/get_draft/handler.ts
+-    message: { payload: withoutAttachments(read.payload ?? message.payload, holders) },
++    message: { payload: withoutAttachments(read.payload ?? message.payload, new Set()) },
+(fail) reads a stored body inside a part with an attachment disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### G1 get_message: withoutAttachmentData blanks a holder like any other attachment (the handler at 7885a36)
+file: src/gmail/tools/get_message/handler.ts
+-  if (attached && part.body && !holders.has(part)) copy.body = { ...part.body, data: null };
++  if (attached && part.body) copy.body = { ...part.body, data: null };
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+### G2 get_message: data inside an attachment is kept whenever the message has a holder
+file: src/gmail/tools/get_message/handler.ts
+-  if (attached && part.body && !holders.has(part)) copy.body = { ...part.body, data: null };
++  if (attached && part.body && !holders.size) copy.body = { ...part.body, data: null };
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+### G3 get_message: a part inside an attachment is not itself treated as attached
+file: src/gmail/tools/get_message/handler.ts
+-      withoutAttachmentData(child, holders, attached, depth + 1),
++      withoutAttachmentData(child, holders, false, depth + 1),
+(fail) excludes attachment subtrees from the default body
+(fail) excludes attachment subtrees from the FULL_CONTENT body
+(fail) excludes attachment subtrees from the MESSAGE_FORMAT_UNSPECIFIED body
+(fail) excludes attachment subtrees from the PLAIN_TEXT body
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+ 455 pass
+ 5 fail
+result: caught (exit 1)
+
+### G4 get_message: the holders handed to withoutAttachmentData are an empty set
+file: src/gmail/tools/get_message/handler.ts
+-    ? { ...read.message, payload: withoutAttachmentData(read.message.payload, read.holders) }
++    ? { ...read.message, payload: withoutAttachmentData(read.message.payload, new Set()) }
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+tracked changes after: 0

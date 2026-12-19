@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "stub-client",
+    "script"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "the script that produced body-selection-stubs-595b960-7885a36-c038276.json; the script at evidence commit 95cc848 (body-selection-stubs-d35a982.ts) with nine shapes added (J1 to J9), a root-header option, and PLAIN_TEXT rows for the two unserved reads",
+  "content_hash": "sha256:3eccf890ca937a9280c07611b681c8aaa627ffcfff7483d67b098309c6811026"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "evidence/00446-2026-12-19-holder-mutations.sh <clean checkout at c038276>: 16 edits to readStoredBodies and to the file filters of the three unserved handlers, each followed by bun test src/gmail and reverted; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:4761c74d3b81360cf88b3ce8db6d512a93a174da2fb1567e7dd7d776a3e95188"
+}

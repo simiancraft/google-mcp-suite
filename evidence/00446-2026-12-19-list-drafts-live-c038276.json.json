@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/methods/get_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<a test account> bun list-drafts-live-c038276.ts out.json <checkout at 595b960> <checkout at 7885a36> <checkout at c038276>, all installed and built; one draft created, listed through each server, deleted, and confirmed gone",
+  "content_hash": "sha256:eef02351e790d85bb1156849794913b4069b21a9a617e98e4039f2b93dfcb929"
+}

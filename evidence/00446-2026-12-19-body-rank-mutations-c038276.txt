@@ -1,0 +1,211 @@
+head: c0382766d4503de8b4304546ab591fc766621bf7
+tracked changes before: 0
+bun: 1.4.4
+tests per mutation: bun test src/gmail
+
+### M1 a filename no longer makes a part a file
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.body?.attachmentId && hasAttachmentDisposition(part);
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+ 453 pass
+ 7 fail
+result: caught (exit 1)
+
+### M2 the disposition alone makes a part a file (the rule at 071d5f7)
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || hasAttachmentDisposition(part);
+(fail) get_message > returns text that is a file only by its disposition as the body
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 449 pass
+ 11 fail
+result: caught (exit 1)
+
+### M3 an attachmentId alone makes a part a file
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || !!part.body?.attachmentId;
+(fail) get_draft > reads a body Gmail stores behind attachmentId
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it
+(fail) get_draft > returns the stored body, not text with an attachment disposition that precedes it
+(fail) get_message > reads a body Gmail stores behind attachmentId and does not list it as an attachment
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it
+(fail) get_message > returns the stored body, not text with an attachment disposition that precedes it
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT
+(fail) reads bodies Gmail stores behind attachmentId, never stored files
+(fail) stored bodies > bounds the walk and the rebuild on a pathologically deep tree
+(fail) stored bodies > fails when Gmail returns no content for a stored body
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+(fail) stored bodies > reads a draft's stored bodies through its message id
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+(fail) stored bodies > reads a stored HTML body and stops listing it as an attachment
+(fail) stored bodies > reads both stored bodies, and a single-part stored body
+(fail) stored bodies > reads only the part that is the body
+(fail) stored bodies > refuses a stored body over the transfer ceiling, before and after the read
+(fail) update_draft > reads back a replaced body that Gmail stores behind attachmentId
+ 433 pass
+ 27 fail
+result: caught (exit 1)
+
+### M4 only a filename makes a part a file
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+### M5 the disposition counts only without an attachmentId
+-  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
++  return !!part.filename || (!part.body?.attachmentId && hasAttachmentDisposition(part));
+(fail) get_message > returns text that is a file only by its disposition as the body
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 447 pass
+ 13 fail
+result: caught (exit 1)
+
+### M6 the body walk no longer skips file parts
+-  if (!part || depth > MAX_DEPTH || isFilePart(part)) {
++  if (!part || depth > MAX_DEPTH) {
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it
+ 453 pass
+ 7 fail
+result: caught (exit 1)
+
+### M7 the body walk enters a non-text part held behind an attachmentId
+-  } else if (part.body?.attachmentId) {
+-    return;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one
+(fail) stored bodies > leaves stored files alone, whatever their type
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+### M8 a stored part is read even behind an earlier candidate of its type with data in place
+-    if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
++    if (settled.has(mimeType) || !body?.attachmentId) {
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+(fail) stored bodies > reads only the part that is the body
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+### M9 no fallback rank: disposition-only text is an ordinary candidate, in tree order (the rule at ef5096b)
+-  const fallback = disposed || hasAttachmentDisposition(part);
++  const fallback = false;
+(fail) get_draft > returns the stored body, not text with an attachment disposition that precedes it
+(fail) get_message > returns the stored body, not text with an attachment disposition that precedes it
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 453 pass
+ 7 fail
+result: caught (exit 1)
+
+### M10 the fallback rank is not inherited by the parts inside a disposed part
+-  const fallback = disposed || hasAttachmentDisposition(part);
++  const fallback = hasAttachmentDisposition(part);
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 458 pass
+ 2 fail
+result: caught (exit 1)
+
+### M11 fallbacks are taken ahead of genuine parts
+-  return [...found.genuine, ...found.fallback];
++  return [...found.fallback, ...found.genuine];
+(fail) get_draft > returns the stored body, not text with an attachment disposition that precedes it
+(fail) get_message > returns the stored body, not text with an attachment disposition that precedes it
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 453 pass
+ 7 fail
+result: caught (exit 1)
+
+### M12 fallbacks are never the body
+-  return [...found.genuine, ...found.fallback];
++  return found.genuine;
+(fail) get_message > returns text that is a file only by its disposition as the body
+(fail) keeps a stored body that sits inside a part with an attachment disposition
+(fail) projectMessage body extraction > falls back per type: a genuine body of the other type does not displace such text
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) reads a stored body inside a part with an attachment disposition
+(fail) reads a stored body inside a part with an attachment disposition for FULL_CONTENT
+(fail) reads a stored body inside a part with an attachment disposition for PLAIN_TEXT
+(fail) stored bodies > names the parts that hold a read body: the part and every part around it
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 449 pass
+ 11 fail
+result: caught (exit 1)
+
+### M13 every candidate is a fallback (no genuine rank)
+-    (fallback ? found.fallback : found.genuine).push(part);
++    found.fallback.push(part);
+(fail) get_draft > returns the stored body, not text with an attachment disposition that precedes it
+(fail) get_message > returns the stored body, not text with an attachment disposition that precedes it
+(fail) keeps a stored body that follows text with an attachment disposition
+(fail) projectMessage body extraction > puts a genuine body of the same type ahead of such text, on either side of it
+(fail) projectMessage body extraction > treats text inside a part with that disposition as the same fallback
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+(fail) stored bodies > reads a stored fallback body only when the message has no genuine body
+ 453 pass
+ 7 fail
+result: caught (exit 1)
+
+### M14 where the stored body is not read, it blocks later text of its type instead of yielding to it
++  const blocked = new Set<unknown>();
++      if (body?.attachmentId) blocked.add(mimeType);
++    if (blocked.has(mimeType)) continue;
+(fail) stored bodies > reads a stored body ahead of text that is a file only by its disposition
+ 459 pass
+ 1 fail
+result: caught (exit 1)
+
+tracked changes after: 0

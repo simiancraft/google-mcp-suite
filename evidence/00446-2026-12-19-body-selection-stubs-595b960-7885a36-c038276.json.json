@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "stub-client"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/get_thread/handler.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/tools/forward/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "bun body-selection-stubs-c038276.ts out.json <checkout at 595b960> <checkout at 7885a36> <checkout at c038276>, each installed; handlers imported from each checkout's src/ and driven by a recording client that never touches the network",
+  "content_hash": "sha256:d00ee31dacd1b407825342d093842e4d727364533f10e18ad6cdba26908d414d"
+}

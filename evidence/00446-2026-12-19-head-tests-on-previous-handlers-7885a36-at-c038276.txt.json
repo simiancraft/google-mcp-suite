@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-state"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "clean checkout at c038276 with src/gmail/tools/{get_draft,get_message,update_draft}/handler.ts put back to their content at 7885a36 (git checkout 7885a36 -- <the three files>), bun test on the seven touched test files, then restored; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:500f1cbc0c1b1daffa0e457ae65152eb925887fa68d7bbf85ebacd2a61d4c3fc"
+}

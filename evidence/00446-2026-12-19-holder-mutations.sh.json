@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "the script that produced holder-mutations-c038276.txt; usage in its header",
+  "content_hash": "sha256:9ba47b6dbcb3c75ce1252a2645c921350739599f4907605a51f481e547aa5af6"
+}

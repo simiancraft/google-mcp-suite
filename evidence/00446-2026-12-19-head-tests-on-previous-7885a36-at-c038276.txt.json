@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-state"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "checkout of 7885a36 (the lane before c038276), its seven test files replaced by the ones at c038276, bun test on those files; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:ddbc6bc48201a0fae3ae6497709191ade4ccaba4fe764e6d10833c288ca110fa"
+}

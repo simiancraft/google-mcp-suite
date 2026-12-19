@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts"
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "evidence/00446-2026-12-19-body-rank-mutations.sh (unchanged since evidence commit 95cc848) <clean checkout at c038276>: 14 edits to the file-part rule, the two-rank walk, and the stored-body choice, each followed by bun test src/gmail and reverted; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:fc24467badc2359b31b3eb24dc2ba46007da743c8ab0dd54c9d6a2e5169f18d8"
+}

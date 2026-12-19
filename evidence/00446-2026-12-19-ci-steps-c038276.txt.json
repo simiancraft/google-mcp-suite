@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "c0382766d4503de8b4304546ab591fc766621bf7",
+  "capture_method": "evidence/00446-2026-12-19-ci-steps.sh <clean checkout at c038276>: the six steps of .github/workflows/ci.yml job check, in order; bun 1.4.4 (the workflow pins 1.4.5); local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:5e0b0f3334f955f15b7ecd49333ed35a817d385cb3da318213f4f46999451808"
+}

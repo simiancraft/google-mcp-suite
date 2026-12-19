@@ -1,0 +1,23 @@
+coverage/lcov.info written by `bun test --coverage --coverage-reporter=lcov` at c0382766d4503de8b4304546ab591fc766621bf7
+sha256(lcov.info) = fc3ec5cf9b18853690827dc82c09c677f8359a3daaa2741a6e05c0d996332e39
+
+changed since the previous head (git diff --name-only 7885a36 c038276 -- src, tests excluded):
+
+file                                                  lines hit/found  functions hit/found  uncovered lines
+src/gmail/lib/message.ts                                      338/338                38/38  none
+src/gmail/tools/get_draft/handler.ts                            95/95                11/11  none
+src/gmail/tools/get_message/handler.ts                        117/117                12/12  none
+src/gmail/tools/update_draft/handler.ts                         60/60                  6/6  none
+
+changed since the merge base with main (git diff --name-only 595b960 c038276 -- src, tests and docs excluded):
+
+file                                                  lines hit/found  functions hit/found  uncovered lines
+src/gmail/lib/message.ts                                      338/338                38/38  none
+src/gmail/methods/get_draft/handler.ts                          10/10                  1/1  none
+src/gmail/methods/get_message/handler.ts                          7/7                  1/1  none
+src/gmail/methods/update_draft/handler.ts                       42/42                  1/1  none
+src/gmail/tools/get_draft/handler.ts                            95/95                11/11  none
+src/gmail/tools/get_message/handler.ts                        117/117                12/12  none
+src/gmail/tools/update_draft/handler.ts                         60/60                  6/6  none
+
+all 1400 files: 32728/32728 lines, 1263/1263 functions
