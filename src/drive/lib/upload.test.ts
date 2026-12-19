@@ -1,7 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { constants } from 'node:fs';
+import { mkdir, mkdtemp, open, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { drive_v3 } from '@googleapis/drive';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
 import { resumableUpload, uploadPath } from './upload.js';
@@ -465,6 +468,31 @@ describe('resumableUpload', () => {
       await refused(dir, /is not a regular file/);
       await refused(join(dir, 'missing.bin'), /ENOENT/);
     });
+
+    // A blocking open of a FIFO waits for a writer, before the regular-file check can run.
+    it.skipIf(process.platform === 'win32')(
+      'without waiting, when it is a FIFO no writer has opened',
+      async () => {
+        const fifo = join(dir, 'pipe');
+        execFileSync('mkfifo', [fifo]);
+        const sent: Sent[] = [];
+        const outcome = upload(fakeDrive([], sent), fifo).then(
+          () => 'uploaded',
+          (error: Error) => error.message,
+        );
+        try {
+          const settled = await Promise.race([outcome, delay(1000, 'pending', { ref: false })]);
+          expect(settled).toMatch(/is not a regular file/);
+          expect(sent).toEqual([]);
+        } finally {
+          // Were the open still waiting, a writer lets it finish; with no reader, this is ENXIO.
+          const writer = await open(fifo, constants.O_WRONLY | constants.O_NONBLOCK).catch(
+            () => undefined,
+          );
+          await writer?.close();
+        }
+      },
+    );
   });
 
   it('refuses a client that has no account transport', async () => {

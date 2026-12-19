@@ -1,3 +1,4 @@
+import { constants } from 'node:fs';
 import { type FileHandle, open } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -49,6 +50,14 @@ const CHUNK_BYTES = 32 * CHUNK_MULTIPLE;
 const MAX_STALLS = 6;
 const BACKOFF_MS = 1000;
 
+/**
+ * Read-only, and without waiting: a blocking open of a FIFO does not return
+ * until a writer connects, so the regular-file check would never run. The
+ * flag changes nothing about reading a regular file. Where Node defines no
+ * such flag, as on Windows, the open is as it was.
+ */
+const OPEN_FLAGS = constants.O_RDONLY | (constants.O_NONBLOCK ?? 0);
+
 /** One resumable upload: the session request, and the local file it sends. */
 type ResumableUpload = {
   /** `POST` creates a file; `PATCH` on a file's upload URL replaces its content. */
@@ -80,9 +89,9 @@ type Transport = Pick<OAuth2Client, 'request'>;
  *
  * The file is opened only at the path `permittedFilePath` resolves (never
  * the suite's credentials; inside `GOOGLE_MCP_FILES_DIR` when set) and must
- * be a regular file; both are checked before Drive is contacted. Its bytes
- * are read one chunk at a time, so memory stays at one chunk whatever the
- * file's size.
+ * be a regular file; both are checked before Drive is contacted, and the open
+ * does not wait for a FIFO's writer (see `OPEN_FLAGS`). Its bytes are read one
+ * chunk at a time, so memory stays at one chunk whatever the file's size.
  *
  * The session lives inside this call. After each request the next chunk
  * starts at the byte Drive acknowledges, never at the byte sent. When a
@@ -103,7 +112,7 @@ export async function resumableUpload(
   { chunkBytes = CHUNK_BYTES, sleep = delay }: Pacing = {},
 ): Promise<drive_v3.Schema$File> {
   const transport = transportOf(drive);
-  const file = await open(await permittedFilePath(upload.path), 'r');
+  const file = await open(await permittedFilePath(upload.path), OPEN_FLAGS);
   try {
     const stats = await file.stat();
     if (!stats.isFile()) {
