@@ -1,0 +1,510 @@
+Proof receipts for pull request #388 (Refs #367): Sheets merges the tool and method registries and pins both counts
+Captured: 2026-12-19T03:05:28Z
+Code under proof (head of fix/sheets-registries-367): 14f6e27a33097b83340191af3c746fcdbbee083a
+Base for before/after comparisons (origin/main, the merge base): f449d9be4dd00364b92376f2df3ee51331ca0ba9
+Runtime: Bun 1.4.5 (the version .github/workflows/ci.yml pins), linux x64
+No Google account, token, or network API was used by any step. Captures were read-only against the head checkout;
+mutations ran in a separate throwaway checkout and were never committed.
+
+Contents: 1. wire surface, focused tests, capability table, guidance scan; 2. mutation checks; 3. CI step sequence; 4. scripts
+
+================================================================================
+1. WIRE SURFACE, FOCUSED TESTS, CAPABILITY TABLE, GUIDANCE SCAN
+================================================================================
+## Wire surface before and after (MCP tools/list over the in-memory transport; stub client, no account, no network)
+### base f449d9be4dd00364b92376f2df3ee51331ca0ba9 (origin/main, the merge base)
+tools registry file present: false
+tools registry count:        n/a
+methods registry count:      81
+service.operations count:    81
+tools/list count (protocol): 81
+service keys == tools-then-methods keys, same order: true
+tools/list names == service keys, same order:        true
+sha256(wire names, ordered, newline-joined):  0536f703236d55cbc479e909a4b9386c3d52413ee637f3bb237777dca3f35c47
+sha256(JSON of full tools/list result.tools): 3b79977ad8c2562c68fb6170f570fcfccf5b8aff643ecc38192e00b56758e831
+### head 14f6e27a33097b83340191af3c746fcdbbee083a
+tools registry file present: true
+tools registry count:        0
+methods registry count:      81
+service.operations count:    81
+tools/list count (protocol): 81
+service keys == tools-then-methods keys, same order: true
+tools/list names == service keys, same order:        true
+sha256(wire names, ordered, newline-joined):  0536f703236d55cbc479e909a4b9386c3d52413ee637f3bb237777dca3f35c47
+sha256(JSON of full tools/list result.tools): 3b79977ad8c2562c68fb6170f570fcfccf5b8aff643ecc38192e00b56758e831
+$ cmp names-base.txt names-head.txt
+[exit 0]
+
+## Focused tests named by the issue
+$ bun test src/sheets src/suite/counts.test.ts
+
+ 302 pass
+ 0 fail
+ 1577 expect() calls
+Ran 302 tests across 94 files. [232.00ms]
+[exit 0]
+$ bun test src/sheets/service.test.ts src/sheets/operations.test.ts src/suite/counts.test.ts   (the three test files the change edits)
+bun test v1.4.5 (a7733435c)
+ 23 pass
+ 0 fail
+ 951 expect() calls
+Ran 23 tests across 3 files. [174.00ms]
+[exit 0]
+
+## Generated capability table
+$ bun src/sheets/capabilities.ts
+Wrote CAPABILITIES.md (81 operations)
+[exit 0]
+$ git status --porcelain -- src/sheets/CAPABILITIES.md
+[exit 0] (empty output: the regenerated file equals the committed file)
+$ git diff --exit-code f449d9be4dd00364b92376f2df3ee51331ca0ba9 HEAD -- src/sheets/CAPABILITIES.md
+[exit 0] (0: byte-identical to the base)
+$ sha256sum src/sheets/CAPABILITIES.md
+64eb7787a4601415c8d3d12fbe90380eac3e714a4361a644967fec751e0a64db  src/sheets/CAPABILITIES.md
+$ sed -n 5p src/sheets/CAPABILITIES.md
+81 operations, all REST methods. ⚠️ marks destructive operations (MCP `destructiveHint`): removals, sends, and standing side effects.
+rows with source 'MCP Tool':    0
+rows with source 'REST Method': 81
+
+## Guidance scan for stale structural claims
+$ git grep -nE 'methods-only|methods only|no `tools/` folder|no tools folder|mergeOperations\(methods\)|whole wire surface' -- ':!CHANGELOG.md'
+ADDING-A-SERVICE.md:23:   If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
+ADDING-A-SERVICE.md:24:   `mergeOperations(methods)`, `capabilities.ts` renders a single
+ADDING-A-SERVICE.md:25:   `REST Method` section, the surface-count test pins methods only, and
+ADDING-A-SERVICE.md:207:Sheets shipped from this playbook in June 2026: 15 methods-only operations,
+ADDING-A-SERVICE.md:214:Docs shipped June 2026 (also methods-only): a curated `batchUpdate` subset
+add-photos-service.md:183:| #221 feat(photos) scaffold | Stage grant, tests, provisioning, and doctor attribution with implemented false. Verify fake account isolation, authenticated request client, `mergeOpera
+src/lib/capabilities.ts:41:  // Derived from the groups actually passed in, so a methods-only service
+src/lib/testing/surface-pins.ts:41: * count; methods-only wings can supply neither. The union makes the mismatch
+src/photos/service.ts:13:  operations: mergeOperations(methods),
+[the same scan at the base, for comparison]
+ADDING-A-SERVICE.md:23:   If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
+ADDING-A-SERVICE.md:24:   `mergeOperations(methods)`, `capabilities.ts` renders a single
+ADDING-A-SERVICE.md:25:   `REST Method` section, the surface-count test pins methods only, and
+ADDING-A-SERVICE.md:26:   COVERAGE.md leads with why. Sheets remains methods-only. Docs combines
+ADDING-A-SERVICE.md:205:Sheets shipped from this playbook in June 2026: 15 methods-only operations,
+ADDING-A-SERVICE.md:212:Docs shipped June 2026 (also methods-only): a curated `batchUpdate` subset
+AGENTS.md:26:    ├── sheets/      # the Sheets server; methods-only (REST-sourced)
+AGENTS.md:44:- **Tools vs methods, both operations.** `tools/` mirrors Google's MCP toolset reference; `methods/` covers the broader REST reference (operations the toolset omits). Identical construction; both u
+EXTENDING.md:131:**methods-only** in this suite. It has no `tools/` folder, `service.ts` defines
+EXTENDING.md:132:`mergeOperations(methods)`, and `capabilities.ts` renders a single
+README.md:72:The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface wher
+README.md:177:  sheets/    # the Sheets server; same shape, methods-only (REST-sourced)
+README.md:230:Gmail is the reference (canary) implementation; Calendar is its first replication; Sheets is methods-only (REST-sourced). Drive and Docs carry both wings, and each new service mirrors the same sha
+add-photos-service.md:183:| #221 feat(photos) scaffold | Stage grant, tests, provisioning, and doctor attribution with implemented false. Verify fake account isolation, authenticated request client, `mergeOpera
+src/lib/capabilities.ts:41:  // Derived from the groups actually passed in, so a methods-only service
+src/lib/testing/surface-pins.ts:41: * count; methods-only wings can supply neither. The union makes the mismatch
+src/photos/service.ts:13:  operations: mergeOperations(methods),
+src/sheets/COVERAGE.md:5:**Sheets remains methods-only.** This server shipped before Google published
+src/sheets/COVERAGE.md:8:The REST-sourced `methods/` registry is the whole wire surface. There is no
+src/sheets/README.md:3:The Sheets server is **methods-only**.
+src/sheets/README.md:76:There is no `tools/` folder by construction; see
+src/sheets/methods/registry.ts:89: * The toolset reached GA on 2026-11-24. This server remains methods-only,
+src/sheets/methods/registry.ts:90: * so this registry is its whole wire surface. See issue #76 for reconciliation.
+src/sheets/service.test.ts:6:  it('names the service and carries its methods-only operations and instructions', () => {
+src/sheets/service.ts:15:// The toolset reached GA on 2026-11-24. This server remains methods-only,
+src/sheets/service.ts:23:  operations: mergeOperations(methods),
+
+$ sed -n 20,29p ADDING-A-SERVICE.md
+   `developers.google.com/workspace/calendar/api/v3/reference/mcp` (note: the
+   path shape varies per service and some 404 on the "obvious" URL; find the
+   real one). Check the [current toolset status](./EXTENDING.md).
+   If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
+   `mergeOperations(methods)`, `capabilities.ts` renders a single
+   `REST Method` section, the surface-count test pins methods only, and
+   COVERAGE.md leads with why. Sheets merges both registries and pins both
+   counts, including zero GA tools. It omits the empty group from the
+   capability table. Docs combines
+   `read_doc` with its REST methods.
+
+$ sed -n 5,10p src/sheets/COVERAGE.md
+This server shipped before Google published
+its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
+which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
+The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
+It currently ships zero GA tools and 81 REST methods.
+Issue #76 tracks reconciliation with the Sheets toolset.
+$ git diff f449d9be4dd00364b92376f2df3ee51331ca0ba9 HEAD --stat -- src/sheets/COVERAGE.md
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+$ git grep -n -i 'planned' -- src/sheets/COVERAGE.md | head -5
+src/sheets/COVERAGE.md:288:## Planned Sheets MCP integration (#76)
+
+tree after (tracked files): []
+
+================================================================================
+2. MUTATION CHECKS
+================================================================================
+## Mutation checks (throwaway checkout of 14f6e27a33097b83340191af3c746fcdbbee083a, bun 1.4.5)
+
+### M1: register one non-colliding tool (a method object under the name probe_tool)
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+Expectation: the tools:0 pin, the MCP source-prefix check, the CAPABILITIES.md equality, and the suite count all fail; the service-key comparison still passes.
+$ bun test src/sheets/operations.test.ts src/sheets/service.test.ts src/suite/counts.test.ts
+92 |       expect(Object.keys(tools)).toHaveLength(pins.counts.tools);
+error: expect(received).toHaveLength(expected)
+Expected length: 0
+Received length: 1
+(fail) sheets operations > exposes the full surface (pinned counts) [0.10ms]
+132 |       expect(op.source).toBe(`${toolPrefix}${name}`);
+error: expect(received).toBe(expected)
+Expected: "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/probe_tool"
+Received: "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get"
+(fail) sheets operations > cites the matching reference page on every operation [0.11ms]
+156 |     expect(named('readOnlyHint')).toEqual([...pins.readOnly].sort());
+error: expect(received).toEqual(expected)
+- Expected  - 0
++ Received  + 1
+(fail) sheets operations > marks exactly the read-only operations [0.11ms]
+172 |     expect(named('openWorldHint')).toEqual([...pins.openWorld].sort());
+177 |     expect(doc).toBe(renderCapabilities(pins.capabilitiesTitle, pins.groups));
+error: expect(received).toBe(expected)
+- Expected  - 2
++ Received  + 1
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries [0.48ms]
+31 |     expect(readme).toContain(`${total} self-describing operations`);
+error: expect(received).toContain(expected)
+Expected to contain: "285 self-describing operations"
+Received: "<h1 align=\"center\">google-mcp-suite</h1>\n\n<p align=\"center\">\n  <a href=\"https://www.npmjs.com/package/google-mcp-suite\"><img src=\"https://img.shields.io/npm/v/google-mcp-suite.svg\" alt=\"npm\" /></a>\n  &nbsp
+(fail) front-door operation counts > README totals match the registries [0.18ms]
+46 |       expect({ service, count }).toEqual({
+error: expect(received).toEqual(expected)
+- Expected  - 1
++ Received  + 1
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.20ms]
+54 |     expect(adopting).toContain(`[${total} operations]`);
+error: expect(received).toContain(expected)
+Expected to contain: "[285 operations]"
+Received: "# Adopting google-mcp-suite\n\nHow an agent takes this suite into service as its client's Google surface, and\nhow it hands it back cleanly. Written to be followed literally, by a person or\nby an agent; every step stat
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.12ms]
+66 |       expect(summary?.[1]).toBe(String(count));
+error: expect(received).toBe(expected)
+Expected: "82"
+Received: "81"
+(fail) service README operation counts > sheets capabilities match the registry count [0.02ms]
+ 15 pass
+ 8 fail
+ 782 expect() calls
+Ran 23 tests across 3 files. [183.00ms]
+[exit 1]
+
+### M3: keep the M1 tool, but revert service.ts to mergeOperations(methods)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Expectation: the service-key comparison in service.test.ts fails (the tool is registered but not served).
+$ bun test src/sheets/service.test.ts
+10 |     expect(service.name).toBe('sheets');
+11 |     expect(Object.keys(service.operations)).toEqual([
+error: expect(received).toEqual(expected)
+- Expected  - 1
++ Received  + 0
+(fail) sheets service definition > names the service and carries its merged operations and instructions [0.17ms]
+ 2 pass
+ 1 fail
+ 4 expect() calls
+Ran 3 tests across 1 file. [83.00ms]
+[exit 1]
+
+### M2: register a tool whose wire name collides with a method (get_values)
+Expectation: importing the real service.ts throws 'Duplicate operation name: get_values'.
+$ bun test src/sheets/service.test.ts
+119 |         throw new Error(`Duplicate operation name: ${name}`);
+error: Duplicate operation name: get_values
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [82.00ms]
+[exit 1]
+$ bun -e "await import('./src/sheets/service.ts')"
+119 |         throw new Error(`Duplicate operation name: ${name}`);
+error: Duplicate operation name: get_values
+[exit 1]
+
+restored: tracked changes in throwaway checkout = []
+
+================================================================================
+3. CI STEP SEQUENCE
+================================================================================
+## CI job 'check' (.github/workflows/ci.yml), run locally step by step
+checkout: 14f6e27a33097b83340191af3c746fcdbbee083a
+bun --version: 1.4.5   (ci.yml pins bun-version '1.4.5')
+tree before: []
+
+$ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+[exit 0] bun install --frozen-lockfile
+
+$ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1647 files in 151ms. No fixes applied.
+Found 2 infos.
+[exit 0] bun run lint
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0] bun run build
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0] bun run typecheck
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 1754 pass
+ 0 fail
+ 24640 expect() calls
+Ran 1754 tests across 383 files. [3.84s]
+[exit 0] bun test --coverage --coverage-reporter=lcov
+
+$ bun run check:knip
+$ knip
+[exit 0] bun run check:knip
+
+tree after (tracked files): []
+overall: 0
+
+================================================================================
+4. SCRIPTS (for re-running)
+================================================================================
+----- probe.ts -----
+// Read-only probe: lists the Sheets server's tools over the MCP protocol
+// (in-memory transport, stub client, no account, no network) and prints the
+// registry counts plus SHA-256 digests of the wire surface.
+// Usage: bun probe.ts <checkout-root> [names-out-file]
+import { createHash } from 'node:crypto';
+import { existsSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = process.argv[2];
+if (!root) throw new Error('usage: bun probe.ts <checkout-root> [names-out-file]');
+const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+
+const { service } = await import(join(root, 'src/sheets/service.ts'));
+const { createServer } = await import(join(root, 'src/lib/server.ts'));
+const { methods } = await import(join(root, 'src/sheets/methods/registry.ts'));
+const toolsPath = join(root, 'src/sheets/tools/registry.ts');
+const tools = existsSync(toolsPath) ? (await import(toolsPath)).tools : undefined;
+const { Client } = await import(Bun.resolveSync('@modelcontextprotocol/sdk/client/index.js', root));
+const { InMemoryTransport } = await import(
+  Bun.resolveSync('@modelcontextprotocol/sdk/inMemory.js', root)
+);
+
+const mcp = await createServer({ ...service, client: async () => ({}) }, undefined);
+const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+await mcp.connect(serverTransport);
+const client = new Client({ name: 'proof-probe', version: '0' });
+await client.connect(clientTransport);
+const list = await client.listTools();
+await client.close();
+
+const names = list.tools.map((t: { name: string }) => t.name);
+const merged = [...Object.keys(tools ?? {}), ...Object.keys(methods)];
+console.log(`tools registry file present: ${tools !== undefined}`);
+console.log(`tools registry count:        ${tools === undefined ? 'n/a' : Object.keys(tools).length}`);
+console.log(`methods registry count:      ${Object.keys(methods).length}`);
+console.log(`service.operations count:    ${Object.keys(service.operations).length}`);
+console.log(`tools/list count (protocol): ${names.length}`);
+console.log(
+  `service keys == tools-then-methods keys, same order: ${JSON.stringify(Object.keys(service.operations)) === JSON.stringify(merged)}`,
+);
+console.log(
+  `tools/list names == service keys, same order:        ${JSON.stringify(names) === JSON.stringify(Object.keys(service.operations))}`,
+);
+console.log(`sha256(wire names, ordered, newline-joined):  ${sha(names.join('\n'))}`);
+console.log(`sha256(JSON of full tools/list result.tools): ${sha(JSON.stringify(list.tools))}`);
+if (process.argv[3]) writeFileSync(process.argv[3], `${names.join('\n')}\n`);
+
+----- focus.sh -----
+#!/usr/bin/env bash
+set -u
+export PATH="<bun-1.4.5>/bin:$PATH"
+HEAD_DIR="$1"; BASE_DIR="$2"; BASE=f449d9be4dd00364b92376f2df3ee51331ca0ba9
+cd "$HEAD_DIR"
+echo "## Wire surface before and after (MCP tools/list over the in-memory transport; stub client, no account, no network)"
+echo "### base $(git -C "$BASE_DIR" rev-parse HEAD) (origin/main, the merge base)"
+( cd <scratch> && bun probe.ts "$BASE_DIR" names-base.txt )
+echo "### head $(git rev-parse HEAD)"
+( cd <scratch> && bun probe.ts "$HEAD_DIR" names-head.txt )
+echo "\$ cmp names-base.txt names-head.txt"; cmp <scratch>/names-base.txt <scratch>/names-head.txt; echo "[exit $?]"
+
+echo
+echo "## Focused tests named by the issue"
+echo "\$ bun test src/sheets src/suite/counts.test.ts"
+bun test src/sheets src/suite/counts.test.ts > <scratch>/focus-full.log 2>&1; code=$?
+grep -E "^\(fail\)|^error" <scratch>/focus-full.log | head
+tail -5 <scratch>/focus-full.log
+echo "[exit $code]"
+echo "\$ bun test src/sheets/service.test.ts src/sheets/operations.test.ts src/suite/counts.test.ts   (the three files the change edits, per-test lines)"
+bun test src/sheets/service.test.ts src/sheets/operations.test.ts src/suite/counts.test.ts 2>&1 | grep -vE "^$"; echo "[exit ${PIPESTATUS[0]}]"
+
+echo
+echo "## Generated capability table"
+echo "\$ bun src/sheets/capabilities.ts"; bun src/sheets/capabilities.ts; echo "[exit $?]"
+echo "\$ git status --porcelain -- src/sheets/CAPABILITIES.md"; git status --porcelain -- src/sheets/CAPABILITIES.md; echo "[exit $?] (empty output: the regenerated file equals the committed file)"
+echo "\$ git diff --exit-code $BASE HEAD -- src/sheets/CAPABILITIES.md"; git diff --exit-code $BASE HEAD -- src/sheets/CAPABILITIES.md; echo "[exit $?] (0: byte-identical to the base)"
+echo "\$ sha256sum src/sheets/CAPABILITIES.md"; sha256sum src/sheets/CAPABILITIES.md
+echo "\$ sed -n 5p src/sheets/CAPABILITIES.md"; sed -n 5p src/sheets/CAPABILITIES.md
+echo "rows with source 'MCP Tool':    $(grep -c '| MCP Tool |' src/sheets/CAPABILITIES.md)"
+echo "rows with source 'REST Method': $(grep -c '| REST Method |' src/sheets/CAPABILITIES.md)"
+
+echo
+echo "## Guidance scan for stale structural claims"
+echo "\$ git grep -nE 'methods-only|methods only|no \`tools/\` folder|no tools folder|mergeOperations\(methods\)|whole wire surface' -- ':!CHANGELOG.md'"
+git grep -nE 'methods-only|methods only|no `tools/` folder|no tools folder|mergeOperations\(methods\)|whole wire surface' -- ':!CHANGELOG.md' | cut -c1-210
+echo "[the same scan at the base, for comparison]"
+git grep -nE 'methods-only|methods only|no `tools/` folder|no tools folder|mergeOperations\(methods\)|whole wire surface' $BASE -- ':!CHANGELOG.md' | sed "s/^$BASE://" | cut -c1-210
+echo
+echo "\$ sed -n 20,29p ADDING-A-SERVICE.md"; sed -n 20,29p ADDING-A-SERVICE.md
+echo
+echo "\$ sed -n 5,10p src/sheets/COVERAGE.md"; sed -n 5,10p src/sheets/COVERAGE.md
+echo "\$ git diff $BASE HEAD --stat -- src/sheets/COVERAGE.md"; git diff $BASE HEAD --stat -- src/sheets/COVERAGE.md | tail -1
+echo "\$ git grep -n -i 'planned' -- src/sheets/COVERAGE.md | head -5"; git grep -n -i 'planned' -- src/sheets/COVERAGE.md | cut -c1-200 | head -5
+echo
+echo "tree after (tracked files): [$(git status --porcelain --untracked-files=no)]"
+
+----- mut.sh -----
+#!/usr/bin/env bash
+# Mutation checks in a throwaway sibling checkout of the head. Each mutation is
+# applied, the named tests run, and the checkout is restored. Nothing here is
+# committed or pushed; the branch under proof is never edited.
+set -u
+export PATH="<bun-1.4.5>/bin:$PATH"
+cd "$1"
+echo "## Mutation checks (throwaway checkout of $(git rev-parse HEAD), bun $(bun --version))"
+restore() { git checkout -q -- . ; }
+run() {
+  echo "\$ $*"
+  "$@" 2>&1 | grep -E "^\(fail\)|^error:|Duplicate operation name|^ *[0-9]+ (pass|fail)|^Ran |Expected|Received|expect\(" | cut -c1-230 | head -60
+  echo "[exit ${PIPESTATUS[0]}]"
+}
+
+echo
+echo "### M1: register one non-colliding tool (a method object under the name probe_tool)"
+cat > src/sheets/tools/registry.ts <<'TS'
+import type { sheets_v4 } from '@googleapis/sheets';
+import type { AnyOperation } from '../../lib/operation.js';
+import { get_values } from '../methods/get_values/index.js';
+
+export const tools = { probe_tool: get_values } satisfies Record<
+  string,
+  AnyOperation<sheets_v4.Sheets>
+>;
+TS
+git diff --stat | tail -1
+echo "Expectation: the tools:0 pin, the MCP source-prefix check, the CAPABILITIES.md equality, and the suite count all fail; the service-key comparison still passes."
+run bun test src/sheets/operations.test.ts src/sheets/service.test.ts src/suite/counts.test.ts
+
+echo
+echo "### M3: keep the M1 tool, but revert service.ts to mergeOperations(methods)"
+sed -i 's/mergeOperations(tools, methods)/mergeOperations(methods)/' src/sheets/service.ts
+git diff --stat -- src/sheets/service.ts | tail -1
+echo "Expectation: the service-key comparison in service.test.ts fails (the tool is registered but not served)."
+run bun test src/sheets/service.test.ts
+restore
+
+echo
+echo "### M2: register a tool whose wire name collides with a method (get_values)"
+cat > src/sheets/tools/registry.ts <<'TS'
+import type { sheets_v4 } from '@googleapis/sheets';
+import type { AnyOperation } from '../../lib/operation.js';
+import { get_values } from '../methods/get_values/index.js';
+
+export const tools = { get_values } satisfies Record<string, AnyOperation<sheets_v4.Sheets>>;
+TS
+echo "Expectation: importing the real service.ts throws 'Duplicate operation name: get_values'."
+run bun test src/sheets/service.test.ts
+echo "\$ bun -e \"await import('./src/sheets/service.ts')\""
+bun -e "await import('./src/sheets/service.ts')" 2>&1 | grep -E "error|Duplicate" | head -3
+echo "[exit ${PIPESTATUS[0]}]"
+restore
+
+echo
+echo "restored: tracked changes in throwaway checkout = [$(git status --porcelain --untracked-files=no)]"
+
+----- ci.sh -----
+#!/usr/bin/env bash
+# Runs the steps of .github/workflows/ci.yml job "check" in order, verbatim, under Bun 1.4.5.
+set -u
+export PATH="<bun-1.4.5>/bin:$PATH"
+cd "$1"
+echo "## CI job 'check' (.github/workflows/ci.yml), run locally step by step"
+echo "checkout: $(git rev-parse HEAD)"
+echo "bun --version: $(bun --version)   (ci.yml pins bun-version '1.4.5')"
+echo "tree before: [$(git status --porcelain --untracked-files=no)]"
+overall=0
+step() {
+  echo
+  echo "\$ $*"
+  "$@" 2>&1
+  code=$?
+  echo "[exit $code] $*"
+  [ $code -ne 0 ] && overall=1
+}
+step bun install --frozen-lockfile
+step bun run lint
+step bun run build
+step bun run typecheck
+step bun test --coverage --coverage-reporter=lcov
+step bun run check:knip
+echo
+echo "tree after (tracked files): [$(git status --porcelain --untracked-files=no)]"
+echo "overall: $overall"
+exit $overall
+
