@@ -1,3 +1,9 @@
+## [1.118.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.117.0...v1.118.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_acl_rules ([4255268](https://github.com/simiancraft/google-mcp-suite/commit/42552680539cf8056ff5144cf740323b37e00698)), references [#430](https://github.com/simiancraft/google-mcp-suite/issues/430)
+
 ## [1.117.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.116.0...v1.117.0) (2026-12-19)
 
 ### Features
