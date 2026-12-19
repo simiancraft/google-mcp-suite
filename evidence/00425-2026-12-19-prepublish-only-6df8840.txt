@@ -1,0 +1,110 @@
+# The prepublishOnly script, on a clean detached checkout of the head
+head: 6df884069d231ce4f58cb9062f02d16db3290bbf
+bun: 1.4.4 (CI pins 1.4.5)   node: v22.22.1
+date: 2026-12-19T19:44:56Z
+tracked changes before: 0
+the script, from package.json: "prepublishOnly": "bun run build && bun run typecheck && bun test"
+
+===== $ bun run prepublishOnly =====
+[... the other test files' lines are omitted; this change's files, any failure, and the totals follow ...]
+$ bun run build && bun run typecheck && bun test
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts)
+(pass) drive operations > every operation has a description, a schema, and a handler [0.02ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [6.69ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.04ms]
+(pass) drive operations > cites the matching reference page on every operation [0.04ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) drive operations > marks exactly the read-only operations [0.02ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) drive operations > marks exactly the destructive operations [0.01ms]
+(pass) drive operations > marks exactly the open-world operations
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.08ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB [0.01ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.06ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.07ms]
+(pass) assertWithinCap > names the operation that takes larger transfers [0.02ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.02ms]
+(pass) assertWithinCap > applies the limit it is given [0.02ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.02ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.19ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.02ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.05ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/drive/lib/upload.test.ts:
+(pass) uploadPath > accepts an absolute path and refuses a relative or empty one [0.26ms]
+(pass) resumableUpload > starts a session, sends each chunk from the acknowledged byte, and returns the file [1.70ms]
+(pass) resumableUpload > accepts every status itself, so the transport never throws on one [0.42ms]
+(pass) resumableUpload > omits the content type header when no MIME type is given [0.35ms]
+(pass) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.38ms]
+(pass) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.42ms]
+(pass) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.37ms]
+(pass) resumableUpload > treats a 5xx like an interruption, and resends a chunk Drive did not keep [0.47ms]
+(pass) resumableUpload > returns the file when the completing response was lost but the upload finished [0.37ms]
+(pass) resumableUpload > doubles the wait while the question itself goes unanswered [0.36ms]
+(pass) resumableUpload > fails when the session expired, reporting no file [0.42ms]
+(pass) resumableUpload > fails on any 4xx to a chunk without sending more [0.31ms]
+(pass) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [0.38ms]
+(pass) resumableUpload > says the file may exist when the request carrying its end was never answered [1.06ms]
+(pass) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.35ms]
+(pass) resumableUpload > uploads an empty file with one bodiless request [0.34ms]
+(pass) resumableUpload > fails when the file shrinks during the upload [0.48ms]
+(pass) resumableUpload > fails on an acknowledgement it cannot read or that passes the end of the file [0.67ms]
+(pass) resumableUpload > fails when Drive does not start the session [0.31ms]
+(pass) resumableUpload > sends nothing to a session URI that is missing or not Google over HTTPS [1.12ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.56ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [1.08ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it is not a regular file, or does not exist [0.62ms]
+(pass) resumableUpload > refuses the path before contacting Drive > without waiting, when it is a FIFO no writer has opened [2.99ms]
+(pass) resumableUpload > refuses a client that has no account transport [0.14ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.22ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.04ms]
+
+src/drive/methods/update_file_from_path/handler.test.ts:
+(pass) update_file_from_path > replaces the file's content with one resumable session on its ID [1.19ms]
+(pass) update_file_from_path > sends the given MIME type, and the file ID as one path segment [0.64ms]
+(pass) update_file_from_path > sends a replacement over the inline cap in 8 MiB chunks, byte for byte [37.94ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file [0.27ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it [0.03ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive refuses the read [0.09ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink [2.91ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR [1.30ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory [0.31ms]
+(pass) update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR [0.63ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive does not start the session [0.45ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive ends the session [0.40ms]
+(pass) update_file_from_path > rejects malformed input before the handler runs [0.49ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.33ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.92ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [31.81ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [30.73ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.21ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.17ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.15ms]
+
+
+ 2481 pass
+ 0 fail
+ 28561 expect() calls
+Ran 2481 tests across 443 files. [5.36s]
+===== exit 0 =====
+
+tracked changes after: 0

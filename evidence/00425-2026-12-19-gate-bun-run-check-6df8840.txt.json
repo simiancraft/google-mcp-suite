@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    "scripts",
+    "src"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bun install --frozen-lockfile, then bun run check, in the branch's working tree at the capture commit (bun 1.4.4; CI pins 1.4.5); the complete output of the one command, with a five-line header and a three-line footer added",
+  "content_hash": "sha256:740cd2a4afac67b8c789a21ad224af610af0d586d4111791516f996347e23eb2"
+}

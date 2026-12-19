@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    "scripts",
+    "src"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bash 00425-2026-12-19-ci-check-job-steps-v2.sh <clean detached checkout of the capture commit> (bun 1.4.4; CI pins 1.4.5; npm 9.2.0 for the pack numbers). The second version of the script: it adds the workflow's check:pack step and the numbers that step judges",
+  "content_hash": "sha256:299ca07f55968fbf982048fbddb83cf413574c39c62a5ed848bb6b3f16d75806"
+}

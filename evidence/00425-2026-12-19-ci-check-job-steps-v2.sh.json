@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "scripts/packlist.ts"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "the script that produced 00425-2026-12-19-ci-check-job-steps-v2-6df8840.txt; 00425-2026-12-19-ci-check-job-steps.sh with the check:pack step and its numbers added",
+  "content_hash": "sha256:a2a6638f0af081fee3ed91bf2d52ea3d59ebe9ac2f43ba959d7fd1dc90aa1032"
+}

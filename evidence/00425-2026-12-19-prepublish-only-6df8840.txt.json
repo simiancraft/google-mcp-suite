@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "src"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bash 00425-2026-12-19-prepublish-only.sh <clean detached checkout of the capture commit, dependencies installed> (bun 1.4.4; the script is unchanged from the earlier capture)",
+  "content_hash": "sha256:c713f3eb485b74242d49b5e2f05a6e3700ea4c41a1a654b684947cf7990480ee"
+}
