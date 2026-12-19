@@ -53,7 +53,10 @@ describe('download_file_content', () => {
       handler(fakeDrive(captured, { id: 'F1', mimeType: 'application/pdf' }, oversized), {
         fileId: 'F1',
       }),
-    ).rejects.toThrow(/caps base64 downloads/);
+    ).rejects.toThrow(
+      'File content is 27262976 bytes; this server caps base64 downloads at 26214400 bytes ' +
+        '(25 MiB). For larger transfers, use download_file.',
+    );
   });
 
   it('returns distinct base64 content for the latest and selected versions of one blob', async () => {
@@ -114,12 +117,12 @@ describe('download_file_content', () => {
     const args = { fileId: 'F1', revisionId: 'R1' };
     const oversized = { meta: { size: '999999999' }, body: '' };
     await expect(handler(fakeDrive(captured, meta, 'x', oversized), args)).rejects.toThrow(
-      'issues/38',
+      'For larger transfers, use download_file.',
     );
     expect(captured.revisions).toHaveLength(1);
     const unknown = { meta: {}, body: 'x'.repeat(26 * 1024 * 1024) };
     await expect(handler(fakeDrive(captured, meta, 'x', unknown), args)).rejects.toThrow(
-      'issues/38',
+      'For larger transfers, use download_file.',
     );
   });
 
@@ -149,12 +152,16 @@ describe('download_file_content', () => {
     expect(defaulted.mimeType).toBe('text/plain');
   });
 
-  it('refuses blobs over the 25 MiB base64 boundary, citing the media issue', async () => {
+  it('refuses blobs over the 25 MiB base64 boundary, naming download_file', async () => {
     const captured: Captured = { getParams: [] };
-    expect(
+    await expect(
       handler(fakeDrive(captured, { id: 'F3', mimeType: 'video/mp4', size: '999999999' }, ''), {
         fileId: 'F3',
       }),
-    ).rejects.toThrow('issues/38');
+    ).rejects.toThrow(
+      'File is 999999999 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). ' +
+        'For larger transfers, use download_file.',
+    );
+    expect(captured.getParams).toHaveLength(1);
   });
 });

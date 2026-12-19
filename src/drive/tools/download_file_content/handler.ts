@@ -1,7 +1,7 @@
 import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
-import { isGoogleNative, MEDIA_DEFERRAL, mediaBuffer } from '../../lib/content.js';
+import { isGoogleNative, LARGER_DOWNLOADS, mediaBuffer } from '../../lib/content.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -42,7 +42,7 @@ export async function handler(
       limit: MAX_DOWNLOAD_BYTES,
       subject: 'File',
       action: 'base64 downloads',
-      deferral: MEDIA_DEFERRAL,
+      alternative: LARGER_DOWNLOADS,
     });
     const res = revision
       ? await drive.revisions.get({ ...revision, alt: 'media' }, { responseType: 'arraybuffer' })
@@ -57,7 +57,7 @@ export async function handler(
       limit: MAX_DOWNLOAD_BYTES,
       subject: 'File content',
       action: 'base64 downloads',
-      deferral: MEDIA_DEFERRAL,
+      alternative: LARGER_DOWNLOADS,
     });
   }
 

@@ -9,7 +9,8 @@ import { type Config, loadConfig } from './config.js';
  * `path` of `insert_message` and `import_message`,
  * `download_attachment`'s `savePath`, the `path` Drive's
  * `create_file_from_path` and `update_file_from_path` upload, and the
- * `savePath` of Drive's `export_file`. Two rules:
+ * `savePath` of Drive's `export_file`, `download_file`, and
+ * `get_operation`. Two rules:
  *
  * - The suite's credentials are never a target. The config directory (every
  *   token, the roster, the lock, `host.env`), the client secret, and the

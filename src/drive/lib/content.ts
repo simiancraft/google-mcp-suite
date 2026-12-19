@@ -41,8 +41,8 @@ export function isTextLike(mimeType: string): boolean {
   );
 }
 
-/** The Drive media deferral the read tools' cap refusals cite. */
-export const MEDIA_DEFERRAL = 'https://github.com/simiancraft/google-mcp-suite/issues/38';
+/** Where a read over the inline cap goes instead; both content tools' cap refusals name it. */
+export const LARGER_DOWNLOADS = 'download_file';
 
 /**
  * The bytes of a media-shaped response. googleapis types `res.data` from the
