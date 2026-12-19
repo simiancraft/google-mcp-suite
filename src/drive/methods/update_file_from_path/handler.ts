@@ -27,8 +27,10 @@ export async function handler(
     metadata: {},
     path: args.path,
     // The upload's content type. Drive sets the file's MIME type from it, so a given
-    // mimeType can change it (application/octet-stream does not); sending the current
-    // type when it is omitted keeps it.
+    // mimeType can change it. Sending the current type when it is omitted keeps it,
+    // unless that type is application/octet-stream: Drive does not apply that one, and
+    // on a file that already has it Drive sets a type it detects from the new bytes when
+    // it recognizes them (see COVERAGE.md).
     mimeType: args.mimeType ?? file.mimeType,
   });
   return projectFile(data);

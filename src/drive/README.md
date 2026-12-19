@@ -132,16 +132,23 @@ whose content travels inline within the 25 MiB cap; over that cap,
 - **The target** keeps its ID, name, and location, and gains a new revision.
   The server reads the file's MIME type first and refuses a Google Workspace
   file, as `upload_file_revision` does; nothing is converted.
-- **The MIME type.** Omit `mimeType` and the file keeps the type it has now.
-  Give one and it is sent as the content type of the new data; Drive sets
-  the file's MIME type from it. A type that differs from the current one can
-  change it: a `text/plain` file replaced with `mimeType: "text/csv"` is a
-  `text/csv` file afterwards, under the same ID. The exception observed is
-  the generic type: given `application/octet-stream` (or
-  `binary/octet-stream`), Drive replaces the content and leaves the file's
-  type as it is, so this method cannot set a file of another type back to
-  `application/octet-stream`. The `mimeType` in the result is the type the
-  file has after the call. Google Workspace types are refused, in any letter
+- **The MIME type.** Give `mimeType` and it is sent as the content type of
+  the new data; Drive sets the file's MIME type from it. A type that differs
+  from the current one can change it: a `text/plain` file replaced with
+  `mimeType: "text/csv"` is a `text/csv` file afterwards, under the same ID.
+  Omit `mimeType` and a file of any type other than
+  `application/octet-stream` keeps the type it has now. The generic type is
+  the exception, in two ways. Given `application/octet-stream` (or
+  `binary/octet-stream`) on a file of another type, Drive replaces the
+  content and leaves the file's type as it is, so this method cannot set a
+  file of another type back to `application/octet-stream`. On a file whose
+  type is `application/octet-stream`, with `mimeType` omitted or given as
+  the generic type, Drive sets a type it detects from the new bytes when it
+  recognizes them: in the calls tried, PNG, PDF, GIF, and HTML content
+  changed the file's type, while an empty ZIP archive, JSON, CSV, plain
+  text, and random bytes left it `application/octet-stream`. The `mimeType`
+  in the result is the type the file has after the call, in either case, so
+  read the outcome there. Google Workspace types are refused, in any letter
   case. Every other metadata change stays with `update_file`.
 - **The order of checks.** The MIME type read comes first, then the path
   checks, then the upload session. A refused path costs that one read; no

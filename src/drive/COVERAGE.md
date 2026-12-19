@@ -220,9 +220,11 @@ toolset's `upload_file_revision`.
 
 - **Inputs.** REST's `fileId`, plus `path` and `mimeType`. `mimeType` is sent
   as the upload's content type, and Drive sets the file's MIME type from it.
-  When it is omitted the handler sends the type the file has now, so the type
-  is kept; a given type that differs can change it (observed live:
-  `text/plain` became `text/csv` on the same file ID, with no conversion).
+  A given type that differs can change it (observed live: `text/plain`
+  became `text/csv` on the same file ID, with no conversion). When it is
+  omitted the handler sends the type the file has now, so a file of any type
+  other than `application/octet-stream` keeps its type (observed live in
+  eight calls of eight, PNG bytes among them).
   Drive does not apply `application/octet-stream` (observed live: given on a
   file of another type in six calls, it replaced the content and wrote a new
   revision each time, and the file kept its type, whether `text/plain`,
@@ -231,8 +233,34 @@ toolset's `upload_file_revision`.
   in the one call tried). So this method cannot set a file of another type
   back to `application/octet-stream`. Ten other given types were stored as
   the file's type; no type beyond those twelve was tried, and why Drive
-  leaves the type alone is not known. The File in the answer carries the
-  type the file has afterwards.
+  leaves the type alone is not known.
+  A file whose type is `application/octet-stream` does not reliably keep it.
+  Omitted and given `application/octet-stream` are the same request there,
+  since the handler sends the current type, and Drive set a type matching
+  the new bytes when it recognized them (observed live, each call on a fresh
+  `application/octet-stream` blob titled `.bin`: with `mimeType` omitted, PNG
+  bytes made the file `image/png` in three calls of three, PDF bytes
+  `application/pdf`, GIF bytes `image/gif`, and HTML text `text/html`, while
+  an empty ZIP archive, JSON text, CSV text, plain text, and 1024 random
+  bytes left it `application/octet-stream`; given `application/octet-stream`,
+  PNG and PDF bytes changed the type the same way and plain text did not;
+  given `binary/octet-stream`, PNG bytes made it `image/png`). Nine kinds of
+  content were tried and four were detected; which other bytes Drive
+  recognizes is not known, and an empty ZIP archive may not stand for one
+  with entries. The title did not decide the type in the one case tried: an
+  `application/octet-stream` file renamed `.csv` and given CSV bytes stayed
+  `application/octet-stream`. Google's `files` reference says of `mimeType`
+  that Drive "attempts to automatically detect an appropriate value from
+  uploaded content, if no value is provided"; that `application/octet-stream`
+  counts as no value is an inference from these calls, not something the
+  page says. Naming the type in the session's file resource changed neither
+  outcome (observed live in four calls, with requests this handler does not
+  make: with the resource `{"mimeType":"application/octet-stream"}`, PNG
+  bytes still made an `application/octet-stream` file `image/png`, and a
+  `text/csv` file stayed `text/csv`).
+  The File in the answer carries the type the file has afterwards, in every
+  call observed, including those where the type changed, so a caller reads
+  the outcome there.
   Google Workspace types are rejected, in any letter case. The session
   request carries an empty file resource, so no other metadata changes:
   those stay with `update_file`, which does not take a MIME type.

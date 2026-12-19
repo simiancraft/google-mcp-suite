@@ -20,11 +20,14 @@ export const update_file_from_path = driveOperation({
     'upload_file_revision, whose content travels inline. The server streams the bytes from ' +
     'disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file ' +
     'keeps its ID, name, and location, and gains a new revision; Google Workspace files are ' +
-    'refused, and nothing is converted. Omit mimeType to keep the MIME type the file has now. ' +
-    "A given mimeType is sent as the content type of the new data, and Drive sets the file's " +
-    "MIME type from it: a different type such as text/csv replaces the file's type, while " +
-    'application/octet-stream leaves the type as it is. The returned mimeType is the type the ' +
-    'file has afterwards. ' +
+    'refused, and nothing is converted. A given mimeType is sent as the content type of the ' +
+    "new data, and Drive sets the file's MIME type from it: a different type such as text/csv " +
+    "replaces the file's type. With mimeType omitted, or given as application/octet-stream, a " +
+    'file of any other type keeps the type it has now, while a file whose type is ' +
+    'application/octet-stream gets the type Drive detects from the new bytes when it ' +
+    'recognizes them (seen for PNG, PDF, GIF, and HTML content) and stays ' +
+    'application/octet-stream when it does not. The returned mimeType is the type the file ' +
+    'has afterwards. ' +
     'The call returns when the whole file is uploaded and ' +
     'lasts as long as the transfer. An interrupted transfer continues from the last byte Drive ' +
     'acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new ' +
