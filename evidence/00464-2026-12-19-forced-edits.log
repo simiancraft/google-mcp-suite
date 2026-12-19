@@ -1,0 +1,88 @@
+# checkout commit: f0f8171d18a60b09e8780d6ef684944c64feb91e  parent: 7de21de1bf314a4f907f8015015ac18e64ced662  date: 2026-12-19T23:43:15Z
+# gates per file: bun test src/suite src/host src/doctor; bun run typecheck
+
+## baseline (head, nothing reverted)
+ 282 pass
+ 0 fail
+bun run typecheck -> exit 0
+
+## README.md put back to its state at the parent commit
+(fail) marked operation counts > README.md matches the registries
+(fail) front-door operation counts > README totals match the registries
+(fail) README install links > VS Code installs slides and prompts for the account
+(fail) README install links > Cursor installs slides with a placeholder account
+(fail) README install links > there is one pair of links per service and no others
+(fail) README install links > every VS Code link prompts under an input ID no other link uses
+ 276 pass
+ 6 fail
+bun run typecheck -> exit 0
+
+## ADOPTING.md put back to its state at the parent commit
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+ 280 pass
+ 2 fail
+bun run typecheck -> exit 0
+
+## server.json put back to its state at the parent commit
+(fail) server.json, the MCP registry entry > offers every dispatchable service as the one required positional argument
+ 281 pass
+ 1 fail
+bun run typecheck -> exit 0
+
+## src/slides/README.md put back to its state at the parent commit
+(the file does not exist at the parent; removed)
+(fail) marked operation counts > src/slides/README.md matches the registries
+(fail) marked operation counts > src/slides/README.md opens no line with a marker
+(fail) service README operation counts > slides capabilities match the registry count
+(fail) counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in slides tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in slides methods leaves every checked count right
+ 267 pass
+ 15 fail
+bun run typecheck -> exit 0
+
+## src/slides/COVERAGE.md put back to its state at the parent commit
+(fail) marked operation counts > src/slides/COVERAGE.md matches the registries
+ 281 pass
+ 1 fail
+bun run typecheck -> exit 0
+
+## src/suite/counts.ts put back to its state at the parent commit
+(fail) operationCounts > counts every dispatchable service
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) front-door operation counts > README totals match the registries
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) service README operation counts > slides capabilities match the registry count
+(fail) counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in slides tools leaves every checked count right
+(fail) counts regenerated for a grown registry > one more entry in slides methods leaves every checked count right
+ 260 pass
+ 18 fail
+bun run typecheck -> exit 2
+
+## src/host/cli.ts put back to its state at the parent commit
+ 282 pass
+ 0 fail
+bun run typecheck -> exit 0
+
+# checkout clean after run: 0 changed files
