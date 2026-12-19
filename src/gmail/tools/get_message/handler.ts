@@ -1,6 +1,11 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { headerMap, projectMessage, projectMessageMetadata } from '../../lib/message.js';
+import {
+  headerMap,
+  projectMessage,
+  projectMessageMetadata,
+  readStoredBodies,
+} from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 const systemLabels = new Set([
@@ -24,17 +29,21 @@ function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
 }
 
 // Keep attachment metadata visible to projectMessage while excluding file contents from both bodies.
+// A stored body that was read is not file content, wherever it sits: its data stays.
 function withoutAttachmentData(
   part: gmail_v1.Schema$MessagePart,
+  holders: ReadonlySet<gmail_v1.Schema$MessagePart>,
   insideAttachment = false,
   depth = 0,
 ): gmail_v1.Schema$MessagePart {
   if (depth > 100) return part;
   const attached = insideAttachment || isAttachment(part);
   const copy = { ...part };
-  if (attached && part.body) copy.body = { ...part.body, data: null };
+  if (attached && part.body && !holders.has(part)) copy.body = { ...part.body, data: null };
   if (part.parts) {
-    copy.parts = part.parts.map((child) => withoutAttachmentData(child, attached, depth + 1));
+    copy.parts = part.parts.map((child) =>
+      withoutAttachmentData(child, holders, attached, depth + 1),
+    );
   }
   return copy;
 }
@@ -100,11 +109,11 @@ export async function handler(
     return { id: data.id ?? '', raw: data.raw };
   }
 
-  const message = metadata
-    ? projectMessageMetadata(data)
-    : projectMessage(
-        data.payload ? { ...data, payload: withoutAttachmentData(data.payload) } : data,
-      );
+  const read = metadata ? undefined : await readStoredBodies(gmail, data);
+  const full = read?.message.payload
+    ? { ...read.message, payload: withoutAttachmentData(read.message.payload, read.holders) }
+    : data;
+  const message = metadata ? projectMessageMetadata(data) : projectMessage(full);
   const timestamp = Date.parse(message.date ?? '');
   const result: z.infer<typeof schema.output> = {
     id: message.id,

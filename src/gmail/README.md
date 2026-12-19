@@ -66,6 +66,11 @@ folding count toward that limit. The server rejects oversize messages locally,
 reporting both the encoded byte count and the limit. Resumable upload has the
 same size limit; see [COVERAGE.md](./COVERAGE.md).
 
+Gmail stores a text body of about 1 MB or more apart from the message.
+`get_message`, `get_draft`, and `update_draft` read it back as `plaintextBody`
+or `htmlBody`, up to 25 MiB, instead of listing it as an attachment; see
+[COVERAGE.md](./COVERAGE.md).
+
 ## Layout (`src/gmail/`)
 
 ```

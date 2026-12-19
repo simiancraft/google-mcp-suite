@@ -372,6 +372,54 @@ request RAW, so `raw` stays absent elsewhere. REST provides no forwarded Gmail
 `originalMessageId`, which cannot be inferred from an Internet Message-ID or
 reply headers.
 
+Gmail holds a large text body apart from the message: its `text/plain` or
+`text/html` part carries an `attachmentId` and no data (seen live from about
+1 MB; a 0.5 MB body was still in place). `get_message`, `get_draft`, and
+`update_draft` read such a body with
+[`users.messages.attachments.get`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get)
+and return it as `plaintextBody` or, for `FULL_CONTENT`, `htmlBody`; it is not
+listed under `attachments` or `attachmentIds`. Only the part that is the body
+is read, so a read costs at most two extra requests. A stored body over 25 MiB
+is refused with an error. `MINIMAL` and `METADATA_ONLY` read no body, and `RAW`
+is refused for a message or draft with a stored body, which is not body-only.
+`update_draft` also reads a stored body it keeps, when neither `body` nor
+`htmlBody` is supplied, before it replaces the message, so the kept body goes
+into the new message.
+
+One rule picks the body of each type (`text/plain`, `text/html`), stored or in
+place. A file part is never the body, and neither is text inside one, even
+when its data is in place. A file part has a filename, or an `attachment`
+disposition together with an `attachmentId`. Of the text parts left, the first
+with no `attachment` disposition on it or on a part around it is the body. A
+text part with that disposition, no filename, and its data in place (seen
+live) has no download ID and is not listed under `attachments`. It is the body
+only when the message has no other body of that type, so it never displaces a
+stored body, and beside another body of its type its text is not returned.
+Text inside a part that carries the disposition is a body on the same terms.
+Inside that part, text with no disposition of its own comes ahead of a sibling
+that carries one, so a stored body there is read even when such a sibling,
+with its data in place, precedes it.
+
+That rule is the shared projection's, and it chooses the stored body the three
+tools read, with one difference. `get_message`, `get_draft`, and `update_draft`
+are stricter about text with its data in place: text that carries the
+disposition, or sits inside a part that does, is never their body, so a message
+with no other text of that type returns none. Such text does not stand in for a
+stored body either. When no text of a type is free of the disposition, the
+three tools read the first stored body of that type inside a part that carries
+it, whatever text with its data in place precedes it there, and that stored
+body is not listed under `attachments` or `attachmentIds`. A stored body they
+read is returned wherever it sits.
+
+`get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
+differ in what is left. `get_thread` lists the part under `attachments` and
+`attachmentIds`, so `download_attachment` can read it. A full `list_drafts`
+view omits the stored body and carries no attachment IDs; read that draft with
+`get_draft`. `forward` leaves the stored body out of the quoted original and
+sends it on as a file named `attachment`. Where the stored body is not read,
+the next text part of that type with its data in place, when the message has
+one, is returned as the body in its stead.
+
 In the shared projection, `sender` and the `to`/`cc`/`bcc` recipient fields
 are structured `EmailAddress` objects (`{ name?, address }`), not bare strings,
 so callers can act on the display name rather than infer it from the address.
