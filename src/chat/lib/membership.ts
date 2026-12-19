@@ -50,10 +50,13 @@ export function nextMembershipPageToken(
   return phase === 'people' ? 'apps:' : undefined;
 }
 
-/** A person's email, refused unless it can stand in a resource name for {user} or {member}. */
-export function emailAlias(memberEmail: string): string {
+/**
+ * A person's email, refused unless it can stand in a resource name for {user} or {member}.
+ * The refusal names the input the email came from.
+ */
+export function emailAlias(memberEmail: string, input = 'memberEmail'): string {
   if (!/^[^\s/?#%@]+@[^\s/?#%@]+$/.test(memberEmail)) {
-    throw new Error('memberEmail must be a single email address.');
+    throw new Error(`${input} must be a single email address.`);
   }
   return memberEmail;
 }
