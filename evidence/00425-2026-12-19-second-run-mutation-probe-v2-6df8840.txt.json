@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/lib/limits.ts",
+    "src/lib/limits.test.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "python3 00425-2026-12-19-mutation-probe-v2.py <clean detached checkout of the capture commit> (the stored script, unchanged; it exits 1 when a mutant survives). A second run at this commit",
+  "content_hash": "sha256:a20e525a2fd71e2728bdc1704d59309de5e35cf2afe5e5e724765ef310f949c2"
+}

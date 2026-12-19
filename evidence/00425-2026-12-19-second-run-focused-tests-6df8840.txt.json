@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive",
+    "src/lib/limits.ts",
+    "src/lib/limits.test.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "On a clean detached checkout of the capture commit, after bun install --frozen-lockfile and bun run build: bun test src/drive; bun test on the six test files nearest the change; bun run capabilities, then git status. bun 1.4.4 (CI pins 1.4.5). A second run at this commit, independent of the capture stored as 00425-2026-12-19-ci-check-job-steps-v2-6df8840.txt",
+  "content_hash": "sha256:a0c852a62a9cb0ed87d2659134bc257502a67eec82f0bfe2881bac2a8c8ed24f"
+}

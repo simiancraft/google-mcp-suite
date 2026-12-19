@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire",
+    "build"
+  ],
+  "covered_paths": [
+    "src/drive",
+    "src/gmail",
+    "src/calendar",
+    "src/sheets",
+    "src/docs",
+    "src/lib",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bun run build in a clean checkout of 79005eff218726bba15609f239069e5a42b24152 and of the capture commit, then node 00425-2026-12-19-tools-list-before-after.mjs <base checkout> <head checkout> (the stored script, unchanged). A second run at this commit",
+  "content_hash": "sha256:6726218101124cbd6eb188120abcd7609a2f2e37f74883176a045a398b46154a"
+}

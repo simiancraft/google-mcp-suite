@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/tools/upload_file_revision",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/host",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bun run build on the capture commit, then node 00425-2026-12-19-inline-cap-probe.mjs <checkout> 44425 (the stored script, unchanged; its host process is its own and is stopped at the end). A second run at this commit",
+  "content_hash": "sha256:4cf995e605ba97747ff8acbdb9bed3e64af485f9810e388ff7a35c565316322c"
+}
