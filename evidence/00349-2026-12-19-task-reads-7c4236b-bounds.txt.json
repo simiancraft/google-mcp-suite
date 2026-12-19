@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tasks",
+    "date-boundaries"
+  ],
+  "covered_paths": [
+    "src/tasks/lib/task-query.ts"
+  ],
+  "capture_commit": "7c4236b5e22850df6c6b14877523f61b83b1578f",
+  "capture_method": "node .proof-bound-edge.mjs and node .proof-bound-zones.mjs (both printed in the capture): dist/tasks/lib/task-query.js called directly",
+  "content_hash": "sha256:fd47c03f79dca093525325bca47321423511a7edb30fc9bc675e7ed75d8c54bc"
+}

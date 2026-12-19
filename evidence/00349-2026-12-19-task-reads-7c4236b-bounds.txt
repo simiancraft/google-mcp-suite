@@ -1,0 +1,161 @@
+commit: 7c4236b5e22850df6c6b14877523f61b83b1578f (dist built from it by bun run build)
+
+## 1. node .proof-bound-edge.mjs (the script that exited 1 at 71824b7, unchanged)
+Pacific/Kiritimati: completedMin=2026-12-10T09:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-10T10:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+  last instant of the day 2026-12-11T09:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+Etc/GMT+12: completedMin=2026-12-10T09:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-11T12:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+  last instant of the day 2026-12-12T11:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+UTC: completedMin=2026-12-10T09:00:00.000Z completedMax=2026-12-12T12:00:00.000Z
+  first instant of the day 2026-12-11T00:00:00.000Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+  last instant of the day 2026-12-11T23:59:59.999Z: local filter matches=true; inside inclusive bounds=true; strictly inside=true
+matching instants not strictly inside the bounds sent to REST: 0
+exit 0
+
+## 2. node .proof-bound-zones.mjs (every local day of 2026 in every zone)
+node v22.22.1; ICU 78.2; tz 2025c
+zones: 446 (418 listed by Intl.supportedValuesOf, plus fixed Etc/GMT offsets and UTC); 15 of them start a 2026 day off the hour
+local days checked: 162790 (365 days of 2026 in each zone), first and last millisecond each
+days where the exact filter disagrees with this file's own day edges: 0
+days with a matching instant not strictly inside the bounds sent to REST: 0
+smallest distance from completedMin to a first matching instant: 3600000 ms (Pacific/Kiritimati 2026-01-01)
+smallest distance from a last matching instant to completedMax: 1 ms (Etc/GMT+12 2026-01-01)
+UTC offsets seen, sampled every 12 hours from 2008-01-01 through 2030-12-31: -12 h (Etc/GMT+12 at 2008-01-01T00:00:00.000Z) to 14 h (Pacific/Apia at 2011-12-30T12:00:00.000Z)
+exit 0
+
+Reproduction script (.proof-bound-edge.mjs in the repository root, after bun run build)
+// The candidate window list_tasks sends to REST against the exact local-day
+// filter, at the first and last instants of a day in the zones at both ends of
+// the UTC offset range. Run from the repository root after `bun run build`:
+//   node .proof-bound-edge.mjs
+import { matchesTaskQuery, taskPageParams, taskQuery } from './dist/tasks/lib/task-query.js';
+
+let outside = 0;
+for (const [timeZone, first, last] of [
+  ['Pacific/Kiritimati', '2026-12-10T10:00:00.000Z', '2026-12-11T09:59:59.999Z'], // UTC+14
+  ['Etc/GMT+12', '2026-12-11T12:00:00.000Z', '2026-12-12T11:59:59.999Z'], // UTC-12
+  ['UTC', '2026-12-11T00:00:00.000Z', '2026-12-11T23:59:59.999Z'],
+]) {
+  const query = taskQuery({
+    timeFilter: { property: 'COMPLETED_TIME', startDate: '2026-12-11', endDate: '2026-12-11', timeZone },
+  });
+  const { completedMin, completedMax } = taskPageParams(query);
+  console.log(`${timeZone}: completedMin=${completedMin} completedMax=${completedMax}`);
+  for (const [label, completed] of [['first instant of the day', first], ['last instant of the day', last]]) {
+    const matches = matchesTaskQuery(query, { status: 'completed', completed });
+    const strictlyInside = completed > completedMin && completed < completedMax;
+    const within = completed >= completedMin && completed <= completedMax;
+    if (matches && !strictlyInside) outside += 1;
+    console.log(`  ${label} ${completed}: local filter matches=${matches}; inside inclusive bounds=${within}; strictly inside=${strictlyInside}`);
+  }
+}
+console.log(`matching instants not strictly inside the bounds sent to REST: ${outside}`);
+process.exitCode = outside === 0 ? 0 : 1;
+
+Reproduction script (.proof-bound-zones.mjs in the repository root, after bun run build)
+// Every local day of 2026 in every time zone this runtime knows, plus the
+// fixed-offset zones Etc/GMT-14 through Etc/GMT+12: the first and last
+// millisecond of the day are found by bisection with a formatter of this
+// file's own, and each must (a) match the exact local-day filter, with the
+// millisecond outside it not matching, and (b) lie strictly between the
+// completedMin and completedMax that list_tasks sends to REST for that day.
+// Also reports the range of UTC offsets seen from 2008 through 2030.
+// Run from the repository root after `bun run build`:
+//   node .proof-bound-zones.mjs
+import { matchesTaskQuery, taskPageParams, taskQuery } from './dist/tasks/lib/task-query.js';
+
+const HOUR = 3_600_000;
+const fixed = [];
+for (let h = -14; h <= 12; h += 1) fixed.push(h === 0 ? 'Etc/GMT' : `Etc/GMT${h > 0 ? '+' : ''}${h}`);
+const zones = [...new Set([...Intl.supportedValuesOf('timeZone'), ...fixed, 'UTC'])];
+
+const formatters = new Map();
+function parts(at, zone) {
+  let f = formatters.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    formatters.set(zone, f);
+  }
+  const p = Object.fromEntries(f.formatToParts(new Date(at)).map(({ type, value }) => [type, value]));
+  return p;
+}
+const dayOf = (at, zone) => { const p = parts(at, zone); return `${p.year}-${p.month}-${p.day}`; };
+const offsetOf = (at, zone) => {
+  const p = parts(at, zone);
+  const local = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+  return (local - Math.floor(at / 1000) * 1000) / HOUR;
+};
+/** The first instant in [lo, hi] whose local day is `day` or later. */
+function firstAtOrAfter(day, zone, lo, hi) {
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (dayOf(mid, zone) >= day) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+
+const days = [];
+for (let at = Date.UTC(2026, 0, 1); at < Date.UTC(2027, 0, 1); at += 24 * HOUR) days.push(new Date(at).toISOString().slice(0, 10));
+const next = (day) => new Date(Date.parse(day) + 24 * HOUR).toISOString().slice(0, 10);
+
+let checkedDays = 0;
+let filterWrong = 0;
+let outside = 0;
+let nonHourZones = 0;
+let lowMargin = Infinity;
+let highMargin = Infinity;
+let lowAt = '';
+let highAt = '';
+const examples = [];
+for (const zone of zones) {
+  let nonHour = false;
+  for (const day of days) {
+    const query = taskQuery({ timeFilter: { property: 'COMPLETED_TIME', startDate: day, endDate: day, timeZone: zone } });
+    const { completedMin, completedMax } = taskPageParams(query);
+    const mid = Date.parse(day);
+    const first = firstAtOrAfter(day, zone, mid - 20 * HOUR, mid + 20 * HOUR);
+    const last = firstAtOrAfter(next(day), zone, mid + 4 * HOUR, mid + 44 * HOUR) - 1;
+    if (dayOf(first, zone) !== day || dayOf(last, zone) !== day) throw new Error(`bisection lost ${day} in ${zone}`);
+    if (first % HOUR !== 0) nonHour = true;
+    const hit = (at) => matchesTaskQuery(query, { status: 'completed', completed: new Date(at).toISOString() });
+    if (!hit(first) || !hit(last) || hit(first - 1) || hit(last + 1)) {
+      filterWrong += 1;
+      if (examples.length < 5) examples.push({ zone, day, kind: 'filter', first: new Date(first).toISOString(), last: new Date(last).toISOString() });
+    }
+    const min = Date.parse(completedMin);
+    const max = Date.parse(completedMax);
+    if (!(first > min && last < max)) {
+      outside += 1;
+      if (examples.length < 5) examples.push({ zone, day, kind: 'bounds', completedMin, completedMax, first: new Date(first).toISOString(), last: new Date(last).toISOString() });
+    }
+    if (first - min < lowMargin) { lowMargin = first - min; lowAt = `${zone} ${day}`; }
+    if (max - last < highMargin) { highMargin = max - last; highAt = `${zone} ${day}`; }
+    checkedDays += 1;
+  }
+  if (nonHour) nonHourZones += 1;
+}
+
+let minOffset = Infinity;
+let maxOffset = -Infinity;
+let minZone = '';
+let maxZone = '';
+for (const zone of zones) {
+  for (let at = Date.UTC(2008, 0, 1); at < Date.UTC(2031, 0, 1); at += 12 * HOUR) {
+    const offset = offsetOf(at, zone);
+    if (offset < minOffset) { minOffset = offset; minZone = `${zone} at ${new Date(at).toISOString()}`; }
+    if (offset > maxOffset) { maxOffset = offset; maxZone = `${zone} at ${new Date(at).toISOString()}`; }
+  }
+}
+
+console.log(`node ${process.version}; ICU ${process.versions.icu}; tz ${process.versions.tz}`);
+console.log(`zones: ${zones.length} (${Intl.supportedValuesOf('timeZone').length} listed by Intl.supportedValuesOf, plus fixed Etc/GMT offsets and UTC); ${nonHourZones} of them start a 2026 day off the hour`);
+console.log(`local days checked: ${checkedDays} (${days.length} days of 2026 in each zone), first and last millisecond each`);
+console.log(`days where the exact filter disagrees with this file's own day edges: ${filterWrong}`);
+console.log(`days with a matching instant not strictly inside the bounds sent to REST: ${outside}`);
+console.log(`smallest distance from completedMin to a first matching instant: ${lowMargin} ms (${lowAt})`);
+console.log(`smallest distance from a last matching instant to completedMax: ${highMargin} ms (${highAt})`);
+console.log(`UTC offsets seen, sampled every 12 hours from 2008-01-01 through 2030-12-31: ${minOffset} h (${minZone}) to ${maxOffset} h (${maxZone})`);
+for (const example of examples) console.log(`  example: ${JSON.stringify(example)}`);
+process.exitCode = filterWrong === 0 && outside === 0 ? 0 : 1;

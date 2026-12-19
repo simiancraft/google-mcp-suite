@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "tasks",
+    "tests",
+    "coverage",
+    "mutation",
+    "sources"
+  ],
+  "covered_paths": [
+    "src/tasks/tools/list_tasks/",
+    "src/tasks/tools/get_task/",
+    "src/tasks/tools/registry.ts",
+    "src/tasks/lib/",
+    "src/tasks/entities/Task.ts",
+    "src/tasks/entities/TaskFilter.ts",
+    "src/tasks/operations.test.ts",
+    "src/lib/testing/tasks-account.ts",
+    "src/tasks/CAPABILITIES.md",
+    "src/tasks/COVERAGE.md"
+  ],
+  "capture_commit": "7c4236b5e22850df6c6b14877523f61b83b1578f",
+  "capture_method": "bun test src/tasks src/lib/testing; lcov from the CI-steps run; mutants.sh (printed in the capture); bun run capabilities; curl of the five reference pages",
+  "content_hash": "sha256:4f23a65c81ef2d19166440c33a1d35f8b44aaad0bf8b8062549db534d864b3fc"
+}

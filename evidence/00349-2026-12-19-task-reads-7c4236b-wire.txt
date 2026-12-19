@@ -1,0 +1,718 @@
+commit: 7c4236b5e22850df6c6b14877523f61b83b1578f (dist built from it by bun run build, in the CI-steps run on the same clean checkout)
+command: node .proof-reads.mjs
+result: 76 passed, 0 failed; exit 0.
+
+The script is the one printed in the capture at d946b15 (evidence/00349-2026-12-19-task-reads-71824b7-wire.txt) with the changes
+shown in the diff at the end: the two pinned lower bounds now expect 15 hours before the first UTC day; two rows sit on the
+upper edge (k8 is the last millisecond of 2026-12-11 in UTC-12, k9 the first millisecond of the 12th there); two Etc/GMT+12
+filters read them; and a second configuration with exclusive REST bounds was added.
+Run as it was printed there, unchanged, against this commit: 73 passed, 2 failed; all three walk groups report 0 wrong, and the 2 failures are
+that script's own pinned completedMin and dueMin strings (2026-12-10T10:00:00.000Z expected, 2026-12-10T09:00:00.000Z sent):
+  PASS walks under {"bounds":"inclusive","taskPage":3,"listPage":2}: 24 filters x 9 page sizes, 0 wrong
+  PASS walks under {"bounds":"exclusive","taskPage":4,"listPage":1}: 24 filters x 9 page sizes, 0 wrong
+  PASS walks under {"bounds":"inclusive","taskPage":100,"listPage":1000}: 24 filters x 9 page sizes, 0 wrong
+  FAIL COMPLETED_TIME window: hidden and completed requested, bounds widened {"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":false,"completedMin":"2026-12-10T09:00:00.000Z","completedMax":"2026-12-12T12:00:00.000Z","tasklist":"L-a"}
+  FAIL SCHEDULED_TIME window sends dueMin and dueMax only {"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"dueMin":"2026-12-10T09:00:00.000Z","dueMax":"2026-12-12T12:00:00.000Z","tasklist":"L-a"}
+
+node v22.22.1; fixture: account A has 4 lists and 28 tasks
+
+## 1. tools/list
+PASS tools/list names ["list_task_lists","create_task_list","update_task_list","list_tasks","get_task"]
+>> tools/list {"name":"list_tasks","description":"List tasks with REST IDs from one task list or all lists, filtered by completion state, deletion, and scheduled or completed day. Starred filtering is not supported. Repeat the request with nextPageToken as pageToken until it is absent.","inputSchema":{"type":"object","properties":{"filter":{"description":"Structured filtering criteria.","type":"object","properties":{"taskListId":{"description":"REST ID from list_task_lists, or ~default for the default list. Omit to read every list.","type":"string","pattern":"\\S"},"state":{"description":"Completion state. Defaults to UNCOMPLETED, or to COMPLETED when timeFilter.property is COMPLETED_TIME, which cannot be combined with UNCOMPLETED.","type":"string","enum":["UNCOMPLETED","COMPLETED","ALL"]},"timeFilter":{"description":"Restricts tasks to a window of days.","type":"object","properties":{"property":{"type":"string","enum":["SCHEDULED_TIME","COMPLETED_TIME"],"description":"Date property the window applies to: SCHEDULED_TIME is the scheduled day (scheduledDate); COMPLETED_TIME is the day the task was completed. Tasks without that date never match."},"startDate":{"description":"Inclusive first day in YYYY-MM-DD format. Omit to query everything up to endDate.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"endDate":{"description":"Inclusive last day in YYYY-MM-DD format. Omit to query everything from startDate onward.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"timeZone":{"description":"IANA time zone ID such as America/New_York (default UTC). Sets the day boundaries for COMPLETED_TIME; ignored for SCHEDULED_TIME.","type":"string"}},"required":["property"],"additionalProperties":false},"includeDeleted":{"description":"Whether deleted tasks are returned, with deleted set to true (default false).","type":"boolean"}},"additionalProperties":false},"pageSize":{"description":"Maximum number of tasks to return, from 1 to 100 (default 100). If more match, the response includes nextPageToken.","type":"integer","minimum":1,"maximum":100},"pageToken":{"description":"The nextPageToken from a previous list_tasks call. All other request fields must match the call that returned it.","type":"string","minLength":1}},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{"tasks":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string","minLength":1,"description":"Unique REST ID of the task. IDs from Google’s hosted Tasks MCP server do not work."},"lastModified":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$","description":"Last modification time in UTC."},"taskListId":{"type":"string","minLength":1,"description":"REST ID of the task list the task belongs to."},"title":{"description":"Title of the task. May contain URLs. Empty if untitled.","type":"string"},"description":{"description":"Notes of the task. May contain URLs.","type":"string"},"completed":{"type":"boolean","description":"Whether the task is completed."},"deleted":{"type":"boolean","description":"Whether the task is deleted."},"scheduledDate":{"description":"Scheduled date in YYYY-MM-DD format. REST exposes no scheduled time.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"deadlineDate":{"description":"Deadline date in YYYY-MM-DD format.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"link":{"description":"Web link to the task in Google Tasks.","type":"string"},"assignmentInfo":{"description":"Assignment context. Unset if the task is not shared.","type":"object","properties":{"surfaceType":{"description":"Surface the shared task comes from: DOCUMENT is a Docs, Sheets, or Slides document; SPACE is a Chat space.","type":"string","enum":["DOCUMENT","SPACE"]}},"additionalProperties":false},"parentTaskId":{"description":"ID of the parent task. Set only for subtasks.","type":"string"},"position":{"description":"Opaque position among sibling tasks. A greater string sorts later; it is not a number.","type":"string"}},"required":["id","lastModified","taskListId","completed","deleted"],"additionalProperties":false},"description":"Tasks returned."},"nextPageToken":{"description":"Pass as pageToken to get the next page. Absent when there are no more tasks.","type":"string"}},"required":["tasks"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/tasks/reference/mcp/tools_list/list_tasks"}}
+PASS list_tasks hints {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+PASS list_tasks source
+PASS list_tasks schemas are strict
+>> tools/list {"name":"get_task","description":"Get one task by REST ID, searching every task list. Unlike list_tasks, completed and deleted tasks are always returned. Fails if the ID is not found or matches more than one task.","inputSchema":{"type":"object","properties":{"taskId":{"type":"string","pattern":"\\S","description":"The REST ID of the task to return. Use list_tasks to find it."}},"required":["taskId"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{"id":{"type":"string","minLength":1,"description":"Unique REST ID of the task. IDs from Google’s hosted Tasks MCP server do not work."},"lastModified":{"type":"string","format":"date-time","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$","description":"Last modification time in UTC."},"taskListId":{"type":"string","minLength":1,"description":"REST ID of the task list the task belongs to."},"title":{"description":"Title of the task. May contain URLs. Empty if untitled.","type":"string"},"description":{"description":"Notes of the task. May contain URLs.","type":"string"},"completed":{"type":"boolean","description":"Whether the task is completed."},"deleted":{"type":"boolean","description":"Whether the task is deleted."},"scheduledDate":{"description":"Scheduled date in YYYY-MM-DD format. REST exposes no scheduled time.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"deadlineDate":{"description":"Deadline date in YYYY-MM-DD format.","type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},"link":{"description":"Web link to the task in Google Tasks.","type":"string"},"assignmentInfo":{"description":"Assignment context. Unset if the task is not shared.","type":"object","properties":{"surfaceType":{"description":"Surface the shared task comes from: DOCUMENT is a Docs, Sheets, or Slides document; SPACE is a Chat space.","type":"string","enum":["DOCUMENT","SPACE"]}},"additionalProperties":false},"parentTaskId":{"description":"ID of the parent task. Set only for subtasks.","type":"string"},"position":{"description":"Opaque position among sibling tasks. A greater string sorts later; it is not a number.","type":"string"}},"required":["id","lastModified","taskListId","completed","deleted"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/tasks/reference/mcp/tools_list/get_task"}}
+PASS get_task hints {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+PASS get_task source
+PASS get_task schemas are strict
+
+## 2. Paging walks against the oracle (flat pages equal the expected rows, in order; no row twice; every page that returns a token is full)
+   filter={} expect=["L-a/a7","L-a/a8","L-k/k1","L-k/k2","L-k/k3","L-k/k4","L-k/k5","L-k/k6","L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m9","L-m/m10"] pages(pageSize:count)=1:15 2:8 3:5 4:4 5:3 7:3 10:2 28:1 100:1
+   filter={"state":"COMPLETED"} expect=["L-a/a1","L-a/a2","L-a/a3","L-a/a4","L-a/a5","L-a/a6","L-a/a9","L-k/k7","L-k/k8","L-k/k9","L-m/m5","L-m/m6"] pages(pageSize:count)=1:13 2:7 3:5 4:4 5:3 7:2 10:2 28:1 100:1
+   filter={"state":"ALL"} expect=["L-a/a1","L-a/a2","L-a/a3","L-a/a4","L-a/a5","L-a/a6","L-a/a7","L-a/a8","L-a/a9","L-k/k1","L-k/k2","L-k/k3","L-k/k4","L-k/k5","L-k/k6","L-k/k7","L-k/k8","L-k/k9","L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m5","L-m/m6","L-m/m9","L-m/m10"] pages(pageSize:count)=1:27 2:14 3:9 4:7 5:6 7:4 10:3 28:1 100:1
+   filter={"includeDeleted":true} expect=["L-a/a7","L-a/a8","L-k/k1","L-k/k2","L-k/k3","L-k/k4","L-k/k5","L-k/k6","L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m7","L-m/m9","L-m/m10"] pages(pageSize:count)=1:16 2:8 3:6 4:4 5:4 7:3 10:2 28:1 100:1
+   filter={"state":"ALL","includeDeleted":true} expect=["L-a/a1","L-a/a2","L-a/a3","L-a/a4","L-a/a5","L-a/a6","L-a/a7","L-a/a8","L-a/a9","L-k/k1","L-k/k2","L-k/k3","L-k/k4","L-k/k5","L-k/k6","L-k/k7","L-k/k8","L-k/k9","L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m5","L-m/m6","L-m/m7","L-m/m8","L-m/m9","L-m/m10"] pages(pageSize:count)=1:29 2:15 3:10 4:8 5:6 7:5 10:3 28:2 100:1
+   filter={"taskListId":"L-a","state":"ALL"} expect=["L-a/a1","L-a/a2","L-a/a3","L-a/a4","L-a/a5","L-a/a6","L-a/a7","L-a/a8","L-a/a9"] pages(pageSize:count)=1:9 2:5 3:3 4:3 5:2 7:2 10:1 28:1 100:1
+   filter={"taskListId":"L-z"} expect=[] pages(pageSize:count)=1:1 2:1 3:1 4:1 5:1 7:1 10:1 28:1 100:1
+   filter={"taskListId":"~default"} expect=["L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m9","L-m/m10"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"taskListId":"@default","state":"ALL","includeDeleted":true} expect=["L-m/m1","L-m/m2","L-m/m3","L-m/m4","L-m/m5","L-m/m6","L-m/m7","L-m/m8","L-m/m9","L-m/m10"] pages(pageSize:count)=1:10 2:5 3:4 4:3 5:2 7:2 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"SCHEDULED_TIME","startDate":"2026-12-11","endDate":"2026-12-11"}} expect=["L-a/a7","L-m/m3","L-m/m9"] pages(pageSize:count)=1:4 2:2 3:2 4:1 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"SCHEDULED_TIME","startDate":"2026-12-10","endDate":"2026-12-12"}} expect=["L-a/a7","L-k/k3","L-k/k5","L-m/m2","L-m/m3","L-m/m4","L-m/m9"] pages(pageSize:count)=1:8 2:4 3:3 4:2 5:2 7:2 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"SCHEDULED_TIME","startDate":"2026-12-11"}} expect=["L-a/a7","L-k/k5","L-m/m3","L-m/m4","L-m/m9"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"SCHEDULED_TIME","endDate":"2026-12-11"}} expect=["L-a/a7","L-k/k3","L-m/m2","L-m/m3","L-m/m9"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"SCHEDULED_TIME"}} expect=["L-a/a7","L-k/k3","L-k/k5","L-m/m2","L-m/m3","L-m/m4","L-m/m9"] pages(pageSize:count)=1:8 2:4 3:3 4:2 5:2 7:2 10:1 28:1 100:1
+   filter={"state":"ALL","timeFilter":{"property":"SCHEDULED_TIME","startDate":"2026-12-11","endDate":"2026-12-11"}} expect=["L-a/a7","L-a/a9","L-m/m3","L-m/m9"] pages(pageSize:count)=1:5 2:3 3:2 4:2 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11"}} expect=["L-a/a1","L-a/a2","L-a/a9","L-k/k7","L-m/m6"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11","timeZone":"America/New_York"}} expect=["L-a/a2","L-a/a3","L-a/a9","L-k/k7"] pages(pageSize:count)=1:5 2:3 3:2 4:2 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11","timeZone":"Pacific/Kiritimati"}} expect=["L-a/a1","L-a/a2","L-a/a6","L-m/m5","L-m/m6"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-10","endDate":"2026-12-10","timeZone":"Pacific/Kiritimati"}} expect=["L-a/a5"] pages(pageSize:count)=1:2 2:1 3:1 4:1 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11","timeZone":"Etc/GMT+12"}} expect=["L-a/a3","L-a/a4","L-a/a9","L-k/k8"] pages(pageSize:count)=1:5 2:3 3:2 4:2 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-12","endDate":"2026-12-12","timeZone":"Etc/GMT+12"}} expect=["L-k/k9"] pages(pageSize:count)=1:2 2:1 3:1 4:1 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","endDate":"2026-12-10","timeZone":"America/New_York"}} expect=["L-a/a1","L-a/a5","L-a/a6","L-m/m5","L-m/m6"] pages(pageSize:count)=1:6 2:3 3:2 4:2 5:2 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-12"}} expect=["L-a/a3","L-a/a4","L-k/k8","L-k/k9"] pages(pageSize:count)=1:5 2:3 3:2 4:2 5:1 7:1 10:1 28:1 100:1
+   filter={"timeFilter":{"property":"COMPLETED_TIME"}} expect=["L-a/a1","L-a/a2","L-a/a3","L-a/a4","L-a/a5","L-a/a6","L-a/a9","L-k/k7","L-k/k8","L-k/k9","L-m/m5","L-m/m6"] pages(pageSize:count)=1:13 2:7 3:5 4:4 5:3 7:2 10:2 28:1 100:1
+   filter={"state":"ALL","timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11","timeZone":"America/New_York"}} expect=["L-a/a2","L-a/a3","L-a/a9","L-k/k7"] pages(pageSize:count)=1:5 2:3 3:2 4:2 5:1 7:1 10:1 28:1 100:1
+   filter={"state":"COMPLETED","includeDeleted":true,"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11"}} expect=["L-a/a1","L-a/a2","L-a/a9","L-k/k7","L-m/m6","L-m/m8"] pages(pageSize:count)=1:7 2:4 3:3 4:2 5:2 7:1 10:1 28:1 100:1
+PASS walks under {"bounds":"inclusive","taskPage":3,"listPage":2}: 26 filters x 9 page sizes, 0 wrong
+PASS walks under {"bounds":"exclusive","taskPage":4,"listPage":1}: 26 filters x 9 page sizes, 0 wrong
+PASS walks under {"bounds":"inclusive","taskPage":100,"listPage":1000}: 26 filters x 9 page sizes, 0 wrong
+PASS walks under {"bounds":"exclusive","taskPage":100,"listPage":1000}: 26 filters x 9 page sizes, 0 wrong
+   936 walks, 10222 upstream calls, 228 walks ended on an empty final page
+
+## 3. What list_tasks asks REST for
+>> open tasks of one list {"args":{"filter":{"taskListId":"L-k"},"pageSize":100},"result":{"tasks":[{"id":"k1","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false},{"id":"k2","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false},{"id":"k3","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false,"scheduledDate":"2026-12-10"},{"id":"k4","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false},{"id":"k5","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false,"scheduledDate":"2026-12-12"},{"id":"k6","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false}]},"upstream":[{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-k"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-k","pageToken":"p:3"}}]}
+PASS one list by ID: no list enumeration, default flags
+>> default list {"args":{"filter":{"taskListId":"~default"},"pageSize":2},"result":{"tasks":[{"id":"m1","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false},{"id":"m2","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false,"scheduledDate":"2026-12-10"}],"nextPageToken":"eyJxdWVyeSI6Ikdkd1hfQm1fR3pUdldLU3ZtN01yNHVHd0ZUWGdOSWRyb1E0SXlOTkZEZ0EiLCJwb3NpdGlvbiI6eyJsaXN0IjoiTC1tIiwic2tpcCI6MiwiYWZ0ZXIiOiJtMiJ9fQ"},"upstream":[{"method":"tasklists.get","params":{"tasklist":"@default"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-m"}}]}
+PASS ~default resolves through tasklists.get(@default) to the actual ID
+PASS COMPLETED_TIME window: hidden and completed requested, bounds widened {"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":false,"completedMin":"2026-12-10T09:00:00.000Z","completedMax":"2026-12-12T12:00:00.000Z","tasklist":"L-a"}
+PASS New York day 2026-12-11 is 2026-12-11T05:00:00.000Z through 2026-12-12T04:59:59.999Z, both ends included ["L-a/a2","L-a/a3","L-a/a9","L-k/k7"]
+PASS SCHEDULED_TIME window sends dueMin and dueMax only {"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"dueMin":"2026-12-10T09:00:00.000Z","dueMax":"2026-12-12T12:00:00.000Z","tasklist":"L-a"}
+
+## 4. Requests refused with no upstream call
+>> starred true {"args":{"filter":{"starred":true}},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Unrecognized key: \"starred\"\n  → at filter","upstream":[]}
+PASS refused: starred true
+>> starred false {"args":{"filter":{"starred":false}},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Unrecognized key: \"starred\"\n  → at filter","upstream":[]}
+PASS refused: starred false
+>> STATE_UNSPECIFIED {"args":{"filter":{"state":"STATE_UNSPECIFIED"}},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Invalid option: expected one of \"UNCOMPLETED\"|\"COMPLETED\"|\"ALL\"\n  → at filter.state","upstream":[]}
+PASS refused: STATE_UNSPECIFIED
+>> UNCOMPLETED with COMPLETED_TIME {"args":{"filter":{"state":"UNCOMPLETED","timeFilter":{"property":"COMPLETED_TIME"}}},"isError":true,"text":"Error: state UNCOMPLETED cannot be combined with a COMPLETED_TIME timeFilter.","upstream":[]}
+PASS refused: UNCOMPLETED with COMPLETED_TIME
+>> unknown time zone {"args":{"filter":{"timeFilter":{"property":"COMPLETED_TIME","startDate":"2026-12-11","endDate":"2026-12-11","timeZone":"Nowhere/Land"}}},"isError":true,"text":"Error: timeFilter.timeZone is not an IANA time zone ID: Nowhere/Land","upstream":[]}
+PASS refused: unknown time zone
+>> impossible date {"args":{"filter":{"timeFilter":{"property":"SCHEDULED_TIME","startDate":"2026-02-30"}}},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Invalid ISO date\n  → at filter.timeFilter.startDate","upstream":[]}
+PASS refused: impossible date
+>> pageSize 0 {"args":{"pageSize":0},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Too small: expected number to be >=1\n  → at pageSize","upstream":[]}
+PASS refused: pageSize 0
+>> pageSize 101 {"args":{"pageSize":101},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Too big: expected number to be <=100\n  → at pageSize","upstream":[]}
+PASS refused: pageSize 101
+>> pageSize 1.5 {"args":{"pageSize":1.5},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Invalid input: expected int, received number\n  → at pageSize","upstream":[]}
+PASS refused: pageSize 1.5
+>> empty pageToken {"args":{"pageToken":""},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Too small: expected string to have >=1 characters\n  → at pageToken","upstream":[]}
+PASS refused: empty pageToken
+>> unknown top-level field {"args":{"taskListId":"L-a"},"isError":true,"text":"Error: Invalid arguments for list_tasks:\n✖ Unrecognized key: \"taskListId\"","upstream":[]}
+PASS refused: unknown top-level field
+PASS accepted: pageSize 1
+PASS accepted: pageSize 100
+
+## 5. Continuations are bound to the request that issued them
+>> first page {"args":{"pageSize":2},"result":{"tasks":[{"id":"a7","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":false,"deleted":false,"scheduledDate":"2026-12-11","deadlineDate":"2026-12-20"},{"id":"a8","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":false,"deleted":false}],"nextPageToken":"<token>"},"upstream":[{"method":"tasklists.list","params":{"maxResults":1000}},{"method":"tasklists.list","params":{"maxResults":1000,"pageToken":"p:2"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-a"}}]}
+   token decodes to {"query":"Ed5eahkSmgCmOMkhIyO9LF23F8SeiRjwpuNqYxXQMOQ","position":{"list":"L-k","skip":0}}
+>> changed state {"args":{"pageSize":2,"filter":{"state":"ALL"},"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: changed state
+>> added includeDeleted {"args":{"pageSize":2,"filter":{"includeDeleted":true},"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: added includeDeleted
+>> narrowed to one list {"args":{"pageSize":2,"filter":{"taskListId":"L-a"},"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: narrowed to one list
+>> added a window {"args":{"pageSize":2,"filter":{"timeFilter":{"property":"SCHEDULED_TIME"}},"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: added a window
+>> changed pageSize {"args":{"pageSize":3,"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: changed pageSize
+>> omitted pageSize {"args":{"pageToken":"<token>"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: omitted pageSize
+>> not base64 JSON {"args":{"pageSize":2,"pageToken":"not a token"},"isError":true,"text":"Error: pageToken is not a nextPageToken from list_tasks.","upstream":[]}
+PASS refused: not base64 JSON
+>> a bare REST page token {"args":{"pageSize":2,"pageToken":"p:3"},"isError":true,"text":"Error: pageToken is not a nextPageToken from list_tasks.","upstream":[]}
+PASS refused: a bare REST page token
+>> JSON of the wrong shape {"args":{"pageSize":2,"pageToken":"eyJsaXN0IjoiTC1hIiwic2tpcCI6MH0"},"isError":true,"text":"Error: pageToken is not a nextPageToken from list_tasks.","upstream":[]}
+PASS refused: JSON of the wrong shape
+>> an extra key in the position {"args":{"pageSize":2,"pageToken":"eyJxdWVyeSI6IkVkNWVhaGtTbWdDbU9Na2hJeU85TEYyM0Y4U2VpUmp3cHVOcVl4WFFNT1EiLCJwb3NpdGlvbiI6eyJsaXN0IjoiTC1rIiwic2tpcCI6MCwiYWNjb3VudCI6InByb29mLWIifX0"},"isError":true,"text":"Error: pageToken is not a nextPageToken from list_tasks.","upstream":[]}
+PASS refused: an extra key in the position
+>> a made-up request hash {"args":{"pageSize":2,"pageToken":"eyJxdWVyeSI6IkFBQUEiLCJwb3NpdGlvbiI6eyJsaXN0IjoiTC1rIiwic2tpcCI6MH19"},"isError":true,"text":"Error: pageToken was issued for a different filter or pageSize. Repeat the original request, or omit pageToken to start over.","upstream":[]}
+PASS refused: a made-up request hash
+PASS accepted: the same request with its defaults spelled out ["L-k/k1","L-k/k2"]
+
+## 6. A continuation from account A presented to account B
+>> every list {"args":{"pageSize":2,"pageToken":"<token from A>"},"isError":true,"text":"Error: pageToken points at a task list this account does not have. Omit pageToken to start over.","upstream":[{"method":"tasklists.list","params":{"maxResults":1000}}]}
+PASS refused across accounts (every list) before any tasks.list ["tasklists.list"]
+>> default list {"args":{"pageSize":2,"filter":{"taskListId":"~default"},"pageToken":"<token from A>"},"isError":true,"text":"Error: pageToken points at a task list this account does not have. Omit pageToken to start over.","upstream":[{"method":"tasklists.get","params":{"tasklist":"@default"}}]}
+PASS refused across accounts (default list) before any tasks.list ["tasklists.get"]
+>> list named by ID {"args":{"pageSize":2,"filter":{"taskListId":"L-k"},"pageToken":"<token from A>"},"isError":true,"text":"Error: Task list not found.","upstream":[{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-k"}}]}
+PASS list named by ID: not refused locally; the request reaches REST, and the fake refuses the unknown list ["tasks.list"]
+PASS account B still reads its own rows ["L-b1/x1","L-b1/x2"]
+
+## 7. Data that changes between pages
+PASS page 1 stops inside a REST page ["L-k/k1","L-k/k2"]
+>> the last returned row was removed {"args":{"pageSize":2,"filter":{"taskListId":"L-k"},"pageToken":"<token>"},"isError":true,"text":"Error: Tasks changed since pageToken was issued. Omit pageToken to start over.","upstream":[{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":false,"showHidden":false,"showDeleted":false,"tasklist":"L-k"}}]}
+PASS refused: the row before the resume point is gone
+PASS refused: a row was inserted before the resume point "Error: Tasks changed since pageToken was issued. Omit pageToken to start over."
+PASS accepted: unchanged data resumes at the next row ["L-k/k3","L-k/k4"]
+PASS a cross-list page ends inside L-k ["L-a/a7","L-a/a8","L-k/k1"]
+>> the list was deleted {"args":{"pageSize":3,"pageToken":"<token>"},"isError":true,"text":"Error: pageToken points at a task list this account does not have. Omit pageToken to start over.","upstream":[{"method":"tasklists.list","params":{"maxResults":1000}},{"method":"tasklists.list","params":{"maxResults":1000,"pageToken":"p:2"}}]}
+PASS refused: the list under the continuation was deleted
+
+## 8. Upstream failures fail the whole call
+PASS list_tasks fails whole when {"method":"tasklists.list"} fails {"text":"Error: Injected upstream failure in tasklists.list","upstreamCalls":1}
+PASS list_tasks fails whole when {"method":"tasklists.list","pageToken":"p:2"} fails {"text":"Error: Injected upstream failure in tasklists.list","upstreamCalls":2}
+PASS list_tasks fails whole when {"method":"tasks.list","tasklist":"L-m"} fails {"text":"Error: Injected upstream failure in tasks.list","upstreamCalls":6}
+PASS list_tasks fails whole when {"method":"tasks.list","tasklist":"L-a","pageToken":"p:3"} fails {"text":"Error: Injected upstream failure in tasks.list","upstreamCalls":4}
+PASS list_tasks fails whole when {"method":"tasklists.get"} fails {"text":"Error: Injected upstream failure in tasklists.get","upstreamCalls":1}
+PASS get_task fails whole when {"method":"tasklists.list"} fails {"text":"Error: Injected upstream failure in tasklists.list","upstreamCalls":1}
+PASS get_task fails whole when {"method":"tasks.list","tasklist":"L-a","pageToken":"p:6"} fails {"text":"Error: Injected upstream failure in tasks.list","upstreamCalls":5}
+PASS get_task fails whole when {"method":"tasks.list","tasklist":"L-m"} fails {"text":"Error: Injected upstream failure in tasks.list","upstreamCalls":9}
+PASS get_task fails whole when {"method":"tasks.list","tasklist":"L-z"} fails {"text":"Error: Injected upstream failure in tasks.list","upstreamCalls":13}
+PASS get_task fails whole when {"method":"tasks.get"} fails {"text":"Error: Injected upstream failure in tasks.get","upstreamCalls":14}
+
+## 9. get_task
+>> an open task in the third list by ID order {"args":{"taskId":"m1"},"result":{"id":"m1","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false},"upstream":[{"method":"tasklists.list","params":{"maxResults":1000}},{"method":"tasklists.list","params":{"maxResults":1000,"pageToken":"p:2"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-a"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-a","pageToken":"p:3"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-a","pageToken":"p:6"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-k"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-k","pageToken":"p:3"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-k","pageToken":"p:6"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-m"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-m","pageToken":"p:3"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-m","pageToken":"p:6"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-m","pageToken":"p:9"}},{"method":"tasks.list","params":{"maxResults":100,"showAssigned":true,"showCompleted":true,"showHidden":true,"showDeleted":true,"tasklist":"L-z"}},{"method":"tasks.get","params":{"tasklist":"L-m","task":"m1"}}]}
+PASS scan asks every list for every record, in ID order, every page ["L-a","L-a@p:3","L-a@p:6","L-k","L-k@p:3","L-k@p:6","L-m","L-m@p:3","L-m@p:6","L-m@p:9","L-z"]
+PASS then one tasks.get on the holding list {"id":"m1","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false}
+>> completed and hidden, on the second REST page {"args":{"taskId":"a6"},"result":{"id":"a6","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":true,"deleted":false},"upstream":"14 calls"}
+PASS found: a6, completed and hidden, on the second REST page {"id":"a6","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":true,"deleted":false}
+>> deleted {"args":{"taskId":"m7"},"result":{"id":"m7","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":true},"upstream":"14 calls"}
+PASS found: m7, deleted {"id":"m7","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":true}
+>> completed, hidden, and deleted {"args":{"taskId":"m8"},"result":{"id":"m8","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":true,"deleted":true},"upstream":"14 calls"}
+PASS found: m8, completed, hidden, and deleted {"id":"m8","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":true,"deleted":true}
+>> assigned {"args":{"taskId":"m9"},"result":{"id":"m9","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false,"scheduledDate":"2026-12-11","assignmentInfo":{"surfaceType":"DOCUMENT"}},"upstream":"14 calls"}
+PASS found: m9, assigned {"id":"m9","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false,"scheduledDate":"2026-12-11","assignmentInfo":{"surfaceType":"DOCUMENT"}}
+>> a subtask with its opaque position {"args":{"taskId":"m10"},"result":{"id":"m10","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false,"parentTaskId":"m2","position":"00000000000000000001"},"upstream":"14 calls"}
+PASS found: m10, a subtask with its opaque position {"id":"m10","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-m","completed":false,"deleted":false,"parentTaskId":"m2","position":"00000000000000000001"}
+>> scheduled with a deadline {"args":{"taskId":"a7"},"result":{"id":"a7","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":false,"deleted":false,"scheduledDate":"2026-12-11","deadlineDate":"2026-12-20"},"upstream":"14 calls"}
+PASS found: a7, scheduled with a deadline {"id":"a7","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-a","completed":false,"deleted":false,"scheduledDate":"2026-12-11","deadlineDate":"2026-12-20"}
+PASS before the move, k2 is in L-k {"id":"k2","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-k","completed":false,"deleted":false}
+>> after k2 moved to L-z {"args":{"taskId":"k2"},"result":{"id":"k2","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-z","completed":false,"deleted":false},"upstream":"14 calls"}
+PASS moved ID: found in the list that holds it now {"id":"k2","lastModified":"2026-12-01T00:00:00.000Z","taskListId":"L-z","completed":false,"deleted":false}
+>> k2 exists in two lists {"args":{"taskId":"k2"},"isError":true,"text":"Error: Task ID k2 matched 2 records; refusing to guess which one is meant.","upstream":"13 calls"}
+PASS ambiguous ID: refused, and nothing is read "Error: Task ID k2 matched 2 records; refusing to guess which one is meant."
+>> an ID no list holds {"args":{"taskId":"nope"},"isError":true,"text":"Error: No task has the ID nope in any task list.","upstream":"13 calls"}
+PASS missing ID: refused after a full scan, and nothing is read "Error: No task has the ID nope in any task list."
+PASS refused with no upstream call: blank taskId "Error: Invalid arguments for get_task:\n✖ Invalid string: must match pattern /\\S/\n  → at taskId"
+PASS refused with no upstream call: missing taskId "Error: Invalid arguments for get_task:\n✖ Invalid input: expected string, received undefined\n  → at taskId"
+PASS refused with no upstream call: an extra field "Error: Invalid arguments for get_task:\n✖ Unrecognized key: \"taskListId\""
+
+assertions: 76 passed, 0 failed
+exit 0
+
+Reproduction script (.proof-reads.mjs in the repository root, after bun run build)
+// Drives the built Tasks server (dist/tasks/index.js) over stdio with the MCP
+// SDK client. Google is replaced by a fake REST account that, unlike the unit
+// tests' stub, honors the tasks.list query parameters as the REST reference
+// words them (show* defaults, date bounds, page size), so a request that asks
+// REST for too little loses rows here. Expected results come from an oracle in
+// this file that reads the raw fixture and shares no code with src/tasks.
+//
+// Run from the repository root after `bun run build`:
+//   node .proof-reads.mjs
+import { appendFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const env = process.env;
+
+// ---------------------------------------------------------------- the server
+if (env.PROOF_ROLE === 'server') {
+  const { service } = await import('./dist/tasks/service.js');
+  const state = () => JSON.parse(readFileSync(env.PROOF_STATE, 'utf8'));
+  const inclusive = env.PROOF_BOUNDS !== 'exclusive';
+  const atLeast = (a, b) => (inclusive ? a >= b : a > b);
+  const atMost = (a, b) => (inclusive ? a <= b : a < b);
+  const refuse = (message, code) => Object.assign(new Error(message), { code });
+  const answer = (method, params) => {
+    appendFileSync(env.PROOF_CALLS, `${JSON.stringify({ method, params })}\n`);
+    const fail = state().failOn;
+    if (!fail || fail.method !== method) return;
+    if (fail.tasklist !== undefined && fail.tasklist !== params.tasklist) return;
+    if (fail.pageToken !== undefined && fail.pageToken !== (params.pageToken ?? null)) return;
+    throw refuse(`Injected upstream failure in ${method}`, 503);
+  };
+  const page = (rows, size, token) => {
+    const start = token ? Number(token.slice(2)) : 0;
+    const end = start + size;
+    return { items: rows.slice(start, end), ...(end < rows.length ? { nextPageToken: `p:${end}` } : {}) };
+  };
+  const within = (value, min, max) =>
+    (min === undefined || (value !== undefined && atLeast(Date.parse(value), Date.parse(min)))) &&
+    (max === undefined || (value !== undefined && atMost(Date.parse(value), Date.parse(max))));
+  const updated = '2026-12-01T00:00:00.000Z';
+  service.client = async () => ({
+    tasklists: {
+      get: async (params) => {
+        answer('tasklists.get', params);
+        const account = state();
+        const id = params.tasklist === '@default' ? account.defaultList : params.tasklist;
+        if (!account.lists.some(([list]) => list === id)) throw refuse('Task list not found.', 404);
+        return { data: { id, title: id, updated } };
+      },
+      list: async (params) => {
+        answer('tasklists.list', params);
+        const lists = state().lists.map(([id]) => ({ id, title: id, updated }));
+        const size = Math.min(params.maxResults ?? 1000, Number(env.PROOF_LIST_PAGE));
+        return { data: page(lists, size, params.pageToken) };
+      },
+    },
+    tasks: {
+      list: async (params) => {
+        answer('tasks.list', params);
+        const entry = state().lists.find(([id]) => id === params.tasklist);
+        if (!entry) throw refuse('Task list not found.', 404);
+        // Defaults from https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/list
+        const { showCompleted = true, showDeleted = false, showHidden = false, showAssigned = false } = params;
+        const rows = entry[1].filter(
+          (task) =>
+            (showCompleted || task.status !== 'completed') &&
+            (showHidden || !task.hidden) &&
+            (showDeleted || !task.deleted) &&
+            (showAssigned || !task.assignmentInfo) &&
+            within(task.due, params.dueMin, params.dueMax) &&
+            within(task.completed, params.completedMin, params.completedMax),
+        );
+        const size = Math.min(params.maxResults ?? 20, Number(env.PROOF_TASK_PAGE));
+        return { data: page(rows, size, params.pageToken) };
+      },
+      get: async (params) => {
+        answer('tasks.get', params);
+        const entry = state().lists.find(([id]) => id === params.tasklist);
+        const task = entry?.[1].find(({ id }) => id === params.task);
+        if (!task) throw refuse('Task not found.', 404);
+        return { data: task };
+      },
+    },
+  });
+  await import('./dist/tasks/index.js');
+} else {
+  // -------------------------------------------------------------- the driver
+  const { Client } = await import('@modelcontextprotocol/sdk/client/index.js');
+  const { StdioClientTransport } = await import('@modelcontextprotocol/sdk/client/stdio.js');
+
+  const updated = '2026-12-01T00:00:00.000Z';
+  const open = (id, extra = {}) => ({ id, updated, status: 'needsAction', ...extra });
+  const done = (id, completed, extra = {}) => ({ id, updated, status: 'completed', completed, hidden: true, ...extra });
+  const due = (day) => ({ due: `${day}T00:00:00.000Z` });
+
+  // Account A. REST returns the lists in this order, which is not ID order;
+  // L-z is empty and L-m is the default list.
+  const accountA = () => ({
+    defaultList: 'L-m',
+    failOn: null,
+    lists: [
+      ['L-m', [
+        open('m1'),
+        open('m2', due('2026-12-10')),
+        open('m3', due('2026-12-11')),
+        open('m4', due('2026-12-12')),
+        done('m5', '2026-12-10T23:59:59.999Z'),
+        done('m6', '2026-12-11T00:00:00.000Z', { hidden: false }),
+        open('m7', { deleted: true }),
+        done('m8', '2026-12-11T12:00:00.000Z', { deleted: true }),
+        open('m9', { ...due('2026-12-11'), assignmentInfo: { surfaceType: 'DOCUMENT' } }),
+        open('m10', { parent: 'm2', position: '00000000000000000001' }),
+      ]],
+      ['L-a', [
+        done('a1', '2026-12-11T04:59:59.999Z'),
+        done('a2', '2026-12-11T05:00:00.000Z'),
+        done('a3', '2026-12-12T04:59:59.999Z'),
+        done('a4', '2026-12-12T05:00:00.000Z'),
+        done('a5', '2026-12-10T09:59:59.999Z'),
+        done('a6', '2026-12-10T10:00:00.000Z'),
+        open('a7', { ...due('2026-12-11'), deadline: { date: { year: 2026, month: 12, day: 20 } } }),
+        open('a8'),
+        done('a9', '2026-12-11T15:00:00.000Z', due('2026-12-11')),
+      ]],
+      ['L-z', []],
+      ['L-k', [
+        open('k1'),
+        open('k2'),
+        open('k3', due('2026-12-10')),
+        open('k4'),
+        open('k5', due('2026-12-12')),
+        open('k6'),
+        done('k7', '2026-12-11T10:00:00.000Z'),
+        done('k8', '2026-12-12T11:59:59.999Z'),
+        done('k9', '2026-12-12T12:00:00.000Z'),
+      ]],
+    ],
+  });
+  // Account B: a second account with its own lists and default.
+  const accountB = () => ({
+    defaultList: 'L-b2',
+    failOn: null,
+    lists: [['L-b1', [open('x1'), open('x2'), open('x3')]], ['L-b2', [open('y1'), open('y2')]]],
+  });
+
+  // The oracle: what list_tasks owes for a filter, from the raw fixture.
+  // Fixed offsets for 2026-12 (no daylight saving in effect in any of them).
+  const offsetHours = { UTC: 0, 'America/New_York': -5, 'Pacific/Kiritimati': 14, 'Etc/GMT+12': -12 };
+  const localDay = (instant, zone) =>
+    new Date(Date.parse(instant) + offsetHours[zone] * 3_600_000).toISOString().slice(0, 10);
+  function expected(account, filter = {}) {
+    const requested = filter.taskListId === '~default' || filter.taskListId === '@default' ? account.defaultList : filter.taskListId;
+    const ids = requested ? [requested] : account.lists.map(([id]) => id).sort((a, b) => (a < b ? -1 : 1));
+    const window = filter.timeFilter;
+    const state = filter.state ?? (window?.property === 'COMPLETED_TIME' ? 'COMPLETED' : 'UNCOMPLETED');
+    const rows = [];
+    for (const id of ids) {
+      for (const task of account.lists.find(([list]) => list === id)[1]) {
+        const completed = task.status === 'completed';
+        if (state === 'UNCOMPLETED' && completed) continue;
+        if (state === 'COMPLETED' && !completed) continue;
+        if (task.deleted && !filter.includeDeleted) continue;
+        if (window) {
+          const day = window.property === 'SCHEDULED_TIME'
+            ? task.due?.slice(0, 10)
+            : task.completed && localDay(task.completed, window.timeZone ?? 'UTC');
+          if (!day) continue;
+          if (window.startDate && day < window.startDate) continue;
+          if (window.endDate && day > window.endDate) continue;
+        }
+        rows.push(`${id}/${task.id}`);
+      }
+    }
+    return rows;
+  }
+
+  let passed = 0;
+  let failed = 0;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const check = (label, ok, detail) => {
+    if (ok) passed += 1;
+    else failed += 1;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${label}${detail === undefined ? '' : ` ${JSON.stringify(detail)}`}`);
+  };
+
+  const scratch = mkdtempSync(join(tmpdir(), 'proof-reads-'));
+  async function connect(label, account, options) {
+    const stateFile = join(scratch, `${label}.state.json`);
+    const callsFile = join(scratch, `${label}.calls.jsonl`);
+    const put = (next) => writeFileSync(stateFile, JSON.stringify(next));
+    put(account);
+    writeFileSync(callsFile, '');
+    const client = new Client({ name: 'proof', version: '1' });
+    await client.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [new URL(import.meta.url).pathname],
+        env: {
+          PATH: env.PATH,
+          PROOF_ROLE: 'server',
+          PROOF_STATE: stateFile,
+          PROOF_CALLS: callsFile,
+          PROOF_BOUNDS: options.bounds,
+          PROOF_TASK_PAGE: String(options.taskPage),
+          PROOF_LIST_PAGE: String(options.listPage),
+          GOOGLE_MCP_ACCOUNT: label,
+        },
+        stderr: 'inherit',
+      }),
+    );
+    const call = async (name, args) => {
+      writeFileSync(callsFile, '');
+      const response = await client.callTool({ name, arguments: args });
+      const upstream = readFileSync(callsFile, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+      const text = response.content?.[0]?.text ?? '';
+      return { response, upstream, error: response.isError ? text : undefined, data: response.structuredContent };
+    };
+    return { client, call, put };
+  }
+  const methods = (upstream) => upstream.map(({ method }) => method);
+  const rowIds = (data) => data.tasks.map((task) => `${task.taskListId}/${task.id}`);
+  const show = (label, args, result) =>
+    console.log(`>> ${label} ${JSON.stringify({ args, ...(result.error ? { isError: true, text: result.error } : { result: result.data }), upstream: result.upstream })}`);
+
+  /** Follow nextPageToken to the end. */
+  async function walk(server, filter, pageSize) {
+    const pages = [];
+    let pageToken;
+    let calls = 0;
+    do {
+      const args = { ...(filter ? { filter } : {}), pageSize, ...(pageToken ? { pageToken } : {}) };
+      const result = await server.call('list_tasks', args);
+      if (result.error) return { error: result.error, pages };
+      pages.push({ rows: rowIds(result.data), more: result.data.nextPageToken !== undefined });
+      pageToken = result.data.nextPageToken;
+      calls += result.upstream.length;
+    } while (pageToken);
+    return { pages, calls };
+  }
+
+  const scheduled = (bounds) => ({ timeFilter: { property: 'SCHEDULED_TIME', ...bounds } });
+  const completedIn = (bounds, timeZone) => ({ timeFilter: { property: 'COMPLETED_TIME', ...bounds, ...(timeZone ? { timeZone } : {}) } });
+  const oneDay = { startDate: '2026-12-11', endDate: '2026-12-11' };
+  const filters = [
+    undefined,
+    { state: 'COMPLETED' },
+    { state: 'ALL' },
+    { includeDeleted: true },
+    { state: 'ALL', includeDeleted: true },
+    { taskListId: 'L-a', state: 'ALL' },
+    { taskListId: 'L-z' },
+    { taskListId: '~default' },
+    { taskListId: '@default', state: 'ALL', includeDeleted: true },
+    scheduled(oneDay),
+    scheduled({ startDate: '2026-12-10', endDate: '2026-12-12' }),
+    scheduled({ startDate: '2026-12-11' }),
+    scheduled({ endDate: '2026-12-11' }),
+    scheduled({}),
+    { state: 'ALL', ...scheduled(oneDay) },
+    completedIn(oneDay),
+    completedIn(oneDay, 'America/New_York'),
+    completedIn(oneDay, 'Pacific/Kiritimati'),
+    completedIn({ startDate: '2026-12-10', endDate: '2026-12-10' }, 'Pacific/Kiritimati'),
+    completedIn(oneDay, 'Etc/GMT+12'),
+    completedIn({ startDate: '2026-12-12', endDate: '2026-12-12' }, 'Etc/GMT+12'),
+    completedIn({ endDate: '2026-12-10' }, 'America/New_York'),
+    completedIn({ startDate: '2026-12-12' }),
+    completedIn({}),
+    { state: 'ALL', ...completedIn(oneDay, 'America/New_York') },
+    { state: 'COMPLETED', includeDeleted: true, ...completedIn(oneDay) },
+  ];
+  const pageSizes = [1, 2, 3, 4, 5, 7, 10, 28, 100];
+  const configs = [
+    { bounds: 'inclusive', taskPage: 3, listPage: 2 },
+    { bounds: 'exclusive', taskPage: 4, listPage: 1 },
+    { bounds: 'inclusive', taskPage: 100, listPage: 1000 },
+    { bounds: 'exclusive', taskPage: 100, listPage: 1000 },
+  ];
+
+  console.log(`node ${process.version}; fixture: account A has ${accountA().lists.length} lists and ${accountA().lists.reduce((n, [, t]) => n + t.length, 0)} tasks`);
+
+  // ---- 1. tools/list
+  const a = await connect('proof-a', accountA(), configs[0]);
+  const b = await connect('proof-b', accountB(), configs[0]);
+  const { tools } = await a.client.listTools();
+  console.log('\n## 1. tools/list');
+  check('tools/list names', same(tools.map((t) => t.name), ['list_task_lists', 'create_task_list', 'update_task_list', 'list_tasks', 'get_task']), tools.map((t) => t.name));
+  for (const name of ['list_tasks', 'get_task']) {
+    const tool = tools.find((t) => t.name === name);
+    console.log(`>> tools/list ${JSON.stringify(tool)}`);
+    check(`${name} hints`, same(tool.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }), tool.annotations);
+    check(`${name} source`, tool._meta['com.simiancraft.google-mcp/source'] === `https://developers.google.com/workspace/tasks/reference/mcp/tools_list/${name}`);
+    check(`${name} schemas are strict`, tool.inputSchema.additionalProperties === false && tool.outputSchema.additionalProperties === false);
+  }
+
+  // ---- 2. walks
+  console.log('\n## 2. Paging walks against the oracle (flat pages equal the expected rows, in order; no row twice; every page that returns a token is full)');
+  let walks = 0;
+  let emptyFinal = 0;
+  let upstreamCalls = 0;
+  for (const [index, config] of configs.entries()) {
+    const server = index === 0 ? a : await connect(`proof-a${index}`, accountA(), config);
+    const badWalks = [];
+    for (const filter of filters) {
+      const want = expected(accountA(), filter);
+      const perSize = [];
+      for (const pageSize of pageSizes) {
+        const { pages, error, calls } = await walk(server, filter, pageSize);
+        const flat = (pages ?? []).flatMap((p) => p.rows);
+        const full = (pages ?? []).every((p) => !p.more || p.rows.length === pageSize);
+        const capped = (pages ?? []).every((p) => p.rows.length <= pageSize);
+        const ok = !error && same(flat, want) && new Set(flat).size === flat.length && full && capped;
+        walks += 1;
+        upstreamCalls += calls ?? 0;
+        if (pages?.length > 1 && pages.at(-1).rows.length === 0) emptyFinal += 1;
+        if (!ok) badWalks.push({ config, filter, pageSize, error, flat, want });
+        perSize.push(`${pageSize}:${pages?.length ?? 'x'}`);
+      }
+      if (index === 0) console.log(`   filter=${JSON.stringify(filter ?? {})} expect=${JSON.stringify(want)} pages(pageSize:count)=${perSize.join(' ')}`);
+    }
+    if (index !== 0) await server.client.close();
+    const missed = [...new Set(badWalks.map((bad) => JSON.stringify({ filter: bad.filter, missing: bad.want.filter((row) => !bad.flat.includes(row)), extra: bad.flat.filter((row) => !bad.want.includes(row)), error: bad.error })))].map((line) => JSON.parse(line));
+    check(`walks under ${JSON.stringify(config)}: ${filters.length} filters x ${pageSizes.length} page sizes, ${badWalks.length} wrong`, badWalks.length === 0, badWalks.length === 0 ? undefined : missed);
+  }
+  console.log(`   ${walks} walks, ${upstreamCalls} upstream calls, ${emptyFinal} walks ended on an empty final page`);
+
+  // ---- 3. request shape
+  console.log('\n## 3. What list_tasks asks REST for');
+  const flags = (extra) => ({ maxResults: 100, showAssigned: true, showCompleted: false, showHidden: false, showDeleted: false, ...extra });
+  let r = await a.call('list_tasks', { filter: { taskListId: 'L-k' }, pageSize: 100 });
+  show('open tasks of one list', { filter: { taskListId: 'L-k' }, pageSize: 100 }, r);
+  check('one list by ID: no list enumeration, default flags', same(r.upstream, [{ method: 'tasks.list', params: flags({ tasklist: 'L-k' }) }, { method: 'tasks.list', params: flags({ tasklist: 'L-k', pageToken: 'p:3' }) }]));
+  r = await a.call('list_tasks', { filter: { taskListId: '~default' }, pageSize: 2 });
+  show('default list', { filter: { taskListId: '~default' }, pageSize: 2 }, r);
+  check('~default resolves through tasklists.get(@default) to the actual ID', same(r.upstream[0], { method: 'tasklists.get', params: { tasklist: '@default' } }) && r.data.tasks.every((t) => t.taskListId === 'L-m'));
+  r = await a.call('list_tasks', { filter: completedIn(oneDay, 'America/New_York'), pageSize: 100 });
+  check('COMPLETED_TIME window: hidden and completed requested, bounds widened', same(r.upstream.find((c) => c.method === 'tasks.list').params, { maxResults: 100, showAssigned: true, showCompleted: true, showHidden: true, showDeleted: false, completedMin: '2026-12-10T09:00:00.000Z', completedMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' }), r.upstream.find((c) => c.method === 'tasks.list').params);
+  // a1 (04:59:59.999Z on the 11th) and a4 (05:00:00.000Z on the 12th) sit one millisecond outside; a2 and a3 are the first and last instants inside.
+  check('New York day 2026-12-11 is 2026-12-11T05:00:00.000Z through 2026-12-12T04:59:59.999Z, both ends included', same(rowIds(r.data), ['L-a/a2', 'L-a/a3', 'L-a/a9', 'L-k/k7']) && same(rowIds(r.data), expected(accountA(), completedIn(oneDay, 'America/New_York'))), rowIds(r.data));
+  r = await a.call('list_tasks', { filter: scheduled(oneDay), pageSize: 100 });
+  check('SCHEDULED_TIME window sends dueMin and dueMax only', same(r.upstream.find((c) => c.method === 'tasks.list').params, flags({ dueMin: '2026-12-10T09:00:00.000Z', dueMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' })), r.upstream.find((c) => c.method === 'tasks.list').params);
+
+  // ---- 4. refusals before any upstream call
+  console.log('\n## 4. Requests refused with no upstream call');
+  const refusedCold = [
+    ['starred true', { filter: { starred: true } }],
+    ['starred false', { filter: { starred: false } }],
+    ['STATE_UNSPECIFIED', { filter: { state: 'STATE_UNSPECIFIED' } }],
+    ['UNCOMPLETED with COMPLETED_TIME', { filter: { state: 'UNCOMPLETED', timeFilter: { property: 'COMPLETED_TIME' } } }],
+    ['unknown time zone', { filter: completedIn(oneDay, 'Nowhere/Land') }],
+    ['impossible date', { filter: scheduled({ startDate: '2026-02-30' }) }],
+    ['pageSize 0', { pageSize: 0 }],
+    ['pageSize 101', { pageSize: 101 }],
+    ['pageSize 1.5', { pageSize: 1.5 }],
+    ['empty pageToken', { pageToken: '' }],
+    ['unknown top-level field', { taskListId: 'L-a' }],
+  ];
+  for (const [label, args] of refusedCold) {
+    r = await a.call('list_tasks', args);
+    show(label, args, r);
+    check(`refused: ${label}`, r.error !== undefined && r.upstream.length === 0 && r.data === undefined);
+  }
+  for (const pageSize of [1, 100]) {
+    r = await a.call('list_tasks', { pageSize });
+    check(`accepted: pageSize ${pageSize}`, r.error === undefined && r.data.tasks.length === Math.min(pageSize, expected(accountA()).length));
+  }
+
+  // ---- 5. continuation binding
+  console.log('\n## 5. Continuations are bound to the request that issued them');
+  const first = await a.call('list_tasks', { pageSize: 2 });
+  const token = first.data.nextPageToken;
+  show('first page', { pageSize: 2 }, { ...first, data: { ...first.data, nextPageToken: '<token>' } });
+  console.log(`   token decodes to ${Buffer.from(token, 'base64url').toString()}`);
+  const forged = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const decoded = JSON.parse(Buffer.from(token, 'base64url').toString());
+  const replays = [
+    ['changed state', { pageSize: 2, filter: { state: 'ALL' }, pageToken: token }],
+    ['added includeDeleted', { pageSize: 2, filter: { includeDeleted: true }, pageToken: token }],
+    ['narrowed to one list', { pageSize: 2, filter: { taskListId: 'L-a' }, pageToken: token }],
+    ['added a window', { pageSize: 2, filter: scheduled({}), pageToken: token }],
+    ['changed pageSize', { pageSize: 3, pageToken: token }],
+    ['omitted pageSize', { pageToken: token }],
+    ['not base64 JSON', { pageSize: 2, pageToken: 'not a token' }],
+    ['a bare REST page token', { pageSize: 2, pageToken: 'p:3' }],
+    ['JSON of the wrong shape', { pageSize: 2, pageToken: forged({ list: 'L-a', skip: 0 }) }],
+    ['an extra key in the position', { pageSize: 2, pageToken: forged({ ...decoded, position: { ...decoded.position, account: 'proof-b' } }) }],
+    ['a made-up request hash', { pageSize: 2, pageToken: forged({ ...decoded, query: 'AAAA' }) }],
+  ];
+  for (const [label, args] of replays) {
+    r = await a.call('list_tasks', args);
+    show(label, { ...args, pageToken: args.pageToken === token ? '<token>' : args.pageToken }, r);
+    check(`refused: ${label}`, r.error !== undefined && r.upstream.length === 0);
+  }
+  r = await a.call('list_tasks', { pageSize: 2, filter: { state: 'UNCOMPLETED', includeDeleted: false }, pageToken: token });
+  check('accepted: the same request with its defaults spelled out', r.error === undefined && same(rowIds(r.data), expected(accountA()).slice(2, 4)), r.error ?? rowIds(r.data));
+
+  // ---- 6. another account
+  console.log('\n## 6. A continuation from account A presented to account B');
+  r = await b.call('list_tasks', { pageSize: 2, pageToken: token });
+  show('every list', { pageSize: 2, pageToken: '<token from A>' }, r);
+  check('refused across accounts (every list) before any tasks.list', r.error?.includes('does not have') && !methods(r.upstream).includes('tasks.list'), methods(r.upstream));
+  const byDefault = { pageSize: 2, filter: { taskListId: '~default' } };
+  const fromDefault = await a.call('list_tasks', byDefault);
+  r = await b.call('list_tasks', { ...byDefault, pageToken: fromDefault.data.nextPageToken });
+  show('default list', { ...byDefault, pageToken: '<token from A>' }, r);
+  check('refused across accounts (default list) before any tasks.list', r.error?.includes('does not have') && same(methods(r.upstream), ['tasklists.get']), methods(r.upstream));
+  const byId = { pageSize: 2, filter: { taskListId: 'L-k' } };
+  const fromId = await a.call('list_tasks', byId);
+  r = await b.call('list_tasks', { ...byId, pageToken: fromId.data.nextPageToken });
+  show('list named by ID', { ...byId, pageToken: '<token from A>' }, r);
+  check('list named by ID: not refused locally; the request reaches REST, and the fake refuses the unknown list', r.error !== undefined && same(methods(r.upstream), ['tasks.list']) && r.data === undefined, methods(r.upstream));
+  r = await b.call('list_tasks', { pageSize: 2 });
+  check('account B still reads its own rows', same(rowIds(r.data), ['L-b1/x1', 'L-b1/x2']), rowIds(r.data));
+
+  // ---- 7. data changed between pages
+  console.log('\n## 7. Data that changes between pages');
+  const without = (account, list, id) => ({ ...account, lists: account.lists.map(([l, tasks]) => [l, l === list ? tasks.filter((t) => t.id !== id) : tasks]) });
+  const mid = await a.call('list_tasks', byId); // k1, k2 of a 3-row REST page
+  check('page 1 stops inside a REST page', same(rowIds(mid.data), ['L-k/k1', 'L-k/k2']) && mid.data.nextPageToken !== undefined, rowIds(mid.data));
+  a.put(without(accountA(), 'L-k', 'k2'));
+  r = await a.call('list_tasks', { ...byId, pageToken: mid.data.nextPageToken });
+  show('the last returned row was removed', { ...byId, pageToken: '<token>' }, r);
+  check('refused: the row before the resume point is gone', r.error?.includes('Tasks changed') && r.data === undefined);
+  a.put({ ...accountA(), lists: accountA().lists.map(([l, tasks]) => [l, l === 'L-k' ? [open('k0'), ...tasks] : tasks]) });
+  r = await a.call('list_tasks', { ...byId, pageToken: mid.data.nextPageToken });
+  check('refused: a row was inserted before the resume point', r.error?.includes('Tasks changed') && r.data === undefined, r.error);
+  a.put(accountA());
+  r = await a.call('list_tasks', { ...byId, pageToken: mid.data.nextPageToken });
+  check('accepted: unchanged data resumes at the next row', same(rowIds(r.data), ['L-k/k3', 'L-k/k4']), r.error ?? rowIds(r.data));
+  const inK = await a.call('list_tasks', { pageSize: 3 }); // L-a has 2 open rows, then L-k
+  check('a cross-list page ends inside L-k', same(rowIds(inK.data), ['L-a/a7', 'L-a/a8', 'L-k/k1']), rowIds(inK.data));
+  a.put({ ...accountA(), lists: accountA().lists.filter(([l]) => l !== 'L-k') });
+  r = await a.call('list_tasks', { pageSize: 3, pageToken: inK.data.nextPageToken });
+  show('the list was deleted', { pageSize: 3, pageToken: '<token>' }, r);
+  check('refused: the list under the continuation was deleted', r.error?.includes('does not have') && !methods(r.upstream).includes('tasks.list'));
+  a.put(accountA());
+
+  // ---- 8. partial upstream failures
+  console.log('\n## 8. Upstream failures fail the whole call');
+  const failures = [
+    ['list_tasks', {}, { method: 'tasklists.list' }],
+    ['list_tasks', {}, { method: 'tasklists.list', pageToken: 'p:2' }],
+    ['list_tasks', {}, { method: 'tasks.list', tasklist: 'L-m' }],
+    ['list_tasks', { filter: { state: 'ALL' } }, { method: 'tasks.list', tasklist: 'L-a', pageToken: 'p:3' }],
+    ['list_tasks', { filter: { taskListId: '~default' } }, { method: 'tasklists.get' }],
+    ['get_task', { taskId: 'k2' }, { method: 'tasklists.list' }],
+    ['get_task', { taskId: 'k2' }, { method: 'tasks.list', tasklist: 'L-a', pageToken: 'p:6' }],
+    ['get_task', { taskId: 'k2' }, { method: 'tasks.list', tasklist: 'L-m' }],
+    ['get_task', { taskId: 'k2' }, { method: 'tasks.list', tasklist: 'L-z' }],
+    ['get_task', { taskId: 'k2' }, { method: 'tasks.get' }],
+  ];
+  for (const [name, args, failOn] of failures) {
+    a.put({ ...accountA(), failOn });
+    r = await a.call(name, args);
+    const last = r.upstream.at(-1);
+    check(`${name} fails whole when ${JSON.stringify(failOn)} fails`, r.error?.includes('Injected upstream failure') && r.data === undefined && last.method === failOn.method && !(name === 'get_task' && failOn.method !== 'tasks.get' && methods(r.upstream).includes('tasks.get')), { text: r.error, upstreamCalls: r.upstream.length });
+  }
+  a.put(accountA());
+
+  // ---- 9. get_task
+  console.log('\n## 9. get_task');
+  const every = { maxResults: 100, showAssigned: true, showCompleted: true, showHidden: true, showDeleted: true };
+  r = await a.call('get_task', { taskId: 'm1' });
+  show('an open task in the third list by ID order', { taskId: 'm1' }, r);
+  const scan = r.upstream.filter((c) => c.method === 'tasks.list');
+  check('scan asks every list for every record, in ID order, every page', scan.every((c) => same({ ...c.params, tasklist: undefined, pageToken: undefined }, { ...every, tasklist: undefined, pageToken: undefined })) && same(scan.map((c) => `${c.params.tasklist}${c.params.pageToken ? `@${c.params.pageToken}` : ''}`), ['L-a', 'L-a@p:3', 'L-a@p:6', 'L-k', 'L-k@p:3', 'L-k@p:6', 'L-m', 'L-m@p:3', 'L-m@p:6', 'L-m@p:9', 'L-z']), scan.map((c) => `${c.params.tasklist}${c.params.pageToken ? `@${c.params.pageToken}` : ''}`));
+  check('then one tasks.get on the holding list', same(r.upstream.at(-1), { method: 'tasks.get', params: { tasklist: 'L-m', task: 'm1' } }) && same(r.data, { id: 'm1', lastModified: updated, taskListId: 'L-m', completed: false, deleted: false }), r.data);
+  const found = [
+    ['a6', { taskListId: 'L-a', completed: true, deleted: false }, 'completed and hidden, on the second REST page'],
+    ['m7', { taskListId: 'L-m', completed: false, deleted: true }, 'deleted'],
+    ['m8', { taskListId: 'L-m', completed: true, deleted: true }, 'completed, hidden, and deleted'],
+    ['m9', { taskListId: 'L-m', scheduledDate: '2026-12-11', assignmentInfo: { surfaceType: 'DOCUMENT' } }, 'assigned'],
+    ['m10', { taskListId: 'L-m', parentTaskId: 'm2', position: '00000000000000000001' }, 'a subtask with its opaque position'],
+    ['a7', { taskListId: 'L-a', scheduledDate: '2026-12-11', deadlineDate: '2026-12-20' }, 'scheduled with a deadline'],
+  ];
+  for (const [taskId, want, label] of found) {
+    r = await a.call('get_task', { taskId });
+    show(label, { taskId }, { ...r, upstream: `${r.upstream.length} calls` });
+    check(`found: ${taskId}, ${label}`, r.error === undefined && r.data.id === taskId && Object.entries(want).every(([k, v]) => same(r.data[k], v)), r.error ?? r.data);
+  }
+  const moved = accountA();
+  moved.lists = moved.lists.map(([l, tasks]) => [l, l === 'L-k' ? tasks.filter((t) => t.id !== 'k2') : l === 'L-z' ? [open('k2')] : tasks]);
+  r = await a.call('get_task', { taskId: 'k2' });
+  check('before the move, k2 is in L-k', r.data?.taskListId === 'L-k', r.data);
+  a.put(moved);
+  r = await a.call('get_task', { taskId: 'k2' });
+  show('after k2 moved to L-z', { taskId: 'k2' }, { ...r, upstream: `${r.upstream.length} calls` });
+  check('moved ID: found in the list that holds it now', r.data?.taskListId === 'L-z', r.error ?? r.data);
+  a.put({ ...accountA(), lists: accountA().lists.map(([l, tasks]) => [l, l === 'L-z' ? [open('k2')] : tasks]) });
+  r = await a.call('get_task', { taskId: 'k2' });
+  show('k2 exists in two lists', { taskId: 'k2' }, { ...r, upstream: `${r.upstream.length} calls` });
+  check('ambiguous ID: refused, and nothing is read', r.error?.includes('matched 2 records') && !methods(r.upstream).includes('tasks.get'), r.error);
+  a.put(accountA());
+  r = await a.call('get_task', { taskId: 'nope' });
+  show('an ID no list holds', { taskId: 'nope' }, { ...r, upstream: `${r.upstream.length} calls` });
+  check('missing ID: refused after a full scan, and nothing is read', r.error?.includes('No task has the ID nope') && r.upstream.filter((c) => c.method === 'tasks.list').length === 11 && !methods(r.upstream).includes('tasks.get'), r.error);
+  for (const [label, args] of [['blank taskId', { taskId: ' ' }], ['missing taskId', {}], ['an extra field', { taskId: 'm1', taskListId: 'L-m' }]]) {
+    r = await a.call('get_task', args);
+    check(`refused with no upstream call: ${label}`, r.error !== undefined && r.upstream.length === 0, r.error);
+  }
+
+  await a.client.close();
+  await b.client.close();
+  console.log(`\nassertions: ${passed} passed, ${failed} failed`);
+  process.exitCode = failed === 0 ? 0 : 1;
+}
+
+Diff against the script printed in the capture at d946b15 (diff old new)
+133a134,135
+>         done('k8', '2026-12-12T11:59:59.999Z'),
+>         done('k9', '2026-12-12T12:00:00.000Z'),
+146c148
+<   const offsetHours = { UTC: 0, 'America/New_York': -5, 'Pacific/Kiritimati': 14 };
+---
+>   const offsetHours = { UTC: 0, 'America/New_York': -5, 'Pacific/Kiritimati': 14, 'Etc/GMT+12': -12 };
+261a264,265
+>     completedIn(oneDay, 'Etc/GMT+12'),
+>     completedIn({ startDate: '2026-12-12', endDate: '2026-12-12' }, 'Etc/GMT+12'),
+268c272
+<   const pageSizes = [1, 2, 3, 4, 5, 7, 10, 26, 100];
+---
+>   const pageSizes = [1, 2, 3, 4, 5, 7, 10, 28, 100];
+272a277
+>     { bounds: 'exclusive', taskPage: 100, listPage: 1000 },
+332c337
+<   check('COMPLETED_TIME window: hidden and completed requested, bounds widened', same(r.upstream.find((c) => c.method === 'tasks.list').params, { maxResults: 100, showAssigned: true, showCompleted: true, showHidden: true, showDeleted: false, completedMin: '2026-12-10T10:00:00.000Z', completedMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' }), r.upstream.find((c) => c.method === 'tasks.list').params);
+---
+>   check('COMPLETED_TIME window: hidden and completed requested, bounds widened', same(r.upstream.find((c) => c.method === 'tasks.list').params, { maxResults: 100, showAssigned: true, showCompleted: true, showHidden: true, showDeleted: false, completedMin: '2026-12-10T09:00:00.000Z', completedMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' }), r.upstream.find((c) => c.method === 'tasks.list').params);
+336c341
+<   check('SCHEDULED_TIME window sends dueMin and dueMax only', same(r.upstream.find((c) => c.method === 'tasks.list').params, flags({ dueMin: '2026-12-10T10:00:00.000Z', dueMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' })), r.upstream.find((c) => c.method === 'tasks.list').params);
+---
+>   check('SCHEDULED_TIME window sends dueMin and dueMax only', same(r.upstream.find((c) => c.method === 'tasks.list').params, flags({ dueMin: '2026-12-10T09:00:00.000Z', dueMax: '2026-12-12T12:00:00.000Z', tasklist: 'L-a' })), r.upstream.find((c) => c.method === 'tasks.list').params);
