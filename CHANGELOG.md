@@ -1,3 +1,9 @@
+## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume list_calendar_entries with syncToken ([20daf94](https://github.com/simiancraft/google-mcp-suite/commit/20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c))
+
 ## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
 
 ### Features
