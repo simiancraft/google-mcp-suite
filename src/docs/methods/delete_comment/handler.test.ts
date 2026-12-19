@@ -18,6 +18,19 @@ describe('delete_comment', () => {
     }
   });
 
+  it('returns only the receipt when Docs supplies an empty reply and no update state', async () => {
+    const docs = {
+      documents: {
+        batchUpdate: async () => ({
+          data: { replies: [{}], writeControl: { requiredRevisionId: 'rev-2' } },
+        }),
+      },
+    } as unknown as docs_v1.Docs;
+    const result = await handler(docs, { documentId: 'D1', commentId: 'c1' });
+    expect(result).toStrictEqual({ documentId: 'D1', revisionId: 'rev-2' });
+    expect(schema.output.parse(result)).toEqual(result);
+  });
+
   for (const commentUpdateState of ['ALL_SAVED', 'ALL_FAILED_UNKNOWN_REASON']) {
     it(`sends one thread deletion and returns ${commentUpdateState} without a reply`, async () => {
       const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
