@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "biome.json",
+    "bunfig.toml",
+    "knip.json",
+    "scripts/check-pack.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "9394eaabe12286d3b0f66e742244b5fa1fc93182",
+  "capture_method": "bash 00413-2026-12-19-hosted-ci-facts.sh 50552022670 9394eaabe12286d3b0f66e742244b5fa1fc93182",
+  "content_hash": "sha256:52eb2c37eed42c9e7bd0b3cbfe4ce84cc883c69ca007f56b779963d655a769a9"
+}

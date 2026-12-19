@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "reference",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/lib/rules.ts",
+    "src/sheets/methods/set_data_validation/"
+  ],
+  "capture_commit": "9394eaabe12286d3b0f66e742244b5fa1fc93182",
+  "capture_method": "node 00413-2026-12-19-reference-check.mjs <head-checkout>, built with bun run build",
+  "content_hash": "sha256:46055a02d4366289c5b637a369a0a6f69d5642c200967145b339fce7297a1d11"
+}

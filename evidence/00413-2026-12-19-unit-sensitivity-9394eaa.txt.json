@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/lib/rules.ts",
+    "src/sheets/lib/rules.test.ts",
+    "src/sheets/methods/set_data_validation/"
+  ],
+  "capture_commit": "9394eaabe12286d3b0f66e742244b5fa1fc93182",
+  "capture_method": "bash 00413-2026-12-19-unit-sensitivity.sh <head-checkout> <base-checkout at 7de21de1bf314a4f907f8015015ac18e64ced662>",
+  "content_hash": "sha256:69ee1201b6adfd3b51688337b2dfa0c9dc596ab11aa1d52050caab2e5856f5b7"
+}

@@ -1,0 +1,42 @@
+date: 2026-12-19T23:13:52.665Z
+
+===== https://sheets.googleapis.com/$discovery/rest?version=v4 =====
+id sheets:v4, revision 20261215, 397891 bytes
+DataValidationRule properties: condition, customUiMode, inputMessage, showCustomUi, strict
+BooleanCondition properties: allowMultipleSelections, type, values
+ConditionValue properties: dropdownStyle, relativeDate, userEnteredValue
+DropdownStyle properties: backgroundColorStyle, foregroundColorStyle
+ColorStyle properties: rgbColor, themeColor
+DataValidationRule.customUiMode: {"type":"string","enum":["CUSTOM_UI_MODE_UNSPECIFIED","ARROW","CHIP"],"description":"Optional. The custom UI mode to use for dropdowns. Will only be used if show_custom_ui is true.","enumDescriptions":["By default will render as dropdown arrows.","Arrow dropdown.","Chip dropdown."]}
+BooleanCondition.allowMultipleSelections: {"type":"boolean","description":"Optional. Whether multiple selections are allowed. Supported for data validation ONE_OF_LIST and ONE_OF_RANGE conditions with chip custom UI mode."}
+ConditionValue.dropdownStyle: {"$ref":"DropdownStyle","description":"Optional. The dropdown styling to use for the value. Supported for data validation ONE_OF_LIST condition."}
+DropdownStyle: {"properties":{"backgroundColorStyle":{"$ref":"ColorStyle","description":"Optional. Background color of the dropdown."},"foregroundColorStyle":{"$ref":"ColorStyle","description":"Optional. Text color of the dropdown."}},"description":"Styling for dropdowns.","id":"DropdownStyle","type":"object"}
+SetDataValidationRequest.rule: {"$ref":"DataValidationRule","description":"The data validation rule to set on each cell in the range, or empty to clear the data validation in the range."}
+
+===== reference pages: occurrences of each name in the served HTML =====
+https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/cells: HTTP 200, Last updated 2026-12-09 UTC
+  {"showCustomUi":2,"relativeDate":0,"customUiMode":0,"allowMultipleSelections":0,"dropdownStyle":0,"DropdownStyle":0}
+https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/other: HTTP 200, Last updated 2026-12-09 UTC
+  {"showCustomUi":0,"relativeDate":2,"customUiMode":0,"allowMultipleSelections":0,"dropdownStyle":0,"DropdownStyle":0}
+(showCustomUi on cells and relativeDate on other are controls: fields those pages do document.)
+
+===== head 9394eaabe12286d3b0f66e742244b5fa1fc93182: set_data_validation inputSchema.properties.rule against the discovery document =====
+ok   discovery revision is 20261215  "20261215"
+ok   rule: same property names as DataValidationRule  ["condition","customUiMode","inputMessage","showCustomUi","strict"]
+ok   rule.condition: same property names as BooleanCondition  ["allowMultipleSelections","type","values"]
+ok   rule.condition.values[]: same property names as ConditionValue  ["dropdownStyle","relativeDate","userEnteredValue"]
+ok   rule.condition.values[].dropdownStyle: same property names as DropdownStyle  ["backgroundColorStyle","foregroundColorStyle"]
+ok   dropdownStyle.backgroundColorStyle: discovery $ref is ColorStyle
+ok   dropdownStyle.backgroundColorStyle: same property names as ColorStyle  ["rgbColor","themeColor"]
+ok   dropdownStyle.foregroundColorStyle: discovery $ref is ColorStyle
+ok   dropdownStyle.foregroundColorStyle: same property names as ColorStyle  ["rgbColor","themeColor"]
+ok   ConditionValue.dropdownStyle: discovery $ref is DropdownStyle, served type is object
+ok   customUiMode: string in both
+ok   customUiMode: served enum is the discovery enum without CUSTOM_UI_MODE_UNSPECIFIED  ["ARROW","CHIP"]
+ok   allowMultipleSelections: boolean in both
+ok   the three fields are optional: none is in a served "required" list  {"rule":["condition"],"condition":["type"],"value":[]}
+ok   unknown keys are refused at every level the change touches (additionalProperties false)
+ok   reference pages do not carry the three fields (0 occurrences on both pages)
+ok   controls: the pages do carry showCustomUi (cells) and relativeDate (other)
+
+17 ok, 0 fail

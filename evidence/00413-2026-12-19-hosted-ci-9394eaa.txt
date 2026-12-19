@@ -1,0 +1,18 @@
+date: 2026-12-19T23:15:48Z
+run 50552022670: workflow CI, event pull_request, head_sha 9394eaabe12286d3b0f66e742244b5fa1fc93182, status completed, conclusion success, created 2026-12-19T23:09:53Z, https://github.com/simiancraft/google-mcp-suite/actions/runs/50552022670
+job 155983039162 "Lint, Typecheck, Build, Test": success; steps not successful: 
+job 155983039348 "Docker image (build and smoke test)": success; steps not successful: Container logs=skipped
+job 155983207823 "Release": skipped; steps not successful: 
+
+lines of the log of job 155983039162 (5028 lines), timestamps removed:
+HEAD is now at b1e22c6 Merge 9394eaabe12286d3b0f66e742244b5fa1fc93182 into 7de21de1bf314a4f907f8015015ac18e64ced662
+  bun-version: 1.5.0
+bun install v1.5.0 (9749a871a)
+bun test v1.5.0 (9749a871a)
+ 2624 pass
+ 0 fail
+Ran 2624 tests across 448 files. [6.68s]
+
+commit the job checked out: b1e22c62ec29eeeb0b82b613030b92fa44de0d2d, tree c44f95eb4c1fa3ddbe7c19ed65b5c56c2b8b5b19, parents 7de21de1bf314a4f907f8015015ac18e64ced662 9394eaabe12286d3b0f66e742244b5fa1fc93182
+pull request head:          9394eaabe12286d3b0f66e742244b5fa1fc93182, tree c44f95eb4c1fa3ddbe7c19ed65b5c56c2b8b5b19
+trees equal: the job tested the same files the head holds

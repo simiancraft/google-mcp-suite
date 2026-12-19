@@ -1,0 +1,34 @@
+base transcript: build 7de21de1bf314a4f907f8015015ac18e64ced662, 87 lines
+head transcript: build 9394eaabe12286d3b0f66e742244b5fa1fc93182, 87 lines
+
+===== rules that name none of the three fields: cells read back, base against head =====
+ok   read C after set (ONE_OF_LIST, no chip field): present in both transcripts
+ok   read C after set (ONE_OF_LIST, no chip field): the five cells are deep-equal at the base and at the head
+     base {"cell":"C2","dataValidation":{"condition":{"type":"ONE_OF_LIST","values":[{"userEnteredValue":"yes"},{"userEnteredValue":"no"}]},"strict":true,"showCustomUi":true,"customUiMode":"ARROW"}}
+     head {"cell":"C2","dataValidation":{"condition":{"type":"ONE_OF_LIST","values":[{"userEnteredValue":"yes"},{"userEnteredValue":"no"}]},"strict":true,"showCustomUi":true,"customUiMode":"ARROW"}}
+ok   read E after set (BOOLEAN): present in both transcripts
+ok   read E after set (BOOLEAN): the five cells are deep-equal at the base and at the head
+     base {"cell":"E2","dataValidation":{"condition":{"type":"BOOLEAN"}}}
+     head {"cell":"E2","dataValidation":{"condition":{"type":"BOOLEAN"}}}
+ok   read F after set (NUMBER_BETWEEN): present in both transcripts
+ok   read F after set (NUMBER_BETWEEN): the five cells are deep-equal at the base and at the head
+     base {"cell":"F2","dataValidation":{"condition":{"type":"NUMBER_BETWEEN","values":[{"userEnteredValue":"1"},{"userEnteredValue":"10"}]},"inputMessage":"One to ten","strict":true}}
+     head {"cell":"F2","dataValidation":{"condition":{"type":"NUMBER_BETWEEN","values":[{"userEnteredValue":"1"},{"userEnteredValue":"10"}]},"inputMessage":"One to ten","strict":true}}
+
+===== the chip cases: how each build answered set_data_validation =====
+base case A: refused: "Error: Invalid arguments for set_data_validation:\n✖ Unrecognized key: \"customUiMode\"\n  → at rule\n✖ Unrecognized key: \"allowMultipleSelections\"\n  → at rule.condition\n✖ Unrecognized key: \"dropdownStyle\"\n  → at rule.condition.values[0]"
+base case B: refused: "Error: Invalid arguments for set_data_validation:\n✖ Unrecognized key: \"customUiMode\"\n  → at rule\n✖ Unrecognized key: \"allowMultipleSelections\"\n  → at rule.condition"
+base case D: refused: "Error: Invalid arguments for set_data_validation:\n✖ Unrecognized key: \"customUiMode\"\n  → at rule\n✖ Unrecognized key: \"allowMultipleSelections\"\n  → at rule.condition"
+head case A: accepted
+head case B: accepted
+head case D: accepted
+ok   base: all three chip cases are refused as unrecognized keys
+ok   head: all three chip cases are accepted
+
+===== tallies =====
+base: {"accept":{"ok":2,"fail":9},"existing":{"ok":6,"fail":0},"refuse":{"ok":6,"fail":0},"clear":{"ok":5,"fail":0},"cleanup":{"ok":3,"fail":0},"total":{"ok":22,"fail":9},"spreadsheetDeleted":true}
+base failed checks: ["accept: A: the multi-select chip rule is accepted","accept: A: customUiMode reads back CHIP on all three cells","accept: A: condition.allowMultipleSelections reads back true on all three cells","accept: A: the list reads back as ONE_OF_LIST open, closed, strict, with the custom UI","accept: A: values[0].dropdownStyle reads back the background and text color sent","accept: B: an ARROW rule with allowMultipleSelections false is accepted","accept: B: reads back as a yes, no dropdown that is not a chip and not multi-select","accept: D: a ONE_OF_RANGE chip rule with allowMultipleSelections true is accepted","accept: D: reads back ONE_OF_RANGE, CHIP, and allowMultipleSelections true"]
+head: {"accept":{"ok":11,"fail":0},"existing":{"ok":6,"fail":0},"refuse":{"ok":6,"fail":0},"clear":{"ok":5,"fail":0},"cleanup":{"ok":3,"fail":0},"total":{"ok":31,"fail":0},"spreadsheetDeleted":true}
+head failed checks: []
+
+all comparisons ok
