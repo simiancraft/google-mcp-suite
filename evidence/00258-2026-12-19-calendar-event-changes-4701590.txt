@@ -1,0 +1,97 @@
+Calendar #258 at 47015900ffda7edea2a9a665ab2040984948ad4b
+Mock request trace
+$ bun - <<'EOF'
+import {list_event_changes as op} from './src/calendar/methods/list_event_changes/index.ts'
+const pages=[{}, {items:[{id:'a'}],nextPageToken:'P'}, {items:[{id:'b'}],nextSyncToken:'S1'}, {items:[{id:'a',status:'cancelled'}],nextPageToken:'Q'}, {nextSyncToken:'S2'}]
+const stub={events:{list:async params=>{console.log('events.list',JSON.stringify(params));return {data:pages.shift()}}}}
+async function read(args){
+ const parsed=op.schema.input.safeParse(args)
+ if(!parsed.success){console.log('Rejected',JSON.stringify(args),parsed.error.issues[0].message);return}
+ const result=op.schema.output.parse(await op.handler(stub,parsed.data))
+ console.log('Output',JSON.stringify(result))
+ return result
+}
+const updatedMin='2026-06-15T09:00:00-05:00'
+await read({calendarId:'team@example.com',updatedMin,showDeleted:false,singleEvents:false})
+const args={singleEvents:false,showDeleted:true}
+const first=await read(args)
+const last=await read({...args,pageToken:first.nextPageToken})
+const syncToken=last.nextSyncToken
+const delta=await read({...args,syncToken})
+await read({...args,syncToken,pageToken:delta.nextPageToken})
+await read({syncToken,updatedMin})
+await read({syncToken,showDeleted:false})
+EOF
+events.list {"calendarId":"team@example.com","updatedMin":"2026-06-15T09:00:00-05:00","showDeleted":false,"singleEvents":false}
+Output {"events":[]}
+events.list {"calendarId":"primary","showDeleted":true,"singleEvents":false}
+Output {"events":[{"id":"a"}],"nextPageToken":"P"}
+events.list {"calendarId":"primary","pageToken":"P","showDeleted":true,"singleEvents":false}
+Output {"events":[{"id":"b"}],"nextSyncToken":"S1"}
+events.list {"calendarId":"primary","syncToken":"S1","showDeleted":true,"singleEvents":false}
+Output {"events":[{"id":"a","status":"cancelled"}],"nextPageToken":"Q"}
+events.list {"calendarId":"primary","pageToken":"Q","syncToken":"S1","showDeleted":true,"singleEvents":false}
+Output {"events":[],"nextSyncToken":"S2"}
+Rejected {"syncToken":"S1","updatedMin":"2026-06-15T09:00:00-05:00"} Omit updatedMin when using syncToken.
+Rejected {"syncToken":"S1","showDeleted":false} Omit showDeleted or set it to true when using syncToken.
+
+$ bun test src/calendar/methods/list_event_changes src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) calendar operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.81ms]
+(pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.10ms]
+(pass) calendar operations > cites the matching reference page on every operation [0.06ms]
+(pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) calendar operations > marks exactly the read-only operations [0.06ms]
+(pass) calendar operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) calendar operations > marks exactly the destructive operations [0.01ms]
+(pass) calendar operations > marks exactly the open-world operations
+(pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.28ms]
+
+src/calendar/methods/list_event_changes/handler.test.ts:
+(pass) list_event_changes > preserves the timestamp filter and explicit false values [1.83ms]
+(pass) list_event_changes > pages through a full read and resumes with the final token, including sparse cancellations [1.42ms]
+(pass) list_event_changes > keeps the original sync token while paging through changes [0.11ms]
+(pass) list_event_changes > allows a sync token alone and rejects incompatible filters [0.11ms]
+
+ 15 pass
+ 0 fail
+ 401 expect() calls
+Ran 15 tests across 2 files. [76.00ms]
+exit 0
+
+$ bun test src/suite/counts.test.ts src/lib/capabilities.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/lib/capabilities.test.ts:
+(pass) writeCapabilities > writes CAPABILITIES.md beside the bootstrap module and logs the count [0.70ms]
+(pass) renderCapabilities > renders a Markdown table, marking only destructive operations [0.04ms]
+(pass) renderCapabilities > describes a single-source surface without claiming the other source [0.02ms]
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.02ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.18ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.02ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.06ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+ 11 pass
+ 0 fail
+ 34 expect() calls
+Ran 11 tests across 2 files. [85.00ms]
+exit 0
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+[summary only]
+ 1992 pass
+ 0 fail
+ 26083 expect() calls
+Ran 1992 tests across 406 files. [4.23s]
+exit 0

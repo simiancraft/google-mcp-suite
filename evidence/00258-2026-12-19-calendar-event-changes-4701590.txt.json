@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "calendar",
+    "api",
+    "tests",
+    "docs"
+  ],
+  "covered_paths": [
+    "ADOPTING.md",
+    "README.md",
+    "src/calendar/CAPABILITIES.md",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/instructions.ts",
+    "src/calendar/methods/list_event_changes/handler.test.ts",
+    "src/calendar/methods/list_event_changes/handler.ts",
+    "src/calendar/methods/list_event_changes/index.ts",
+    "src/calendar/methods/list_event_changes/schema.ts",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/operations.test.ts"
+  ],
+  "capture_commit": "47015900ffda7edea2a9a665ab2040984948ad4b",
+  "capture_method": "Run embedded Bun mock and bun test src/calendar/methods/list_event_changes src/calendar/operations.test.ts, bun test src/suite/counts.test.ts src/lib/capabilities.test.ts, bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:ba2dbc018a93b54fce3c9156827a794871eb13b2b2b89b8022bde52f2a089369"
+}
