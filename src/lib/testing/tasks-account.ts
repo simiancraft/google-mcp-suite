@@ -57,6 +57,12 @@ export function fakeTasksClient(account: FakeTasksAccount, options: Options = {}
         const rows = tasksOf(params.tasklist);
         return { data: page(rows, options.tasksPerPage ?? params.maxResults, params.pageToken) };
       },
+      get: async (params: { tasklist: string; task: string }) => {
+        record('tasks.get', params);
+        const task = tasksOf(params.tasklist).find(({ id }) => id === params.task);
+        if (!task) throw new Error(`Task not found: ${params.task}`);
+        return { data: task };
+      },
     },
   } as unknown as tasks_v1.Tasks;
   return { client, calls };
