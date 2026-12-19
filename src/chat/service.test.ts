@@ -10,6 +10,7 @@ it('registers Chat with shared OAuth', () => {
     'list_memberships',
     'list_messages',
     'search_messages',
+    'update_membership',
   ]);
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);

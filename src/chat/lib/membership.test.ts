@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { Membership } from '../entities/Membership.js';
 import {
   emailAlias,
+  membershipName,
   nextMembershipPageToken,
   projectMembership,
   readMembershipPageToken,
@@ -109,6 +110,19 @@ describe('emailAlias', () => {
     ]) {
       expect(() => emailAlias(email)).toThrow('memberEmail');
     }
+  });
+});
+
+describe('membershipName', () => {
+  it('names a membership under its conversation by ID or by email', () => {
+    expect(membershipName('spaces/ABC', '1')).toBe('spaces/ABC/members/1');
+    expect(membershipName('spaces/ABC', 'sam@example.org')).toBe(
+      'spaces/ABC/members/sam@example.org',
+    );
+  });
+
+  it('refuses a conversation that is not exactly spaces/{space}', () => {
+    expect(() => membershipName('spaces/ABC/members/2', '1')).toThrow('conversationId');
   });
 });
 

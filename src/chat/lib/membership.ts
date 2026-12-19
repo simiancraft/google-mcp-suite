@@ -57,3 +57,8 @@ export function emailAlias(memberEmail: string): string {
   }
   return memberEmail;
 }
+
+/** spaces/{space}/members/{member}, where {member} is a user ID or a person's email. */
+export function membershipName(conversationId: string, member: string): string {
+  return `${spaceName(conversationId)}/members/${member}`;
+}
