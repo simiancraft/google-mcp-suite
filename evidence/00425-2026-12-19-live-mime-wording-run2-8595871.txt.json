@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "the second run of the live wording driver, as 00425-2026-12-19-live-mime-wording-run2.mjs; 125 checks passed and 1 failed, in setting up section 6: create_file declared application/octet-stream with a .bin title and PNG bytes made an image/png file; superseded by the third run; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:0c471f8ea3659e5c824e8195287e66dec8ba1febb309e082a1fdda7f1241de68"
+}

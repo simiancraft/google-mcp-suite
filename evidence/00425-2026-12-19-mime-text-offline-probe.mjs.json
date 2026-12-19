@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "written by hand for this capture; it follows 00425-2026-12-19-mime-contract-offline-probe.mjs with the expectations of the head's wording",
+  "content_hash": "sha256:d9913b85d7a9756896a696f3fb7ad58dfcfdf267df049365b45ff23e356333f6"
+}

@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "after bun run build in each checkout: node 00425-2026-12-19-mime-text-offline-probe.mjs <head checkout> <3b06efa checkout> <fc33d48 checkout>; no network; 49 checks, all passed",
+  "content_hash": "sha256:f9f51aab0d56a0db867ab377e17e1e838f1484f96482316b84fd1ebfbb906e13"
+}

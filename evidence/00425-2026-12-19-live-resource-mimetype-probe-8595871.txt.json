@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/update_file_from_path/handler.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "after bun run build: node 00425-2026-12-19-live-resource-mimetype-probe.mjs <head checkout> <workdir>; an exploration, not a test of the head: the head's compiled resumableUpload called directly with file resources the handler never sends, against the dedicated test account; 7 observations; 25 fixture and cleanup checks, all passed; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:8da103729dc08eef38d8aa4785392e5255ecdd251ccfc94e22335ab4a74f2fbb"
+}

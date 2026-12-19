@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "after bun run build: node 00425-2026-12-19-live-type-detection-probe.mjs <head checkout> <workdir>; the built dist/drive/index.js over stdio MCP, bound to the dedicated test account; 15 fresh application/octet-stream blobs, each replaced once; 80 checks passed and 2 FAILED (omitted mimeType changed the type in 6 of 11 calls; a given application/octet-stream changed it in 2 of 3); exit 1; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:4025138fbbe6f53d509a4dc80869dd7eb1e23b44f45ff90048bdd42c868bb9ff"
+}

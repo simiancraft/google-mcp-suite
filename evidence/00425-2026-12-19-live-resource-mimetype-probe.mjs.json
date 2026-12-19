@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/update_file_from_path/handler.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "written by hand for this capture",
+  "content_hash": "sha256:f2d32516fe7c7ca7def586bf08e5edb93332279e25bebd3b53b35f7ac51ebc7f"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "after bun run build: node 00425-2026-12-19-live-mime-wording.mjs <head checkout> <workdir>; the built dist/drive/index.js over stdio MCP, bound to the dedicated test account; third and final run of this driver; 166 checks passed and 1 FAILED (mimeType omitted on an application/octet-stream file given PNG bytes: the file became image/png); exit 1; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:1f882485476f38fe7bdaeea542ecbe0adfdc2e9356db25424b27e5535cbeaa6c"
+}

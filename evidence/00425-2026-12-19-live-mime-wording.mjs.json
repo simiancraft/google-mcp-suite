@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "written by hand for this capture; it follows 00425-2026-12-19-live-mime-contract.mjs and 00425-2026-12-19-live-octet-stream-probe.mjs with the expectations of the head's wording, and adds section 6",
+  "content_hash": "sha256:a6636ab0ec1f2b9a30d46524d0645d388cc1d8a7f7820e4f539ddf16b1fa75e6"
+}

@@ -1,0 +1,73 @@
+# A mimeType in the upload session's file resource: what Drive does with it, live exploration, 2026-12-19T18:39:11.206Z
+transfer code: dist/drive/lib/upload.js of 8595871ca08cbcb3240b4117b7eaeede8909b3bd (node v22.22.1), called directly
+the head's handler sends the file resource {} in every case; rows marked "as the handler sends" reproduce it, the others are requests the head never makes
+account: the dedicated agent test account (label "agents"); every Drive fixture below is made and removed by this pass
+
+folder 1qs11Exz_7kqmMwQ4Nk7G6cnYvrDiY3De
+
+## 1. As the handler sends it: an empty resource, the type in the header only
+  PASS  issue-425-resource-01.bin: the fixture is a application/octet-stream file  (application/octet-stream)
+> issue-425-resource-01.bin (application/octet-stream): PATCH https://www.googleapis.com/upload/drive/v3/files/1jRQsnm9TJKZ4EJnA1D4ufbllFwBhpqQd?uploadType=resumable, file resource {}, X-Upload-Content-Type application/octet-stream, PNG bytes; as the handler sends with mimeType omitted
+< answer {"id":"1jRQsnm9TJKZ4EJnA1D4ufbllFwBhpqQd","name":"issue-425-resource-01.bin","mimeType":"image/png","md5Checksum":"75350a00fe1a9f14d161e5296c70083d"}
+  observed: was application/octet-stream; afterwards image/png; content replaced; name kept
+
+## 2. An application/octet-stream file, PNG bytes, with application/octet-stream named in the resource
+  PASS  issue-425-resource-02.bin: the fixture is a application/octet-stream file  (application/octet-stream)
+> issue-425-resource-02.bin (application/octet-stream): PATCH https://www.googleapis.com/upload/drive/v3/files/1li3WPaHA4EzNW3k3q8SZ7pGIV1H0kwLw?uploadType=resumable, file resource {"mimeType":"application/octet-stream"}, X-Upload-Content-Type application/octet-stream, PNG bytes; resource and header both name it
+< answer {"id":"1li3WPaHA4EzNW3k3q8SZ7pGIV1H0kwLw","name":"issue-425-resource-02.bin","mimeType":"image/png","md5Checksum":"2015d3e20f71dc63767eb4477c105e17"}
+  observed: was application/octet-stream; afterwards image/png; content replaced; name kept
+  PASS  issue-425-resource-03.bin: the fixture is a application/octet-stream file  (application/octet-stream)
+> issue-425-resource-03.bin (application/octet-stream): PATCH https://www.googleapis.com/upload/drive/v3/files/1VgOKdhTucdGP8M5GoVNIJExEogRWCJLC?uploadType=resumable, file resource {"mimeType":"application/octet-stream"}, X-Upload-Content-Type (not sent), PNG bytes; resource names it, no header
+< answer {"id":"1VgOKdhTucdGP8M5GoVNIJExEogRWCJLC","name":"issue-425-resource-03.bin","mimeType":"image/png","md5Checksum":"4338745416d20e0e745947e704ef4f43"}
+  observed: was application/octet-stream; afterwards image/png; content replaced; name kept
+
+## 3. A file of another type: can the resource set it back to application/octet-stream?
+  PASS  issue-425-resource-04.bin: the fixture is a text/csv file  (text/csv)
+> issue-425-resource-04.bin (text/csv): PATCH https://www.googleapis.com/upload/drive/v3/files/1EN2n0Io3_G0CPyVb9JbwcH-FxPTjgOtx?uploadType=resumable, file resource {}, X-Upload-Content-Type application/octet-stream, plain text; as the handler sends with application/octet-stream given
+< answer {"id":"1EN2n0Io3_G0CPyVb9JbwcH-FxPTjgOtx","name":"issue-425-resource-04.bin","mimeType":"text/csv","md5Checksum":"0726fd475fd3869b9f734b17cceadf56"}
+  observed: was text/csv; afterwards text/csv; content replaced; name kept
+  PASS  issue-425-resource-05.bin: the fixture is a text/csv file  (text/csv)
+> issue-425-resource-05.bin (text/csv): PATCH https://www.googleapis.com/upload/drive/v3/files/1zfNWUVn4NCcbXCav9_rBWZQD490VTZ68?uploadType=resumable, file resource {"mimeType":"application/octet-stream"}, X-Upload-Content-Type application/octet-stream, plain text; resource and header both name application/octet-stream
+< answer {"id":"1zfNWUVn4NCcbXCav9_rBWZQD490VTZ68","name":"issue-425-resource-05.bin","mimeType":"text/csv","md5Checksum":"dc17f0b625fe70ec2499fb33c20b6727"}
+  observed: was text/csv; afterwards text/csv; content replaced; name kept
+  PASS  issue-425-resource-06.bin: the fixture is a text/csv file  (text/csv)
+> issue-425-resource-06.bin (text/csv): PATCH https://www.googleapis.com/upload/drive/v3/files/1-Tu9qeBQuUqxjVCJsFUmuPPtdhVNhaki?uploadType=resumable, file resource {"mimeType":"application/octet-stream"}, X-Upload-Content-Type application/octet-stream, PNG bytes; resource and header both name application/octet-stream
+< answer {"id":"1-Tu9qeBQuUqxjVCJsFUmuPPtdhVNhaki","name":"issue-425-resource-06.bin","mimeType":"text/csv","md5Checksum":"c0a85033f9b9e585f2d2f88ccd743890"}
+  observed: was text/csv; afterwards text/csv; content replaced; name kept
+
+## 4. When the resource and the header disagree
+  PASS  issue-425-resource-07.bin: the fixture is a text/plain file  (text/plain)
+> issue-425-resource-07.bin (text/plain): PATCH https://www.googleapis.com/upload/drive/v3/files/1WEwCYG31cL3MjxaIs9lRNep74KFb6GrT?uploadType=resumable, file resource {"mimeType":"application/pdf"}, X-Upload-Content-Type text/plain, plain text; resource says application/pdf, header says text/plain
+< answer {"id":"1WEwCYG31cL3MjxaIs9lRNep74KFb6GrT","name":"issue-425-resource-07.bin","mimeType":"application/pdf","md5Checksum":"71f08afc707f61b31ef274dafcbe10f0"}
+  observed: was text/plain; afterwards application/pdf; content replaced; name kept
+
+## Summary: file | type before | file resource | X-Upload-Content-Type | bytes -> type afterwards
+  issue-425-resource-01.bin | application/octet-stream | {}                                        | application/octet-stream | PNG bytes  -> image/png
+  issue-425-resource-02.bin | application/octet-stream | {"mimeType":"application/octet-stream"}   | application/octet-stream | PNG bytes  -> image/png
+  issue-425-resource-03.bin | application/octet-stream | {"mimeType":"application/octet-stream"}   | (not sent)               | PNG bytes  -> image/png
+  issue-425-resource-04.bin | text/csv                 | {}                                        | application/octet-stream | plain text -> text/csv
+  issue-425-resource-05.bin | text/csv                 | {"mimeType":"application/octet-stream"}   | application/octet-stream | plain text -> text/csv
+  issue-425-resource-06.bin | text/csv                 | {"mimeType":"application/octet-stream"}   | application/octet-stream | PNG bytes  -> text/csv
+  issue-425-resource-07.bin | text/plain               | {"mimeType":"application/pdf"}            | text/plain               | plain text -> application/pdf
+
+### Cleanup: permanently delete every blob and the folder, then read each back
+  PASS  the folder holds exactly the blobs this pass made  (7 children)
+  PASS  files.delete 1jRQsnm9TJKZ4EJnA1D4ufbllFwBhpqQd  (HTTP 204)
+  PASS  files.delete 1li3WPaHA4EzNW3k3q8SZ7pGIV1H0kwLw  (HTTP 204)
+  PASS  files.delete 1VgOKdhTucdGP8M5GoVNIJExEogRWCJLC  (HTTP 204)
+  PASS  files.delete 1EN2n0Io3_G0CPyVb9JbwcH-FxPTjgOtx  (HTTP 204)
+  PASS  files.delete 1zfNWUVn4NCcbXCav9_rBWZQD490VTZ68  (HTTP 204)
+  PASS  files.delete 1-Tu9qeBQuUqxjVCJsFUmuPPtdhVNhaki  (HTTP 204)
+  PASS  files.delete 1WEwCYG31cL3MjxaIs9lRNep74KFb6GrT  (HTTP 204)
+  PASS  files.delete 1qs11Exz_7kqmMwQ4Nk7G6cnYvrDiY3De  (HTTP 204)
+  PASS  1jRQsnm9TJKZ4EJnA1D4ufbllFwBhpqQd is not found  (HTTP 404)
+  PASS  1li3WPaHA4EzNW3k3q8SZ7pGIV1H0kwLw is not found  (HTTP 404)
+  PASS  1VgOKdhTucdGP8M5GoVNIJExEogRWCJLC is not found  (HTTP 404)
+  PASS  1EN2n0Io3_G0CPyVb9JbwcH-FxPTjgOtx is not found  (HTTP 404)
+  PASS  1zfNWUVn4NCcbXCav9_rBWZQD490VTZ68 is not found  (HTTP 404)
+  PASS  1-Tu9qeBQuUqxjVCJsFUmuPPtdhVNhaki is not found  (HTTP 404)
+  PASS  1WEwCYG31cL3MjxaIs9lRNep74KFb6GrT is not found  (HTTP 404)
+  PASS  1qs11Exz_7kqmMwQ4Nk7G6cnYvrDiY3De is not found  (HTTP 404)
+  PASS  no file named issue-425 remains in the account, in or out of the trash  (0 found)
+
+## done: 25 fixture and cleanup checks, 0 failed; the rows above are observations, not assertions

@@ -1,0 +1,172 @@
+# update_file_from_path: the MIME wording at the head, offline
+date: 2026-12-19T18:30:04.120Z   node v22.22.1
+head:              8595871ca08cbcb3240b4117b7eaeede8909b3bd
+the commit before: 3b06efa6ec03d87a475c4b3db3eb923a6b22d035
+the merge of main: fc33d48d39a162cf08df5f0f2934974c73785e26  (where the transfer, fault, and inline-cap captures were first made)
+  PASS  8595871: the checkout has no tracked change
+  PASS  3b06efa: the checkout has no tracked change
+  PASS  fc33d48: the checkout has no tracked change
+
+## 1. What the head's commit changes (git diff --stat 3b06efa 8595871)
+src/drive/CAPABILITIES.md                          |  2 +-
+ src/drive/COVERAGE.md                              | 14 ++++++++++++--
+ src/drive/README.md                                | 15 ++++++++++-----
+ src/drive/methods/update_file_from_path/handler.ts |  5 +++--
+ src/drive/methods/update_file_from_path/index.ts   |  7 +++++--
+ src/drive/methods/update_file_from_path/schema.ts  |  9 +++++----
+ 6 files changed, 36 insertions(+), 16 deletions(-)
+  PASS  six files change, all under src/drive  (src/drive/CAPABILITIES.md, src/drive/COVERAGE.md, src/drive/README.md, src/drive/methods/update_file_from_path/handler.ts, src/drive/methods/update_file_from_path/index.ts, src/drive/methods/update_file_from_path/schema.ts)
+  PASS  no test file changes
+
+## 2. schema.input.safeParse({ fileId: "F1", path, mimeType }) from the build of the commit before and of the head
+"application/vnd.google-apps.document"
+    before: REFUSED: must not be a Google Workspace type
+    head:   REFUSED: must not be a Google Workspace type
+"Application/Vnd.Google-Apps.Document"
+    before: REFUSED: must not be a Google Workspace type
+    head:   REFUSED: must not be a Google Workspace type
+"APPLICATION/VND.GOOGLE-APPS.SPREADSHEET"
+    before: REFUSED: must not be a Google Workspace type
+    head:   REFUSED: must not be a Google Workspace type
+"application/vnd.Google-apps.folder"
+    before: REFUSED: must not be a Google Workspace type
+    head:   REFUSED: must not be a Google Workspace type
+"application/VND.google-apps.presentation"
+    before: REFUSED: must not be a Google Workspace type
+    head:   REFUSED: must not be a Google Workspace type
+"text/csv"
+    before: accepted, parsed value "text/csv"
+    head:   accepted, parsed value "text/csv"
+"Text/CSV"
+    before: accepted, parsed value "Text/CSV"
+    head:   accepted, parsed value "Text/CSV"
+"application/octet-stream"
+    before: accepted, parsed value "application/octet-stream"
+    head:   accepted, parsed value "application/octet-stream"
+"binary/octet-stream"
+    before: accepted, parsed value "binary/octet-stream"
+    head:   accepted, parsed value "binary/octet-stream"
+"application/vnd.google-earth.kml+xml"
+    before: accepted, parsed value "application/vnd.google-earth.kml+xml"
+    head:   accepted, parsed value "application/vnd.google-earth.kml+xml"
+"application/vnd.google-appsXdocument"
+    before: accepted, parsed value "application/vnd.google-appsXdocument"
+    head:   accepted, parsed value "application/vnd.google-appsXdocument"
+"text/plain; charset=utf-8"
+    before: REFUSED: must be a type/subtype MIME type, without parameters
+    head:   REFUSED: must be a type/subtype MIME type, without parameters
+(mimeType omitted)
+    before: accepted, parsed value undefined
+    head:   accepted, parsed value undefined
+  PASS  every row is answered the same by both builds: the schema decides nothing differently
+  PASS  head: the five Workspace spellings are refused with the Workspace message
+  PASS  head: application/octet-stream and binary/octet-stream are accepted (the head words the contract; it adds no refusal)
+
+## 3. The compiled files: the commit before against the head
+every compiled file that differs (diff -rq dist dist):
+Files dist/drive/methods/update_file_from_path/handler.d.ts.map and dist/drive/methods/update_file_from_path/handler.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/handler.js and dist/drive/methods/update_file_from_path/handler.js differ
+Files dist/drive/methods/update_file_from_path/handler.js.map and dist/drive/methods/update_file_from_path/handler.js.map differ
+Files dist/drive/methods/update_file_from_path/index.d.ts.map and dist/drive/methods/update_file_from_path/index.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/index.js and dist/drive/methods/update_file_from_path/index.js differ
+Files dist/drive/methods/update_file_from_path/index.js.map and dist/drive/methods/update_file_from_path/index.js.map differ
+Files dist/drive/methods/update_file_from_path/schema.d.ts.map and dist/drive/methods/update_file_from_path/schema.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/schema.js and dist/drive/methods/update_file_from_path/schema.js differ
+Files dist/drive/methods/update_file_from_path/schema.js.map and dist/drive/methods/update_file_from_path/schema.js.map differ
+  PASS  every differing compiled file is under dist/drive/methods/update_file_from_path/  (9 files)
+dist/drive/methods/update_file_from_path/handler.js: sha256 before 176d9ca371ce, head 1152d92e1380
+  PASS  handler.js differs from the commit before in // comment lines only
+  PASS  the operation objects differ in the description only (annotations, source, and handler source are the same)
+  PASS  the mimeType field text differs between the builds
+
+## 4. The compiled files that send requests: the merge of main (fc33d48) against the head
+every compiled file that differs (diff -rq dist dist):
+Files dist/drive/methods/update_file_from_path/handler.d.ts.map and dist/drive/methods/update_file_from_path/handler.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/handler.js and dist/drive/methods/update_file_from_path/handler.js differ
+Files dist/drive/methods/update_file_from_path/handler.js.map and dist/drive/methods/update_file_from_path/handler.js.map differ
+Files dist/drive/methods/update_file_from_path/index.d.ts.map and dist/drive/methods/update_file_from_path/index.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/index.js and dist/drive/methods/update_file_from_path/index.js differ
+Files dist/drive/methods/update_file_from_path/index.js.map and dist/drive/methods/update_file_from_path/index.js.map differ
+Files dist/drive/methods/update_file_from_path/schema.d.ts.map and dist/drive/methods/update_file_from_path/schema.d.ts.map differ
+Files dist/drive/methods/update_file_from_path/schema.js and dist/drive/methods/update_file_from_path/schema.js differ
+Files dist/drive/methods/update_file_from_path/schema.js.map and dist/drive/methods/update_file_from_path/schema.js.map differ
+  PASS  every differing compiled file is under dist/drive/methods/update_file_from_path/  (9 files)
+dist/drive/methods/update_file_from_path/handler.js: differs in // comment lines only  (sha256 fc33d48 2d8681b9c593, head 1152d92e1380)
+  PASS  drive/methods/update_file_from_path/handler.js has the same code at fc33d48 and at the head
+dist/drive/lib/upload.js: byte-identical  (sha256 fc33d48 3c4bef2f3785, head 3c4bef2f3785)
+  PASS  drive/lib/upload.js has the same code at fc33d48 and at the head
+dist/drive/lib/content.js: byte-identical  (sha256 fc33d48 f1e0d9372cb0, head f1e0d9372cb0)
+  PASS  drive/lib/content.js has the same code at fc33d48 and at the head
+dist/drive/lib/file.js: byte-identical  (sha256 fc33d48 59a37b688785, head 59a37b688785)
+  PASS  drive/lib/file.js has the same code at fc33d48 and at the head
+dist/auth/files.js: byte-identical  (sha256 fc33d48 e934d5ed7543, head e934d5ed7543)
+  PASS  auth/files.js has the same code at fc33d48 and at the head
+dist/lib/limits.js: byte-identical  (sha256 fc33d48 d66dba866e62, head d66dba866e62)
+  PASS  lib/limits.js has the same code at fc33d48 and at the head
+dist/lib/server.js: byte-identical  (sha256 fc33d48 d08c5a3026f1, head d08c5a3026f1)
+  PASS  lib/server.js has the same code at fc33d48 and at the head
+dist/drive/tools/upload_file_revision/handler.js: byte-identical  (sha256 fc33d48 fbfa55381176, head fbfa55381176)
+  PASS  drive/tools/upload_file_revision/handler.js has the same code at fc33d48 and at the head
+dist/drive/methods/update_file/handler.js: byte-identical  (sha256 fc33d48 0851fc9effe9, head 0851fc9effe9)
+  PASS  drive/methods/update_file/handler.js has the same code at fc33d48 and at the head
+dist/drive/methods/update_file/schema.js: byte-identical  (sha256 fc33d48 79d522200149, head 79d522200149)
+  PASS  drive/methods/update_file/schema.js has the same code at fc33d48 and at the head
+dist/drive/methods/create_file_from_path/handler.js: byte-identical  (sha256 fc33d48 a163c6b8af66, head a163c6b8af66)
+  PASS  drive/methods/create_file_from_path/handler.js has the same code at fc33d48 and at the head
+dist/drive/methods/create_file_from_path/schema.js: byte-identical  (sha256 fc33d48 ceb2aa12fd4a, head ceb2aa12fd4a)
+  PASS  drive/methods/create_file_from_path/schema.js has the same code at fc33d48 and at the head
+dist/drive/methods/registry.js: byte-identical  (sha256 fc33d48 413a0c4be848, head 413a0c4be848)
+  PASS  drive/methods/registry.js has the same code at fc33d48 and at the head
+dist/drive/instructions.js: byte-identical  (sha256 fc33d48 9cd948e7aca7, head 9cd948e7aca7)
+  PASS  drive/instructions.js has the same code at fc33d48 and at the head
+schema.js, fc33d48 against the head (diff of the compiled files):
+12c12,13
+<             .refine((mimeType) => !isGoogleNative(mimeType), 'must not be a Google Workspace type')
+---
+>             // MIME types are case-insensitive (RFC 2045), so the prefix is matched in lower case.
+>             .refine((mimeType) => !isGoogleNative(mimeType.toLowerCase()), 'must not be a Google Workspace type')
+14,15c15,19
+<             .describe('The MIME type of the new file data. Defaults to the MIME type the file has now. ' +
+<             'The content is stored as uploaded, never converted to a Google Workspace type.'),
+---
+>             .describe('The MIME type of the new file data, sent to Drive as its content type. When ' +
+>             'omitted, the file keeps the MIME type it has now. When given, Drive sets the ' +
+>             "file's MIME type from it: a different type such as text/csv replaces the current " +
+>             'one; application/octet-stream does not, and the file keeps its type. The content ' +
+>             'is stored as uploaded, never converted to a Google Workspace type.'),
+
+## 5. tools/list from each built server (dist/drive/index.js over stdio; a made-up account, no network)
+### before: 54 tools
+description: Replace the content of an existing Drive blob with a file on this server, by absolute path, with a resumable upload: the way to replace content too large for upload_file_revision, whose content travels inline. The server streams the bytes from disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file keeps its ID, name, and location, and gains a new revision; Google Workspace files are refused, and nothing is converted. Omit mimeType to keep the MIME type the file has now; a given mimeType becomes the file's MIME type, so a different one changes it. The call returns when the whole file is uploaded and lasts as long as the transfer. An interrupted transfer continues from the last byte Drive acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new call starts a new upload from the first byte. Other metadata changes are update_file.
+inputSchema.properties.mimeType: {"description":"The MIME type of the new file data. When omitted, the file keeps the MIME type it has now. When given, it becomes the file's MIME type, so a type that differs from the current one changes it. The content is stored as uploaded, never converted to a Google Workspace type.","type":"string","pattern":"^[\\w.+-]+\\/[\\w.+-]+$"}
+### head: 54 tools
+description: Replace the content of an existing Drive blob with a file on this server, by absolute path, with a resumable upload: the way to replace content too large for upload_file_revision, whose content travels inline. The server streams the bytes from disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file keeps its ID, name, and location, and gains a new revision; Google Workspace files are refused, and nothing is converted. Omit mimeType to keep the MIME type the file has now. A given mimeType is sent as the content type of the new data, and Drive sets the file's MIME type from it: a different type such as text/csv replaces the file's type, while application/octet-stream leaves the type as it is. The returned mimeType is the type the file has afterwards. The call returns when the whole file is uploaded and lasts as long as the transfer. An interrupted transfer continues from the last byte Drive acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new call starts a new upload from the first byte. Other metadata changes are update_file.
+inputSchema.properties.mimeType: {"description":"The MIME type of the new file data, sent to Drive as its content type. When omitted, the file keeps the MIME type it has now. When given, Drive sets the file's MIME type from it: a different type such as text/csv replaces the current one; application/octet-stream does not, and the file keeps its type. The content is stored as uploaded, never converted to a Google Workspace type.","type":"string","pattern":"^[\\w.+-]+\\/[\\w.+-]+$"}
+  PASS  head: the description says omitting mimeType keeps the type
+  PASS  head: the description says Drive sets the type from a given mimeType, that a different type such as text/csv replaces it, and that application/octet-stream leaves it
+  PASS  head: the description says the returned mimeType is the type the file has afterwards
+  PASS  head: the description still sends other metadata changes to update_file
+  PASS  head: the description no longer says a given mimeType becomes the type
+  PASS  before: the description did say it
+  PASS  head: the mimeType field says omitted keeps, a different type such as text/csv replaces, and application/octet-stream does not
+  PASS  head: the mimeType field no longer says a given type becomes the type
+  PASS  before: the mimeType field did say it
+  PASS  every other tool is listed byte for byte the same by both builds  (53 tools)
+  PASS  update_file_from_path differs on the wire in those two texts only (annotations, source, pattern, required keys, and output schema the same)
+  PASS  the served instructions are the same in both builds
+
+## 6. The places that state the contract, in the head checkout
+  PASS  src/drive/CAPABILITIES.md carries the served description word for word
+git grep -F "becomes the file's MIME type": no match in any tracked file
+  PASS  no tracked file still says "becomes the file's MIME type"
+git grep -F "stores it as the file": no match in any tracked file
+  PASS  no tracked file still says "stores it as the file"
+git grep -F "stores the upload's content type": no match in any tracked file
+  PASS  no tracked file still says "stores the upload's content type"
+  PASS  src/drive/README.md: the commit before said "Give one and it becomes the file's MIME type"; the head does not
+  PASS  src/drive/COVERAGE.md: the commit before said "Drive stores it as the file's MIME type"; the head does not
+  PASS  README: omitted keeps; a differing type can change it; the exception is application/octet-stream (or binary/octet-stream); the result carries the type after the call
+  PASS  COVERAGE: Drive sets the type from it; application/octet-stream is not applied; the observation and its limits are recorded
+  PASS  handler.ts comment: a given mimeType can change the type, and application/octet-stream does not
+
+## verdict PASS: every check passed

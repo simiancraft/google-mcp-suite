@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "8595871ca08cbcb3240b4117b7eaeede8909b3bd",
+  "capture_method": "the live wording driver as first run",
+  "content_hash": "sha256:2914bb7bc902d3b4610bab6d3234f87ac6c2a77e56903dc3fdcaa80775cc63d2"
+}
