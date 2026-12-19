@@ -1,3 +1,9 @@
+## [1.91.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.1...v1.91.0) (2026-12-19)
+
+### Features
+
+* **chat:** list and search messages ([ebf60f6](https://github.com/simiancraft/google-mcp-suite/commit/ebf60f647608e85d8961c56e25e526e2c3b75512))
+
 ## [1.90.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.0...v1.90.1) (2026-12-19)
 
 ### Bug Fixes
