@@ -7,7 +7,7 @@ import { schema } from './schema.js';
  * (id -> labelId). `displayName` maps to the REST `name`.
  */
 export const create_label = gmailOperation({
-  description: 'Create a new label.',
+  description: 'Create a label with optional color and list visibility settings.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
