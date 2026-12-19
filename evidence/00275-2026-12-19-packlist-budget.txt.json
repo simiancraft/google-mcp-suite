@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "code",
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "scripts/check-pack.ts",
+    "scripts/packlist.ts",
+    "scripts/check-pack.test.ts",
+    "scripts/packlist.test.ts",
+    "package.json",
+    "src/",
+    "tsconfig.build.json",
+    "tsconfig.json",
+    "bun.lock"
+  ],
+  "capture_commit": "781880fceaba624e6b7a208b8b569d9579ede615",
+  "capture_method": "Run the Bash recipe at the end of the transcript. Each clean build is followed by bun run check:pack and an independent npm pack --dry-run --json summary.",
+  "content_hash": "sha256:335e5bf399007bd228ad5e20cb3dba80fec19fdfa5b96db14ee24ed0716d836f"
+}

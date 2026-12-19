@@ -1,0 +1,130 @@
+$ node --version
+v22.22.1
+$ bun run npm --version
+npm warn cli npm v12.2.3 does not support Node.js v22.22.1. This version of npm supports the following node versions: `^22.22.2 || ^24.15.0 || >=26.0.0`. You can find the latest version at https://nodejs.org/.
+12.2.3
+The bare version lines below are Bun and the standalone npm used for summaries, respectively.
+781880fceaba624e6b7a208b8b569d9579ede615
+Sat Dec 19 19:08:38 UTC 2026
+1.4.4
+11.21.3
+$ bun install --frozen-lockfile
+bun install v1.4.4 (38afee6c8)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+exit 0
+$ bun test scripts/check-pack.test.ts scripts/packlist.test.ts
+bun test v1.4.4 (38afee6c8)
+
+scripts/packlist.test.ts:
+(pass) accepts a package at both limits and rejects either overage [3.77ms]
+(pass) reports every prohibited package path [0.09ms]
+(pass) rejects incomplete npm output [0.35ms]
+
+scripts/check-pack.test.ts:
+(pass) the package check exits unsuccessfully and names a prohibited file [626.53ms]
+
+ 4 pass
+ 0 fail
+ 8 expect() calls
+Ran 4 tests across 2 files. [650.00ms]
+exit 0
+=== clean ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+exit 0
+$ npm pack --dry-run --json (summary)
+{ files: 2779, unpackedSize: 4677980 }
+=== test ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/example.test.js
+error: script "check:pack" exited with code 1
+exit 1
+$ npm pack --dry-run --json (summary)
+{ files: 2780, unpackedSize: 4677980 }
+=== count ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+3401 files exceed the limit of 3400
+error: script "check:pack" exited with code 1
+exit 1
+$ npm pack --dry-run --json (summary)
+{ files: 3401, unpackedSize: 4677980 }
+=== bytes ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+5777980 unpacked bytes exceed the limit of 5700000
+error: script "check:pack" exited with code 1
+exit 1
+$ npm pack --dry-run --json (summary)
+{ files: 2780, unpackedSize: 5777980 }
+=== paths ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/.github/probe.js
+Prohibited package path: dist/coverage/probe.js
+Prohibited package path: dist/fixtures/probe.js
+Prohibited package path: dist/src/probe.js
+Prohibited package path: dist/tests/probe.js
+error: script "check:pack" exited with code 1
+exit 1
+$ npm pack --dry-run --json (summary)
+{ files: 2784, unpackedSize: 4677980 }
+=== restored ===
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit 0
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+exit 0
+$ npm pack --dry-run --json (summary)
+{ files: 2779, unpackedSize: 4677980 }
+
+Reproduce with Bash in a clean checkout
+set -e
+run_case(){
+  echo "$ $*"
+  status=0
+  "$@" || status=$?
+  echo "exit $status"
+  test "$status" = "$expected"
+}
+git rev-parse HEAD
+date -u
+bun --version
+npm --version
+expected=0
+run_case bun install --frozen-lockfile
+run_case bun test scripts/check-pack.test.ts scripts/packlist.test.ts
+for variant in clean test count bytes paths restored; do
+ echo "=== $variant ==="
+ expected=0
+ run_case bun run build
+ expected=1
+ case $variant in
+ clean|restored) expected=0 ;;
+ test) touch dist/example.test.js ;;
+ count) touch dist/probe{1..622}.js ;;
+ bytes) truncate -s 1100000 dist/large.js ;;
+ paths) mkdir -p dist/{coverage,.github,src,fixtures,tests}; touch dist/{coverage,.github,src,fixtures,tests}/probe.js ;;
+ esac
+ run_case bun run check:pack
+ echo '$ npm pack --dry-run --json (summary)'
+ npm pack --dry-run --json | node -e 'const [x]=Object.values(JSON.parse(require("fs").readFileSync(0)));console.log({files:x.files.length,unpackedSize:x.unpackedSize})'
+done
