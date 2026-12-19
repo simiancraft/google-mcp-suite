@@ -1,0 +1,99 @@
+# The pipeline's own run at the head: CI run 50493804800
+https://github.com/simiancraft/google-mcp-suite/actions/runs/50493804800
+captured: 2026-12-19T13:36:32Z with gh run view / gh pr checks; the log lines below are quoted from gh run view 50493804800 --job 155802055285 --log, with the job and step columns shortened
+
+## The run
+conclusion: success
+createdAt: 2026-12-19T13:35:22Z
+event: pull_request
+headBranch: fix/drive-export-file-to-guarded-path-423
+headSha: 6cf265ab16906fcec43d1add39542b7e9e882570
+status: completed
+updatedAt: 2026-12-19T13:36:04Z
+workflowName: CI
+
+## Jobs and steps
+Lint, Typecheck, Build, Test (job 155802055285): success
+    Set up job: success
+    Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    Setup Bun: success
+    Install dependencies: success
+    Biome check: success
+    Build: success
+    Typecheck (tsc): success
+    Test (with coverage): success
+    Upload coverage to Codecov: success
+    Dead code (knip): success
+    Post Setup Bun: success
+    Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    Complete job: success
+Docker image (build and smoke test) (job 155802055533): success
+    Set up job: success
+    Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    Build the image (amd64): success
+    Smoke-test the image: success
+    Container logs: skipped
+    Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    Complete job: success
+Release (job 155802178632): skipped
+
+## Checks on the pull request (gh pr checks 436)
+codecov/patch                            pass
+codecov/project                          pass
+Release                                  skipping
+Docker image (build and smoke test)      pass
+Lint, Typecheck, Build, Test             pass
+
+## What the check job checked out
+HEAD is now at d0ec402 Merge 6cf265ab16906fcec43d1add39542b7e9e882570 into b253efa9c766bd6f4cecaff2f6d4677e8b666ee9
+the merge commit GitHub made for the pull request: d0ec4027583e46d97c41f7aa40e6c7d91e22e09b
+its parents: b253efa9c766bd6f4cecaff2f6d4677e8b666ee9 6cf265ab16906fcec43d1add39542b7e9e882570
+its tree:    3fbaed8ee59c40fdf84369736039c9be7be28551
+the head's tree: 3fbaed8ee59c40fdf84369736039c9be7be28551
+main (b253efa9c766bd6f4cecaff2f6d4677e8b666ee9) is an ancestor of the head: yes, so the merge commit's tree is the head's tree
+
+## Tool versions in the job
+[Install dependencies] bun install v1.4.5 (a7733435c)
+[Setup Bun]   bun-version: 1.4.5
+[Test (with coverage)] bun test v1.4.5 (a7733435c)
+
+## Lint step, last lines
+[Biome check] Checked 1858 files in 408ms. No fixes applied.
+[Biome check] Found 2 infos.
+
+## Test step: the cases this change owns, then the totals
+src/drive/lib/save.test.ts:
+(pass) savePath > accepts an absolute path [0.30ms]
+(pass) savePath > rejects a relative or empty path [0.22ms]
+(pass) saveDestination > returns the path with symlinks resolved, for a file that does not exist yet [1.13ms]
+(pass) saveDestination > returns an existing file, which the content will replace [0.79ms]
+(pass) saveDestination > refuses the suite's credentials, by name or through a symlink [1.05ms]
+(pass) saveDestination > refuses a path outside GOOGLE_MCP_FILES_DIR, however it leaves [2.29ms]
+(pass) saveDestination > refuses a directory, GOOGLE_MCP_FILES_DIR itself included [1.23ms]
+(pass) saveContent > writes every chunk, creates parent directories, and returns the receipt [3.32ms]
+(pass) saveContent > saves bytes that are not text exactly [2.00ms]
+(pass) saveContent > saves empty content as an empty file [0.48ms]
+(pass) saveContent > replaces a file already at the destination [0.97ms]
+(pass) saveContent > leaves nothing at the destination when the stream is interrupted [1.14ms]
+(pass) saveContent > keeps the file already at the destination when the stream is interrupted [0.72ms]
+(pass) saveContent > replaces a symlink placed at the destination after the check, without writing through it [1.31ms]
+(pass) saveContent > removes the new file when it cannot be renamed over the destination [0.80ms]
+(pass) saveContent > rejects, without an unheard error, when the stream fails while the directory is made [0.67ms]
+(pass) saveContent > closes the stream when the parent directory cannot be created [0.45ms]
+
+
+src/drive/methods/export_file/handler.test.ts:
+(pass) export_file > requests the export as a stream and saves it, returning the receipt [1.97ms]
+(pass) export_file > requests the format the caller names [1.12ms]
+(pass) export_file > returns the resolved path, not the one it was given [1.32ms]
+(pass) export_file > leaves nothing at savePath when the export is interrupted [1.36ms]
+(pass) export_file > writes nothing when Drive refuses the export, as it does past Drive's 10 MB limit [0.76ms]
+(pass) export_file > refuses a savePath that reaches the credentials, without calling Drive or writing [1.67ms]
+(pass) export_file > refuses a savePath that escapes GOOGLE_MCP_FILES_DIR, without calling Drive or writing [3.41ms]
+(pass) export_file > requires an absolute savePath, and every input [0.54ms]
+
+
+ 2273 pass
+ 0 fail
+ 27331 expect() calls
+Ran 2273 tests across 438 files. [5.57s]

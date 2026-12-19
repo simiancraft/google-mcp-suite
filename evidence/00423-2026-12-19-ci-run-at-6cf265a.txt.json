@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "(the whole tree: the CI check job and the Docker image job)",
+    ".github/workflows/ci.yml",
+    "src/drive/lib/save.ts",
+    "src/drive/lib/save.test.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/methods/export_file/handler.test.ts"
+  ],
+  "capture_commit": "6cf265ab16906fcec43d1add39542b7e9e882570",
+  "capture_method": "gh run view 50493804800 (json and --job 155802055285 --log), gh pr checks 436, and git show of refs/pull/436/merge; the pipeline ran on the pull_request event when the pull request was marked ready",
+  "content_hash": "sha256:6e0f8d071413319e836aa48494cd19b09a3c8cfc5c42ec7576002968cf819390"
+}
