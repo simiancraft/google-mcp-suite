@@ -11,6 +11,7 @@ import {
   plainTextToHtml,
   projectDraft,
   projectMessage,
+  readStoredBodies,
   resolveReplyContext,
 } from './message.js';
 import { encodeQuotedPrintable } from './quoted-printable.js';
@@ -769,6 +770,42 @@ describe('stored bodies', () => {
       htmlBody: '<p>body</p>',
       attachmentIds: ['INNER'],
     });
+  });
+
+  it('names the parts that hold a read body: the part and every part around it', async () => {
+    const sibling = { mimeType: 'text/html', body: { data: b64('<p>inner</p>') } };
+    const message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          {
+            mimeType: 'multipart/mixed',
+            headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+            parts: [sibling, stored('text/plain', 'BODY')],
+          },
+          { mimeType: 'multipart/mixed', parts: [pdf] },
+        ],
+      },
+    };
+    const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
+    const { message: read, holders } = await readStoredBodies(gmail, message);
+    expect(calls.map(({ id }) => id)).toEqual(['BODY']);
+    const [container, beside] = read.payload?.parts ?? [];
+    const body = container?.parts?.[1];
+    expect(body?.body).toEqual({ attachmentId: null, size: 1_060_393, data: b64('REAL BODY') });
+    expect(holders.size).toBe(3);
+    for (const holder of [body, container, read.payload]) {
+      expect(holder && holders.has(holder)).toBe(true);
+    }
+    expect(container?.parts?.[0]).toBe(sibling);
+    expect(holders.has(sibling)).toBe(false);
+    expect(beside && holders.has(beside)).toBe(false);
+
+    const unstored = { id: 'M1', payload: { mimeType: 'multipart/mixed', parts: [sibling, pdf] } };
+    const none = await readStoredBodies({} as gmail_v1.Gmail, unstored);
+    expect(none.message).toBe(unstored);
+    expect(none.holders.size).toBe(0);
   });
 
   it('puts the stored body ahead of a text file with inline data that precedes it', async () => {

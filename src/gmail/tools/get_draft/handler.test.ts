@@ -226,3 +226,47 @@ it('reads bodies Gmail stores behind attachmentId, never stored files', async ()
   await read('MINIMAL');
   expect(stores.mock.calls).toHaveLength(4);
 });
+
+it('reads a stored body inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [
+      { mimeType: 'text/html', body: { data: encode('<p>Attachment only</p>') } },
+      { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY', size: 1_267_948 } },
+      { mimeType: 'application/pdf', filename: 'file.pdf', body: { attachmentId: 'A' } },
+    ],
+  };
+  const file = {
+    mimeType: 'text/html',
+    filename: 'notes.html',
+    body: { data: encode('<p>Attachment only</p>') },
+  };
+  const parts = [container, file];
+  const draft = { id: 'D', message: { id: 'M', payload: { mimeType: 'multipart/mixed', parts } } };
+  const stores = mock(async (_params: { userId: string; messageId: string; id: string }) => ({
+    data: { data: encode('REAL BODY') },
+  }));
+  const gmail = {
+    users: {
+      drafts: { get: async () => ({ data: draft }) },
+      messages: { attachments: { get: stores } },
+    },
+  } as unknown as gmail_v1.Gmail;
+
+  for (const messageFormat of ['FULL_CONTENT', 'PLAIN_TEXT']) {
+    const result = await handler(gmail, schema.input.parse({ draftId: 'D', messageFormat }));
+    expect(schema.output.parse(result)).toStrictEqual({
+      id: 'D',
+      messageId: 'M',
+      viewUrl: ids.viewUrl,
+      plaintextBody: 'REAL BODY',
+    });
+  }
+  expect(stores.mock.calls).toEqual([
+    [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+    [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+  ]);
+});

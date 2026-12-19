@@ -3,27 +3,31 @@ import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
 import { inlineImages, mimeAttachments } from '../../lib/attachment.js';
-import {
-  buildMessageBytes,
-  headerMap,
-  messageWithStoredBodies,
-  projectDraft,
-} from '../../lib/message.js';
+import { buildMessageBytes, headerMap, projectDraft, readStoredBodies } from '../../lib/message.js';
 import { senderAddress } from '../../lib/profile.js';
 import { handler as getDraft } from '../get_draft/handler.js';
 import type { schema } from './schema.js';
 
 // A text file must never become the replacement body when files are dropped.
-function withoutFiles(part: gmail_v1.Schema$MessagePart, depth = 0): gmail_v1.Schema$MessagePart {
-  if (
-    depth > 100 ||
-    part.filename ||
-    part.body?.attachmentId ||
-    /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '')
-  )
-    return {};
+// A stored body read for this update is not a file, wherever it sits: the
+// parts that hold it stay, and inside a file nothing else does.
+function withoutFiles(
+  part: gmail_v1.Schema$MessagePart,
+  holders?: ReadonlySet<gmail_v1.Schema$MessagePart>,
+  inFile = false,
+  depth = 0,
+): gmail_v1.Schema$MessagePart {
+  const file =
+    inFile ||
+    !!part.filename ||
+    !!part.body?.attachmentId ||
+    /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
+  if (depth > 100 || (file && !holders?.has(part))) return {};
   if (!part.parts) return part;
-  return { ...part, parts: part.parts.map((child) => withoutFiles(child, depth + 1)) };
+  return {
+    ...part,
+    parts: part.parts.map((child) => withoutFiles(child, holders, file, depth + 1)),
+  };
 }
 
 export async function handler(
@@ -36,12 +40,11 @@ export async function handler(
   const { data } = await gmail.users.drafts.get({ ...target, format: 'full' });
   const preserve = !args.body && !args.htmlBody;
   // A kept body may be stored apart from the payload. Read it before files are dropped.
-  const message =
-    preserve && data.message ? await messageWithStoredBodies(gmail, data.message) : data.message;
-  const payload = message?.payload;
+  const read = preserve && data.message ? await readStoredBodies(gmail, data.message) : undefined;
+  const payload = (read?.message ?? data.message)?.payload;
   if (!payload) throw new Error('Missing draft message payload');
   const headers = headerMap(payload);
-  const current = projectDraft({ message: { payload: withoutFiles(payload) } });
+  const current = projectDraft({ message: { payload: withoutFiles(payload, read?.holders) } });
   // Drive links live in the body. Keep them in place, never promote links
   // from quoted history into the active text or the attachment list.
   const bytes = buildMessageBytes({

@@ -240,6 +240,31 @@ it('keeps a stored body that follows text with an attachment disposition', async
   expect(f.decoded()).not.toContain('multipart/');
 });
 
+it('keeps a stored body that sits inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [part('text/html', '<p>inner file</p>'), storedBody('text/plain', 'P')],
+  };
+  const f = fixture([container, ...original.slice(0, 1)]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  const mime = f.decoded();
+  for (const field of [
+    'To: <a@example.com>',
+    'Cc: <b@example.com>',
+    'Bcc: <c@example.com>',
+    'Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=',
+    'Content-Type: text/plain; charset=UTF-8',
+  ])
+    expect(mime).toContain(field);
+  expect(mime).toEndWith('\r\n\r\nstored P');
+  for (const dropped of ['inner file', 'private file', 'secret.txt', 'multipart/', 'text/html'])
+    expect(mime).not.toContain(dropped);
+});
+
 it('does not read a stored body that the update replaces', async () => {
   const f = fixture([storedBody('text/plain', 'P'), storedBody('text/html', 'H')]);
   await handler(f.gmail, { ...target, body: 'replacement' });

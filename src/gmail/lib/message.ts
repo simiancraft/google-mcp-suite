@@ -183,21 +183,31 @@ function storedBodies(
   });
 }
 
+/** A message with its stored bodies in place, and the parts that hold them. */
+type StoredBodiesRead = {
+  message: gmail_v1.Schema$Message;
+  /** Each part a stored body was read into, and every part around it. */
+  holders: ReadonlySet<gmail_v1.Schema$MessagePart>;
+};
+
 /**
  * A full-format message with its stored bodies read through
  * `users.messages.attachments.get` and put in place as `body.data`, without
  * the `attachmentId`, so the projections read them as bodies and no longer
  * list them as attachments. At most two reads per message; a message with no
  * stored body is returned as is, with no request. A stored body over the
- * suite's 25 MiB transfer ceiling is refused, never dropped.
+ * suite's 25 MiB transfer ceiling is refused, never dropped. `holders` names
+ * the parts that now hold a read body, for a caller that strips files from
+ * the payload by a wider rule than `isFilePart` and must not strip the body.
  */
-export async function messageWithStoredBodies(
+export async function readStoredBodies(
   gmail: gmail_v1.Gmail,
   message: gmail_v1.Schema$Message,
-): Promise<gmail_v1.Schema$Message> {
+): Promise<StoredBodiesRead> {
+  const holders = new Set<gmail_v1.Schema$MessagePart>();
   const stored = storedBodies(message.payload);
   if (!message.payload || !stored.length) {
-    return message;
+    return { message, holders };
   }
   const cap = { limit: MAX_DOWNLOAD_BYTES, subject: 'Message body', action: 'body reads' };
   const inPlace = new Map<gmail_v1.Schema$MessagePart, gmail_v1.Schema$MessagePart>();
@@ -219,12 +229,28 @@ export async function messageWithStoredBodies(
     depth: number,
   ): gmail_v1.Schema$MessagePart => {
     const body = inPlace.get(part);
-    if (body || !part.parts || depth >= MAX_DEPTH) {
-      return body ?? part;
+    if (body) {
+      holders.add(body);
+      return body;
     }
-    return { ...part, parts: part.parts.map((child) => withBodies(child, depth + 1)) };
+    if (!part.parts || depth >= MAX_DEPTH) {
+      return part;
+    }
+    const around = { ...part, parts: part.parts.map((child) => withBodies(child, depth + 1)) };
+    if (around.parts.some((child) => holders.has(child))) {
+      holders.add(around);
+    }
+    return around;
   };
-  return { ...message, payload: withBodies(message.payload, 0) };
+  return { message: { ...message, payload: withBodies(message.payload, 0) }, holders };
+}
+
+/** A full-format message with its stored bodies in place; see `readStoredBodies`. */
+export async function messageWithStoredBodies(
+  gmail: gmail_v1.Gmail,
+  message: gmail_v1.Schema$Message,
+): Promise<gmail_v1.Schema$Message> {
+  return (await readStoredBodies(gmail, message)).message;
 }
 
 /** A full-format draft whose message has its stored bodies in place. */
