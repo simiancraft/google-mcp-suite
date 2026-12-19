@@ -70,12 +70,27 @@ before it is touched:
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the
   client secret, and a `GOOGLE_MCP_TOKEN` file are always refused. Symlinks
   are resolved first, and a hard link or a second mount of the same file or
-  directory is matched by device and inode.
+  directory is matched by device and inode: the config directory and every
+  file and directory under it, the client secret, and the token file. The
+  config directory is walked for those identities without following the
+  symlinks inside it, so such a symlink is matched as a link, not as the file
+  it points to.
 - With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that directory,
-  and every path is refused while the directory does not exist.
+  and every path is refused while it does not exist or is not a directory.
+
+Symlinks are resolved one path component at a time. A symlink whose target
+does not exist yet resolves to that target, the file a write through it would
+create, so both rules apply to the target. Following more than 40 symlinks
+fails with `ELOOP`.
+
+An error other than a missing path, such as `EACCES` on a directory that
+cannot be searched, is reported as that error, and the path is refused. A
+config directory that cannot be read in full therefore refuses every path.
 
 The operation reads or writes the resolved path, so the file checked is the
-file touched; `download_attachment` returns that path. Paths must be absolute.
+file touched; `download_attachment` returns that path. It opens the path with
+`O_NOFOLLOW`, so a symlink created there after the check fails the write
+instead of redirecting it. Paths must be absolute.
 
 ## Authorize an account
 

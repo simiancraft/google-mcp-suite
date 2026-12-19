@@ -1,10 +1,15 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
 import { permittedFilePath } from '../../../auth/files.js';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import type { schema } from './schema.js';
+
+/** `writeFile`'s default flags (`'w'`), refusing a symlink at the path itself. */
+const WRITE_NO_FOLLOW =
+  constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW;
 
 export async function handler(
   gmail: gmail_v1.Gmail,
@@ -34,7 +39,14 @@ export async function handler(
   if (target !== undefined) {
     const bytes = Buffer.from(base64url, 'base64url');
     await mkdir(dirname(target), { recursive: true });
-    await writeFile(target, bytes);
+    // O_NOFOLLOW: a symlink placed at the checked path after the check fails
+    // the open instead of redirecting the write.
+    const file = await open(target, WRITE_NO_FOLLOW);
+    try {
+      await file.writeFile(bytes);
+    } finally {
+      await file.close();
+    }
     return {
       attachmentId: args.attachmentId,
       size: bytes.byteLength,
