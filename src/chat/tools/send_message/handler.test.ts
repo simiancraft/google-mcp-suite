@@ -148,6 +148,28 @@ it('sends a longer name that only begins with all', async () => {
   );
 });
 
+// A million characters of unclosed tags: a guard that rescans the text once per tag runs for
+// tens of seconds here, far past the test timeout.
+it('refuses a flood of unclosed chat-user tags promptly, before sending', async () => {
+  const { chat, calls } = echo();
+  const flood = '<chat-user '.repeat(90_910).slice(0, 1_000_000);
+  const started = performance.now();
+  await expect(handler(chat, { conversationId, messageText: flood })).rejects.toThrow(
+    'at most 10 mentions',
+  );
+  expect(performance.now() - started).toBeLessThan(1000);
+  expect(calls).toEqual([]);
+});
+
+it('reads a flood of unclosed users tokens promptly, as text with no mention', async () => {
+  const { chat, calls } = echo();
+  const flood = '<users/'.repeat(142_858).slice(0, 1_000_000);
+  const started = performance.now();
+  await handler(chat, { conversationId, messageText: flood });
+  expect(performance.now() - started).toBeLessThan(1000);
+  expect(calls).toEqual([{ parent: conversationId, requestBody: { text: flood, markupSyntax } }]);
+});
+
 it('allows ten mentions and refuses an eleventh before sending', async () => {
   const { chat, calls } = echo();
   const mentions = (count: number) =>

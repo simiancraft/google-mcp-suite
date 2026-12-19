@@ -13,12 +13,20 @@ const MAX_CITED_SOURCES = 50;
 // anything is sent. The lookaheads keep a longer name (users/allison@example.com, @all-hands,
 // me@all.example) from reading as everyone.
 const EVERYONE = /<users\/all>|<chat-user\b[^>]*users\/all(?![\w.@+-])|(?<![\w@])@all(?![\w-])/i;
+// A users token stops at the next "<", so a run of unclosed tokens is read once, not once per
+// token, and no chat-user tag hides inside one.
+const MENTION = /<chat-user\b|<users\/[^<>\s]+>/gi;
 
 export function assertMentions(messageText: string) {
+  // Count first and stop at the first mention past the cap. EVERYONE rescans the rest of the
+  // text for each chat-user tag it finds unclosed, so it only runs once at most 10 remain.
+  let mentions = 0;
+  for (const _mention of messageText.matchAll(MENTION)) {
+    mentions += 1;
+    if (mentions > MAX_MENTIONS)
+      throw new Error(`messageText allows at most ${MAX_MENTIONS} mentions`);
+  }
   if (EVERYONE.test(messageText)) throw new Error('messageText must not mention all users');
-  const mentions = messageText.match(/<chat-user\b|<users\/[^>\s]+>/gi) ?? [];
-  if (mentions.length > MAX_MENTIONS)
-    throw new Error(`messageText allows at most ${MAX_MENTIONS} mentions`);
 }
 
 function citedSource(source: z.infer<typeof CitedSource>): chat_v1.Schema$CitedSource {
