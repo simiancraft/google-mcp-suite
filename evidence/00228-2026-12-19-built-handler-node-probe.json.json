@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire"],
+  "covered_paths": ["src/photos/methods/download_media_item/handler.ts", "src/photos/methods/download_media_item/handler.test.ts"],
+  "capture_commit": "c8eb559a14b14c188d7a34d95d8e84756deb5789",
+  "capture_method": "node v22.22.1: 00228-2026-12-19-built-handler-node-probe.mjs against dist/ built from the capture commit; local HTTP stand-in on 127.0.0.1, no request to Google",
+  "content_hash": "sha256:068662258c9c2040f1f4e2163a1dec02bc6936a648581ef8ec3f2d72f26484cd"
+}

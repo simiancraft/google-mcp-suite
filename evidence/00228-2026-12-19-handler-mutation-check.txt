@@ -1,0 +1,73 @@
+head: c8eb559a14b14c188d7a34d95d8e84756deb5789
+mutated file: src/photos/methods/download_media_item/handler.ts; suite: bun test src/photos/methods/download_media_item/handler.test.ts
+
+KILLED  M01 any host accepted  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+          failing: download_media_item > sends credentials to no destination but the documented media host
+KILLED  M02 plain http accepted  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+          failing: download_media_item > sends credentials to no destination but the documented media host
+KILLED  M03 any port accepted  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+          failing: download_media_item > sends credentials to no destination but the documented media host
+SURVIVED  M04 userinfo accepted  (exit 0; 17 pass, 0 fail)
+KILLED  M05 redirects followed automatically  (exit 1; 10 pass, 7 fail)
+          failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+          failing: download_media_item > fetches a scaled image with =wNNN-hNNN
+          failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+          failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+          failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+          failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED  M06 redirect target not checked  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+KILLED  M07 redirect limit raised to 50  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > stops after five redirects, and at a redirect without a target
+KILLED  M08 declared Content-Length not checked  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+KILLED  M09 running byte count not checked  (the suite never finishes; stopped after 45 s)
+KILLED  M10 cap doubled  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+          failing: download_media_item > stops an undeclared transfer at the ceiling and writes nothing
+KILLED  M11 query/fragment check reverted to search and hash (the pre-c8eb559 check)  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > sends credentials to no destination but the documented media host
+KILLED  M12 photo parameter =d changed  (exit 1; 12 pass, 5 fail)
+          failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+          failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+          failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+          failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+          failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED  M13 video parameter =dv changed  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+KILLED  M14 scaled parameter order swapped  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+          failing: download_media_item > fetches a scaled image with =wNNN-hNNN
+KILLED  M15 READY not required for video  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > refuses a video that is not READY, and an item without a type or base URL, before any request
+KILLED  M16 missing type defaults to a photo  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > refuses a video that is not READY, and an item without a type or base URL, before any request
+KILLED  M17 savePath not checked by permittedFilePath  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > refuses a savePath inside the config directory without calling Google
+KILLED  M18 O_NOFOLLOW dropped  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > fails rather than write through a symlink placed at the checked path after the check
+KILLED  M19 disk response also carries data  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED  M20 inline bytes encoded as base64, not base64url  (exit 1; 13 pass, 4 fail)
+          failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+          failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+          failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+          failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED  M21 401 treated like any other status (no refresh)  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+KILLED  M22 error text carries the request URL  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > reports an expired base URL with its status and the way to a fresh one, not the URL
+KILLED  M23 refusal text carries the full URL  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > sends credentials to no destination but the documented media host
+KILLED  M24 parent directories not created  (exit 1; 16 pass, 1 fail)
+          failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED  M25 path check moved after the network call  (exit 1; 15 pass, 2 fail)
+          failing: download_media_item > fails rather than write through a symlink placed at the checked path after the check
+          failing: download_media_item > refuses a savePath inside the config directory without calling Google
+
+24 killed, 1 survived, of 25 mutations
+restored: 

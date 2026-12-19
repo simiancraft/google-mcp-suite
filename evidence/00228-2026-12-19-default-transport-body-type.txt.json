@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire"],
+  "covered_paths": ["src/photos/methods/download_media_item/handler.ts", "src/photos/methods/download_media_item/handler.test.ts"],
+  "capture_commit": "c8eb559a14b14c188d7a34d95d8e84756deb5789",
+  "capture_method": "node v22.22.1 and bun 1.4.5: 00228-2026-12-19-default-transport-body-type.mjs against a local listener answering 403",
+  "content_hash": "sha256:4e23f738c61587dbae3b6b2eef7e5ec8f8cf570ee125ed7257cef28a966814b8"
+}

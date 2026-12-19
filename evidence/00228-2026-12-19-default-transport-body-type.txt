@@ -1,0 +1,2 @@
+{"runtime":"node v22.22.1","status":403,"bodyType":"PassThrough","typeof body.cancel":"undefined","typeof body.destroy":"function","typeof body[Symbol.asyncIterator]":"function"}
+{"runtime":"bun 1.4.5","status":403,"bodyType":"Readable","typeof body.cancel":"undefined","typeof body.destroy":"function","typeof body[Symbol.asyncIterator]":"function"}

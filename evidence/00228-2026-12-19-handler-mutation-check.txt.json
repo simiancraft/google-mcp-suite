@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["src/photos/methods/download_media_item/handler.ts", "src/photos/methods/download_media_item/handler.test.ts"],
+  "capture_commit": "c8eb559a14b14c188d7a34d95d8e84756deb5789",
+  "capture_method": "bun 1.4.5: 25 one-change mutants of handler.ts in a scratch checkout of the capture commit, each run against handler.test.ts with a 45 s limit",
+  "content_hash": "sha256:005ba5a94988c0c906c54ca90b62bf1fdeb34202e4ca5739e924feac6f638c6b"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire", "script"],
+  "covered_paths": ["src/photos/methods/download_media_item/handler.ts", "src/photos/methods/download_media_item/handler.test.ts"],
+  "capture_commit": "c8eb559a14b14c188d7a34d95d8e84756deb5789",
+  "capture_method": "the capture script itself; run as: node 00228-2026-12-19-built-handler-node-probe.mjs <checkout with node_modules and dist built> 44228",
+  "content_hash": "sha256:6bf80ab61be6f3fe9cb2da05be2473e3d95313938d518318553fe44f66cb4a8e"
+}
