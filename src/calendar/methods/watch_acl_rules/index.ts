@@ -15,9 +15,9 @@ import { schema } from './schema.js';
  * to whatever HTTPS endpoint the caller names. Not idempotent, on the
  * creates precedent: each call opens a new channel.
  *
- * A notification is followed by a full list_acl_rules read: the sync token
- * on `acl.list` is deferred (issue #21), so there is no changes-only read to
- * point at, as list_event_changes is for watch_events.
+ * A notification is followed by a list_acl_rules read, which resumes from a
+ * saved sync token to return only the rules changed since, as
+ * list_event_changes does for watch_events.
  */
 export const watch_acl_rules = calendarOperation({
   description:

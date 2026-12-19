@@ -162,7 +162,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event`, `watch_events` ⚠️🌐 |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries` (including incremental sync), `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
-| acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️, `watch_acl_rules` ⚠️🌐 |
+| acl | `list_acl_rules` (including incremental sync), `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️, `watch_acl_rules` ⚠️🌐 |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
 | settings | `list_settings` (including incremental sync), `get_setting` |
@@ -303,8 +303,11 @@ include `eventLabelId` when assigned.
 Every `acl` method is implemented: `list_acl_rules`, `get_acl_rule`,
 `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`, `delete_acl_rule`, and
 `watch_acl_rules` (its contract is under [Watch channels](#watch-channels)
-below). The `syncToken` and `nextSyncToken` fields on `acl.list` are deferred
-to issue #21. Each sharing rule pairs an `AclRole` with an `AclScope`.
+below). Each sharing rule pairs an `AclRole` with an `AclScope`.
+
+`list_acl_rules` resumes with the final page's `nextSyncToken`, passed back as
+`syncToken`. A request with `syncToken` returns only the rules changed since,
+includes revoked rules with the role `none`, and rejects `showDeleted: false`.
 
 Four details are worth knowing before calling them, each checked against the
 live API rather than inferred from the reference:
@@ -350,9 +353,8 @@ watches.
 the same `ChannelInput` body and `Channel` result. `calendarId` is its only
 other parameter, as on the `acl.watch` reference page; the discovery document
 also lists the `acl.list` paging and sync parameters on this method, and they
-are not exposed. After a notification, read the rules again with
-`list_acl_rules`: the sync token on `acl.list` is deferred (issue #21), so the
-read is a full one.
+are not exposed. After a notification, read the rules with `list_acl_rules`,
+passing the saved `syncToken` to read only the rules changed since.
 
 What the caller does around those operations:
 
@@ -371,7 +373,8 @@ What the caller does around those operations:
   `list_event_changes`, or the rules with `list_acl_rules` on a sharing
   channel.
 - **Keep your own checkpoints.** The `nextSyncToken` from `list_event_changes`
-  is the caller's to store between notifications; the suite stores nothing.
+  or `list_acl_rules` is the caller's to store between notifications; the
+  suite stores nothing.
   Notifications can be dropped, so a periodic read from the saved token
   remains the source of truth.
 - **Renew before expiry.** A channel ends at the returned `expiration` (Unix
@@ -397,4 +400,3 @@ Tracked as issues, not missing by accident:
 
 - **Remaining watch channels** (calendarList.watch and settings.watch):
   issue #20. `watch_events`, `watch_acl_rules`, and `stop_channel` ship.
-- **ACL sync** (`acl.list`), issue #21.
