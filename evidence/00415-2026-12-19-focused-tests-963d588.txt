@@ -1,0 +1,10 @@
+$ git rev-parse HEAD
+963d5887dcbf8b19225b68207b909a7762418839
+$ bun test src/calendar/methods/list_acl_rules src/calendar/operations.test.ts src/lib/capabilities.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 21 pass
+ 0 fail
+ 438 expect() calls
+Ran 21 tests across 3 files. [85.00ms]
+exit code: 0

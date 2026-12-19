@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire", "before-after"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/schema.ts", "src/calendar/methods/list_acl_rules/index.ts", "src/calendar/methods/registry.ts", "src/lib/server.ts"],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "node 00415-2026-12-19-wire.mjs schema <dist>/calendar/index.js against built main (5ac7387a49296111ceb885ca0c7ceaa4bfcb4655) and the built capture commit, fake credentials, no network",
+  "content_hash": "sha256:d31a016aaa813850452393aab414a06b619e690291c2b5e745597bf5a92a2b67"
+}

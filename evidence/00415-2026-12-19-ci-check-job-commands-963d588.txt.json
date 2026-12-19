@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["ci", "test", "coverage"],
+  "covered_paths": ["."],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "clean checkout of the capture commit; each run step of the check job in .github/workflows/ci.yml, in order, with bun 1.4.4",
+  "content_hash": "sha256:4f9df8470c6cb667b5c031c554a37b3977774da9ea2cf6b2a059188e0d2ea60f"
+}

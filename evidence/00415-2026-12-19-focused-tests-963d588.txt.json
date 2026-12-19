@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/", "src/calendar/operations.test.ts", "src/lib/capabilities.test.ts"],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "bun test src/calendar/methods/list_acl_rules src/calendar/operations.test.ts src/lib/capabilities.test.ts in a clean checkout of the capture commit",
+  "content_hash": "sha256:4b83b76a70a13fd0f7401361fbd376e387e2b6ff734326797c672b9de113cfcb"
+}

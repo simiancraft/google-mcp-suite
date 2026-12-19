@@ -1,0 +1,42 @@
+$ git rev-parse HEAD
+963d5887dcbf8b19225b68207b909a7762418839
+$ git rev-parse origin/main && git merge-base origin/main HEAD   # main is fully merged into the head
+5ac7387a49296111ceb885ca0c7ceaa4bfcb4655
+5ac7387a49296111ceb885ca0c7ceaa4bfcb4655
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (13 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit code: 0
+$ git status --porcelain   # empty: the committed CAPABILITIES.md files are what the generator emits
+$ git diff --stat 5ac7387a49296111ceb885ca0c7ceaa4bfcb4655 HEAD
+ src/calendar/CAPABILITIES.md                       |  2 +-
+ src/calendar/COVERAGE.md                           | 10 ++-
+ src/calendar/README.md                             |  4 +
+ .../methods/list_acl_rules/handler.test.ts         | 98 ++++++++++++++++++++++
+ src/calendar/methods/list_acl_rules/handler.ts     |  2 +
+ src/calendar/methods/list_acl_rules/index.ts       |  5 +-
+ src/calendar/methods/list_acl_rules/schema.ts      | 63 ++++++++------
+ 7 files changed, 152 insertions(+), 32 deletions(-)
+$ git diff --numstat 5ac7387a49296111ceb885ca0c7ceaa4bfcb4655 HEAD -- src/calendar/methods/registry.ts src/calendar/tools/registry.ts src/calendar/operations.test.ts src/calendar/instructions.ts README.md   # empty: registration, pins, served instructions, and the root README are untouched
+$ git diff 5ac7387a49296111ceb885ca0c7ceaa4bfcb4655 HEAD -- src/calendar/methods/list_acl_rules/handler.test.ts | grep -c '^-[^-]'   # 0: no existing test line was removed or edited
+0
+$ git diff --stat 879958607243429acea297a354d23190d0c23d78 HEAD -- src/calendar/methods/list_acl_rules   # empty: the four method files are byte-identical to the commit that introduced the change
+$ grep -rn '#21' src/calendar; echo "grep exit: $?"   # exit 1: no reference to the deferral issue remains under src/calendar
+grep exit: 1
+$ grep -rn -E '^(<<<<<<<|=======|>>>>>>>)' src/calendar; echo "grep exit: $?"   # exit 1: no conflict markers
+grep exit: 1
+$ sed -n '/^Tracked as issues/,$p' src/calendar/COVERAGE.md   # the Deferred list
+Tracked as issues, not missing by accident:
+
+- **Remaining watch channels** (calendarList.watch, acl.watch,
+  settings.watch): issue #20. `watch_events` and `stop_channel` ship.
+$ grep -n 'operations across' src/calendar/README.md
+11:36 operations across events, calendars, the user's calendar list, sharing,

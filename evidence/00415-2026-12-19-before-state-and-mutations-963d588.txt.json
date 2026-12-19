@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["test", "mutation", "before-after"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/handler.ts", "src/calendar/methods/list_acl_rules/schema.ts", "src/calendar/methods/list_acl_rules/handler.test.ts"],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "the capture commit's handler.test.ts run against main (5ac7387a49296111ceb885ca0c7ceaa4bfcb4655), then against five single-line edits of the capture commit's handler.ts and schema.ts, each reverted; failure output trimmed to the assertion lines in part 2",
+  "content_hash": "sha256:aea3587485181b6491d8fcf7223596060591fc5c18c1254ce31a01a985f79cae"
+}

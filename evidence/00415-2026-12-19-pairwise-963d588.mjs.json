@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["script"],
+  "covered_paths": [],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "the stdio JSON-RPC driver that produced the pairwise live transcript",
+  "content_hash": "sha256:4369acbf532b6de06864b2e3c8fbead68c7d478f575a8ab3e433d6381d223f15"
+}

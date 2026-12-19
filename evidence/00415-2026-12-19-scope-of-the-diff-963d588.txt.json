@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "scope"],
+  "covered_paths": ["src/calendar/CAPABILITIES.md", "src/calendar/COVERAGE.md", "src/calendar/README.md", "src/calendar/methods/registry.ts", "src/calendar/operations.test.ts"],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "bun run capabilities, git diff, and grep in a clean checkout of the capture commit, compared with main (5ac7387a49296111ceb885ca0c7ceaa4bfcb4655)",
+  "content_hash": "sha256:df4e2aa61091f230256f6ab4b558209820b73dded62a2afa2de954019f5a0e60"
+}

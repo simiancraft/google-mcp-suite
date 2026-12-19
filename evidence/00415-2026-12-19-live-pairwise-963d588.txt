@@ -1,0 +1,469 @@
+# Pairwise live pass against Google Calendar on a dedicated test account, through the server built from the head (963d5887dcbf8b19225b68207b909a7762418839).
+# Command: node pairwise.mjs <head>/dist <account>   (script: evidence/00415-2026-12-19-pairwise-963d588.mjs). Captured 2026-12-19.
+# Everything changed was made by this pass: one temporary secondary calendar and one public freeBusyReader rule on it. The rule is revoked in step 6 and the calendar deleted in step 10.
+# The account's primary calendar and its existing calendars were only read.
+# Redaction: the temporary calendar's ID shows as <calendar-address>, the account's address as <account-address>; sync tokens show as their length and a hash prefix, so equal tokens show equal tags.
+# Notes on reading it:
+#  - The step titles were written before the pass ran. Where a title and the transcript disagree, the transcript is what happened: step 2 found two owner rules (the calendar's own address and the account's), and steps 4 and 5 did not page.
+#  - Step 3's second add (a domain scope on the reserved domain example.com) was refused by Google with 'Not Found', so the calendar gained one rule, and no delta in this pass had more than one changed rule.
+#  - Steps 4, 5, and 9b ask for maxResults 1; Google returned every rule on a single page each time (step 9b shows maxResults=1 in the request), so no nextPageToken was ever issued and paging was not observed.
+#  - Step 10: the first get_calendar after the delete still answered; the second, five seconds later, answered Not Found.
+#  - Steps 0 and 11 count every calendar on the account. Other work was using this account at the same time (a calendar that is not this pass's came and went), so the totals differ; the figure that belongs to this pass is the count of calendars named proof-415, which is 0 before and 0 after.
+
+
+===== 0. The account before the pass (read directly, outside the server) =====
+
+before: calendarList.list {showHidden: true} -> 3 calendars, 0 with "proof-415" in the summary
+
+
+===== 1. Create a temporary secondary calendar (the antecedent) =====
+
+>>> tools/call create_calendar
+{
+  "summary": "proof-415 temporary calendar (safe to delete)"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "id": "<calendar-address>",
+    "summary": "proof-415 temporary calendar (safe to delete)"
+  }
+}
+
+
+===== 2. Full read of the new calendar: one owner rule and a checkpoint =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<calendar-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<calendar-address>"
+        }
+      },
+      {
+        "id": "user:<account-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<account-address>"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=7f1555916675>"
+  }
+}
+
+
+===== 3. Add two rules: the public scope and the reserved domain example.com, both freeBusyReader, no notifications =====
+
+>>> tools/call add_acl_rule
+{
+  "calendarId": "<calendar-address>",
+  "role": "freeBusyReader",
+  "scope": {
+    "type": "default"
+  },
+  "sendNotifications": false
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "id": "default",
+    "role": "freeBusyReader",
+    "scope": {
+      "type": "default"
+    }
+  }
+}
+
+>>> tools/call add_acl_rule
+{
+  "calendarId": "<calendar-address>",
+  "role": "freeBusyReader",
+  "scope": {
+    "type": "domain",
+    "value": "example.com"
+  },
+  "sendNotifications": false
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Not Found"
+}
+
+
+===== 4. Delta from the step 2 checkpoint, one rule per page: the token stays while pageToken advances =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "syncToken": "<token len=20 sha256=7f1555916675>",
+  "maxResults": 1
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "default",
+        "role": "freeBusyReader",
+        "scope": {
+          "type": "default"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=ba50735caa12>"
+  }
+}
+
+
+===== 5. Full read, one rule per page: only the last page carries a checkpoint =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "maxResults": 1
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<calendar-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<calendar-address>"
+        }
+      },
+      {
+        "id": "user:<account-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<account-address>"
+        }
+      },
+      {
+        "id": "default",
+        "role": "freeBusyReader",
+        "scope": {
+          "type": "default"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=ba50735caa12>"
+  }
+}
+
+
+===== 6. Revoke the rules this pass added =====
+
+>>> tools/call delete_acl_rule
+{
+  "calendarId": "<calendar-address>",
+  "ruleId": "default"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "ruleId": "default",
+    "calendarId": "<calendar-address>"
+  }
+}
+
+
+===== 7. Delta from the step 4 checkpoint: the revoked rules arrive with the role none =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "syncToken": "<token len=20 sha256=ba50735caa12>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "default",
+        "role": "none",
+        "scope": {
+          "type": "default"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+  }
+}
+
+
+===== 7b. The same delta with showDeleted true =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "syncToken": "<token len=20 sha256=ba50735caa12>",
+  "showDeleted": true
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "default",
+        "role": "none",
+        "scope": {
+          "type": "default"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+  }
+}
+
+
+===== 7c. The same delta with showDeleted false: refused by the input schema, no request sent =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "syncToken": "<token len=20 sha256=ba50735caa12>",
+  "showDeleted": false
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Invalid arguments for list_acl_rules:\n✖ Omit showDeleted or set it to true when using syncToken.\n  → at showDeleted"
+}
+
+
+===== 8. Reads without a token after the revocation: unset, explicit false, and true =====
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<calendar-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<calendar-address>"
+        }
+      },
+      {
+        "id": "user:<account-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<account-address>"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+  }
+}
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "showDeleted": false
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<calendar-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<calendar-address>"
+        }
+      },
+      {
+        "id": "user:<account-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<account-address>"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+  }
+}
+
+>>> tools/call list_acl_rules
+{
+  "calendarId": "<calendar-address>",
+  "showDeleted": true
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "rules": [
+      {
+        "id": "user:<calendar-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<calendar-address>"
+        }
+      },
+      {
+        "id": "user:<account-address>",
+        "role": "owner",
+        "scope": {
+          "type": "user",
+          "value": "<account-address>"
+        }
+      },
+      {
+        "id": "default",
+        "role": "none",
+        "scope": {
+          "type": "default"
+        }
+      }
+    ],
+    "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+  }
+}
+
+
+===== 9. Input schema bypassed: the built handler sends syncToken + showDeleted=false on the non-empty delta of step 7 =====
+
+request: GET https://www.googleapis.com/calendar/v3/calendars/<calendar-address>/acl?showDeleted=false&syncToken=<token>  ->  HTTP 200
+handler result
+{
+  "rules": [
+    {
+      "id": "default",
+      "role": "none",
+      "scope": {
+        "type": "default"
+      }
+    }
+  ],
+  "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+}
+
+
+===== 9b. Input schema bypassed again, only to see the request: a read without a token, maxResults 1, showDeleted true =====
+
+request: GET https://www.googleapis.com/calendar/v3/calendars/<calendar-address>/acl?maxResults=1&showDeleted=true  ->  HTTP 200
+handler result
+{
+  "rules": [
+    {
+      "id": "user:<calendar-address>",
+      "role": "owner",
+      "scope": {
+        "type": "user",
+        "value": "<calendar-address>"
+      }
+    },
+    {
+      "id": "user:<account-address>",
+      "role": "owner",
+      "scope": {
+        "type": "user",
+        "value": "<account-address>"
+      }
+    },
+    {
+      "id": "default",
+      "role": "none",
+      "scope": {
+        "type": "default"
+      }
+    }
+  ],
+  "nextSyncToken": "<token len=20 sha256=d1160e892f46>"
+}
+
+
+===== 10. Delete the temporary calendar, then ask for it until Google stops answering (it can lag a few seconds) =====
+
+>>> tools/call delete_calendar
+{
+  "calendarId": "<calendar-address>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "calendarId": "<calendar-address>"
+  }
+}
+
+>>> tools/call get_calendar
+{
+  "calendarId": "<calendar-address>"
+}
+
+<<<
+{
+  "isError": false,
+  "structuredContent": {
+    "id": "<calendar-address>",
+    "summary": "proof-415 temporary calendar (safe to delete)"
+  }
+}
+
+>>> tools/call get_calendar
+{
+  "calendarId": "<calendar-address>"
+}
+
+<<<
+{
+  "isError": true,
+  "text": "Error: Not Found"
+}
+
+
+===== 11. The account after the pass (read directly, outside the server) =====
+
+after: calendarList.list {showHidden: true} -> 2 calendars, 0 with "proof-415" in the summary
+

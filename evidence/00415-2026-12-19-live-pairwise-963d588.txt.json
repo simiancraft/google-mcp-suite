@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["over-the-wire", "live", "pairwise"],
+  "covered_paths": ["src/calendar/methods/list_acl_rules/handler.ts", "src/calendar/methods/list_acl_rules/schema.ts"],
+  "capture_commit": "963d5887dcbf8b19225b68207b909a7762418839",
+  "capture_method": "node 00415-2026-12-19-pairwise-963d588.mjs against the built capture commit; a temporary calendar and one sharing rule created and removed by the pass on a test account; addresses and tokens redacted",
+  "content_hash": "sha256:3f3951cee119b1710131976fa43648e4049b019159ceb488d70cbc9fc3361597"
+}
