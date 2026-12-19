@@ -15,10 +15,16 @@ describe('chat operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/rest/v1/',
-    counts: { tools: 8, methods: 0 },
-    readOnly: ['list_messages', 'search_messages', 'list_memberships'],
-    destructive: ['remove_membership'],
+    counts: { tools: 14, methods: 0 },
+    readOnly: [
+      'list_messages',
+      'search_messages',
+      'search_conversations',
+      'list_memberships',
+      'get_notification_settings',
+    ],
+    destructive: ['remove_membership', 'mark_as_read', 'mark_as_unread'],
     openWorld: ['add_reaction', 'send_message'],
-    nonIdempotent: ['send_message'],
+    nonIdempotent: ['create_conversation', 'send_message'],
   });
 });

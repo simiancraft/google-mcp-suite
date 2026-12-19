@@ -2,7 +2,7 @@ import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { forGoogle } from '../../../lib/optionality.js';
-import { isTextLike, MEDIA_DEFERRAL, mediaBuffer, textExportMime } from '../../lib/content.js';
+import { isTextLike, LARGER_DOWNLOADS, mediaBuffer, textExportMime } from '../../lib/content.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -54,7 +54,7 @@ export async function handler(
     limit: MAX_DOWNLOAD_BYTES,
     subject: 'File',
     action: 'content reads',
-    deferral: MEDIA_DEFERRAL,
+    alternative: LARGER_DOWNLOADS,
   });
   const res = await drive.files.get(
     { fileId: args.fileId, alt: 'media', supportsAllDrives: true },
@@ -67,7 +67,7 @@ export async function handler(
     limit: MAX_DOWNLOAD_BYTES,
     subject: 'File content',
     action: 'content reads',
-    deferral: MEDIA_DEFERRAL,
+    alternative: LARGER_DOWNLOADS,
   });
   return { ...metadata, fileContent: bytes.toString('utf8') };
 }

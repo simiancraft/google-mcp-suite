@@ -4,7 +4,7 @@ import { schema } from './schema.js';
 
 export const list_calendar_entries = calendarOperation({
   description:
-    "List calendar entries with the user's access role, primary status, visibility, colors, and default reminders, paginated.",
+    "List calendar entries with the user's access role, primary status, visibility, colors, and default reminders, paginated, optionally limited to changes since a syncToken.",
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

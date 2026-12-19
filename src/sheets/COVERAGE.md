@@ -6,17 +6,17 @@ This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
-It currently ships zero GA tools and 81 REST methods.
+It currently ships 0<!-- count:sheets.tools --> of the GA tools and 82<!-- count:sheets.methods --> REST methods.
 Issue #76 tracks reconciliation with the Sheets toolset.
 
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Methods: REST reference (`methods/`, 81 operations)
+## Methods: REST reference (`methods/`, 82<!-- count:sheets.methods --> operations)
 
 | Resource | Implemented |
 |----------|-------------|
-| spreadsheets | `get_spreadsheet`, `create_spreadsheet`, `update_spreadsheet_properties` |
+| spreadsheets | `get_spreadsheet`, `get_spreadsheet_by_data_filter`, `create_spreadsheet`, `update_spreadsheet_properties` |
 | spreadsheets (layout and dimensions) | `insert_dimension`, `delete_dimension` ⚠️, `auto_resize_dimensions`, `update_dimension_properties`, `move_dimension`, `append_dimension`, `add_dimension_group`, `update_dimension_group`, `delete_dimension_group` ⚠️ |
 | spreadsheets (comments) | `insert_comment`, `add_comment_reply`, `update_comment_post`, `delete_comment` ⚠️, `delete_comment_reply` ⚠️ |
 | spreadsheets (named ranges) | `add_named_range`, `update_named_range`, `delete_named_range` ⚠️ |
@@ -192,7 +192,8 @@ follow the suite's method naming (verb + resource noun):
 
 ## The Spreadsheet projection
 
-`get_spreadsheet` and `create_spreadsheet` return a lean projection:
+`get_spreadsheet`, `get_spreadsheet_by_data_filter`, and `create_spreadsheet`
+return a lean projection:
 `spreadsheetId`, `spreadsheetUrl`, properties (title, locale,
 timeZone, autoRecalc), and each sheet flattened to its properties (sheetId,
 title, index, sheetType, gridProperties' four counts, hidden, tab color)
@@ -211,6 +212,33 @@ Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
 `COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
 holds threads with their head posts, replies, IDs, and authors. Each sheet's
 `commentAnchors` links threads by `anchorId` to a zero-based grid range.
+Only `get_spreadsheet` accepts `ranges`; it and
+`get_spreadsheet_by_data_filter` both accept `includeGridData`, and these
+opt-ins are independent of `commentsViewMode`. `ranges` (A1 notation) is
+forwarded as given and limits the read to the portions of the spreadsheet that
+intersect it, so sheets outside every range are not returned.
+`get_spreadsheet_by_data_filter` takes `dataFilters` instead (A1 ranges, grid
+ranges, or developer-metadata lookups) and returns the portions of the
+spreadsheet that intersect ranges matched by any filter. That scope holds only
+when a filter matches: a `developerMetadataLookup` that is the only filter and
+matches no metadata can return every sheet and, with `includeGridData: true`,
+all populated cells of each (one block per sheet). This is the behavior of
+`spreadsheets.getByDataFilter` itself, passed through unchanged; beside a
+filter that does match, a non-matching lookup adds nothing. With
+`includeGridData: true`, each sheet carries `data`: on `get_spreadsheet`, one
+block per requested range, in request order, or one block for the whole sheet
+when no range is requested; on `get_spreadsheet_by_data_filter`, the matched
+cells as blocks. A block is located by `startRow` and `startColumn` and holds
+`rowData[].values[]`, a bounded `CellData` readout per cell (entered and
+effective values, formatted value, note, hyperlink, data validation rule with
+its dropdown chip fields, entered and effective formats bounded to the
+`CellFormat` subset, and rich text runs); an empty cell is an empty object and a
+blank row keeps its entry, so positions always hold. Both reads always
+send a `fields` mask built from this projection's allowlist. A `fields`
+selection overrides the REST `includeGridData` flag (a query parameter on
+`spreadsheets.get`, a request-body field on `spreadsheets.getByDataFilter`),
+so the mask selects the cell paths only when grid data is requested, and
+omitted or `false` never returns cells.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
@@ -224,9 +252,10 @@ backing detail is omitted. Connected Sheets sort and filter carrier details
 remain outside the write surface. Plain `spreadsheets.get` returns these
 filters, banded ranges, dimension groups, slicers, drawings, and embedded images
 directly on each Sheet resource;
-no grid-data flag is required. Grid data
-(per-cell formatting, validation, notes), themes, and the default
-cell format are not carried; cell values flow through the values operations
+no grid-data flag is required. Themes and the default
+cell format are not carried, and grid data (per-cell values, formatting,
+validation, notes) only on the `includeGridData` opt-in of `get_spreadsheet`
+or `get_spreadsheet_by_data_filter` above; cell values flow through the values operations
 as plain `CellValue` (`string | number | boolean | null`) 2D arrays, and
 `update_cells` writes structured cell content. The API
 omits `values` entirely for an empty range, and rows may be ragged; the
@@ -253,8 +282,9 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   runs are excluded by decision, and the data-source fields are not carried;
   per-cell `dataValidation` travels
   through `set_data_validation` instead; and the read-only fields
-  (effective value and format, formatted value, hyperlink) are grid data
-  (issue #28).
+  (effective value and format, formatted value, hyperlink) are grid data,
+  read through `get_spreadsheet` or `get_spreadsheet_by_data_filter` with
+  `includeGridData`.
 - **Data-source condition variants**: `BooleanCondition` now carries
   `FILTER_EXPRESSION` for filter criteria, but still omits
   `TEXT_NOT_EQ` and `DATE_NOT_EQ`, which apply only to filters on data
@@ -272,22 +302,19 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   `dimensionIndex` and `sortOrder`; deprecated raw colors and modern
   foreground/background color-style sorting are deferred rather than adding
   another mutually exclusive sort mode in this section.
-- **`spreadsheets.getByDataFilter`** and the `includeGridData` /
-  `excludeTablesInBandedRanges` parameters of `spreadsheets.get`: these exist
-  to scope **grid data**, which the Spreadsheet projection excludes; without
-  grid data they are `get_spreadsheet` with extra steps. Exposing grid data
-  (a bounded `CellData` projection) is issue #28.
-
-## Deferred
-
-Tracked as issues, not missing by accident:
-
-- **Grid data reads** (`includeGridData`, `getByDataFilter`, `CellData`
-  projection): issue #28.
+- **`commentsViewMode` on `spreadsheets.getByDataFilter`** and the
+  `excludeTablesInBandedRanges` parameter of both `spreadsheets.get` and
+  `spreadsheets.getByDataFilter`: `get_spreadsheet_by_data_filter` carries
+  `dataFilters` and `includeGridData` only. Comment threads and anchors are
+  read with `get_spreadsheet`; the tables parameter is not carried on either
+  read (tables are not part of this surface).
+- **Grid data beyond the bounded cell readout**: a grid read carries no row or
+  column metadata, pivot tables, chip runs, data-source fields, borders,
+  padding, rotation, text direction, hyperlink display type, or color alpha.
 
 ## Planned Sheets MCP integration (#76)
 
-None of the nine GA tools below ships here yet. The baseline is the 81
+This server ships 0<!-- count:sheets.tools --> of the nine GA tools below. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths
@@ -327,9 +354,9 @@ the third column. All calls retain `spreadsheetId`.
 | `insert_dimension` | `rest_insert_dimension` | Flatten `range` as above and consume `content` instead of the ID confirmation. |
 
 The other three GA names are new. In particular, `copy_sheet` stays available
-alongside `copy_sheet_to_another_spreadsheet`. With this baseline the target
-is 70 unchanged keys, six renamed methods, and nine tools, or 85 distinct
-keys. Use `mergeOperations(tools, methods)` so duplicates still throw.
+alongside `copy_sheet_to_another_spreadsheet`. The target renames the six
+methods listed above, keeps every other method's name, and adds the nine GA
+tools. Use `mergeOperations(tools, methods)` so duplicates still throw.
 Do not alias old names or dispatch by argument shape, since even identical
 inputs can select different results and replay policies.
 
