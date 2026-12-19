@@ -74,8 +74,8 @@ describe('update_event', () => {
     });
     schema.output.parse(result);
     expect(captured.patchParams?.requestBody).toEqual({
-      start: { dateTime: '2026-06-15T09:00:00-05:00' },
-      end: { dateTime: '2026-06-15T10:00:00-05:00' },
+      start: { dateTime: '2026-06-15T09:00:00-05:00', date: null },
+      end: { dateTime: '2026-06-15T10:00:00-05:00', date: null },
     });
   });
 
@@ -279,8 +279,16 @@ describe('update_event', () => {
   const ids = { calendarId: 'primary', eventId: 'E1' };
   const patch = { ...ids, sendUpdates: 'none' };
   for (const [name, input, requestBody] of [
-    ['restore defaults', { useDefaultReminders: true }, { reminders: { useDefault: true } }],
-    ['disable reminders', { useDefaultReminders: false }, { reminders: { useDefault: false } }],
+    [
+      'restore defaults and clear the overrides a patch would otherwise keep',
+      { useDefaultReminders: true },
+      { reminders: { useDefault: true, overrides: [] } },
+    ],
+    [
+      'disable reminders and clear the overrides a patch would otherwise keep',
+      { useDefaultReminders: false },
+      { reminders: { useDefault: false, overrides: [] } },
+    ],
     [
       'clear overrides',
       { overrideReminders: [] },
@@ -299,15 +307,18 @@ describe('update_event', () => {
     [
       'change only the end',
       { endTime: '2026-05-01T10:00:00', timeZone: 'America/Chicago' },
-      { end: { dateTime: '2026-05-01T10:00:00', timeZone: 'America/Chicago' } },
+      { end: { dateTime: '2026-05-01T10:00:00', date: null, timeZone: 'America/Chicago' } },
     ],
     [
-      'use exclusive dates',
+      'switch to all-day with exclusive dates, clearing the timed form',
       { startTime: '2026-05-01T00:00:00Z', endTime: '2026-05-03', allDay: true },
-      { start: { date: '2026-05-01' }, end: { date: '2026-05-03' } },
+      {
+        start: { date: '2026-05-01', dateTime: null },
+        end: { date: '2026-05-03', dateTime: null },
+      },
     ],
     [
-      'set timed bounds',
+      'switch to timed bounds, clearing the all-day form',
       {
         startTime: '2026-05-01T10:00:00',
         endTime: '2026-05-01T11:00:00',
@@ -315,8 +326,8 @@ describe('update_event', () => {
         timeZone: 'Europe/Paris',
       },
       {
-        start: { dateTime: '2026-05-01T10:00:00', timeZone: 'Europe/Paris' },
-        end: { dateTime: '2026-05-01T11:00:00', timeZone: 'Europe/Paris' },
+        start: { dateTime: '2026-05-01T10:00:00', date: null, timeZone: 'Europe/Paris' },
+        end: { dateTime: '2026-05-01T11:00:00', date: null, timeZone: 'Europe/Paris' },
       },
     ],
   ] satisfies [string, object, calendar_v3.Schema$Event][]) {
@@ -356,15 +367,18 @@ describe('update_event', () => {
       timed,
       { startTime: '2026-03-08T01:30:00', timeZone },
       {
-        start: { dateTime: '2026-03-08T01:30:00', timeZone },
-        end: { dateTime: '2026-03-08T08:30:00.000Z', timeZone },
+        start: { dateTime: '2026-03-08T01:30:00', date: null, timeZone },
+        end: { dateTime: '2026-03-08T08:30:00.000Z', date: null, timeZone },
       },
     ],
     [
       'moves a two-day event',
       { start: { date: '2026-01-01' }, end: { date: '2026-01-03' } },
       { startTime: '2026-02-28' },
-      { start: { date: '2026-02-28' }, end: { date: '2026-03-02' } },
+      {
+        start: { date: '2026-02-28', dateTime: null },
+        end: { date: '2026-03-02', dateTime: null },
+      },
     ],
     [
       'changes only the zone',
