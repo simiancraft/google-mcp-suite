@@ -18,7 +18,11 @@ export async function handler(
   const { data } = await calendar.events.patch({
     calendarId,
     eventId: args.eventId,
-    sendUpdates: toSendUpdates(args.notificationLevel),
+    sendUpdates: toSendUpdates(
+      args.notificationLevel === 'NOTIFICATION_LEVEL_UNSPECIFIED'
+        ? undefined
+        : args.notificationLevel,
+    ),
     requestBody: { attendees },
   });
   return projectEvent(data);

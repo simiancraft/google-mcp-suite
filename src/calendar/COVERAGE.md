@@ -89,6 +89,38 @@ and cannot infer local input offsets. `fullText` delegates to REST `q`,
 whose search fields and matching can differ from GA's verbatim AND search.
 The response uses the shared Event projection described below.
 
+### Reading one event
+
+[`get_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event)
+matches its page. It requires `eventId`, defaults `calendarId` to the
+primary calendar, keeps the four GA hints, and returns the shared Event
+projection below.
+
+### Deleting events and responding to invitations
+
+[`delete_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/delete_event)
+and [`respond_to_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/respond_to_event)
+take their pages' inputs with the same required fields, keep the four GA
+hints, and return the shared Event below. Both accept the four GA
+notification levels, and responses accept `declined`, `tentative`, and
+`accepted`, as the page lists.
+
+- GA defaults notifications to `ALL` for deletion and `EXTERNAL_ONLY` for
+  responses. As for creation and updates, omitted and unspecified levels
+  keep the suite's `NONE` default to avoid sending unexpected mail.
+- REST deletion returns no body. `delete_event` returns the event as read
+  immediately before removal, so `status` holds the earlier value. The
+  page does not say which state GA returns.
+- REST has no respond method. `respond_to_event` rewrites the account's own
+  attendee entry and refuses when the account is not on the guest list.
+
+### Listing calendars
+
+[`list_calendars`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/list_calendars)
+matches its page. `pageSize` defaults to 100 and stops at 250, the four
+GA hints are kept, and each calendar carries only `id`, `summary`,
+`description`, and `timeZone` (see Calendar list views below).
+
 ### Scheduling with `suggest_time`
 
 The [GA tool](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/suggest_time)
@@ -218,10 +250,16 @@ Attendee `optional` becomes `optionalAttendee`. Reminder overrides and
 `useDefaultReminders` are independent, so explicit false survives even
 without overrides. Missing values stay absent on sparse or cancelled events.
 
-For existing callers, `conferenceUrl` mirrors the video URI (including the
-legacy `hangoutLink` fallback), `transparency` remains alongside
-`availability` (opaque means busy, transparent means free), and `eventType`
-retains its REST spelling. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
+GA deprecates `conferenceUrl` and `transparency` and still lists both on
+the Event. The suite keeps returning them. `conferenceUrl` mirrors the
+video URI (including the legacy `hangoutLink` fallback), and
+`transparency` remains alongside `availability` (opaque means busy,
+transparent means free). For existing callers, `eventType` retains its
+REST spelling (`focusTime`, where GA has `FOCUS_TIME`). `status`,
+`visibility`, and attendee `responseStatus` pass REST values through, so
+`visibility` can also be `confidential`, which the page omits. GA requires
+a reminder `method`. The output leaves it absent when REST reports one
+other than `email` or `popup`. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
 only supplies `eventLabelId`, retained alongside `label.id`. The label name
 and required background color need a separate calendar lookup, so the
 output allows an ID alone. REST supplies neither the linked `taskId` nor
