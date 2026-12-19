@@ -1,5 +1,6 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
+import { permittedFilePath } from '../../auth/files.js';
 import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
 import type { Attachment } from '../entities/Attachment.js';
@@ -49,6 +50,8 @@ const FALLBACK_MIME_TYPE = 'application/octet-stream';
  */
 export const ATTACHMENTS_PARAM_DESCRIPTION =
   'Local files to attach; the server reads each path and assembles the MIME message. ' +
+  "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
+  'paths must be inside that directory. ' +
   'Attachments are delivered as downloads, not inline images (no cid: references). ' +
   `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}; ` +
   'base64 inflates attachments by about 37%, so roughly 25 MiB of files fit.';
@@ -121,10 +124,12 @@ function encodedSize(size: number): number {
 }
 
 /**
- * Read regular files into MIME-ready parts. Check the encoded attachment total
- * before each read and again after it, in case the file grew. This is a lower
- * bound; the message builder checks the complete MIME bytes, including headers
- * and bodies. Returns undefined when there is nothing to attach.
+ * Read regular files into MIME-ready parts, each opened at the path
+ * `permittedFilePath` resolves (never the suite's credentials; inside
+ * `GOOGLE_MCP_FILES_DIR` when set). Check the encoded attachment total before
+ * each read and again after it, in case the file grew. This is a lower bound;
+ * the message builder checks the complete MIME bytes, including headers and
+ * bodies. Returns undefined when there is nothing to attach.
  */
 export async function loadAttachments(
   specs: AttachmentFile[] | undefined,
@@ -135,7 +140,7 @@ export async function loadAttachments(
   let total = 0;
   const out: MimeAttachment[] = [];
   for (const spec of specs) {
-    const file = await open(spec.path, 'r');
+    const file = await open(await permittedFilePath(spec.path), 'r');
     let bytes: Buffer;
     try {
       const stats = await file.stat();

@@ -1,3 +1,12 @@
+## [1.90.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.0...v1.90.1) (2026-12-19)
+
+### Bug Fixes
+
+* **auth:** match file paths against every identity in the config directory ([9a0c405](https://github.com/simiancraft/google-mcp-suite/commit/9a0c40575dce61634894d2b9a0cc071221ca9958))
+* **auth:** require GOOGLE_MCP_FILES_DIR to be a directory ([4845bce](https://github.com/simiancraft/google-mcp-suite/commit/4845bce168ad5890c9a71a784f185a7bc90d2fc7))
+* **auth:** resolve dangling symlinks before checking file paths ([6fc20c8](https://github.com/simiancraft/google-mcp-suite/commit/6fc20c882e8b17a9c385562d0d1ea3df229e3959))
+* **gmail:** refuse attachment paths inside the config directory ([f5eaf04](https://github.com/simiancraft/google-mcp-suite/commit/f5eaf048a5239b028dd319a39af9c70a1c0aa600))
+
 ## [1.90.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.89.0...v1.90.0) (2026-12-19)
 
 ### Features

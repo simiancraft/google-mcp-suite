@@ -23,6 +23,9 @@ import { z } from 'zod';
  *   GOOGLE_MCP_CLIENT_SECRET  path to the client secret JSON
  *   GOOGLE_MCP_TOKEN          a specific token file (single-account override)
  *   GOOGLE_MCP_ACCOUNT        which account this instance is bound to
+ *   GOOGLE_MCP_FILES_DIR      the directory Gmail's file paths are confined to
+ *                             (unset: any path outside the credentials; see
+ *                             src/auth/files.ts)
  */
 
 // Account names become path segments (`tokens/<account>.json`), so they must not
@@ -38,6 +41,7 @@ const EnvSchema = z.object({
   GOOGLE_MCP_CLIENT_SECRET: z.string().optional(),
   GOOGLE_MCP_TOKEN: z.string().optional(),
   GOOGLE_MCP_ACCOUNT: z.string().optional(),
+  GOOGLE_MCP_FILES_DIR: z.string().optional(),
 });
 
 export type Config = {
@@ -46,6 +50,7 @@ export type Config = {
   clientSecretPath: string;
   tokenOverride?: string;
   account?: string;
+  filesDir?: string;
 };
 
 function clean(value: string | undefined): string | undefined {
@@ -63,12 +68,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const dir = clean(e.GOOGLE_MCP_DIR) ?? path.join(os.homedir(), '.google-mcp');
   const tokenOverride = clean(e.GOOGLE_MCP_TOKEN);
   const account = clean(e.GOOGLE_MCP_ACCOUNT);
+  const filesDir = clean(e.GOOGLE_MCP_FILES_DIR);
   return {
     dir,
     tokensDir: path.join(dir, 'tokens'),
     clientSecretPath: clean(e.GOOGLE_MCP_CLIENT_SECRET) ?? path.join(dir, 'client_secret.json'),
     ...(tokenOverride ? { tokenOverride } : {}),
     ...(account ? { account } : {}),
+    ...(filesDir ? { filesDir } : {}),
   };
 }
 

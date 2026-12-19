@@ -132,6 +132,9 @@ only the compose sender address is cached by the shared profile helper.
 Insert and import accept exactly one whole RFC 822 message source. Supply
 base64url `raw` for JSON transfers up to 25 MiB decoded or an absolute local
 `path` for a `message/rfc822` media upload up to 150 MiB (157286400 bytes).
+The `path` never reaches the suite's config directory, client secret, or token
+override; with `GOOGLE_MCP_FILES_DIR` set it must resolve inside that directory
+([File paths](../auth/README.md#file-paths)).
 Both paths preserve labels and query parameters and bypass the compose builder.
 Gmail may reject smaller messages. Insert
 bypasses most scanning; import uses delivery classification without SPF checks
@@ -315,6 +318,11 @@ same key with a different shape (inline `Attachment` objects with base64
 `content`), while each entry here names a local file. The server reads each
 path and assembles the MIME message itself (issue #101); transcribing the
 page's inline entries and its `includeSignature` flag is issue #138.
+Attachment paths, and `download_attachment`'s `savePath` (another suite
+extension, which writes the decoded bytes to a local file instead of returning
+them), never reach the suite's config directory, client secret, or token
+override; with `GOOGLE_MCP_FILES_DIR` set they must resolve inside that
+directory ([File paths](../auth/README.md#file-paths)).
 Attachments are delivered
 as downloads, not inline images. All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete
