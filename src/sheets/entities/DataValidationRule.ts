@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BooleanCondition } from './BooleanCondition.js';
 import { ConditionValue } from './ConditionValue.js';
+import { DataValidationRuleReadout } from './DataValidationRuleReadout.js';
 import { DropdownStyle } from './DropdownStyle.js';
 
 /**
@@ -65,12 +66,9 @@ export const DataValidationRule = z.strictObject({
     .describe(
       'True if the UI should be customized based on the kind of condition; ONE_OF_LIST and ONE_OF_RANGE conditions show a dropdown.',
     ),
-  customUiMode: z
-    .enum(['ARROW', 'CHIP'])
-    .optional()
-    .describe(
-      'The custom UI mode to use for dropdowns, used only if showCustomUi is true: ARROW is an arrow dropdown and CHIP is a chip dropdown. Omitted, dropdowns render as arrows.',
-    ),
+  customUiMode: DataValidationRuleReadout.shape.customUiMode.describe(
+    'The custom UI mode to use for dropdowns, used only if showCustomUi is true: ARROW is an arrow dropdown and CHIP is a chip dropdown. Omitted, dropdowns render as arrows.',
+  ),
 });
 
 export type DataValidationRule = z.infer<typeof DataValidationRule>;
