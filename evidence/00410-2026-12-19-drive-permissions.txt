@@ -1,0 +1,64 @@
+Drive and CI test excerpts (unrelated test cases omitted)
+16183ee9f36350fdc529fadff810b74e060b7af7
+Sat Dec 19 08:04:27 UTC 2026
+bun test src/drive
+bun test v1.4.4 (38afee6c8)
+src/drive/methods/create_permission/handler.test.ts:
+(pass) create_permission sends the expected parameters and returns the documented shape [0.59ms]
+(pass) passes ownership and notification options separately from the new owner grant [0.09ms]
+src/drive/methods/delete_permission/handler.test.ts:
+(pass) delete_permission sends the expected parameters and returns the documented shape [0.34ms]
+src/drive/methods/get_permission/handler.test.ts:
+(pass) get_permission sends the expected parameters and returns the documented shape [0.18ms]
+src/drive/methods/list_permissions/handler.test.ts:
+(pass) list_permissions sends the expected parameters and returns the documented shape [0.57ms]
+(pass) returns an empty final page [0.07ms]
+src/drive/methods/update_permission/handler.test.ts:
+(pass) update_permission sends the expected parameters and returns the documented shape [0.44ms]
+ 164 pass
+ 0 fail
+ 927 expect() calls
+Ran 164 tests across 54 files. [279.00ms]
+exit 0
+16183ee9f36350fdc529fadff810b74e060b7af7
+Sat Dec 19 08:04:27 UTC 2026
+bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+src/drive/methods/create_permission/handler.test.ts:
+(pass) create_permission sends the expected parameters and returns the documented shape [0.62ms]
+(pass) passes ownership and notification options separately from the new owner grant [0.11ms]
+src/drive/methods/delete_permission/handler.test.ts:
+(pass) delete_permission sends the expected parameters and returns the documented shape [0.36ms]
+src/drive/methods/get_permission/handler.test.ts:
+(pass) get_permission sends the expected parameters and returns the documented shape [0.18ms]
+src/drive/methods/list_permissions/handler.test.ts:
+(pass) list_permissions sends the expected parameters and returns the documented shape [0.47ms]
+(pass) returns an empty final page [0.05ms]
+src/drive/methods/update_permission/handler.test.ts:
+(pass) update_permission sends the expected parameters and returns the documented shape [0.46ms]
+ 2010 pass
+ 0 fail
+ 25970 expect() calls
+Ran 2010 tests across 412 files. [4.70s]
+exit 0
+Live Drive service operations, parsed inputs and outputs. Lists show owner and grantee ID with role. Delete has no role.
+16183ee9f36350fdc529fadff810b74e060b7af7
+Sat Dec 19 08:04:52 UTC 2026
+created file 1q3IJG9r4fKerV271v-Vzh7xuoyTxrw9E1miZOrClH2U
+list_permissions ["owner"]
+user grant sendNotificationEmail=false
+create_permission ["11965239617943260751","reader"]
+list_permissions [["11965239617943260751","reader"],"owner"]
+get_permission ["11965239617943260751","reader"]
+update_permission ["11965239617943260751","commenter"]
+get_permission ["11965239617943260751","commenter"]
+delete_permission ["11965239617943260751",null]
+list_permissions ["owner"]
+deleted file, files.get returned 404
+exit 0
+Registry annotations
+list_permissions {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+get_permission {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+create_permission {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true}
+update_permission {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true}
+delete_permission {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false}
