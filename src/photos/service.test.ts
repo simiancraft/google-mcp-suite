@@ -27,6 +27,8 @@ it('serves the Photos methods with shared auth recovery', async () => {
       create_picker_session:
         'https://developers.google.com/photos/picker/reference/rest/v1/sessions/create',
       get_session: 'https://developers.google.com/photos/picker/reference/rest/v1/sessions/get',
+      list_picked_media_items:
+        'https://developers.google.com/photos/picker/reference/rest/v1/mediaItems/list',
       download_media_item: 'https://developers.google.com/photos/picker/guides/media-items',
     });
   } finally {

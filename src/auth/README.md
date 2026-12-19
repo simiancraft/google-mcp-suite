@@ -60,14 +60,15 @@ All are read lazily, so a host can set them before calling:
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
-| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's and Drive's file paths may read or write | unset: any path outside the credentials |
 
 ## File paths
 
 Gmail's compose `attachments` and the `path` of `insert_message` and
 `import_message` read local files, and `download_attachment`'s `savePath`
-writes one. `permittedFilePath()` in `files.ts` checks each path
-before it is touched:
+writes one. Drive's `create_file_from_path` reads the file it uploads, and
+`export_file` writes the file it exports.
+`permittedFilePath()` in `files.ts` checks each path before it is touched:
 
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the
   client secret, and a `GOOGLE_MCP_TOKEN` file are always refused. Symlinks
@@ -92,7 +93,9 @@ config directory that cannot be read in full therefore refuses every path.
 The operation reads or writes the resolved path, so the file checked is the
 file touched; `download_attachment` returns that path. It opens the path with
 `O_NOFOLLOW`, so a symlink created there after the check fails the write
-instead of redirecting it. Paths must be absolute.
+instead of redirecting it. `export_file` returns the resolved path too, and
+renames a finished file over it, which replaces such a symlink instead of
+writing through it. Paths must be absolute.
 
 ## Authorize an account
 

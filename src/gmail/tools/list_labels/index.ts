@@ -4,11 +4,11 @@ import { schema } from './schema.js';
 
 /**
  * The REST `users.labels.list` returns every label in one call (no paging) with
- * basic fields; `color` and the thread counts are populated only when present.
+ * basic fields; color, visibility, and counts are populated only when present.
  * The projection renames `id` -> `labelId` to match the documented shape.
  */
 export const list_labels = gmailOperation({
-  description: 'List the labels in the mailbox.',
+  description: 'List all mailbox labels in one call. Use get_label for missing details.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

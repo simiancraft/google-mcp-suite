@@ -1,3 +1,216 @@
+## [1.118.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.117.0...v1.118.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_acl_rules ([4255268](https://github.com/simiancraft/google-mcp-suite/commit/42552680539cf8056ff5144cf740323b37e00698)), references [#430](https://github.com/simiancraft/google-mcp-suite/issues/430)
+
+## [1.117.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.116.0...v1.117.0) (2026-12-19)
+
+### Features
+
+* **sheets:** add get_spreadsheet_by_data_filter for filtered grid reads ([e5bd5f0](https://github.com/simiancraft/google-mcp-suite/commit/e5bd5f0bffdafbaa9da353d4999e6e46087db23d))
+
+### Documentation
+
+* **sheets:** qualify the get_spreadsheet_by_data_filter scope claim ([c9c52ee](https://github.com/simiancraft/google-mcp-suite/commit/c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb))
+
+## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume ACL rule reads with syncToken ([8799586](https://github.com/simiancraft/google-mcp-suite/commit/879958607243429acea297a354d23190d0c23d78))
+
+## [1.115.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.114.0...v1.115.0) (2026-12-19)
+
+### Features
+
+* **chat:** add mark_as_read ([10726e6](https://github.com/simiancraft/google-mcp-suite/commit/10726e6d39abe014f21676217fb13d46503842d7))
+* **chat:** add mark_as_unread ([37fe1b3](https://github.com/simiancraft/google-mcp-suite/commit/37fe1b3880fdde8c8088594e36097188a6fd70de))
+
+### Bug Fixes
+
+* **chat:** refuse mark_as_unread timestamps outside the Timestamp range ([ddedfc5](https://github.com/simiancraft/google-mcp-suite/commit/ddedfc5553738eb05244e5ed20911f48bb8bc624))
+
+### Documentation
+
+* **chat:** point the read-state schemas at their index.ts source ([478a74e](https://github.com/simiancraft/google-mcp-suite/commit/478a74e00bf2557d8f6f2a1e54224a2f120d354f))
+* **chat:** record the read-state partial mappings in COVERAGE.md ([c464567](https://github.com/simiancraft/google-mcp-suite/commit/c464567fcd0444e18667124e5bcd2dab3cf8d3b4))
+
+## [1.114.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.1...v1.114.0) (2026-12-19)
+
+### Features
+
+* **sheets:** read ranges and grid data through get_spreadsheet ([3949d41](https://github.com/simiancraft/google-mcp-suite/commit/3949d41784b7a43cbb54cd292f94d969b1d30c34))
+
+## [1.113.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.0...v1.113.1) (2026-12-19)
+
+### Documentation
+
+* **docs:** reconcile batchUpdate request coverage with the Discovery union ([2a9f901](https://github.com/simiancraft/google-mcp-suite/commit/2a9f901ca13ce279cb524a83e459471c1d6dbd89))
+
+## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume list_calendar_entries with syncToken ([20daf94](https://github.com/simiancraft/google-mcp-suite/commit/20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c))
+
+## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
+
+### Features
+
+* **chat:** get and update space notification settings ([c6e4591](https://github.com/simiancraft/google-mcp-suite/commit/c6e4591dd7eed1f54ca34244c49b732098613bf3))
+
+## [1.111.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.110.0...v1.111.0) (2026-12-19)
+
+### Features
+
+* **drive:** export a native file to a guarded local path ([761c104](https://github.com/simiancraft/google-mcp-suite/commit/761c104b2c306df22c0a064bcfbe53041835080c)), references [#423](https://github.com/simiancraft/google-mcp-suite/issues/423) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** reject saveContent when the source fails before the pipeline starts ([6cf265a](https://github.com/simiancraft/google-mcp-suite/commit/6cf265ab16906fcec43d1add39542b7e9e882570))
+
+## [1.110.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.109.0...v1.110.0) (2026-12-19)
+
+### Features
+
+* **chat:** add search_conversations ([8932c6d](https://github.com/simiancraft/google-mcp-suite/commit/8932c6deee7ae0633e64fbe89a55f17a6a3fc441))
+
+### Bug Fixes
+
+* **chat:** match group membership before the search_conversations name filter ([6d10d62](https://github.com/simiancraft/google-mcp-suite/commit/6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44))
+
+## [1.109.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.108.0...v1.109.0) (2026-12-19)
+
+### Features
+
+* **drive:** create a file from a guarded local path by resumable upload ([4e4f286](https://github.com/simiancraft/google-mcp-suite/commit/4e4f2866e989d9c1bec997b646b9a9f7fec8c4c6)), references [#422](https://github.com/simiancraft/google-mcp-suite/issues/422) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** open the upload path without blocking on a FIFO ([2469657](https://github.com/simiancraft/google-mcp-suite/commit/246965737769dc2ea71e2c9aab1b0d118e21f661))
+
+## [1.108.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.107.0...v1.108.0) (2026-12-19)
+
+### Features
+
+* **drive:** add watch_changes, watch_file, and stop_channel ([0a6d76d](https://github.com/simiancraft/google-mcp-suite/commit/0a6d76d1adf34fd4a5692c0da912e637f886c58f)), references [#40](https://github.com/simiancraft/google-mcp-suite/issues/40) [#421](https://github.com/simiancraft/google-mcp-suite/issues/421)
+
+## [1.107.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.106.0...v1.107.0) (2026-12-19)
+
+### Features
+
+* **drive:** add get_start_page_token and list_changes ([ff8cb50](https://github.com/simiancraft/google-mcp-suite/commit/ff8cb50eeb5e924a6819c82410ce6f7fcd334694)), references [#40](https://github.com/simiancraft/google-mcp-suite/issues/40) [#420](https://github.com/simiancraft/google-mcp-suite/issues/420)
+
+## [1.106.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.1...v1.106.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_events and stop_channel ([0baeadf](https://github.com/simiancraft/google-mcp-suite/commit/0baeadf02b15c85c908f4c3db7c645ceb07b6025)), references [#429](https://github.com/simiancraft/google-mcp-suite/issues/429)
+
+## [1.105.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.0...v1.105.1) (2026-12-19)
+
+### Bug Fixes
+
+* **calendar:** accept the unspecified notification level on delete and respond ([7a89da7](https://github.com/simiancraft/google-mcp-suite/commit/7a89da7f1979040e10a6e7b9e46a6de51922ae6b))
+* **calendar:** limit list_calendars output to the four GA fields ([100f55f](https://github.com/simiancraft/google-mcp-suite/commit/100f55ff7650833bfb46d275076fc30108dfd38e))
+
+### Documentation
+
+* **calendar:** record the GA comparison for the remaining four tools ([881ee0e](https://github.com/simiancraft/google-mcp-suite/commit/881ee0ed14220b5354fff83889fd820323bb963a))
+* **calendar:** rewrap the Event projection paragraph in COVERAGE ([faa8dd2](https://github.com/simiancraft/google-mcp-suite/commit/faa8dd2add5677f2caaf6d4304a3769ed32b9df0))
+
+## [1.105.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.104.0...v1.105.0) (2026-12-19)
+
+### Features
+
+* **sheets:** define the grid readout, CellData projection, and fields mask ([90f9fab](https://github.com/simiancraft/google-mcp-suite/commit/90f9fab521997db0649756bf1d48018450a96f68))
+
+## [1.104.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.103.0...v1.104.0) (2026-12-19)
+
+### Features
+
+* **slides:** add create_presentation from presentations.create ([0b3047f](https://github.com/simiancraft/google-mcp-suite/commit/0b3047fc2b0a1f68c0132815c5769c406969969d))
+
+## [1.103.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.102.0...v1.103.0) (2026-12-19)
+
+### Features
+
+* **slides:** add read_slide_page_thumbnail ([4c8bb32](https://github.com/simiancraft/google-mcp-suite/commit/4c8bb3210e933324312ed34aec9a48520f433225))
+
+## [1.102.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.101.0...v1.102.0) (2026-12-19)
+
+### Features
+
+* **chat:** add a person to a space ([e3fe4ed](https://github.com/simiancraft/google-mcp-suite/commit/e3fe4eddf43fcc22433581ab78d39488acfe056c))
+* **chat:** list space memberships ([24c7abc](https://github.com/simiancraft/google-mcp-suite/commit/24c7abc455c48f3aff3f996ccb8f104180e16a1f))
+* **chat:** remove a space member ([49bd492](https://github.com/simiancraft/google-mcp-suite/commit/49bd492df8fb6d87e3ad8ccb8c982214133b8362))
+* **chat:** update a space member's role ([1635649](https://github.com/simiancraft/google-mcp-suite/commit/1635649c96d513333fb06e37dbc159f17fdf7e91))
+
+## [1.101.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.100.0...v1.101.0) (2026-12-19)
+
+### Features
+
+* **slides:** add update_presentation batch tool ([90398d1](https://github.com/simiancraft/google-mcp-suite/commit/90398d1ed4841745c6cbc544e46c09c91cc5f30b))
+
+### Documentation
+
+* **slides:** explain the batchUpdate overlap in COVERAGE.md ([a0b4f41](https://github.com/simiancraft/google-mcp-suite/commit/a0b4f41664a2edbfb0cfe0e758ea9298231a2f55))
+
+## [1.100.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.99.0...v1.100.0) (2026-12-19)
+
+### Features
+
+* **chat:** add add_reaction ([166c6aa](https://github.com/simiancraft/google-mcp-suite/commit/166c6aa042bb1ff698ac6d08fd326b213df71e24))
+* **chat:** add send_message ([441b796](https://github.com/simiancraft/google-mcp-suite/commit/441b796a6d1050a3771439ae813a823d2f14c527))
+
+### Bug Fixes
+
+* **chat:** bound the send_message everyone-mention guard ([b7f14cb](https://github.com/simiancraft/google-mcp-suite/commit/b7f14cb79053fc5716bf834e02e90540941cbf37))
+* **chat:** bound the send_message mention guard on unclosed tags ([27abe72](https://github.com/simiancraft/google-mcp-suite/commit/27abe72549a0dd584f84aacf31cb8efbf27dd23f))
+
+## [1.99.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.98.0...v1.99.0) (2026-12-19)
+
+### Features
+
+* **gmail:** support inline attachments and web signatures in create_draft ([16a8457](https://github.com/simiancraft/google-mcp-suite/commit/16a84577824476b7c2da1ff7f33ce6f042266735))
+
+### Bug Fixes
+
+* **gmail:** reuse the shared attachment schema for create_draft ([9dc0320](https://github.com/simiancraft/google-mcp-suite/commit/9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e))
+
+## [1.98.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.97.0...v1.98.0) (2026-12-19)
+
+### Features
+
+* **drive:** add share_file for email and public link grants ([70e7c00](https://github.com/simiancraft/google-mcp-suite/commit/70e7c00731c7d08e42832664a7dc6b39379497df))
+
+### Bug Fixes
+
+* **drive:** preserve the existing role on share_file expiration updates ([32a1083](https://github.com/simiancraft/google-mcp-suite/commit/32a1083b5675c14f8cce7640a488e1df927f941d))
+
+### Documentation
+
+* **drive:** explain why share_file cannot target Chat spaces ([f00910a](https://github.com/simiancraft/google-mcp-suite/commit/f00910a1639a2c5d48fc2bc09a42e5c6976e4c2e))
+
+## [1.97.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.1...v1.97.0) (2026-12-19)
+
+### Features
+
+* **drive:** add permission reads and sharing writes ([b39be01](https://github.com/simiancraft/google-mcp-suite/commit/b39be01a7bc686a06fbcc3bb4029aec3c3676ed7))
+
+## [1.96.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.0...v1.96.1) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** align label creation and remove catalog pagination ([cd54b88](https://github.com/simiancraft/google-mcp-suite/commit/cd54b8823aaeb5c286124c3ad4c2283b0f432715))
+
+## [1.96.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.95.0...v1.96.0) (2026-12-19)
+
+### Features
+
+* **photos:** list picked media items with metadata ([287c3fa](https://github.com/simiancraft/google-mcp-suite/commit/287c3fadc08d6a58a70bcfbc7dea9b50c7491085))
+
 ## [1.95.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.94.0...v1.95.0) (2026-12-19)
 
 ### Features

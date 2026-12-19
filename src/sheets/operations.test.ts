@@ -24,12 +24,13 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 0, methods: 81 },
+    counts: { tools: 0, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
       'get_developer_metadata',
       'get_spreadsheet',
+      'get_spreadsheet_by_data_filter',
       'get_values',
       'search_developer_metadata',
     ],
