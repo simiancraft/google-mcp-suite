@@ -1,0 +1,188 @@
+# Mutation probe of the create_file_from_path tests
+base: 99c1ca10d4f5c521839129fdc1a4d626868afc56; each mutant changes one fragment of the source in a throwaway checkout, then runs
+  bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path
+A mutant the tests fail is KILLED; one they pass SURVIVED. bun test does not type-check, so each mutant is judged by behaviour alone.
+
+## Unmutated
+ 34 pass
+ 0 fail
+ 103 expect() calls
+Ran 34 tests across 2 files. [58.00ms]
+exit 0
+
+## Mutant: resume from the byte sent, not the byte Drive acknowledged  (src/drive/lib/upload.ts)
+-      offset = next;
++      offset = offset + length;
+(fail) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.83ms]
+(fail) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.57ms]
+(fail) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.54ms]
+ 31 pass
+ 3 fail
+exit 1 => KILLED
+
+## Mutant: open the path as given, skipping the guard  (src/drive/lib/upload.ts)
+-open(await permittedFilePath(upload.path), OPEN_FLAGS)
++open(upload.path, OPEN_FLAGS)
+(fail) resumableUpload > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.38ms]
+(fail) resumableUpload > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [0.25ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.34ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [0.29ms]
+ 30 pass
+ 4 fail
+exit 1 => KILLED
+
+## Mutant: open with a blocking read, as before the FIFO fix  (src/drive/lib/upload.ts)
+-open(await permittedFilePath(upload.path), OPEN_FLAGS)
++open(await permittedFilePath(upload.path), 'r')
+(fail) resumableUpload > refuses the path before contacting Drive > without waiting, when it is a FIFO no writer has opened [1009.09ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: accept anything that opens, not only a regular file  (src/drive/lib/upload.ts)
+-if (!stats.isFile()) {
++if (false) {
+(fail) resumableUpload > refuses the path before contacting Drive > when it is not a regular file, or does not exist [0.44ms]
+(fail) resumableUpload > refuses the path before contacting Drive > without waiting, when it is a FIFO no writer has opened [6.19ms]
+(fail) create_file_from_path > refuses the path before contacting Drive > when it is a directory [0.39ms]
+ 31 pass
+ 3 fail
+exit 1 => KILLED
+
+## Mutant: treat a 4xx on the session as retryable  (src/drive/lib/upload.ts)
+-if (response === undefined || response.status >= 500) {
++if (response === undefined || response.status >= 400) {
+(fail) resumableUpload > fails when the session expired, reporting no file [0.66ms]
+(fail) resumableUpload > fails on any 4xx to a chunk without sending more [0.50ms]
+(fail) create_file_from_path > reports no file when Drive ends the session [31004.54ms]
+ 31 pass
+ 3 fail
+exit 1 => KILLED
+
+## Mutant: accept any session URI host  (src/drive/lib/upload.ts)
+-if (uri?.protocol !== 'https:' || !uri.hostname.endsWith('.googleapis.com')) {
++if (uri?.protocol !== 'https:') {
+(fail) resumableUpload > sends nothing to a session URI that is missing or not Google over HTTPS [1.32ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: accept a session start that Drive refused  (src/drive/lib/upload.ts)
+-if (response.status !== 200) {
++if (false) {
+(fail) resumableUpload > fails when Drive does not start the session [0.43ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: never give up on a stalled upload  (src/drive/lib/upload.ts)
+-if (stalls >= MAX_STALLS) {
++if (stalls >= MAX_STALLS * 1000) {
+(fail) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [7.51ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: count an answered status question as a stall of its own  (src/drive/lib/upload.ts)
+-if (advanced || asking) continue;
++if (advanced) continue;
+(fail) resumableUpload > treats a 5xx like an interruption, and resends a chunk Drive did not keep [0.62ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: swallow errors that carry a response  (src/drive/lib/upload.ts)
+-    if ((error as { response?: unknown }).response !== undefined) throw error;
+(fail) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.58ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: send the rest of the file as one chunk, unbounded  (src/drive/lib/upload.ts)
+-const length = asking ? 0 : Math.min(chunkBytes, size - offset);
++const length = asking ? 0 : size - offset;
+(fail) resumableUpload > starts a session, sends each chunk from the acknowledged byte, and returns the file [4.69ms]
+(fail) resumableUpload > accepts every status itself, so the transport never throws on one [0.89ms]
+(fail) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.49ms]
+(fail) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.40ms]
+(fail) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.38ms]
+(fail) resumableUpload > treats a 5xx like an interruption, and resends a chunk Drive did not keep [0.42ms]
+(fail) resumableUpload > returns the file when the completing response was lost but the upload finished [0.36ms]
+(fail) resumableUpload > doubles the wait while the question itself goes unanswered [0.38ms]
+(fail) resumableUpload > fails when the session expired, reporting no file [0.42ms]
+(fail) resumableUpload > fails on any 4xx to a chunk without sending more [0.37ms]
+(fail) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [0.46ms]
+(fail) resumableUpload > says the file may exist when the request carrying its end was never answered [0.57ms]
+(fail) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.51ms]
+(fail) resumableUpload > fails when the file shrinks during the upload [0.43ms]
+(fail) resumableUpload > fails on an acknowledgement it cannot read or that passes the end of the file [0.41ms]
+(fail) create_file_from_path > sends a file over the inline cap in 8 MiB chunks, from each acknowledged byte [0.70ms]
+ 18 pass
+ 16 fail
+exit 1 => KILLED
+
+## Mutant: accept a Range header past the end of the file  (src/drive/lib/upload.ts)
+-if (!(next <= size)) {
++if (false) {
+(fail) resumableUpload > fails on an acknowledgement it cannot read or that passes the end of the file [0.63ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: never say that Drive may hold the finished file  (src/drive/lib/upload.ts)
+-if (offset + length === size) endSent = true;
+(fail) resumableUpload > says the file may exist when the request carrying its end was never answered [0.57ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: omit the declared upload length from the session request  (src/drive/lib/upload.ts)
+-      'X-Upload-Content-Length': String(size),
+(fail) resumableUpload > starts a session, sends each chunk from the acknowledged byte, and returns the file [3.31ms]
+(fail) resumableUpload > omits the content type header when no MIME type is given [0.51ms]
+(fail) create_file_from_path > creates the file named for the path, with one resumable session [1.32ms]
+(fail) create_file_from_path > sends the given name, MIME type, parent, and description [0.79ms]
+(fail) create_file_from_path > sends a file over the inline cap in 8 MiB chunks, from each acknowledged byte [3.69ms]
+ 29 pass
+ 5 fail
+exit 1 => KILLED
+
+## Mutant: leave the file handle open  (src/drive/lib/upload.ts)
+-    await file.close();
++    void file;
+ 34 pass
+ 0 fail
+exit 0 => SURVIVED
+
+## Mutant: handler: no default name from the path  (src/drive/methods/create_file_from_path/handler.ts)
+-name: args.name ?? basename(args.path),
++name: args.name,
+(fail) create_file_from_path > creates the file named for the path, with one resumable session [1.37ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: handler: do not ask Drive for the projected fields  (src/drive/methods/create_file_from_path/handler.ts)
+-params: { fields: METHOD_FILE_FIELDS, supportsAllDrives: true },
++params: { supportsAllDrives: true },
+(fail) create_file_from_path > creates the file named for the path, with one resumable session [1.36ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Mutant: schema: accept a relative path  (src/drive/lib/upload.ts)
+-  .refine(isAbsolute, 'must be an absolute path')
+(fail) uploadPath > accepts an absolute path and refuses a relative or empty one [0.54ms]
+(fail) create_file_from_path > rejects malformed input before the handler runs [0.13ms]
+ 32 pass
+ 2 fail
+exit 1 => KILLED
+
+## Mutant: schema: accept a Google Workspace mimeType  (src/drive/methods/create_file_from_path/schema.ts)
+-      .refine((mimeType) => !isGoogleNative(mimeType), 'must not be a Google Workspace type')
+(fail) create_file_from_path > rejects malformed input before the handler runs [0.49ms]
+ 33 pass
+ 1 fail
+exit 1 => KILLED
+
+## Result: 19 mutants, 18 killed, 1 survived: leave the file handle open

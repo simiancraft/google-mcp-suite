@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "the script that produced 00422-2026-12-19-focused-checks-99c1ca1.txt; 00422-2026-12-19-focused-checks.sh with the count figures of the head (Drive 13 + 39 = 52; suite 303)",
+  "content_hash": "sha256:40142ef7589d0079a35f8fe50a6fd1bb678e233f3dcd673f2d8f6021b034b6b0"
+}

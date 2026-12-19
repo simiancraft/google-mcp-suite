@@ -1,0 +1,79 @@
+# create_file_from_path fault injection against real Drive, 2026-12-19T13:00:01.117Z
+code under test: 99c1ca10d4f5c521839129fdc1a4d626868afc56 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+method: the built handler runs unchanged; lines marked [injected] are the only interference, at the request transport
+
+fixture: /tmp/prove-422-r3/work/faults/issue-422-faults.bin, 27000000 bytes, md5 a681d7969d784cf446257f1a4a66c057, sha256 2d1de390154c64a1f251efacacb1dfe29c3adec95e88cdba6b1b5bd1a4f9817c
+antecedent folder: 1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW
+
+## 1. A chunk cut mid-body, a lost answer, and a lost final answer; the upload must still complete byte-exact
+  -> POST https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true  headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"27000000"}  body: {"name":"issue-422-interrupted.bin","parents":["1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW"]}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>
+  -> PUT #1  Content-Range: bytes 0-8388607/27000000  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/27000000  body: 8388608 bytes
+     [injected] only 4194304 bytes of the chunk reach Drive (bytes 8388608-12582911/27000000); Drive answered 308 (Range: bytes=0-12582911); the answer is withheld and the handler sees an interruption
+  -> PUT #3  Content-Range: bytes */27000000  body: 0 bytes
+  <- 308  Range: bytes=0-12582911
+  -> PUT #4  Content-Range: bytes 12582912-20971519/27000000  body: 8388608 bytes
+     [injected] Drive answered 308 (Range: bytes=0-20971519); the answer is withheld and the handler sees an interruption
+  -> PUT #5  Content-Range: bytes */27000000  body: 0 bytes
+  <- 308  Range: bytes=0-20971519
+  -> PUT #6  Content-Range: bytes 20971520-26999999/27000000  body: 6028480 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #7  Content-Range: bytes */27000000  body: 0 bytes
+  <- 200  Range: null  body: {"id":"1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P","name":"issue-422-interrupted.bin","mimeType":"application/octet-stream","starred":false,"trashed":false,"parents":["1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW"],"webViewLink":"https://drive.google.com/file/d/1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P/view?usp=drivesdk","createdTime":"2026-12-19T13:00:04.886Z","modifiedTime":"2026-12-19T13:00:04.886Z","owners":[{"emailAddress":"<email>"}],"capabilities":{"canAddChildren":false},"copyRequiresWriterPermission":false,"writersCanShare":true,"fileExtension":"bin","size":"27000000"}
+  handler returned in 4782 ms: {"id":"1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P","title":"issue-422-interrupted.bin","parentId":"1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW","mimeType":"application/octet-stream","fileSize":"27000000","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P/view?usp=drivesdk","createdTime":"2026-12-19T13:00:04.886Z","modifiedTime":"2026-12-19T13:00:04.886Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the handler returned a file
+  PASS  fileSize equals the local size  (27000000)
+  PASS  the projected fields are present after recovery (parentId, title)
+  files.get: {"id":"1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P","md5Checksum":"a681d7969d784cf446257f1a4a66c057","sha256Checksum":"2d1de390154c64a1f251efacacb1dfe29c3adec95e88cdba6b1b5bd1a4f9817c","size":"27000000"}
+  PASS  Drive md5Checksum equals the local md5
+  PASS  Drive sha256Checksum equals the local sha256
+  PASS  exactly one file exists for this upload (no duplicate from the resent bytes)  (1 in folder)
+
+## 2. The session is ended after the first chunk; the call must fail at once and report no file
+  -> POST https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true  headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"27000000"}  body: {"name":"issue-422-session-ended.bin","parents":["1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW"]}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>
+  -> PUT #1  Content-Range: bytes 0-8388607/27000000  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/27000000  body: 8388608 bytes
+     [injected] the session is ended first: DELETE on the session URI answered 499
+  <- 499  body: {"error":{"code":499,"message":"clientClosedRequest","errors":[{"message":"clientClosedRequest","domain":"global","reason":"clientClosedRequest"}]}}
+  handler threw in 663 ms: The upload did not complete: Drive ended the session (HTTP 499: clientClosedRequest).
+  PASS  the handler threw
+  PASS  the error names the ended session  (The upload did not complete: Drive ended the session (HTTP 499: clientClosedRequest).)
+  PASS  it failed at once: two PUTs, no retry  (2 PUTs)
+  PASS  no file was created
+
+## 3. Every request after the first chunk is interrupted; the call must give up and report no file
+  -> POST https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true  headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"27000000"}  body: {"name":"issue-422-stalled.bin","parents":["1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW"]}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>
+  -> PUT #1  Content-Range: bytes 0-8388607/27000000  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/27000000  body: 8388608 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #3  Content-Range: bytes */27000000  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #4  Content-Range: bytes */27000000  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #5  Content-Range: bytes */27000000  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #6  Content-Range: bytes */27000000  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #7  Content-Range: bytes */27000000  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  handler threw in 31458 ms: The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 8388608 of 27000000. Call again to start a new upload.
+  PASS  the handler threw
+  PASS  the error reports the stall and the acknowledged byte  (The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 8388608 of 27000000. Call again to start a new upload.)
+  PASS  no file was created
+  cleanup: the abandoned session is ended; DELETE answered 499
+
+## Cleanup
+  PASS  the folder holds only files this pass reported  ([{"size":"27000000","id":"1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P","name":"issue-422-interrupted.bin"}])
+  files.delete 1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P: 204
+  files.delete 1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW: 204
+  PASS  1zumTBKArTPuDDtiDl5M5TDg98IgRs-4P is gone  (GET answered 404)
+  PASS  1gxcXmQzpwiIXAyoOxoXsk9nH2ONhrnvW is gone  (GET answered 404)
+
+## Result: every check passed

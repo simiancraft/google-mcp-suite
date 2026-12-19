@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "scope"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/operations.test.ts",
+    "src/auth/files.ts",
+    "src/auth/config.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "bash 00422-2026-12-19-focused-checks-02.sh <checkout>, after the CI steps wrote coverage/lcov.info",
+  "content_hash": "sha256:28341a2da4b8f8766a0290919c1c8940a5d82fcaae9bc00d8bf6087364154ef6"
+}

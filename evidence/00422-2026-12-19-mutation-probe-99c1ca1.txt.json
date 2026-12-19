@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/lib/upload.test.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/handler.test.ts"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "python3 00422-2026-12-19-mutation-probe.py <throwaway checkout> (the script already in this locker, unchanged): 19 single-fragment mutants, each run through bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path",
+  "content_hash": "sha256:73fc578e60eab687db9edf7b0ab252b7a4c4f8aee64baa7614bdc8b5de7b0d19"
+}

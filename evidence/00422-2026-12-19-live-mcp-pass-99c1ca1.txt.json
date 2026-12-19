@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire",
+    "mcp",
+    "drive"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "node 00422-2026-12-19-live-mcp-pass-03.mjs <checkout> <scratch dir>: an MCP client over stdio against dist/drive/index.js, bound to the dedicated test account",
+  "content_hash": "sha256:639985a639c89738f2fb5af98cfa6aa8010e5cf7834db1fb052c65b06f56d57a"
+}

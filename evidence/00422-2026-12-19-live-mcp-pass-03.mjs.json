@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "the script that produced 00422-2026-12-19-live-mcp-pass-99c1ca1.txt; 00422-2026-12-19-live-mcp-pass-02.mjs with the registry checks of the head (52 tools, the watch methods listed, the served instructions)",
+  "content_hash": "sha256:795dab35944489b0a012f50abf696135f2e19b47c9d8454b75fa9647e6c67206"
+}

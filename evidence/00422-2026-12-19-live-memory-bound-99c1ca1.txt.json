@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "memory",
+    "mcp",
+    "drive"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "99c1ca10d4f5c521839129fdc1a4d626868afc56",
+  "capture_method": "node 00422-2026-12-19-live-memory-bound-02.mjs <checkout> <scratch dir> (the script already in this locker, unchanged): VmHWM of the stdio server process after a 20-byte and a 256 MiB upload",
+  "content_hash": "sha256:9328d14c0d00b8e3380857d05dd0957b8553a2db3541824657866602341a3235"
+}
