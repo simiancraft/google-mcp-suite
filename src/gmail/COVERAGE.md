@@ -7,9 +7,9 @@ Two reference surfaces: the **MCP toolset** (Google's curated tool list) and the
 - MCP reference: `https://developers.google.com/workspace/gmail/api/reference/mcp`
 - Discovery: `https://gmail.googleapis.com/$discovery/rest?version=v1`
 
-## Tools: the MCP toolset (`tools/`, 30 of 30)
+## Tools: the MCP toolset (`tools/`, 30<!-- count:gmail.tools --> of 30)
 
-The registry exposes all 30 tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
+The registry exposes all 30<!-- count:gmail.tools --> tools from the [GA tool list](https://developers.google.com/workspace/gmail/api/reference/mcp).
 Each operation cites its reference page in `index.ts`.
 
 `search_threads`, `get_thread`, `get_message`, `list_drafts`, `get_draft`, `create_draft`,
@@ -118,7 +118,7 @@ The four trash tools take the same ID as before and return `{}`; their GA
 responses have no fields, so the REST response is discarded. Read the message
 or thread afterward for its labels.
 
-## Methods: REST reference (`methods/`, 46)
+## Methods: REST reference (`methods/`, 46<!-- count:gmail.methods -->)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 

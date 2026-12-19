@@ -6,13 +6,13 @@ This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
-It currently ships zero GA tools and 82 REST methods.
+It currently ships 0<!-- count:sheets.tools --> of the GA tools and 82<!-- count:sheets.methods --> REST methods.
 Issue #76 tracks reconciliation with the Sheets toolset.
 
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Methods: REST reference (`methods/`, 82 operations)
+## Methods: REST reference (`methods/`, 82<!-- count:sheets.methods --> operations)
 
 | Resource | Implemented |
 |----------|-------------|
@@ -314,7 +314,7 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
 
 ## Planned Sheets MCP integration (#76)
 
-None of the nine GA tools below ships here yet. The baseline is the 82
+This server ships 0<!-- count:sheets.tools --> of the nine GA tools below. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths

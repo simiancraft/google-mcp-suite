@@ -1,10 +1,15 @@
 import { describe, expect, it, spyOn } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { renderCapabilities, writeCapabilities } from './capabilities.js';
+import {
+  renderCapabilities,
+  renderCounts,
+  writeCapabilities,
+  writeCounts,
+} from './capabilities.js';
 import { operation } from './operation.js';
 
 const read = operation({
@@ -89,5 +94,74 @@ describe('renderCapabilities', () => {
     ]);
     expect(md).toContain('2 operations, all REST methods.');
     expect(md).not.toContain('across MCP tools');
+  });
+});
+
+describe('renderCounts', () => {
+  const counts = { 'drive.methods': 40, 'suite.operations': 304 };
+
+  it('rewrites the number before each marker and leaves the rest alone', () => {
+    const stale =
+      'Ships 1<!-- count:suite.operations --> operations; Drive adds 1039<!-- count:drive.methods --> methods and 18 others.';
+    expect(renderCounts(stale, counts)).toBe(
+      'Ships 304<!-- count:suite.operations --> operations; Drive adds 40<!-- count:drive.methods --> methods and 18 others.',
+    );
+  });
+
+  it('returns a current document unchanged, and one without markers as is', () => {
+    const current = 'Drive adds 40<!-- count:drive.methods --> methods.';
+    expect(renderCounts(current, counts)).toBe(current);
+    expect(renderCounts('No counts here.', counts)).toBe('No counts here.');
+  });
+
+  it('rejects a key the counts do not hold, including an inherited one', () => {
+    expect(() => renderCounts('13<!-- count:drive.tools -->', counts)).toThrow(
+      'Unknown count key "drive.tools"',
+    );
+    expect(() => renderCounts('1<!-- count:constructor -->', counts)).toThrow(
+      'Unknown count key "constructor"',
+    );
+  });
+
+  it('rejects a marker that does not directly follow a number', () => {
+    const message = '1 count marker(s) are malformed or do not directly follow a number';
+    // A marker that opens a line would start an HTML block and break its paragraph.
+    expect(() =>
+      renderCounts('Drive adds 40\n<!-- count:drive.methods --> methods.', counts),
+    ).toThrow(message);
+    expect(() =>
+      renderCounts(
+        '<!-- count:drive.methods -->40 methods, 40<!-- count:drive.methods -->',
+        counts,
+      ),
+    ).toThrow(message);
+    expect(() => renderCounts('40 <!-- count:drive.methods --> methods.', counts)).toThrow(message);
+    expect(() => renderCounts('40<!-- count:drive.methods> methods.', counts)).toThrow(message);
+  });
+});
+
+describe('writeCounts', () => {
+  it('rewrites only the stale documents under the root and reports them', () => {
+    const root = mkdtempSync(path.join(os.tmpdir(), 'counts-'));
+    const errSpy = spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      mkdirSync(path.join(root, 'src/drive'), { recursive: true });
+      const current = 'Drive: 40<!-- count:drive.methods --> methods.';
+      writeFileSync(path.join(root, 'README.md'), current);
+      writeFileSync(
+        path.join(root, 'src/drive/README.md'),
+        'Drive: 39<!-- count:drive.methods --> methods.',
+      );
+      const documents = ['README.md', 'src/drive/README.md'];
+      expect(writeCounts(root, documents, { 'drive.methods': 40 })).toEqual([
+        'src/drive/README.md',
+      ]);
+      expect(readFileSync(path.join(root, 'README.md'), 'utf8')).toBe(current);
+      expect(readFileSync(path.join(root, 'src/drive/README.md'), 'utf8')).toBe(current);
+      expect(errSpy).toHaveBeenCalledWith('Wrote operation counts (1 of 2 documents changed)');
+    } finally {
+      errSpy.mockRestore();
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

@@ -25,8 +25,8 @@ google-mcp-suite/
     ├── calendar/    # the Calendar server; same construction as gmail/
     ├── sheets/      # the Sheets server; empty MCP tool registry + REST methods
     ├── docs/        # the Docs server with read_doc and REST methods (curated batchUpdate subset is the editing surface)
-    ├── drive/       # the Drive server; MCP toolset (13 tools) + REST methods
-    ├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals
+    ├── drive/       # the Drive server; MCP toolset + REST methods
+    ├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals (counts.ts, which the bin never loads, reads every registry for `bun run capabilities`)
     ├── host/        # google-mcp-host: every service, every account, one Streamable HTTP process, plus the opt-in setup page (host/setup/); knows the services, no service imports it; see src/host/README.md
     └── doctor/      # provisioning + auth-health CLI (bin: google-mcp-doctor); see src/doctor/README.md
 ```
@@ -63,7 +63,7 @@ bun run typecheck        # tsc --noEmit
 bun run lint             # biome check
 bun run lint:fix         # biome check --write
 bun run build            # tsc -> dist, then mark the bins executable
-bun run capabilities     # regenerate CAPABILITIES.md from the registries
+bun run capabilities     # regenerate CAPABILITIES.md and the marked prose counts from the registries
 bun run doctor           # provisioning + auth health (also: doctor status | auth | scopes)
 bun run check            # full pre-PR gate (lint-fix, build, package check, typecheck, test, and knip)
 ```

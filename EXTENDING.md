@@ -91,7 +91,17 @@ stub client. Keep them split.
    pins the counts and the exact read-only, destructive, open-world, and
    non-idempotent sets (update them in the same commit), and an equality test
    pins CAPABILITIES.md to the registries, so the suite stays red until
-   `bun run capabilities` regenerates it.
+   `bun run capabilities` regenerates it. The same command rewrites the
+   marked prose counts in the root README, ADOPTING.md, and each service's
+   README and COVERAGE: a marked count is the number with its marker directly
+   after it, `40<!-- count:<service>.methods -->` (keys: `<service>.tools`,
+   `<service>.methods`, `<service>.operations`, and `suite.operations`). The
+   number leads because a line that begins with `<!--` breaks out of its
+   paragraph when rendered. `src/suite/counts.test.ts` fails while a marked
+   count is stale. Never type those digits by hand; the pinned `counts` in
+   `operations.test.ts` is the one count you edit. Never restate a registry
+   count as a word (`zero tools`) or as arithmetic on another number either;
+   nothing regenerates those.
 9. `bun run check`, then verify live against a real account (see
    [Live verification](#live-verification)).
 

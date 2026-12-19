@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-82 operations across spreadsheets, values, developer metadata, sheets, and
+82<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
