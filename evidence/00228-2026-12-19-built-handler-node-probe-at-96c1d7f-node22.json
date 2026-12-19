@@ -1,0 +1,392 @@
+{
+  "node": "v22.22.1",
+  "transports": {
+    "node-fetch": [
+      {
+        "case": "original photo (=d), inline",
+        "result": {
+          "id": "plate",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "scaled image (=w1200-h900), inline",
+        "result": {
+          "id": "plate",
+          "size": 40000,
+          "dataSha256": "02516afeb5e2e684"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=w1200-h900 [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=w1200-h900 [Bearer fake-access] sent=40000"
+        ]
+      },
+      {
+        "case": "READY video (=dv), inline",
+        "result": {
+          "id": "clip",
+          "size": 600000,
+          "dataSha256": "fd908e38ebe28314"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/clip=dv [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/clip=dv [Bearer fake-access] sent=600000"
+        ]
+      },
+      {
+        "case": "original photo to savePath",
+        "result": {
+          "id": "plate",
+          "size": 300000,
+          "path": "<tmp>/nested/plate.jpg",
+          "hasData": false,
+          "fileSha256": "1bb182f649a789fd",
+          "fileEqualsInline": true
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "redirect that stays on the media host",
+        "result": {
+          "id": "hop",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/hop=d [Bearer fake-access] redirect=manual",
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/hop=d [Bearer fake-access] sent=0",
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "redirect to another host",
+        "error": "Error: Media URL is refused (host \"evil.example\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/away=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/away=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect to video-downloads.googleusercontent.com",
+        "error": "Error: Media URL is refused (host \"video-downloads.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/video-host=dv [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/video-host=dv [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect that downgrades to http",
+        "error": "Error: Media URL is refused (host \"lh3.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/downgrade=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/downgrade=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect to a URL with userinfo",
+        "error": "Error: Media URL is refused (host \"lh3.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/userinfo=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/userinfo=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "expired base URL (HTTP 403)",
+        "error": "Error: Google answered the media request with HTTP 403. A base URL lasts about 60 minutes and can stop working sooner; if it has expired, list the picked media items again for a fresh one, or start a new selection once the session has expired.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/expired=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "403 /p/expired=d [Bearer fake-access] sent=7"
+        ]
+      },
+      {
+        "case": "declared size one byte over 25 MiB",
+        "error": "Error: Media item is 26214401 bytes; this server caps downloads at 26214400 bytes (25 MiB).",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/declared-big=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/declared-big=d [Bearer fake-access] sent=2621440 clientClosedEarly=true"
+        ]
+      },
+      {
+        "case": "undeclared endless body",
+        "error": "Error: Media item is 26258418 bytes; this server caps downloads at 26214400 bytes (25 MiB).",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/endless=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/endless=d [Bearer fake-access] sent=28049408 clientClosedEarly=true"
+        ]
+      },
+      {
+        "case": "401, with a refresh token",
+        "result": {
+          "id": "stale-token",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fake-access] redirect=manual",
+          "POST https://oauth2.googleapis.com/token [null] redirect=undefined (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fresh-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "401 /p/stale-token=d [Bearer fake-access] sent=12",
+          "200 /p/stale-token=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401, without a refresh token",
+        "error": "GaxiosError: Google answered the media request with HTTP 401: the account's access token was not accepted.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "401 /p/stale-token=d [Bearer fake-access] sent=12"
+        ]
+      },
+      {
+        "case": "transport failure (nothing listening)",
+        "error": "GaxiosError: request to http://127.0.0.1:9 failed, reason: connect ECONNREFUSED 127.0.0.1:9",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/unreachable=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": []
+      }
+    ],
+    "undici": [
+      {
+        "case": "original photo (=d), inline",
+        "result": {
+          "id": "plate",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "scaled image (=w1200-h900), inline",
+        "result": {
+          "id": "plate",
+          "size": 40000,
+          "dataSha256": "02516afeb5e2e684"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=w1200-h900 [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=w1200-h900 [Bearer fake-access] sent=40000"
+        ]
+      },
+      {
+        "case": "READY video (=dv), inline",
+        "result": {
+          "id": "clip",
+          "size": 600000,
+          "dataSha256": "fd908e38ebe28314"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/clip=dv [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/clip=dv [Bearer fake-access] sent=600000"
+        ]
+      },
+      {
+        "case": "original photo to savePath",
+        "result": {
+          "id": "plate",
+          "size": 300000,
+          "path": "<tmp>/nested/plate.jpg",
+          "hasData": false,
+          "fileSha256": "1bb182f649a789fd",
+          "fileEqualsInline": true
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "redirect that stays on the media host",
+        "result": {
+          "id": "hop",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/hop=d [Bearer fake-access] redirect=manual",
+          "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/hop=d [Bearer fake-access] sent=0",
+          "200 /p/plate=d [Bearer fake-access] sent=300000"
+        ]
+      },
+      {
+        "case": "redirect to another host",
+        "error": "Error: Media URL is refused (host \"evil.example\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/away=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/away=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect to video-downloads.googleusercontent.com",
+        "error": "Error: Media URL is refused (host \"video-downloads.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/video-host=dv [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/video-host=dv [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect that downgrades to http",
+        "error": "Error: Media URL is refused (host \"lh3.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/downgrade=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/downgrade=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "redirect to a URL with userinfo",
+        "error": "Error: Media URL is refused (host \"lh3.googleusercontent.com\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/userinfo=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "302 /p/userinfo=d [Bearer fake-access] sent=0"
+        ]
+      },
+      {
+        "case": "expired base URL (HTTP 403)",
+        "error": "Error: Google answered the media request with HTTP 403. A base URL lasts about 60 minutes and can stop working sooner; if it has expired, list the picked media items again for a fresh one, or start a new selection once the session has expired.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/expired=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "403 /p/expired=d [Bearer fake-access] sent=7"
+        ]
+      },
+      {
+        "case": "declared size one byte over 25 MiB",
+        "error": "Error: Media item is 26214401 bytes; this server caps downloads at 26214400 bytes (25 MiB).",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/declared-big=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/declared-big=d [Bearer fake-access] sent=2621440 clientClosedEarly=true"
+        ]
+      },
+      {
+        "case": "undeclared endless body",
+        "error": "Error: Media item is 26258418 bytes; this server caps downloads at 26214400 bytes (25 MiB).",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/endless=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "200 /p/endless=d [Bearer fake-access] sent=28049408 clientClosedEarly=true"
+        ]
+      },
+      {
+        "case": "401, with a refresh token",
+        "result": {
+          "id": "stale-token",
+          "size": 300000,
+          "dataSha256": "1bb182f649a789fd"
+        },
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fake-access] redirect=manual",
+          "POST https://oauth2.googleapis.com/token [null] redirect=undefined (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fresh-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "401 /p/stale-token=d [Bearer fake-access] sent=12",
+          "200 /p/stale-token=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401, without a refresh token",
+        "error": "GaxiosError: Google answered the media request with HTTP 401: the account's access token was not accepted.",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": [
+          "401 /p/stale-token=d [Bearer fake-access] sent=12"
+        ]
+      },
+      {
+        "case": "transport failure (nothing listening)",
+        "error": "GaxiosError: fetch failed",
+        "errorTextNamesTheBasePath": false,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/unreachable=d [Bearer fake-access] redirect=manual"
+        ],
+        "serverSaw": []
+      }
+    ]
+  },
+  "fixtures": {
+    "photoSha256": "1bb182f649a789fd",
+    "scaledSha256": "02516afeb5e2e684",
+    "clipSha256": "fd908e38ebe28314"
+  }
+}

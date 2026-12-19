@@ -1,0 +1,274 @@
+{
+  "node": "v26.15.1",
+  "layer": "MCP client -> createServer(dist/photos/service.js) -> handler -> google-auth-library -> node-fetch -> 127.0.0.1",
+  "toolsList": {
+    "names": [
+      "create_picker_session",
+      "get_session",
+      "list_picked_media_items",
+      "download_media_item"
+    ],
+    "download_media_item": {
+      "description": "Download a picked media item: the original photo, an image scaled to width and height, or a video. Returns base64url-encoded bytes inline, or writes them to disk and returns the path when savePath is set.",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/photos/picker/guides/media-items"
+      },
+      "inputSchema": {
+        "properties": [
+          "mediaItem",
+          "width",
+          "height",
+          "savePath"
+        ],
+        "required": [
+          "mediaItem"
+        ],
+        "additionalProperties": false,
+        "mediaItemAdditionalProperties": false
+      },
+      "outputSchema": {
+        "properties": [
+          "id",
+          "size",
+          "data",
+          "path"
+        ],
+        "required": [
+          "id",
+          "size"
+        ]
+      }
+    }
+  },
+  "listing": {
+    "isError": false,
+    "requests": [
+      "GET https://photospicker.googleapis.com/v1/mediaItems?sessionId=session-1 [Bearer fake-access] (canned listing page)"
+    ],
+    "listedPhoto": {
+      "id": "plate-1",
+      "createTime": "2026-08-02T15:00:00Z",
+      "type": "PHOTO",
+      "mediaFile": {
+        "baseUrl": "https://lh3.googleusercontent.com/p/plate",
+        "mimeType": "image/jpeg",
+        "filename": "plate.jpg",
+        "mediaFileMetadata": {
+          "width": 4032,
+          "height": 3024,
+          "cameraMake": "Example",
+          "cameraModel": "Phone",
+          "photoMetadata": {
+            "focalLength": 6.9,
+            "apertureFNumber": 1.8,
+            "isoEquivalent": 50,
+            "exposureTime": "0.008s"
+          }
+        }
+      }
+    },
+    "listedClip": {
+      "id": "clip-3",
+      "createTime": "2026-08-04T10:00:00Z",
+      "type": "VIDEO",
+      "mediaFile": {
+        "baseUrl": "https://lh3.googleusercontent.com/p/clip",
+        "mimeType": "video/mp4",
+        "filename": "clip.mp4",
+        "mediaFileMetadata": {
+          "width": 1920,
+          "height": 1080,
+          "videoMetadata": {
+            "fps": 29.97,
+            "processingStatus": "READY"
+          }
+        }
+      }
+    }
+  },
+  "download_media_item": [
+    {
+      "case": "listed photo, as listed (=d)",
+      "isError": false,
+      "structuredContent": {
+        "id": "plate-1",
+        "size": 300000,
+        "dataSha256": "1bb182f649a789fd"
+      },
+      "textEqualsStructured": true,
+      "dataEqualsServedBytes": true,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "200 /p/plate=d [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "listed photo, width 1200 and height 900",
+      "isError": false,
+      "structuredContent": {
+        "id": "plate-1",
+        "size": 40000,
+        "dataSha256": "02516afeb5e2e684"
+      },
+      "textEqualsStructured": true,
+      "dataEqualsServedBytes": true,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/plate=w1200-h900 [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "200 /p/plate=w1200-h900 [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "listed READY video, as listed (=dv)",
+      "isError": false,
+      "structuredContent": {
+        "id": "clip-3",
+        "size": 600000,
+        "dataSha256": "fd908e38ebe28314"
+      },
+      "textEqualsStructured": true,
+      "dataEqualsServedBytes": true,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/clip=dv [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "200 /p/clip=dv [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "listed photo to savePath",
+      "isError": false,
+      "structuredContent": {
+        "id": "plate-1",
+        "size": 300000,
+        "path": "<tmp>/nested/plate.jpg"
+      },
+      "textEqualsStructured": true,
+      "hasData": false,
+      "fileEqualsServedBytes": true,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/plate=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "200 /p/plate=d [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "redirect to another host",
+      "isError": true,
+      "text": "Error: Media URL is refused (host \"evil.example\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/away=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "302 /p/away=d [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "expired base URL (HTTP 403)",
+      "isError": true,
+      "text": "Error: Google answered the media request with HTTP 403. A base URL lasts about 60 minutes and can stop working sooner; if it has expired, list the picked media items again for a fresh one, or start a new selection once the session has expired.",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/expired=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "403 /p/expired=d [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "declared size one byte over 25 MiB",
+      "isError": true,
+      "text": "Error: Media item is 26214401 bytes; this server caps downloads at 26214400 bytes (25 MiB).",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/declared-big=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "200 /p/declared-big=d [Bearer fake-access] clientClosedEarly=true"
+      ]
+    },
+    {
+      "case": "401 with no refresh token",
+      "isError": true,
+      "text": "Error: Google answered the media request with HTTP 401: the account's access token was not accepted.",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/stale-token=d [Bearer fake-access]"
+      ],
+      "serverSaw": [
+        "401 /p/stale-token=d [Bearer fake-access]"
+      ]
+    },
+    {
+      "case": "transport failure (nothing listening)",
+      "isError": true,
+      "text": "Error: request to http://127.0.0.1:9 failed, reason: connect ECONNREFUSED 127.0.0.1:9",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [
+        "GET https://lh3.googleusercontent.com/p/unreachable=d [Bearer fake-access]"
+      ],
+      "serverSaw": []
+    },
+    {
+      "case": "base URL on another host",
+      "isError": true,
+      "text": "Error: Media URL is refused (host \"evil.example\"): account credentials are sent only to https://lh3.googleusercontent.com on the default port, without userinfo.",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [],
+      "serverSaw": []
+    },
+    {
+      "case": "width without height",
+      "isError": true,
+      "text": "Error: Invalid arguments for download_media_item:\n✖ width and height must be given together",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [],
+      "serverSaw": []
+    },
+    {
+      "case": "an item carrying a key the entity does not define",
+      "isError": true,
+      "text": "Error: Invalid arguments for download_media_item:\n✖ Unrecognized key: \"futureField\"\n  → at mediaItem",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [],
+      "serverSaw": []
+    },
+    {
+      "case": "relative savePath",
+      "isError": true,
+      "text": "Error: Invalid arguments for download_media_item:\n✖ must be an absolute path\n  → at savePath",
+      "hasStructuredContent": false,
+      "resultCarriesAMediaPath": false,
+      "requests": [],
+      "serverSaw": []
+    }
+  ],
+  "fixtures": {
+    "photoSha256": "1bb182f649a789fd",
+    "scaledSha256": "02516afeb5e2e684",
+    "clipSha256": "fd908e38ebe28314"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/schema.ts",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/lib/limits.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "96c1d7f21d4f1825650d3448e2de881b5732819f",
+  "capture_method": "node v26.15.1: the same script and arguments as the node22 capture",
+  "content_hash": "sha256:2d56281b5e12cf7b08cc95b5cf8f85e5a68955341a791f3f38f0c85cc52c5b17"
+}

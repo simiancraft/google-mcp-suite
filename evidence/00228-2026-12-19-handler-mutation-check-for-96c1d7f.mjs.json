@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/handler.test.ts"
+  ],
+  "capture_commit": "96c1d7f21d4f1825650d3448e2de881b5732819f",
+  "capture_method": "the capture script itself; run as: node 00228-2026-12-19-handler-mutation-check-for-96c1d7f.mjs <scratch checkout with node_modules> <bun binary>",
+  "content_hash": "sha256:fd487de0059b0f1e0e2e571e9314e1f85501c2618f24c4630b41a92f20e5b8c8"
+}

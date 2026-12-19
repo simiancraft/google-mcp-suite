@@ -1,0 +1,187 @@
+head: 96c1d7f21d4f1825650d3448e2de881b5732819f
+bun: 1.4.5
+mutated file: src/photos/methods/download_media_item/handler.ts
+suite: bun test src/photos/methods/download_media_item/handler.test.ts   (60 s limit per run)
+
+unmutated: exit 0; 27 pass, 0 fail
+
+KILLED    M01 any host accepted  (exit 1; 24 pass, 3 fail)
+            failing: download_media_item > sends credentials to no destination but the documented media host
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M02 plain http accepted  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > sends credentials to no destination but the documented media host
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M03 any port accepted  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > sends credentials to no destination but the documented media host
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M04 userinfo accepted (username and password checks both removed)  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M05 username check alone removed  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+SURVIVED  M06 password check alone removed  (exit 0; 27 pass, 0 fail)
+KILLED    M07 redirects followed automatically  (exit 1; 14 pass, 13 fail)
+            failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+            failing: download_media_item > fetches a scaled image with =wNNN-hNNN
+            failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+            failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+KILLED    M08 redirect target not checked  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M09 relative redirect target resolved without the current URL  (exit 1; 23 pass, 4 fail)
+            failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+            failing: download_media_item > stops after five redirects, and at a redirect without a target
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+KILLED    M10 redirect limit raised to 50  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > stops after five redirects, and at a redirect without a target
+KILLED    M11 redirect limit off by one (four redirects allowed)  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > stops after five redirects, and at a redirect without a target
+KILLED    M12 a redirect without a Location is not refused  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > stops after five redirects, and at a redirect without a target
+KILLED    M13 any status carrying a Location is followed, not only 301/302/303/307/308  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > stops after five redirects, and at a redirect without a target
+KILLED    M14 declared Content-Length not checked  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a declared size over the ceiling and closes the unread body
+KILLED    M15 running byte count not checked  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > stops an undeclared transfer at the ceiling and writes nothing
+            failing: download_media_item > over a Node stream body, as the default transport returns it > stops an undeclared transfer at the ceiling and closes the body
+KILLED    M16 cap doubled  (exit 1; 23 pass, 4 fail)
+            failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+            failing: download_media_item > stops an undeclared transfer at the ceiling and writes nothing
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a declared size over the ceiling and closes the unread body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > stops an undeclared transfer at the ceiling and closes the body
+KILLED    M17 query/fragment check reverted to search and hash (the pre-c8eb559 check)  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > sends credentials to no destination but the documented media host
+KILLED    M18 photo parameter =d changed  (exit 1; 16 pass, 11 fail)
+            failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+            failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+KILLED    M19 video parameter =dv changed  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+KILLED    M20 scaled parameter order swapped  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > fetches a scaled image with =wNNN-hNNN
+            failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+KILLED    M21 READY not required for video  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > refuses a video that is not READY, and an item without a type or base URL, before any request
+KILLED    M22 missing type defaults to a photo  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > refuses a video that is not READY, and an item without a type or base URL, before any request
+KILLED    M23 savePath not checked by permittedFilePath  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > refuses a savePath inside the config directory without calling Google
+KILLED    M24 path check moved after the network call  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > refuses a savePath inside the config directory without calling Google
+            failing: download_media_item > fails rather than write through a symlink placed at the checked path after the check
+KILLED    M25 O_NOFOLLOW dropped  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > fails rather than write through a symlink placed at the checked path after the check
+KILLED    M26 parent directories not created  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED    M27 disk response also carries data  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+KILLED    M28 inline bytes encoded as base64, not base64url  (exit 1; 20 pass, 7 fail)
+            failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+            failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M29 401 treated like any other status (no refresh)  (exit 1; 22 pass, 5 fail)
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M30 expired-URL error text carries the request URL  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > reports an expired base URL with its status and the way to a fresh one, not the URL
+            failing: download_media_item > over a Node stream body, as the default transport returns it > reports an expired base URL and closes the unread body
+KILLED    M31 refusal text carries the full URL  (exit 1; 24 pass, 3 fail)
+            failing: download_media_item > sends credentials to no destination but the documented media host
+            failing: download_media_item > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+KILLED    M32 a Node stream body is not destroyed  (exit 1; 21 pass, 6 fail)
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > reports an expired base URL and closes the unread body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a declared size over the ceiling and closes the unread body
+KILLED    M33 a web stream body is not cancelled  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+KILLED    M34 body not discarded on a declared oversize  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > refuses a declared size over the 25 MiB ceiling without reading the body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a declared size over the ceiling and closes the unread body
+KILLED    M35 body not discarded on a non-200 status  (exit 1; 24 pass, 3 fail)
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials
+            failing: download_media_item > over a Node stream body, as the default transport returns it > reports an expired base URL and closes the unread body
+KILLED    M36 transport failure text not scrubbed  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+KILLED    M37 transport failure scrub leaves the query  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+KILLED    M38 transport failure scrub keyed on the first URL, not the hop that failed  (exit 1; 26 pass, 1 fail)
+            failing: download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect
+SURVIVED  M39 a 200 with no body is not treated as empty  (exit 0; 27 pass, 0 fail)
+KILLED    M40 the adapter is not installed (gaxios reads the whole 401 body into the message)  (exit 1; 23 pass, 4 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M41 the rejected body is not closed  (exit 1; 24 pass, 3 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M42 the stand-in is not substituted (gaxios is left the closed body to read)  (exit 1; 23 pass, 4 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M43 the adapter closes every body, accepted or not  (exit 1; 14 pass, 13 fail)
+            failing: download_media_item > fetches the original photo with =d and returns its bytes base64url-encoded
+            failing: download_media_item > fetches a scaled image with =wNNN-hNNN
+            failing: download_media_item > fetches a READY video with =dv, and a video thumbnail with width and height
+            failing: download_media_item > follows a redirect that stays on the media host, checking the target first
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > stops an undeclared transfer at the ceiling and writes nothing
+            failing: download_media_item > accepts a transfer of exactly the ceiling
+            failing: download_media_item > writes the same bytes to savePath, creates parent dirs, and omits data
+            failing: download_media_item > fails rather than write through a symlink placed at the checked path after the check
+            failing: download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+            failing: download_media_item > over a Node stream body, as the default transport returns it > stops an undeclared transfer at the ceiling and closes the body
+KILLED    M44 the adapter leaves a 401 alone and closes a 403 instead  (exit 1; 23 pass, 4 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+KILLED    M45 the stand-in message carries the request URL  (exit 1; 25 pass, 2 fail)
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+KILLED    M46 validateStatus rejects nothing while the adapter still closes a 401 (no refresh, body gone)  (exit 1; 22 pass, 5 fail)
+            failing: download_media_item > leaves a 401 to the OAuth client, which refreshes the access token and retries
+            failing: download_media_item > closes the body of a 401 unread and reports the failure in a short message
+            failing: download_media_item > refreshes and retries after a 401 that carries no body
+            failing: download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length
+            failing: download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread
+
+44 killed, 2 survived (M06, M39), of 46 mutants
+restored: git status --porcelain reports 0 changed paths

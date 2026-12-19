@@ -1,0 +1,52 @@
+test file: src/photos/methods/download_media_item/handler.test.ts at 96c1d7f21d4f1825650d3448e2de881b5732819f (blob c7355e1dc2118aa8cefe6ca4fa22d529da557574)
+bun: 1.4.5
+
+=== against the handler at c8eb559a14b14c188d7a34d95d8e84756deb5789 (blob 7bf689e01b1a7a8812b7f6a4a7eacdbfed30d269)
+$ bun test src/photos/methods/download_media_item/handler.test.ts
+error: expect(received).toThrow(expected)
+Expected message: "Google answered the media request with HTTP 401: the account's access token was not accepted."
+Received message: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+(fail) download_media_item > closes the body of a 401 unread and reports the failure in a short message [731.94ms]
+error: null is not an object (evaluating 'chunk of translatedResponse.data')
+TypeError: null is not an object (evaluating 'chunk of translatedResponse.data')
+TypeError: null is not an object (evaluating 'chunk of translatedResponse.data')
+(fail) download_media_item > refreshes and retries after a 401 that carries no body [3.14ms]
+TypeError: res.data?.cancel is not a function. (In 'res.data?.cancel()', 'res.data?.cancel' is undefined)
+(fail) download_media_item > over a Node stream body, as the default transport returns it > follows a redirect that stays on the media host [0.59ms]
+error: expect(received).toThrow(expected)
+Expected substring: "Media URL is refused (host \"evil.example\")"
+Received message: "res.data?.cancel is not a function. (In 'res.data?.cancel()', 'res.data?.cancel' is undefined)"
+(fail) download_media_item > over a Node stream body, as the default transport returns it > refuses a redirect that leaves the media host without forwarding credentials [0.36ms]
+error: expect(received).toContain(expected)
+Expected to contain: "HTTP 403"
+Received: "res.data?.cancel is not a function. (In 'res.data?.cancel()', 'res.data?.cancel' is undefined)"
+(fail) download_media_item > over a Node stream body, as the default transport returns it > reports an expired base URL and closes the unread body [0.30ms]
+error: expect(received).toThrow(expected)
+Expected message: "Google answered the media request with HTTP 401: the account's access token was not accepted."
+Received message: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+(fail) download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length [695.16ms]
+error: expect(received).toBe(expected)
+Expected: 0
+Received: 41
+(fail) download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread [28.62ms]
+error: expect(received).toThrow(expected)
+Expected substring: "Media item is 26214401 bytes; this server caps downloads at 26214400 bytes (25 MiB)."
+Received message: "res.data?.cancel is not a function. (In 'res.data?.cancel()', 'res.data?.cancel' is undefined)"
+(fail) download_media_item > over a Node stream body, as the default transport returns it > refuses a declared size over the ceiling and closes the unread body [0.58ms]
+error: expect(received).toThrow(expected)
+Expected message: "request to https://lh3.googleusercontent.com failed, reason: connect ECONNREFUSED 192.0.2.1:443"
+Received message: "request to https://lh3.googleusercontent.com/p/fixture=d failed, reason: connect ECONNREFUSED 192.0.2.1:443"
+(fail) download_media_item > keeps the request path out of a transport failure, on the first request and after a redirect [0.56ms]
+ 18 pass
+ 9 fail
+Ran 27 tests across 1 file. [1.56s]
+exit code: 1
+
+=== against the handler at 96c1d7f21d4f1825650d3448e2de881b5732819f (blob 9e093d4259f9df7122d9fd5d51382894964557a7)
+$ bun test src/photos/methods/download_media_item/handler.test.ts
+ 27 pass
+ 0 fail
+Ran 27 tests across 1 file. [109.00ms]
+exit code: 0
+
+restored: git status --porcelain reports 0 changed paths

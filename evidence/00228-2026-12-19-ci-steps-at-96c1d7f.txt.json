@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/handler.test.ts",
+    "src/photos/methods/download_media_item/schema.ts",
+    "src/photos/methods/download_media_item/index.ts",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/instructions.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "96c1d7f21d4f1825650d3448e2de881b5732819f",
+  "capture_method": "bun 1.4.5, node v22.22.1: 00228-2026-12-19-ci-steps.sh <clean checkout of the capture commit> <path to a bun 1.4.5 binary>; the script is on this branch",
+  "content_hash": "sha256:58522afc390099f5e18c43e1e5fea5005c9ec4b9323362f4519fc39a9188ffb0"
+}

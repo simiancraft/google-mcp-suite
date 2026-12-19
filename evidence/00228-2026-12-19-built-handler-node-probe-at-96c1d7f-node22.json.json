@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/schema.ts",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/lib/limits.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "96c1d7f21d4f1825650d3448e2de881b5732819f",
+  "capture_method": "node v22.22.1: node 00228-2026-12-19-built-handler-node-probe.mjs <checkout with node_modules and dist built> 44228; the script is on this branch",
+  "content_hash": "sha256:fa768018843050925d60068fe294441173b5855500f77f204d71007c04f06fff"
+}

@@ -1,0 +1,34 @@
+test file: src/photos/methods/download_media_item/handler.test.ts at 96c1d7f21d4f1825650d3448e2de881b5732819f (blob c7355e1dc2118aa8cefe6ca4fa22d529da557574)
+bun: 1.4.5
+
+=== against the handler at f3fc7233cbe48b19786f767ec13e26f269cdb0aa (blob 901f826378f41acce72f4191fb975810e533d96b)
+$ bun test src/photos/methods/download_media_item/handler.test.ts
+error: expect(received).toThrow(expected)
+Expected message: "Google answered the media request with HTTP 401: the account's access token was not accepted."
+Received message: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+(fail) download_media_item > closes the body of a 401 unread and reports the failure in a short message [726.62ms]
+error: null is not an object (evaluating 'chunk of translatedResponse.data')
+TypeError: null is not an object (evaluating 'chunk of translatedResponse.data')
+TypeError: null is not an object (evaluating 'chunk of translatedResponse.data')
+(fail) download_media_item > refreshes and retries after a 401 that carries no body [3.51ms]
+error: expect(received).toThrow(expected)
+Expected message: "Google answered the media request with HTTP 401: the account's access token was not accepted."
+Received message: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+(fail) download_media_item > over a Node stream body, as the default transport returns it > closes an oversize 401 body unread, with and without a declared length [687.23ms]
+error: expect(received).toBe(expected)
+Expected: 0
+Received: 41
+(fail) download_media_item > over a Node stream body, as the default transport returns it > refreshes the access token and retries after an oversize 401, leaving its body unread [25.01ms]
+ 23 pass
+ 4 fail
+Ran 27 tests across 1 file. [1.54s]
+exit code: 1
+
+=== against the handler at 96c1d7f21d4f1825650d3448e2de881b5732819f (blob 9e093d4259f9df7122d9fd5d51382894964557a7)
+$ bun test src/photos/methods/download_media_item/handler.test.ts
+ 27 pass
+ 0 fail
+Ran 27 tests across 1 file. [102.00ms]
+exit code: 0
+
+restored: git status --porcelain reports 0 changed paths

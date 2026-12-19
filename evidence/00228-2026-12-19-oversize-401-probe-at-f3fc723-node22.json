@@ -1,0 +1,315 @@
+{
+  "node": "v22.22.1",
+  "ceilingBytes": 26214400,
+  "bodyBytes": {
+    "27 MiB": 28311552,
+    "200 MiB": 209715200
+  },
+  "transports": {
+    "node-fetch": [
+      {
+        "case": "401, 27 MiB body with Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 61,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/declared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/declared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401, 27 MiB body without Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 37,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/undeclared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/undeclared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401, 200 MiB body without Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 209715200,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (209715200 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 274,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/huge401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/huge401=d [Bearer fake-access] offered=209715200 sent=209715200 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body, then 200 once the token is refreshed",
+        "result": {
+          "id": "stale-then-ok",
+          "size": 300000,
+          "dataEqualsServedBytes": true
+        },
+        "milliseconds": 43,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/stale-then-ok=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false",
+          "200 /p/stale-then-ok=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body before and after the refresh",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 51,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/always401=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/always401=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/always401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false",
+          "401 /p/always401=d [Bearer fresh-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401 with an empty body, then 200 once the token is refreshed",
+        "result": {
+          "id": "empty401-then-ok",
+          "size": 300000,
+          "dataEqualsServedBytes": true
+        },
+        "milliseconds": 6,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/empty401-then-ok=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/empty401-then-ok=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/empty401-then-ok=d [Bearer fake-access] sent=0",
+          "200 /p/empty401-then-ok=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body, refresh token present, expiry date an hour ahead",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 29,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/stale-then-ok=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "403 with a 27 MiB body, refresh token present",
+        "error": {
+          "class": "Error",
+          "status": null,
+          "messageLength": 236,
+          "message": "Google answered the media request with H... (236 characters) ...session has expired."
+        },
+        "milliseconds": 2,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/big403=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "403 /p/big403=d [Bearer fake-access] offered=28311552 sent=4194304 clientClosedEarly=true"
+        ]
+      }
+    ],
+    "undici": [
+      {
+        "case": "401, 27 MiB body with Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 60,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/declared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/declared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401, 27 MiB body without Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 50,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/undeclared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/undeclared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401, 200 MiB body without Content-Length, no refresh token",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 209715200,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (209715200 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 337,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/huge401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/huge401=d [Bearer fake-access] offered=209715200 sent=209715200 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body, then 200 once the token is refreshed",
+        "result": {
+          "id": "stale-then-ok",
+          "size": 300000,
+          "dataEqualsServedBytes": true
+        },
+        "milliseconds": 50,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/stale-then-ok=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false",
+          "200 /p/stale-then-ok=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body before and after the refresh",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 87,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/always401=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/always401=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/always401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false",
+          "401 /p/always401=d [Bearer fresh-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401 with an empty body, then 200 once the token is refreshed",
+        "result": {
+          "id": "empty401-then-ok",
+          "size": 300000,
+          "dataEqualsServedBytes": true
+        },
+        "milliseconds": 5,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/empty401-then-ok=d [Bearer fake-access]",
+          "POST https://oauth2.googleapis.com/token [null] (canned token response)",
+          "GET https://lh3.googleusercontent.com/p/empty401-then-ok=d [Bearer fresh-access]"
+        ],
+        "serverSaw": [
+          "401 /p/empty401-then-ok=d [Bearer fake-access] sent=0",
+          "200 /p/empty401-then-ok=d [Bearer fresh-access] sent=300000"
+        ]
+      },
+      {
+        "case": "401 with a 27 MiB body, refresh token present, expiry date an hour ahead",
+        "error": {
+          "class": "GaxiosError",
+          "status": 401,
+          "messageLength": 28311552,
+          "message": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311552 characters) ...AAAAAAAAAAAAAAAAAAAA"
+        },
+        "milliseconds": 44,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/stale-then-ok=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/stale-then-ok=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "403 with a 27 MiB body, refresh token present",
+        "error": {
+          "class": "Error",
+          "status": null,
+          "messageLength": 236,
+          "message": "Google answered the media request with H... (236 characters) ...session has expired."
+        },
+        "milliseconds": 3,
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/big403=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "403 /p/big403=d [Bearer fake-access] offered=28311552 sent=4718592 clientClosedEarly=true"
+        ]
+      }
+    ]
+  },
+  "throughTheMcpServer": {
+    "layer": "MCP client -> createServer(dist/photos/service.js) -> handler -> google-auth-library -> node-fetch -> 127.0.0.1",
+    "rows": [
+      {
+        "case": "401, 27 MiB body with Content-Length",
+        "isError": true,
+        "resultJsonLength": 28311613,
+        "textLength": 28311559,
+        "text": "Error: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311559 characters) ...AAAAAAAAAAAAAAAAAAAA",
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/declared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/declared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      },
+      {
+        "case": "401, 27 MiB body without Content-Length",
+        "isError": true,
+        "resultJsonLength": 28311613,
+        "textLength": 28311559,
+        "text": "Error: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (28311559 characters) ...AAAAAAAAAAAAAAAAAAAA",
+        "requests": [
+          "GET https://lh3.googleusercontent.com/p/undeclared401=d [Bearer fake-access]"
+        ],
+        "serverSaw": [
+          "401 /p/undeclared401=d [Bearer fake-access] offered=28311552 sent=28311552 clientClosedEarly=false"
+        ]
+      }
+    ]
+  }
+}

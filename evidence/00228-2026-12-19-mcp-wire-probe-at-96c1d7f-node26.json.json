@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/photos/methods/download_media_item/handler.ts",
+    "src/photos/methods/download_media_item/schema.ts",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/lib/limits.ts",
+    "src/auth/files.ts",
+    "src/photos/methods/download_media_item/index.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/service.ts",
+    "src/photos/instructions.ts",
+    "src/lib/server.ts",
+    "src/photos/methods/list_picked_media_items/handler.ts",
+    "src/photos/lib/pickedMediaItem.ts"
+  ],
+  "capture_commit": "96c1d7f21d4f1825650d3448e2de881b5732819f",
+  "capture_method": "node v26.15.1: the same script and arguments as the node22 capture",
+  "content_hash": "sha256:1d3a6b9ae83d19b15b3463be65d9d86d7ee98286bd2578bdef2567c4e96d3969"
+}
