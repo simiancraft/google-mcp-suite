@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "links",
+    "negative-control"
+  ],
+  "covered_paths": [
+    ".github/workflows/link-check.yml",
+    "README.md",
+    "llms-install.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "lychee 0.24.2 with the arguments of .github/workflows/link-check.yml over a git archive export of the head, once with the exclude list on main and once with the list at the head; then the three markdown files this change touches",
+  "content_hash": "sha256:866d96c014c45802d80c6db8ccb7e476584eaa76428e861bf617966d95917494"
+}

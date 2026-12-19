@@ -1,0 +1,77 @@
+# Link check: the arguments of .github/workflows/link-check.yml (--verbose --no-progress --max-retries 2 --exclude <pattern> './**/*.md')
+# over a git archive export of 8a155124941321a81ca0fa4c0c6fe1864cd93461 (41 markdown files, no node_modules, as the workflow's checkout has)
+# lychee 0.24.2 (the default lycheeVersion of the pinned lychee-action e7477775, v2.9.0); release asset sha256 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+# GITHUB_TOKEN was set in the environment, as the action sets it; it is not printed
+# date: 2026-12-19
+
+# 1. the exclude list as it is on main (no vscode.dev/redirect): errors and summary (the [EXCLUDED] lines are omitted here)
+$ lychee --verbose --no-progress --max-retries 2 --exclude '^https?://(img\.shields\.io|codecov\.io|www\.npmjs\.com|console\.cloud\.google\.com)' './**/*.md'
+Issues found in 2 inputs. Find details below.
+
+[add-photos-service.md]:
+[404] https://photospicker.googleapis.com/v1 (at 127:49) | Rejected status code: 404 Not Found
+
+[README.md]:
+[302] https://vscode.dev/redirect/mcp/install?name=google-mcp-calendar&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22calendar%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 143:18) | Rejected status code: 302 Found
+[302] https://vscode.dev/redirect/mcp/install?name=google-mcp-docs&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22docs%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 145:14) | Rejected status code: 302 Found
+[302] https://vscode.dev/redirect/mcp/install?name=google-mcp-drive&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22drive%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 144:15) | Rejected status code: 302 Found
+[302] https://vscode.dev/redirect/mcp/install?name=google-mcp-gmail&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22gmail%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 142:15) | Rejected status code: 302 Found
+[302] https://vscode.dev/redirect/mcp/install?name=google-mcp-sheets&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22sheets%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 146:16) | Rejected status code: 302 Found
+
+🔍 1379 Total (in 1m 30s 734ms) 🔗 1163 Unique ✅ 1346 OK 🚫 6 Errors 👻 27 Excluded 🔀 21 Redirects
+
+Hint: Rejected redirectional status codes. This means some redirects were not followed. You might want to increase the limit for `-m`/`--max-redirects`.
+Hint: You can configure accepted/rejected response codes with `-a` or `--accept`
+[exit 2]
+
+# 2. the exclude list at the head: full output, less the [EXCLUDED] mailto: lines
+$ lychee --verbose --no-progress --max-retries 2 --exclude '^https?://(img\.shields\.io|codecov\.io|www\.npmjs\.com|console\.cloud\.google\.com|vscode\.dev/redirect)' './**/*.md'
+[EXCLUDED] https://console.cloud.google.com/ (at 57:16) | This is due to your 'exclude' values
+[EXCLUDED] https://console.cloud.google.com/apis/library (at 77:6) | This is due to your 'exclude' values
+[EXCLUDED] https://console.cloud.google.com/apis/dashboard (at 92:6) | This is due to your 'exclude' values
+[EXCLUDED] https://console.cloud.google.com/auth/clients (at 119:5) | This is due to your 'exclude' values
+[EXCLUDED] https://console.cloud.google.com/auth/scopes (at 158:23) | This is due to your 'exclude' values
+[EXCLUDED] https://console.cloud.google.com/auth/audience (at 212:5) | This is due to your 'exclude' values
+[EXCLUDED] https://www.npmjs.com/package/google-mcp-suite (at 4:12) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/npm/v/google-mcp-suite.svg (at 4:70) | This is due to your 'exclude' values
+[EXCLUDED] https://codecov.io/gh/simiancraft/google-mcp-suite (at 8:12) | This is due to your 'exclude' values
+[EXCLUDED] https://codecov.io/gh/simiancraft/google-mcp-suite/branch/main/graph/badge.svg (at 8:74) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/license-MIT-yellow.svg (at 12:33) | This is due to your 'exclude' values
+[EXCLUDED] https://vscode.dev/redirect/mcp/install?name=google-mcp-gmail&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22gmail%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 142:15) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/VS_Code-Install-0098FF?style=flat-square (at 142:16) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/Cursor-Install-000000?style=flat-square (at 142:561) | This is due to your 'exclude' values
+[EXCLUDED] https://vscode.dev/redirect/mcp/install?name=google-mcp-calendar&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22calendar%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 143:18) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/VS_Code-Install-0098FF?style=flat-square (at 143:19) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/Cursor-Install-000000?style=flat-square (at 143:573) | This is due to your 'exclude' values
+[EXCLUDED] https://vscode.dev/redirect/mcp/install?name=google-mcp-drive&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22drive%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 144:15) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/VS_Code-Install-0098FF?style=flat-square (at 144:16) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/Cursor-Install-000000?style=flat-square (at 144:561) | This is due to your 'exclude' values
+[EXCLUDED] https://vscode.dev/redirect/mcp/install?name=google-mcp-docs&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22docs%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 145:14) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/VS_Code-Install-0098FF?style=flat-square (at 145:15) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/Cursor-Install-000000?style=flat-square (at 145:557) | This is due to your 'exclude' values
+[EXCLUDED] https://vscode.dev/redirect/mcp/install?name=google-mcp-sheets&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22sheets%22%5D%2C%22env%22%3A%7B%22GOOGLE_MCP_ACCOUNT%22%3A%22%24%7Binput%3Agoogle_mcp_account%7D%22%7D%7D&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22google_mcp_account%22%2C%22description%22%3A%22Google%20account%20label%20given%20to%20google-mcp-doctor%20auth%22%7D%5D (at 146:16) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/VS_Code-Install-0098FF?style=flat-square (at 146:17) | This is due to your 'exclude' values
+[EXCLUDED] https://img.shields.io/badge/Cursor-Install-000000?style=flat-square (at 146:565) | This is due to your 'exclude' values
+[404] https://photospicker.googleapis.com/v1 (at 127:49) | Rejected status code: 404 Not Found
+[EXCLUDED] https://console.cloud.google.com/ (at 45:21) | This is due to your 'exclude' values
+Issues found in 1 input. Find details below.
+
+[add-photos-service.md]:
+[404] https://photospicker.googleapis.com/v1 (at 127:49) | Rejected status code: 404 Not Found
+
+🔍 1379 Total (in 1m 39s 893ms) 🔗 1163 Unique ✅ 1346 OK 🚫 1 Error 👻 32 Excluded 🔀 20 Redirects
+
+Hint: You can configure accepted/rejected response codes with `-a` or `--accept`
+[exit 2]
+
+# The one remaining error is in a file this change does not touch:
+$ git diff --quiet origin/main HEAD -- add-photos-service.md && echo identical; git log --oneline -1 origin/main -- add-photos-service.md
+identical
+68ba074 docs(photos): add the Photos service plan
+
+# The links this change adds, at the head's exclude list:
+$ lychee --no-progress --max-retries 2 --exclude '<the head pattern>' README.md llms-install.md ADDING-A-SERVICE.md
+🔍 99 Total (in 739ms) 🔗 67 Unique ✅ 78 OK 🚫 0 Errors 👻 21 Excluded 🔀 2 Redirects
+
+Hint: Followed 2 redirects. You might want to consider replacing redirecting URLs with the resolved URLs. Use verbose mode (`-v`/`-vv`) to see redirection details.
+[exit 0]

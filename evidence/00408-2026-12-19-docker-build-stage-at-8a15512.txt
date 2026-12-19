@@ -1,0 +1,54 @@
+# The build stage of the Dockerfile, run outside a container: the same commands over the same files.
+# The image itself was not built here (this machine's docker has no buildx component; the Dockerfile needs BuildKit for $BUILDPLATFORM and COPY --chmod).
+# head: 8a155124941321a81ca0fa4c0c6fe1864cd93461; bun 1.4.5 (the image pins oven/bun:1.4.5)
+# date: 2026-12-19T10:44:30Z
+
+$ grep -v "^#" .dockerignore
+**
+!package.json
+!bun.lock
+!tsconfig.base.json
+!tsconfig.json
+!tsconfig.build.json
+!src/**
+!LICENSE
+!NOTICE.md
+
+$ git archive HEAD package.json bun.lock tsconfig.base.json tsconfig.json tsconfig.build.json src LICENSE NOTICE.md | tar -x -C ctx   # the .dockerignore allow-list
+$ cd ctx; ls -A
+LICENSE
+NOTICE.md
+bun.lock
+package.json
+src
+tsconfig.base.json
+tsconfig.build.json
+tsconfig.json
+$ ls server.json
+ls: cannot access 'server.json': No such file or directory
+
+$ bun install --frozen-lockfile
++ open@11.0.4
++ zod@4.6.7
+
+437 packages installed [51.00ms]
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ node dist/suite/index.js help | head -1; node dist/host/index.js --help | head -1
+google-mcp-suite: per-account Google MCP servers, one process per service
+google-mcp-host: every service, every account, one Streamable HTTP process
+$ ls dist/suite/
+bins.d.ts bins.d.ts.map bins.js bins.js.map dispatch.d.ts dispatch.d.ts.map dispatch.js dispatch.js.map index.d.ts index.d.ts.map index.js index.js.map mark-bins.d.ts mark-bins.d.ts.map mark-bins.js mark-bins.js.map registry-entry.d.ts registry-entry.d.ts.map registry-entry.js registry-entry.js.map stamp-registry-entry.d.ts stamp-registry-entry.d.ts.map stamp-registry-entry.js stamp-registry-entry.js.map 
+
+$ bun install --frozen-lockfile --production   # the prod-deps stage
++ zod@4.6.7
+
+137 packages installed [18.00ms]
+[exit 0]
+$ node dist/suite/index.js help | head -1   # the built output over production dependencies only
+google-mcp-suite: per-account Google MCP servers, one process per service
+[exit 0]

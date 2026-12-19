@@ -1,0 +1,86 @@
+# The run: steps of the check job in .github/workflows/ci.yml, in order, in a pristine checkout
+# head: 8a155124941321a81ca0fa4c0c6fe1864cd93461; bun 1.4.5 (the workflow pins 1.4.5); node v22.22.1
+# date: 2026-12-19T10:36:57Z
+
+$ git status --porcelain | wc -l   # before
+0
+
+$ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+[exit 0]
+
+$ bun run lint
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+src/suite/install-links.test.ts:21:37 lint/suspicious/noTemplateCurlyInString ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Unexpected template string placeholder.
+  
+    19 │       const config = {
+    20 │         ...launch(service),
+  > 21 │         env: { GOOGLE_MCP_ACCOUNT: '${input:google_mcp_account}' },
+       │                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    22 │       };
+    23 │       const inputs = [
+  
+  i Turn the string into a template string.
+  
+
+Checked 1801 files in 166ms. No fixes applied.
+Found 1 warning.
+Found 2 infos.
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test --coverage --coverage-reporter=lcov
+ 2126 pass
+ 0 fail
+ 26672 expect() calls
+Ran 2126 tests across 425 files. [4.65s]
+[exit 0]
+
+$ bun run check:knip
+$ knip
+[exit 0]
+
+$ awk "/^SF:src\/suite\/registry-entry.ts/{p=1} p&&/^(SF|LF|LH|FNF|FNH):/{print} p&&/end_of_record/{p=0}" coverage/lcov.info   # the new module
+SF:src/suite/registry-entry.ts
+FNF:2
+FNH:2
+LF:5
+LH:5
+$ awk -F: "/^LF:/{f+=\$2} /^LH:/{h+=\$2} END{print \"lines found \" f \", lines hit \" h}" coverage/lcov.info   # every file
+lines found 30163, lines hit 30163
+
+$ git status --porcelain | wc -l   # after
+0

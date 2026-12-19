@@ -1,0 +1,16 @@
+# What release the commits of this change cut, by the repository's own @semantic-release/commit-analyzer configuration (.releaserc.json)
+# head: 8a155124941321a81ca0fa4c0c6fe1864cd93461; base: origin/main at ee8453703bc4925117d178afb2d60c2813446978
+# date: 2026-12-19T10:50:13Z
+
+$ node release-type.mjs origin/main HEAD
+18d58e8  patch  docs(install): name host among the names the front door dispatches
+9ccc707  patch  docs(install): walk the OAuth client setup in llms-install.md
+759f928  patch  docs(readme): add VS Code and Cursor install links
+04392e2  minor  feat(suite): declare the MCP registry entry
+together: minor
+control, the same subject as a chore: null
+[exit 0]
+
+$ git describe --tags --abbrev=0 origin/main; jq -r .version package.json
+v1.104.0
+1.104.0

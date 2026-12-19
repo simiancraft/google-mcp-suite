@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "packaging",
+    "over-the-wire",
+    "launch"
+  ],
+  "covered_paths": [
+    "package.json",
+    "server.json",
+    "src/suite/dispatch.ts",
+    "README.md",
+    "llms-install.md"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "npm pack at the head after the CI Build step, then npx -y --package=<tarball> google-mcp-suite <service> from an empty directory; npx-launch-handshake.mjs sends initialize and tools/list over stdio; GOOGLE_MCP_DIR is a throwaway directory with a fake client secret and token",
+  "content_hash": "sha256:76a4b1ecdd3b0146f2f7f093e78f6ebb2d0b9528da03a26f09242e7e4cc6042c"
+}

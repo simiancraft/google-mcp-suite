@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "ci",
+    "docker",
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/suite/stamp-registry-entry.ts",
+    "src/suite/registry-entry.ts",
+    "server.json",
+    ".dockerignore",
+    "Dockerfile"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "git archive of the .dockerignore allow-list at the head, then the Dockerfile build-stage and prod-deps-stage commands outside a container (bun 1.4.5); the image itself was not built",
+  "content_hash": "sha256:8af90464621a75295c14406cb31556cde3b4f1162bb547423924bed89048d428"
+}

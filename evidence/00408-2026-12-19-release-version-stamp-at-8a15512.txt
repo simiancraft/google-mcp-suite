@@ -1,0 +1,108 @@
+# Release stamp: the command @semantic-release/npm runs in lib/prepare.js
+#   npm version <version> --userconfig <npmrc> --no-git-tag-version --allow-same-version
+# run in a pristine checkout of 8a155124941321a81ca0fa4c0c6fe1864cd93461, then restored
+# date: 2026-12-19T10:38:14Z
+# (the "npm warn Unknown env config" lines npm 11 prints for this machine's npmrc are filtered out; bun on PATH here is 1.4.4)
+
+$ jq -r .version node_modules/@semantic-release/npm/package.json; sed -n 14,22p node_modules/@semantic-release/npm/lib/prepare.js
+14.0.0
+  const versionResult = execa(
+    "npm",
+    ["version", version, "--userconfig", npmrc, "--no-git-tag-version", "--allow-same-version"],
+    {
+      cwd: basePath,
+      env,
+      preferLocal: true,
+    }
+  );
+
+$ jq -c ".plugins[] | select(type == \"array\" and .[0] == \"@semantic-release/git\") | .[1].assets" .releaserc.json
+["package.json","server.json","CHANGELOG.md"]
+
+$ sha256sum package.json server.json | tee before.sha   # before
+1ce93d4cae2f9f4c8f7bdb62e4b488299526a3265e340b42ba56ae3904f2d5a4  package.json
+ef16e772f5eedd55a4bb28d6a63b6beafc09052bcb1ed4e838ffd64d14028c33  server.json
+
+$ npm --version
+9.2.0
+$ npm version 9.9.9 --no-git-tag-version --allow-same-version
+
+> version
+> bun run src/suite/stamp-registry-entry.ts
+
+v9.9.9
+[exit 0]
+$ git status --porcelain   # what @semantic-release/git sees as modified
+ M package.json
+ M server.json
+$ grep -n "\"version\":" package.json server.json
+package.json:3:  "version": "9.9.9",
+package.json:81:    "version": "bun run src/suite/stamp-registry-entry.ts",
+server.json:10:  "version": "9.9.9",
+server.json:16:      "version": "9.9.9",
+$ git diff --stat
+ package.json | 2 +-
+ server.json  | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+$ bunx biome check server.json package.json
+Checked 2 files in 3ms. No fixes applied.
+[exit 0]
+$ bun test src/suite/registry-entry.test.ts   # drift test at the stamped version
+ 9 pass
+ 0 fail
+Ran 9 tests across 1 file. [7.00ms]
+[exit 0]
+$ npm version 1.104.0 --no-git-tag-version --allow-same-version   # restore
+
+> version
+> bun run src/suite/stamp-registry-entry.ts
+
+v1.104.0
+[exit 0]
+$ git status --porcelain | wc -l
+0
+$ sha256sum -c before.sha
+package.json: OK
+server.json: OK
+
+$ npx -y npm@11 --version
+11.21.3
+$ npx -y npm@11 version 9.9.9 --no-git-tag-version --allow-same-version
+
+> version
+> bun run src/suite/stamp-registry-entry.ts
+
+v9.9.9
+[exit 0]
+$ git status --porcelain   # what @semantic-release/git sees as modified
+ M package.json
+ M server.json
+$ grep -n "\"version\":" package.json server.json
+package.json:3:  "version": "9.9.9",
+package.json:81:    "version": "bun run src/suite/stamp-registry-entry.ts",
+server.json:10:  "version": "9.9.9",
+server.json:16:      "version": "9.9.9",
+$ git diff --stat
+ package.json | 2 +-
+ server.json  | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+$ bunx biome check server.json package.json
+Checked 2 files in 2ms. No fixes applied.
+[exit 0]
+$ bun test src/suite/registry-entry.test.ts   # drift test at the stamped version
+ 9 pass
+ 0 fail
+Ran 9 tests across 1 file. [7.00ms]
+[exit 0]
+$ npx -y npm@11 version 1.104.0 --no-git-tag-version --allow-same-version   # restore
+
+> version
+> bun run src/suite/stamp-registry-entry.ts
+
+v1.104.0
+[exit 0]
+$ git status --porcelain | wc -l
+0
+$ sha256sum -c before.sha
+package.json: OK
+server.json: OK

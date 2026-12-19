@@ -1,0 +1,81 @@
+# Drift tests and their negative controls, in a pristine checkout of 8a155124941321a81ca0fa4c0c6fe1864cd93461
+# Each control makes one edit, runs the two test files, then restores with git checkout
+# date: 2026-12-19T10:38:36Z; bun 1.4.4
+
+$ bun test src/suite/registry-entry.test.ts src/suite/install-links.test.ts   # unmodified head
+ 20 pass
+ 0 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 0]
+
+# control 1: server.json drops "sheets" from choices
+$ sed -i 's/, "sheets"\]/]/' server.json
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > offers every dispatchable service as the one required positional argument [0.18ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 2: the npm package version in server.json lags package.json
+$ sed -i '16s/"version": "[^"]*"/"version": "1.103.0"/' server.json
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > carries the package version in every version field [0.20ms]
+(fail) stampVersion > stamps server.json to a version the entry then carries throughout [0.28ms]
+ 18 pass
+ 2 fail
+Ran 20 tests across 2 files. [10.00ms]
+[exit 1]
+
+# control 3: package.json mcpName differs from the entry name
+$ sed -i 's#"mcpName": "io.github.simiancraft/google-mcp-suite"#"mcpName": "io.github.simiancraft/other"#' package.json
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > is named by the published package [0.17ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 4: GOOGLE_MCP_ACCOUNT is no longer required in server.json
+$ python3 -I -c "import re;p='server.json';s=open(p).read();i=s.index('GOOGLE_MCP_ACCOUNT');s=s[:i]+s[i:].replace('\"isRequired\": true','\"isRequired\": false',1);open(p,'w').write(s)"
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > requires the account variable [0.20ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 5: the README VS Code link for Gmail launches the calendar service
+$ sed -i 's#name=google-mcp-gmail&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22gmail%22#name=google-mcp-gmail\&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22google-mcp-suite%22%2C%22calendar%22#' README.md
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) README install links > VS Code installs gmail and prompts for the account [0.35ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 6: the README loses the Sheets row
+$ sed -i '/^| \*\*Sheets\*\* | \[!\[Install Sheets in VS Code/d' README.md
+ 1 file changed, 1 deletion(-)
+(fail) README install links > VS Code installs sheets and prompts for the account [0.25ms]
+(fail) README install links > Cursor installs sheets with a placeholder account [0.09ms]
+(fail) README install links > there is one pair of links per service and no others [0.06ms]
+ 17 pass
+ 3 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 7: a sixth service becomes dispatchable (src/suite/dispatch.ts gains "slides") with no entry or link for it
+$ sed -i "s/'docs', 'sheets'\] as const/'docs', 'sheets', 'slides'] as const/" src/suite/dispatch.ts
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) README install links > VS Code installs slides and prompts for the account [0.37ms]
+(fail) README install links > Cursor installs slides with a placeholder account [0.15ms]
+(fail) README install links > there is one pair of links per service and no others [0.15ms]
+(fail) server.json, the MCP registry entry > offers every dispatchable service as the one required positional argument [0.11ms]
+ 18 pass
+ 4 fail
+Ran 22 tests across 2 files. [9.00ms]
+[exit 1]
+
+$ git status --porcelain | wc -l   # restored
+0

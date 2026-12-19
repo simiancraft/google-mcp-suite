@@ -1,0 +1,90 @@
+# Launch form: the head packed with npm pack, then run through npx by the bin named after the package,
+# the way a registry client or an install link runs it (npx -y google-mcp-suite <service>)
+# head: 8a155124941321a81ca0fa4c0c6fe1864cd93461; node v22.22.1; npm 9.2.0
+# date: 2026-12-19T10:37:28Z
+# T = google-mcp-suite-1.104.0.tgz, from: npm pack at the head, over the dist the CI Build step produced; sha256 f26e73dece6ca5974beb29a7983b2eac2a4f8207ea3f634ecf3045eddcc6e55d
+
+$ tar -xOzf $T package/package.json | jq "{name, version, mcpName, suiteBin: .bin[\"google-mcp-suite\"]}"
+{
+  "name": "google-mcp-suite",
+  "version": "1.104.0",
+  "mcpName": "io.github.simiancraft/google-mcp-suite",
+  "suiteBin": "./dist/suite/index.js"
+}
+
+$ tar -tzf $T | grep -c -E "^package/(server\.json|src/)"   # neither server.json nor src/ is in the tarball
+0
+$ tar -tzf $T | grep -E "^package/dist/suite/.*\.js$"
+package/dist/suite/bins.js
+package/dist/suite/dispatch.js
+package/dist/suite/index.js
+package/dist/suite/mark-bins.js
+package/dist/suite/registry-entry.js
+package/dist/suite/stamp-registry-entry.js
+
+$ ls -A | wc -l   # cwd is an empty directory
+0
+
+$ npx -y --package=$T google-mcp-suite help
+npm WARN deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+google-mcp-suite: per-account Google MCP servers, one process per service
+
+Usage:
+  google-mcp-suite <service>    start a server on stdio (gmail, calendar, drive, docs, sheets)
+  google-mcp-suite host [...]   serve every service and account over Streamable HTTP (same as google-mcp-host)
+  google-mcp-suite doctor [...] provisioning + auth health (same as google-mcp-doctor)
+  google-mcp-suite help
+
+On stdio the account is chosen by the GOOGLE_MCP_ACCOUNT environment variable;
+run one instance per service per account. Each server also ships as its own bin
+(google-mcp-gmail, google-mcp-calendar, google-mcp-drive, google-mcp-docs, google-mcp-sheets). The host
+serves them all from one process at http://127.0.0.1:8765/<account>/<service>.
+[exit 0]
+
+$ npx -y --package=$T google-mcp-suite bogus | head -1
+Unknown service: "bogus"
+[exit 1]
+
+$ diff <(npx -y --package=$T google-mcp-suite doctor scopes) <(npx -y --package=$T google-mcp-doctor scopes) && echo identical   # the doctor form llms-install.md documents
+identical
+$ npx -y --package=$T google-mcp-suite doctor scopes | wc -l
+34
+
+# MCP handshake per service: spawn `npx -y --package=$T google-mcp-suite <service>` with
+# GOOGLE_MCP_ACCOUNT=you@example.com and GOOGLE_MCP_DIR pointed at a throwaway directory holding the same
+# fake client secret and token the CI docker smoke test uses (no real account is read, no call reaches Google),
+# then send initialize and tools/list over stdio
+$ (cd $GOOGLE_MCP_DIR; find . -type f | sort; cat client_secret.json)
+./client_secret.json
+./tokens/you@example.com.json
+{"installed":{"client_id":"ci","client_secret":"ci"}}
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<throwaway> node handshake.mjs $T gmail
+gmail: serverInfo={"name":"gmail","version":"1.104.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Gmail (google-mcp-suite)","description":"Per-account Gmail MCP server: threads, messages, drafts, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import."} protocol=2025-06-18 tools=76 first=search_threads
+[exit 0]
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<throwaway> node handshake.mjs $T calendar
+calendar: serverInfo={"name":"calendar","version":"1.104.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Calendar (google-mcp-suite)","description":"Per-account Google Calendar MCP server: events, calendars, sharing, free/busy, and meeting-time suggestions."} protocol=2025-06-18 tools=34 first=list_events
+[exit 0]
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<throwaway> node handshake.mjs $T drive
+drive: serverInfo={"name":"drive","version":"1.104.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Drive (google-mcp-suite)","description":"Per-account Google Drive MCP server: files, comments, revisions, and shared drives."} protocol=2025-06-18 tools=46 first=search_files
+[exit 0]
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<throwaway> node handshake.mjs $T docs
+docs: serverInfo={"name":"docs","version":"1.104.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Docs (google-mcp-suite)","description":"Per-account Google Docs MCP server: document reads and creation, tab management, text editing, and styling."} protocol=2025-06-18 tools=58 first=read_doc
+[exit 0]
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<throwaway> node handshake.mjs $T sheets
+sheets: serverInfo={"name":"sheets","version":"1.104.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Sheets (google-mcp-suite)","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."} protocol=2025-06-18 tools=81 first=get_spreadsheet
+[exit 0]
+
+# without credentials the server exits at startup (unchanged behavior; the README section opens "With an account authorized")
+$ GOOGLE_MCP_ACCOUNT=you@example.com GOOGLE_MCP_DIR=<empty directory> npx -y --package=$T google-mcp-suite gmail < /dev/null 2>&1 | head -3
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+[exit 1]
+$ GOOGLE_MCP_DIR=<throwaway> npx -y --package=$T google-mcp-suite gmail < /dev/null 2>&1 | head -3   # no GOOGLE_MCP_ACCOUNT, the variable server.json marks isRequired
+file:///tmp/proof-56/npmcache/_npx/af2eb84d3706367e/node_modules/google-mcp-suite/dist/auth/config.js:83
+        throw new Error('No account selected; set GOOGLE_MCP_ACCOUNT or pass an account.');
+              ^
+[exit 1]
+
+$ git status --porcelain | wc -l   # the checkout after npm pack
+0

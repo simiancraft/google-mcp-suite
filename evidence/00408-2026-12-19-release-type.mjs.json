@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "release",
+    "script"
+  ],
+  "covered_paths": [
+    ".releaserc.json"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "the script that produced release-type-at-8a15512.txt; run from the checkout as: node release-type.mjs <base-ref> <head-ref>",
+  "content_hash": "sha256:c5d43f9e2de567caaf5119545d094b55136c068d2714076a0cf141f485276475"
+}

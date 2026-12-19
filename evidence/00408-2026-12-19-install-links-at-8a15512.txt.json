@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "links",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "README.md"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "node install-links.mjs README.md: decodes every install link and requests it without following redirects",
+  "content_hash": "sha256:07d03819322d0d0c41244500e97324192437be9a8b675720499fcff6bb4b5797"
+}

@@ -1,0 +1,48 @@
+# server.json at the head against the MCP registry: the 2025-12-11 JSON Schema offline, then the registry's validate endpoint
+# head: 8a155124941321a81ca0fa4c0c6fe1864cd93461
+# date: 2026-12-19T10:37:05Z
+
+$ sha256sum server.json
+ef16e772f5eedd55a4bb28d6a63b6beafc09052bcb1ed4e838ffd64d14028c33  server.json
+
+$ curl -sS -o server.schema.json https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json; sha256sum server.schema.json
+3fba09590c99f61735d234822279f4223fab9e300c0a81e81c91ab62a4114de0  server.schema.json
+
+$ python3 -I validate.py server.schema.json server.json   # offline, JSON Schema only
+jsonschema 4.19.2; schema $id https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+entry $schema  https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+server.json: 0 error(s)
+negative control, 120-character description: 1 error(s)
+   description: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+negative control, package without transport: 1 error(s)
+   packages/0: 'transport' is a required property
+negative control, name without a namespace: 1 error(s)
+   name: 'google-mcp-suite' does not match '^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$'
+[exit 0]
+
+$ curl -sS -X POST https://registry.modelcontextprotocol.io/v0.1/validate -H "content-type: application/json" --data-binary @server.json
+{"valid":true,"issues":[]}
+
+[http 200]
+
+$ jq ".description = (\"x\" * 120)" server.json | curl -sS -X POST https://registry.modelcontextprotocol.io/v0.1/validate -H "content-type: application/json" --data-binary @-   # negative control
+{"title":"Unprocessable Entity","status":422,"detail":"validation failed","errors":[{"message":"expected length <= 100","location":"body.description","value":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}]}
+
+[http 422]
+
+$ jq "del(.packages[0].packageArguments[0].choices) | .packages[0].transport.type = \"carrier-pigeon\"" server.json | curl ... /v0.1/validate   # negative control
+{"valid":false,"issues":[{"type":"schema","path":"packages[0].transport.type","message":"value must be \"stdio\"","severity":"error","reference":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json#/definitions/StdioTransport/properties/type/enum from: [#/definitions/ServerDetail]/properties/packages/items/[#/definitions/Package]/properties/transport/[#/definitions/LocalTransport]/anyOf/0/[#/definitions/StdioTransport]/properties/type/enum"},{"type":"schema","path":"packages[0].transport","message":"missing required fields: 'url'","severity":"error","reference":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json#/definitions/StreamableHttpTransport/required from: [#/definitions/ServerDetail]/properties/packages/items/[#/definitions/Package]/properties/transport/[#/definitions/LocalTransport]/anyOf/1/[#/definitions/StreamableHttpTransport]/required"},{"type":"schema","path":"packages[0].transport.type","message":"value must be \"streamable-http\"","severity":"error","reference":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json#/definitions/StreamableHttpTransport/properties/type/enum from: [#/definitions/ServerDetail]/properties/packages/items/[#/definitions/Package]/properties/transport/[#/definitions/LocalTransport]/anyOf/1/[#/definitions/StreamableHttpTransport]/properties/type/enum"},{"type":"schema","path":"packages[0].transport","message":"missing required fields: 'url'","severity":"error","reference":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json#/definitions/SseTransport/required from: [#/definitions/ServerDetail]/properties/packages/items/[#/definitions/Package]/properties/transport/[#/definitions/LocalTransport]/anyOf/2/[#/definitions/SseTransport]/required"},{"type":"schema","path":"packages[0].transport.type","message":"value must be \"sse\"","severity":"error","reference":"https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json#/definitions/SseTransport/properties/type/enum from: [#/definitions/ServerDetail]/properties/packages/items/[#/definitions/Package]/properties/transport/[#/definitions/LocalTransport]/anyOf/2/[#/definitions/SseTransport]/properties/type/enum"},{"type":"semantic","path":"packages[0].transport.type","message":"unsupported transport type: carrier-pigeon","severity":"error","reference":"unsupported-transport-type"}]}
+
+[http 200]
+
+$ jq -r .repository.id server.json; gh api repos/simiancraft/google-mcp-suite -q .id   # the repository id is this repository
+1259697804
+1259697804
+
+$ curl -sS "https://registry.modelcontextprotocol.io/v0.1/servers?search=simiancraft" | jq -c "{count: (.servers | length), names: [.servers[].server.name]}"   # nothing is published yet
+{"count":0,"names":[]}
+
+$ curl -sS https://registry.npmjs.org/google-mcp-suite/$(jq -r .version package.json) | jq -c "{version, mcpName}"   # the npm version the entry names, as published today
+{"version":"1.104.0","mcpName":null}
+$ curl -sS https://registry.npmjs.org/google-mcp-suite | jq -c ".\"dist-tags\""
+{"latest":"1.104.0"}

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "negative-control",
+    "drift"
+  ],
+  "covered_paths": [
+    "src/suite/registry-entry.test.ts",
+    "src/suite/install-links.test.ts",
+    "server.json",
+    "package.json",
+    "README.md",
+    "src/suite/dispatch.ts"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "bun test src/suite/registry-entry.test.ts src/suite/install-links.test.ts at the head, then after each of seven single edits, restored with git checkout between runs",
+  "content_hash": "sha256:eb44b14194473db44d1943b9cc04ea7631bd9ee15242209f52c963a7545d7516"
+}

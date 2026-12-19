@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "registry",
+    "schema",
+    "negative-control"
+  ],
+  "covered_paths": [
+    "server.json",
+    "package.json"
+  ],
+  "capture_commit": "8a155124941321a81ca0fa4c0c6fe1864cd93461",
+  "capture_method": "python3 -I registry-entry-validation.py (jsonschema 4.19.2) against the downloaded 2025-12-11 server.schema.json; curl POST of server.json to registry.modelcontextprotocol.io/v0.1/validate with two negative controls; registry search and npm registry reads",
+  "content_hash": "sha256:faffbfcb517f097adf6de94ca549e30c4b18a0b0912b084ad4f433ebb26fa965"
+}
