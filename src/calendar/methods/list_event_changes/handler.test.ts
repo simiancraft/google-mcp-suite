@@ -63,6 +63,21 @@ describe('list_event_changes', () => {
     expect(delta.nextSyncToken).toBe('sync2');
   });
 
+  it('keeps the original sync token while paging through changes', async () => {
+    const { calendar, calls } = fakeCalendar({ nextPageToken: 'more' }, { nextSyncToken: 'sync2' });
+    const args = { syncToken: 'sync1', singleEvents: false };
+    const first = schema.output.parse(await handler(calendar, args));
+    expect(first.nextSyncToken).toBeUndefined();
+    const last = schema.output.parse(
+      await handler(calendar, schema.input.parse({ ...args, pageToken: first.nextPageToken })),
+    );
+    expect(calls).toStrictEqual([
+      { calendarId: 'primary', ...args },
+      { calendarId: 'primary', ...args, pageToken: 'more' },
+    ]);
+    expect(last).toEqual({ events: [], nextSyncToken: 'sync2' });
+  });
+
   it('allows a sync token alone and rejects incompatible filters', () => {
     const syncToken = 'sync1';
     expect(schema.input.parse({ syncToken })).toEqual({ syncToken });
