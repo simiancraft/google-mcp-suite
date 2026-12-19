@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+// Transcribed from Google's mark_as_read MCP tool page; the citation is the `source`
+// field in ./index.ts.
 export const schema = {
   input: z.strictObject({
     conversationIds: z
