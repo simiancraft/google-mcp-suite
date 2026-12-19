@@ -27,6 +27,7 @@ import { list_permissions } from './list_permissions/index.js';
 import { list_replies } from './list_replies/index.js';
 import { list_revisions } from './list_revisions/index.js';
 import { list_shared_drives } from './list_shared_drives/index.js';
+import { stop_channel } from './stop_channel/index.js';
 import { trash_file } from './trash_file/index.js';
 import { unhide_shared_drive } from './unhide_shared_drive/index.js';
 import { untrash_file } from './untrash_file/index.js';
@@ -36,13 +37,19 @@ import { update_permission } from './update_permission/index.js';
 import { update_reply } from './update_reply/index.js';
 import { update_revision } from './update_revision/index.js';
 import { update_shared_drive } from './update_shared_drive/index.js';
+import { watch_changes } from './watch_changes/index.js';
+import { watch_file } from './watch_file/index.js';
 
 /**
  * REST-sourced operations (beyond the MCP toolset), sourced from
  * `developers.google.com/workspace/drive/api/reference/rest/v3`. Same wire
  * surface as tools; merged into the registry by the server. Removals (the
- * deletes, the reversible trash, and empty_trash) carry `destructiveHint`;
- * see EXTENDING.md's annotation rubric.
+ * deletes, the reversible trash, empty_trash, and stop_channel) carry
+ * `destructiveHint`; see EXTENDING.md's annotation rubric.
+ *
+ * watch_changes and watch_file carry it as standing side effects, and are
+ * open-world: each channel keeps POSTing to an HTTPS address the caller names
+ * until it expires or stop_channel ends it.
  */
 export const methods = {
   // files
@@ -53,6 +60,7 @@ export const methods = {
   untrash_file,
   delete_file,
   empty_trash,
+  watch_file,
   // permissions
   list_permissions,
   get_permission,
@@ -87,6 +95,9 @@ export const methods = {
   // changes
   get_start_page_token,
   list_changes,
+  watch_changes,
+  // notification channels
+  stop_channel,
   // account
   get_about,
 } satisfies Record<string, AnyOperation<drive_v3.Drive>>;

@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-49 operations in total. The 13 MCP tools cover search and listing
+52 operations in total. The 13 MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,25 +17,41 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 36 REST methods cover creating a file from a local path by resumable
+The 39 REST methods cover creating a file from a local path by resumable
 upload (`create_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,
 `trash_file`, `untrash_file`, `delete_file`, `empty_trash`), sharing
 (`list_permissions`, `get_permission`, `create_permission`, `update_permission`, and
 `delete_permission`), comments and replies (full CRUD), revisions,
-shared drives, the changes feed (`get_start_page_token`, `list_changes`), and
-the account's `get_about`.
+shared drives, the changes feed (`get_start_page_token`, `list_changes`),
+change notifications (`watch_changes`, `watch_file`, `stop_channel`), and the
+account's `get_about`.
 
 The trash is the reversible lane: `trash_file`/`untrash_file` round-trip, and
 Drive purges trash after about 30 days; `delete_file` and `empty_trash`
 bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary.
 `create_file_from_path` goes past it for new files by reading a path on the
-server ([below](#upload-from-a-local-path)). The changes feed is read with
-page tokens the caller keeps: start from `get_start_page_token`, read pages
-with `list_changes`, and save `newStartPageToken` only after consuming the
-final page. The server stores no tokens and runs no poller. Other larger media
-and watch channels are deferred. See [`COVERAGE.md`](./COVERAGE.md).
+server ([below](#upload-from-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
+`get_start_page_token`, read pages with `list_changes`, and save
+`newStartPageToken` only after consuming the final page. The server stores no
+tokens and runs no poller.
+
+`watch_changes` and `watch_file` ask Google to POST to a public HTTPS
+`address` when the changes feed or one file changes. You operate that
+receiver; this server opens and stops channels and never receives or relays a
+notification. Choose a new `channelId` for each channel and, optionally, a
+`token`. The address must be HTTPS; the method refuses any other URL before
+sending anything. Each POST has no body: match its `X-Goog-Channel-ID` and
+`X-Goog-Channel-Token` headers to the channel, then read what changed with
+`list_changes` from your saved checkpoint. A channel lasts one hour unless
+`expiration` asks for longer (at most one day for a file, one week for the
+feed) and is never renewed automatically; before the returned `expiration`,
+open a replacement with a new `channelId`. Keep the returned `id` and
+`resourceId`, and pass them to `stop_channel` as `channelId` and `resourceId`
+to end delivery.
+
+Other larger media is deferred. See [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
 [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the registries with
@@ -50,8 +66,8 @@ tools/          # Google's MCP toolset reference; registry.ts + one folder per t
 methods/        # REST-sourced ops the toolset omits; same construction
                 #   <operation>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (File, Comment, SharedDrive, ...)
-lib/            # projections (file, comment, revision, shared-drive, change) + the
-                # search-query translator (query) + the content boundary (content)
+lib/            # projections (file, comment, revision, shared-drive, change, channel) +
+                # the search-query translator (query) + the content boundary (content)
                 # + the resumable upload from a local path (upload)
 ```
 
