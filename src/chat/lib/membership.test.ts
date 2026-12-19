@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Membership } from '../entities/Membership.js';
 import {
+  emailAlias,
   nextMembershipPageToken,
   projectMembership,
   readMembershipPageToken,
@@ -86,6 +87,27 @@ describe('spaceName', () => {
       'users/ABC',
     ]) {
       expect(() => spaceName(id)).toThrow('conversationId');
+    }
+  });
+});
+
+describe('emailAlias', () => {
+  it('returns an email address unchanged', () => {
+    expect(emailAlias("o'neil+chat@sub.example.org")).toBe("o'neil+chat@sub.example.org");
+  });
+
+  it('refuses values that would change the resource path', () => {
+    for (const email of [
+      '',
+      'sam',
+      '@example.org',
+      'sam@',
+      'a@b@c',
+      'a/b@c.d',
+      'a@c.d#x',
+      'a%2F@c.d',
+    ]) {
+      expect(() => emailAlias(email)).toThrow('memberEmail');
     }
   });
 });

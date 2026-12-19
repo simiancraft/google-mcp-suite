@@ -49,3 +49,11 @@ export function nextMembershipPageToken(
   if (googleToken) return `${phase}:${googleToken}`;
   return phase === 'people' ? 'apps:' : undefined;
 }
+
+/** A person's email, refused unless it can stand in a resource name for {user} or {member}. */
+export function emailAlias(memberEmail: string): string {
+  if (!/^[^\s/?#%@]+@[^\s/?#%@]+$/.test(memberEmail)) {
+    throw new Error('memberEmail must be a single email address.');
+  }
+  return memberEmail;
+}

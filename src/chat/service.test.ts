@@ -6,6 +6,7 @@ import { service } from './service.js';
 it('registers Chat with shared OAuth', () => {
   expect(service.name).toBe('chat');
   expect(Object.keys(service.operations).sort()).toEqual([
+    'add_membership',
     'list_memberships',
     'list_messages',
     'search_messages',
