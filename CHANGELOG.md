@@ -1,3 +1,9 @@
+## [1.105.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.104.0...v1.105.0) (2026-12-19)
+
+### Features
+
+* **sheets:** define the grid readout, CellData projection, and fields mask ([90f9fab](https://github.com/simiancraft/google-mcp-suite/commit/90f9fab521997db0649756bf1d48018450a96f68))
+
 ## [1.104.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.103.0...v1.104.0) (2026-12-19)
 
 ### Features
