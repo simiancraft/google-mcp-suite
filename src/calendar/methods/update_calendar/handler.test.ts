@@ -41,6 +41,41 @@ describe('update_calendar', () => {
     expect(schema.output.parse(result).labelProperties).toEqual(labelProperties);
   });
 
+  it('replaces or clears working hours as a whole', async () => {
+    for (const workingHours of [
+      {
+        workingHoursEnabled: true,
+        availableTimes: [
+          { dayOfWeek: 'monday' as const, periodStart: 540, periodEnd: 720 },
+          { dayOfWeek: 'monday' as const, periodStart: 780, periodEnd: 1020 },
+        ],
+      },
+      { workingHoursEnabled: false },
+      { workingHoursEnabled: false, availableTimes: [] },
+    ]) {
+      const captured: Captured = {};
+      const result = await handler(
+        fakeCalendar(captured, { id: 'C1', workingHours }),
+        schema.input.parse({ workingHours }),
+      );
+      expect(captured.params).toEqual({ calendarId: 'primary', requestBody: { workingHours } });
+      expect(schema.output.parse(result).workingHours).toEqual(workingHours);
+    }
+  });
+
+  it('rejects incomplete or inconsistent working hours', () => {
+    const period = { dayOfWeek: 'monday' as const, periodStart: 540, periodEnd: 1020 };
+    for (const workingHours of [
+      { availableTimes: [period] },
+      { workingHoursEnabled: true },
+      { workingHoursEnabled: true, availableTimes: [] },
+      { workingHoursEnabled: false, availableTimes: [period] },
+      { workingHoursEnabled: true, availableTimes: [{ dayOfWeek: 'monday' }] },
+    ]) {
+      expect(schema.input.safeParse({ workingHours }).success).toBe(false);
+    }
+  });
+
   it('patches only the given fields on the primary calendar by default', async () => {
     const captured: Captured = {};
     const result = await handler(fakeCalendar(captured, { id: 'primary-id', summary: 'Renamed' }), {

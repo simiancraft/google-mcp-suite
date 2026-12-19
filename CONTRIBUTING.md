@@ -37,12 +37,17 @@ One package: `auth`, `lib`, and each service are folders under `src/`, compiled 
 | Build everything | `bun run build` |
 | Find unused exports | `bun run check:knip` |
 | Run every gate end-to-end | `bun run check` |
+| Build the container image | `docker compose build` |
 
 `bun run check` is the full pre-PR gate: lint-fix, build, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
+
+The `Dockerfile` needs BuildKit (`docker compose build`, or `docker build` with buildx). On pull requests, CI's `docker` job builds the image for amd64 and smoke-tests it: uid 1000, a read-only root, the health check, the bearer token, and the setup page. Releases publish it from `.github/workflows/docker.yml`; see [Run in Docker](./src/host/README.md#run-in-docker).
 
 ## Commit style
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): imperative subject`. Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `ci`, `perf`, `build`, `style`. Scope is the area (e.g. `feat(drive):`, `fix(auth):`). This keeps history clean and drives semantic-release: the merged commit types determine the published version.
+
+Automatically generated merge commit subjects (such as `Merge pull request #123 from owner/branch`) are exempt from this format.
 
 Commits are authored by humans. **Do not** attribute AI co-authorship.
 

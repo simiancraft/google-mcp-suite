@@ -19,7 +19,9 @@ export const AttachmentFile = z.strictObject({
     .refine(isAbsolute, 'must be an absolute path')
     .describe(
       'Absolute filesystem path, as this server process sees it, of the file to attach. ' +
-        'The server reads the bytes when the message is assembled.',
+        'The server reads the bytes when the message is assembled. ' +
+        "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
+        'the path must be inside that directory.',
     ),
   filename: headerSafe
     .min(1)

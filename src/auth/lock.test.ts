@@ -26,7 +26,12 @@ afterEach(() => {
   rmSync(path.dirname(dir), { recursive: true, force: true });
 });
 
-function holdAs(holder: { pid: number; startedAt: number; timeoutMs: number }): void {
+function holdAs(holder: {
+  pid: number;
+  host?: string;
+  startedAt: number;
+  timeoutMs: number;
+}): void {
   acquireAuthLock(dir, MINUTE)();
   writeFileSync(file, JSON.stringify(holder));
 }
@@ -46,6 +51,7 @@ describe('acquireAuthLock', () => {
     const holder = JSON.parse(readFileSync(file, 'utf8'));
     expect(holder).toEqual({
       pid: process.pid,
+      host: os.hostname(),
       startedAt: expect.any(Number),
       timeoutMs: 5 * MINUTE,
     });
@@ -67,6 +73,34 @@ describe('acquireAuthLock', () => {
     const release = acquireAuthLock(dir, MINUTE);
     expect(JSON.parse(readFileSync(file, 'utf8')).pid).toBe(process.pid);
     release();
+  });
+
+  it('keeps a lock from another host while it is young, even when its pid is not running here', () => {
+    const startedAt = Date.now();
+    const pid = deadPid();
+    holdAs({ pid, host: 'other-container', startedAt, timeoutMs: 5 * MINUTE });
+    expect(() => acquireAuthLock(dir, MINUTE)).toThrow(
+      `Another authorization is in progress (pid ${pid} on other-container, since ${new Date(startedAt).toISOString()})`,
+    );
+  });
+
+  it('replaces a lock from another host once it outlives its timeout', () => {
+    holdAs({
+      pid: process.pid,
+      host: 'other-container',
+      startedAt: Date.now() - 10 * MINUTE,
+      timeoutMs: MINUTE,
+    });
+    const release = acquireAuthLock(dir, MINUTE);
+    expect(JSON.parse(readFileSync(file, 'utf8')).host).toBe(os.hostname());
+    release();
+  });
+
+  it('judges a lock without a host name by its pid, as this host', () => {
+    holdAs({ pid: deadPid(), startedAt: Date.now(), timeoutMs: 5 * MINUTE });
+    acquireAuthLock(dir, MINUTE)();
+    holdAs({ pid: deadPid(), host: os.hostname(), startedAt: Date.now(), timeoutMs: 5 * MINUTE });
+    acquireAuthLock(dir, MINUTE)();
   });
 
   it('replaces a lock older than its holder timeout, even when the pid is running', () => {

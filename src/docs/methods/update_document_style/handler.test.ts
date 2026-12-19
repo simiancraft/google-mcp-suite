@@ -44,7 +44,7 @@ describe('update_document_style', () => {
         },
       },
     );
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: {
         requests: [
@@ -92,5 +92,37 @@ describe('update_document_style', () => {
   it('rejects an empty style object at the schema', () => {
     const parsed = schema.input.safeParse({ documentId: 'D3', documentStyle: {} });
     expect(parsed.success).toBe(false);
+  });
+
+  it('targets a specific tab at the request level', async () => {
+    const captured: Captured = {};
+    const tabId = 't.1';
+    const args = schema.input.parse({
+      documentId: 'D1',
+      documentStyle: { pageNumberStart: 3 },
+      tabId,
+    });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: {
+        requests: [
+          {
+            updateDocumentStyle: {
+              documentStyle: { pageNumberStart: 3 },
+              fields: 'pageNumberStart',
+              tabId,
+            },
+          },
+        ],
+      },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabId', () => {
+    for (const tabId of ['', 1]) {
+      expect(schema.input.shape.tabId.safeParse(tabId).success).toBe(false);
+    }
   });
 });

@@ -47,8 +47,14 @@ export async function handler(
     requestBody: { message: forGoogle({ threadId }) },
   });
 
-  const { data } = await gmail.users.drafts.get(
-    forGoogle({ userId: 'me', id: created.data.id ?? undefined, format: 'full' }),
-  );
-  return projectDraft(data);
+  const draft = created.data;
+  if (draft.id && !draft.message?.threadId) {
+    const { data } = await gmail.users.drafts.get({
+      userId: 'me',
+      id: draft.id,
+      format: 'metadata',
+    });
+    return projectDraft(data, 'created');
+  }
+  return projectDraft(draft, 'created');
 }

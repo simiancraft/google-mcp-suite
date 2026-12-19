@@ -4,14 +4,17 @@ import { Draft } from '../../entities/Draft.js';
 export const schema = {
   input: z.strictObject({
     query: z.string().optional().describe('Gmail search query to filter drafts.'),
+    view: z
+      .enum(['DRAFT_VIEW_UNSPECIFIED', 'DRAFT_VIEW_METADATA_ONLY', 'DRAFT_VIEW_FULL'])
+      .optional()
+      .describe('Defaults to metadata only. Request DRAFT_VIEW_FULL for subject and body content.'),
     pageSize: z
       .number()
       .int()
-      .max(25)
+      .min(1)
+      .max(50)
       .optional()
-      .describe(
-        'Maximum drafts per page (default 10, max 25; each result is hydrated with one fetch, so the bound keeps the call count sensible).',
-      ),
+      .describe('Maximum drafts per page (default 20, max 50).'),
     pageToken: z.string().optional().describe('Token specifying which result page to return.'),
   }),
   output: z.object({

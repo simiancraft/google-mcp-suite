@@ -12,7 +12,7 @@ import { schema } from './schema.js';
  */
 export const replace_image = docsOperation({
   description:
-    'Replace an existing image, keeping its rendered size: the new image (PNG, JPEG, or GIF from a publicly accessible URI; under 50MB and 25 megapixels) is scaled and center-cropped to fill the original bounds; the old image and some of its effects are removed.',
+    'Replace an existing image, keeping its rendered size: the new image (PNG, JPEG, or GIF from a publicly accessible URI; under 50MB and 25 megapixels) is scaled and center-cropped to fill the original bounds; the old image and some of its effects are removed. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

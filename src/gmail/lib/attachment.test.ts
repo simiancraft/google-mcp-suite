@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdir, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { capLabel } from '../../lib/limits.js';
+import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
 import {
   ATTACHMENTS_PARAM_DESCRIPTION,
   foldBase64,
@@ -11,6 +12,14 @@ import {
 } from './attachment.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import { buildMessageBytes } from './message.js';
+
+// Attachment paths are checked against the config directory; point it at a
+// throwaway one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
 
 async function tempDir(): Promise<string> {
   const dir = join(tmpdir(), `attach-${process.pid}-${Math.random().toString(36).slice(2)}`);
@@ -159,6 +168,31 @@ describe('loadAttachments', () => {
   it('surfaces a missing file as a loud error', async () => {
     const dir = await tempDir();
     await expect(loadAttachments([{ path: join(dir, 'absent.pdf') }])).rejects.toThrow();
+  });
+
+  it('refuses a path inside the config directory before reading it', async () => {
+    const token = join(process.env['GOOGLE_MCP_DIR'] ?? '', 'tokens', 'me.json');
+    await expect(loadAttachments([{ path: token }])).rejects.toThrow(
+      /is refused: file paths may not reach the suite's credentials/,
+    );
+  });
+
+  it('refuses a path outside GOOGLE_MCP_FILES_DIR when it is set', async () => {
+    const allowed = await tempDir();
+    const elsewhere = await tempDir();
+    const inside = join(allowed, 'in.txt');
+    const outside = join(elsewhere, 'out.txt');
+    await writeFile(inside, 'in');
+    await writeFile(outside, 'out');
+    process.env['GOOGLE_MCP_FILES_DIR'] = allowed;
+    try {
+      expect(await loadAttachments([{ path: inside }])).toHaveLength(1);
+      await expect(loadAttachments([{ path: outside }])).rejects.toThrow(
+        /is refused: it is outside GOOGLE_MCP_FILES_DIR/,
+      );
+    } finally {
+      delete process.env['GOOGLE_MCP_FILES_DIR'];
+    }
   });
 });
 

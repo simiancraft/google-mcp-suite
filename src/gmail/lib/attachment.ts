@@ -1,8 +1,9 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
-import { assertWithinCap, capLabel } from '../../lib/limits.js';
+import { permittedFilePath } from '../../auth/files.js';
+import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
-import type { Attachment } from '../entities/Attachment.js';
+import type { Attachment, MessageAttachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
 import { headerParamSafe } from './headers.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
@@ -49,6 +50,8 @@ const FALLBACK_MIME_TYPE = 'application/octet-stream';
  */
 export const ATTACHMENTS_PARAM_DESCRIPTION =
   'Local files to attach; the server reads each path and assembles the MIME message. ' +
+  "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
+  'paths must be inside that directory. ' +
   'Attachments are delivered as downloads, not inline images (no cid: references). ' +
   `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}; ` +
   'base64 inflates attachments by about 37%, so roughly 25 MiB of files fit.';
@@ -77,6 +80,37 @@ export function foldBase64(base64: string): string {
   return base64.match(/.{1,76}/g)?.join('\r\n') ?? '';
 }
 
+export function mimeAttachments(files: MessageAttachment[] = []): MimeAttachment[] {
+  assertWithinCap(
+    files.reduce((sum, file) => sum + Buffer.byteLength(file.content, 'base64'), 0),
+    {
+      limit: MAX_DOWNLOAD_BYTES,
+      subject: 'Combined attachment size',
+      action: 'message attachments',
+    },
+  );
+
+  return files.map((file) => ({
+    filename: file.filename ?? '',
+    contentType: file.mimeType,
+    data: foldBase64(file.content),
+    inline: file.inline,
+  }));
+}
+
+export function inlineImages(htmlBody: string | undefined, attachments?: Attachment[]) {
+  return htmlBody?.replace(/<img\b(?:[^"'>]|"[^"]*"|'[^']*')*>/gi, (tag) => {
+    const attributes = /\s+([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+    for (const [, name, doubleQuoted, singleQuoted, unquoted] of tag.matchAll(attributes)) {
+      if (name?.toLowerCase() === 'src') {
+        const match = /^cid:att(0|[1-9]\d*)$/i.exec(doubleQuoted ?? singleQuoted ?? unquoted ?? '');
+        return match && attachments?.[Number(match[1])]?.inline ? tag : '';
+      }
+    }
+    return '';
+  });
+}
+
 const CAP_OPTIONS = {
   limit: MAX_MESSAGE_BYTES,
   subject: 'The encoded attachment total',
@@ -90,10 +124,11 @@ function encodedSize(size: number): number {
 }
 
 /**
- * Load base64 content and regular files into MIME-ready parts. Check the encoded attachment total
- * before each read and again after it, in case the file grew. This is a lower
- * bound; the message builder checks the complete MIME bytes, including headers
- * and bodies. Returns undefined when there is nothing to attach.
+ * Load base64 content and regular files into MIME-ready parts. Open files only
+ * at the path resolved by `permittedFilePath`. Check the decoded and encoded
+ * totals before each read and again after it in case the file grew. The message
+ * builder checks the complete MIME bytes, including headers and bodies.
+ * Returns undefined when there is nothing to attach.
  */
 export async function loadAttachments(
   specs: (AttachmentFile | Attachment)[] | undefined,
@@ -129,7 +164,7 @@ export async function loadAttachments(
       });
       continue;
     }
-    const file = await open(spec.path, 'r');
+    const file = await open(await permittedFilePath(spec.path), 'r');
     let bytes: Buffer;
     try {
       const stats = await file.stat();

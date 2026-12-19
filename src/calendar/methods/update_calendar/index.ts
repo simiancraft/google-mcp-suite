@@ -7,7 +7,7 @@ import { schema } from './schema.js';
  */
 export const update_calendar = calendarOperation({
   description:
-    "Update a calendar's title, description, location, time zone, or event labels. Supplied labels replace the entire list.",
+    "Update a calendar's title, description, location, time zone, event labels, or working hours. Supplied labels replace the entire list. Working hours require the complete schedule and are available only on primary Google Workspace calendars.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

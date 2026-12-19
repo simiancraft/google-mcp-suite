@@ -11,7 +11,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { sectionStyle } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
     updateSectionStyle: {
       range: range(args.range),
       // One source object feeds both mask and values: the spread carries
@@ -35,5 +35,5 @@ export async function handler(
       fields: Object.keys(sectionStyle).join(','),
     },
   });
-  return { documentId, revisionId };
+  return receipt;
 }

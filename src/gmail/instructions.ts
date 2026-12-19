@@ -20,7 +20,8 @@ export const instructions =
   'the reversible pair, and Gmail purges trashed mail after about 30 days); ' +
   'create_filter installs a standing rule that keeps acting on future mail. ' +
   'For compose operations, body alone also derives an HTML alternative; ' +
-  'htmlBody overrides that alternative and is used unchanged. ' +
+  'htmlBody overrides that alternative. Set includeSignature to true in ' +
+  'create_draft to append the Gmail web signature to the HTML only. ' +
   'To revise a draft with update_draft, send the new body without the ' +
   'htmlBody read back from get_draft, so the alternative is derived again. ' +
   'A vacation responder auto-replies to real senders once enabled. ' +
@@ -46,7 +47,11 @@ export const instructions =
   'requires hardware key encryption, and S/MIME writes support only the ' +
   'primary address. ' +
   'Attachment bytes are returned base64url-encoded in JSON. ' +
-  'To attach files, pass the attachments parameter of create_draft, ' +
-  'update_draft, or send_message: each entry names a local file path this ' +
-  'server process reads when it assembles the outgoing message. ' +
+  'Use local file paths in attachments for create_draft, update_draft, or send_message. ' +
+  'create_draft can mix paths and base64 content up to 25 MiB combined before encoding. ' +
+  'For inline images, set inline to true and use cid:attN in htmlBody, ' +
+  'counting all attachments from zero. ' +
+  "Attachment paths, download_attachment's savePath, and the path of " +
+  "insert_message and import_message never reach the suite's config " +
+  'directory; when GOOGLE_MCP_FILES_DIR is set, they must be inside it. ' +
   `Compose uploads RFC 822 media; the complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}.`;

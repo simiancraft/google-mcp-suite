@@ -4,10 +4,14 @@
  * mailbox to a label, so a second flow fails fast instead of opening another.
  *
  * The lock is a file created exclusively in the tokens directory. It records
- * the holder's pid, start time, and timeout, so a lock a crashed flow left
- * behind is replaced rather than blocking every later flow.
+ * the holder's pid, host name, start time, and timeout, so a lock a crashed
+ * flow left behind is replaced rather than blocking every later flow. A pid
+ * means something only on the host that wrote it: two containers sharing the
+ * config volume each have their own pid namespace (and host name), so a
+ * holder recorded under another host name is judged by age alone.
  */
 import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
 
@@ -16,7 +20,13 @@ const LOCK_FILE = '.auth.lock';
 /** Slack past the holder's own timeout before its lock counts as abandoned. */
 const GRACE_MS = 60 * 1000;
 
-const Holder = z.object({ pid: z.number(), startedAt: z.number(), timeoutMs: z.number() });
+const Holder = z.object({
+  pid: z.number(),
+  // Absent in locks written before the host name was recorded: those are this host's.
+  host: z.string().optional(),
+  startedAt: z.number(),
+  timeoutMs: z.number(),
+});
 type Holder = z.infer<typeof Holder>;
 
 type Seen = { raw: string; mtimeMs: number };
@@ -50,14 +60,18 @@ function isRunning(pid: number): boolean {
 }
 
 /**
- * Stale when the holder is gone, or older than its own timeout plus a grace
- * (which also covers a reused pid). A torn lock, whose holder died between
- * creating and writing it, is judged by its file age alone.
+ * Stale when the holder is older than its own timeout plus a grace (which also
+ * covers a reused pid), or, on this host, when its pid is gone. A holder from
+ * another host (another container's pid namespace) is judged by age alone. A
+ * torn lock, whose holder died between creating and writing it, is judged by
+ * its file age alone.
  */
 function isStale({ raw, mtimeMs }: Seen, timeoutMs: number): boolean {
   const holder = holderOf(raw);
   if (!holder) return Date.now() - mtimeMs > timeoutMs + GRACE_MS;
-  return Date.now() - holder.startedAt > holder.timeoutMs + GRACE_MS || !isRunning(holder.pid);
+  if (Date.now() - holder.startedAt > holder.timeoutMs + GRACE_MS) return true;
+  const local = holder.host === undefined || holder.host === os.hostname();
+  return local && !isRunning(holder.pid);
 }
 
 function create(file: string, body: string): boolean {
@@ -72,8 +86,9 @@ function create(file: string, body: string): boolean {
 
 function busy(raw: string): string {
   const holder = holderOf(raw);
+  const where = holder?.host === undefined ? '' : ` on ${holder.host}`;
   const who = holder
-    ? ` (pid ${holder.pid}, since ${new Date(holder.startedAt).toISOString()})`
+    ? ` (pid ${holder.pid}${where}, since ${new Date(holder.startedAt).toISOString()})`
     : '';
   return `Another authorization is in progress${who}; run one auth command at a time, and rerun once it finishes.`;
 }
@@ -86,7 +101,12 @@ function busy(raw: string): string {
 export function acquireAuthLock(dir: string, timeoutMs: number): () => void {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   const file = path.join(dir, LOCK_FILE);
-  const body = JSON.stringify({ pid: process.pid, startedAt: Date.now(), timeoutMs });
+  const body = JSON.stringify({
+    pid: process.pid,
+    host: os.hostname(),
+    startedAt: Date.now(),
+    timeoutMs,
+  });
   for (let attempt = 0; !create(file, body); attempt++) {
     const seen = inspect(file);
     if (attempt > 0 || !isStale(seen, timeoutMs)) throw new Error(busy(seen.raw));
