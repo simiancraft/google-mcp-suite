@@ -1,3 +1,19 @@
+## [2.1.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.2...v2.1.0) (2026-12-19)
+
+### Features
+
+* **drive:** replace a blob's content from a guarded local path ([bd93c69](https://github.com/simiancraft/google-mcp-suite/commit/bd93c69425dde0821f08062113249a2a26454bd8)), references [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** qualify update_file_from_path MIME wording for application/octet-stream files ([62218c5](https://github.com/simiancraft/google-mcp-suite/commit/62218c5a4f57710f57114525adcf2f08d38ecbe0))
+* **drive:** refuse Workspace MIME types in any letter case in update_file_from_path ([3b06efa](https://github.com/simiancraft/google-mcp-suite/commit/3b06efa6ec03d87a475c4b3db3eb923a6b22d035))
+* **drive:** state what update_file_from_path does with application/octet-stream ([8595871](https://github.com/simiancraft/google-mcp-suite/commit/8595871ca08cbcb3240b4117b7eaeede8909b3bd))
+
+### Documentation
+
+* **auth:** name update_file_from_path among the guarded path operations ([6a1d0c1](https://github.com/simiancraft/google-mcp-suite/commit/6a1d0c1ae91d96895c7190a28a5e4ca13f3e0eca))
+
 ## [2.0.2](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.1...v2.0.2) (2026-12-19)
 
 ### Bug Fixes
