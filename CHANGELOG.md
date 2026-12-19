@@ -1,3 +1,44 @@
+## [1.120.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.119.0...v1.120.0) (2026-12-19)
+
+### Features
+
+* **chat:** add create_conversation ([3d11167](https://github.com/simiancraft/google-mcp-suite/commit/3d111678d7b9d26f326b56065e1a5948aefd780d))
+
+### Bug Fixes
+
+* **chat:** compare create_conversation members without Gmail dots ([4e8bacc](https://github.com/simiancraft/google-mcp-suite/commit/4e8bacc35b94385141136b077e4d12935a1d39c3))
+* **chat:** never write direct message history in create_conversation ([3ed5376](https://github.com/simiancraft/google-mcp-suite/commit/3ed53762003db6b05061de51aafdc1ba1dfe13b0))
+
+### Documentation
+
+* **chat:** record the create_conversation partial mapping in COVERAGE.md ([f174c55](https://github.com/simiancraft/google-mcp-suite/commit/f174c559650dd512175f6c8391672a055f484e85))
+
+## [1.119.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.118.0...v1.119.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_calendar_entries and watch_settings ([dd2cc44](https://github.com/simiancraft/google-mcp-suite/commit/dd2cc442373008431ba31d5f6da02ff67d3573bb)), references [#431](https://github.com/simiancraft/google-mcp-suite/issues/431)
+
+### Documentation
+
+* **readme:** parenthesize the Calendar change-notification list ([4a9d0c9](https://github.com/simiancraft/google-mcp-suite/commit/4a9d0c989d6320c8b41bc05dd8dfe6802a330133))
+
+## [1.118.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.117.0...v1.118.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_acl_rules ([4255268](https://github.com/simiancraft/google-mcp-suite/commit/42552680539cf8056ff5144cf740323b37e00698)), references [#430](https://github.com/simiancraft/google-mcp-suite/issues/430)
+
+## [1.117.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.116.0...v1.117.0) (2026-12-19)
+
+### Features
+
+* **sheets:** add get_spreadsheet_by_data_filter for filtered grid reads ([e5bd5f0](https://github.com/simiancraft/google-mcp-suite/commit/e5bd5f0bffdafbaa9da353d4999e6e46087db23d))
+
+### Documentation
+
+* **sheets:** qualify the get_spreadsheet_by_data_filter scope claim ([c9c52ee](https://github.com/simiancraft/google-mcp-suite/commit/c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb))
+
 ## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
 
 ### Features

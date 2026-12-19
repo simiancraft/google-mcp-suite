@@ -27,7 +27,10 @@ import { stop_channel } from './stop_channel/index.js';
 import { update_acl_rule } from './update_acl_rule/index.js';
 import { update_calendar } from './update_calendar/index.js';
 import { update_calendar_entry } from './update_calendar_entry/index.js';
+import { watch_acl_rules } from './watch_acl_rules/index.js';
+import { watch_calendar_entries } from './watch_calendar_entries/index.js';
 import { watch_events } from './watch_events/index.js';
+import { watch_settings } from './watch_settings/index.js';
 
 /**
  * REST-sourced operations (beyond the MCP toolset), sourced from
@@ -43,9 +46,10 @@ import { watch_events } from './watch_events/index.js';
  * defaults it to true, so they can send sharing notifications, potentially
  * outside the organization.
  *
- * watch_events is the other standing side effect and the other open-world
- * operation: its channel keeps POSTing to an HTTPS address the caller names
- * until it expires or stop_channel ends it.
+ * The watches (watch_events, watch_calendar_entries, watch_acl_rules, and
+ * watch_settings) are the other standing side effects and the other
+ * open-world operations: a channel keeps POSTing to an HTTPS address the
+ * caller names until it expires or stop_channel ends it.
  */
 export const methods = {
   // events
@@ -68,6 +72,7 @@ export const methods = {
   add_calendar_entry,
   update_calendar_entry,
   remove_calendar_entry,
+  watch_calendar_entries,
   // access control
   list_acl_rules,
   get_acl_rule,
@@ -75,12 +80,14 @@ export const methods = {
   update_acl_rule,
   patch_acl_rule,
   delete_acl_rule,
+  watch_acl_rules,
   // availability
   query_free_busy,
   // account
   get_colors,
   list_settings,
   get_setting,
+  watch_settings,
   // notification channels
   stop_channel,
 } satisfies Record<string, AnyOperation<calendar_v3.Calendar>>;
