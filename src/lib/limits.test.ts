@@ -36,16 +36,17 @@ describe('assertWithinCap', () => {
     );
   });
 
-  it('ends with the alternative it is given, in place of a deferral', () => {
+  it('names the operation that takes larger transfers', () => {
     expect(() =>
       assertWithinCap(MAX_DOWNLOAD_BYTES + 1, {
         limit: MAX_DOWNLOAD_BYTES,
-        subject: 'File',
-        action: 'content reads',
-        alternative: 'download_file saves a larger file to a local path.',
+        subject: 'Revision content',
+        action: 'revision uploads',
+        alternative: 'update_file_from_path',
       }),
     ).toThrow(
-      /^File is 26214401 bytes; this server caps content reads at 26214400 bytes \(25 MiB\)\. download_file saves a larger file to a local path\.$/,
+      'Revision content is 26214401 bytes; this server caps revision uploads at ' +
+        '26214400 bytes (25 MiB). For larger transfers, use update_file_from_path.',
     );
   });
 

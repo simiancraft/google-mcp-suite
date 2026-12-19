@@ -55,7 +55,7 @@ describe('download_file_content', () => {
       }),
     ).rejects.toThrow(
       'File content is 27262976 bytes; this server caps base64 downloads at 26214400 bytes ' +
-        '(25 MiB). download_file saves a larger file to a local path.',
+        '(25 MiB). For larger transfers, use download_file.',
     );
   });
 
@@ -117,12 +117,12 @@ describe('download_file_content', () => {
     const args = { fileId: 'F1', revisionId: 'R1' };
     const oversized = { meta: { size: '999999999' }, body: '' };
     await expect(handler(fakeDrive(captured, meta, 'x', oversized), args)).rejects.toThrow(
-      'download_file saves a larger file to a local path.',
+      'For larger transfers, use download_file.',
     );
     expect(captured.revisions).toHaveLength(1);
     const unknown = { meta: {}, body: 'x'.repeat(26 * 1024 * 1024) };
     await expect(handler(fakeDrive(captured, meta, 'x', unknown), args)).rejects.toThrow(
-      'download_file saves a larger file to a local path.',
+      'For larger transfers, use download_file.',
     );
   });
 
@@ -160,7 +160,7 @@ describe('download_file_content', () => {
       }),
     ).rejects.toThrow(
       'File is 999999999 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). ' +
-        'download_file saves a larger file to a local path.',
+        'For larger transfers, use download_file.',
     );
     expect(captured.getParams).toHaveLength(1);
   });

@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 55 operations across 13 Drive MCP tools and 42 REST methods.
+This server exposes 56 operations across 13 Drive MCP tools and 43 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -98,8 +98,9 @@ its contracts through REST v3, which cannot do everything those backends do:
   Other types return `commentsNotSupported: true` only when requested.
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
   and `upload_file_revision` refuse transfers over 25 MiB decoded. The two
-  reads name `download_file`, which saves a larger file to a local path; the
-  upload cites #38.
+  reads refuse with an error naming `download_file`, the method that saves a
+  larger file to a local path; the upload refuses with an error naming
+  `update_file_from_path`, the method that replaces content from one.
 - **Revision downloads.** [GA download_file_content](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/download_file_content)
   takes required `fileId` and optional `exportMimeType` and `revisionId`, all strings.
   It returns string `id` and base64 `content`, with `title` and `mimeType` strings
@@ -126,11 +127,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 42)
+## Methods: REST reference (`methods/`, 43)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `download_file`, `watch_file` ⚠️ |
+| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `update_file_from_path` ⚠️, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `download_file`, `watch_file` ⚠️ |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
@@ -214,6 +215,74 @@ contacting Drive.
   so a later call starts a new session from the first byte.
 - **Annotations.** A create under the rubric: additive, not idempotent, and
   closed-world, so the server never replays it after a credential refresh.
+
+`update_file_from_path` is [`files.update`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update)
+with media, sent through the same guard and the same resumable transfer
+(`PATCH` on the file's upload URL). It is the path counterpart of the
+toolset's `upload_file_revision`.
+
+- **Inputs.** REST's `fileId`, plus `path` and `mimeType`. `mimeType` is sent
+  as the upload's content type, and Drive sets the file's MIME type from it.
+  A given type that differs can change it (observed live: `text/plain`
+  became `text/csv` on the same file ID, with no conversion). When it is
+  omitted the handler sends the type the file has now, so a file of any type
+  other than `application/octet-stream` keeps its type (observed live in
+  eight calls of eight, PNG bytes among them).
+  Drive does not apply `application/octet-stream` (observed live: given on a
+  file of another type in six calls, it replaced the content and wrote a new
+  revision each time, and the file kept its type, whether `text/plain`,
+  `application/pdf`, `image/png`, `text/csv`, or
+  `application/vnd.google-earth.kml+xml`; `binary/octet-stream` did the same
+  in the one call tried). So this method cannot set a file of another type
+  back to `application/octet-stream`. Ten other given types were stored as
+  the file's type; no type beyond those twelve was tried, and why Drive
+  leaves the type alone is not known.
+  A file whose type is `application/octet-stream` does not reliably keep it.
+  Omitted and given `application/octet-stream` are the same request there,
+  since the handler sends the current type, and Drive set a type matching
+  the new bytes when it recognized them (observed live, each call on a fresh
+  `application/octet-stream` blob titled `.bin`: with `mimeType` omitted, PNG
+  bytes made the file `image/png` in three calls of three, PDF bytes
+  `application/pdf`, GIF bytes `image/gif`, and HTML text `text/html`, while
+  an empty ZIP archive, JSON text, CSV text, plain text, and 1024 random
+  bytes left it `application/octet-stream`; given `application/octet-stream`,
+  PNG and PDF bytes changed the type the same way and plain text did not;
+  given `binary/octet-stream`, PNG bytes made it `image/png`). Nine kinds of
+  content were tried and four were detected; which other bytes Drive
+  recognizes is not known, and an empty ZIP archive may not stand for one
+  with entries. The title did not decide the type in the one case tried: an
+  `application/octet-stream` file renamed `.csv` and given CSV bytes stayed
+  `application/octet-stream`. Google's `files` reference says of `mimeType`
+  that Drive "attempts to automatically detect an appropriate value from
+  uploaded content, if no value is provided"; that `application/octet-stream`
+  counts as no value is an inference from these calls, not something the
+  page says. Naming the type in the session's file resource changed neither
+  outcome (observed live in four calls, with requests this handler does not
+  make: with the resource `{"mimeType":"application/octet-stream"}`, PNG
+  bytes still made an `application/octet-stream` file `image/png`, and a
+  `text/csv` file stayed `text/csv`).
+  The File in the answer carries the type the file has afterwards, in every
+  call observed, including those where the type changed, so a caller reads
+  the outcome there.
+  Google Workspace types are rejected, in any letter case. The session
+  request carries an empty file resource, so no other metadata changes:
+  those stay with `update_file`, which does not take a MIME type.
+  The query parameters `keepRevisionForever`, `ocrLanguage`, and
+  `useContentAsIndexableText` are not exposed.
+- **Target.** Blobs only. The handler reads the file's `mimeType` first and
+  refuses a Google Workspace file, or one with no MIME type, as
+  `upload_file_revision` does. That read precedes the path checks, so a
+  refused path costs one read; no session starts and no byte is sent.
+- **Output.** The File projection the other file methods return, from the
+  response that completes the upload.
+- **Annotations.** Destructive, not idempotent, and closed-world. The
+  rubric's update line (non-destructive, idempotent) rests on field
+  overwrites. This method overwrites a blob's bytes and writes a new revision
+  on every call, the replacement Google's `upload_file_revision` page
+  publishes as destructive and not idempotent, so it carries those two hints.
+  Not idempotent also means the server never replays the transfer after a
+  credential refresh. Closed-world is the rubric's default; the tool's
+  open-world hint is its own page's.
 
 ### Changes feed
 
@@ -325,6 +394,9 @@ pass's own files.
 - `create_file_from_path` is `files.create`. The toolset's `create_file` owns
   the bare name and carries content inline, so the method is named for what it
   adds, as `copy_file_with_comments` is.
+- `update_file_from_path` is `files.update` with media. `update_file` owns
+  the bare name for metadata, so the content method is named as
+  `create_file_from_path` is.
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
 - `get_operation` keeps the bare REST name although it takes a `savePath`:
@@ -332,9 +404,9 @@ pass's own files.
   every operation it reads is a download.
 
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
-  `files.update` page is transcribed three times: `update_file`
-  (metadata-only, no `trashed` field), and the `trash_file`/`untrash_file`
-  pair, which reuses Gmail's trash vocabulary and carries its own
+  `files.update` page is transcribed four times: `update_file`
+  (metadata-only, no `trashed` field), `update_file_from_path` (content
+  and its MIME type), and the `trash_file`/`untrash_file` pair, which reuses Gmail's trash vocabulary and carries its own
   annotations.
 - The REST resource `drives` reads as "the drive" in a wire name
   (`delete_drive` invites misreading as something account-wide), so the
@@ -455,11 +527,12 @@ as follows.
 
 ## Deferred (issues)
 
-- **#38 media beyond the toolset's base64 boundary**: content updates
-  beyond `upload_file_revision`. Resumable creates ship as
-  `create_file_from_path`, direct `files.export` ships as `export_file`, and
-  the long-running download (`files.download` + `operations.get`) ships as
-  `download_file` and `get_operation`.
+- **#38 media beyond the toolset's base64 boundary**: nothing remains
+  deferred. Resumable creates ship as `create_file_from_path`, content updates
+  beyond `upload_file_revision` as `update_file_from_path`, direct
+  `files.export` as `export_file`, and the long-running download
+  (`files.download` + `operations.get`) as `download_file` and
+  `get_operation`.
 
 ## Intentionally not exposed
 

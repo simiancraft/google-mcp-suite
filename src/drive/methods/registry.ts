@@ -36,6 +36,7 @@ import { unhide_shared_drive } from './unhide_shared_drive/index.js';
 import { untrash_file } from './untrash_file/index.js';
 import { update_comment } from './update_comment/index.js';
 import { update_file } from './update_file/index.js';
+import { update_file_from_path } from './update_file_from_path/index.js';
 import { update_permission } from './update_permission/index.js';
 import { update_reply } from './update_reply/index.js';
 import { update_revision } from './update_revision/index.js';
@@ -50,6 +51,9 @@ import { watch_file } from './watch_file/index.js';
  * deletes, the reversible trash, empty_trash, and stop_channel) carry
  * `destructiveHint`; see EXTENDING.md's annotation rubric.
  *
+ * update_file_from_path carries it too: it overwrites a blob's bytes, the
+ * replacement the toolset's upload_file_revision page marks destructive.
+ *
  * watch_changes and watch_file carry it as standing side effects, and are
  * open-world: each channel keeps POSTing to an HTTPS address the caller names
  * until it expires or stop_channel ends it.
@@ -59,6 +63,7 @@ export const methods = {
   create_file_from_path,
   copy_file_with_comments,
   update_file,
+  update_file_from_path,
   trash_file,
   untrash_file,
   delete_file,

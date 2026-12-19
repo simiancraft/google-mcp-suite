@@ -66,9 +66,10 @@ All are read lazily, so a host can set them before calling:
 
 Gmail's compose `attachments` and the `path` of `insert_message` and
 `import_message` read local files, and `download_attachment`'s `savePath`
-writes one. Drive's `create_file_from_path` reads the file it uploads,
-`export_file` writes the file it exports, and `download_file` and
-`get_operation` write the file a long-running download produces.
+writes one. Drive's `create_file_from_path` and `update_file_from_path` read
+the file they upload, `export_file` writes the file it exports, and
+`download_file` and `get_operation` write the file a long-running download
+produces.
 `permittedFilePath()` in `files.ts` checks each path before it is touched:
 
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the

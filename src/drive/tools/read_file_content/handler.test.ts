@@ -172,7 +172,7 @@ describe('read_file_content', () => {
       }),
     ).rejects.toThrow(
       'File content is 27262976 bytes; this server caps content reads at 26214400 bytes ' +
-        '(25 MiB). download_file saves a larger file to a local path.',
+        '(25 MiB). For larger transfers, use download_file.',
     );
   });
 
@@ -186,7 +186,7 @@ describe('read_file_content', () => {
       ),
     ).rejects.toThrow(
       'File is 27262976 bytes; this server caps content reads at 26214400 bytes (25 MiB). ' +
-        'download_file saves a larger file to a local path.',
+        'For larger transfers, use download_file.',
     );
     expect(captured.getParams).toHaveLength(1);
   });
