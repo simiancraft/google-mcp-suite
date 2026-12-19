@@ -42,6 +42,10 @@ to restore calendar defaults. Notifications default to `NONE`. A new start
 alone preserves duration. Supply both bounds when setting `allDay`, with an
 exclusive end date for whole days. Include `timeZone` for local timestamps.
 
+`delete_event` and `respond_to_event` also default `notificationLevel` to
+`NONE`. Set `ALL` or `EXTERNAL_ONLY` to email guests about the removal or
+the response. `delete_event` returns the event as it was before removal.
+
 For `suggest_time`, give the window bounds with a UTC offset or `Z`. Set
 `timeZone` to apply working hours and weekends in a zone other than UTC.
 If any requested calendar is missing or reports an error, the tool names
