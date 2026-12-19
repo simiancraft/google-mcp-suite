@@ -1,3 +1,9 @@
+## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
+
+### Features
+
+* **chat:** get and update space notification settings ([c6e4591](https://github.com/simiancraft/google-mcp-suite/commit/c6e4591dd7eed1f54ca34244c49b732098613bf3))
+
 ## [1.111.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.110.0...v1.111.0) (2026-12-19)
 
 ### Features
