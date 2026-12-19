@@ -57,12 +57,25 @@ const form = (fields: Record<string, string>) => new URLSearchParams(fields);
 
 let restore: () => void;
 let lines: string[];
+/** Accounts whose live sessions the slot closed, in order. */
+let closed: string[];
 let slot: Consents;
+
+const options = (timeoutMs?: number) => ({
+  port: () => 8766,
+  log: (l: string) => lines.push(l),
+  closeSessions: (label: string) => {
+    closed.push(label);
+    return 2;
+  },
+  ...(timeoutMs === undefined ? {} : { timeoutMs }),
+});
 
 beforeEach(() => {
   restore = fakeCredentials('existing');
   lines = [];
-  slot = consents({ port: () => 8766, log: (l) => lines.push(l) });
+  closed = [];
+  slot = consents(options());
   spyOn(OAuth2Client.prototype, 'request').mockResolvedValue({
     data: { emailAddress: 'me@example.com' },
   } as never);
@@ -141,9 +154,13 @@ describe('consents', () => {
 
   it('completes from the confirm form: saves the token and the pin, then is one-shot', async () => {
     const state = await begin('work', { email: 'me@example.com' });
+    expect(closed).toEqual([]);
     const done = await slot.complete(form({ state, code: 'the-code' }), mine, loopback);
     expect(done.status).toBe(200);
-    expect(done.body).toContain('work is authorized');
+    expect(done.body).toContain(
+      'work is authorized; 2 sessions on the previous token closed; the host serves it on its next session.',
+    );
+    expect(closed).toEqual(['work']);
     expect(JSON.parse(readFileSync(tokenPath('work'), 'utf8')).refresh_token).toBe('new-refresh');
     const roster = JSON.parse(readFileSync(path.join(loadConfig().dir, 'accounts.json'), 'utf8'));
     expect(roster).toContainEqual({ label: 'work', email: 'me@example.com' });
@@ -152,6 +169,7 @@ describe('consents', () => {
     expect(slot.waitingFor(mine)).toBeUndefined();
     const replay = await slot.complete(form({ state, code: 'the-code' }), mine, loopback);
     expect(replay.status).toBe(410);
+    expect(closed).toEqual(['work']);
   });
 
   it('completes from a pasted address', async () => {
@@ -199,6 +217,7 @@ describe('consents', () => {
     const denied = await slot.complete(form({ state, error: 'access_denied' }), mine, loopback);
     expect(denied.status).toBe(400);
     expect(denied.body).toContain('Consent was declined');
+    expect(closed).toEqual([]);
     await Bun.sleep(0);
     expect(lines.at(-1)).toBe(
       "google-mcp-host setup: authorization of work ended: Consent was declined on Google's screen.",
@@ -215,11 +234,12 @@ describe('consents', () => {
     expect(failed.status).toBe(400);
     expect(failed.body).toContain('Google returned no refresh token for work');
     expect(existsSync(tokenPath('work'))).toBe(false);
+    expect(closed).toEqual([]);
     expect((await slot.start(form({ label: 'work' }), mine, loopback)).status).toBe(303);
   });
 
   it('reports an exchange that outlived the consent', async () => {
-    slot = consents({ port: () => 8766, log: (l) => lines.push(l), timeoutMs: 30 });
+    slot = consents(options(30));
     spyOn(OAuth2Client.prototype, 'getToken').mockImplementation((async () => {
       await Bun.sleep(60);
       return { tokens: { access_token: 'a', refresh_token: 'r' } };
@@ -228,11 +248,12 @@ describe('consents', () => {
     const late = await slot.complete(form({ state, code: 'c' }), mine, loopback);
     expect(late.status).toBe(410);
     expect(late.body).toContain('expired');
+    expect(closed).toEqual([]);
     expect(lines.at(-1)).toContain('ended: Authorization timed out after 30ms');
   });
 
   it('drops a consent that timed out before anyone finished it', async () => {
-    slot = consents({ port: () => 8766, log: (l) => lines.push(l), timeoutMs: 20 });
+    slot = consents(options(20));
     const state = await begin();
     await Bun.sleep(40);
     expect(slot.view(mine).status).toBe(303);

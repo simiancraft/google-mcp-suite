@@ -245,7 +245,9 @@ only shows a confirm button: finishing takes a POST from the signed-in
 session that started the authorization, with its `state`. If the redirect
 opens in another browser or profile, that page shows the address to paste
 into the setup tab. One authorization waits at a time (it shares the
-doctor's consent lock) and expires after 10 minutes.
+doctor's consent lock) and expires after 10 minutes. Once the token is saved,
+the host closes the account's live MCP sessions, so each client gets 404 on
+its old session id and initializes again on the new token.
 
 | Setup reached at | Desktop (`installed`) client | `web` client |
 |---|---|---|
@@ -406,6 +408,12 @@ session, and requests with its old id receive HTTP 404. The client must send
 a new initialize request without that id, as required by the
 [MCP session specification](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#session-management).
 This recovery is spec-mandated and unverified per client.
+
+A session keeps the credentials it opened with. The setup page closes an
+account's sessions when it saves a new token for it or removes it, with the
+same 404. A token written by `google-mcp-doctor auth` reaches only sessions
+opened after it; existing ones keep the previous grant until they end or
+Google refuses it.
 
 ## Health
 

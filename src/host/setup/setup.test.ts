@@ -4,9 +4,14 @@ import { createServer, request as httpRequest, type IncomingHttpHeaders } from '
 import type { AddressInfo } from 'node:net';
 import { connect as netConnect } from 'node:net';
 import path from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { OAuth2Client } from 'google-auth-library';
 import { loadConfig } from '../../auth/config.js';
+import { createServer as createMcpServer } from '../../lib/server.js';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
+import { host } from '../host.js';
 import { SECURITY_HEADERS } from './guard.js';
 import { MAX_FORM_BYTES, type Setup, type SetupOptions, setup } from './setup.js';
 
@@ -410,21 +415,67 @@ describe('setup listener', () => {
 
     it('starts, confirms on the callback, and saves the account', async () => {
       stubGoogle();
-      const s = await start();
+      const closed: string[] = [];
+      const s = await start({
+        closeSessions: (label) => {
+          closed.push(label);
+          return 1;
+        },
+      });
       const { cookie, state } = await begin(s);
       const status = await call(s.port, { headers: { cookie } });
       expect(status.body).toContain('An authorization for <code>new</code> is waiting.');
       const landing = await call(s.port, { path: `/oauth2callback?state=${state}&code=the-code` });
       expect(landing.status).toBe(200);
       expect(landing.body).toContain('Finish authorizing');
+      expect(closed).toEqual([]);
       const done = await post(s, '/consent/complete', { state, code: 'the-code' }, { cookie });
       expect(done.status).toBe(200);
-      expect(done.body).toContain('new is authorized');
+      expect(done.body).toContain('new is authorized; 1 session on the previous token closed');
+      expect(closed).toEqual(['new']);
       const after = await call(s.port, { headers: { cookie } });
       expect(after.body).toContain('<code>new</code>');
       expect(after.body).toContain('new@example.com');
       expect(after.body).not.toContain('new-refresh');
       expect(after.body).toContain('action="/consent"');
+    });
+
+    it("closes the host's live sessions for the account, so their clients start again", async () => {
+      stubGoogle();
+      const mcp = await host({
+        services: {
+          echo: (account) =>
+            createMcpServer({ name: 'echo', operations: {}, client: async () => ({}) }, account),
+        },
+        accounts: () => ['new', 'work'],
+        port: 0,
+        log: () => {},
+      });
+      const clients: Client[] = [];
+      const connect = async (account: string) => {
+        const client = new Client({ name: 'test-client', version: '0' });
+        const transport = new StreamableHTTPClientTransport(new URL(`${mcp.url}/${account}/echo`));
+        await client.connect(transport as unknown as Transport);
+        clients.push(client);
+        return client;
+      };
+      try {
+        const s = await start({ closeSessions: mcp.closeAccount });
+        const before = await connect('new');
+        const other = await connect('work');
+        const { cookie, state } = await begin(s);
+        const done = await post(s, '/consent/complete', { state, code: 'the-code' }, { cookie });
+        expect(done.body).toContain('new is authorized; 1 session on the previous token closed');
+        await Bun.sleep(10);
+        expect(mcp.sessions()).toBe(1);
+        // The closed session's id now answers 404; a new session opens on the saved token.
+        await expect(before.ping()).rejects.toThrow('Session not found; initialize a new one');
+        await other.ping();
+        await (await connect('new')).ping();
+      } finally {
+        await Promise.all(clients.map((client) => client.close()));
+        await mcp.close();
+      }
     });
 
     it('hands a browser without a session the address, and finishes from a paste', async () => {
@@ -556,7 +607,7 @@ describe('setup listener', () => {
     it('forgets here: deletes the token, drops the roster entry, and closes sessions', async () => {
       const closed: string[] = [];
       const s = await start({
-        onAccountRemoved: (label) => {
+        closeSessions: (label) => {
           closed.push(label);
           return 2;
         },

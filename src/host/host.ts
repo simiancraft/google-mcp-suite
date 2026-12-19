@@ -58,7 +58,7 @@ export type Host = {
   sessions: () => number;
   /** Close every session idle longer than `idleMs`; returns how many. Runs on a timer. */
   reap: () => number;
-  /** Close every session bound to `account` (removed from the roster); returns how many. */
+  /** Close every session bound to `account` (removed, or its token replaced from setup); returns how many. */
   closeAccount: (account: string) => number;
   /** Close every session and the listener. */
   close: () => Promise<void>;

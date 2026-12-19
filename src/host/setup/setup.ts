@@ -40,8 +40,12 @@ export type SetupOptions = {
   log?: (line: string) => void;
   /** Clock and randomness; injected by tests. */
   entropy?: Entropy;
-  /** Close a removed account's live MCP sessions; returns how many (the host's `closeAccount`). */
-  onAccountRemoved?: (label: string) => number;
+  /**
+   * Close an account's live MCP sessions; returns how many (the host's
+   * `closeAccount`). Setup calls it after it saves a consent for the account
+   * or removes it, so no session keeps a token that was replaced or deleted.
+   */
+  closeSessions?: (label: string) => number;
 };
 
 export type Setup = {
@@ -134,7 +138,8 @@ export async function setup(options: SetupOptions): Promise<Setup> {
   const log = options.log ?? ((line: string) => console.error(line));
   const sessions: Gate = gate(options.entropy);
   let port = options.port;
-  const pending: Consents = consents({ port: () => port, log });
+  const closeSessions = options.closeSessions ?? (() => 0);
+  const pending: Consents = consents({ port: () => port, log, closeSessions });
 
   function signIn(r: Visit): void {
     const peer = r.req.socket.remoteAddress ?? 'unknown';
@@ -254,7 +259,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
         send(r.res, 409, messagePage('Not removed', { text: errorMessage(error), error: true }));
         return;
       }
-      const closed = options.onAccountRemoved?.(label) ?? 0;
+      const closed = closeSessions(label);
       const done = [
         revoke ? 'revoked at Google' : 'not revoked',
         removed.token ? 'token deleted' : 'no token file',

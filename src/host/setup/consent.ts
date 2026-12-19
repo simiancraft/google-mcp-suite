@@ -127,6 +127,11 @@ export type ConsentsOptions = {
   /** The setup listener's port, for the paste-mode loopback redirect. */
   port: () => number;
   log: (line: string) => void;
+  /**
+   * Close an account's live MCP sessions; returns how many (the host's
+   * `closeAccount`). Called once a consent saves a token.
+   */
+  closeSessions: (label: string) => number;
   timeoutMs?: number;
 };
 
@@ -256,10 +261,16 @@ export function consents(options: ConsentsOptions): Consents {
     } catch (failure) {
       return back(400, 'Not authorized', errorMessage(failure));
     }
+    // A live session keeps the client it opened with until it ends: the
+    // replaced token's grant, and for a label that was not pinned, perhaps
+    // another mailbox. Closing it makes its client initialize again on the
+    // token now on disk.
+    const { account } = waiting.consent;
+    const closed = options.closeSessions(account);
     return {
       status: 200,
       body: messagePage('Authorized', {
-        text: `${waiting.consent.account} is authorized; the host serves it on its next session.`,
+        text: `${account} is authorized; ${closed} session${closed === 1 ? '' : 's'} on the previous token closed; the host serves it on its next session.`,
       }),
     };
   }
