@@ -15,10 +15,10 @@ describe('chat operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/rest/v1/',
-    counts: { tools: 2, methods: 0 },
+    counts: { tools: 3, methods: 0 },
     readOnly: ['list_messages', 'search_messages'],
     destructive: [],
-    openWorld: [],
+    openWorld: ['add_reaction'],
     nonIdempotent: [],
   });
 });
