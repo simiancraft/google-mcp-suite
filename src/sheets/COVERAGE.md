@@ -354,9 +354,9 @@ the third column. All calls retain `spreadsheetId`.
 | `insert_dimension` | `rest_insert_dimension` | Flatten `range` as above and consume `content` instead of the ID confirmation. |
 
 The other three GA names are new. In particular, `copy_sheet` stays available
-alongside `copy_sheet_to_another_spreadsheet`. With this baseline the target
-is 70 unchanged keys, six renamed methods, and nine tools, or 85 distinct
-keys. Use `mergeOperations(tools, methods)` so duplicates still throw.
+alongside `copy_sheet_to_another_spreadsheet`. The target renames the six
+methods listed above, keeps every other method's name, and adds the nine GA
+tools. Use `mergeOperations(tools, methods)` so duplicates still throw.
 Do not alias old names or dispatch by argument shape, since even identical
 inputs can select different results and replay policies.
 
