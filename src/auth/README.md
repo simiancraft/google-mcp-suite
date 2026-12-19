@@ -53,7 +53,11 @@ before it is touched:
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the
   client secret, and a `GOOGLE_MCP_TOKEN` file are always refused. Symlinks
   are resolved first, and a hard link or a second mount of the same file or
-  directory is matched by device and inode.
+  directory is matched by device and inode: the config directory and every
+  file and directory under it, the client secret, and the token file. The
+  config directory is walked for those identities without following the
+  symlinks inside it, so such a symlink is matched as a link, not as the file
+  it points to. A config directory that cannot be read refuses every path.
 - With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that directory,
   and every path is refused while the directory does not exist.
 

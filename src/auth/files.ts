@@ -1,5 +1,5 @@
 import type { BigIntStats } from 'node:fs';
-import { lstat, readlink, realpath, stat } from 'node:fs/promises';
+import { lstat, readdir, readlink, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { type Config, loadConfig } from './config.js';
 
@@ -29,7 +29,7 @@ export async function permittedFilePath(
   for (const credential of credentials) {
     if (credential === undefined) continue;
     const root = await resolveReal(credential);
-    if (reaches(target, targetIds, root, await identityOf(root))) {
+    if (reaches(target, targetIds, root, await identitiesWithin(root))) {
       throw new Error(
         `${requested} is refused: file paths may not reach the suite's credentials (${credential}).`,
       );
@@ -42,7 +42,8 @@ export async function permittedFilePath(
         `${requested} is refused: GOOGLE_MCP_FILES_DIR (${config.filesDir}) does not exist.`,
       );
     }
-    if (!reaches(target, targetIds, root, await identityOf(root))) {
+    const rootId = await identityOf(root);
+    if (!reaches(target, targetIds, root, new Set(rootId === undefined ? [] : [rootId]))) {
       throw new Error(
         `${requested} is refused: it is outside GOOGLE_MCP_FILES_DIR (${config.filesDir}).`,
       );
@@ -96,35 +97,53 @@ function ancestors(p: string): string[] {
   return parent === p ? [p] : [p, ...ancestors(parent)];
 }
 
-type Identity = { dev: bigint; ino: bigint };
+/** Device and inode: the identity every name of one file shares. */
+function identity(stats: BigIntStats): string {
+  return `${stats.dev}:${stats.ino}`;
+}
 
-/** Device and inode of an existing path; undefined when it does not exist or cannot be read. */
-async function identityOf(p: string): Promise<Identity | undefined> {
-  try {
-    const stats = await stat(p, { bigint: true });
-    return { dev: stats.dev, ino: stats.ino };
-  } catch {
-    return undefined;
-  }
+/** The identity of `p`, which names no symlink; undefined when it does not exist. */
+async function identityOf(p: string): Promise<string | undefined> {
+  const stats = await lstatIfExists(p);
+  return stats === undefined ? undefined : identity(stats);
+}
+
+/**
+ * The identities of `root` and, when it is a directory, of everything under
+ * it, so a hard link to any file there, or a second mount of any directory
+ * there, is recognized. Symlinks under `root` are not followed: each
+ * contributes its own identity, not its target's. A file or directory seen
+ * once (through a hard link or a second mount inside `root`) is not
+ * visited again, so the walk ends.
+ */
+async function identitiesWithin(root: string): Promise<Set<string>> {
+  const found = new Set<string>();
+  const visit = async (p: string): Promise<void> => {
+    const stats = await lstatIfExists(p);
+    if (stats === undefined) return;
+    const id = identity(stats);
+    if (found.has(id)) return;
+    found.add(id);
+    if (!stats.isDirectory()) return;
+    for (const name of await readdir(p)) await visit(path.join(p, name));
+  };
+  await visit(root);
+  return found;
 }
 
 /**
  * Whether `target` is `root` or lies inside it: by resolved path, or by an
- * ancestor of `target` (itself included) that is the same file as `root`.
+ * ancestor of `target` (itself included) whose identity is in `rootIds`.
  */
 function reaches(
   target: string,
-  targetIds: (Identity | undefined)[],
+  targetIds: (string | undefined)[],
   root: string,
-  rootId: Identity | undefined,
+  rootIds: ReadonlySet<string>,
 ): boolean {
   const relative = path.relative(root, target);
   const inside =
     relative === '' ||
     (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
-  return (
-    inside ||
-    (rootId !== undefined &&
-      targetIds.some((id) => id !== undefined && id.dev === rootId.dev && id.ino === rootId.ino))
-  );
+  return inside || targetIds.some((id) => id !== undefined && rootIds.has(id));
 }

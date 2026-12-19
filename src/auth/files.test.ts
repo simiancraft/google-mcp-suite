@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
-import { link, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, link, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { type Config, loadConfig } from './config.js';
@@ -111,11 +111,53 @@ describe('permittedFilePath', () => {
     );
   });
 
-  it('refuses a hard link to a credential file by device and inode', async () => {
-    const copy = path.join(root, 'work', 'copy.json');
-    await link(path.join(root, 'cfg', 'client_secret.json'), copy);
-    await expect(permittedFilePath(copy, config)).rejects.toThrow(/is refused/);
+  it('refuses a hard link to any file in the config directory by device and inode', async () => {
+    await writeFile(path.join(root, 'cfg', 'host.env'), 'X=1');
+    await writeFile(path.join(root, 'cfg', 'accounts.json'), '[]');
+    await writeFile(path.join(root, 'cfg', 'tokens', '.auth.lock'), '1');
+    for (const file of [
+      path.join('tokens', 'me.json'),
+      'host.env',
+      'accounts.json',
+      path.join('tokens', '.auth.lock'),
+      'client_secret.json',
+    ]) {
+      const copy = path.join(root, 'work', `copy-${path.basename(file)}`);
+      await link(path.join(root, 'cfg', file), copy);
+      await expect(permittedFilePath(copy, config)).rejects.toThrow(
+        `${copy} is refused: file paths may not reach the suite's credentials (${config.dir}).`,
+      );
+    }
   });
+
+  it('walks the config directory without following its symlinks or visiting a file twice', async () => {
+    const cfg = path.join(root, 'cfg');
+    await symlink(cfg, path.join(cfg, 'self'));
+    await symlink(path.join(root, 'work'), path.join(cfg, 'out'));
+    await link(path.join(cfg, 'tokens', 'me.json'), path.join(cfg, 'tokens', 'backup.json'));
+    // `cfg/out` points at work/, but work/ is not part of the config directory.
+    const report = path.join(root, 'work', 'report.pdf');
+    expect(await permittedFilePath(report, config)).toBe(report);
+    const copy = path.join(root, 'work', 'copy.json');
+    await link(path.join(cfg, 'tokens', 'backup.json'), copy);
+    await expect(permittedFilePath(copy, config)).rejects.toThrow(/credentials/);
+  });
+
+  it.skipIf(process.getuid?.() === 0)(
+    'fails closed when part of the config directory cannot be read',
+    async () => {
+      const locked = path.join(root, 'cfg', 'locked');
+      await mkdir(locked);
+      await chmod(locked, 0o000);
+      try {
+        await expect(
+          permittedFilePath(path.join(root, 'work', 'report.pdf'), config),
+        ).rejects.toThrow(/EACCES/);
+      } finally {
+        await chmod(locked, 0o700);
+      }
+    },
+  );
 
   it('refuses a client secret and a token override that live outside the config directory', async () => {
     const secret = path.join(root, 'secrets', 'client.json');
@@ -194,6 +236,16 @@ describe('permittedFilePath', () => {
       await symlink('cycle-b', path.join(work, 'cycle-a'));
       await symlink('cycle-a', path.join(work, 'cycle-b'));
       await expect(permittedFilePath(path.join(work, 'cycle-a'), files)).rejects.toThrow(/ELOOP/);
+    });
+
+    it('refuses a hard link inside it to a file in the config directory', async () => {
+      const files = confined(path.join(root, 'work'));
+      await writeFile(path.join(root, 'cfg', 'host.env'), 'X=1');
+      for (const file of [path.join('tokens', 'me.json'), 'host.env']) {
+        const copy = path.join(root, 'work', `hl-${path.basename(file)}`);
+        await link(path.join(root, 'cfg', file), copy);
+        await expect(permittedFilePath(copy, files)).rejects.toThrow(/credentials/);
+      }
     });
 
     it('still refuses the credentials when the directory contains them', async () => {
