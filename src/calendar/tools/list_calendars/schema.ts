@@ -12,10 +12,10 @@ export const schema = {
     pageToken: z.string().optional().describe('Token specifying which result page to return.'),
   }),
   output: z.object({
-    // The documented projection carries no location; the Calendar entity's
-    // location field serves the calendars resource methods.
+    // The page's CalendarListItem carries these four fields only; the rest of
+    // the Calendar entity serves the calendars resource methods.
     calendars: z
-      .array(Calendar.omit({ location: true }))
+      .array(Calendar.pick({ id: true, summary: true, description: true, timeZone: true }))
       .describe("List of calendars on the user's calendar list."),
     nextPageToken: z
       .string()

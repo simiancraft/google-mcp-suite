@@ -14,9 +14,11 @@ export const schema = {
       .describe(
         "The calendar ID of the event to respond to. The default is the user's primary calendar.",
       ),
-    notificationLevel: NotificationLevel.optional().describe(
-      'Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).',
-    ),
+    notificationLevel: NotificationLevel.or(z.literal('NOTIFICATION_LEVEL_UNSPECIFIED'))
+      .optional()
+      .describe(
+        'Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).',
+      ),
     responseComment: z
       .string()
       .optional()

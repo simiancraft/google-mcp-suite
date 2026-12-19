@@ -73,4 +73,24 @@ describe('delete_event', () => {
     });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('sends no notifications for the unspecified notification level', async () => {
+    const captured: Captured = { order: [] };
+    const result = await handler(
+      fakeCalendar(captured, { id: 'E3' }),
+      schema.input.parse({ eventId: 'E3', notificationLevel: 'NOTIFICATION_LEVEL_UNSPECIFIED' }),
+    );
+    expect(captured).toEqual({
+      order: ['get', 'delete'],
+      getParams: { calendarId: 'primary', eventId: 'E3' },
+      deleteParams: { calendarId: 'primary', eventId: 'E3', sendUpdates: 'none' },
+    });
+    expect(schema.output.parse(result)).toEqual({ id: 'E3' });
+  });
+
+  it('rejects a notification level the page does not list', () => {
+    expect(schema.input.safeParse({ eventId: 'E4', notificationLevel: 'SOME' }).success).toBe(
+      false,
+    );
+  });
 });

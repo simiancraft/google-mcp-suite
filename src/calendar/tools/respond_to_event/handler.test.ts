@@ -116,6 +116,38 @@ describe('respond_to_event', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('sends no notifications for the unspecified notification level', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeCalendar(captured, {
+        current: { attendees: [{ email: 'me@example.com', self: true }] },
+      }),
+      schema.input.parse({
+        eventId: 'E5',
+        responseStatus: 'tentative',
+        notificationLevel: 'NOTIFICATION_LEVEL_UNSPECIFIED',
+      }),
+    );
+    expect(captured).toEqual({
+      getParams: { calendarId: 'primary', eventId: 'E5' },
+      patchParams: {
+        calendarId: 'primary',
+        eventId: 'E5',
+        sendUpdates: 'none',
+        requestBody: {
+          attendees: [{ email: 'me@example.com', self: true, responseStatus: 'tentative' }],
+        },
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({ id: 'E1' });
+  });
+
+  it('rejects a response status or notification level the page does not list', () => {
+    const input = { eventId: 'E6', responseStatus: 'accepted' };
+    expect(schema.input.safeParse({ ...input, responseStatus: 'needsAction' }).success).toBe(false);
+    expect(schema.input.safeParse({ ...input, notificationLevel: 'SOME' }).success).toBe(false);
+  });
+
   it('rejects when the user is not on the guest list', async () => {
     const captured: Captured = {};
     await expect(
