@@ -36,7 +36,9 @@ export const instructions =
   'childTabs with tabId, title, and indexed content under documentTab. ' +
   'Use insert_comment with content and a range (optional range.tabId). ' +
   'Use exactly one of commentId or suggestionId for add_comment_reply (post.content), ' +
-  'update_comment_post (postId and content), or delete_comment_reply (reply postId). Check commentUpdateState. ' +
+  'update_comment_post (postId and content), or delete_comment_reply (reply postId). ' +
+  'Use delete_comment with documentId and commentId to delete the whole thread and its replies. ' +
+  'Check commentUpdateState for all comment writes, even when Docs returns no reply. ' +
   'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
   'with insert_dropdown, update_dropdown_definition_properties, or delete_dropdown_definition on the same tabId (default first tab). ' +
   'Read paragraph dropdowns for dropdownProperties.displayValue and suggested changes. Text keeps U+FFFC placeholders. ' +

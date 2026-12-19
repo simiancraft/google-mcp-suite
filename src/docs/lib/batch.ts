@@ -33,7 +33,8 @@ export async function applyUpdate(
     ...((request.insertComment ||
       request.addCommentReply ||
       request.updateCommentPost ||
-      request.deleteCommentReply) &&
+      request.deleteCommentReply ||
+      request.deleteComment) &&
       data.commentUpdateState != null && {
         commentUpdateState: data.commentUpdateState,
       }),
