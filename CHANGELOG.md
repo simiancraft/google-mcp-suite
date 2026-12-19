@@ -1,3 +1,13 @@
+## [1.101.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.100.0...v1.101.0) (2026-12-19)
+
+### Features
+
+* **slides:** add update_presentation batch tool ([90398d1](https://github.com/simiancraft/google-mcp-suite/commit/90398d1ed4841745c6cbc544e46c09c91cc5f30b))
+
+### Documentation
+
+* **slides:** explain the batchUpdate overlap in COVERAGE.md ([a0b4f41](https://github.com/simiancraft/google-mcp-suite/commit/a0b4f41664a2edbfb0cfe0e758ea9298231a2f55))
+
 ## [1.100.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.99.0...v1.100.0) (2026-12-19)
 
 ### Features
