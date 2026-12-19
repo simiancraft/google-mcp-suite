@@ -93,13 +93,20 @@ function allowedOrigins(hostname: string, port: number, extra: readonly string[]
   return [...(allowedHosts(hostname, port)?.map((host) => `http://${host}`) ?? []), ...extra];
 }
 
-/** Parse `/<account>/<service>` from a request URL; null for any other shape. */
-export function route(url: string | undefined): { account: string; service: string } | null {
-  const path = new URL(url ?? '/', 'http://host').pathname;
+/**
+ * Parse `/<account>/<service>` from a request path; null for any other shape,
+ * and for a segment whose percent-encoding is not valid UTF-8 (it names no
+ * account or service).
+ */
+export function route(path: string): { account: string; service: string } | null {
   const segments = path.split('/').filter((s) => s.length > 0);
   if (segments.length !== 2) return null;
   const [account, service] = segments as [string, string];
-  return { account: decodeURIComponent(account), service: decodeURIComponent(service) };
+  try {
+    return { account: decodeURIComponent(account), service: decodeURIComponent(service) };
+  } catch {
+    return null;
+  }
 }
 
 function bearerMatches(header: string | undefined, token: string): boolean {
@@ -194,9 +201,18 @@ export async function host(options: HostOptions): Promise<Host> {
       reply(res, 403, 'Forbidden: invalid Origin header');
       return;
     }
+    // An absolute-form target reaches req.url verbatim, and one that does
+    // not parse ("GET http:// HTTP/1.1") is the client's error.
+    let path: string;
+    try {
+      path = new URL(req.url ?? '/', 'http://host').pathname;
+    } catch {
+      reply(res, 400, 'Bad request: the request target is not a URL');
+      return;
+    }
     if (
       (req.method === 'GET' || req.method === 'HEAD') &&
-      new URL(req.url ?? '/', 'http://host').pathname === HEALTH_PATH &&
+      path === HEALTH_PATH &&
       isLoopbackPeer(req.socket.remoteAddress)
     ) {
       res.writeHead(204);
@@ -207,7 +223,7 @@ export async function host(options: HostOptions): Promise<Host> {
       reply(res, 401, 'Unauthorized: a bearer token is required');
       return;
     }
-    const target = route(req.url);
+    const target = route(path);
     const sessionId = req.headers['mcp-session-id'];
     const session = typeof sessionId === 'string' ? sessions.get(sessionId) : undefined;
     // A live session on this path was admitted when it opened; any other

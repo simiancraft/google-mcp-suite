@@ -273,21 +273,37 @@ describe('setup listener', () => {
     expect(write.status).toBe(403);
   });
 
-  it('refuses a request with two Host headers', async () => {
-    const s = await start();
-    const reply = await new Promise<string>((resolve) => {
+  /** Send `head` as a raw HTTP request (no client normalizes it); resolves the whole reply. */
+  function raw(port: number, head: string) {
+    return new Promise<string>((resolve) => {
       let text = '';
-      const socket = netConnect(s.port, '127.0.0.1', () => {
-        socket.write(
-          `GET / HTTP/1.1\r\nHost: 127.0.0.1:${s.port}\r\nHost: evil.example\r\nConnection: close\r\n\r\n`,
-        );
-      });
+      const socket = netConnect(port, '127.0.0.1', () => socket.write(head));
       socket.on('data', (chunk) => {
         text += chunk.toString();
       });
       socket.on('end', () => resolve(text));
     });
+  }
+
+  it('refuses a request with two Host headers', async () => {
+    const s = await start();
+    const reply = await raw(
+      s.port,
+      `GET / HTTP/1.1\r\nHost: 127.0.0.1:${s.port}\r\nHost: evil.example\r\nConnection: close\r\n\r\n`,
+    );
     expect(reply).toStartWith('HTTP/1.1 403');
+  });
+
+  it('answers a target that is not a URL with 400, and bad percent-encoding with 404', async () => {
+    const s = await start();
+    const head = (target: string) =>
+      `GET ${target} HTTP/1.1\r\nHost: 127.0.0.1:${s.port}\r\nConnection: close\r\n\r\n`;
+    const absolute = await raw(s.port, head('http://'));
+    expect(absolute).toStartWith('HTTP/1.1 400');
+    expect(absolute).toContain('the request target is not a URL');
+    expect(absolute).toContain("default-src 'none'");
+    expect(await raw(s.port, head('/%E0%A4%A'))).toStartWith('HTTP/1.1 404');
+    expect(s.lines.filter((l) => l.includes('GET http://') || l.includes('%E0'))).toEqual([]);
   });
 
   it('refuses a POST from another origin or none, and accepts Sec-Fetch-Site same-origin', async () => {

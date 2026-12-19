@@ -60,6 +60,7 @@ type Visit = {
   res: ServerResponse;
   authority: Authority;
   path: string;
+  query: URLSearchParams;
   form: URLSearchParams;
   session: Session | undefined;
   cookieId: string | undefined;
@@ -280,7 +281,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
     '/': (r, session) => send(r.res, 200, statusPage(status(session, pending.waitingFor(session)))),
     '/consent': (r, session) => reply(r.res, pending.view(session)),
     '/remove': (r, session) => {
-      const label = new URL(r.req.url ?? '/', 'http://setup').searchParams.get('label') ?? '';
+      const label = r.query.get('label') ?? '';
       if (!isValidAccount(label)) {
         send(
           r.res,
@@ -300,7 +301,7 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       if (path === '/style.css') {
         send(res, 200, STYLE, { 'content-type': 'text/css; charset=utf-8' });
       } else if (path === CALLBACK_PATH) {
-        reply(res, pending.callback(new URL(req.url ?? '/', 'http://setup').searchParams));
+        reply(res, pending.callback(r.query));
       } else if (!view) {
         send(res, 404, messagePage('Not found', { text: 'There is no such page.', error: true }));
       } else if (session) {
@@ -358,6 +359,15 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       text(res, 405, 'Method not allowed\n', { allow: METHODS.join(', ') });
       return;
     }
+    // An absolute-form target reaches req.url verbatim, and one that does
+    // not parse ("GET http:// HTTP/1.1") is the client's error.
+    let target: URL;
+    try {
+      target = new URL(req.url ?? '/', 'http://setup');
+    } catch {
+      text(res, 400, 'Bad request: the request target is not a URL\n');
+      return;
+    }
     let form = new URLSearchParams();
     if (req.method === 'POST') {
       if (!sameOrigin(req, authority.origin)) {
@@ -385,7 +395,8 @@ export async function setup(options: SetupOptions): Promise<Setup> {
       req,
       res,
       authority,
-      path: new URL(req.url ?? '/', 'http://setup').pathname,
+      path: target.pathname,
+      query: target.searchParams,
       form,
       session: sessions.session(cookieId),
       cookieId,

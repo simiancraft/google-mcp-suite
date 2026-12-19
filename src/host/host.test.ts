@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { request as httpRequest, IncomingMessage } from 'node:http';
-import { Socket } from 'node:net';
+import { connect as netConnect, Socket } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
@@ -78,15 +78,16 @@ async function connect(url: string, opts?: { headers?: Record<string, string> })
 describe('route', () => {
   it('parses /<account>/<service>, decoding each segment', () => {
     expect(route('/personal/gmail')).toEqual({ account: 'personal', service: 'gmail' });
-    expect(route('/me%40x.com/drive?x=1')).toEqual({ account: 'me@x.com', service: 'drive' });
+    expect(route('/me%40x.com/drive')).toEqual({ account: 'me@x.com', service: 'drive' });
     expect(route('/personal/gmail/')).toEqual({ account: 'personal', service: 'gmail' });
   });
 
-  it('misses on any other depth, and on no URL at all', () => {
+  it('misses on any other depth, and on percent-encoding that is not UTF-8', () => {
     expect(route('/')).toBeNull();
     expect(route('/personal')).toBeNull();
     expect(route('/personal/gmail/extra')).toBeNull();
-    expect(route(undefined)).toBeNull();
+    expect(route('/%E0%A4%A/gmail')).toBeNull();
+    expect(route('/personal/%FF')).toBeNull();
   });
 });
 
@@ -276,6 +277,30 @@ describe('host', () => {
     const h = await start();
     const res = await fetch(`${h.url}/personal/echo`, { method: 'POST', headers, body: '{nope' });
     expect(res.status).toBe(400);
+  });
+
+  it('answers a target that is not a URL with 400, and bad percent-encoding with 404', async () => {
+    const lines: string[] = [];
+    const h = await start({ log: (l) => lines.push(l) });
+    const raw = (head: string) =>
+      new Promise<string>((resolve) => {
+        let text = '';
+        const socket = netConnect(h.port, '127.0.0.1', () => socket.write(head));
+        socket.on('data', (chunk) => {
+          text += chunk.toString();
+        });
+        socket.on('end', () => resolve(text));
+      });
+    const absolute = await raw(
+      `GET http:// HTTP/1.1\r\nHost: 127.0.0.1:${h.port}\r\nConnection: close\r\n\r\n`,
+    );
+    expect(absolute).toStartWith('HTTP/1.1 400');
+    expect(absolute).toContain('the request target is not a URL');
+    const encoded = await raw(
+      `POST /%E0%A4%A/echo HTTP/1.1\r\nHost: 127.0.0.1:${h.port}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}`,
+    );
+    expect(encoded).toStartWith('HTTP/1.1 404');
+    expect(lines.filter((l) => l.includes('request failed'))).toEqual([]);
   });
 
   it('answers 413 past the body limit', async () => {
