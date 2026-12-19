@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "tests",
+    "scope"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "server.json",
+    "src/slides/README.md",
+    "src/slides/COVERAGE.md",
+    "src/suite/counts.ts",
+    "src/host/cli.ts",
+    "src/suite/counts.test.ts",
+    "src/suite/install-links.test.ts",
+    "src/suite/registry-entry.test.ts"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "bash forced-edits.sh <scratch checkout at the head, after bun run build> dcb7e345d541a5cb33330ed7241b0fedd5db3d8b: each file outside the issue scope put back to its version on main, one at a time, against bun test src/suite src/host src/doctor and bun run typecheck",
+  "content_hash": "sha256:4e3565f0f9208cb0a515725bb5defc5f47ee9c229dbe1605d9286f82fb58c4b2"
+}

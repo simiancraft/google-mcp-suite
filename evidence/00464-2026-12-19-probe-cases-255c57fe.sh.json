@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "doctor",
+    "live",
+    "script"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "the script that produced probe-cases-255c57fe.log",
+  "content_hash": "sha256:f216f12cdaaabffbcf5c04df172396abb9bc5df6b507e1899b0338765f2e6bb6"
+}

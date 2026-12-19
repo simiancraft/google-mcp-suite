@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "bun install --frozen-lockfile, then bun run check (lint:fix, build, check:pack, typecheck, bun test --coverage, knip) at the head; bun 1.4.4 locally, the workflow pins 1.5.0",
+  "content_hash": "sha256:bfb46930de7afdc75323f8d1128fc3dc3025073c7c70abb342dd0386c59e1d01"
+}

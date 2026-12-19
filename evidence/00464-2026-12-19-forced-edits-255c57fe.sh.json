@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "tests",
+    "scope",
+    "script"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "server.json",
+    "src/slides/README.md",
+    "src/slides/COVERAGE.md",
+    "src/suite/counts.ts",
+    "src/host/cli.ts",
+    "src/suite/counts.test.ts",
+    "src/suite/install-links.test.ts",
+    "src/suite/registry-entry.test.ts"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "the script that produced forced-edits-255c57fe.log",
+  "content_hash": "sha256:5c371fe3689a6e626f42b67700ac033c3321aabd1150bad3a40d0545c858e9e7"
+}

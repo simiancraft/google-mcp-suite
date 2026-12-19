@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "package.json"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "the script that produced mutants-255c57fe.log",
+  "content_hash": "sha256:162f7c3638925ade71a1b94c8ec1cb724d56eeb274bbf0fce94d769fa73ef8a4"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "doctor",
+    "live",
+    "failure-paths",
+    "consent"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/doctor/diagnose.ts",
+    "src/auth/config.ts"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "bash probe-cases.sh <checkout at the head> <scratch> agents personal simiancraft orisan; read-only, narrowed access tokens, no token value printed; home path and addresses redacted",
+  "content_hash": "sha256:bab957bfc11126f89dc64b08e43fdfbee1488ccde3044e059d1fec7ee237432a"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "doctor",
+    "live",
+    "after"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/auth/config.ts"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "bun run doctor at the head against the four configured accounts (read-only probes); home path and addresses redacted",
+  "content_hash": "sha256:394568eac44e078894b5e4e538d7217581a68cca86cd6d4f6d622161767ca2c7"
+}

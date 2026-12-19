@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "bash ci-steps.sh: the steps of the check job in .github/workflows/ci.yml, in order (bun 1.4.4 locally; the workflow pins 1.5.0)",
+  "content_hash": "sha256:13762db26268add165b42104e1c4826f235dd0f84141af187f4c5ce5cbb1374c"
+}

@@ -1,0 +1,20 @@
+# commit: 255c57fe599f0adeb1d324ef3b9d9aa30772f964  date: 2026-12-19T23:52:46Z
+# $ npm pack --pack-destination <scratch>   (after bun run build; the tarball npm would publish)
+google-mcp-suite-2.4.0.tgz
+# tarball entries for the Slides bin target:
+-rwxr-xr-x package/dist/slides/index.js
+-rw-r--r-- package/dist/slides/service.js
+# bin map inside the tarball's package.json:
+{
+  "google-mcp-suite": "./dist/suite/index.js",
+  "google-mcp-gmail": "./dist/gmail/index.js",
+  "google-mcp-calendar": "./dist/calendar/index.js",
+  "google-mcp-sheets": "./dist/sheets/index.js",
+  "google-mcp-docs": "./dist/docs/index.js",
+  "google-mcp-drive": "./dist/drive/index.js",
+  "google-mcp-slides": "./dist/slides/index.js",
+  "google-mcp-doctor": "./dist/doctor/index.js",
+  "google-mcp-host": "./dist/host/index.js"
+}
+# first line of package/dist/slides/index.js:
+#!/usr/bin/env node

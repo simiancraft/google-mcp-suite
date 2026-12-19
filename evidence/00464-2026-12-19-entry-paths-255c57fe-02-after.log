@@ -1,0 +1,43 @@
+# checkout commit: 255c57fe599f0adeb1d324ef3b9d9aa30772f964
+# node: v22.22.1  date: 2026-12-19T23:52:22Z
+
+## package.json bin entries naming slides
+{"google-mcp-slides":"./dist/slides/index.js"}
+## dist/slides/index.js
+-rwxr-xr-x dist/slides/index.js
+#!/usr/bin/env node
+
+## stdio: GOOGLE_MCP_ACCOUNT=agents node dist/slides/index.js
+exit code: 0
+initialize -> serverInfo {"name":"slides","version":"2.4.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Slides (google-mcp-suite)","description":"Per-account Google Slides MCP server for presentations and pages."}, protocolVersion 2025-06-18
+tools/list -> 5 tools: read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation, create_presentation
+sha256 of the sorted tools/list result.tools: b742b501f7067d285705e7e9b03d9b42fcc15fa7e7b65279c6829f3ff4dcd998
+
+## stdio: GOOGLE_MCP_ACCOUNT=agents node dist/suite/index.js slides
+exit code: 0
+initialize -> serverInfo {"name":"slides","version":"2.4.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Slides (google-mcp-suite)","description":"Per-account Google Slides MCP server for presentations and pages."}, protocolVersion 2025-06-18
+tools/list -> 5 tools: read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation, create_presentation
+sha256 of the sorted tools/list result.tools: b742b501f7067d285705e7e9b03d9b42fcc15fa7e7b65279c6829f3ff4dcd998
+
+## HTTP host: node dist/host/index.js --port 44165 --account agents  (no bearer token configured, loopback only)
+POST /agents/slides initialize
+http status: HTTP/1.1 200 OK
+initialize -> serverInfo {"name":"slides","version":"2.4.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Slides (google-mcp-suite)","description":"Per-account Google Slides MCP server for presentations and pages."}, protocolVersion 2025-06-18
+POST notifications/initialized -> http 202
+POST tools/list -> http 200
+tools/list -> 5 tools: read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation, create_presentation
+sha256 of the sorted tools/list result.tools: b742b501f7067d285705e7e9b03d9b42fcc15fa7e7b65279c6829f3ff4dcd998
+control, POST /agents/gmail initialize -> http 200
+host stopped; listeners left on port 44165: 0
+host log:
+  google-mcp-host: listening on http://127.0.0.1:44165 (accounts: agents; services: gmail, calendar, drive, docs, sheets, slides; idle sessions reaped after 720 min)
+    http://127.0.0.1:44165/agents/gmail
+    http://127.0.0.1:44165/agents/calendar
+    http://127.0.0.1:44165/agents/drive
+    http://127.0.0.1:44165/agents/docs
+    http://127.0.0.1:44165/agents/sheets
+    http://127.0.0.1:44165/agents/slides
+  session 0336bd4b-b161-4c47-9408-aa181456ed38 opened on /agents/slides (1 live)
+  session 2140243b-8362-4720-a2bf-e8bcdfc19d8b opened on /agents/gmail (2 live)
+  session 0336bd4b-b161-4c47-9408-aa181456ed38 closed on /agents/slides (1 live)
+  session 2140243b-8362-4720-a2bf-e8bcdfc19d8b closed on /agents/gmail (0 live)

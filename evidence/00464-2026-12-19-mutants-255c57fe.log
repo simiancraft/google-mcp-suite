@@ -1,0 +1,98 @@
+# checkout commit: 255c57fe599f0adeb1d324ef3b9d9aa30772f964  date: 2026-12-19T23:53:46Z
+# $ bun test src/doctor/services.probe.test.ts src/doctor/services.test.ts src/suite src/host
+
+## baseline (no mutation)
+ 247 pass
+ 0 fail
+
+## mutant: probe asks for a different field mask
+    -    fields: 'title',
+    +    fields: 'presentationId',
+(fail) slides probe > returns the public sample presentation title, asking for the title alone
+ 246 pass
+ 1 fail
+
+## mutant: probe reads a different presentation id
+    -const SAMPLE_PRESENTATION_ID = '1EAYk18WDjIG-zp_0vLm3CsfQh_i8eXc67Jo2O9C6Vuc';
+    +const SAMPLE_PRESENTATION_ID = '1EAYk18WDjIG-zp_0vLm3CsfQh_i8eXc67Jo2O9C6VuX';
+(fail) slides probe > returns the public sample presentation title, asking for the title alone
+ 246 pass
+ 1 fail
+
+## mutant: probe swallows every failure as reachable (sentinel-style)
+    -  const res = await client.presentations.get({
+    -    presentationId: SAMPLE_PRESENTATION_ID,
+    -    fields: 'title',
+    -  });
+    -  return res.data.title ?? '(reachable)';
+    +  try {
+    +    const res = await client.presentations.get({
+    +      presentationId: SAMPLE_PRESENTATION_ID,
+    +      fields: 'title',
+    +    });
+    +    return res.data.title ?? '(reachable)';
+    +  } catch {
+    +    return '(reachable)';
+    +  }
+(fail) slides probe > rethrows a rejected token (401) and a disabled API or missing scope (403)
+(fail) slides probe > rethrows a 404: an unpublished sample is a failure, not proof of reach
+ 245 pass
+ 2 fail
+
+## mutant: doctor registry leaves slides planned
+    -    implemented: true,
+    -    probe: slidesProbe,
+    +    implemented: false,
+(fail) slides probe > returns the public sample presentation title, asking for the title alone
+(fail) slides probe > falls back to a reachable marker when the title is absent
+(fail) slides probe > rethrows a rejected token (401) and a disabled API or missing scope (403)
+(fail) slides probe > rethrows a 404: an unpublished sample is a failure, not proof of reach
+(fail) SERVICES registration > attributes the presentations scope to the implemented Slides API
+(fail) SERVICES registration > the implemented set matches the published bins
+ 241 pass
+ 6 fail
+
+## mutant: package.json drops the google-mcp-slides bin
+    -    "google-mcp-slides": "./dist/slides/index.js",
+(fail) SERVICES registration > the implemented set matches the published bins
+(fail) published bins > the dispatchable names mirror the published bins
+(fail) published bins > each dispatch target is that bin entry point, relative to dist/suite/
+ 244 pass
+ 3 fail
+
+## mutant: package.json points the bin at another file
+    -    "google-mcp-slides": "./dist/slides/index.js",
+    +    "google-mcp-slides": "./dist/slides/service.js",
+(fail) published bins > each dispatch target is that bin entry point, relative to dist/suite/
+ 246 pass
+ 1 fail
+
+## mutant: suite dispatch drops slides
+    -export const services = ['gmail', 'calendar', 'drive', 'docs', 'sheets', 'slides'] as const;
+    +export const services = ['gmail', 'calendar', 'drive', 'docs', 'sheets'] as const;
+(fail) services > serves exactly the services the suite dispatches
+(fail) operationCounts > counts every dispatchable service
+(fail) published bins > the dispatchable names mirror the published bins
+(fail) README install links > there is one pair of links per service and no others
+(fail) README install links > every VS Code link prompts under an input ID no other link uses
+(fail) server.json, the MCP registry entry > offers every dispatchable service as the one required positional argument
+ 236 pass
+ 6 fail
+
+## mutant: host registry drops slides
+    -  slides: factory(slides),
+(fail) services > serves exactly the services the suite dispatches
+(fail) dependency direction > limits host imports to service definitions, auth, lib, and the dispatch drift test
+ 245 pass
+ 2 fail
+
+## mutant: host registers a different definition under slides
+    -  slides: factory(slides),
+    +  slides: factory(sheets),
+ 247 pass
+ 0 fail
+survived the tests; the other gates on this mutant:
+    bun run typecheck -> exit 2
+    bun run lint -> exit 0
+
+# checkout clean after run: 0 changed files

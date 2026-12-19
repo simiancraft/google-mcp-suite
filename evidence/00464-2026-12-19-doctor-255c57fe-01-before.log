@@ -1,0 +1,29 @@
+# commit: dcb7e345d541a5cb33330ed7241b0fedd5db3d8b  date: 2026-12-19T23:52:34Z
+# $ bun run doctor check --no-probe   (offline: no live probes; shows how the registry classifies each service)
+$ bun run src/doctor/index.ts check --no-probe
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (4)
+  ✓ personal  21/21 scopes  6d 22h left
+  ✓ simiancraft  21/21 scopes  no fixed expiry
+  ✓ orisan  21/21 scopes  6d 22h left
+  ✓ agents  21/21 scopes  6d 22h left
+
+Services
+  gmail  implemented
+  drive  implemented
+  sheets  implemented
+  docs  implemented
+  · slides  planned
+  · photos  planned
+  · tasks  planned
+  calendar  implemented
+  · meet  planned
+  · chat  planned
+
+All set: client secret present, accounts fresh, services reachable.
+# exit code: 0

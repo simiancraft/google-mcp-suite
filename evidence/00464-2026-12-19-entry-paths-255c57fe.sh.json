@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "cli",
+    "over-the-wire",
+    "script"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "package.json",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "src/host/cli.ts",
+    "src/suite/counts.ts",
+    "server.json"
+  ],
+  "capture_commit": "255c57fe599f0adeb1d324ef3b9d9aa30772f964",
+  "capture_method": "the script that produced both entry-paths-255c57fe logs",
+  "content_hash": "sha256:63fb92a5f0712c1fb4ffb2dc312b433256fde075bef017b098609a4239803314"
+}

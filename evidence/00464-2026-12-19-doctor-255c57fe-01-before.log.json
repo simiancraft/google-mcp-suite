@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "doctor",
+    "before"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts"
+  ],
+  "capture_commit": "dcb7e345d541a5cb33330ed7241b0fedd5db3d8b",
+  "capture_method": "bun run doctor check --no-probe at main (dcb7e345); home path and addresses redacted",
+  "content_hash": "sha256:86d068a18667a2f2c75dfbb1efbd89f12607be2550167ee8a2fd49377f363bcf"
+}
