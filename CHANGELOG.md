@@ -1,3 +1,9 @@
+## [1.108.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.107.0...v1.108.0) (2026-12-19)
+
+### Features
+
+* **drive:** add watch_changes, watch_file, and stop_channel ([0a6d76d](https://github.com/simiancraft/google-mcp-suite/commit/0a6d76d1adf34fd4a5692c0da912e637f886c58f)), references [#40](https://github.com/simiancraft/google-mcp-suite/issues/40) [#421](https://github.com/simiancraft/google-mcp-suite/issues/421)
+
 ## [1.107.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.106.0...v1.107.0) (2026-12-19)
 
 ### Features

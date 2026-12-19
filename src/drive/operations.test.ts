@@ -15,7 +15,7 @@ describe('drive operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/drive/api/reference/rest/v3/',
-    counts: { tools: 13, methods: 35 },
+    counts: { tools: 13, methods: 38 },
     readOnly: [
       'download_file_content',
       'get_about',
@@ -47,9 +47,12 @@ describe('drive operations', () => {
       'delete_revision',
       'delete_shared_drive',
       'empty_trash',
+      'stop_channel',
       'trash_file',
       'update_permission',
       'upload_file_revision',
+      'watch_changes',
+      'watch_file',
     ],
     openWorld: [
       'add_comment_reply',
@@ -60,6 +63,8 @@ describe('drive operations', () => {
       'share_file',
       'update_permission',
       'upload_file_revision',
+      'watch_changes',
+      'watch_file',
     ],
     nonIdempotent: [
       'add_comment_reply',
@@ -74,6 +79,8 @@ describe('drive operations', () => {
       'share_file',
       'update_permission',
       'upload_file_revision',
+      'watch_changes',
+      'watch_file',
     ],
   });
 });
