@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/methods/registry.ts",
+    "src/suite/counts.test.ts",
+    "src/sheets/CAPABILITIES.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/sheets/README.md"
+  ],
+  "capture_commit": "1bbfcfbd6d3ca6adacf0ca5162f46e4a253333a9",
+  "capture_method": "in a clean detached checkout of the head: bun test src/sheets src/suite/counts.test.ts (full output); bun test <operation folder> --coverage (the rows for the operation folder); bun run capabilities followed by git status; git grep of the operation name at the base",
+  "content_hash": "sha256:f0be1a9bc23f9b08499b0d25404e1209e42ce3bfbba044328448d7a162713657"
+}

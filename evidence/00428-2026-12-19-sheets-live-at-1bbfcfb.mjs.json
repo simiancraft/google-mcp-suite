@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet_by_data_filter/handler.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/schema.ts",
+    "src/sheets/methods/get_spreadsheet_by_data_filter/index.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "1bbfcfbd6d3ca6adacf0ca5162f46e4a253333a9",
+  "capture_method": "evidence/00428-2026-12-19-sheets-live.mjs with the served-instructions check rewritten for the sentences the merged head serves; no other change",
+  "content_hash": "sha256:01499aa9ab6462c1a5b343d5e64de83cd4121515b74a4f899c5d6ecdc617c06a"
+}

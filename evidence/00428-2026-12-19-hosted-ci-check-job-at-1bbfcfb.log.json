@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "1bbfcfbd6d3ca6adacf0ca5162f46e4a253333a9",
+  "capture_method": "gh run view 50504923245 -R simiancraft/google-mcp-suite --job 155836241687 --log (the hosted pull_request run on this head, merged with base d99d7d462a074b9d78fb6e58dc4fde38d4eea928); terminal color codes and byte-order marks removed and a five-line header added",
+  "content_hash": "sha256:831d73d941d9f3e7817d701197edf250864e39df136ed36c8da58835efc847d0"
+}
