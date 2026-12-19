@@ -1,0 +1,49 @@
+# checkout commit: 7de21de1bf314a4f907f8015015ac18e64ced662
+# node: v22.22.1  date: 2026-12-19T23:37:55Z
+
+## package.json bin entries naming slides
+{}
+## dist/slides/index.js
+-rw-rw-r-- dist/slides/index.js
+#!/usr/bin/env node
+
+## stdio: GOOGLE_MCP_ACCOUNT=agents node dist/slides/index.js
+exit code: 0
+initialize -> serverInfo {"name":"slides","version":"2.3.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","title":"Google Slides (google-mcp-suite)","description":"Per-account Google Slides MCP server for presentations and pages."}, protocolVersion 2025-06-18
+tools/list -> 5 tools: read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation, create_presentation
+sha256 of the sorted tools/list result.tools: b742b501f7067d285705e7e9b03d9b42fcc15fa7e7b65279c6829f3ff4dcd998
+
+## stdio: GOOGLE_MCP_ACCOUNT=agents node dist/suite/index.js slides
+exit code: 1
+stderr:
+  Unknown service: "slides"
+  
+  google-mcp-suite: per-account Google MCP servers, one process per service
+  
+  Usage:
+    google-mcp-suite <service>    start a server on stdio (gmail, calendar, drive, docs, sheets)
+    google-mcp-suite host [...]   serve every service and account over Streamable HTTP (same as google-mcp-host)
+    google-mcp-suite doctor [...] provisioning + auth health (same as google-mcp-doctor)
+    google-mcp-suite help
+  
+  On stdio the account is chosen by the GOOGLE_MCP_ACCOUNT environment variable;
+  run one instance per service per account. Each server also ships as its own bin
+  (google-mcp-gmail, google-mcp-calendar, google-mcp-drive, google-mcp-docs, google-mcp-sheets). The host
+  serves them all from one process at http://127.0.0.1:8765/<account>/<service>.
+stdout: (empty)
+
+## HTTP host: node dist/host/index.js --port 44165 --account agents  (no bearer token configured, loopback only)
+POST /agents/slides initialize
+http status: HTTP/1.1 404 Not Found
+response body: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Not found: expected /<account>/<service>"},"id":null}
+control, POST /agents/gmail initialize -> http 200
+host stopped; listeners left on port 44165: 0
+host log:
+  google-mcp-host: listening on http://127.0.0.1:44165 (accounts: agents; services: gmail, calendar, drive, docs, sheets; idle sessions reaped after 720 min)
+    http://127.0.0.1:44165/agents/gmail
+    http://127.0.0.1:44165/agents/calendar
+    http://127.0.0.1:44165/agents/drive
+    http://127.0.0.1:44165/agents/docs
+    http://127.0.0.1:44165/agents/sheets
+  session 390c6f54-3899-4fb0-8e86-cdd15df5c8d6 opened on /agents/gmail (1 live)
+  session 390c6f54-3899-4fb0-8e86-cdd15df5c8d6 closed on /agents/gmail (0 live)

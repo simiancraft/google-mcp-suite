@@ -1,0 +1,363 @@
+# checkout commit: f0f8171d18a60b09e8780d6ef684944c64feb91e  date: 2026-12-19T23:39:36Z
+# account labels: agents personal simiancraft orisan  (failure cases on: agents)
+
+## case: rejected access token (auth failure)  [account: agents]
+token: a made-up access token string, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-rejected GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ agents  MISSING 21 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/presentations
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth agents
+
+Services
+  ✗ gmail  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  ✗ drive  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  ✗ sheets  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  ✗ docs  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  ✗ slides  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  agents → Request had invalid authentication credentials. Expected OAuth 2 access token, login cookie or other valid authentication credential. See https://developers.google.com/identity/sign-in/web/devconsole-project.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth agents
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: valid token carrying no scope Slides accepts (calendar only)  [account: agents]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/calendar
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-no-scope GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ agents  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/presentations
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth agents
+
+Services
+  ✗ gmail  agents → Request had insufficient authentication scopes.
+  ✗ drive  agents → Request had insufficient authentication scopes.
+  ✗ sheets  agents → Request had insufficient authentication scopes.
+  ✗ docs  agents → Request had insufficient authentication scopes.
+  ✗ slides  agents → Request had insufficient authentication scopes.
+  · photos  planned
+  · tasks  planned
+  ✓ calendar  agents → <address redacted>
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth agents
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: valid token carrying the drive scope alone, no presentations scope  [account: agents]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/drive
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-drive GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ agents  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/presentations
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth agents
+
+Services
+  ✗ gmail  agents → Request had insufficient authentication scopes.
+  ✓ drive  agents → <address redacted>
+  ✓ sheets  agents → Example Spreadsheet
+  ✓ docs  agents → (reachable)
+  ✓ slides  agents → Baby album
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  agents → Request had insufficient authentication scopes.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth agents
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: control: narrowing to a scope outside the stored grant (contacts.readonly)  [account: agents]
+token endpoint: http 400 invalid_scope: Bad Request
+
+## case: valid token carrying the presentations scope alone  [account: agents]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/presentations
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-slides-agents GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ agents  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth agents
+
+Services
+  ✗ gmail  agents → Request had insufficient authentication scopes.
+  ✗ drive  agents → Request had insufficient authentication scopes.
+  ✗ sheets  agents → Request had insufficient authentication scopes.
+  ✗ docs  agents → Request had insufficient authentication scopes.
+  ✓ slides  agents → Baby album
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  agents → Request had insufficient authentication scopes.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth agents
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: valid token carrying the presentations scope alone  [account: personal]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/presentations
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-slides-personal GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ personal  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth personal
+
+Services
+  ✗ gmail  personal → Request had insufficient authentication scopes.
+  ✗ drive  personal → Request had insufficient authentication scopes.
+  ✗ sheets  personal → Request had insufficient authentication scopes.
+  ✗ docs  personal → Request had insufficient authentication scopes.
+  ✓ slides  personal → Baby album
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  personal → Request had insufficient authentication scopes.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth personal
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: valid token carrying the presentations scope alone  [account: simiancraft]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/presentations
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-slides-simiancraft GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ simiancraft  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth simiancraft
+
+Services
+  ✗ gmail  simiancraft → Request had insufficient authentication scopes.
+  ✗ drive  simiancraft → Request had insufficient authentication scopes.
+  ✗ sheets  simiancraft → Request had insufficient authentication scopes.
+  ✗ docs  simiancraft → Request had insufficient authentication scopes.
+  ✓ slides  simiancraft → Baby album
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  simiancraft → Request had insufficient authentication scopes.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth simiancraft
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+## case: valid token carrying the presentations scope alone  [account: orisan]
+token endpoint: http 200; access token scope as Google returned it:
+    https://www.googleapis.com/auth/presentations
+token file: that access token, no refresh token
+$ GOOGLE_MCP_DIR=<scratch>/probe-case-slides-orisan GOOGLE_MCP_CLIENT_SECRET=~/.google-mcp/client_secret.json bun run src/doctor/index.ts check
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (1)
+  ✓ orisan  MISSING 20 scope(s)  no fixed expiry
+       missing: https://mail.google.com/
+       missing: https://www.googleapis.com/auth/gmail.settings.basic
+       missing: https://www.googleapis.com/auth/drive
+       missing: https://www.googleapis.com/auth/spreadsheets
+       missing: https://www.googleapis.com/auth/documents
+       missing: https://www.googleapis.com/auth/tasks
+       missing: https://www.googleapis.com/auth/photospicker.mediaitems.readonly
+       missing: https://www.googleapis.com/auth/calendar
+       missing: https://www.googleapis.com/auth/meetings.space.created
+       missing: https://www.googleapis.com/auth/meetings.space.readonly
+       missing: https://www.googleapis.com/auth/meetings.space.settings
+       missing: https://www.googleapis.com/auth/chat.spaces
+       missing: https://www.googleapis.com/auth/chat.delete
+       missing: https://www.googleapis.com/auth/chat.memberships
+       missing: https://www.googleapis.com/auth/chat.messages
+       missing: https://www.googleapis.com/auth/chat.customemojis
+       missing: https://www.googleapis.com/auth/chat.users.availability
+       missing: https://www.googleapis.com/auth/chat.users.sections
+       missing: https://www.googleapis.com/auth/chat.users.readstate
+       missing: https://www.googleapis.com/auth/chat.users.spacesettings
+       → re-auth to pick them up: google-mcp-doctor auth orisan
+
+Services
+  ✗ gmail  orisan → Request had insufficient authentication scopes.
+  ✗ drive  orisan → Request had insufficient authentication scopes.
+  ✗ sheets  orisan → Request had insufficient authentication scopes.
+  ✗ docs  orisan → Request had insufficient authentication scopes.
+  ✓ slides  orisan → Baby album
+  · photos  planned
+  · tasks  planned
+  ✗ calendar  orisan → Request had insufficient authentication scopes.
+  · meet  planned
+  · chat  planned
+
+Next: re-authorize for new scopes → google-mcp-doctor auth orisan
+If you are an AI agent, run the auth command yourself: it prints a consent URL, tries to open the person's browser, and waits for the callback, and the person only approves the consent screen (if no browser opens, give them the printed URL). Run auth commands one at a time, never in parallel; one command can authorize several accounts. Then rerun google-mcp-doctor.
+exit code: 0
+
+# throwaway token files left behind: 0

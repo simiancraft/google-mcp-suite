@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "src/doctor/services.probe.test.ts",
+    "src/doctor/services.test.ts",
+    "src/suite",
+    "src/host",
+    "package.json"
+  ],
+  "capture_commit": "f0f8171d18a60b09e8780d6ef684944c64feb91e",
+  "capture_method": "bash mutants.sh <scratch checkout at the head>: nine single-edit mutants against bun test src/doctor/services.probe.test.ts src/doctor/services.test.ts src/suite src/host",
+  "content_hash": "sha256:0e557800f1d7d9563e7ca29b94dae5c34b07795cab67072151166164f8713ed4"
+}

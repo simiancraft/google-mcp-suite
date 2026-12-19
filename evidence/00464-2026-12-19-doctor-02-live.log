@@ -1,0 +1,47 @@
+# commit: f0f8171d18a60b09e8780d6ef684944c64feb91e  date: 2026-12-19T23:38:09Z
+# $ bun run doctor
+$ bun run src/doctor/index.ts
+google-mcp doctor
+
+Provisioning
+  [✓] OAuth client secret  ~/.google-mcp/client_secret.json
+  [✓] Scope registry  21 scopes across 10 services
+
+Accounts (4)
+  ✓ personal  21/21 scopes  6d 22h left
+  ✓ simiancraft  21/21 scopes  no fixed expiry
+  ✓ orisan  21/21 scopes  6d 22h left
+  ✓ agents  21/21 scopes  6d 22h left
+
+Services
+  ✓ gmail  personal → <address redacted>
+  ✓ gmail  simiancraft → <address redacted>
+  ✓ gmail  orisan → <address redacted>
+  ✓ gmail  agents → <address redacted>
+  ✓ drive  personal → <address redacted>
+  ✓ drive  simiancraft → <address redacted>
+  ✓ drive  orisan → <address redacted>
+  ✓ drive  agents → <address redacted>
+  ✓ sheets  personal → Example Spreadsheet
+  ✓ sheets  simiancraft → Example Spreadsheet
+  ✓ sheets  orisan → Example Spreadsheet
+  ✓ sheets  agents → Example Spreadsheet
+  ✓ docs  personal → (reachable)
+  ✓ docs  simiancraft → (reachable)
+  ✓ docs  orisan → (reachable)
+  ✓ docs  agents → (reachable)
+  ✓ slides  personal → Baby album
+  ✓ slides  simiancraft → Baby album
+  ✓ slides  orisan → Baby album
+  ✓ slides  agents → Baby album
+  · photos  planned
+  · tasks  planned
+  ✓ calendar  personal → <address redacted>
+  ✓ calendar  simiancraft → <address redacted>
+  ✓ calendar  orisan → <address redacted>
+  ✓ calendar  agents → <address redacted>
+  · meet  planned
+  · chat  planned
+
+All set: client secret present, accounts fresh, services reachable.
+# exit code: 0

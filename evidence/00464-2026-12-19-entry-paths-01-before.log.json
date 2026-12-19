@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "cli",
+    "over-the-wire",
+    "before"
+  ],
+  "covered_paths": [
+    "src/doctor/services.ts",
+    "package.json",
+    "src/suite/dispatch.ts",
+    "src/host/services.ts",
+    "src/host/cli.ts",
+    "src/suite/counts.ts",
+    "server.json"
+  ],
+  "capture_commit": "7de21de1bf314a4f907f8015015ac18e64ced662",
+  "capture_method": "bash entry-paths.sh <checkout at the parent commit> agents 44165, after bun run build",
+  "content_hash": "sha256:83e45cc4a38a37b98eb65949b2adf71d04b035bc63aacb5dd10e2d90ef96347d"
+}

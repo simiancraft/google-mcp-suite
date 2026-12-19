@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "packaging"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src/slides/index.ts",
+    "src/suite/mark-bins.ts"
+  ],
+  "capture_commit": "f0f8171d18a60b09e8780d6ef684944c64feb91e",
+  "capture_method": "npm pack after bun run build at the head, then tar listing and the tarball package.json bin map",
+  "content_hash": "sha256:2d8636ef017ef4b062a9607d7bb3ba88c2ed476c1f5fbef49cd27de2fefa0ea1"
+}
