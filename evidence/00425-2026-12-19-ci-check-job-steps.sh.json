@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "the script that produced 00425-2026-12-19-ci-check-job-steps-bd93c69.txt",
+  "content_hash": "sha256:04ed7206d406c3f4f8fc1b6af1e9fd4015a02f25e746fd7f538787fb722985df"
+}

@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "gate",
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/lib/content.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/CAPABILITIES.md"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "bash 00425-2026-12-19-ci-check-job-steps.sh <clean detached checkout of the head>; bun 1.4.4 (CI pins 1.4.5), node v22.22.1",
+  "content_hash": "sha256:ffb02f8537dac0ca3910e0cdc9889f75c23636d663685a857c5818d76f2858e3"
+}

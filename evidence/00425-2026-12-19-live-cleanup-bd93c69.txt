@@ -1,0 +1,34 @@
+# cleanup of an interrupted issue 425 live pass, 2026-12-19T15:51:28.940Z
+account: the dedicated agent test account (label "agents")
+> get_file_metadata {"fileId":"1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13"}
+< ok: {"id":"1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13","title":"issue-425-blob.bin","mimeType":"application/octet-stream","fileSize":"26214401"}
+> delete_file {"fileId":"1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13"}
+< ok: {"fileId":"1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13"}
+  PASS  delete_file 1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13 (issue-425-blob.bin)
+> get_file_metadata {"fileId":"1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM"}
+< ok: {"id":"1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM","title":"issue-425-doc","mimeType":"application/vnd.google-apps.document","fileSize":"1024"}
+> delete_file {"fileId":"1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM"}
+< ok: {"fileId":"1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM"}
+  PASS  delete_file 1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM (issue-425-doc)
+> get_file_metadata {"fileId":"1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-"}
+< ok: {"id":"1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-","title":"issue-425-live-2026-12-19T15:50:52.287Z","mimeType":"application/vnd.google-apps.folder"}
+> delete_file {"fileId":"1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-"}
+< ok: {"fileId":"1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-"}
+  PASS  delete_file 1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge- (issue-425-live-2026-12-19T15:50:52.287Z)
+> get_file_metadata {"fileId":"1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13"}
+< isError: Error: File not found: 1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13.
+  PASS  1CDFe7Wh75GEQHbm4WUqCimUEgTZGAy13 is not found
+> get_file_metadata {"fileId":"1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM"}
+< isError: Error: File not found: 1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM.
+  PASS  1MlJr2xA2BSiBZFtnfM2bEDDoU4mcuSYkm_zBfdxSGPM is not found
+> get_file_metadata {"fileId":"1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-"}
+< isError: Error: File not found: 1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge-.
+  PASS  1pbVTDPeJ1_6LEhjOa1fqVftxxPgS4Ge- is not found
+> search_files {"query":"title contains 'issue-425'"}
+< ok: {"files":[]}
+  PASS  no file matches title contains 'issue-425'  (0 found)
+> search_files {"query":"title contains 'issue-425' and trashed = true"}
+< ok: {"files":[]}
+  PASS  no file matches title contains 'issue-425' and trashed = true  (0 found)
+
+## verdict PASS

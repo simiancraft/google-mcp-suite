@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/lib/file.ts"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "second run of the same driver before one fix to the driver itself: its only failed check is the open-descriptor check matching the server's own stderr log, whose path shared the work directory's prefix; fixtures were deleted by the run",
+  "content_hash": "sha256:640125091b164b036508773a1993d01a7af338b77cbd78df5e32c28ddbe3d5dc"
+}

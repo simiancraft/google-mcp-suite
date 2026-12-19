@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "the script that produced 00425-2026-12-19-live-cleanup-bd93c69.txt",
+  "content_hash": "sha256:3da53d44a58d4c94f3e48e7d31c3157a22b769f917242df5d74574574cec124e"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "python3 00425-2026-12-19-mutation-probe.py <scratch checkout of the head>; 28 single-edit mutants, each run against the tests the change owns",
+  "content_hash": "sha256:4cae315534ae3fde35085e170ff2785772de75ac9183463f0dd6badce9514df7"
+}

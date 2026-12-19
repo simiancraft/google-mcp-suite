@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/host/host.ts"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "the script that produced 00425-2026-12-19-inline-cap-probe-bd93c69.txt",
+  "content_hash": "sha256:4fcf5a57cd75174dc737dceb5f9fe90f37b963602785e796cb305f85871ca81d"
+}

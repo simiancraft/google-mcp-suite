@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "node 00425-2026-12-19-live-cleanup.mjs <checkout> <the three fixture IDs run 1 left>; deletes them and reads each back as not found",
+  "content_hash": "sha256:dc124b4969906e4ae18cf737ffdb800dedcfea484dcf8ff3475e5a8f81026da6"
+}

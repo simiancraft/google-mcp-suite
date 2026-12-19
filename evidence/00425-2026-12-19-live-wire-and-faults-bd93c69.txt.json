@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "after bun run build at the head: node 00425-2026-12-19-live-wire-and-faults.mjs <checkout> <workdir>; the built handler against real Drive with a tap on the account's request transport; the first tapped request (POST uploadType=multipart) is the pass creating its own fixture; 44 checks, all passed",
+  "content_hash": "sha256:cb00fa3ae21dc5307b1d24f5dfe95ad8e87e85fafa9a5d18bd7b3af944591e94"
+}

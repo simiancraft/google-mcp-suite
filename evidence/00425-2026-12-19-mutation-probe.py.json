@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "bd93c69425dde0821f08062113249a2a26454bd8",
+  "capture_method": "the script that produced 00425-2026-12-19-mutation-probe-bd93c69.txt",
+  "content_hash": "sha256:0b436bdc79da12d2f3dd494ffdabe85282762b06f3fbf8840ca50e76cbea06cc"
+}
