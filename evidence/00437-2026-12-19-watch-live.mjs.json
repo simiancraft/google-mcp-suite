@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Driver that produced 00437-2026-12-19-watch-live-0a6d76d.txt",
+  "content_hash": "sha256:565b80fc8186d342e7cb1b5f423c96f38c0eb3800023f2c580d613522102e3da"
+}

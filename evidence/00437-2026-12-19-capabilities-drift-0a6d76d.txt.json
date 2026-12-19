@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/CAPABILITIES.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/capabilities.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "bun run capabilities in the clean checkout, then git status --porcelain; greps of CAPABILITIES.md and COVERAGE.md",
+  "content_hash": "sha256:76deeb65b177dfc008aec5ddb6c10827765b8059cffcf55c904cc0d17cb8acec"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Webhook receiver used by both live runs: logs each request's X-Goog-* headers as one JSON line and answers 200 on the hook path",
+  "content_hash": "sha256:1b7efa731f184594a15d98a34ab02137747098819c9c21d3eddbdd2e9c98b27c"
+}

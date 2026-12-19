@@ -1,0 +1,76 @@
+commit: 0a6d76d1adf34fd4a5692c0da912e637f886c58f
+date: 2026-12-19T12:31:26Z
+(run with a minimal environment so bun prints one line per test)
+
+$ bun test src/drive/methods/watch_changes src/drive/methods/watch_file src/drive/methods/stop_channel src/drive/operations.test.ts src/suite/counts.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.04ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.08ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.69ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.15ms]
+(pass) drive operations > cites the matching reference page on every operation [0.07ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) drive operations > marks exactly the read-only operations [0.08ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.24ms]
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.04ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.19ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.03ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.05ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/drive/methods/stop_channel/handler.test.ts:
+(pass) stop_channel > sends the channel id and resource id as the body and confirms them on an empty response [2.18ms]
+(pass) stop_channel > requires both identifiers, non-empty [0.13ms]
+
+src/drive/methods/watch_changes/handler.test.ts:
+(pass) watch_changes > sends the webhook channel as the body, apart from the page token and feed filters [1.06ms]
+(pass) watch_changes > watches the user's feed with only the page token and the required channel fields [0.11ms]
+(pass) watch_changes > keeps the caller channel ID when the response omits its identifiers [0.05ms]
+(pass) watch_changes > rejects an address that is not an HTTPS URL [0.44ms]
+(pass) watch_changes > requires a page token, a channel ID, and an address, within the documented limits [0.23ms]
+(pass) watch_changes > takes the expiration as a Unix millisecond timestamp in digits [0.15ms]
+
+src/drive/methods/watch_file/handler.test.ts:
+(pass) watch_file > sends the webhook channel as the body, apart from the file ID [0.44ms]
+(pass) watch_file > watches a file with only the required channel fields [0.09ms]
+(pass) watch_file > keeps the caller channel ID when the response omits its identifiers [0.04ms]
+(pass) watch_file > rejects an address that is not an HTTPS URL [0.10ms]
+(pass) watch_file > requires a file ID, a channel ID, and an address, within the documented limits [0.14ms]
+
+ 32 pass
+ 0 fail
+ 680 expect() calls
+Ran 32 tests across 5 files. [133.00ms]
+[exit 0]
+
+$ bun test src/drive
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.12ms]
+
+ 200 pass
+ 0 fail
+ 1135 expect() calls
+Ran 200 tests across 61 files. [280.00ms]
+[exit 0]
+
+new-file line coverage, lines hit / lines found, from coverage/lcov.info (written by the CI test command):
+  src/drive/entities/Channel.ts 54/54
+  src/drive/lib/channel.ts 17/17
+  src/drive/methods/stop_channel/handler.ts 7/7
+  src/drive/methods/stop_channel/index.ts 16/16
+  src/drive/methods/stop_channel/schema.ts 21/21
+  src/drive/methods/watch_changes/handler.ts 17/17
+  src/drive/methods/watch_changes/index.ts 16/16
+  src/drive/methods/watch_changes/schema.ts 31/31
+  src/drive/methods/watch_file/handler.ts 10/10
+  src/drive/methods/watch_file/index.ts 16/16
+  src/drive/methods/watch_file/schema.ts 9/9

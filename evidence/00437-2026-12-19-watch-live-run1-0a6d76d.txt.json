@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Built dist/drive/index.js (bun run build in a clean checkout of the capture commit) driven over stdio as an MCP client, bound to the dedicated test account; notifications received by the stored receiver script on 127.0.0.1:44421 behind a throwaway HTTPS tunnel (cloudflared quick tunnel); driver 00437-2026-12-19-watch-live-run1.mjs; run 1 of 2",
+  "content_hash": "sha256:8f9079426134848349ce3c50efc8066e990764aad2d52d91dccc10c3c77680ec"
+}

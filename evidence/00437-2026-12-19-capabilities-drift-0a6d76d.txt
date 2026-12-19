@@ -1,0 +1,27 @@
+commit: 0a6d76d1adf34fd4a5692c0da912e637f886c58f
+date: 2026-12-19T12:31:38Z
+
+$ bun run capabilities
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (8 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (51 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+
+$ git status --porcelain --untracked-files=no | wc -l
+0
+
+$ grep -c "watch_changes\|watch_file\|stop_channel" src/drive/CAPABILITIES.md
+3
+
+$ grep -n "#40\|channels.stop\|operations.get" src/drive/COVERAGE.md
+181:stores no page token, runs no poller, and hosts no notification receiver (#40);
+212:behind it, on the ruling in issue #40 (the suite does not host a receiver,
+221:parameters; the result is the shared `Channel` entity. [`stop_channel`](https://developers.google.com/workspace/drive/api/reference/rest/v3/channels/stop)
+331:  beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
+357:- `operations.get`: rides with #38.

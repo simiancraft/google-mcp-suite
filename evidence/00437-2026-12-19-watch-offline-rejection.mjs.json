@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "validation"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Script that produced 00437-2026-12-19-watch-offline-rejection-0a6d76d.txt",
+  "content_hash": "sha256:491ba1a21aa883b93fef2a431975d2247ad95c4c82c8e61ec95667a05ef5ce37"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "bun test on the three new handler tests plus the Drive surface pins and the count tests, then bun test src/drive, in the same clean checkout; per-file line coverage read from the coverage/lcov.info the CI test command wrote",
+  "content_hash": "sha256:d9454caaa5bb7e687643664e180106e9a9c3f3f72a1cb264eed1c786c5a9c7bb"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "00437-2026-12-19-watch-leftovers-scan.mjs after both live runs, with the tunnel still up: get_file_metadata on both disposable file IDs and the receiver's last request from Google; read-only",
+  "content_hash": "sha256:bf3f591de8d2c8915ae33f59b8320c2690b6c66a08087dc803ec20afdec10a18"
+}

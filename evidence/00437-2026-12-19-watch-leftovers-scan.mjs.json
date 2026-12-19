@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Script that produced 00437-2026-12-19-watch-leftovers-scan-0a6d76d.txt",
+  "content_hash": "sha256:6919e229147136bca3f5388296ef18734f6366f24d097faa730410162c3524f7"
+}

@@ -1,0 +1,7 @@
+commit: 0a6d76d1adf34fd4a5692c0da912e637f886c58f
+date: 2026-12-19T12:42:25Z
+tunnel self-test (the public address still reaches the receiver): HTTP 200
+["2026-12-19T12:42:26.129Z","get_file_metadata","1RjIy7RgHHf9vk4miKM7ODOIeKweWBoKn","Error: File not found: 1RjIy7RgHHf9vk4miKM7ODOIeKweWBoKn."]
+["2026-12-19T12:42:26.248Z","get_file_metadata","15ou4AQArQQs9JyAyWOtSNqSMoKDn6Awu","Error: File not found: 15ou4AQArQQs9JyAyWOtSNqSMoKDn6Awu."]
+["2026-12-19T12:42:26.249Z","receiver",{"requestsFromGoogle":43,"lastAt":"2026-12-19T12:39:32.454Z","lastChannel":"881d9600-c078-437e-89c9-1514d4c134e7","lastState":"change","secondsSinceLast":174}]
+[exit 0]

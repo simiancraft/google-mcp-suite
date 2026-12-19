@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "00437-2026-12-19-descriptions-vs-reference.mjs: tools/list from the built server compared with Google's public Drive v3 discovery document (revision 20261215) and the text of the Drive push notifications guide; no Google account call",
+  "content_hash": "sha256:7a0bc383508e0fff5089e3ae0aa84dd91e2220a6aa4e8de0b0d77ce75b9f72f4"
+}

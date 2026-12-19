@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "validation"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "00437-2026-12-19-watch-offline-rejection.mjs against the built dist/drive/index.js inside docker run --network none node:26-trixie-slim with placeholder credentials",
+  "content_hash": "sha256:a8e1c77d99e907c7a21bbc72144ceab763c96e9252aafa6916babd0889c142b2"
+}

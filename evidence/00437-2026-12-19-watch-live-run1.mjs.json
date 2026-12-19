@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/watch_changes/",
+    "src/drive/methods/watch_file/",
+    "src/drive/methods/stop_channel/",
+    "src/drive/entities/Channel.ts",
+    "src/drive/lib/channel.ts"
+  ],
+  "capture_commit": "0a6d76d1adf34fd4a5692c0da912e637f886c58f",
+  "capture_method": "Driver that produced 00437-2026-12-19-watch-live-run1-0a6d76d.txt (the driver before the file control channel was added)",
+  "content_hash": "sha256:fd4a919e01480b40031a46c76a6737176da825c8478f708e2cb61d0d9ca9d37f"
+}

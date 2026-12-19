@@ -1,0 +1,81 @@
+commit: 0a6d76d1adf34fd4a5692c0da912e637f886c58f
+date: 2026-12-19T12:35:39Z
+discovery: https://www.googleapis.com/discovery/v1/apis/drive/v3/rest revision 20261215
+
+watch_changes  <-  changes.watch  (POST changes/watch; request Channel; response Channel)
+  source https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/watch -> HTTP 200
+  required inputs: served ["channelId","address","pageToken"]; discovery required parameters ["pageToken"]
+  input channelId  (Channel.id): begins with Google's sentence, then: ", chosen by the caller and unique within the Google Cloud project (maximum 64 characters). Google echoes it in the X-Goog-Channel-ID header of every notification. Use a new value for every channel, including one that replaces an expiring channel."
+  input address  (Channel.address): begins with Google's sentence, then: ": a public HTTPS URL of a receiver the caller operates, with a valid certificate that is not self-signed. This server does not receive or relay notifications."
+  input token  (Channel.token): begins with Google's sentence, then: ", in the X-Goog-Channel-Token header (maximum 256 characters). Use it to verify and route each POST. Do not put secrets such as OAuth tokens in it."
+  input expiration  (Channel.expiration): begins with Google's sentence, then: ". If unset, the channel expires 3600 seconds (one hour) after the request. The maximum is 86400 seconds (one day) ahead for a file watch and 604800 seconds (one week) ahead for a changes watch. Google applies the more restrictive value; the returned expiration is authoritative."
+  input pageToken  (parameter): DIFFERS
+      served: "A changes feed page token the caller holds; required. Use the 'startPageToken' from get_start_page_token or a saved 'newStartPageToken' from list_changes. This server stores no token."
+      google: "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method."
+  input driveId  (parameter): verbatim
+  input includeRemoved  (parameter): verbatim + added: "Defaults to true."
+  input restrictToMyDrive  (parameter): verbatim
+  discovery parameters not exposed as inputs: pageSize, teamDriveId (deprecated), includePermissionsForView, supportsTeamDrives (deprecated), includeLabels, spaces, includeCorpusRemovals, includeItemsFromAllDrives, supportsAllDrives, includeTeamDriveItems (deprecated)
+  Channel body fields not exposed as inputs: params, kind, resourceUri, resourceId, payload, type
+  output id  (Channel.id): verbatim
+  output resourceId  (Channel.resourceId): verbatim + added: "Required, with the channel id, to stop the channel."
+  output resourceUri  (Channel.resourceUri): verbatim
+  output token  (Channel.token): begins with Google's sentence, then: "."
+  output expiration  (Channel.expiration): begins with Google's sentence, then: ". Open a replacement channel before this time; channels are not renewed automatically."
+  served expiration input schema: {"type":"string","pattern":"^\\d+$"}; discovery Channel.expiration: type string, format int64
+
+watch_file  <-  files.watch  (POST files/{fileId}/watch; request Channel; response Channel)
+  source https://developers.google.com/workspace/drive/api/reference/rest/v3/files/watch -> HTTP 200
+  required inputs: served ["channelId","address","fileId"]; discovery required parameters ["fileId"]
+  input channelId  (Channel.id): begins with Google's sentence, then: ", chosen by the caller and unique within the Google Cloud project (maximum 64 characters). Google echoes it in the X-Goog-Channel-ID header of every notification. Use a new value for every channel, including one that replaces an expiring channel."
+  input address  (Channel.address): begins with Google's sentence, then: ": a public HTTPS URL of a receiver the caller operates, with a valid certificate that is not self-signed. This server does not receive or relay notifications."
+  input token  (Channel.token): begins with Google's sentence, then: ", in the X-Goog-Channel-Token header (maximum 256 characters). Use it to verify and route each POST. Do not put secrets such as OAuth tokens in it."
+  input expiration  (Channel.expiration): begins with Google's sentence, then: ". If unset, the channel expires 3600 seconds (one hour) after the request. The maximum is 86400 seconds (one day) ahead for a file watch and 604800 seconds (one week) ahead for a changes watch. Google applies the more restrictive value; the returned expiration is authoritative."
+  input fileId  (parameter): begins with Google's sentence, then: "to watch."
+  discovery parameters not exposed as inputs: supportsTeamDrives (deprecated), includeLabels, acknowledgeAbuse, includePermissionsForView, supportsAllDrives
+  Channel body fields not exposed as inputs: params, kind, resourceUri, resourceId, payload, type
+  output id  (Channel.id): verbatim
+  output resourceId  (Channel.resourceId): verbatim + added: "Required, with the channel id, to stop the channel."
+  output resourceUri  (Channel.resourceUri): verbatim
+  output token  (Channel.token): begins with Google's sentence, then: "."
+  output expiration  (Channel.expiration): begins with Google's sentence, then: ". Open a replacement channel before this time; channels are not renewed automatically."
+  served expiration input schema: {"type":"string","pattern":"^\\d+$"}; discovery Channel.expiration: type string, format int64
+
+stop_channel  <-  channels.stop  (POST channels/stop; request Channel; response none)
+  source https://developers.google.com/workspace/drive/api/reference/rest/v3/channels/stop -> HTTP 200
+  required inputs: served ["channelId","resourceId"]; discovery required parameters []
+  input channelId  (Channel.id): begins with Google's sentence, then: ": the id returned when the channel was opened."
+  input resourceId (Channel.resourceId): DIFFERS
+      served: "An opaque ID that identifies the resource being watched on this channel: the resourceId returned when the channel was opened."
+      google: "An opaque ID that identifies the resource being watched on this channel. Stable across different API versions."
+
+fields compared: 25; fields whose served text does not begin with Google's text: 2
+
+guide: https://developers.google.com/workspace/drive/api/guides/push (23864 characters of text)
+  default lifetime 3600 seconds: 1 match(es)
+      "...esource and 604800 seconds (1 week) for changes . If you don’t set the expiration property in your request, the expiration time defaults to 3600 seconds after the current time. For more details on the request, refer to the watch method for the files and changes methods in the API Reference...."
+  maximum 86400 seconds (files): 1 match(es)
+      "...) in every notification message that your application receives for this channel. Note: For Google Drive API, the maximum expiration time is 86400 seconds (1 day) after the current time for the files resource and 604800 seconds (1 week) for changes . If you don’t set the expiration property in..."
+  maximum 604800 seconds (changes): 1 match(es)
+      "...channel. Note: For Google Drive API, the maximum expiration time is 86400 seconds (1 day) after the current time for the files resource and 604800 seconds (1 week) for changes . If you don’t set the expiration property in your request, the expiration time defaults to 3600 seconds after the cur..."
+  channel id maximum length 64: 1 match(es)
+      "...his new notification channel within your project. We recommend using a universally unique identifier ( UUID ) or any similar unique string. Maximum length: 64 characters. The ID value you set is echoed back in the X-Goog-Channel-Id HTTP header of every notification message that you receive for this channel...."
+  token maximum length 256: 1 match(es)
+      "...n is not being spoofed&mdash;or to route the message to the right destination within your application based on the purpose of this channel. Maximum length: 256 characters. The token is included in the X-Goog-Channel-Token HTTP header in every notification message that your application receives for this channe..."
+  HTTPS required: 2 match(es)
+      "...s your application. To use push notifications, you must do two things: Set up your receiving URL or "webhook" callback receiver. This is an HTTPS server that handles the API notification messages that are triggered when a resource changes. Set up a ( notification channel ) for each resource..."
+      "...ion channel. This is your webhook callback URL, and it must use HTTPS. Note that the Google Drive API is able to send notifications to this HTTPS address only if there's a valid SSL certificate installed on your web server. Invalid certificates include: Self-signed certificates. Certificates..."
+  params.ttl: 0 match(es)
+  resource state on a changes channel: 5 match(es)
+      "...channel expires. X-Goog-Resource-ID: identifier-for-the-watched-resource X-Goog-Resource-URI: version-specific-URI-of-the-watched-resource X-Goog-Resource-State: sync X-Goog-Message-Number: 1 Sync messages always have an X-Goog-Message-Number HTTP header value of 1 . Each subsequent notification for this..."
+      "...013 01:13:52 GMT X-Goog-Resource-ID: ret08u3rv24htgh289g X-Goog-Resource-URI: https://www.googleapis.com/drive/v3/files/ret08u3rv24htgh289g X-Goog-Resource-State: add X-Goog-Message-Number: 10 Change notification message for files resources when a resource is updated (the request body is empty): POST http..."
+      "...013 01:13:52 GMT X-Goog-Resource-ID: ret08u3rv24htgh289g X-Goog-Resource-URI: https://www.googleapis.com/drive/v3/files/ret08u3rv24htgh289g X-Goog-Resource-State: update X-Goog-Changed: content,properties X-Goog-Message-Number: 11 Change notification message for changes resources (the request body is empty):..."
+  resource state table values: 1 match(es)
+      "...urce. This ID is stable across API versions. X-Goog-Resource-State The new resource state that triggered the notification. Possible values: sync , add , remove , update , trash , untrash , or change . X-Goog-Resource-URI An API-version-specific identifier for the watched resource. Sometimes present X-Goog-Changed Additional details abou..."
+  acknowledging status codes: 1 match(es)
+      "...ce-State: changed X-Goog-Message-Number: 23 Respond to notifications To indicate success, you can return any of the following status codes: 200 , 201 , 202 , 204 , or 102 . If your service uses Google's API client library and returns 500 , 502 , 503 , or 504 , the Google Drive API retries with exponential bac..."
+  no automatic renewal: 1 match(es)
+      "...) in every notification message your application receives for this channel in the X-Goog-Channel-Expiration HTTP header. Currently, there's no automatic way to renew a notification channel. When a channel is close to its expiration, you must replace it with a new one by calling the watch method. As alway..."
+  X-Goog-Changed values: 1 match(es)
+      "...rsion-specific identifier for the watched resource. Sometimes present X-Goog-Changed Additional details about the changes. Possible values: content , parents , children , or permissions . Not provided with sync messages. X-Goog-Channel-Expiration Date and time of notification channel expiration, expressed in human-readable..."
+[exit 0]
