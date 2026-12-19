@@ -20,6 +20,14 @@ export const instructions =
   'as pageToken with the same parameters. Save the final nextSyncToken as ' +
   'syncToken for the next read. With syncToken, omit updatedMin and leave ' +
   'showDeleted unset or true. If the token expires (HTTP 410), start a full read. ' +
+  'watch_events makes Google POST to a public HTTPS address that the caller ' +
+  'operates whenever events change; this server never receives or relays ' +
+  'those notifications. A notification has no body: match its ' +
+  'X-Goog-Channel-ID and X-Goog-Channel-Token headers to the channel, read ' +
+  'what changed with list_event_changes, and keep the sync token as your own ' +
+  'checkpoint. Channels expire and are not renewed, so open a replacement ' +
+  'with a new channelId before the returned expiration, and end a channel ' +
+  'with stop_channel using the returned id and resourceId. ' +
   'Event start and end take exactly one of date (all-day) or dateTime ' +
   '(timed). Recurring events require timeZone. Use import_event to save a ' +
   'private copy of a default-type event. Supply its original iCalUID, start, ' +

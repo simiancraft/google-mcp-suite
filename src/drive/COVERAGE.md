@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 47 operations across 13 Drive MCP tools and 34 REST methods.
+This server exposes 49 operations across 13 Drive MCP tools and 36 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -124,7 +124,7 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 34)
+## Methods: REST reference (`methods/`, 36)
 
 | Resource | Implemented |
 |----------|-------------|
@@ -134,6 +134,7 @@ its contracts through REST v3, which cannot do everything those backends do:
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
 | drives | `list_shared_drives`, `get_shared_drive`, `create_shared_drive`, `update_shared_drive`, `delete_shared_drive` ⚠️, `hide_shared_drive`, `unhide_shared_drive` |
+| changes | `get_start_page_token`, `list_changes` |
 | about | `get_about` |
 
 ⚠️ = destructive (`destructiveHint`), per the annotation rubric in
@@ -204,6 +205,32 @@ contacting Drive.
 - **Annotations.** A create under the rubric: additive, not idempotent, and
   closed-world, so the server never replays it after a credential refresh.
 
+### Changes feed
+
+The feed is pull-only and the caller holds every checkpoint. The server stores
+no page token, runs no poller, and hosts no notification receiver (#40).
+[`get_start_page_token`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/getStartPageToken)
+returns the token for the present moment. [`list_changes`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/list)
+requires a `pageToken` and returns one page of changes after it, oldest first.
+A page carries either `nextPageToken` (more pages remain) or
+`newStartPageToken` (the end of the list). Save the new checkpoint only after
+consuming the final page. Google documents that these page tokens do not
+expire.
+
+Each [Change](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes)
+projects `removed`, `fileId`, `time`, `driveId`, and `changeType`, plus `file`
+in the shared File shape (the method mask) or `drive` as a SharedDrive. A
+removal (deletion or loss of access) is an entry with `removed: true` and no
+`file` or `drive`. Drive includes removals unless `includeRemoved` is false.
+An unknown `changeType` is dropped. The deprecated `type`, `teamDriveId`, and
+`teamDrive` fields are not projected.
+
+Both methods accept `driveId` for one shared drive's feed. Three
+`changes.list` parameters are not exposed: `spaces` (its only other value,
+`appDataFolder`, needs the `drive.appdata` scope, which the suite does not
+request), and `includePermissionsForView` and `includeLabels` (the File
+projection carries neither permissions nor label info).
+
 ### Naming notes
 
 - `create_file_from_path` is `files.create`. The toolset's `create_file` owns
@@ -258,9 +285,8 @@ as follows.
   beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
   downloads for video and large blobs), and direct `files.export`. Resumable
   creates ship as `create_file_from_path`.
-- **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
-  `channels.stop`; a stdio server has no natural place to receive push
-  notifications.
+- **#40 watch channels**: `changes.watch`, `files.watch`, `channels.stop`; a
+  stdio server has no natural place to receive push notifications.
 
 ## Intentionally not exposed
 
