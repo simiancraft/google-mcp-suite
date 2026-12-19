@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "package.json",
+    "CHANGELOG.md",
+    "src/chat/",
+    "src/lib/"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "git log, git merge-base, and git diff --name-only at the head against origin/main, d1d7111, and c6e4591",
+  "content_hash": "sha256:167e6bbd799c8a408ab89e9a11f9c5deceee42cbf459ef19f31e169e8d125bb1"
+}

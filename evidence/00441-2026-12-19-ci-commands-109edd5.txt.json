@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "src/"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "script-ci-steps.sh run at the repository root: the six commands of the check job in .github/workflows/ci.yml, in order, with bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:1355a747baaddac0056683a423590c7a3f23f78dc664e7fdd7b3adb099c58e24"
+}

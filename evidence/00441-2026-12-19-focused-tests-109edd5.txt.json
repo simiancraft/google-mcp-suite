@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/entities/SpaceNotificationSetting.ts",
+    "src/chat/lib/notification.ts",
+    "src/chat/tools/get_notification_settings/",
+    "src/chat/tools/update_notification_settings/",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "bun test on the three new test files plus src/chat/operations.test.ts and src/chat/service.test.ts, then bun test src/chat; bun 1.4.4",
+  "content_hash": "sha256:9f473e040285ae4f859afe6b3c1eef7e45ecbb65cfdab00d72b574c6a0beea0d"
+}

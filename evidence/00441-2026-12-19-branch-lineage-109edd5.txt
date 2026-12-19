@@ -1,0 +1,70 @@
+head: 109edd524f4041ac7cab1050d71f6164170c767f
+
+$ git log --oneline --first-parent b253efa9c766bd6f4cecaff2f6d4677e8b666ee9..HEAD
+109edd5 Merge commit '063989513f94e5ad60020f074e5e1f69797d4239' into fix/chat-notification-settings-417
+d1d7111 Merge commit '523ef0bf7cc7b1b9b37b18740f322e9708d882e4' into fix/chat-notification-settings-417
+c6e4591 feat(chat): get and update space notification settings
+
+$ git merge-base HEAD origin/main
+063989513f94e5ad60020f074e5e1f69797d4239
+$ git rev-parse origin/main
+063989513f94e5ad60020f074e5e1f69797d4239
+
+$ git diff --name-only origin/main...HEAD   (what this branch changes against main)
+src/chat/CAPABILITIES.md
+src/chat/entities/SpaceNotificationSetting.ts
+src/chat/lib/notification.test.ts
+src/chat/lib/notification.ts
+src/chat/operations.test.ts
+src/chat/service.test.ts
+src/chat/tools/get_notification_settings/handler.test.ts
+src/chat/tools/get_notification_settings/handler.ts
+src/chat/tools/get_notification_settings/index.ts
+src/chat/tools/get_notification_settings/schema.ts
+src/chat/tools/registry.ts
+src/chat/tools/update_notification_settings/handler.test.ts
+src/chat/tools/update_notification_settings/handler.ts
+src/chat/tools/update_notification_settings/index.ts
+src/chat/tools/update_notification_settings/schema.ts
+
+$ git diff --name-only d1d7111b7c6345b4dcd3526cce69140f224fb078 HEAD   (what moved since d1d7111)
+CHANGELOG.md
+package.json
+
+$ git diff d1d7111b7c6345b4dcd3526cce69140f224fb078 HEAD -- package.json
+diff --git a/package.json b/package.json
+index db35552..119f05f 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "google-mcp-suite",
+-  "version": "1.110.0",
++  "version": "1.111.0",
+   "type": "module",
+   "description": "Google Workspace MCP servers for AI agents, one per service per account: Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets. Identity is bound to the running instance, so an agent (Claude, Cursor, or any MCP client) can never act on the wrong account; each server exposes Google's curated MCP toolset (where one exists) plus the broader REST surface.",
+   "keywords": [
+
+$ git diff --name-only c6e4591dd7eed1f54ca34244c49b732098613bf3 HEAD   (what moved since c6e4591)
+ADOPTING.md
+CHANGELOG.md
+README.md
+package.json
+src/auth/README.md
+src/auth/files.ts
+src/drive/CAPABILITIES.md
+src/drive/COVERAGE.md
+src/drive/README.md
+src/drive/entities/SavedFile.ts
+src/drive/instructions.ts
+src/drive/lib/save.test.ts
+src/drive/lib/save.ts
+src/drive/methods/export_file/handler.test.ts
+src/drive/methods/export_file/handler.ts
+src/drive/methods/export_file/index.ts
+src/drive/methods/export_file/schema.ts
+src/drive/methods/registry.ts
+src/drive/operations.test.ts
+
+$ git diff --stat c6e4591dd7eed1f54ca34244c49b732098613bf3 HEAD -- src/chat src/lib bun.lock bunfig.toml biome.jsonc tsconfig.json tsconfig.base.json tsconfig.build.json knip.json .github
+[exit 0] (empty output: none of those paths differ)

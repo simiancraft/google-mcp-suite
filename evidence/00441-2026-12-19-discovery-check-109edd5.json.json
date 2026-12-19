@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/lib/notification.ts",
+    "package.json"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "python3 script-discovery-check.py <repository root>: Chat v1 discovery document revision 20261215 fetched on 2026-12-19, and node_modules/@googleapis/chat 51.7.0 build/v1.d.ts",
+  "content_hash": "sha256:bc3318b0ddf56779fe0b35a59dd8e86193ea237b3b057ac54cf689aa5b6b2519"
+}

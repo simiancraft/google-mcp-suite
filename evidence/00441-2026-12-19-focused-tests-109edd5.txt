@@ -1,0 +1,71 @@
+head: 109edd524f4041ac7cab1050d71f6164170c767f
+bun: 1.4.4
+$ bun test src/chat/lib/notification.test.ts src/chat/tools/get_notification_settings src/chat/tools/update_notification_settings src/chat/operations.test.ts src/chat/service.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/chat/operations.test.ts:
+(pass) chat operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) chat operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively) [4.52ms]
+(pass) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.07ms]
+(pass) chat operations > cites the matching reference page on every operation [0.03ms]
+(pass) chat operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) chat operations > marks exactly the read-only operations [0.05ms]
+(pass) chat operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) chat operations > marks exactly the destructive operations
+(pass) chat operations > marks exactly the open-world operations
+(pass) chat operations > CAPABILITIES.md is the current render of these registries [0.25ms]
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth [0.04ms]
+(pass) builds the Chat client from the bound account’s stored credentials [2.67ms]
+(pass) never replays a send after a credential refresh, and replays a reaction once [10.90ms]
+
+src/chat/lib/notification.test.ts:
+(pass) projectSpaceNotificationSetting > projects every frequency with every mute state and nothing else [0.36ms]
+(pass) projectSpaceNotificationSetting > keeps the one setting a partial response carries [0.04ms]
+(pass) projectSpaceNotificationSetting > drops missing, unspecified, and unknown values instead of guessing [0.04ms]
+(pass) projectSpaceNotificationSetting > never carries a thread field, even when the response is given one [0.01ms]
+(pass) spaceNotificationSettingName > names the calling user's own setting for the conversation [0.02ms]
+(pass) spaceNotificationSettingName > refuses a missing or malformed conversation [0.04ms]
+(pass) refuseThreadMode > passes when no thread input is supplied [0.03ms]
+(pass) refuseThreadMode > refuses any thread input, alone or together [0.02ms]
+(pass) spaceNotificationUpdate > masks and sends only the frequency [0.06ms]
+(pass) spaceNotificationUpdate > masks and sends only the mute state [0.02ms]
+(pass) spaceNotificationUpdate > masks and sends both settings together
+(pass) spaceNotificationUpdate > refuses an update that sets nothing [0.02ms]
+
+src/chat/tools/get_notification_settings/handler.test.ts:
+(pass) reads the calling user's own setting for the conversation and projects both settings [0.14ms]
+(pass) projects a partial response without inventing the missing setting or any thread field [0.14ms]
+(pass) refuses a thread lookup without falling back to the conversation [0.08ms]
+(pass) refuses a missing or malformed conversation before calling Google [0.04ms]
+(pass) accepts the hosted inputs and no others [0.17ms]
+(pass) propagates a rejection from Google [0.05ms]
+
+src/chat/tools/update_notification_settings/handler.test.ts:
+(pass) patches only the frequency and leaves the mute state out of the mask and the body [0.21ms]
+(pass) patches only the mute state and leaves the frequency out of the mask and the body [0.09ms]
+(pass) patches both settings together in one call [0.05ms]
+(pass) projects a partial response without inventing a setting or a thread field [0.04ms]
+(pass) refuses an update that sets nothing [0.05ms]
+(pass) refuses a thread follow write without changing anything [0.07ms]
+(pass) refuses conversation settings mixed with thread inputs without changing anything [0.05ms]
+(pass) refuses a missing or malformed conversation before calling Google [0.05ms]
+(pass) refuses the unspecified values and unknown keys at the schema [0.30ms]
+(pass) propagates a rejection from Google, such as FOR_YOU in a direct message, after one attempt [0.07ms]
+
+ 42 pass
+ 0 fail
+ 228 expect() calls
+Ran 42 tests across 5 files. [114.00ms]
+[exit 0]
+
+$ bun test src/chat
+(pass) propagates a rejection from Google, such as FOR_YOU in a direct message, after one attempt [0.09ms]
+
+ 163 pass
+ 0 fail
+ 655 expect() calls
+Ran 163 tests across 16 files. [137.00ms]
+[exit 0]

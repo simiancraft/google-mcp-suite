@@ -1,0 +1,353 @@
+{
+  "command": "bun test src/chat",
+  "mutants": 24,
+  "killed": 24,
+  "survived": 0,
+  "results": [
+    {
+      "mutant": "(none: the head as pushed)",
+      "exit": 0,
+      "pass_fail": [
+        163,
+        0
+      ],
+      "verdict": "baseline"
+    },
+    {
+      "mutant": "get falls back to the conversation when threadId is given",
+      "file": "src/chat/tools/get_notification_settings/handler.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuses a thread lookup without falling back to the conversation"
+      ]
+    },
+    {
+      "mutant": "update drops the mixed-modes refusal",
+      "file": "src/chat/tools/update_notification_settings/handler.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuses conversation settings mixed with thread inputs without changing anything"
+      ]
+    },
+    {
+      "mutant": "update drops the thread-mode refusal",
+      "file": "src/chat/tools/update_notification_settings/handler.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuses a thread follow write without changing anything"
+      ]
+    },
+    {
+      "mutant": "thread refusal ignores followState",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuseThreadMode > refuses any thread input, alone or together",
+        "refuses a thread follow write without changing anything"
+      ]
+    },
+    {
+      "mutant": "mask path for mute is the camelCase field name",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        159,
+        4
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches both settings together in one call",
+        "patches only the mute state and leaves the frequency out of the mask and the body",
+        "spaceNotificationUpdate > masks and sends both settings together",
+        "spaceNotificationUpdate > masks and sends only the mute state"
+      ]
+    },
+    {
+      "mutant": "mask path for frequency is the camelCase field name",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        159,
+        4
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches both settings together in one call",
+        "patches only the frequency and leaves the mute state out of the mask and the body",
+        "spaceNotificationUpdate > masks and sends both settings together",
+        "spaceNotificationUpdate > masks and sends only the frequency"
+      ]
+    },
+    {
+      "mutant": "mask paths joined with a space after the comma",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches both settings together in one call",
+        "spaceNotificationUpdate > masks and sends both settings together"
+      ]
+    },
+    {
+      "mutant": "patch body defaults the omitted mute setting",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches only the frequency and leaves the mute state out of the mask and the body",
+        "spaceNotificationUpdate > masks and sends only the frequency"
+      ]
+    },
+    {
+      "mutant": "patch body defaults the omitted frequency",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches only the mute state and leaves the frequency out of the mask and the body",
+        "spaceNotificationUpdate > masks and sends only the mute state"
+      ]
+    },
+    {
+      "mutant": "empty update is sent instead of refused",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuses an update that sets nothing",
+        "spaceNotificationUpdate > refuses an update that sets nothing"
+      ]
+    },
+    {
+      "mutant": "resource name targets another user alias",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        157,
+        6
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "patches both settings together in one call",
+        "patches only the frequency and leaves the mute state out of the mask and the body",
+        "patches only the mute state and leaves the frequency out of the mask and the body",
+        "projects a partial response without inventing the missing setting or any thread field",
+        "reads the calling user's own setting for the conversation and projects both settings",
+        "spaceNotificationSettingName > names the calling user's own setting for the conversation"
+      ]
+    },
+    {
+      "mutant": "resource name skips conversationId validation",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        160,
+        3
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "refuses a missing or malformed conversation before calling Google",
+        "spaceNotificationSettingName > refuses a missing or malformed conversation"
+      ]
+    },
+    {
+      "mutant": "projection passes the raw frequency through (unspecified and unknown leak)",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "projectSpaceNotificationSetting > drops missing, unspecified, and unknown values instead of guessing"
+      ]
+    },
+    {
+      "mutant": "projection passes the raw mute state through (unspecified and unknown leak)",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "projectSpaceNotificationSetting > drops missing, unspecified, and unknown values instead of guessing"
+      ]
+    },
+    {
+      "mutant": "projection copies thread fields from the response",
+      "file": "src/chat/lib/notification.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "projectSpaceNotificationSetting > never carries a thread field, even when the response is given one"
+      ]
+    },
+    {
+      "mutant": "get is not marked read-only",
+      "file": "src/chat/tools/get_notification_settings/index.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > marks exactly the read-only operations"
+      ]
+    },
+    {
+      "mutant": "get is marked open-world",
+      "file": "src/chat/tools/get_notification_settings/index.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > marks exactly the open-world operations"
+      ]
+    },
+    {
+      "mutant": "update is marked destructive",
+      "file": "src/chat/tools/update_notification_settings/index.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > CAPABILITIES.md is the current render of these registries",
+        "chat operations > marks exactly the destructive operations"
+      ]
+    },
+    {
+      "mutant": "update is marked non-idempotent",
+      "file": "src/chat/tools/update_notification_settings/index.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > marks exactly the non-idempotent operations"
+      ]
+    },
+    {
+      "mutant": "update is marked read-only",
+      "file": "src/chat/tools/update_notification_settings/index.ts",
+      "exit": 1,
+      "pass_fail": [
+        162,
+        1
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > marks exactly the read-only operations"
+      ]
+    },
+    {
+      "mutant": "update input exposes the unspecified frequency",
+      "file": "src/chat/entities/SpaceNotificationSetting.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "projectSpaceNotificationSetting > drops missing, unspecified, and unknown values instead of guessing",
+        "refuses the unspecified values and unknown keys at the schema"
+      ]
+    },
+    {
+      "mutant": "get input is not strict (unknown keys accepted)",
+      "file": "src/chat/tools/get_notification_settings/schema.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "accepts the hosted inputs and no others",
+        "chat operations > declares strict inputs on the wire (additionalProperties: false, recursively)"
+      ]
+    },
+    {
+      "mutant": "update input is not strict (unknown keys accepted)",
+      "file": "src/chat/tools/update_notification_settings/schema.ts",
+      "exit": 1,
+      "pass_fail": [
+        161,
+        2
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > declares strict inputs on the wire (additionalProperties: false, recursively)",
+        "refuses the unspecified values and unknown keys at the schema"
+      ]
+    },
+    {
+      "mutant": "get tool left out of the registry",
+      "file": "src/chat/tools/registry.ts",
+      "exit": 1,
+      "pass_fail": [
+        159,
+        4
+      ],
+      "verdict": "killed",
+      "failing_tests": [
+        "chat operations > CAPABILITIES.md is the current render of these registries",
+        "chat operations > exposes the full surface (pinned counts)",
+        "chat operations > marks exactly the read-only operations",
+        "registers Chat with shared OAuth"
+      ]
+    }
+  ]
+}

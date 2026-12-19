@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "package.json",
+    "bunfig.toml",
+    "biome.jsonc",
+    "knip.json",
+    "src/"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "bun run check at the repository root after bun install --frozen-lockfile (lint:fix, build, typecheck, bun test --coverage, knip), then git status --porcelain --untracked-files=no; bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:79cc43a069a43353bb8c54bed462340f230082fbcccfddb4331f56f1f53dfce8"
+}

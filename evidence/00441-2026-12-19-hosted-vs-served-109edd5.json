@@ -1,0 +1,202 @@
+{
+  "fetched": "2026-12-19",
+  "tools": {
+    "get_notification_settings": {
+      "page": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/get_notification_settings",
+      "title_on_page": "Tool: get_notification_settings",
+      "input_fields": {
+        "hosted": [
+          "conversationId",
+          "threadId"
+        ],
+        "served": [
+          "conversationId",
+          "threadId"
+        ],
+        "match": true
+      },
+      "input_required": {
+        "hosted": "every field Optional",
+        "served": []
+      },
+      "output_fields": {
+        "hosted": [
+          "notificationSetting",
+          "muteSetting",
+          "followState",
+          "threadId"
+        ],
+        "served": [
+          "notificationSetting",
+          "muteSetting",
+          "followState",
+          "threadId"
+        ],
+        "match": true
+      },
+      "enums": {
+        "notificationSetting": {
+          "hosted": [
+            "NOTIFICATION_SETTING_UNSPECIFIED",
+            "ALL",
+            "MAIN_CONVERSATIONS",
+            "FOR_YOU",
+            "OFF"
+          ],
+          "served": [
+            "ALL",
+            "MAIN_CONVERSATIONS",
+            "FOR_YOU",
+            "OFF"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        },
+        "muteSetting": {
+          "hosted": [
+            "MUTE_SETTING_UNSPECIFIED",
+            "UNMUTED",
+            "MUTED"
+          ],
+          "served": [
+            "UNMUTED",
+            "MUTED"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        },
+        "followState": {
+          "hosted": [
+            "FOLLOW_STATE_UNSPECIFIED",
+            "FOLLOWED",
+            "NOT_FOLLOWED"
+          ],
+          "served": [
+            "FOLLOWED",
+            "NOT_FOLLOWED"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        }
+      },
+      "hints": {
+        "hosted": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "served": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "match": true
+      },
+      "source_meta_is_page": true,
+      "hosted_scope": [
+        "https://www.googleapis.com/auth/chat.users.spacesettings"
+      ]
+    },
+    "update_notification_settings": {
+      "page": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/update_notification_settings",
+      "title_on_page": "Tool: update_notification_settings",
+      "input_fields": {
+        "hosted": [
+          "conversationId",
+          "notificationSetting",
+          "muteSetting",
+          "threadId",
+          "followState"
+        ],
+        "served": [
+          "conversationId",
+          "notificationSetting",
+          "muteSetting",
+          "threadId",
+          "followState"
+        ],
+        "match": true
+      },
+      "input_required": {
+        "hosted": "every field Optional",
+        "served": []
+      },
+      "output_fields": {
+        "hosted": [
+          "notificationSetting",
+          "muteSetting",
+          "followState",
+          "threadId"
+        ],
+        "served": [
+          "notificationSetting",
+          "muteSetting",
+          "followState",
+          "threadId"
+        ],
+        "match": true
+      },
+      "enums": {
+        "notificationSetting": {
+          "hosted": [
+            "NOTIFICATION_SETTING_UNSPECIFIED",
+            "ALL",
+            "MAIN_CONVERSATIONS",
+            "FOR_YOU",
+            "OFF"
+          ],
+          "served": [
+            "ALL",
+            "MAIN_CONVERSATIONS",
+            "FOR_YOU",
+            "OFF"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        },
+        "muteSetting": {
+          "hosted": [
+            "MUTE_SETTING_UNSPECIFIED",
+            "UNMUTED",
+            "MUTED"
+          ],
+          "served": [
+            "UNMUTED",
+            "MUTED"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        },
+        "followState": {
+          "hosted": [
+            "FOLLOW_STATE_UNSPECIFIED",
+            "FOLLOWED",
+            "NOT_FOLLOWED"
+          ],
+          "served": [
+            "FOLLOWED",
+            "NOT_FOLLOWED"
+          ],
+          "served_equals_hosted_minus_unspecified": true
+        }
+      },
+      "hints": {
+        "hosted": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "served": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "match": true
+      },
+      "source_meta_is_page": true,
+      "hosted_scope": [
+        "https://www.googleapis.com/auth/chat.users.spacesettings"
+      ]
+    }
+  },
+  "all_match": true
+}

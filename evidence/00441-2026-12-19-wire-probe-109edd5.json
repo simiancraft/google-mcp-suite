@@ -1,0 +1,383 @@
+{
+  "tools/list: total tools served by the chat definition": 11,
+  "tools/list: the two entries under proof": [
+    {
+      "name": "get_notification_settings",
+      "description": "Get the account's notification frequency and mute state for one conversation (a named space, group chat, or direct message). MUTED suppresses all notifications regardless of the frequency. Reading a thread's follow state by threadId is refused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "description": "Conversation resource name spaces/{space}. Required here.",
+            "type": "string"
+          },
+          "threadId": {
+            "description": "Thread resource name spaces/{space}/threads/{thread}, for that thread's follow state. Always refused here: this server cannot read thread follow state.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "notificationSetting": {
+            "description": "Notification frequency preference for the space. ALL notifies for all messages, MAIN_CONVERSATIONS for main conversations only, FOR_YOU for @mentions, @all, and followed threads, and OFF for none.",
+            "type": "string",
+            "enum": [
+              "ALL",
+              "MAIN_CONVERSATIONS",
+              "FOR_YOU",
+              "OFF"
+            ]
+          },
+          "muteSetting": {
+            "description": "Whether the space is muted. MUTED suppresses all notifications regardless of notificationSetting; UNMUTED delivers them according to notificationSetting.",
+            "type": "string",
+            "enum": [
+              "UNMUTED",
+              "MUTED"
+            ]
+          },
+          "followState": {
+            "description": "Follow state of a requested thread. Never returned here: this server cannot read or change thread follow state.",
+            "type": "string",
+            "enum": [
+              "FOLLOWED",
+              "NOT_FOLLOWED"
+            ]
+          },
+          "threadId": {
+            "description": "Resource name spaces/{space}/threads/{thread} of the thread whose follow state was read or updated. Never returned here: this server cannot read or change thread follow state.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/get_notification_settings"
+      }
+    },
+    {
+      "name": "update_notification_settings",
+      "description": "Change the account's notification frequency, mute state, or both for one conversation (a named space, group chat, or direct message); a setting left out keeps its value. MUTED suppresses all notifications regardless of the frequency. FOR_YOU is rejected in a 1:1 direct message. Following or unfollowing a thread (threadId with followState) is refused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "description": "Conversation resource name spaces/{space}. Required here.",
+            "type": "string"
+          },
+          "notificationSetting": {
+            "description": "Notification frequency preference for the space. ALL notifies for all messages, MAIN_CONVERSATIONS for main conversations only, FOR_YOU for mentions, @all, and followed threads, and OFF for none. Google rejects FOR_YOU in a 1:1 direct message, and its REST reference marks MAIN_CONVERSATIONS unavailable there too. Omit to leave the frequency unchanged.",
+            "type": "string",
+            "enum": [
+              "ALL",
+              "MAIN_CONVERSATIONS",
+              "FOR_YOU",
+              "OFF"
+            ]
+          },
+          "muteSetting": {
+            "description": "Mute status for the space. MUTED suppresses all notifications regardless of notificationSetting; UNMUTED delivers them according to notificationSetting. Omit to leave the mute state unchanged.",
+            "type": "string",
+            "enum": [
+              "UNMUTED",
+              "MUTED"
+            ]
+          },
+          "threadId": {
+            "description": "Thread resource name spaces/{space}/threads/{thread} whose follow state to set. Always refused here: this server cannot change thread follow state.",
+            "type": "string"
+          },
+          "followState": {
+            "description": "Follow state to set for the thread named by threadId. Always refused here, with threadId.",
+            "type": "string",
+            "enum": [
+              "FOLLOWED",
+              "NOT_FOLLOWED"
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "notificationSetting": {
+            "description": "Notification frequency preference for the space. ALL notifies for all messages, MAIN_CONVERSATIONS for main conversations only, FOR_YOU for @mentions, @all, and followed threads, and OFF for none.",
+            "type": "string",
+            "enum": [
+              "ALL",
+              "MAIN_CONVERSATIONS",
+              "FOR_YOU",
+              "OFF"
+            ]
+          },
+          "muteSetting": {
+            "description": "Whether the space is muted. MUTED suppresses all notifications regardless of notificationSetting; UNMUTED delivers them according to notificationSetting.",
+            "type": "string",
+            "enum": [
+              "UNMUTED",
+              "MUTED"
+            ]
+          },
+          "followState": {
+            "description": "Follow state of a requested thread. Never returned here: this server cannot read or change thread follow state.",
+            "type": "string",
+            "enum": [
+              "FOLLOWED",
+              "NOT_FOLLOWED"
+            ]
+          },
+          "threadId": {
+            "description": "Resource name spaces/{space}/threads/{thread} of the thread whose follow state was read or updated. Never returned here: this server cannot read or change thread follow state.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/update_notification_settings"
+      }
+    }
+  ],
+  "tools/call": [
+    {
+      "case": "get: space mode",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA"
+        }
+      },
+      "isError": false,
+      "structuredContent": {
+        "notificationSetting": "ALL",
+        "muteSetting": "UNMUTED"
+      },
+      "httpRequestsSent": [
+        {
+          "method": "GET",
+          "path": "/v1/users/me/spaces/AAAA/spaceNotificationSetting"
+        }
+      ]
+    },
+    {
+      "case": "get: thread mode (threadId alone)",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "threadId": "spaces/AAAA/threads/T1"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Thread follow state is not supported: the Chat REST API gives this server no way to read or change whether the account follows a thread, and the conversation's own notification settings are not a substitute. Nothing was read or changed; omit threadId and followState.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: thread mode (threadId with conversationId)",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "threadId": "spaces/AAAA/threads/T1"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Thread follow state is not supported: the Chat REST API gives this server no way to read or change whether the account follows a thread, and the conversation's own notification settings are not a substitute. Nothing was read or changed; omit threadId and followState.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: no conversationId",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {}
+      },
+      "isError": true,
+      "errorText": "Error: conversationId is required: the conversation resource name, spaces/{space}.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: malformed conversationId",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "AAAA"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: conversationId must be a conversation resource name, spaces/{space}.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: unknown input key",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Invalid arguments for get_notification_settings:\n✖ Unrecognized key: \"followState\"",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: frequency only",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "OFF"
+        }
+      },
+      "isError": false,
+      "structuredContent": {
+        "notificationSetting": "OFF",
+        "muteSetting": "UNMUTED"
+      },
+      "httpRequestsSent": [
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/AAAA/spaceNotificationSetting?updateMask=notification_setting",
+          "body": {
+            "notificationSetting": "OFF"
+          }
+        }
+      ]
+    },
+    {
+      "case": "update: mute only",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "muteSetting": "MUTED"
+        }
+      },
+      "isError": false,
+      "structuredContent": {
+        "notificationSetting": "OFF",
+        "muteSetting": "MUTED"
+      },
+      "httpRequestsSent": [
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/AAAA/spaceNotificationSetting?updateMask=mute_setting",
+          "body": {
+            "muteSetting": "MUTED"
+          }
+        }
+      ]
+    },
+    {
+      "case": "update: both settings",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "FOR_YOU",
+          "muteSetting": "UNMUTED"
+        }
+      },
+      "isError": false,
+      "structuredContent": {
+        "notificationSetting": "FOR_YOU",
+        "muteSetting": "UNMUTED"
+      },
+      "httpRequestsSent": [
+        {
+          "method": "PATCH",
+          "path": "/v1/users/me/spaces/AAAA/spaceNotificationSetting?updateMask=notification_setting%2Cmute_setting",
+          "body": {
+            "notificationSetting": "FOR_YOU",
+            "muteSetting": "UNMUTED"
+          }
+        }
+      ]
+    },
+    {
+      "case": "update: nothing to set",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Provide at least one of notificationSetting or muteSetting.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: thread mode (threadId with followState)",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "threadId": "spaces/AAAA/threads/T1",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Thread follow state is not supported: the Chat REST API gives this server no way to read or change whether the account follows a thread, and the conversation's own notification settings are not a substitute. Nothing was read or changed; omit threadId and followState.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: mixed modes",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "muteSetting": "MUTED",
+          "threadId": "spaces/AAAA/threads/T1",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Set notificationSetting and muteSetting for a conversation, or threadId and followState for a thread, never both. Nothing was changed.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: no conversationId",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "muteSetting": "MUTED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: conversationId is required: the conversation resource name, spaces/{space}.",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: unspecified enum value",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "NOTIFICATION_SETTING_UNSPECIFIED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Invalid arguments for update_notification_settings:\n✖ Invalid option: expected one of \"ALL\"|\"MAIN_CONVERSATIONS\"|\"FOR_YOU\"|\"OFF\"\n  → at notificationSetting",
+      "httpRequestsSent": []
+    }
+  ],
+  "http requests in total": 4
+}

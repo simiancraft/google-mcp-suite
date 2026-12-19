@@ -1,0 +1,80 @@
+{
+  "fetched": "2026-12-19",
+  "discovery": {
+    "url": "https://chat.googleapis.com/$discovery/rest?version=v1",
+    "revision": "20261215",
+    "method_count": 64,
+    "spaceNotificationSetting": {
+      "patch": {
+        "id": "chat.users.spaces.spaceNotificationSetting.patch",
+        "http": "PATCH",
+        "path": "v1/{+name}",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.users.spacesettings"
+        ],
+        "name_pattern": "^users/[^/]+/spaces/[^/]+/spaceNotificationSetting$",
+        "name_description": "Identifier. The resource name of the space notification setting. Format: `users/{user}/spaces/{space}/spaceNotificationSetting`.",
+        "updateMask_description": "Required. Supported field paths: - `notification_setting` - `mute_setting`"
+      },
+      "get": {
+        "id": "chat.users.spaces.spaceNotificationSetting.get",
+        "http": "GET",
+        "path": "v1/{+name}",
+        "scopes": [
+          "https://www.googleapis.com/auth/chat.users.spacesettings"
+        ],
+        "name_pattern": "^users/[^/]+/spaces/[^/]+/spaceNotificationSetting$",
+        "name_description": "Required. Format: users/{user}/spaces/{space}/spaceNotificationSetting - `users/me/spaces/{space}/spaceNotificationSetting`, OR - `users/user@example.com/spaces/{space}/spaceNotificationSetting`, OR - `users/123456789/spaces/{space}/spaceNotificationSetting`. Note: Only the caller's user id or email is allowed in the path."
+      }
+    },
+    "SpaceNotificationSetting_properties": [
+      "notificationSetting",
+      "name",
+      "muteSetting"
+    ],
+    "notificationSetting_enum": {
+      "NOTIFICATION_SETTING_UNSPECIFIED": "Reserved.",
+      "ALL": "Notifications are triggered by @mentions, followed threads, first message of new threads. All new threads are automatically followed, unless manually unfollowed by the user.",
+      "MAIN_CONVERSATIONS": "The notification is triggered by @mentions, followed threads, first message of new threads. Not available for 1:1 direct messages.",
+      "FOR_YOU": "The notification is triggered by @mentions, followed threads. Not available for 1:1 direct messages.",
+      "OFF": "Notification is off."
+    },
+    "muteSetting_enum": {
+      "MUTE_SETTING_UNSPECIFIED": "Reserved.",
+      "UNMUTED": "The user will receive notifications for the space based on the notification setting.",
+      "MUTED": "The user will not receive any notifications for the space, regardless of the notification setting."
+    },
+    "method_ids_mentioning_follow": [],
+    "schema_properties_mentioning_follow": [],
+    "users.spaces.threads_methods": [
+      "getThreadReadState",
+      "updateThreadReadState"
+    ],
+    "spaces.threads_methods_and_scopes": {
+      "patch": [
+        "https://www.googleapis.com/auth/chat.bot"
+      ],
+      "get": [
+        "https://www.googleapis.com/auth/chat.bot"
+      ],
+      "list": [
+        "https://www.googleapis.com/auth/chat.bot"
+      ]
+    },
+    "Thread_properties": [
+      "name",
+      "threadKey",
+      "threadMetadata"
+    ]
+  },
+  "installed_client": {
+    "package": "@googleapis/chat 51.7.0",
+    "has_Resource$Users$Spaces$Spacenotificationsetting": true,
+    "patch_params_fields": [
+      "name",
+      "updateMask",
+      "requestBody"
+    ],
+    "identifiers_containing_followState": []
+  }
+}

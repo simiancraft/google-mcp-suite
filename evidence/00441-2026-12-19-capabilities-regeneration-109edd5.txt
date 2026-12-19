@@ -1,0 +1,17 @@
+head: 109edd524f4041ac7cab1050d71f6164170c767f
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (11 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+$ git status --porcelain --untracked-files=no
+[exit 0] (empty output: no tracked file changed)
+$ git diff --exit-code
+[exit 0]

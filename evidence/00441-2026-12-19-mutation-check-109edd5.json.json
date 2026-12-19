@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/entities/SpaceNotificationSetting.ts",
+    "src/chat/lib/notification.ts",
+    "src/chat/tools/get_notification_settings/",
+    "src/chat/tools/update_notification_settings/",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "script-mutants.py against a throwaway checkout of the head with its own frozen install: 24 single-defect mutants, bun test src/chat after each",
+  "content_hash": "sha256:04271a8d324483d33e37ce32cfca0a6fbc7870cfe559d136eb08a06ec5a7d52d"
+}

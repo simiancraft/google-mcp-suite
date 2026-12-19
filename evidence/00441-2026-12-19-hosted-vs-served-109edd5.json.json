@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/tools/get_notification_settings/",
+    "src/chat/tools/update_notification_settings/",
+    "src/chat/entities/SpaceNotificationSetting.ts"
+  ],
+  "capture_commit": "109edd524f4041ac7cab1050d71f6164170c767f",
+  "capture_method": "python3 script-hosted-vs-served.py wire-probe-109edd5.json: fetches the two hosted reference pages on 2026-12-19 and compares fields, enums, hints, and source with the served tools/list entries; exits non-zero on a mismatch",
+  "content_hash": "sha256:527dfdd8b29ed0b5de964e7e925883ef0028d73bc7495cf0e65a750da832f275"
+}
