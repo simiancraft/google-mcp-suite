@@ -1,3 +1,13 @@
+## [1.99.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.98.0...v1.99.0) (2026-12-19)
+
+### Features
+
+* **gmail:** support inline attachments and web signatures in create_draft ([16a8457](https://github.com/simiancraft/google-mcp-suite/commit/16a84577824476b7c2da1ff7f33ce6f042266735))
+
+### Bug Fixes
+
+* **gmail:** reuse the shared attachment schema for create_draft ([9dc0320](https://github.com/simiancraft/google-mcp-suite/commit/9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e))
+
 ## [1.98.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.97.0...v1.98.0) (2026-12-19)
 
 ### Features
