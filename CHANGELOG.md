@@ -1,3 +1,56 @@
+## [1.104.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.103.0...v1.104.0) (2026-12-19)
+
+### Features
+
+* **slides:** add create_presentation from presentations.create ([0b3047f](https://github.com/simiancraft/google-mcp-suite/commit/0b3047fc2b0a1f68c0132815c5769c406969969d))
+
+## [1.103.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.102.0...v1.103.0) (2026-12-19)
+
+### Features
+
+* **slides:** add read_slide_page_thumbnail ([4c8bb32](https://github.com/simiancraft/google-mcp-suite/commit/4c8bb3210e933324312ed34aec9a48520f433225))
+
+## [1.102.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.101.0...v1.102.0) (2026-12-19)
+
+### Features
+
+* **chat:** add a person to a space ([e3fe4ed](https://github.com/simiancraft/google-mcp-suite/commit/e3fe4eddf43fcc22433581ab78d39488acfe056c))
+* **chat:** list space memberships ([24c7abc](https://github.com/simiancraft/google-mcp-suite/commit/24c7abc455c48f3aff3f996ccb8f104180e16a1f))
+* **chat:** remove a space member ([49bd492](https://github.com/simiancraft/google-mcp-suite/commit/49bd492df8fb6d87e3ad8ccb8c982214133b8362))
+* **chat:** update a space member's role ([1635649](https://github.com/simiancraft/google-mcp-suite/commit/1635649c96d513333fb06e37dbc159f17fdf7e91))
+
+## [1.101.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.100.0...v1.101.0) (2026-12-19)
+
+### Features
+
+* **slides:** add update_presentation batch tool ([90398d1](https://github.com/simiancraft/google-mcp-suite/commit/90398d1ed4841745c6cbc544e46c09c91cc5f30b))
+
+### Documentation
+
+* **slides:** explain the batchUpdate overlap in COVERAGE.md ([a0b4f41](https://github.com/simiancraft/google-mcp-suite/commit/a0b4f41664a2edbfb0cfe0e758ea9298231a2f55))
+
+## [1.100.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.99.0...v1.100.0) (2026-12-19)
+
+### Features
+
+* **chat:** add add_reaction ([166c6aa](https://github.com/simiancraft/google-mcp-suite/commit/166c6aa042bb1ff698ac6d08fd326b213df71e24))
+* **chat:** add send_message ([441b796](https://github.com/simiancraft/google-mcp-suite/commit/441b796a6d1050a3771439ae813a823d2f14c527))
+
+### Bug Fixes
+
+* **chat:** bound the send_message everyone-mention guard ([b7f14cb](https://github.com/simiancraft/google-mcp-suite/commit/b7f14cb79053fc5716bf834e02e90540941cbf37))
+* **chat:** bound the send_message mention guard on unclosed tags ([27abe72](https://github.com/simiancraft/google-mcp-suite/commit/27abe72549a0dd584f84aacf31cb8efbf27dd23f))
+
+## [1.99.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.98.0...v1.99.0) (2026-12-19)
+
+### Features
+
+* **gmail:** support inline attachments and web signatures in create_draft ([16a8457](https://github.com/simiancraft/google-mcp-suite/commit/16a84577824476b7c2da1ff7f33ce6f042266735))
+
+### Bug Fixes
+
+* **gmail:** reuse the shared attachment schema for create_draft ([9dc0320](https://github.com/simiancraft/google-mcp-suite/commit/9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e))
+
 ## [1.98.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.97.0...v1.98.0) (2026-12-19)
 
 ### Features

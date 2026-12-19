@@ -16,10 +16,10 @@ describe('slides operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/slides/api/reference/rest/v1/',
-    counts: { tools: 2, methods: 0 },
-    readOnly: ['read_presentation', 'read_slide_page'],
-    destructive: [],
-    openWorld: [],
-    nonIdempotent: [],
+    counts: { tools: 4, methods: 1 },
+    readOnly: ['read_presentation', 'read_slide_page', 'read_slide_page_thumbnail'],
+    destructive: ['update_presentation'],
+    openWorld: ['update_presentation'],
+    nonIdempotent: ['update_presentation', 'create_presentation'],
   });
 });

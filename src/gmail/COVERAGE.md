@@ -115,8 +115,9 @@ which leaves omitted fields unchanged. The
 delegated service accounts, and the patch page does not repeat that
 restriction; the suite applies the same primary-only input policy to the patch.
 Administrator policy can silently prevent primary display-name changes.
-Signatures apply to new mail composed in the Gmail web UI, not messages
-assembled by this server.
+Gmail applies signatures automatically in the web UI. For `create_draft`,
+`reply`, and `forward`, set `includeSignature: true` to append the configured
+web signature.
 
 Forwarding reads expose destinations and verification without enabling mail
 forwarding or sending email. All five methods have stub-client tests and were
@@ -272,8 +273,10 @@ policy exclusions.
 returns the draft ID and, when Gmail supplies the thread ID, that ID and a
 Gmail drafts link built from it. The suite still requires a primary recipient
 for compose consistency and threads replies without quoting the original
-body, so callers control the exact text. Attachment and signature input
-differences are tracked in #138.
+body, so callers control the exact text. It accepts base64 attachments and
+`includeSignature` alongside the suite's local file support.
+The suite keeps every `<img>` in `htmlBody`. Google's page says that with inline
+attachments, "Other images in htmlBody are removed."
 
 [list_drafts](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts)
 requests metadata by default and for the unspecified view. Only draft and
@@ -323,25 +326,30 @@ alternative only when `htmlBody` is also provided; here `body` alone becomes
 a `multipart/alternative` message whose HTML part (last, so most clients
 display it) renders the text as written: line breaks, indentation, runs of
 spaces, and tabs are kept, and only blank leading and trailing lines are
-dropped. A supplied `htmlBody` is used unchanged. Both text parts are sent
+dropped. A supplied `htmlBody` replaces the derived HTML. Both text parts are sent
 quoted-printable, so no body line approaches RFC 5322's 998-octet limit.
 `get_draft` reads the derived part back as `htmlBody`, so revising a draft
 means sending the new `body` without that `htmlBody`.
 
 The compose operations (`create_draft`, `update_draft`, `send_message`) accept
 an optional `attachments` array (`AttachmentFile`: `path`, `filename?`,
-`mimeType?`), a suite extension: Google's `create_draft` page documents the
-same key with a different shape (inline `Attachment` objects with base64
-`content`), while each entry here names a local file. The server reads each
-path and assembles the MIME message itself (issue #101); transcribing the
-page's inline entries and its `includeSignature` flag is issue #138.
+`mimeType?`), a suite extension. The server reads each local file (issue #101).
+`create_draft` also accepts base64 `Attachment` entries (`content`, `filename?`,
+`mimeType?`, and `inline?`) in the same array, with a combined decoded limit
+of 25 MiB across both forms. For inline images, set `inline: true` and
+use `src="cid:attN"` in `htmlBody`, counting all entries from zero. Other
+entries are downloads.
+With `includeSignature: true`, `create_draft` appends the sender's Gmail web
+signature to the supplied or derived HTML, leaving plain text unchanged.
+The default is false.
+
 Attachment paths, and `download_attachment`'s `savePath` (another suite
 extension, which writes the decoded bytes to a local file instead of returning
 them), never reach the suite's config directory, client secret, or token
 override; with `GOOGLE_MCP_FILES_DIR` set they must resolve inside that
 directory ([File paths](../auth/README.md#file-paths)).
-Attachments are delivered
-as downloads, not inline images. All compose calls upload `message/rfc822`
+
+All compose calls upload `message/rfc822`
 media alongside JSON metadata, without outer base64url encoding. The complete
 MIME-encoded message, including headers, bodies, and attachments, is capped at
 36,700,160 bytes (35 MiB). Attachment base64 encoding and line folding count
@@ -404,5 +412,3 @@ Tracked as issues, not missing by accident:
 
 - **Push notifications** (`users.watch` and `users.stop`, which start and
   stop mailbox change notifications to a Cloud Pub/Sub topic): issue #136.
-- **`create_draft` inline attachments and `includeSignature`** (documented on
-  Google's toolset page, not yet transcribed): issue #138.
