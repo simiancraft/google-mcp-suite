@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/host/host.ts"
+  ],
+  "capture_commit": "b8fc617bd584cc7650b944681d2cd376c5e4ab47",
+  "capture_method": "bun run build on the capture commit, then node 00425-2026-12-19-inline-cap-probe.mjs <checkout> 44425 (the script is unchanged from the earlier capture)",
+  "content_hash": "sha256:24579a35c98f5fc0e1f161826748ba8ce795ac761b9a34a4d02c007ec57c1e9e"
+}

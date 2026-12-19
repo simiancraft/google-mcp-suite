@@ -1,0 +1,68 @@
+# The prepublishOnly script as main now defines it, on a clean detached checkout of the head
+head: b8fc617bd584cc7650b944681d2cd376c5e4ab47
+bun: 1.4.4 (CI pins 1.4.5)   node: v22.22.1
+date: 2026-12-19T19:09:35Z
+the only change the base brought to this branch since the last capture (git diff 97c9500 b8fc617):
+diff --git a/package.json b/package.json
+index d8e3307..57c4362 100644
+--- a/package.json
++++ b/package.json
+@@ -78,7 +78,7 @@
+     "reauth": "bun run src/doctor/index.ts auth",
+     "check:knip": "knip",
+     "check": "bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip",
+-    "prepublishOnly": "bun run build"
++    "prepublishOnly": "bun run build && bun run typecheck && bun test"
+   },
+   "dependencies": {
+     "@googleapis/calendar": "^20.2.0",
+
+===== $ bun run prepublishOnly =====
+$ bun run build && bun run typecheck && bun test
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+[... the other test files' lines are omitted; this change's files, any failure, and the totals follow ...]
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB [0.01ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.06ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.06ms]
+(pass) assertWithinCap > names the operation that takes larger transfers [0.01ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.02ms]
+(pass) assertWithinCap > applies the limit it is given [0.02ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/drive/methods/update_file_from_path/handler.test.ts:
+(pass) update_file_from_path > replaces the file's content with one resumable session on its ID [0.88ms]
+(pass) update_file_from_path > sends the given MIME type, and the file ID as one path segment [0.46ms]
+(pass) update_file_from_path > sends a replacement over the inline cap in 8 MiB chunks, byte for byte [33.70ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file [0.23ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it [0.03ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive refuses the read [0.08ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink [0.94ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR [1.09ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory [0.31ms]
+(pass) update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR [0.53ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive does not start the session [0.38ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive ends the session [0.36ms]
+(pass) update_file_from_path > rejects malformed input before the handler runs [0.40ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.33ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.71ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [16.95ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [32.40ms]
+(pass) upload_file_revision > refuses Workspace files before writing [4.27ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.22ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.13ms]
+
+
+ 2477 pass
+ 0 fail
+ 28664 expect() calls
+Ran 2477 tests across 441 files. [4.57s]
+===== exit 0 =====
+
+tracked changes after: 0

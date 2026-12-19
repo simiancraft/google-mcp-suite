@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src"
+  ],
+  "capture_commit": "b8fc617bd584cc7650b944681d2cd376c5e4ab47",
+  "capture_method": "bun run prepublishOnly on a clean detached checkout of the capture commit, with the per-case lines of other test files filtered out (bun 1.4.4); the diff printed first is git diff 97c9500 b8fc617",
+  "content_hash": "sha256:9ee2456edc2bddcc6097857affb41e06153111714763e2c1e3e0fa1513ae653e"
+}
