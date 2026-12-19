@@ -1,0 +1,50 @@
+# head 711dcdf348846d8cb16745aa72dead2f907a232e
+
+$ bun test src/calendar
+
+ 281 pass
+ 0 fail
+ 916 expect() calls
+Ran 281 tests across 46 files. [170.00ms]
+exit: 0
+
+$ bun test src/calendar/tools/delete_event src/calendar/tools/respond_to_event src/calendar/tools/list_calendars
+bun test v1.4.4 (38afee6c8)
+ 19 pass
+ 0 fail
+ 44 expect() calls
+Ran 19 tests across 3 files. [29.00ms]
+exit: 0
+
+$ bun run capabilities && git status --porcelain -- '*.md'
+Wrote CAPABILITIES.md (34 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (45 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit: 0
+changed tracked files after regenerating: []
+
+# coverage of the changed source files, from the lcov file the CI test step wrote at head (LF = lines found, LH = lines hit)
+src/calendar/tools/delete_event/handler.ts LF=17 LH=17
+src/calendar/tools/delete_event/schema.ts LF=20 LH=20
+src/calendar/tools/list_calendars/handler.ts LF=19 LH=19
+src/calendar/tools/list_calendars/schema.ts LF=22 LH=22
+src/calendar/tools/respond_to_event/handler.ts LF=23 LH=23
+src/calendar/tools/respond_to_event/schema.ts LF=27 LH=27
+
+# base 69903481c6604c67ea4fdb499388a45d60767060, with only this change's three handler.test.ts files copied over the base source
+changed files in the base checkout: [ M src/calendar/tools/delete_event/handler.test.ts  M src/calendar/tools/list_calendars/handler.test.ts  M src/calendar/tools/respond_to_event/handler.test.ts ]
+$ bun test src/calendar/tools/delete_event src/calendar/tools/respond_to_event src/calendar/tools/list_calendars
+(fail) delete_event > sends no notifications for the unspecified notification level [0.59ms]
+(fail) list_calendars > declares only the four documented fields on each calendar [0.14ms]
+(fail) respond_to_event > sends no notifications for the unspecified notification level [0.29ms]
+ 16 pass
+ 3 fail
+Ran 19 tests across 3 files. [29.00ms]
+exit: 1
+base checkout restored: []

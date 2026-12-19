@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "handler",
+    "schema"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/"
+  ],
+  "capture_commit": "711dcdf348846d8cb16745aa72dead2f907a232e",
+  "capture_method": "bun call-probe.ts at the capture commit and at 69903481c6604c67ea4fdb499388a45d60767060; stub client, no network",
+  "content_hash": "sha256:58615e8543d52a723d1c157a43d378371815981bcac67b6628d76b3be7492bd0"
+}
