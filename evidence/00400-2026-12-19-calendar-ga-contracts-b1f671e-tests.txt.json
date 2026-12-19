@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/",
+    "src/calendar/CAPABILITIES.md"
+  ],
+  "capture_commit": "b1f671e2c26aeead49736cd985a57ed86a0e073c",
+  "capture_method": "bun test src/calendar and the three focused folders at the capture commit; bun run capabilities; lcov line counts from the CI test step's coverage/lcov.info; the three handler.test.ts files of this change run against the source at f4cfb5a7cbee904ba80be8206da17f3e0e559923",
+  "content_hash": "sha256:930723769b9b3674b98aa700a2abdd8761caacc98c46170ae11d361368213d84"
+}

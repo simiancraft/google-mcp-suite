@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "b1f671e2c26aeead49736cd985a57ed86a0e073c",
+  "capture_method": "fresh detached checkout of the capture commit; the steps of .github/workflows/ci.yml job check run in order: bun install --frozen-lockfile, bun run lint, bun run build, bun run typecheck, bun test --coverage --coverage-reporter=lcov, bun run check:knip (bun 1.4.4; CI pins 1.4.5)",
+  "content_hash": "sha256:8442880cd8b246e4cf71017111a012e073d593c6ce7716cefd12d57f46cc0dc3"
+}

@@ -1,0 +1,149 @@
+The server's call path (callOperation: input validation, the handler, output validation) against a recording stub client, captured with call-probe.ts
+base: f4cfb5a7cbee904ba80be8206da17f3e0e559923
+head: b1f671e2c26aeead49736cd985a57ed86a0e073c
+
+===== diff, base to head =====
+--- base
++++ head
+@@ -6,8 +6,10 @@
+     events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+ # delete_event, NOTIFICATION_LEVEL_UNSPECIFIED
+   arguments: {"eventId":"E1","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+-  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+-  sent to Google: (nothing; rejected before the handler ran)
++  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
++  sent to Google: 
++    events.get {"calendarId":"primary","eventId":"E1"}
++    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+ # delete_event, ALL
+   arguments: {"eventId":"E1","notificationLevel":"ALL"}
+   result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+@@ -16,7 +18,7 @@
+     events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"all"}
+ # delete_event, unlisted level SOME
+   arguments: {"eventId":"E1","notificationLevel":"SOME"}
+-  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
++  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid input\n  → at notificationLevel"
+   sent to Google: (nothing; rejected before the handler ran)
+ # respond_to_event, level omitted
+   arguments: {"eventId":"E1","responseStatus":"accepted"}
+@@ -26,8 +28,10 @@
+     events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"none","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+ # respond_to_event, NOTIFICATION_LEVEL_UNSPECIFIED
+   arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+-  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+-  sent to Google: (nothing; rejected before the handler ran)
++  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
++  sent to Google: 
++    events.get {"calendarId":"primary","eventId":"E1"}
++    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"none","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+ # respond_to_event, EXTERNAL_ONLY
+   arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"EXTERNAL_ONLY"}
+   result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+@@ -36,7 +40,7 @@
+     events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"externalOnly","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+ # respond_to_event, unlisted level SOME
+   arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"SOME"}
+-  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
++  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid input\n  → at notificationLevel"
+   sent to Google: (nothing; rejected before the handler ran)
+ # list_calendars
+   arguments: {}
+
+===== full output at base =====
+# delete_event, level omitted
+  arguments: {"eventId":"E1"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+# delete_event, NOTIFICATION_LEVEL_UNSPECIFIED
+  arguments: {"eventId":"E1","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# delete_event, ALL
+  arguments: {"eventId":"E1","notificationLevel":"ALL"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"all"}
+# delete_event, unlisted level SOME
+  arguments: {"eventId":"E1","notificationLevel":"SOME"}
+  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# respond_to_event, level omitted
+  arguments: {"eventId":"E1","responseStatus":"accepted"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"none","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+# respond_to_event, NOTIFICATION_LEVEL_UNSPECIFIED
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# respond_to_event, EXTERNAL_ONLY
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"EXTERNAL_ONLY"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"externalOnly","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+# respond_to_event, unlisted level SOME
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"SOME"}
+  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"NONE\"|\"EXTERNAL_ONLY\"|\"ALL\"\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# list_calendars
+  arguments: {}
+  result:    ok {"calendars":[{"id":"c1","summary":"Work","description":"Team","timeZone":"UTC"}]}
+  sent to Google: 
+    calendarList.list {"maxResults":100}
+
+===== full output at head =====
+# delete_event, level omitted
+  arguments: {"eventId":"E1"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+# delete_event, NOTIFICATION_LEVEL_UNSPECIFIED
+  arguments: {"eventId":"E1","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+# delete_event, ALL
+  arguments: {"eventId":"E1","notificationLevel":"ALL"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"all"}
+# delete_event, unlisted level SOME
+  arguments: {"eventId":"E1","notificationLevel":"SOME"}
+  result:    isError "Error: Invalid arguments for delete_event:\n✖ Invalid input\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# respond_to_event, level omitted
+  arguments: {"eventId":"E1","responseStatus":"accepted"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"none","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+# respond_to_event, NOTIFICATION_LEVEL_UNSPECIFIED
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"NOTIFICATION_LEVEL_UNSPECIFIED"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"none","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+# respond_to_event, EXTERNAL_ONLY
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"EXTERNAL_ONLY"}
+  result:    ok {"id":"E1","status":"confirmed","attendees":[{"email":"me@example.com","self":true}]}
+  sent to Google: 
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.patch {"calendarId":"primary","eventId":"E1","sendUpdates":"externalOnly","requestBody":{"attendees":[{"email":"me@example.com","self":true,"responseStatus":"accepted"}]}}
+# respond_to_event, unlisted level SOME
+  arguments: {"eventId":"E1","responseStatus":"accepted","notificationLevel":"SOME"}
+  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid input\n  → at notificationLevel"
+  sent to Google: (nothing; rejected before the handler ran)
+# list_calendars
+  arguments: {}
+  result:    ok {"calendars":[{"id":"c1","summary":"Work","description":"Team","timeZone":"UTC"}]}
+  sent to Google: 
+    calendarList.list {"maxResults":100}
