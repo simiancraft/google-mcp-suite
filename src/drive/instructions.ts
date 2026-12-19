@@ -35,4 +35,12 @@ export const instructions =
   'and demote the current owner. Serialize permission changes on the same file. ' +
   'The changes feed keeps no state here: get_start_page_token returns a page token ' +
   'for the caller to hold, and list_changes reads one page after a token. Follow ' +
-  'nextPageToken, and save newStartPageToken only after consuming the final page.';
+  'nextPageToken, and save newStartPageToken only after consuming the final page. ' +
+  'watch_changes and watch_file make Google POST to a public HTTPS address that the ' +
+  'caller operates when the changes feed or one file changes; this server never ' +
+  'receives or relays those notifications. A notification has no body: match its ' +
+  'X-Goog-Channel-ID and X-Goog-Channel-Token headers to the channel, then read what ' +
+  'changed with list_changes from your saved checkpoint. Channels expire (one hour ' +
+  'unless expiration is set) and are not renewed, so open a replacement with a new ' +
+  'channelId before the returned expiration, and end a channel with stop_channel ' +
+  'using the returned id and resourceId.';
