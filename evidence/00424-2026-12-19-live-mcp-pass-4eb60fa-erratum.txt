@@ -1,0 +1,7 @@
+Erratum for evidence/00424-2026-12-19-live-mcp-pass-4eb60fa.txt.json (stored at 3dc8a2b8ead4307f18741ffd368edfc53dce8ead).
+
+Its capture_method says the live pass "made six Drive fixtures and permanently deleted them".
+The transcript it describes shows five: a folder, a 27,262,976-byte blob, a blob with two
+revisions, a Google Doc, and one Google Vids file. Five delete_file calls passed and each of the
+five IDs read back as not found. The count in the sidecar is wrong; the transcript and its
+content_hash are right. A sidecar is written once and is not edited, so the correction is here.

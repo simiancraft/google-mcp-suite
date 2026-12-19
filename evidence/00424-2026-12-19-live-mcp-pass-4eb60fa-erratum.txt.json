@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "written by hand after re-reading the transcript it corrects: grep -c 'PASS  delete_file' on 00424-2026-12-19-live-mcp-pass-4eb60fa.txt prints 5",
+  "content_hash": "sha256:9b151c2fdda0f00e947b92be808e10927fd57f412c5372e1f2dbe5e16ab09515"
+}
