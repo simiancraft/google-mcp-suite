@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    "src/lib/server.ts",
+    "src/slides/service.ts"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "bun run .proof-162/wire-demo.ts (the wire-demo.ts stored beside this file)",
+  "content_hash": "sha256:9b8d2c07b87aedc49c2791f2d50f1c81922460d6e071e018692097fc1677c0c3"
+}

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    "src/lib/server.ts",
+    "src/slides/service.ts"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "script written for this proof; drives a real MCP client against createServer(slides service) whose @googleapis/slides client targets a loopback HTTP stub on 127.0.0.1:44162",
+  "content_hash": "sha256:ee565561921cf2407e1376e930c283d1ca01ea407091ef12ff0464aa254bbb57"
+}

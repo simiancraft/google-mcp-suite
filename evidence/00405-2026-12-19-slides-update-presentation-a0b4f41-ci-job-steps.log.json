@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    "src/slides/COVERAGE.md"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "the steps of the check job in .github/workflows/ci.yml, in order, on a clean checkout: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip (bun 1.4.4 locally, the workflow pins 1.4.5); coverage summary read from coverage/lcov.info",
+  "content_hash": "sha256:998f22767b323638004074e92186a87a855a8f3c85b5601967d08990805bfc92"
+}

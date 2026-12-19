@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/slides/COVERAGE.md"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "script written for this proof; see its docstring",
+  "content_hash": "sha256:0ffebc62f7cfcc3a07e4d47026fb7f3ed74a1e5a0f7421fea024555f3acefaf2"
+}

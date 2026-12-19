@@ -1,0 +1,53 @@
+# Mutation check at a0b4f41664a2edbfb0cfe0e758ea9298231a2f55: flip idempotentHint to true on update_presentation, observe, restore.
+# The mutation is never committed; the file is restored from git afterwards.
+
+$ git diff --stat; git diff -U0 | grep "^[+-] "
+ src/slides/tools/update_presentation/index.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-    idempotentHint: false,
++    idempotentHint: true,
+
+$ bun test src/slides/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/slides/operations.test.ts:
+159 |   it('marks exactly the non-idempotent operations', () => {
+160 |     const actual = Object.entries(operations)
+161 |       .filter(([, op]) => !op.annotations.idempotentHint)
+162 |       .map(([name]) => name)
+163 |       .sort();
+164 |     expect(actual).toEqual([...pins.nonIdempotent].sort());
+                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "update_presentation",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<repo>/src/lib/testing/surface-pins.ts:164:20)
+(fail) slides operations > marks exactly the non-idempotent operations [0.19ms]
+
+ 10 pass
+ 1 fail
+ 43 expect() calls
+Ran 11 tests across 1 file. [45.00ms]
+[exit 1]
+
+$ EXPECT_REPLAY=1 bun run wire-demo.ts   (section 8 only)
+== 8. stale credentials: is the operation replayed after the reload? ==
+  read_presentation: client builds 2; HTTP requests after the reload 1; isError false
+    {"content":{"presentationId":"deck","revisionId":"rev-2"}}
+  [ok] read_presentation (read-only): credentials reloaded and the call replayed
+  update_presentation: client builds 2; HTTP requests after the reload 1; isError false
+    {"replies":[{"createSlide":{"objectId":"slide-9"}},{},{}]}
+  [ok] MUTATED HINT: update_presentation replayed against the reloaded client
+
+ALL CHECKS PASSED
+[exit 0]
+
+$ git checkout -- src/slides/tools/update_presentation/index.ts; git status --porcelain --untracked-files=no | wc -l
+0

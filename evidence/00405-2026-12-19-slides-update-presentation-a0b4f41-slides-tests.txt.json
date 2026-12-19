@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "bun test src/slides",
+  "content_hash": "sha256:ec950a9613b93171da1f15d6fea8183fed027d0da900d9057678c5f7a9df606b"
+}

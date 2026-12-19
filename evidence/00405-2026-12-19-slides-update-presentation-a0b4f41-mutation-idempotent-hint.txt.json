@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/index.ts",
+    "src/slides/operations.test.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "flip idempotentHint to true in the working tree; bun test src/slides/operations.test.ts; EXPECT_REPLAY=1 bun run .proof-162/wire-demo.ts; git checkout the file",
+  "content_hash": "sha256:4a0c5b72c17ca73927bf86ea5ee4bb76427f977a59420b7bb5c1f043d0e2509b"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/update_presentation/index.ts",
+    "src/slides/COVERAGE.md"
+  ],
+  "capture_commit": "a0b4f41664a2edbfb0cfe0e758ea9298231a2f55",
+  "capture_method": "curl of the Google tool page and the Slides v1 discovery document, then python3 -I reference-compare.py page.html discovery.json; Sheets update_spreadsheet hint line appended from a curl of its page",
+  "content_hash": "sha256:1faa5adc9cf2a6bb8fc5a77c0c0d14ea163f770c8c93907709f04863fb37904f"
+}
