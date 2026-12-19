@@ -1,3 +1,168 @@
+## [1.92.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.91.0...v1.92.0) (2026-12-19)
+
+### Features
+
+* **auth:** add an authorized account to the roster ([c5ce0a7](https://github.com/simiancraft/google-mcp-suite/commit/c5ce0a7cacf273d3c279e2131ebd559fd33c2166))
+* **auth:** verify the consenting Google account before saving ([d7d637c](https://github.com/simiancraft/google-mcp-suite/commit/d7d637cd991496e434d95acc2a4e1b763c526940))
+* **host:** add a loopback health route and --healthcheck ([5873302](https://github.com/simiancraft/google-mcp-suite/commit/5873302678ada0e32d445b80b622a0b63958bdac))
+* **host:** add the opt-in setup listener with login and status ([53bd283](https://github.com/simiancraft/google-mcp-suite/commit/53bd28382a6c7e28afac1b78a28fc3b8b2920454))
+* **host:** authorize accounts from the setup page ([250bb9a](https://github.com/simiancraft/google-mcp-suite/commit/250bb9aa56d579b872bb7ae250d35d4f474f3d6c))
+* **host:** install the OAuth client from the setup page ([c50a73b](https://github.com/simiancraft/google-mcp-suite/commit/c50a73b0faf2a6355b60d0deaa03ced7b2507c08))
+* **host:** read the bearer token from GOOGLE_MCP_HOST_TOKEN_FILE ([1bd8627](https://github.com/simiancraft/google-mcp-suite/commit/1bd8627d71f9ce545f77e624a161d01ce1f9dbdb))
+* **host:** read the roster when a session opens ([2235985](https://github.com/simiancraft/google-mcp-suite/commit/2235985f6b3303674071d6e7ed21956e576a21e3))
+* **host:** reject browser origins on non-loopback binds ([d152c46](https://github.com/simiancraft/google-mcp-suite/commit/d152c461550e31ebabcac1e7e1af61bbe8440d9f))
+* **host:** remove accounts from the setup page ([6b66d2e](https://github.com/simiancraft/google-mcp-suite/commit/6b66d2e9b0f149e4bab6ff3b5a83e10d2c86b64e))
+* **serve:** add HTTP transport with /admin setup UI ([ddf7c33](https://github.com/simiancraft/google-mcp-suite/commit/ddf7c330fcee234292145c4129c83e2e15381ffd))
+
+### Bug Fixes
+
+* **auth:** keep a lock from another PID namespace until it ages out ([2ee07c4](https://github.com/simiancraft/google-mcp-suite/commit/2ee07c4c777027e32def03e76dc32a7bc65de627))
+* **auth:** prefill a pinned label's address and refuse another before consent ([2f55f4b](https://github.com/simiancraft/google-mcp-suite/commit/2f55f4b34fa54a4d819cf3380e398fdbce922dd9))
+* **auth:** refuse a consent that returns no refresh token ([c96e486](https://github.com/simiancraft/google-mcp-suite/commit/c96e486e461526a0bf619e9cf12b44f5a8ea094b))
+* **auth:** replace token files atomically ([5cc884d](https://github.com/simiancraft/google-mcp-suite/commit/5cc884d80ead4d41287ae88309157c32efefc8f7))
+* **auth:** send the token to revoke in a POST body ([fc7b839](https://github.com/simiancraft/google-mcp-suite/commit/fc7b839288fdb1527a351e79ee0ac06af7730590))
+* **host:** answer malformed request targets with 400 or 404, not 500 ([040a11b](https://github.com/simiancraft/google-mcp-suite/commit/040a11bc595f06731e98837107905281067db1b4))
+* **host:** close an account's live sessions after setup saves its token ([a8b5013](https://github.com/simiancraft/google-mcp-suite/commit/a8b5013c838ef02181f3e40d278b420fb2cd4004))
+* **host:** close an oversized setup form's connection after the 413 ([2912a26](https://github.com/simiancraft/google-mcp-suite/commit/2912a2633fff5966a82e9c9bc1dbb2925b178a2f))
+* **host:** compare the bearer token by digest ([be469bf](https://github.com/simiancraft/google-mcp-suite/commit/be469bfbe202af3814faae7d5526b474ed7d938b))
+* **host:** refuse GOOGLE_MCP_TOKEN and an empty bearer token ([225a440](https://github.com/simiancraft/google-mcp-suite/commit/225a440add25c6a386e80028db73c7c25b089605))
+* **lib:** keep file text out of JSON parse errors ([4df59df](https://github.com/simiancraft/google-mcp-suite/commit/4df59df61f1faa0cb919dfe170af52b94dae29a3))
+
+### Refactoring
+
+* **auth:** move the refresh-token countdown from doctor to auth ([4d9a786](https://github.com/simiancraft/google-mcp-suite/commit/4d9a7865ed9edb010df45bfeca6e7ac31dccbff1))
+* **auth:** split the consent flow into start and complete ([6b743be](https://github.com/simiancraft/google-mcp-suite/commit/6b743be9c04638d3901603ecddc200ecd9390689))
+* **serve:** remove the transport superseded by google-mcp-host ([170a628](https://github.com/simiancraft/google-mcp-suite/commit/170a6288421582d1895df6451c3ba9d20d9389a3))
+
+### Documentation
+
+* **adopting:** describe how consent holds an account to its pin ([88e4ff0](https://github.com/simiancraft/google-mcp-suite/commit/88e4ff08f2109c9d1eec365d53eda5b233b296e4))
+* document browser setup and the Docker image ([2fa1779](https://github.com/simiancraft/google-mcp-suite/commit/2fa1779c2e0fc9e54eea09232ac11255bfce30e3))
+
+## [1.91.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.1...v1.91.0) (2026-12-19)
+
+### Features
+
+* **chat:** list and search messages ([ebf60f6](https://github.com/simiancraft/google-mcp-suite/commit/ebf60f647608e85d8961c56e25e526e2c3b75512))
+
+## [1.90.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.0...v1.90.1) (2026-12-19)
+
+### Bug Fixes
+
+* **auth:** match file paths against every identity in the config directory ([9a0c405](https://github.com/simiancraft/google-mcp-suite/commit/9a0c40575dce61634894d2b9a0cc071221ca9958))
+* **auth:** require GOOGLE_MCP_FILES_DIR to be a directory ([4845bce](https://github.com/simiancraft/google-mcp-suite/commit/4845bce168ad5890c9a71a784f185a7bc90d2fc7))
+* **auth:** resolve dangling symlinks before checking file paths ([6fc20c8](https://github.com/simiancraft/google-mcp-suite/commit/6fc20c882e8b17a9c385562d0d1ea3df229e3959))
+* **gmail:** refuse attachment paths inside the config directory ([f5eaf04](https://github.com/simiancraft/google-mcp-suite/commit/f5eaf048a5239b028dd319a39af9c70a1c0aa600))
+
+## [1.90.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.89.0...v1.90.0) (2026-12-19)
+
+### Features
+
+* **slides:** add presentation and page content reads ([310eaad](https://github.com/simiancraft/google-mcp-suite/commit/310eaad9ec9f440d675be66ae83a056a2dbd7a63))
+
+## [1.89.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.2...v1.89.0) (2026-12-19)
+
+### Features
+
+* **sheets:** merge tool and method registries and pin both counts ([3b57d85](https://github.com/simiancraft/google-mcp-suite/commit/3b57d85f99cfaedaab8b966d6aceb6a65a4d7163))
+
+## [1.88.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.1...v1.88.2) (2026-12-18)
+
+### Bug Fixes
+
+* **calendar:** preserve untouched event data in GA updates ([e817eb0](https://github.com/simiancraft/google-mcp-suite/commit/e817eb022ef87096fa4ff2ff6cf529bce1889db4))
+
+## [1.88.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.0...v1.88.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** hydrate search_threads views and retire thread snippets ([10465e0](https://github.com/simiancraft/google-mcp-suite/commit/10465e0d4a60704b5db7de4855e06bf2281031c0))
+
+## [1.88.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+### Features
+
+* **tasks:** create and rename task lists ([55a5e51](https://github.com/simiancraft/google-mcp-suite/commit/55a5e5123423483c4fdc9a0b1f0ebbbe96d13458))
+* **tasks:** list task lists with REST IDs and pagination ([5f563ed](https://github.com/simiancraft/google-mcp-suite/commit/5f563ed1372280c90d75417d821eefc375959ea9))
+
+## [1.87.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+### Features
+
+* **photos:** create Picker sessions and check selection readiness ([4992f88](https://github.com/simiancraft/google-mcp-suite/commit/4992f88fa52586e5381f14f845c0deca2b4533e3))
+
+## [1.86.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.0...v1.86.1) (2026-12-18)
+
+### Documentation
+
+* **tasks:** document full replacement risks and PATCH alternatives ([d779182](https://github.com/simiancraft/google-mcp-suite/commit/d7791821a6f0487ca8c02f4962f61ec64971cd08))
+
+## [1.86.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+### Features
+
+* **gmail:** replace draft attachments and filter inline images ([c04ec4c](https://github.com/simiancraft/google-mcp-suite/commit/c04ec4c78f20a512400d1c4cfe80ee44def7bb1b))
+
+### Bug Fixes
+
+* **drive:** align file discovery and metadata selection with GA ([f7562c3](https://github.com/simiancraft/google-mcp-suite/commit/f7562c34c639967fa7a060fc2bd7122fa40993d4))
+
+## [1.85.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.84.0...v1.85.0) (2026-12-18)
+
+### Features
+
+* **chat:** bootstrap the Chat client and declare user OAuth scopes ([77b5892](https://github.com/simiancraft/google-mcp-suite/commit/77b5892ba615deeba5856a681f8eb30b70c2eaea))
+
+## [1.84.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.83.0...v1.84.0) (2026-12-18)
+
+### Features
+
+* **drive:** support pregenerated IDs and file creation options ([7f7084c](https://github.com/simiancraft/google-mcp-suite/commit/7f7084c7f26192656dd831ec30b07efc96319f92))
+
+## [1.83.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.1...v1.83.0) (2026-12-18)
+
+### Features
+
+* **calendar:** support GA event creation inputs ([3e6b94c](https://github.com/simiancraft/google-mcp-suite/commit/3e6b94cf45ae2ae9839bd06f69e62e9ddf273b92))
+
+### Bug Fixes
+
+* **calendar:** default birthday events to private and free ([b737007](https://github.com/simiancraft/google-mcp-suite/commit/b7370075c2c8b83971c80c51c595b2dd40742b8e))
+
+## [1.82.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.0...v1.82.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** align get_thread formats and thread responses ([20d883f](https://github.com/simiancraft/google-mcp-suite/commit/20d883fb4b7dcfc90050b7c58cc5d3ebc9e5659c))
+
+## [1.82.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.81.0...v1.82.0) (2026-12-18)
+
+### Features
+
+* **docs:** read, insert, and update dropdown chips ([8712e0d](https://github.com/simiancraft/google-mcp-suite/commit/8712e0d1efe166e347d961cc86ff3b949bbeb08c))
+
+### Documentation
+
+* **docs:** correct the README REST method count ([1cc1910](https://github.com/simiancraft/google-mcp-suite/commit/1cc1910b0ca12789294efd638475749bd853eae6))
+
+## [1.81.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.80.0...v1.81.0) (2026-12-18)
+
+### Features
+
+* **photos:** bootstrap the account-bound Picker service ([dc64f3c](https://github.com/simiancraft/google-mcp-suite/commit/dc64f3c10de755e559ef96adf7ecb49f45aa0535))
+
+## [1.80.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.79.0...v1.80.0) (2026-12-18)
+
+### Features
+
+* **docs:** read comment threads and anchor ranges across tabs ([402e3e5](https://github.com/simiancraft/google-mcp-suite/commit/402e3e55112d63a40705d68192c438dce83bc2a2))
+
+## [1.79.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.78.0...v1.79.0) (2026-12-18)
+
+### Features
+
+* **docs:** reply to threads, edit posts, and delete individual replies ([ae3aa46](https://github.com/simiancraft/google-mcp-suite/commit/ae3aa46fb76c9a591b7ef1be9c32f7c3d175d8dd))
+
 ## [1.78.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.77.0...v1.78.0) (2026-12-18)
 
 ### Features

@@ -1,0 +1,11 @@
+# Allow-list: the build context carries only what the image build reads, so
+# credentials, tokens, .env files, and local builds never reach it.
+**
+!package.json
+!bun.lock
+!tsconfig.base.json
+!tsconfig.json
+!tsconfig.build.json
+!src/**
+!LICENSE
+!NOTICE.md

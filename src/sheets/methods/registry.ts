@@ -85,9 +85,6 @@ import { update_values } from './update_values/index.js';
 /**
  * REST-sourced operations, from
  * `developers.google.com/workspace/sheets/api/reference/rest`.
- * The Sheets server shipped before Google's Sheets MCP toolset was available.
- * The toolset reached GA on 2026-11-24. This server remains methods-only,
- * so this registry is its whole wire surface. See issue #76 for reconciliation.
  * Removals (the clears)
  * carry `destructiveHint`; see EXTENDING.md's annotation rubric.
  */

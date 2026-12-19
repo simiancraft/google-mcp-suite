@@ -2,15 +2,9 @@ import { calendarOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-/**
- * Patch semantics: unset fields are left unchanged. Attendee changes are
- * deltas (addedAttendeeEmails and removedAttendeeEmails) applied to the
- * event's current guest list, which the handler reads first. Recurrence is
- * not editable here; the patch_event method covers it.
- */
 export const update_event = calendarOperation({
   description:
-    'Update fields of an existing event; unset fields are left unchanged. Attendee changes are deltas; for whole-list replacement and the REST-only fields (recurrence, transparency, extendedProperties), use patch_event.',
+    'Update an event with attendee and attachment deltas. A start alone preserves duration. Use patch_event to replace the guest list or edit recurrence and extendedProperties.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

@@ -16,6 +16,7 @@ and selectable suggestion views. Edits remain curated REST methods.
 | --- | --- | --- | --- | --- |
 | `read_doc` | true | false | true | true |
 | `get_document` | true | false | true | false |
+| `get_document_comments` | true | false | true | false |
 | `get_document_suggestions` | true | false | true | false |
 
 The MCP tool follows Google's published open-world hint. The REST methods
@@ -24,13 +25,11 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 48)
+## Methods: REST reference (`methods/`, 57)
 
-Two methods use `documents.get` to read document content or suggestion threads.
-One uses `documents.create` to create a document. The other 45 methods each send
+Three methods use `documents.get` to read document content, comments, or suggestion threads.
+One uses `documents.create` to create a document. The other 53 methods each send
 one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client defines additional comment, suggestion, and dropdown chip
-requests outside this set.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
@@ -41,17 +40,19 @@ an unguarded retry. Successful edits return the new `revisionId` when supplied.
 Each edit can also return the request's `suggestionResponse`.
 
 `insert_comment` anchors plain text to a UTF-16 range and accepts an optional
-`assigneeEmailAddress`. `delete_comment` removes a whole thread by ID.
-Both edits report `commentUpdateState` when supplied.
-Check it even if Docs returns no reply, since the batch can report
-a comment failure.
+`assigneeEmailAddress`. `delete_comment` removes a whole thread by `commentId`,
+including all replies. All five comment writes report `commentUpdateState` when supplied.
+Check it even if Docs returns no thread or post, since the batch can report
+a comment failure without a reply.
 
 | Resource | Implemented |
 |----------|-------------|
-| documents | `get_document`, `get_document_suggestions`, `create_document` |
-| documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `delete_comment` (`deleteComment`) ⚠️ |
+| documents | `get_document`, `get_document_comments`, `get_document_suggestions`, `create_document` |
+| documents.batchUpdate (suggestions) | `accept_suggestion` (`acceptSuggestion`) ⚠️, `reject_suggestion` (`rejectSuggestion`) ⚠️, `delete_suggestion` (`deleteSuggestion`) ⚠️ |
+| documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `add_comment_reply` (`addCommentReply`), `update_comment_post` (`updateCommentPost`), `delete_comment_reply` (`deleteCommentReply`) ⚠️, `delete_comment` (`deleteComment`) ⚠️ |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
+| documents.batchUpdate (dropdown chips) | `insert_dropdown` (`insertDropdown`), `update_dropdown_properties` (`updateDropdownProperties`) |
 | documents.batchUpdate (smart chips) | `insert_person`, `insert_rich_link` |
 | documents.batchUpdate (text editing) | `insert_text`, `insert_date`, `replace_all_text` ⚠️, `delete_content_range` ⚠️ |
 | documents.batchUpdate (styling) | `update_text_style`, `update_paragraph_style`, `update_named_style`, `create_paragraph_bullets`, `delete_paragraph_bullets` ⚠️ |
@@ -60,6 +61,10 @@ a comment failure.
 | documents.batchUpdate (named ranges) | `create_named_range`, `delete_named_range` ⚠️, `replace_named_range_content` ⚠️ |
 | documents.batchUpdate (headers and footers) | `create_header`, `create_footer`, `delete_header` ⚠️, `delete_footer` ⚠️ |
 | documents.batchUpdate (page breaks, footnotes, and objects) | `insert_page_break`, `create_footnote`, `insert_inline_image`, `replace_image` ⚠️, `delete_positioned_object` ⚠️ |
+
+Accepting a suggestion can remove document content, rejecting one discards
+the proposed change, and deleting one removes the suggestion. Each targets a
+single suggestion ID, so repeating the request cannot affect another suggestion.
 
 `replace_all_text` matches literal text by default. Set
 `containsText.searchByRegex` to `true` to use a regular expression.
@@ -103,7 +108,7 @@ rejects clearing these fields. They have no visible effect in pageless mode.
 Use the `tabId` returned by `add_document_tab` to update the tab's properties
 or delete it and its children. Ranges and locations default to the first tab.
 Set `tabId` inside the range, table start, or chip location to select another tab.
-For `insert_text`, `insert_date`, `insert_inline_image`, `insert_table`,
+For `insert_text`, `insert_date`, `insert_dropdown`, `insert_inline_image`, `insert_table`,
 `insert_page_break`, `insert_section_break`, and `create_footnote`, a top-level
 `tabId` goes into `location` with an index or `endOfSegmentLocation` without one.
 `create_header` and `create_footer` require `sectionBreakIndex` with `tabId`
@@ -111,7 +116,7 @@ so both reach `sectionBreakLocation`.
 
 Other writes accept request-level selectors.
 
-- `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
+- `update_dropdown_properties`, `update_document_style`, `update_named_style`, `delete_header`, `delete_footer`,
   `replace_image`, and `delete_positioned_object` accept `tabId` and default
   to the first tab.
 - `replace_all_text`, `delete_named_range`, and `replace_named_range_content`
@@ -166,6 +171,9 @@ the projection omits suggestion metadata.
 For edits, read with `SUGGESTIONS_INLINE` before computing ranges.
 [Preview indices can differ](https://developers.google.com/workspace/docs/api/how-tos/suggestions),
 and indices shift as the document changes.
+
+`get_document_comments` always sets `includeTabsContent: true` and projects
+`Document.comments` and each tab’s `DocumentTab.commentAnchors`, including child tabs.
 
 `get_document_suggestions` reads `Document.suggestions` via `documents.get` with
 `includeTabsContent: true`, `commentsViewMode: COMMENTS_VIEW_MODE_INCLUDED`, and

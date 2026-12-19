@@ -23,6 +23,9 @@ import { z } from 'zod';
  *   GOOGLE_MCP_CLIENT_SECRET  path to the client secret JSON
  *   GOOGLE_MCP_TOKEN          a specific token file (single-account override)
  *   GOOGLE_MCP_ACCOUNT        which account this instance is bound to
+ *   GOOGLE_MCP_FILES_DIR      the directory Gmail's file paths are confined to
+ *                             (unset: any path outside the credentials; see
+ *                             src/auth/files.ts)
  */
 
 // Account names become path segments (`tokens/<account>.json`), so they must not
@@ -38,6 +41,7 @@ const EnvSchema = z.object({
   GOOGLE_MCP_CLIENT_SECRET: z.string().optional(),
   GOOGLE_MCP_TOKEN: z.string().optional(),
   GOOGLE_MCP_ACCOUNT: z.string().optional(),
+  GOOGLE_MCP_FILES_DIR: z.string().optional(),
 });
 
 export type Config = {
@@ -46,6 +50,7 @@ export type Config = {
   clientSecretPath: string;
   tokenOverride?: string;
   account?: string;
+  filesDir?: string;
 };
 
 function clean(value: string | undefined): string | undefined {
@@ -63,12 +68,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const dir = clean(e.GOOGLE_MCP_DIR) ?? path.join(os.homedir(), '.google-mcp');
   const tokenOverride = clean(e.GOOGLE_MCP_TOKEN);
   const account = clean(e.GOOGLE_MCP_ACCOUNT);
+  const filesDir = clean(e.GOOGLE_MCP_FILES_DIR);
   return {
     dir,
     tokensDir: path.join(dir, 'tokens'),
     clientSecretPath: clean(e.GOOGLE_MCP_CLIENT_SECRET) ?? path.join(dir, 'client_secret.json'),
     ...(tokenOverride ? { tokenOverride } : {}),
     ...(account ? { account } : {}),
+    ...(filesDir ? { filesDir } : {}),
   };
 }
 
@@ -77,13 +84,22 @@ export function tokenPath(account: string, config: Config = loadConfig()): strin
   return config.tokenOverride ?? path.join(config.tokensDir, `${account}.json`);
 }
 
+/**
+ * True when `account` is a safe path segment (letters, digits, and . _ % + @ -,
+ * with no `..` traversal): the rule `resolveAccount` enforces, as a boolean for
+ * callers that validate a label before it reaches a token path.
+ */
+export function isValidAccount(account: string): boolean {
+  return accountSchema.safeParse(account).success;
+}
+
 /** The account to act as (explicit arg wins over env), validated as a safe path segment. */
 export function resolveAccount(account?: string, config: Config = loadConfig()): string {
   const resolved = account ?? config.account;
   if (!resolved) {
     throw new Error('No account selected; set GOOGLE_MCP_ACCOUNT or pass an account.');
   }
-  if (!accountSchema.safeParse(resolved).success) {
+  if (!isValidAccount(resolved)) {
     throw new Error(
       `Invalid account name "${resolved}": only letters, digits, and . _ % + @ - are allowed.`,
     );
@@ -115,6 +131,8 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/presentations',
   // Tasks
   'https://www.googleapis.com/auth/tasks',
+  // Photos Picker (user-selected media only)
+  'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',
   // Calendar
   'https://www.googleapis.com/auth/calendar',
   // Meet (REST API v2): space.created manages app-created spaces and reads their
@@ -124,4 +142,14 @@ export const SCOPES = [
   'https://www.googleapis.com/auth/meetings.space.created',
   'https://www.googleapis.com/auth/meetings.space.readonly',
   'https://www.googleapis.com/auth/meetings.space.settings',
+  // Chat
+  'https://www.googleapis.com/auth/chat.spaces',
+  'https://www.googleapis.com/auth/chat.delete',
+  'https://www.googleapis.com/auth/chat.memberships',
+  'https://www.googleapis.com/auth/chat.messages',
+  'https://www.googleapis.com/auth/chat.customemojis',
+  'https://www.googleapis.com/auth/chat.users.availability',
+  'https://www.googleapis.com/auth/chat.users.sections',
+  'https://www.googleapis.com/auth/chat.users.readstate',
+  'https://www.googleapis.com/auth/chat.users.spacesettings',
 ];

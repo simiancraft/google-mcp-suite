@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 48 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 57 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,11 +9,11 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-49 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_suggestions`, and
+58 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
-tabs, dropdown definitions, tables, and named ranges, and work with headers, footers, footnotes,
+tabs, dropdown definitions and chips, tables, and named ranges, and work with headers, footers, footnotes,
 and images.
 
 Use `read_doc` with a `documentId` for document JSON under `content`, including
@@ -41,8 +41,20 @@ Supply `assigneeEmailAddress` to assign the comment. Check `commentUpdateState`
 when present. Google can report `ALL_FAILED_UNKNOWN_REASON` without returning
 a `commentThread`. A returned thread can include a head post and ordered replies.
 
-Use `delete_comment` with `documentId` and `commentThread.commentId` as `commentId`
-to delete the entire thread, including all replies. Check `commentUpdateState`
+For each post operation, pass `documentId` and exactly one of `commentId` or
+`suggestionId`. Check `commentUpdateState` even when no post is returned.
+
+- `add_comment_reply` takes `post.content` and returns the new `post` when available.
+  On comments, set `post.commentAction` to `RESOLVE` or `REOPEN` with optional text,
+  or use `post.assigneeEmail` with text to reassign an already assigned thread.
+- `update_comment_post` takes `postId` and replacement `content` for your own
+  comment head or reply. Docs rejects edits to suggestion heads.
+- `delete_comment_reply` takes the `postId` of your own reply and leaves the thread
+  intact. Docs rejects removal of replies with actions or assignments.
+
+To delete an entire comment thread and all its replies, pass `documentId` and
+`commentId` to `delete_comment`. Use `commentThread.commentId` from `insert_comment`
+or the thread's `commentId` from `get_document_comments`. Check `commentUpdateState`
 even when Docs returns no reply.
 
 Look for `documentStyle` and `namedStyles.styles` alongside the body. Each
@@ -57,6 +69,17 @@ Use `create_dropdown_definition` with 2 to 50 options. Pass its
 `delete_dropdown_definition`. Use the same `tabId` throughout (default first tab).
 To change options, supply the complete list and use `selectedOptionIdReplacements`
 to map removed selections to surviving option IDs.
+
+Pass the same `dropdownDefinitionId` to `insert_dropdown` with an optional
+`selectedOptionId` (defaults to the first option). Supply `index` or omit it
+to append. Use the returned `dropdown.dropdownId` as `dropdownId` with
+`update_dropdown_properties` and set `dropdownProperties.selectedOptionId`.
+
+In `get_document`, paragraph `dropdowns` carry the chip IDs, index spans,
+`dropdownProperties`, and `suggestedDropdownPropertiesChanges` by suggestion ID.
+Read the selected label from `dropdownProperties.displayValue`. Docs can return
+a label that differs from the definition. Paragraph text keeps one U+FFFC per
+UTF-16 unit occupied by the chip so label length never shifts edit offsets.
 
 Edits by range or location default to the first tab. To target another tab,
 set `tabId` inside the range or location, including
@@ -87,9 +110,22 @@ distinct first-page headers and footers in every overlapping section.
 Omit a setting to leave it unchanged. These settings cannot be cleared and
 have no visible effect in pageless mode.
 
+Use `get_document_comments` with `documentId` and
+`"commentsViewMode": "COMMENTS_VIEW_MODE_INCLUDED"` to read threads with inline
+suggestions. Match each thread’s `anchorId` to the key in each tab’s
+`commentAnchors` map to find all its ranges. Child tabs appear directly after
+their parent in depth-first order. Multiple threads can share an anchor.
+Use `COMMENTS_VIEW_MODE_DEFAULT_FOR_CURRENT_ACCESS` to follow your access level.
+Suggestion previews require `COMMENTS_VIEW_MODE_OMITTED` (the default).
+
 Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
 statuses, summaries, head posts, and ordered replies. The `suggestions` array
 is empty when Docs returns no threads.
+
+With a `documentId` and `suggestionId`, call `accept_suggestion` as an editor,
+`reject_suggestion` as an editor or the suggestion author, or `delete_suggestion`
+as the author. No prior read or write mode is required. Check the returned
+`suggestionResponse` for the IDs Docs actually accepted, rejected, or deleted.
 
 Use `suggestionsViewMode` on `get_document` to show suggestions inline or
 preview the document with all suggestions accepted or rejected. Omit it to
