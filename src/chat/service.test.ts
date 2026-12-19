@@ -12,6 +12,7 @@ it('registers Chat with shared OAuth', () => {
   expect(Object.keys(service.operations).sort()).toEqual([
     'add_membership',
     'add_reaction',
+    'create_conversation',
     'get_notification_settings',
     'list_memberships',
     'list_messages',
