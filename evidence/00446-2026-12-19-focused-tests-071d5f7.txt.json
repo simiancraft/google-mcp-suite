@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests"],
+  "covered_paths": ["src/gmail/lib/message.ts","src/gmail/methods/get_draft/handler.ts","src/gmail/methods/get_message/handler.ts","src/gmail/methods/update_draft/handler.ts","src/gmail/tools/get_draft/handler.ts","src/gmail/tools/get_message/handler.ts","src/gmail/tools/update_draft/handler.ts"],
+  "capture_commit": "071d5f765adabce0982cd4c658364ac5231ee580",
+  "capture_method": "bun test on the seven touched test files at 071d5f7",
+  "content_hash": "sha256:144a4f86e5e5c7704af4ce742e1ef8a7bae315a779a19ee7cba557ef7454cd5c"
+}

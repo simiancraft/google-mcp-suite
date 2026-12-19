@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests","before-state"],
+  "covered_paths": ["src/gmail/lib/message.ts"],
+  "capture_commit": "071d5f765adabce0982cd4c658364ac5231ee580",
+  "capture_method": "checkout of 87eeaeb (the lane before da99115), three test files replaced by the ones at 071d5f7, bun test on those files",
+  "content_hash": "sha256:24659a425127387db475d4d450110c9d46df7edcf0f4e9cf60a3b3eae8a6ff0b"
+}

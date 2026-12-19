@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests","stub-client"],
+  "covered_paths": ["src/gmail/lib/message.ts","src/gmail/lib/forward.ts","src/gmail/tools/forward/handler.ts","src/gmail/tools/get_thread/handler.ts","src/gmail/tools/list_drafts/handler.ts","src/gmail/methods/get_message/handler.ts","src/gmail/methods/get_draft/handler.ts"],
+  "capture_commit": "071d5f765adabce0982cd4c658364ac5231ee580",
+  "capture_method": "the script that produced body-selection-stubs-87eeaeb-071d5f7.json",
+  "content_hash": "sha256:9239cba88e476d91eae16f272134a8fcaf1ded3a14c50bf1c6117070b933c67f"
+}

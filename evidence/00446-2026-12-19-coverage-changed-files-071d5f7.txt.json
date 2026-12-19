@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests","coverage"],
+  "covered_paths": ["src/gmail/lib/message.ts","src/gmail/methods/get_draft/handler.ts","src/gmail/methods/get_message/handler.ts","src/gmail/methods/update_draft/handler.ts","src/gmail/tools/get_draft/handler.ts","src/gmail/tools/get_message/handler.ts","src/gmail/tools/update_draft/handler.ts"],
+  "capture_commit": "071d5f765adabce0982cd4c658364ac5231ee580",
+  "capture_method": "extract of coverage/lcov.info written by bun test --coverage --coverage-reporter=lcov at 071d5f7 (the run in ci-steps-071d5f7.txt)",
+  "content_hash": "sha256:3bddf8cbc7cd6d2ef7ae27b64ce504d71f7d45e5565fb9916f6da571e97a67d0"
+}

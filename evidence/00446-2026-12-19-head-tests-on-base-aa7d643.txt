@@ -1,0 +1,322 @@
+checkout: aa7d6435509444483704c4eb991b4b587859d6a7 (merge base with main); source files untouched
+test files replaced with the lane head's (071d5f765adabce0982cd4c658364ac5231ee580); git status:
+ M src/gmail/lib/message.test.ts
+ M src/gmail/methods/get_draft/handler.test.ts
+ M src/gmail/methods/get_message/handler.test.ts
+ M src/gmail/methods/update_draft/handler.test.ts
+ M src/gmail/tools/get_draft/handler.test.ts
+ M src/gmail/tools/get_message/handler.test.ts
+ M src/gmail/tools/update_draft/handler.test.ts
+bun: 1.4.4
+$ bun test src/gmail/lib/message.test.ts src/gmail/methods/get_draft/handler.test.ts src/gmail/methods/get_message/handler.test.ts src/gmail/methods/update_draft/handler.test.ts src/gmail/tools/get_draft/handler.test.ts src/gmail/tools/get_message/handler.test.ts src/gmail/tools/update_draft/handler.test.ts
+
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/lib/message.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+SyntaxError: Export named 'draftWithStoredBodies' not found in module '<base checkout>/src/gmail/lib/message.ts'.
+-------------------------------
+
+
+src/gmail/methods/get_draft/handler.test.ts:
+(pass) get_draft > projects the draft [1.65ms]
+63 |           },
+64 |         },
+65 |       },
+66 |     } as unknown as gmail_v1.Gmail;
+67 |     const result = schema.output.parse(await handler(gmail, { draftId: 'D1' }));
+68 |     expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+                       ^
+error: expect(received).toEqual(expected)
+
+- [
+-   {
+-     "id": "BODY",
+-     "messageId": "M1",
+-     "userId": "me",
+-   },
+- ]
++ []
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/methods/get_draft/handler.test.ts:68:19)
+(fail) get_draft > reads a body Gmail stores behind attachmentId [0.43ms]
+104 |           },
+105 |         },
+106 |       },
+107 |     } as unknown as gmail_v1.Gmail;
+108 |     const result = schema.output.parse(await handler(gmail, { draftId: 'D1' }));
+109 |     expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+                        ^
+error: expect(received).toEqual(expected)
+
+- [
+-   {
+-     "id": "BODY",
+-     "messageId": "M1",
+-     "userId": "me",
+-   },
+- ]
++ []
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/methods/get_draft/handler.test.ts:109:19)
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it [0.16ms]
+
+src/gmail/methods/get_message/handler.test.ts:
+(pass) get_message > extracts both the plain-text and HTML bodies [1.07ms]
+69 |           },
+70 |         },
+71 |       },
+72 |     } as unknown as gmail_v1.Gmail;
+73 |     const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+74 |     expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+                       ^
+error: expect(received).toEqual(expected)
+
+- [
+-   {
+-     "id": "BODY",
+-     "messageId": "M1",
+-     "userId": "me",
+-   },
+- ]
++ []
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/methods/get_message/handler.test.ts:74:19)
+(fail) get_message > reads a body Gmail stores behind attachmentId and does not list it as an attachment [0.46ms]
+103 |           },
+104 |         },
+105 |       },
+106 |     } as unknown as gmail_v1.Gmail;
+107 |     const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+108 |     expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+                        ^
+error: expect(received).toEqual(expected)
+
+- [
+-   {
+-     "id": "BODY",
+-     "messageId": "M1",
+-     "userId": "me",
+-   },
+- ]
++ []
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/methods/get_message/handler.test.ts:108:19)
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it [0.15ms]
+
+src/gmail/methods/update_draft/handler.test.ts:
+104 |           },
+105 |         },
+106 |       },
+107 |     } as unknown as gmail_v1.Gmail;
+108 |     const result = await handler(gmail, { draftId: 'D1', to: ['x@example.com'], body: 'Large' });
+109 |     expect(reads).toEqual([{ userId: 'me', messageId: 'M2', id: 'BODY' }]);
+                        ^
+error: expect(received).toEqual(expected)
+
+- [
+-   {
+-     "id": "BODY",
+-     "messageId": "M2",
+-     "userId": "me",
+-   },
+- ]
++ []
+
+- Expected  - 7
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/methods/update_draft/handler.test.ts:109:19)
+(fail) update_draft > reads back a replaced body that Gmail stores behind attachmentId [1.82ms]
+(pass) update_draft > replaces the draft content and projects it [1.65ms]
+(pass) update_draft > keeps the thread, subject, and full reply chain on a body edit [0.35ms]
+(pass) update_draft > reads attachments from disk into the MIME media [2.35ms]
+(pass) update_draft > rejects oversize MIME before calling the compose endpoint [109.97ms]
+(pass) update_draft through the real Gmail client > uploads the message as multipart media with the draft metadata [15.76ms]
+(pass) update_draft through the real Gmail client > surfaces a 503 rather than resending the consumed body [4.16ms]
+
+src/gmail/tools/get_draft/handler.test.ts:
+(pass) transcribes the get_draft contract [0.56ms]
+(pass) projects only the requested fields for omission [1.20ms]
+(pass) projects only the requested fields for MESSAGE_FORMAT_UNSPECIFIED [0.19ms]
+(pass) projects only the requested fields for PLAIN_TEXT [0.16ms]
+(pass) projects only the requested fields for MINIMAL [0.09ms]
+(pass) projects only the requested fields for METADATA_ONLY [0.16ms]
+(pass) projects only the requested fields for FULL_CONTENT [0.14ms]
+(pass) projects only the requested fields for RAW [0.10ms]
+(pass) converts HTML to text when no text alternative exists [0.25ms]
+(pass) rejects RAW for attachments, remote bodies, and non-body MIME parts [0.20ms]
+(pass) uses the HTML body even when a text attachment has inline data [0.35ms]
+(pass) skips entire attached MIME subtrees when selecting bodies [0.13ms]
+207 |   } as unknown as gmail_v1.Gmail;
+208 |   const read = async (messageFormat: string) =>
+209 |     schema.output.parse(await handler(gmail, schema.input.parse({ draftId: 'D', messageFormat })));
+210 | 
+211 |   const identity = { id: 'D', messageId: 'M', viewUrl: ids.viewUrl };
+212 |   expect(await read('FULL_CONTENT')).toStrictEqual({
+                                           ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+-   "htmlBody": "<p>Large HTML</p>",
+    "id": "D",
+    "messageId": "M",
+-   "plaintextBody": "Large text",
+    "viewUrl": "https://mail.google.com/mail/#drafts?compose=M",
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (<base checkout>/src/gmail/tools/get_draft/handler.test.ts:212:38)
+(fail) reads bodies Gmail stores behind attachmentId, never stored files [0.32ms]
+
+src/gmail/tools/get_message/handler.test.ts:
+(pass) transcribes the GA get_message contract [0.27ms]
+(pass) projects omitted format on populated and sparse messages [0.85ms]
+(pass) projects MESSAGE_FORMAT_UNSPECIFIED on populated and sparse messages [0.13ms]
+(pass) projects PLAIN_TEXT on populated and sparse messages [0.07ms]
+(pass) projects FULL_CONTENT on populated and sparse messages [0.29ms]
+(pass) projects MINIMAL on populated and sparse messages [0.05ms]
+(pass) projects METADATA_ONLY on populated and sparse messages [0.07ms]
+(pass) falls back to text for HTML-only mail [0.26ms]
+(pass) excludes attachment subtrees from the default body [0.19ms]
+(pass) excludes attachment subtrees from the MESSAGE_FORMAT_UNSPECIFIED body [0.04ms]
+(pass) excludes attachment subtrees from the PLAIN_TEXT body [0.04ms]
+(pass) excludes attachment subtrees from the FULL_CONTENT body [0.06ms]
+(pass) returns only the ID and raw bytes for body-only MIME [0.17ms]
+(pass) rejects RAW for attachments and non-body parts [0.06ms]
+(pass) checks for remote text bodies throughout the follow-up full read for RAW [0.09ms]
+250 |     const result = await handler(
+251 |       gmail,
+252 |       schema.input.parse({ messageId: 'M', messageFormat: view }),
+253 |     );
+254 |     expect(get.mock.calls).toEqual([[{ userId: 'me', id: 'M', format: 'full' }]]);
+255 |     expect(stores.mock.calls).toEqual([
+                                    ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     {
+-       "id": "P",
+-       "messageId": "M",
+-       "userId": "me",
+-     },
+-   ],
+-   [
+-     {
+-       "id": "H",
+-       "messageId": "M",
+-       "userId": "me",
+-     },
+-   ],
+- ]
++ []
+
+- Expected  - 16
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/tools/get_message/handler.test.ts:255:31)
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT [0.21ms]
+250 |     const result = await handler(
+251 |       gmail,
+252 |       schema.input.parse({ messageId: 'M', messageFormat: view }),
+253 |     );
+254 |     expect(get.mock.calls).toEqual([[{ userId: 'me', id: 'M', format: 'full' }]]);
+255 |     expect(stores.mock.calls).toEqual([
+                                    ^
+error: expect(received).toEqual(expected)
+
+- [
+-   [
+-     {
+-       "id": "P",
+-       "messageId": "M",
+-       "userId": "me",
+-     },
+-   ],
+-   [
+-     {
+-       "id": "H",
+-       "messageId": "M",
+-       "userId": "me",
+-     },
+-   ],
+- ]
++ []
+
+- Expected  - 16
++ Received  + 1
+
+      at <anonymous> (<base checkout>/src/gmail/tools/get_message/handler.test.ts:255:31)
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT [0.05ms]
+
+src/gmail/tools/update_draft/handler.test.ts:
+(pass) matches the staged update_draft contract with no compose defaults [1.00ms]
+(pass) updates one list, preserves reply metadata and both bodies, and returns the refreshed GA Draft [1.22ms]
+(pass) keeps a plain-only draft plain when all fields are omitted [0.38ms]
+216 |     ...original.slice(0, 1),
+217 |     storedBody('text/plain', 'P'),
+218 |     storedBody('text/html', 'H'),
+219 |   ]);
+220 |   await handler(f.gmail, target);
+221 |   expect(f.calls).toEqual(['get', 'read M1 P', 'read M1 H', 'put', 'get']);
+                        ^
+error: expect(received).toEqual(expected)
+
+  [
+    "get",
+-   "read M1 P",
+-   "read M1 H",
+    "put",
+    "get",
+  ]
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> (<base checkout>/src/gmail/tools/update_draft/handler.test.ts:221:19)
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.39ms]
+(pass) does not read a stored body that the update replaces [0.56ms]
+(pass) replaces with plain text alone and leaves quoted Drive links in history only [0.94ms]
+(pass) replaces with HTML alone, retaining active links and dropping stale ones [0.40ms]
+(pass) uses supplied plain text as the alternative and replaces subject, to, and bcc [0.40ms]
+(pass) surfaces a failed upload after stream consumption without retry or refresh [0.23ms]
+(pass) clears files and stale images with an empty list while keeping Drive links [0.57ms]
+(pass) replaces files and keeps only images referencing inline files by full list index [0.83ms]
+(pass) places a plain-only replacement inside the multipart message [0.45ms]
+(pass) accepts 25 MiB decoded and rejects invalid base64 or one extra byte before PUT [80.80ms]
+
+10 tests failed:
+(fail) get_draft > reads a body Gmail stores behind attachmentId [0.43ms]
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it [0.16ms]
+(fail) get_message > reads a body Gmail stores behind attachmentId and does not list it as an attachment [0.46ms]
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it [0.15ms]
+(fail) update_draft > reads back a replaced body that Gmail stores behind attachmentId [1.82ms]
+(fail) reads bodies Gmail stores behind attachmentId, never stored files [0.32ms]
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT [0.21ms]
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT [0.05ms]
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.39ms]
+
+ 47 pass
+ 10 fail
+ 1 error
+ 314 expect() calls
+Ran 57 tests across 7 files. [308.00ms]
+
+--- exit code: 1
