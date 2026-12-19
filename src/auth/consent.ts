@@ -54,7 +54,11 @@ export type ConsentOptions = {
    * (the setup page). A rejection releases the lock.
    */
   redirect: () => Promise<string>;
-  /** Prefills Google's account chooser; defaults to the account when it is an email. */
+  /**
+   * The Google account to consent as, prefilled in Google's chooser. A label
+   * already pinned (its roster email, or the label itself when it is an email)
+   * prefills its pin instead, and a hint naming another address is refused.
+   */
   loginHint?: string;
   timeoutMs?: number;
   /** The client secret, when the caller already read it. */
@@ -62,16 +66,37 @@ export type ConsentOptions = {
 };
 
 /**
+ * The address `account` is pinned to: its roster email, or the label itself
+ * when it is an email. Undefined for an alias with no email yet.
+ */
+function pinOf(account: string): string | undefined {
+  const listed = loadAccounts().find((entry) => entry.label === account)?.email;
+  return listed ?? (account.includes('@') ? account : undefined);
+}
+
+/**
  * Take the consent lock and start a consent for `account`: offline access,
  * the consent prompt (so Google always returns a refresh token), the full
  * `SCOPES` union, a random `state`, and PKCE S256. The consent ends on
  * completion, cancel, an exchange failure, or after `timeoutMs`; the lock is
- * released when it ends.
+ * released when it ends. A `loginHint` that differs from the label's pin
+ * throws before the lock is taken.
  */
 export async function startConsent(options: ConsentOptions): Promise<Consent> {
   const timeoutMs = options.timeoutMs ?? AUTH_TIMEOUT_MS;
   const config = loadConfig();
   const account = resolveAccount(options.account, config);
+  // Settle the address before anyone is sent to Google: a pinned label
+  // prefills its pin, and a hint for another address could only end in a
+  // refused save after consent.
+  const pinned = pinOf(account);
+  const hint = options.loginHint;
+  if (pinned !== undefined && hint !== undefined && hint.toLowerCase() !== pinned.toLowerCase()) {
+    throw new Error(
+      `${account} is pinned to ${pinned}, not ${hint}; nothing was started. Authorize it as ${pinned}.`,
+    );
+  }
+  const loginHint = pinned ?? hint;
   const secret = options.secret ?? loadClientSecret();
   const release = acquireAuthLock(config.tokensDir, timeoutMs);
   let redirectUri: string;
@@ -90,7 +115,6 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
     throw error;
   }
   const state = randomBytes(16).toString('hex');
-  const loginHint = options.loginHint ?? (account.includes('@') ? account : undefined);
   const authUrl = client.generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent',
@@ -125,23 +149,14 @@ export async function startConsent(options: ConsentOptions): Promise<Consent> {
   }
 
   /**
-   * The address the label is pinned to: its roster email, the label itself
-   * when it is an email, or an explicit login hint. Undefined for an alias
-   * seen for the first time, which the granted address then pins.
-   */
-  function pinnedEmail(): string | undefined {
-    const listed = loadAccounts().find((entry) => entry.label === account)?.email;
-    return listed ?? (account.includes('@') ? account : options.loginHint);
-  }
-
-  /**
-   * Read the granted Gmail address and hold it to the pin, so a mis-picked
-   * account in Google's chooser is refused instead of bound to the label.
-   * Returns the address to record, or undefined when an unpinned alias's
-   * address cannot be read (it is saved unpinned).
+   * Read the granted Gmail address and hold it to the label's pin (read again
+   * at save time) or the login hint, so a mis-picked account in Google's
+   * chooser is refused instead of bound to the label. Returns the address to
+   * record, or undefined when an alias with neither has an unreadable address
+   * (it is saved unpinned).
    */
   async function confirmIdentity(tokens: Credentials): Promise<string | undefined> {
-    const expected = pinnedEmail();
+    const expected = pinOf(account) ?? hint;
     client.setCredentials(tokens);
     let granted: string;
     try {

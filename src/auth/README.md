@@ -141,6 +141,11 @@ cannot be read (the Gmail API not enabled for the project, say), a pinned
 label is refused and an unpinned alias is saved unpinned. A response without
 a refresh token is refused too, and the previous token stays in place.
 
+The pin is also settled before the consent starts: a label that has one sends
+it to Google as the `login_hint`, and a login hint naming another address is
+refused with `<label> is pinned to <expected>, not <hint>; nothing was
+started`, before the lock is taken or a Google URL is built.
+
 ### One flow at a time
 
 A consent flow holds `tokens/.auth.lock` from before it binds the callback

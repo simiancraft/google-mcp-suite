@@ -131,6 +131,25 @@ describe('consents', () => {
     expect(second.body).toContain('An authorization for work is already waiting');
   });
 
+  it("prefills a pinned label's address, and refuses another before linking to Google", async () => {
+    writeFileSync(
+      path.join(loadConfig().dir, 'accounts.json'),
+      JSON.stringify([{ label: 'work', email: 'pinned@example.com' }]),
+    );
+    const other = await slot.start(
+      form({ label: 'work', email: 'other@example.com' }),
+      mine,
+      loopback,
+    );
+    expect(other.status).toBe(409);
+    expect(other.body).toContain(
+      'work is pinned to pinned@example.com, not other@example.com; nothing was started.',
+    );
+    expect(slot.waitingFor(mine)).toBeUndefined();
+    await begin('work');
+    expect(slot.view(mine).body).toContain('login_hint=pinned%40example.com');
+  });
+
   it('refuses to start while the doctor holds the consent lock', async () => {
     const doctor = await startConsent({ account: 'cli', redirect: async () => 'http://x' });
     try {

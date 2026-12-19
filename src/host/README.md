@@ -239,7 +239,9 @@ client is installed, it accepts only a rotated secret for the same
 `client_id`; a different client is replaced on disk, never through the page.
 
 To authorize an account, give a label and, for an alias label, the Google
-account it is for; consent from any other Google account is refused. The
+account it is for; consent from any other Google account is refused. A label
+already pinned to an address opens Google with that address prefilled, and
+naming a different one is refused before Google is opened. The
 page links to Google, and Google's redirect lands on `/oauth2callback`, which
 only shows a confirm button: finishing takes a POST from the signed-in
 session that started the authorization, with its `state`. If the redirect

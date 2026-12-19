@@ -60,6 +60,30 @@ describe('startConsent', () => {
     consent.cancel();
   });
 
+  it("prefills a pinned label's address, and refuses a hint for another before the lock", async () => {
+    writeFileSync(
+      path.join(dir, 'accounts.json'),
+      JSON.stringify([{ label: 'work', email: 'Pinned@Example.com' }]),
+    );
+    const hintOf = (consent: { authUrl: string }) =>
+      new URL(consent.authUrl).searchParams.get('login_hint');
+    const bare = await startConsent({ account: 'work', redirect });
+    expect(hintOf(bare)).toBe('Pinned@Example.com');
+    bare.cancel();
+    const same = await startConsent({ account: 'work', redirect, loginHint: 'pinned@example.com' });
+    expect(hintOf(same)).toBe('Pinned@Example.com');
+    same.cancel();
+    await expect(
+      startConsent({ account: 'work', redirect, loginHint: 'other@example.com' }),
+    ).rejects.toThrow(
+      'work is pinned to Pinned@Example.com, not other@example.com; nothing was started. Authorize it as Pinned@Example.com.',
+    );
+    await expect(
+      startConsent({ account: 'me@example.com', redirect, loginHint: 'other@example.com' }),
+    ).rejects.toThrow('me@example.com is pinned to me@example.com, not other@example.com');
+    expect(existsSync(lockFile())).toBe(false);
+  });
+
   it('holds the lock until cancelled, then rejects done and refuses completion', async () => {
     const consent = await startConsent({ account: 'alias', redirect });
     expect(new URL(consent.authUrl).searchParams.get('login_hint')).toBeNull();
