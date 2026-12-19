@@ -1,0 +1,36 @@
+import { driveOperation } from '../../operation.js';
+import { handler } from './handler.js';
+import { schema } from './schema.js';
+
+/**
+ * `files.update` with resumable media read from a local path: the content
+ * half of the page whose metadata half is `update_file`. Named as
+ * `create_file_from_path` is; the path input is a suite extension (issue
+ * #38; see COVERAGE.md).
+ *
+ * Destructive and not idempotent, as the toolset's `upload_file_revision`
+ * page publishes for the same replacement: the bytes are overwritten, and
+ * every call writes a new revision. Not idempotent also keeps the server
+ * from replaying a transfer after a credential refresh.
+ */
+export const update_file_from_path = driveOperation({
+  description:
+    'Replace the content of an existing Drive blob with a file on this server, by absolute ' +
+    'path, with a resumable upload: the way to replace content too large for ' +
+    'upload_file_revision, whose content travels inline. The server streams the bytes from ' +
+    'disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file ' +
+    'keeps its ID, name, and location, and gains a new revision; Google Workspace files are ' +
+    'refused, and nothing is converted. The call returns when the whole file is uploaded and ' +
+    'lasts as long as the transfer. An interrupted transfer continues from the last byte Drive ' +
+    'acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new ' +
+    'call starts a new upload from the first byte. Metadata changes are update_file.',
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false,
+  },
+  source: 'https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update',
+  schema,
+  handler,
+});

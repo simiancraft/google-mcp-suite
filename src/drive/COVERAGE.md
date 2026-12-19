@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 53 operations across 13 Drive MCP tools and 40 REST methods.
+This server exposes 54 operations across 13 Drive MCP tools and 41 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -96,9 +96,10 @@ its contracts through REST v3, which cannot do everything those backends do:
   A missing or false `resolved` flag means `OPEN`. Resolve and reopen actions
   remain in `replies` even when they carry no text.
   Other types return `commentsNotSupported: true` only when requested.
-- **Blob transfers are capped.** `read_file_content`, `download_file_content`,
-  and `upload_file_revision` refuse transfers over 25 MiB decoded with an
-  error citing #38.
+- **Blob transfers are capped.** `read_file_content` and `download_file_content`
+  refuse transfers over 25 MiB decoded with an error citing #38.
+  `upload_file_revision` refuses them with an error naming
+  `update_file_from_path`, the method that replaces content from a local path.
 - **Revision downloads.** [GA download_file_content](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/download_file_content)
   takes required `fileId` and optional `exportMimeType` and `revisionId`, all strings.
   It returns string `id` and base64 `content`, with `title` and `mimeType` strings
@@ -124,11 +125,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 40)
+## Methods: REST reference (`methods/`, 41)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `watch_file` ⚠️ |
+| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `update_file_from_path` ⚠️, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `watch_file` ⚠️ |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
@@ -211,6 +212,32 @@ contacting Drive.
   so a later call starts a new session from the first byte.
 - **Annotations.** A create under the rubric: additive, not idempotent, and
   closed-world, so the server never replays it after a credential refresh.
+
+`update_file_from_path` is [`files.update`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update)
+with media, sent through the same guard and the same resumable transfer
+(`PATCH` on the file's upload URL). It is the path counterpart of the
+toolset's `upload_file_revision`.
+
+- **Inputs.** REST's `fileId`, plus `path` and `mimeType`. `mimeType` is sent
+  as the upload's content type and defaults to the MIME type the file has
+  now; Google Workspace types are rejected. The session request carries an
+  empty file resource, so no metadata changes: those stay with `update_file`.
+  The query parameters `keepRevisionForever`, `ocrLanguage`, and
+  `useContentAsIndexableText` are not exposed.
+- **Target.** Blobs only. The handler reads the file's `mimeType` first and
+  refuses a Google Workspace file, or one with no MIME type, as
+  `upload_file_revision` does. That read precedes the path checks, so a
+  refused path costs one read; no session starts and no byte is sent.
+- **Output.** The File projection the other file methods return, from the
+  response that completes the upload.
+- **Annotations.** Destructive, not idempotent, and closed-world. The
+  rubric's update line (non-destructive, idempotent) rests on field
+  overwrites. This method overwrites a blob's bytes and writes a new revision
+  on every call, the replacement Google's `upload_file_revision` page
+  publishes as destructive and not idempotent, so it carries those two hints.
+  Not idempotent also means the server never replays the transfer after a
+  credential refresh. Closed-world is the rubric's default; the tool's
+  open-world hint is its own page's.
 
 ### Changes feed
 
@@ -322,13 +349,16 @@ pass's own files.
 - `create_file_from_path` is `files.create`. The toolset's `create_file` owns
   the bare name and carries content inline, so the method is named for what it
   adds, as `copy_file_with_comments` is.
+- `update_file_from_path` is `files.update` with media. `update_file` owns
+  the bare name for metadata, so the content method is named as
+  `create_file_from_path` is.
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
 
 - v3 has no trash method (trashing is `files.update {trashed}`), so the
-  `files.update` page is transcribed three times: `update_file`
-  (metadata-only, no `trashed` field), and the `trash_file`/`untrash_file`
-  pair, which reuses Gmail's trash vocabulary and carries its own
+  `files.update` page is transcribed four times: `update_file`
+  (metadata-only, no `trashed` field), `update_file_from_path` (content
+  only), and the `trash_file`/`untrash_file` pair, which reuses Gmail's trash vocabulary and carries its own
   annotations.
 - The REST resource `drives` reads as "the drive" in a wire name
   (`delete_drive` invites misreading as something account-wide), so the
@@ -397,10 +427,11 @@ as follows.
 
 ## Deferred (issues)
 
-- **#38 media beyond the toolset's base64 boundary**: content updates
-  beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
-  downloads for video and large blobs). Resumable creates ship as
-  `create_file_from_path`, and direct `files.export` ships as `export_file`.
+- **#38 media beyond the toolset's base64 boundary**: `files.download` +
+  `operations.get` (long-running downloads for video and large blobs).
+  Resumable creates ship as `create_file_from_path`, content updates beyond
+  `upload_file_revision` as `update_file_from_path`, and direct `files.export`
+  as `export_file`.
 
 ## Intentionally not exposed
 
