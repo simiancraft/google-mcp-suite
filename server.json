@@ -7,13 +7,13 @@
     "source": "github",
     "id": "1259697804"
   },
-  "version": "1.103.0",
+  "version": "1.104.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "google-mcp-suite",
-      "version": "1.103.0",
+      "version": "1.104.0",
       "transport": {
         "type": "stdio"
       },
