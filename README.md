@@ -14,7 +14,7 @@
 
 <p align="center">
   <strong>Google Workspace MCP servers you can read in an afternoon, one per service.</strong><br />
-  The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service per account: <strong>311 self-describing operations</strong> across five Google services, so an AI agent (Claude, Cursor, or any MCP client) can do (nearly) anything your accounts can, on several accounts at once, and never on the wrong one. Every operation cites its Google reference page and validates input and output; test coverage is pinned at 100%.
+  The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service per account: <strong>311<!-- count:suite.operations --> self-describing operations</strong> across five Google services, so an AI agent (Claude, Cursor, or any MCP client) can do (nearly) anything your accounts can, on several accounts at once, and never on the wrong one. Every operation cites its Google reference page and validates input and output; test coverage is pinned at 100%.
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 </p>
 
 <p align="center">
-  <sub><strong>311 operations</strong> ship today: <strong>Gmail</strong> (<a href="./src/gmail/CAPABILITIES.md">76</a>), <strong>Calendar</strong> (<a href="./src/calendar/CAPABILITIES.md">39</a>), <strong>Sheets</strong> (<a href="./src/sheets/CAPABILITIES.md">82</a>), <strong>Docs</strong> (<a href="./src/docs/CAPABILITIES.md">58</a>), and <strong>Drive</strong> (<a href="./src/drive/CAPABILITIES.md">56</a>).</sub>
+  <sub><strong>311<!-- count:suite.operations --> operations</strong> ship today: <strong>Gmail</strong> (<a href="./src/gmail/CAPABILITIES.md">76<!-- count:gmail.operations --></a>), <strong>Calendar</strong> (<a href="./src/calendar/CAPABILITIES.md">39<!-- count:calendar.operations --></a>), <strong>Sheets</strong> (<a href="./src/sheets/CAPABILITIES.md">82<!-- count:sheets.operations --></a>), <strong>Docs</strong> (<a href="./src/docs/CAPABILITIES.md">58<!-- count:docs.operations --></a>), and <strong>Drive</strong> (<a href="./src/drive/CAPABILITIES.md">56<!-- count:drive.operations --></a>).</sub>
 </p>
 
 <p align="center"><sub><strong>Replacing a built-in connector?</strong> Hand your agent <a href="./ADOPTING.md">ADOPTING.md</a>: the playbook to adopt, supersede, verify, and decommission.</sub></p>
@@ -48,7 +48,7 @@ The design has two internal concepts and nothing else:
 
 That is the whole surface. Read one operation folder and you understand all of them.
 
-- **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [76 operations](./src/gmail/CAPABILITIES.md) (30 curated MCP tools plus 46 REST methods), Calendar with [39](./src/calendar/CAPABILITIES.md) (8 plus 31), Drive with [56](./src/drive/CAPABILITIES.md) (13 plus 43), Sheets with [82](./src/sheets/CAPABILITIES.md) (REST only), and Docs with [58](./src/docs/CAPABILITIES.md) (1 plus 57). The split is explained in [MCP, and then some](#mcp-and-then-some).
+- **REST plus MCP in one surface.** Each service merges a registry of curated MCP tools with a registry of REST methods. Gmail ships with [76<!-- count:gmail.operations --> operations](./src/gmail/CAPABILITIES.md) (30<!-- count:gmail.tools --> curated MCP tools plus 46<!-- count:gmail.methods --> REST methods), Calendar with [39<!-- count:calendar.operations -->](./src/calendar/CAPABILITIES.md) (8<!-- count:calendar.tools --> plus 31<!-- count:calendar.methods -->), Drive with [56<!-- count:drive.operations -->](./src/drive/CAPABILITIES.md) (13<!-- count:drive.tools --> plus 43<!-- count:drive.methods -->), Sheets with [82<!-- count:sheets.operations -->](./src/sheets/CAPABILITIES.md) (0<!-- count:sheets.tools --> plus 82<!-- count:sheets.methods -->), and Docs with [58<!-- count:docs.operations -->](./src/docs/CAPABILITIES.md) (1<!-- count:docs.tools --> plus 57<!-- count:docs.methods -->). The split is explained in [MCP, and then some](#mcp-and-then-some).
 - **The folder tree mirrors Google's docs.** A Google tools-list reference page becomes a `tools/` folder; a Google REST method reference page becomes a `methods/` folder. If you can find the operation in Google's docs, you can find it in this repo.
 
 | Google's reference page | This repo's folder |
@@ -64,12 +64,12 @@ One package, one version: everything compiles into `google-mcp-suite`, which shi
 
 ## MCP, and then some
 
-This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an account with it alone. Calendar makes the gap concrete. This server implements [8 of Google's 9 Calendar tools](./src/calendar/COVERAGE.md) and adds 31 REST methods. The goal here is to **fully empower an agent across several Google accounts and services**, so the suite combines two sources under one wire protocol.
+This is an MCP server, and deliberately more than one. Google publishes an MCP toolset for some services, but that toolset is a small slice of what each API can do; you cannot fully instrument an account with it alone. Calendar makes the gap concrete. This server implements [8<!-- count:calendar.tools --> of Google's 9 Calendar tools](./src/calendar/COVERAGE.md) and adds 31<!-- count:calendar.methods --> REST methods. The goal here is to **fully empower an agent across several Google accounts and services**, so the suite combines two sources under one wire protocol.
 
 - **`tools/`** mirrors Google's **MCP toolset** reference, verbatim.
 - **`methods/`** covers the broader **REST** reference, the operations the MCP toolset omits.
 
-The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where everything is an MCP tool). The breadth of [the operation list](./src/gmail/CAPABILITIES.md) is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool `read_doc` with 57 REST methods. Sheets merges both registries and currently ships [82](./src/sheets/CAPABILITIES.md) REST methods and zero GA tools. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in [EXTENDING.md](./EXTENDING.md).
+The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where everything is an MCP tool). The breadth of [the operation list](./src/gmail/CAPABILITIES.md) is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool `read_doc` with 57<!-- count:docs.methods --> REST methods. Sheets merges both registries and currently ships [82<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): 0<!-- count:sheets.tools --> from the GA toolset and 82<!-- count:sheets.methods --> from the REST reference. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in [EXTENDING.md](./EXTENDING.md).
 
 ## Quickstart
 
@@ -189,7 +189,7 @@ src/
   doctor/    # google-mcp-doctor: provisioning + auth-health CLI
   gmail/     # the Gmail server (reference/canary); new services mirror its shape
   calendar/  # the Calendar server; same shape
-  sheets/    # the Sheets server; empty MCP tool registry + REST methods
+  sheets/    # the Sheets server; MCP tool and REST method registries
   docs/      # the Docs server with read_doc and REST methods
   drive/     # the Drive server; same shape (MCP toolset + REST methods)
 ```
@@ -238,11 +238,11 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full task list, [AGENTS.md](./A
 
 | Service | Status | Operations |
 |---|---|---|
-| **Gmail** | ✅ Implemented | [76 operations](./src/gmail/CAPABILITIES.md): threads, messages, drafts with inline attachments and optional Gmail signatures, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import |
-| **Calendar** | ✅ Implemented | [39 operations](./src/calendar/CAPABILITIES.md): events, resumable event reads, change notifications (events, the calendar list, sharing, and settings), calendars, sharing, free/busy, meeting-time suggestions |
-| **Sheets** | ✅ Implemented | [82 operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writes, developer metadata, sheet management, dimension layout and groups, named ranges, formatting, banding and borders, cell content and merges, sorting, filters, data transformations, conditional format rules, data validation, protected ranges, every ordinary-grid chart family, slicers, and embedded-object layout |
-| **Docs** | ✅ Implemented | [58 operations](./src/docs/CAPABILITIES.md): document reads with optional comments, selectable suggestion views, and suggestion threads, suggestion decisions, document creation, anchored comments, replies, post edits, thread deletion, tab management, dropdown definitions and chips, [writes to selected tabs](./src/docs/README.md#capabilities), [revision controls](./src/docs/README.md#write-modes-and-revision-controls) for curated edits, text editing and styling, document and section layout, tables, named ranges, headers and footers, page breaks, footnotes, date elements, smart chips, and images |
-| **Drive** | ✅ Implemented | [56 operations](./src/drive/CAPABILITIES.md): files, search, content, sharing, comments, revisions, shared drives, the changes feed, change notifications, uploads from a local path, and exports and long-running downloads to a local path |
+| **Gmail** | ✅ Implemented | [76<!-- count:gmail.operations --> operations](./src/gmail/CAPABILITIES.md): threads, messages, drafts with inline attachments and optional Gmail signatures, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import |
+| **Calendar** | ✅ Implemented | [39<!-- count:calendar.operations --> operations](./src/calendar/CAPABILITIES.md): events, resumable event reads, change notifications (events, the calendar list, sharing, and settings), calendars, sharing, free/busy, meeting-time suggestions |
+| **Sheets** | ✅ Implemented | [82<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writes, developer metadata, sheet management, dimension layout and groups, named ranges, formatting, banding and borders, cell content and merges, sorting, filters, data transformations, conditional format rules, data validation, protected ranges, every ordinary-grid chart family, slicers, and embedded-object layout |
+| **Docs** | ✅ Implemented | [58<!-- count:docs.operations --> operations](./src/docs/CAPABILITIES.md): document reads with optional comments, selectable suggestion views, and suggestion threads, suggestion decisions, document creation, anchored comments, replies, post edits, thread deletion, tab management, dropdown definitions and chips, [writes to selected tabs](./src/docs/README.md#capabilities), [revision controls](./src/docs/README.md#write-modes-and-revision-controls) for curated edits, text editing and styling, document and section layout, tables, named ranges, headers and footers, page breaks, footnotes, date elements, smart chips, and images |
+| **Drive** | ✅ Implemented | [56<!-- count:drive.operations --> operations](./src/drive/CAPABILITIES.md): files, search, content, sharing, comments, revisions, shared drives, the changes feed, change notifications, uploads from a local path, and exports and long-running downloads to a local path |
 
 Gmail is the reference (canary) implementation. Calendar was its first replication. Sheets, Drive, and Docs follow the same pattern.
 

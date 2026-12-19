@@ -1,6 +1,6 @@
 # Drive server
 
-The Drive MCP server: Google's curated MCP toolset (13 tools, annotations
+The Drive MCP server: Google's curated MCP toolset (13<!-- count:drive.tools --> tools, annotations
 transcribed verbatim) plus the broader REST surface, in the same canary shape
 proven by [Gmail](../gmail/README.md) for the
 [google-mcp-suite](../../README.md) pattern: verbs over `entities/` (nouns),
@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-56 operations in total. The 13 MCP tools cover search and listing
+56<!-- count:drive.operations --> operations in total. The 13<!-- count:drive.tools --> MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,7 +17,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 43 REST methods cover creating a file from a local path by resumable
+The 43<!-- count:drive.methods --> REST methods cover creating a file from a local path by resumable
 upload (`create_file_from_path`), replacing a blob's content from one
 (`update_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,

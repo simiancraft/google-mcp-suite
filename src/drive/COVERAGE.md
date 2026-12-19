@@ -2,13 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 56 operations across 13 Drive MCP tools and 43 REST methods.
+This server exposes 56<!-- count:drive.operations --> operations across 13<!-- count:drive.tools --> Drive MCP tools and 43<!-- count:drive.methods --> REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 13 of 18)
+## Tools: the MCP toolset (`tools/`, 13<!-- count:drive.tools --> of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -127,7 +127,7 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 43)
+## Methods: REST reference (`methods/`, 43<!-- count:drive.methods -->)
 
 | Resource | Implemented |
 |----------|-------------|

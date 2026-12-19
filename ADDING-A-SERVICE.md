@@ -24,8 +24,8 @@ Read Google's documentation for the candidate service and write down:
    `mergeOperations(methods)`, `capabilities.ts` renders a single
    `REST Method` section, the surface-count test pins methods only, and
    COVERAGE.md leads with why. Sheets merges both registries and pins both
-   counts, including zero GA tools. It omits the empty group from the
-   capability table. Docs combines
+   counts; its `capabilities.ts` leaves a group out of the capability table
+   while that group's registry is empty. Docs combines
    `read_doc` with its REST methods.
 2. **The REST surface size**, from the discovery document
    (`googleapis.com/discovery/v1/apis/<svc>/<version>/rest`). The discovery
@@ -134,6 +134,10 @@ one of them is the kind of drift reviewers catch later:
   block (the thing users actually copy), then the bare CLI form, mirroring
   `src/calendar/README.md`.
 - `src/<svc>/CAPABILITIES.md`: regenerated, never hand-edited.
+- Operation counts in prose: add the service's registries to
+  `src/suite/counts.ts`, then write each count as a number with its marker
+  directly after it (`0<!-- count:<svc>.operations -->`) and let
+  `bun run capabilities` fill in the digits.
 - Root `README.md`: services table row flips to Implemented with the operation
   count linked; the hero caption; the icon row (see below); the quickstart
   `mcpServers` block gains the new service; any "as those services land"
