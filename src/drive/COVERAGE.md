@@ -97,8 +97,9 @@ its contracts through REST v3, which cannot do everything those backends do:
   remain in `replies` even when they carry no text.
   Other types return `commentsNotSupported: true` only when requested.
 - **Blob transfers are capped.** `read_file_content`, `download_file_content`,
-  and `upload_file_revision` refuse transfers over 25 MiB decoded with an
-  error citing #38.
+  and `upload_file_revision` refuse transfers over 25 MiB decoded. The two
+  reads name `download_file`, which saves a larger file to a local path; the
+  upload cites #38.
 - **Revision downloads.** [GA download_file_content](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/download_file_content)
   takes required `fileId` and optional `exportMimeType` and `revisionId`, all strings.
   It returns string `id` and base64 `content`, with `title` and `mimeType` strings

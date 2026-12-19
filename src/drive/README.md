@@ -202,6 +202,9 @@ URI itself and writes the bytes to `savePath`.
   `savePath` once it has all arrived. The suite's 25 MiB inline cap does not
   apply, because the bytes stream to disk.
 
+`read_file_content` and `download_file_content` keep their 25 MiB cap, and
+their refusal of a larger blob names `download_file`.
+
 ## Run
 
 Point your MCP client at one instance per account:

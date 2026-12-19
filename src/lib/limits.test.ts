@@ -36,6 +36,19 @@ describe('assertWithinCap', () => {
     );
   });
 
+  it('ends with the alternative it is given, in place of a deferral', () => {
+    expect(() =>
+      assertWithinCap(MAX_DOWNLOAD_BYTES + 1, {
+        limit: MAX_DOWNLOAD_BYTES,
+        subject: 'File',
+        action: 'content reads',
+        alternative: 'download_file saves a larger file to a local path.',
+      }),
+    ).toThrow(
+      /^File is 26214401 bytes; this server caps content reads at 26214400 bytes \(25 MiB\)\. download_file saves a larger file to a local path\.$/,
+    );
+  });
+
   it('omits the deferral sentence when none applies', () => {
     expect(() =>
       assertWithinCap('99999999', {

@@ -26,18 +26,26 @@ export function capLabel(limit: number): string {
  * Google's string-typed metadata size; a non-finite value passes (the caller
  * re-checks the bytes that actually arrive, which contains a malformed size to
  * a wasted transfer, never an oversize output). `deferral` cites a wing's
- * tracking issue where larger transfers are deferred.
+ * tracking issue where larger transfers are deferred; `alternative` is a
+ * sentence naming the operation that takes a larger transfer, where one ships.
  */
 export function assertWithinCap(
   size: number | string | null | undefined,
-  options: { limit: number; subject: string; action: string; deferral?: `https://${string}` },
+  options: {
+    limit: number;
+    subject: string;
+    action: string;
+    deferral?: `https://${string}`;
+    alternative?: string;
+  },
 ): void {
   const byteLength = Number(size ?? 0);
   if (Number.isFinite(byteLength) && byteLength > options.limit) {
     throw new Error(
       `${options.subject} is ${byteLength} bytes; this server caps ${options.action} at ` +
         `${capLabel(options.limit)}.` +
-        (options.deferral ? ` Larger transfers are deferred to ${options.deferral}.` : ''),
+        (options.deferral ? ` Larger transfers are deferred to ${options.deferral}.` : '') +
+        (options.alternative ? ` ${options.alternative}` : ''),
     );
   }
 }

@@ -170,7 +170,10 @@ describe('read_file_content', () => {
       handler(fakeDrive(captured, { id: 'F1', mimeType: 'text/csv' }, oversized), {
         fileId: 'F1',
       }),
-    ).rejects.toThrow(/caps content reads/);
+    ).rejects.toThrow(
+      'File content is 27262976 bytes; this server caps content reads at 26214400 bytes ' +
+        '(25 MiB). download_file saves a larger file to a local path.',
+    );
   });
 
   it('refuses a text blob over the 25 MiB ceiling', async () => {
@@ -181,6 +184,10 @@ describe('read_file_content', () => {
         fakeDrive(captured, { id: 'F1', mimeType: 'text/csv', size: oversized }, 'never read'),
         { fileId: 'F1' },
       ),
-    ).rejects.toThrow(/caps content reads/);
+    ).rejects.toThrow(
+      'File is 27262976 bytes; this server caps content reads at 26214400 bytes (25 MiB). ' +
+        'download_file saves a larger file to a local path.',
+    );
+    expect(captured.getParams).toHaveLength(1);
   });
 });
