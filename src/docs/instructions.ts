@@ -13,7 +13,10 @@ export const instructions =
   identityInstructions('Google account') +
   vocabularyInstructions({ tools: 'read_doc', methods: 'get_document and edits' }) +
   'Use read_doc for document JSON across all tabs. Set commentsIncluded to true for comments in content.comments. ' +
+  'Use get_document_comments with commentsViewMode set to COMMENTS_VIEW_MODE_INCLUDED for threads and anchor ranges across tabs. ' +
   'Use get_document_suggestions with documentId for suggestion IDs, statuses, summaries, head posts, and replies. ' +
+  'Pass documentId and suggestionId to accept_suggestion, reject_suggestion, or delete_suggestion. ' +
+  'Check suggestionResponse for the IDs Docs reports. ' +
   untrustedContentInstructions() +
   'get_document returns the body as text blocks with zero-based UTF-16 index ' +
   'ranges. Before computing ranges for insert_text or delete_content_range, ' +
@@ -31,9 +34,19 @@ export const instructions =
   'to change only the supplied properties. delete_tab removes the tab, its content, and all child tabs. ' +
   'get_document reads the first tab by default. Set includeTabsContent to true for tabs and ' +
   'childTabs with tabId, title, and indexed content under documentTab. ' +
+  'Use insert_comment with content and a range (optional range.tabId). ' +
+  'Use exactly one of commentId or suggestionId for add_comment_reply (post.content), ' +
+  'update_comment_post (postId and content), or delete_comment_reply (reply postId). ' +
+  'Use delete_comment with documentId and commentId to delete the whole thread and its replies. ' +
+  'Check commentUpdateState for all comment writes, even when Docs returns no reply. ' +
   'Read documentTab.dropdownDefinitions by ID. Use the dropdownDefinitionId from create_dropdown_definition ' +
-  'with update_dropdown_definition_properties or delete_dropdown_definition on the same tabId (default first tab). ' +
-  'Edits by range or location use the first tab. ' +
+  'with insert_dropdown, update_dropdown_definition_properties, or delete_dropdown_definition on the same tabId (default first tab). ' +
+  'Read paragraph dropdowns for dropdownProperties.displayValue and suggested changes. Text keeps U+FFFC placeholders. ' +
+  'Pass dropdownId from a paragraph chip or the inserted dropdown to update_dropdown_properties with dropdownProperties.selectedOptionId. ' +
+  'Ranges and locations default to the first tab. ' +
+  'Set tabId inside the range, tableStartLocation, location, or endOfSegmentLocation. ' +
+  'For inserts with an optional index, pass tabId alongside documentId even when appending. ' +
+  'create_header and create_footer require sectionBreakIndex with tabId. ' +
   'Pass tabId to update_document_style, delete_header, delete_footer, replace_image, ' +
   'or delete_positioned_object to target another tab. ' +
   'replace_all_text, delete_named_range, and replace_named_range_content affect all tabs ' +

@@ -8,9 +8,10 @@
 
 import { parseArgs } from 'node:util';
 import { type Account, loadAccounts, toAccount } from '../auth/accounts.js';
-import { AUTH_TIMEOUT_MS, authorizedClient, isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
+import { AUTH_TIMEOUT_MS } from '../auth/consent.js';
+import { authorizedClient, isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
+import { statusFor } from '../auth/status.js';
 import { openInBrowser } from './browser.js';
-import { statusFor } from './status.js';
 
 async function refreshToken(label: string): Promise<void> {
   const client = await authorizedClient(label);

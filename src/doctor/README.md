@@ -55,6 +55,11 @@ against silent drift.
 chosen, and when it falls back, is in
 [the auth README](../auth/README.md#the-callback-port).
 
+In the Docker image, `docker compose exec google-mcp google-mcp-doctor status`
+reads the container's config volume. Authorize there through the host's setup
+page instead of `auth`, whose callback listens on the container's own loopback
+([Run in Docker](../host/README.md#run-in-docker)).
+
 ## The onboarding flow it drives
 
 1. `doctor` / `doctor scopes` prints the APIs and scopes to enable in Google Cloud
@@ -85,14 +90,18 @@ and shares it with the HTTP host:
 
 `label` is the `GOOGLE_MCP_ACCOUNT` value and token filename; `email` is the
 consent `login_hint`. Single-account `auth <email>` needs no roster. When absent,
-the roster is inferred from existing token files.
+the roster is inferred from existing token files. Once the file exists, every
+successful `auth` adds its account to it (an existing entry keeps its email),
+so the host serves a newly authorized email label without a hand edit.
 
 ## How the expiry countdown works
 
 Google reports a fixed refresh-token lifetime in `refresh_token_expires_in`
-(seconds). Doctor adds it to the token file's modification time, which
-approximates when consent completed. The last 48 hours count as due soon.
-Without that field, there is no fixed expiry and age alone never triggers renewal.
+(seconds). The countdown in `src/auth/status.ts` adds it to the token file's
+modification time, which approximates when consent completed. The last 48 hours
+count as due soon. Without that field, there is no fixed expiry and age alone
+never triggers renewal. The host's setup page reads the same countdown, so both
+report the same states.
 
 `status` and `check --no-probe` use local files only. A live `check` flags an
 account if a service probe receives `invalid_grant`, even with no fixed expiry.
@@ -111,7 +120,7 @@ with `src/auth/config.ts`, or the drift test fails.
 src/doctor/
   index.ts      # bin entry + subcommand dispatch
   diagnose.ts   # the `check` diagnostic and `scopes`
-  status.ts     # token countdown + grantedScopes
+  status.ts     # the `status` table over src/auth/status.ts (token countdown, grantedScopes)
   auth.ts       # the `auth` runner (target selection -> runAuthFlow)
   services.ts   # the service registry doctor checks
   browser.ts    # WSL-safe URL opener

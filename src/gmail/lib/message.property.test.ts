@@ -69,6 +69,7 @@ describe('projectMessage (property)', () => {
       fc.property(part, (payload) => {
         const result = projectMessage({ id: 'M1', payload });
         expect(result.attachmentIds?.length ?? 0).toBe(countAttachments(payload));
+        expect(result.attachments?.map(({ id }) => id)).toEqual(result.attachmentIds);
       }),
     );
   });

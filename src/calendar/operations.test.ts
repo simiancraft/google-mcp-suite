@@ -16,7 +16,7 @@ describe('calendar operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/calendar/api/v3/reference/',
-    counts: { tools: 8, methods: 25 },
+    counts: { tools: 8, methods: 26 },
     readOnly: [
       'get_acl_rule',
       'get_calendar',
@@ -27,6 +27,7 @@ describe('calendar operations', () => {
       'list_acl_rules',
       'list_calendar_entries',
       'list_calendars',
+      'list_event_changes',
       'list_event_instances',
       'list_events',
       'list_settings',

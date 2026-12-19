@@ -1,6 +1,6 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { projectMessage } from '../../lib/message.js';
+import { projectThread } from '../../lib/thread.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -8,5 +8,5 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { data } = await gmail.users.threads.trash({ userId: 'me', id: args.threadId });
-  return { id: data.id ?? args.threadId, messages: (data.messages ?? []).map(projectMessage) };
+  return projectThread(data, args.threadId);
 }

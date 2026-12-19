@@ -16,9 +16,14 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 46 },
-    readOnly: ['get_document', 'get_document_suggestions', 'read_doc'],
+    counts: { tools: 1, methods: 57 },
+    readOnly: ['get_document', 'get_document_comments', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'accept_suggestion',
+      'reject_suggestion',
+      'delete_suggestion',
+      'delete_comment',
+      'delete_comment_reply',
       'delete_dropdown_definition',
       'delete_tab',
       'delete_content_range',
@@ -37,6 +42,7 @@ describe('docs operations', () => {
     ],
     openWorld: ['insert_inline_image', 'read_doc', 'replace_image'],
     nonIdempotent: [
+      'add_comment_reply',
       'add_document_tab',
       'create_document',
       'create_dropdown_definition',
@@ -47,7 +53,9 @@ describe('docs operations', () => {
       'delete_content_range',
       'delete_table_column',
       'delete_table_row',
+      'insert_comment',
       'insert_date',
+      'insert_dropdown',
       'insert_inline_image',
       'insert_page_break',
       'insert_person',
@@ -62,6 +70,24 @@ describe('docs operations', () => {
   });
 });
 
+describe('suggestion decisions', () => {
+  for (const name of ['accept_suggestion', 'reject_suggestion', 'delete_suggestion'] as const) {
+    it(`${name} does not infer an outcome when Docs reports only a revision`, async () => {
+      const { handler, schema } = methods[name];
+      const docs = {
+        documents: {
+          batchUpdate: async () => ({ data: { writeControl: { requiredRevisionId: 'rev-2' } } }),
+        },
+      } as unknown as docs_v1.Docs;
+      const input = schema.input.parse({ documentId: 'D1', suggestionId: 's1' });
+      expect(schema.output.parse(await handler(docs, input))).toStrictEqual({
+        documentId: 'D1',
+        revisionId: 'rev-2',
+      });
+    });
+  }
+});
+
 describe('curated write controls', () => {
   const range = { startIndex: 1, endIndex: 3 };
   const tableStartLocation = { index: 1 };
@@ -69,6 +95,9 @@ describe('curated write controls', () => {
   const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
   const uri = 'https://example.com/image.png';
   const edits = {
+    accept_suggestion: { suggestionId: 's1' },
+    reject_suggestion: { suggestionId: 's1' },
+    delete_suggestion: { suggestionId: 's1' },
     delete_dropdown_definition: { dropdownDefinitionId: 'kix.ab' },
     update_dropdown_definition_properties: {
       dropdownDefinitionId: 'kix.ab',
@@ -94,6 +123,16 @@ describe('curated write controls', () => {
     delete_tab: { tabId: 't.1' },
     delete_table_column: { tableCellLocation },
     delete_table_row: { tableCellLocation },
+    add_comment_reply: { commentId: 'c1', post: { content: 'Reply' } },
+    update_comment_post: { commentId: 'c1', postId: 'p1', content: 'Edit' },
+    delete_comment: { commentId: 'c1' },
+    delete_comment_reply: { commentId: 'c1', postId: 'p1' },
+    insert_comment: { content: 'Review', range },
+    insert_dropdown: { dropdownDefinitionId: 'kix.ab' },
+    update_dropdown_properties: {
+      dropdownId: 'chip',
+      dropdownProperties: { selectedOptionId: 'dropdownItem.ab' },
+    },
     insert_date: { dateElementProperties: { timestamp: '2028-02-29T00:00:00Z' } },
     insert_inline_image: { uri },
     insert_page_break: {},
@@ -128,13 +167,17 @@ describe('curated write controls', () => {
     },
     update_text_style: { range, textStyle: { bold: true } },
   } satisfies Record<
-    Exclude<keyof typeof methods, 'get_document' | 'get_document_suggestions' | 'create_document'>,
+    Exclude<
+      keyof typeof methods,
+      'get_document' | 'get_document_comments' | 'get_document_suggestions' | 'create_document'
+    >,
     object
   >;
 
   for (const name of Object.keys(edits) as (keyof typeof edits)[]) {
     it(`${name} forwards write controls beside requests`, async () => {
       const { schema, handler } = methods[name];
+      const isCommentWrite = name.includes('comment');
       const input = { documentId: 'D1', ...edits[name] };
       const required = { requiredRevisionId: 'rev-1' };
       const target = { targetRevisionId: 'rev-1' };
@@ -164,12 +207,25 @@ describe('curated write controls', () => {
           documents: {
             batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
               calls.push(params);
-              return { data: { writeControl: { requiredRevisionId: 'rev-2' } } };
+              return {
+                data: {
+                  commentUpdateState: isCommentWrite ? 'ALL_SAVED' : 'NO_UPDATES_REQUESTED',
+                  suggestionResponses: [{ createdSuggestionIds: ['s1'] }],
+                  writeControl: { requiredRevisionId: 'rev-2' },
+                },
+              };
             },
           },
         } as unknown as docs_v1.Docs;
         const result = await handler(docs, args as never);
-        expect(schema.output.parse(result).revisionId).toBe('rev-2');
+        const receipt = schema.output.parse(result);
+        expect(receipt.revisionId).toBe('rev-2');
+        expect(receipt.suggestionResponse).toEqual({ createdSuggestionIds: ['s1'] });
+        if (isCommentWrite) {
+          expect(receipt).toHaveProperty('commentUpdateState', 'ALL_SAVED');
+        } else {
+          expect(result).not.toHaveProperty('commentUpdateState');
+        }
         expect(calls).toHaveLength(1);
         const body = calls[0]?.requestBody;
         expect(body?.requests).toHaveLength(1);
@@ -252,5 +308,112 @@ it('manages a dropdown option set in one tab using the returned definition ID', 
       },
     },
     { documentId, requestBody: { requests: [{ deleteDropdownDefinition: target }] } },
+  ]);
+});
+
+it('inserts a chip from a created definition and updates the returned chip on the same tab', async () => {
+  const documentId = 'doc';
+  const tabId = 't.2';
+  const dropdownDefinitionId = 'kix.created_208';
+  const dropdownId = 'chip_208';
+  const selectedOptionId = 'dropdownItem.done';
+  const dropdownDefinition = {
+    dropdownDefinitionProperties: {
+      options: [
+        { optionId: 'dropdownItem.open', displayValue: 'Open' },
+        { optionId: selectedOptionId, displayValue: 'Done' },
+      ],
+    },
+  };
+  const dropdown = {
+    dropdownId,
+    dropdownProperties: { dropdownDefinitionId, selectedOptionId, displayValue: 'Done' },
+  };
+  const replies = [
+    { createDropdownDefinition: { dropdownDefinition: { dropdownDefinitionId } } },
+    { insertDropdown: { dropdown } },
+    {},
+  ];
+  const calls: docs_v1.Params$Resource$Documents$Batchupdate[] = [];
+  const docs = {
+    documents: {
+      batchUpdate: async (params: docs_v1.Params$Resource$Documents$Batchupdate) => {
+        const reply = replies[calls.length];
+        calls.push(params);
+        return {
+          data: { replies: [reply], writeControl: { requiredRevisionId: `rev-${calls.length}` } },
+        };
+      },
+    },
+  } as unknown as docs_v1.Docs;
+  const create = methods.create_dropdown_definition;
+  const created = create.schema.output.parse(
+    await create.handler(
+      docs,
+      create.schema.input.parse({ documentId, tabId, dropdownDefinition }),
+    ),
+  );
+  const insert = methods.insert_dropdown;
+  const inserted = insert.schema.output.parse(
+    await insert.handler(
+      docs,
+      insert.schema.input.parse({
+        documentId,
+        tabId,
+        index: 8,
+        dropdownDefinitionId: created.dropdownDefinitionId,
+        selectedOptionId,
+      }),
+    ),
+  );
+  expect(inserted).toEqual({ documentId, revisionId: 'rev-2', dropdown });
+  const update = methods.update_dropdown_properties;
+  const dropdownProperties = { selectedOptionId: 'dropdownItem.open' };
+  const updated = update.schema.output.parse(
+    await update.handler(
+      docs,
+      update.schema.input.parse({
+        documentId,
+        tabId,
+        dropdownId: inserted.dropdown?.dropdownId,
+        dropdownProperties,
+      }),
+    ),
+  );
+  expect(updated).toStrictEqual({ documentId, revisionId: 'rev-3' });
+  expect(calls).toStrictEqual([
+    {
+      documentId,
+      requestBody: { requests: [{ createDropdownDefinition: { tabId, dropdownDefinition } }] },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          {
+            insertDropdown: {
+              location: { tabId, index: 8 },
+              dropdownDefinitionId,
+              selectedOptionId,
+            },
+          },
+        ],
+      },
+    },
+    {
+      documentId,
+      requestBody: {
+        requests: [
+          {
+            updateDropdownProperties: {
+              tabId,
+              dropdownId,
+              dropdownProperties,
+              fields: 'selectedOptionId',
+            },
+          },
+        ],
+      },
+    },
   ]);
 });

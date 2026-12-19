@@ -5,10 +5,16 @@ export const schema = {
   input: z.strictObject({
     threadId: z.string().describe('The id of the thread to retrieve.'),
     messageFormat: z
-      .enum(['MESSAGE_FORMAT_UNSPECIFIED', 'MINIMAL', 'FULL_CONTENT'])
+      .enum([
+        'MESSAGE_FORMAT_UNSPECIFIED',
+        'MINIMAL',
+        'FULL_CONTENT',
+        'METADATA_ONLY',
+        'PLAIN_TEXT',
+      ])
       .optional()
       .describe(
-        'MINIMAL returns headers and snippet only; FULL_CONTENT (the default) adds bodies and attachment ids.',
+        'METADATA_ONLY excludes subjects and snippets. MINIMAL includes them. PLAIN_TEXT (default) adds available plain-text bodies and attachment details. FULL_CONTENT also includes HTML. HTML-only messages have no plain-text body.',
       ),
   }),
   output: Thread,

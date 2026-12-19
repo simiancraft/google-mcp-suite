@@ -4,6 +4,10 @@ import { File } from '../../entities/File.js';
 export const schema = {
   input: z.strictObject({
     fileId: z.string().describe('The ID of the file to copy.'),
+    pregeneratedId: z
+      .string()
+      .optional()
+      .describe('Drive-generated ID for the copy. Supported only for non-Google Workspace files.'),
     title: z
       .string()
       .optional()

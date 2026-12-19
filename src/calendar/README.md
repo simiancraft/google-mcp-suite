@@ -8,15 +8,46 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-33 operations across events, calendars, the user's calendar list, sharing,
+34 operations across events, calendars, the user's calendar list, sharing,
 availability, and settings: read (`list_events`, `get_event`,
-`list_event_instances`), write (`create_event`, `update_event`, `patch_event`,
-`quick_add_event`, `import_event`, `move_event`, `respond_to_event`), scheduling
-(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, `list_calendar_entries`, the
-calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
+`list_event_changes`, `list_event_instances`), write (`create_event`,
+`update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,
+`respond_to_event`), scheduling (`suggest_time`, `query_free_busy`), calendar
+management (`list_calendars`, `list_calendar_entries`, the calendars and
+calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
+
+Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
+`pageToken`, keeping the other parameters unchanged. Save the final page's
+`nextSyncToken` and pass it as `syncToken` on the next read. A cancelled event
+may have only an ID and status. If the token expires (HTTP 410), start a new
+full read. For a timestamp filter, use `updatedMin` without `syncToken`.
+
+For `create_event`, use `attendees` with an `email` per guest. Set
+`notificationLevel` to `ALL` to send invitations. The default is `NONE`.
+Pass files as `attachments` with a `fileUrl` and optional `title`.
+Use `guestPermissions` to control guest access and `AVAILABILITY_FREE`
+for `availability` to leave time unblocked. For a working location, set
+`eventType` to `WORKING_LOCATION` and specify `workingLocationProperties`
+for an office or custom location. Omit reminder fields for calendar defaults,
+supply `overrideReminders` with a method and minutes per entry to replace
+them, or set `useDefaultReminders` to false alone to disable reminders.
+
+For `update_event`, use `addedAttendees` and `removedAttendeeEmails` for guests,
+and `addedAttachments` and `removedAttachmentFileUrls` for files. Omit reminder
+fields to keep existing reminders or set `useDefaultReminders` to true alone
+to restore calendar defaults. Notifications default to `NONE`. A new start
+alone preserves duration. Supply both bounds when setting `allDay`, with an
+exclusive end date for whole days. Include `timeZone` for local timestamps.
+
+For `suggest_time`, give the window bounds with a UTC offset or `Z`. Set
+`timeZone` to apply working hours and weekends in a zone other than UTC.
+If any requested calendar is missing or reports an error, the tool names
+the affected calendars and returns no suggestions. Their availability is
+unknown. Check IDs and sharing before retrying. Use `query_free_busy` to
+inspect individual calendars if you need the partial results.
 
 Use `import_event` to save a private copy of a default-type event. Supply
 the original `iCalUID`, `start`, and `end`. The returned `id` is the Google

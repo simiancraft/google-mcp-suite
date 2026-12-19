@@ -16,6 +16,10 @@ export const instructions =
     methods: 'timeMin, maxResults, sendUpdates',
   }) +
   untrustedContentInstructions() +
+  'Use list_event_changes for resumable event reads. Pass each nextPageToken ' +
+  'as pageToken with the same parameters. Save the final nextSyncToken as ' +
+  'syncToken for the next read. With syncToken, omit updatedMin and leave ' +
+  'showDeleted unset or true. If the token expires (HTTP 410), start a full read. ' +
   'Event start and end take exactly one of date (all-day) or dateTime ' +
   '(timed). Recurring events require timeZone. Use import_event to save a ' +
   'private copy of a default-type event. Supply its original iCalUID, start, ' +

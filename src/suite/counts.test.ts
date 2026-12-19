@@ -10,13 +10,14 @@ import { tools as driveTools } from '../drive/tools/registry.js';
 import { methods as gmailMethods } from '../gmail/methods/registry.js';
 import { tools as gmailTools } from '../gmail/tools/registry.js';
 import { methods as sheetsMethods } from '../sheets/methods/registry.js';
+import { tools as sheetsTools } from '../sheets/tools/registry.js';
 
 // The root and service READMEs and ADOPTING.md mirror registry counts by hand.
 const counts = {
   gmail: Object.keys(gmailTools).length + Object.keys(gmailMethods).length,
   calendar: Object.keys(calendarTools).length + Object.keys(calendarMethods).length,
   drive: Object.keys(driveTools).length + Object.keys(driveMethods).length,
-  sheets: Object.keys(sheetsMethods).length,
+  sheets: Object.keys(sheetsTools).length + Object.keys(sheetsMethods).length,
   docs: Object.keys(docsTools).length + Object.keys(docsMethods).length,
 };
 const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
