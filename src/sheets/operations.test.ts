@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
+import { tools } from './tools/registry.js';
 
 describe('sheets operations', () => {
   it('treats retrieved discussions like cell values in the served instructions', () => {
@@ -14,9 +15,16 @@ describe('sheets operations', () => {
     moduleUrl: import.meta.url,
     capabilitiesTitle: 'Sheets capabilities',
     instructions,
-    groups: [{ kind: 'REST Method', operations: methods }],
+    groups: (
+      [
+        { kind: 'MCP Tool', operations: tools },
+        { kind: 'REST Method', operations: methods },
+      ] as const
+    ).filter(({ operations }) => Object.keys(operations).length > 0),
+    toolSourcePrefix:
+      'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { methods: 81 },
+    counts: { tools: 0, methods: 81 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',

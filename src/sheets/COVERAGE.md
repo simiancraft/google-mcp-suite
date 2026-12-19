@@ -2,11 +2,12 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-**Sheets remains methods-only.** This server shipped before Google published
+This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
-The REST-sourced `methods/` registry is the whole wire surface. There is no
-`tools/` folder. Issue #76 tracks reconciliation with the Sheets toolset.
+The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
+It currently ships zero GA tools and 81 REST methods.
+Issue #76 tracks reconciliation with the Sheets toolset.
 
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
