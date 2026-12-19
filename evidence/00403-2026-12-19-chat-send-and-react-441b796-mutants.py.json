@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "hand-written script; applies one source mutation at a time and runs bun test src/chat",
+  "content_hash": "sha256:4343c6850471d9e59be43c216c77bab57683f95cf4e0d6d700ba7b00d76a27aa"
+}

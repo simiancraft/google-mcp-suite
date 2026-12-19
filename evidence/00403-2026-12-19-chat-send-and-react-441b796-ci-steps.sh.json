@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "hand-written script; runs the steps of .github/workflows/ci.yml job `check` in order",
+  "content_hash": "sha256:aa48596fc43bc6b0873b4a0aa2f0eae6c0bf6aa9ceb0a19e62d07415d052a13a"
+}

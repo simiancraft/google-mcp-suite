@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "bun test src/chat; bun run capabilities && git status --porcelain; per-file totals read from coverage/lcov.info",
+  "content_hash": "sha256:cc535b173dc6350047b74b8e955312f42dc068c6deb5a5f91703f3f4f7965a53"
+}

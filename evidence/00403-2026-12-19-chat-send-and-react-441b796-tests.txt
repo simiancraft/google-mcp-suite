@@ -1,0 +1,101 @@
+# Focused tests, CAPABILITIES.md regeneration, and line coverage of the changed files
+head: 441b796a6d1050a3771439ae813a823d2f14c527
+bun: 1.4.4
+date (UTC): 2026-12-19T06:26:26Z
+
+================================================================
+$ bun test src/chat
+bun test v1.4.4 (38afee6c8)
+
+src/chat/operations.test.ts:
+(pass) chat operations > exposes the full surface (pinned counts)
+(pass) chat operations > every operation has a description, a schema, and a handler
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively)
+(pass) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(pass) chat operations > cites the matching reference page on every operation
+(pass) chat operations > annotates every operation with the four MCP hints, explicitly
+(pass) chat operations > marks exactly the read-only operations
+(pass) chat operations > marks exactly the non-idempotent operations
+(pass) chat operations > marks exactly the destructive operations
+(pass) chat operations > marks exactly the open-world operations
+(pass) chat operations > CAPABILITIES.md is the current render of these registries
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth
+(pass) builds the Chat client from the bound account’s stored credentials
+(pass) never replays a send after a credential refresh, and replays a reaction once
+
+src/chat/tools/list_messages/handler.test.ts:
+(pass) lists one conversation newest first with the hosted default size
+(pass) combines strict bounds with a thread and preserves pagination after removing private messages
+(pass) rejects foreign or malformed thread names before listing
+(pass) projects messages including forwarded files and reactions
+(pass) keeps only available fields and excludes forward-only metadata from replies
+(pass) propagates a Google rejection without retrying in the handler
+
+src/chat/tools/search_messages/handler.test.ts:
+(pass) requires strict criteria and supplies a filter for recent messages
+(pass) quotes literals, groups alternatives, and removes only exact start ties
+(pass) keeps resource names and tokens through empty pages without inverting false flags
+(pass) rejects overlong filters before searching
+(pass) propagates a Google rejection without retrying in the handler
+
+src/chat/tools/add_reaction/handler.test.ts:
+(pass) adds the Unicode emoji to the named message and discards the reaction
+(pass) rejects anything but one message resource name before reacting
+(pass) propagates a Google failure after a single attempt
+(pass) requires both published inputs and rejects unknown keys
+
+src/chat/tools/send_message/handler.test.ts:
+(pass) sends Markdown text to the conversation as a new thread and projects the created message
+(pass) replies in the named thread or fails, never falling back to a new thread
+(pass) parses a sparse created message
+(pass) rejects a malformed destination before sending
+(pass) rejects a foreign or malformed thread before sending
+(pass) refuses cards before sending and treats an empty list as none
+(pass) refuses a mention of all users in either spelling before sending
+(pass) allows ten mentions and refuses an eleventh before sending
+(pass) maps inline citations and footer sources onto message elements, field by field
+(pass) sends only the citation list that was given and no elements for empty lists
+(pass) refuses duplicate citation ids and the published citation and source limits before sending
+(pass) sends again when the same call is repeated, with no deduplication key
+(pass) propagates a Google failure after a single attempt
+(pass) validates the published input shapes and rejects unknown keys at every depth
+
+ 43 pass
+ 0 fail
+ 157 expect() calls
+Ran 43 tests across 6 files.
+exit code: 0
+
+================================================================
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (34 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit code: 0
+$ git status --porcelain --untracked-files=no | wc -l
+0
+(0 means the committed CAPABILITIES.md files are the current render)
+
+================================================================
+Line and function coverage of the source files this change adds or edits,
+read from coverage/lcov.info as written by: bun test --coverage --coverage-reporter=lcov
+src/chat/tools/add_reaction/handler.ts: lines 11/11, functions 1/1
+src/chat/tools/add_reaction/index.ts: lines 16/16, functions 0/0
+src/chat/tools/add_reaction/schema.ts: lines 8/8, functions 0/0
+src/chat/tools/send_message/handler.ts: lines 31/31, functions 1/1
+src/chat/tools/send_message/index.ts: lines 16/16, functions 0/0
+src/chat/tools/send_message/schema.ts: lines 42/42, functions 0/0
+src/chat/lib/send.ts: lines 49/49, functions 6/6
+src/chat/entities/Citation.ts: lines 14/14, functions 0/0
+src/chat/entities/CitedSource.ts: lines 22/22, functions 0/0
+src/chat/tools/registry.ts: lines 10/10, functions 0/0
+whole suite (1276 files): lines 29087/29087, functions 1122/1122

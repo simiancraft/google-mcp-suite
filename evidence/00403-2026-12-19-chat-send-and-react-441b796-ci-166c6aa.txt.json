@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml"
+  ],
+  "capture_commit": "166c6aa042bb1ff698ac6d08fd326b213df71e24",
+  "capture_method": "bash ci-steps.sh <log> in a clean checkout of the first commit, then bun run capabilities and git status",
+  "content_hash": "sha256:921f2973fdcc8f51fda887d93b744d875b5feb5539525e4fdecea2b7c550766a"
+}

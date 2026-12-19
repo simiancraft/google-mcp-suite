@@ -1,0 +1,674 @@
+## 1. tools/list
+tool names: ["list_messages","search_messages","send_message","add_reaction"]
+### send_message
+{
+  "name": "send_message",
+  "description": "Send a Markdown message to a conversation as the account, visible to its other members and able to notify them. Give threadId to reply in that thread, which fails when the thread is missing and works in named spaces only. Repeating the call sends another message. Cards are refused.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "conversationId": {
+        "type": "string",
+        "description": "Conversation resource name spaces/{space} to send to."
+      },
+      "threadId": {
+        "description": "Thread spaces/{space}/threads/{thread} in conversationId to reply in. Omit to start a new thread.",
+        "type": "string"
+      },
+      "messageText": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Message body in Markdown. Mention a user with a chat-user tag carrying data-user=\"users/{user}\" or data-email, at most 10 per message and never all users. Cite text with a chat-citation tag whose data-id matches an inlineCitations id."
+      },
+      "cards": {
+        "description": "Cards in the Google Chat card format. Not available with user authorization; a nonempty list is refused before anything is sent.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "inlineCitations": {
+        "description": "Inline citations referenced from messageText, at most 20. Unreferenced citations are ignored.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,63}$",
+              "description": "Identifier matching the data-id attribute of a chat-citation tag in messageText. ASCII letters, digits, underscores, or hyphens, 1 to 63 characters, unique in the message."
+            },
+            "citedSources": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Plain-text title of the source. Markdown is not supported."
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https?:\\/\\/\\S+$",
+                    "description": "URL of the cited resource, http:// or https://."
+                  },
+                  "snippet": {
+                    "description": "Short plain-text excerpt from the source, at most 1,000 characters.",
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "imageUrl": {
+                    "description": "URL of an image preview thumbnail, https:// only.",
+                    "type": "string",
+                    "pattern": "^https:\\/\\/\\S+$"
+                  },
+                  "footer": {
+                    "description": "Attribution text shown in the card footer, such as a domain or author.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "description": "One or more sources shown in the citation hovercard."
+            }
+          },
+          "required": [
+            "id",
+            "citedSources"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "footerCitedSources": {
+        "description": "Sources shown as reference cards below the message. At most 50 sources in total across inline citations and the footer.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain-text title of the source. Markdown is not supported."
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https?:\\/\\/\\S+$",
+              "description": "URL of the cited resource, http:// or https://."
+            },
+            "snippet": {
+              "description": "Short plain-text excerpt from the source, at most 1,000 characters.",
+              "type": "string",
+              "maxLength": 1000
+            },
+            "imageUrl": {
+              "description": "URL of an image preview thumbnail, https:// only.",
+              "type": "string",
+              "pattern": "^https:\\/\\/\\S+$"
+            },
+            "footer": {
+              "description": "Attribution text shown in the card footer, such as a domain or author.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "conversationId",
+      "messageText"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "message": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "description": "Resource name spaces/{space}/messages/{message}.",
+            "type": "string"
+          },
+          "threadId": {
+            "type": "string",
+            "description": "Thread resource name or empty for unthreaded messages."
+          },
+          "plaintextBody": {
+            "description": "Message body in Markdown when available.",
+            "type": "string"
+          },
+          "sender": {
+            "description": "Author of the message.",
+            "type": "object",
+            "properties": {
+              "userId": {
+                "description": "Resource name users/{user}.",
+                "type": "string"
+              },
+              "displayName": {
+                "description": "Visible sender name.",
+                "type": "string"
+              },
+              "email": {
+                "description": "Human email address when visible.",
+                "type": "string"
+              },
+              "userType": {
+                "description": "Kind of Chat participant.",
+                "type": "string",
+                "enum": [
+                  "HUMAN",
+                  "APP"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "createTime": {
+            "description": "Message creation timestamp.",
+            "type": "string"
+          },
+          "threadedReply": {
+            "description": "Whether the message replies within a thread.",
+            "type": "boolean"
+          },
+          "attachments": {
+            "description": "Files attached to the message.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "description": "Full attachment resource name.",
+                  "type": "string"
+                },
+                "filename": {
+                  "description": "Original file name.",
+                  "type": "string"
+                },
+                "mimeType": {
+                  "description": "Content MIME type.",
+                  "type": "string"
+                },
+                "source": {
+                  "description": "Origin of the file.",
+                  "type": "string",
+                  "enum": [
+                    "DRIVE_FILE",
+                    "UPLOADED_CONTENT"
+                  ]
+                },
+                "driveFileId": {
+                  "description": "Drive file ID for Drive attachments.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "reactionSummaries": {
+            "description": "Reactions grouped by emoji.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emoji": {
+                  "description": "Unicode emoji or custom emoji name.",
+                  "type": "string"
+                },
+                "count": {
+                  "description": "Total reactions with this emoji.",
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "quotedMessageMetadata": {
+            "description": "Original message quoted or forwarded.",
+            "type": "object",
+            "properties": {
+              "messageId": {
+                "description": "Resource name spaces/{space}/messages/{message}.",
+                "type": "string"
+              },
+              "lastUpdateTime": {
+                "description": "Creation or last edit time of the quoted message.",
+                "type": "string"
+              },
+              "quoteType": {
+                "description": "How the original was quoted.",
+                "type": "string",
+                "enum": [
+                  "REPLY",
+                  "FORWARD"
+                ]
+              },
+              "plaintextBody": {
+                "description": "Snapshot in plain text for replies or Markdown for forwards.",
+                "type": "string"
+              },
+              "sender": {
+                "description": "Original author display name.",
+                "type": "string"
+              },
+              "attachments": {
+                "description": "Files attached to the message.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "attachmentId": {
+                      "description": "Full attachment resource name.",
+                      "type": "string"
+                    },
+                    "filename": {
+                      "description": "Original file name.",
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "description": "Content MIME type.",
+                      "type": "string"
+                    },
+                    "source": {
+                      "description": "Origin of the file.",
+                      "type": "string",
+                      "enum": [
+                        "DRIVE_FILE",
+                        "UPLOADED_CONTENT"
+                      ]
+                    },
+                    "driveFileId": {
+                      "description": "Drive file ID for Drive attachments.",
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "forwardedMetadata": {
+                "description": "Source of a forwarded message.",
+                "type": "object",
+                "properties": {
+                  "conversationId": {
+                    "description": "Source conversation resource name.",
+                    "type": "string"
+                  },
+                  "conversationDisplayName": {
+                    "description": "Source name when forwarded.",
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "threadId"
+        ],
+        "additionalProperties": false,
+        "description": "The message that was sent."
+      }
+    },
+    "required": [
+      "message"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/send_message"
+  }
+}
+
+### add_reaction
+{
+  "name": "add_reaction",
+  "description": "Add a Unicode emoji reaction to one message as the account, visible to the other members of its conversation.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "description": "Message resource name spaces/{space}/messages/{message}."
+      },
+      "emoji": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Unicode string of the emoji to add."
+      }
+    },
+    "required": [
+      "messageId",
+      "emoji"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {},
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/add_reaction"
+  }
+}
+
+## 2. send_message
+### new thread
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "requestBody": {
+        "text": "Build **passed**",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN"
+      }
+    }
+  }
+]
+structuredContent: {
+  "message": {
+    "messageId": "spaces/ABC/messages/M",
+    "threadId": "spaces/ABC/threads/NEW",
+    "plaintextBody": "Build **passed**",
+    "sender": {
+      "userId": "users/1",
+      "displayName": "Ada",
+      "email": "ada@example.com",
+      "userType": "HUMAN"
+    },
+    "createTime": "2026-12-19T00:00:00Z",
+    "threadedReply": false
+  }
+}
+
+### reply in a named thread
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**","threadId":"spaces/ABC/threads/T"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "messageReplyOption": "REPLY_MESSAGE_OR_FAIL",
+      "requestBody": {
+        "text": "Build **passed**",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN",
+        "thread": {
+          "name": "spaces/ABC/threads/T"
+        }
+      }
+    }
+  }
+]
+structuredContent: {
+  "message": {
+    "messageId": "spaces/ABC/messages/M",
+    "threadId": "spaces/ABC/threads/T",
+    "plaintextBody": "Build **passed**",
+    "sender": {
+      "userId": "users/1",
+      "displayName": "Ada",
+      "email": "ada@example.com",
+      "userType": "HUMAN"
+    },
+    "createTime": "2026-12-19T00:00:00Z",
+    "threadedReply": true
+  }
+}
+
+### inline citation and footer source
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"A <chat-citation data-id=\"c_1\">claim</chat-citation>","inlineCitations":[{"id":"c_1","citedSources":[{"title":"Full","url":"https://example.com/full","snippet":"An excerpt","imageUrl":"https://example.com/full.png","footer":"example.com"}]}],"footerCitedSources":[{"title":"Bare","url":"http://example.com/bare"}]}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "requestBody": {
+        "text": "A <chat-citation data-id=\"c_1\">claim</chat-citation>",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN",
+        "elements": {
+          "citations": [
+            {
+              "id": "c_1",
+              "citedSources": [
+                {
+                  "title": "Full",
+                  "uri": "https://example.com/full",
+                  "snippet": {
+                    "text": "An excerpt",
+                    "imagePreview": {
+                      "imageUri": "https://example.com/full.png"
+                    }
+                  },
+                  "footer": {
+                    "text": "example.com"
+                  }
+                }
+              ]
+            }
+          ],
+          "citedSources": [
+            {
+              "title": "Bare",
+              "uri": "http://example.com/bare"
+            }
+          ]
+        }
+      }
+    }
+  }
+]
+structuredContent: {
+  "message": {
+    "threadId": ""
+  }
+}
+
+### sparse Google response
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "requestBody": {
+        "text": "Build **passed**",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN"
+      }
+    }
+  }
+]
+structuredContent: {
+  "message": {
+    "threadId": ""
+  }
+}
+
+## 3. send_message refusals (expect zero Google calls each)
+### destination is not spaces/{space}
+tools/call send_message {"conversationId":"spaces/ABC/messages/M","messageText":"x"}
+Google calls (0): []
+isError: true; text: Error: conversationId must be spaces/{space}
+
+### destination carries a query string
+tools/call send_message {"conversationId":"spaces/ABC?requestId=1","messageText":"x"}
+Google calls (0): []
+isError: true; text: Error: conversationId must be spaces/{space}
+
+### thread belongs to another space
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**","threadId":"spaces/OTHER/threads/T"}
+Google calls (0): []
+isError: true; text: Error: threadId must identify a thread in conversationId
+
+### cards given
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**","cards":[{"name":"card"}]}
+Google calls (0): []
+isError: true; text: Error: cards are not supported with user authorization
+
+### legacy mention of all users
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Heads up <users/all>"}
+Google calls (0): []
+isError: true; text: Error: messageText must not mention all users
+
+### chat-user mention of all users
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"<chat-user data-user=\"users/all\">"}
+Google calls (0): []
+isError: true; text: Error: messageText must not mention all users
+
+### eleven mentions
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"<chat-user data-user=\"users/1\"> <chat-user data-user=\"users/2\"> <chat-user data-user=\"users/3\"> <chat-user data-user=\"users/4\"> <chat-user data-user=\"users/5\"> <chat-user data-user=\"users/6\"> <chat-user data-user=\"users/7\"> <chat-user data-user=\"users/8\"> <chat-user data-user=\"users/9\"> <chat-user data-user=\"users/10\"> <chat-user data-user=\"users/11\">"}
+Google calls (0): []
+isError: true; text: Error: messageText allows at most 10 mentions
+
+### unknown input key (requestId)
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**","requestId":"x"}
+Google calls (0): []
+isError: true; text: Error: Invalid arguments for send_message:
+✖ Unrecognized key: "requestId"
+
+### empty messageText
+tools/call send_message {"conversationId":"spaces/ABC","messageText":""}
+Google calls (0): []
+isError: true; text: Error: Invalid arguments for send_message:
+✖ Too small: expected string to have >=1 characters
+  → at messageText
+
+refusals that reached Google or did not error: 0 of 9
+
+## 4. send_message replay semantics
+same call twice -> spaces.messages.create calls: 2
+requestId present in any call: false
+
+### Google failure propagates after one attempt
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Build **passed**"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "requestBody": {
+        "text": "Build **passed**",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN"
+      }
+    }
+  }
+]
+isError: true; text: Error: NOT_FOUND
+
+## 5. add_reaction
+### reaction on a message
+tools/call add_reaction {"messageId":"spaces/ABC/messages/M-1.M_2","emoji":"👍"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.reactions.create",
+    "params": {
+      "parent": "spaces/ABC/messages/M-1.M_2",
+      "requestBody": {
+        "emoji": {
+          "unicode": "👍"
+        }
+      }
+    }
+  }
+]
+structuredContent: {}
+
+### message id is a thread name
+tools/call add_reaction {"messageId":"spaces/ABC/threads/T","emoji":"👍"}
+Google calls (0): []
+isError: true; text: Error: messageId must be spaces/{space}/messages/{message}
+
+### message id carries a query string
+tools/call add_reaction {"messageId":"spaces/ABC/messages/M?x=1","emoji":"👍"}
+Google calls (0): []
+isError: true; text: Error: messageId must be spaces/{space}/messages/{message}
+
+### Google failure propagates after one attempt
+tools/call add_reaction {"messageId":"spaces/ABC/messages/M","emoji":"👍"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.reactions.create",
+    "params": {
+      "parent": "spaces/ABC/messages/M",
+      "requestBody": {
+        "emoji": {
+          "unicode": "👍"
+        }
+      }
+    }
+  }
+]
+isError: true; text: Error: ALREADY_EXISTS
+
+## 6. server replay rule after stale credentials (invalid_grant)
+### send_message: first client throws invalid_grant, rebuilt client records
+calls reaching the rebuilt client: 0
+isError: true; text: Error: invalid_grant (stale credentials, now reloaded from disk; retry send_message). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen.
+
+### add_reaction: first client throws invalid_grant, rebuilt client records
+calls reaching the rebuilt client: 1
+structuredContent: {}
+
+## 7. Edges of the local mention guard (observations, not requirements)
+### user id that begins with "all"
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Hi <chat-user data-user=\"users/allison@example.com\">"}
+Google calls (0): []
+isError: true; text: Error: messageText must not mention all users
+
+### plain text "@all"
+tools/call send_message {"conversationId":"spaces/ABC","messageText":"Heads up @all"}
+Google calls (1): [
+  {
+    "method": "spaces.messages.create",
+    "params": {
+      "parent": "spaces/ABC",
+      "requestBody": {
+        "text": "Heads up @all",
+        "markupSyntax": "MARKUP_SYNTAX_MARKDOWN"
+      }
+    }
+  }
+]
+structuredContent: {
+  "message": {
+    "threadId": ""
+  }
+}
+

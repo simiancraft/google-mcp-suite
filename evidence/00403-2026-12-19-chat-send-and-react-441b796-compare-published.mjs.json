@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "hand-written script; fetches the two published MCP tool pages and compares them with toolDefinitions(service.operations) from dist",
+  "content_hash": "sha256:53f5bbe511d785a4409a9aea9ef95f23dc31686155c90d425b46834bf82ca453"
+}

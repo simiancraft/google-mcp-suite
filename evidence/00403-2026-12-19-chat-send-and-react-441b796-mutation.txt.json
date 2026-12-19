@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/tools/send_message/handler.test.ts",
+    "src/chat/tools/add_reaction/handler.test.ts"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "python3 mutants.py <checkout-root> in a throwaway checkout of the captured commit",
+  "content_hash": "sha256:654393194b92c7e80b581ff366363410b150fea5443727a2fecc7521f6595add"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.json",
+    "tsconfig.json"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "bash ci-steps.sh <log> at the repository root, bun 1.4.4",
+  "content_hash": "sha256:6ca98a680031af0e7d6d4bf592c0abe0c016b00c89df86714fa2eeedaf6dcf4a"
+}

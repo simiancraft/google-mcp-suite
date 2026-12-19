@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/entities/ChatMessage.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/entities/ChatAttachmentMetadata.ts"
+  ],
+  "capture_commit": "441b796a6d1050a3771439ae813a823d2f14c527",
+  "capture_method": "bun run build && bun compare-published.mjs <repo-root>; pages fetched 2026-12-19",
+  "content_hash": "sha256:e4c1359782287d52b2a4a6507819d57d14a41a9210e32778534245cdaddb9a10"
+}
