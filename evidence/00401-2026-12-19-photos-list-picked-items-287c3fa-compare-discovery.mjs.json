@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "the script that produced discovery-comparison.md",
+  "content_hash": "sha256:8d0b0174bb4c205c7aa0cbd0539c57b4d0e7b0247538cdd689c2c8dcab4f45d2"
+}

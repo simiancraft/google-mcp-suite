@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "schema"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "bun compare-discovery.mjs at the repository root after bun run build: the built wire definition against the Photos Picker discovery document fetched live (revision 20261217)",
+  "content_hash": "sha256:28a6b65c6b0992892dc91b6a97182dadf4c26b62c5cf8b4e93288b843a6af6f3"
+}

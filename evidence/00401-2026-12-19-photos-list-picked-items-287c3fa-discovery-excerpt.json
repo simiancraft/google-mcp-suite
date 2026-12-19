@@ -1,0 +1,207 @@
+{
+  "id": "photospicker:v1",
+  "resources": {
+    "mediaItems": {
+      "methods": {
+        "list": {
+          "description": "Returns a list of media items picked by the user during the specified session. A `FAILED_PRECONDITION` error is returned if the user has not yet finished picking media items for the specified session. In this scenario, your application should poll `sessions.get` until the session is ready before retrying this method.",
+          "flatPath": "v1/mediaItems",
+          "httpMethod": "GET",
+          "id": "photospicker.mediaItems.list",
+          "parameterOrder": [],
+          "parameters": {
+            "pageSize": {
+              "description": "Optional. The maximum number of media items to return. The service may return fewer than this value (including zero results). If unspecified or set to 0, at most 50 media items is returned. The maximum value is 100; values above 100 will be coerced to 100. Negative values will result in an `INVALID_ARGUMENT` error.",
+              "format": "int32",
+              "location": "query",
+              "type": "integer"
+            },
+            "pageToken": {
+              "description": "Optional. A page token, received from a previous `mediaItems.list` call. Provide this to retrieve the subsequent page.",
+              "location": "query",
+              "type": "string"
+            },
+            "sessionId": {
+              "description": "Required. The Google-generated identifier for this session.",
+              "location": "query",
+              "type": "string"
+            }
+          },
+          "path": "v1/mediaItems",
+          "response": {
+            "$ref": "ListMediaItemsResponse"
+          }
+        }
+      }
+    }
+  },
+  "revision": "20261217",
+  "rootUrl": "https://photospicker.googleapis.com/",
+  "schemas": {
+    "ListMediaItemsResponse": {
+      "description": "Response to the `mediaItems.list` method.",
+      "id": "ListMediaItemsResponse",
+      "properties": {
+        "mediaItems": {
+          "description": "A page of picked media items.",
+          "items": {
+            "$ref": "PickedMediaItem"
+          },
+          "type": "array"
+        },
+        "nextPageToken": {
+          "description": "If set, this field can be used as the `pageToken` in a subsequent `mediaItems.list` call to retrieve the next page of picked media items. If this field is omitted, there are no subsequent pages.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MediaFile": {
+      "description": "Representation of a media file.",
+      "id": "MediaFile",
+      "properties": {
+        "baseUrl": {
+          "description": "A URL to fetch the media file's bytes. To download a media file, the API client must add the parameters specified in the developer documentation to this URL. For example, `'=w2048-h1024'` will set the dimensions of a media item of type photo to have a width of 2048 px and height of 1024 px.",
+          "type": "string"
+        },
+        "filename": {
+          "description": "Filename of the media file.",
+          "type": "string"
+        },
+        "mediaFileMetadata": {
+          "$ref": "MediaFileMetadata",
+          "description": "Metadata related to the media file, such as height and width."
+        },
+        "mimeType": {
+          "description": "MIME type of the media file. For example, `image/jpeg`.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MediaFileMetadata": {
+      "description": "Metadata about a media file.",
+      "id": "MediaFileMetadata",
+      "properties": {
+        "cameraMake": {
+          "description": "Brand of the camera with which the media was captured.",
+          "type": "string"
+        },
+        "cameraModel": {
+          "description": "Model of the camera with which the media was captured.",
+          "type": "string"
+        },
+        "height": {
+          "description": "Original height (in pixels) of the media file.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "photoMetadata": {
+          "$ref": "PhotoMetadata",
+          "description": "Metadata for a photo media type."
+        },
+        "videoMetadata": {
+          "$ref": "VideoMetadata",
+          "description": "Metadata for a video media type."
+        },
+        "width": {
+          "description": "Original width (in pixels) of the media file.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PhotoMetadata": {
+      "description": "Metadata that is specific to a photo, such as, ISO, focal length, and exposure time. Some of these fields may not be set.",
+      "id": "PhotoMetadata",
+      "properties": {
+        "apertureFNumber": {
+          "description": "Aperture f number of the camera lens with which the photo was taken.",
+          "format": "float",
+          "type": "number"
+        },
+        "exposureTime": {
+          "description": "Exposure time of the camera aperture when the photo was taken.",
+          "format": "google-duration",
+          "type": "string"
+        },
+        "focalLength": {
+          "description": "Focal length of the camera lens with which the photo was taken.",
+          "format": "float",
+          "type": "number"
+        },
+        "isoEquivalent": {
+          "description": "ISO of the camera with which the photo was taken.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "PickedMediaItem": {
+      "description": "Representation of a photo or video that was picked by the user.",
+      "id": "PickedMediaItem",
+      "properties": {
+        "createTime": {
+          "description": "Time when the media item was created (not when it was uploaded to Google Photos).",
+          "format": "google-datetime",
+          "type": "string"
+        },
+        "id": {
+          "description": "Identifier for the media item. This is a persistent identifier that can be used between sessions to identify this media item.",
+          "type": "string"
+        },
+        "mediaFile": {
+          "$ref": "MediaFile",
+          "description": "The media file that constitutes this media item."
+        },
+        "type": {
+          "description": "The type of this media item.",
+          "enum": [
+            "TYPE_UNSPECIFIED",
+            "PHOTO",
+            "VIDEO"
+          ],
+          "enumDescriptions": [
+            "The type is not specified.",
+            "The media item represents a photo.",
+            "The media item represents a video."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "VideoMetadata": {
+      "description": "Metadata that is specific to a video. For example, fps.",
+      "id": "VideoMetadata",
+      "properties": {
+        "fps": {
+          "description": "Frame rate of the video.",
+          "format": "double",
+          "type": "number"
+        },
+        "processingStatus": {
+          "description": "Processing status of the video.",
+          "enum": [
+            "UNSPECIFIED",
+            "PROCESSING",
+            "READY",
+            "FAILED"
+          ],
+          "enumDescriptions": [
+            "Video processing status is not specified.",
+            "Video is being processed. The user sees an icon for this video in the Google Photos app; however, it isn't playable yet.",
+            "Video processing is complete and this video is now ready for viewing. Attempting to download a video not in the `READY` state may fail.",
+            "Something has gone wrong and the video has failed to process."
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "servicePath": "",
+  "source": "https://photospicker.googleapis.com/$discovery/rest?version=v1"
+}

@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "wire",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/instructions.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "the script that produced wire.txt",
+  "content_hash": "sha256:261befb7e9888d97938fc19c0268d8f0f69c5135f748c95bd609b414cce9fa58"
+}

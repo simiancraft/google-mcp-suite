@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire",
+    "schema",
+    "handler"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/instructions.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "bun wire-probe.mjs at the repository root after bun run build: createServer(service) from dist over the MCP in-memory transport in raw JSON-RPC, with globalThis.fetch replaced by a recording stand-in; every Google reply is synthetic",
+  "content_hash": "sha256:e9f01684be53bcd343c30c2040457ad2f2e6b98cd1929c76767645cab924814c"
+}

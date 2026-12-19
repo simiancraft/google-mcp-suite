@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/instructions.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "the script that produced mutation.txt",
+  "content_hash": "sha256:5c263ae12514a44524f08565750fa0a597e169911a6f6a5e37be1eb586344b48"
+}

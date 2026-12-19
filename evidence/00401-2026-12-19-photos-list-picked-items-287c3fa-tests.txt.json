@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "generated-docs"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/instructions.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "bun test src/photos (CLAUDECODE unset so test names print), then bun run capabilities and git status, then per-file line counts read from coverage/lcov.info",
+  "content_hash": "sha256:a7e4139cc85c832e8f221530ed40b94e4e2767b69307cd191b9fa85b7f193f7e"
+}

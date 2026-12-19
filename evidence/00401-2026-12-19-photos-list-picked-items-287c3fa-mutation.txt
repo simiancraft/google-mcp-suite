@@ -1,0 +1,79 @@
+head: 287c3fadc08d6a58a70bcfbc7dea9b50c7491085
+date: 2026-12-19T05:53:08Z
+
+killed    handler: stop sending pageToken
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.28ms]
+            (fail) sends the session and paging arguments as query parameters [0.22ms]
+killed    handler: stop sending pageSize
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.29ms]
+            (fail) sends the session and paging arguments as query parameters [0.22ms]
+killed    handler: rename the sessionId query parameter
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.48ms]
+            (fail) sends the session and paging arguments as query parameters [0.25ms]
+killed    handler: POST in place of GET
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.63ms]
+killed    handler: call a search endpoint
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.34ms]
+            (fail) sends the session and paging arguments as query parameters [0.21ms]
+killed    handler: drop nextPageToken when the page is empty
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.36ms]
+killed    handler: crash when mediaItems is omitted
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.13ms]
+killed    handler: retry once after a failure
+            (fail) surfaces a session that is not ready without retrying [0.14ms]
+killed    projection: drop baseUrl
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.22ms]
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.14ms]
+            (fail) sends the session and paging arguments as query parameters [0.26ms]
+killed    projection: drop createTime
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.36ms]
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.13ms]
+            (fail) sends the session and paging arguments as query parameters [0.26ms]
+killed    projection: drop width
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.35ms]
+            (fail) sends the session and paging arguments as query parameters [0.24ms]
+killed    projection: drop cameraModel
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.43ms]
+killed    projection: drop photoMetadata.exposureTime
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.35ms]
+killed    projection: drop videoMetadata.fps
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.33ms]
+killed    projection: pass an unknown type through
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.31ms]
+killed    projection: coerce an unknown type to PHOTO
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.24ms]
+killed    projection: pass an unknown processingStatus through
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.30ms]
+killed    projection: swap id for filename
+            (fail) follows REST pagination through an empty page, preserving metadata and the download URL [1.39ms]
+            (fail) lists an item without camera data and leaves unspecified or unknown enums absent [0.14ms]
+            (fail) sends the session and paging arguments as query parameters [0.26ms]
+killed    schema: accept unknown input keys (filters pass silently)
+            (fail) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively) [2.55ms]
+            (fail) exposes only the session and paging arguments, with no library search filters [0.10ms]
+killed    schema: add an albumId search argument
+            (fail) exposes only the session and paging arguments, with no library search filters [0.18ms]
+killed    schema: lift the pageSize ceiling
+            (fail) exposes only the session and paging arguments, with no library search filters [0.18ms]
+killed    schema: allow pageSize 0
+            (fail) exposes only the session and paging arguments, with no library search filters [0.17ms]
+killed    schema: make sessionId optional
+            (fail) exposes only the session and paging arguments, with no library search filters [0.20ms]
+killed    definition: readOnlyHint false
+            (fail) photos operations > marks exactly the read-only operations [0.21ms]
+killed    definition: idempotentHint false
+            (fail) photos operations > marks exactly the non-idempotent operations [0.19ms]
+killed    definition: openWorldHint true
+            (fail) photos operations > marks exactly the open-world operations [0.16ms]
+killed    definition: cite the wrong reference page
+            (fail) photos operations > CAPABILITIES.md is the current render of these registries [0.27ms]
+            (fail) serves the Photos session methods with shared auth recovery [28.35ms]
+killed    registry: leave the operation unregistered
+            (fail) photos operations > exposes the full surface (pinned counts) [0.11ms]
+            (fail) photos operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.12ms]
+            (fail) photos operations > marks exactly the read-only operations [0.09ms]
+            (fail) photos operations > CAPABILITIES.md is the current render of these registries [0.21ms]
+killed    instructions: name an operation that does not exist
+            (fail) photos operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+
+29 killed, 0 survived, of 29 mutants

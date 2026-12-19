@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts",
+    "src/photos/methods/registry.ts",
+    "src/photos/instructions.ts",
+    "src/photos/operations.test.ts",
+    "src/photos/service.test.ts",
+    "src/photos/CAPABILITIES.md"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "bash mutation-probe.sh in a scratch checkout of the capture commit: 29 single defects, each followed by bun test src/photos",
+  "content_hash": "sha256:33d83f05dd8bdb2cb0db52a3ad647f8721a3ce772b9eead994c2e51e119c5db2"
+}

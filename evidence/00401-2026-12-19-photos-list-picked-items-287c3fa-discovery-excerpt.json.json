@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/photos/methods/list_picked_media_items/",
+    "src/photos/entities/PickedMediaItem.ts",
+    "src/photos/lib/pickedMediaItem.ts"
+  ],
+  "capture_commit": "287c3fadc08d6a58a70bcfbc7dea9b50c7491085",
+  "capture_method": "the mediaItems resource and six schemas cut from https://photospicker.googleapis.com/$discovery/rest?version=v1 at revision 20261217, keys sorted; accepted by compare-discovery.mjs as its argument",
+  "content_hash": "sha256:25f5b9c8895f902988ad71439cda4e925a1b3ef6f5a655fcbaf49153a2fab3b3"
+}
