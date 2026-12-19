@@ -1,3 +1,9 @@
+## [1.103.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.102.0...v1.103.0) (2026-12-19)
+
+### Features
+
+* **slides:** add read_slide_page_thumbnail ([4c8bb32](https://github.com/simiancraft/google-mcp-suite/commit/4c8bb3210e933324312ed34aec9a48520f433225))
+
 ## [1.102.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.101.0...v1.102.0) (2026-12-19)
 
 ### Features
