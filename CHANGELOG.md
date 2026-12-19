@@ -1,3 +1,9 @@
+## [1.113.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.0...v1.113.1) (2026-12-19)
+
+### Documentation
+
+* **docs:** reconcile batchUpdate request coverage with the Discovery union ([2a9f901](https://github.com/simiancraft/google-mcp-suite/commit/2a9f901ca13ce279cb524a83e459471c1d6dbd89))
+
 ## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
 
 ### Features
