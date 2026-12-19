@@ -78,7 +78,7 @@
     "reauth": "bun run src/doctor/index.ts auth",
     "check:knip": "knip",
     "check": "bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip",
-    "prepublishOnly": "bun run build"
+    "prepublishOnly": "bun run build && bun run typecheck && bun test"
   },
   "dependencies": {
     "@googleapis/calendar": "^20.2.0",
