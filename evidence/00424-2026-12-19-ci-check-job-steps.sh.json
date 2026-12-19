@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "ci",
+    "unit"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "written for this capture; runs the run steps of the check job in .github/workflows/ci.yml in order on a clean checkout, then bun test src/drive, the change's own test files, and bun run capabilities",
+  "content_hash": "sha256:8e303b02b08e5c20b158e0e1fcb0ad488d12531e2610ae7ac48386fe6b2be6bc"
+}

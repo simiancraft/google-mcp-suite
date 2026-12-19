@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "ci",
+    "unit",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "src/drive/operations.test.ts",
+    "src/drive/instructions.ts",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "bash 00424-2026-12-19-ci-check-job-steps.sh <clean detached checkout of the capture commit>; bun 1.4.4 (CI pins 1.4.5), node 22.22.1; one run",
+  "content_hash": "sha256:7a58d151fe3ce5e8c5c783a0f7ee4181d66d4c0754675fc539a7f2460e658073"
+}

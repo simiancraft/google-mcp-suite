@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "written for this capture; lists tools and instructions of every service from a build of main and a build of the head over stdio MCP, and calls the two inline read handlers of each build with a stub Drive client",
+  "content_hash": "sha256:74610165e49bf563a1450da06deeeb9f3301db15c07d8273f7ead8c8afa278eb"
+}

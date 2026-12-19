@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts",
+    "src/drive/tools/read_file_content",
+    "src/drive/tools/download_file_content"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "node 00424-2026-12-19-wire-before-after.mjs <checkout built at 79005eff218726bba15609f239069e5a42b24152> <checkout built at the capture commit>; no Google request",
+  "content_hash": "sha256:18136c931473c15fb735826a8bb783dc11ac7736f28426ac26aceea2fa6aa843"
+}

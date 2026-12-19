@@ -1,0 +1,269 @@
+# Built download_file and get_operation handlers under Node, default transport, 2026-12-19T20:16:31.687Z
+code under test: 3b75a59d0c612746b7c91ff15decbd8aa98ac3ff (dist built from it)
+node v22.22.1; gaxios 8.4.0; node-fetch 3.3.2; google-auth-library 11.4.1
+every connection is made to 127.0.0.1:44424; the access token is the made-up string "probe-access"
+
+## 1. download_file: Drive answers with an operation that is already done (a blob)
+> download_file {fileId: FILE-A, savePath: <workdir>/files/case-01/blob.bin}
+    POST https://www.googleapis.com/drive/v3/files/FILE-A/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/FILE-A  authorization: Bearer probe-access  -> 200, 300000 bytes sent
+< {"name":"operations/op-A","done":true,"file":{"path":"<workdir>/files/case-01/blob.bin","mimeType":"application/octet-stream","size":300000}}
+  PASS  the call returned
+  PASS  one files.download request, then one request for the content: two requests in all
+  PASS  files.download carries no mimeType and no revisionId when neither is given
+  PASS  both requests carry the account token
+  PASS  the result is exactly the operation name, done, and the receipt
+  PASS  the result parses against the output schema
+  PASS  the saved bytes are the served bytes (sha256)  (a0428afc17fb06db)
+  PASS  the directory holds the saved file and nothing else
+
+## 2. download_file with mimeType and revisionId (a Google Workspace document, an earlier revision)
+> download_file {fileId: FILE-B, mimeType: text/csv, revisionId: R7, savePath: <a path whose parent does not exist>}
+    POST https://www.googleapis.com/drive/v3/files/FILE-B/download?mimeType=text%2Fcsv&revisionId=R7  authorization: Bearer probe-access  -> 200
+    GET https://docs.google.com/spreadsheets/export?id=FILE-B  authorization: Bearer probe-access  -> 200, 22 bytes sent
+< {"name":"operations/op-B","done":true,"file":{"path":"<workdir>/files/case-02/nested/sheet.csv","mimeType":"text/csv","size":22}}
+  PASS  files.download carries mimeType and revisionId  (?mimeType=text%2Fcsv&revisionId=R7)
+  PASS  the receipt's mimeType is the content answer's type without its parameters  (text/csv)
+  PASS  the missing parent directory was made and the bytes are the served bytes
+  PASS  the result parses against the output schema
+
+## 3. Pending, pending again, then done (a video): nothing is written until the operation is done
+> download_file {fileId: FILE-C, savePath}
+    POST https://www.googleapis.com/drive/v3/files/FILE-C/download  authorization: Bearer probe-access  -> 200
+< {"name":"operations/op-C","done":false}
+  PASS  the start returns exactly { name, done: false }
+  PASS  it made one request (files.download) and none for content
+  PASS  nothing was written
+  PASS  the pending result parses against the output schema
+> get_operation {name: operations/op-C, savePath}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-C  authorization: Bearer probe-access  -> 200
+< {"name":"operations/op-C","done":false}
+  PASS  the first read is still pending: { name, done: false }
+  PASS  it made one request (operations.get) and none for content
+  PASS  nothing was written
+> get_operation {name: operations/op-C, savePath}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-C  authorization: Bearer probe-access  -> 200
+    GET https://docs.usercontent.google.com/download?id=FILE-C  authorization: Bearer probe-access  -> 200, 5012 bytes sent
+< {"name":"operations/op-C","done":true,"file":{"path":"<workdir>/files/case-03/video.mp4","mimeType":"video/mp4","size":5012}}
+  PASS  the second read is done and carries the receipt
+  PASS  it made two requests: operations.get, then the content
+  PASS  the saved bytes are the served bytes
+  PASS  the done result parses against the output schema
+
+## 4. A failed operation is a result, not a thrown error, and writes nothing
+> download_file {fileId: FILE-D, savePath: <an existing file>}
+    POST https://www.googleapis.com/drive/v3/files/FILE-D/download  authorization: Bearer probe-access  -> 200
+< {"name":"operations/op-D","done":true,"error":{"code":13,"message":"Internal error encountered."}}
+  PASS  download_file returns { name, done: true, error: { code, message } }
+  PASS  no content request was made
+> get_operation {name: operations/op-D, savePath: <the same file>}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-D  authorization: Bearer probe-access  -> 200
+< {"name":"operations/op-D","done":true,"error":{"code":13,"message":"Internal error encountered."}}
+  PASS  get_operation returns the same
+  PASS  both parse against the output schema, with no file key
+  PASS  the file at savePath is as it was, and nothing else is in the directory
+
+## 5. The content request is answered with something other than 200
+> get_operation {name: operations/op-E401, savePath: <an existing file>}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-E401  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/answer-401  authorization: Bearer probe-access  -> 401, 0 bytes sent
+< threw: Operation operations/op-E401 is done, but its content was not saved; get_operation with that name tries again. Drive answered the request for the content with HTTP 401.
+  PASS  HTTP 401: the call throws, names the operation, and says get_operation tries again
+  PASS  HTTP 401: one operations.get and one content request; no token refresh and no second try
+  PASS  HTTP 401: the file at savePath is as it was, and nothing else is in the directory
+> get_operation {name: operations/op-E403, savePath: <an existing file>}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-E403  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/answer-403  authorization: Bearer probe-access  -> 403, 0 bytes sent
+< threw: Operation operations/op-E403 is done, but its content was not saved; get_operation with that name tries again. Drive answered the request for the content with HTTP 403.
+  PASS  HTTP 403: the call throws, names the operation, and says get_operation tries again
+  PASS  HTTP 403: one operations.get and one content request; no token refresh and no second try
+  PASS  HTTP 403: the file at savePath is as it was, and nothing else is in the directory
+> get_operation {name: operations/op-E404, savePath: <an existing file>}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-E404  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/answer-404  authorization: Bearer probe-access  -> 404, 0 bytes sent
+< threw: Operation operations/op-E404 is done, but its content was not saved; get_operation with that name tries again. Drive answered the request for the content with HTTP 404.
+  PASS  HTTP 404: the call throws, names the operation, and says get_operation tries again
+  PASS  HTTP 404: one operations.get and one content request; no token refresh and no second try
+  PASS  HTTP 404: the file at savePath is as it was, and nothing else is in the directory
+> get_operation {name: operations/op-E500, savePath: <an existing file>}
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-E500  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/answer-500  authorization: Bearer probe-access  -> 500, 0 bytes sent
+< threw: Operation operations/op-E500 is done, but its content was not saved; get_operation with that name tries again. Drive answered the request for the content with HTTP 500.
+  PASS  HTTP 500: the call throws, names the operation, and says get_operation tries again
+  PASS  HTTP 500: one operations.get and one content request; no token refresh and no second try
+  PASS  HTTP 500: the file at savePath is as it was, and nothing else is in the directory
+
+## 6. The content stops partway: the destination is as it was, and a second read saves it
+> get_operation {name: operations/op-F, savePath: <an existing file>}  (the server sends 100000 of 300000 bytes and drops the connection)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-F  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/flaky  authorization: Bearer probe-access  -> 200, 100000 bytes sent
+< threw: Operation operations/op-F is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-09/kept.bin failed, and that path is as it was: aborted
+  PASS  the call throws
+  PASS  the error names the operation and says get_operation tries again
+  PASS  the error says the path is as it was
+  PASS  the file at savePath still holds what it held
+  PASS  no partial file is left beside it  (kept.bin)
+> get_operation {name: operations/op-F, savePath}  (the server now sends all of it)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-F  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/flaky  authorization: Bearer probe-access  -> 200, 300000 bytes sent
+< {"name":"operations/op-F","done":true,"file":{"path":"<workdir>/files/case-09/kept.bin","mimeType":"application/octet-stream","size":300000}}
+  PASS  the second read returns the receipt
+  PASS  the result of the second read parses against the output schema
+  PASS  the file now holds the served bytes, and nothing else is in the directory
+> get_operation {name: operations/op-F2, savePath}  (the server drops the connection before answering)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-F2  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/dead  authorization: Bearer probe-access  -> cut, 0 bytes sent
+< threw: Operation operations/op-F2 is done, but its content was not saved; get_operation with that name tries again. request to https://www.googleapis.com/download/dead failed, reason: socket hang up
+  PASS  a connection dropped before any answer throws, naming the operation
+  PASS  nothing was written
+
+## 7. Content over the 25 MiB inline cap (26214400 bytes) is saved whole
+> download_file {fileId: FILE-G, savePath}  (27262976 bytes, sent chunked with no Content-Length)
+    POST https://www.googleapis.com/drive/v3/files/FILE-G/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/big  authorization: Bearer probe-access  -> 200, 27262976 bytes sent
+< {"name":"operations/op-G","done":true,"file":{"path":"<workdir>/files/case-11/big.bin","mimeType":"video/mp4","size":27262976}}
+  PASS  the receipt's size is 27262976, over the cap  (27262976)
+  PASS  the result parses against the output schema
+  PASS  the saved bytes are the served bytes (sha256)  (fd80a4b7376f488c)
+> download_file {fileId: FILE-G2, savePath}  (268435456 bytes)
+    POST https://www.googleapis.com/drive/v3/files/FILE-G2/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/huge  authorization: Bearer probe-access  -> 200, 268435456 bytes sent
+< {"name":"operations/op-G2","done":true,"file":{"path":"<workdir>/files/case-11/huge.bin","mimeType":"video/mp4","size":268435456}}
+  PASS  a 256 MiB download is saved whole  (268435456)
+  observed: resident memory rose by at most 4.0 MiB (sampled every 5 ms) while 256 MiB passed through this one process, which is also the server sending them
+  PASS  resident memory rose by less than a quarter of the content: the content is streamed, not held  (4.0 MiB)
+
+## 8. A download URI that is not HTTPS at google.com or googleapis.com is refused before any request
+> get_operation {name: operations/op-H1}  (downloadUri: "https://evil.example/steal")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H1  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H1 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  another host: refused with "Drive reported no usable download URI."
+  PASS  another host: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H2}  (downloadUri: "http://www.googleapis.com/download/x")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H2  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H2 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  plain http at a Google host: refused with "Drive reported no usable download URI."
+  PASS  plain http at a Google host: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H3}  (downloadUri: "https://www.googleapis.com.evil.example/x")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H3  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H3 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  a Google name as a prefix of another domain: refused with "Drive reported no usable download URI."
+  PASS  a Google name as a prefix of another domain: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H4}  (downloadUri: "https://evilgoogle.com/x")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H4  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H4 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  a domain that only ends in the letters: refused with "Drive reported no usable download URI."
+  PASS  a domain that only ends in the letters: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H5}  (downloadUri: "https://doc-0c-9s-docs.googleusercontent.com/x")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H5  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H5 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  googleusercontent.com: refused with "Drive reported no usable download URI."
+  PASS  googleusercontent.com: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H6}  (downloadUri: "ftp://www.googleapis.com/x")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H6  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H6 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  another scheme: refused with "Drive reported no usable download URI."
+  PASS  another scheme: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H7}  (downloadUri: "")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H7  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H7 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  an empty string: refused with "Drive reported no usable download URI."
+  PASS  an empty string: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H8}  (downloadUri: "not a url")
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H8  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H8 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  text that is not a URL: refused with "Drive reported no usable download URI."
+  PASS  text that is not a URL: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H9}  (downloadUri: 42)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H9  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H9 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  a number: refused with "Drive reported no usable download URI."
+  PASS  a number: the only request and the only connection are the operations.get to www.googleapis.com  (www.googleapis.com:443)
+> get_operation {name: operations/op-H0}  (done, with neither error nor response)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-H0  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-H0 is done, but its content was not saved; get_operation with that name tries again. Drive reported no usable download URI.
+  PASS  a done operation with no response is refused the same way
+  PASS  the file at savePath is as it was after every refusal
+
+## 9. Observations: what the host check accepts, and what happens when the content answer redirects
+  These record what this head does. The handler checks the first address only; node-fetch follows redirects.
+> get_operation  (downloadUri: https://docs.google.com/export-a; redirect from docs.google.com to googleusercontent.com)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-redirect-from-docs-google-com-to-googleusercontent-com  authorization: Bearer probe-access  -> 200
+    GET https://docs.google.com/export-a  authorization: Bearer probe-access  -> 302, 0 bytes sent
+    GET https://doc-0c-9s-docs.googleusercontent.com/content-a  authorization: none  -> 200, 22 bytes sent
+< {"name":"operations/op-J13-redirect-from-docs-google-com-to-googleusercontent-com","done":true,"file":{"path":"<workdir>/files/case-13/redirect-from-docs-google-com-to-googleusercontent-com.bin","mimeType":"text/csv","size":22}}
+    connections dialed: www.googleapis.com:443, docs.google.com:443, doc-0c-9s-docs.googleusercontent.com:443
+  PASS  the redirect to googleusercontent.com is followed and the content saved
+  PASS  the account token is sent to docs.google.com and NOT to googleusercontent.com  (second hop authorization: none)
+> get_operation  (downloadUri: https://www.googleapis.com/export-b; redirect from www.googleapis.com to a host outside Google)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-redirect-from-www-googleapis-com-to-a-host-outside-Google  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/export-b  authorization: Bearer probe-access  -> 302, 0 bytes sent
+    GET https://evil.example/content-b  authorization: none  -> 200, 22 bytes sent
+< {"name":"operations/op-J13-redirect-from-www-googleapis-com-to-a-host-outside-Google","done":true,"file":{"path":"<workdir>/files/case-13/redirect-from-www-googleapis-com-to-a-host-outside-Google.bin","mimeType":"text/csv","size":22}}
+    connections dialed: www.googleapis.com:443, www.googleapis.com:443, evil.example:443
+  PASS  the account token is NOT sent to a host outside Google reached by redirect  (the redirect was followed; authorization there: none)
+    observed: a redirect to a host outside Google IS followed (without the token), and what that host sends is saved: {"name":"operations/op-J13-redirect-from-www-googleapis-com-to-a-host-outside-Google","done":true,"file":{"path":"<workdir>/files/case-13/redirect-from-www-googleapis-com-to-a-host-outside-Google.bin","mimeType":"text/csv","size":22}}
+> get_operation  (downloadUri: https://docs.google.com/export-c; redirect from docs.google.com to a host under it)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-redirect-from-docs-google-com-to-a-host-under-it  authorization: Bearer probe-access  -> 200
+    GET https://docs.google.com/export-c  authorization: Bearer probe-access  -> 302, 0 bytes sent
+    GET https://sub.docs.google.com/content-c  authorization: Bearer probe-access  -> 200, 22 bytes sent
+< {"name":"operations/op-J13-redirect-from-docs-google-com-to-a-host-under-it","done":true,"file":{"path":"<workdir>/files/case-13/redirect-from-docs-google-com-to-a-host-under-it.bin","mimeType":"text/csv","size":22}}
+    connections dialed: www.googleapis.com:443, docs.google.com:443, sub.docs.google.com:443
+    observed: on a redirect to a host under the first one, authorization at the second hop is Bearer probe-access
+> get_operation  (downloadUri: https://docs.google.com/export-d; redirect from docs.google.com to another googleapis.com host)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-redirect-from-docs-google-com-to-another-googleapis-com-host  authorization: Bearer probe-access  -> 200
+    GET https://docs.google.com/export-d  authorization: Bearer probe-access  -> 302, 0 bytes sent
+    GET https://storage.googleapis.com/content-d  authorization: none  -> 200, 22 bytes sent
+< {"name":"operations/op-J13-redirect-from-docs-google-com-to-another-googleapis-com-host","done":true,"file":{"path":"<workdir>/files/case-13/redirect-from-docs-google-com-to-another-googleapis-com-host.bin","mimeType":"text/csv","size":22}}
+    connections dialed: www.googleapis.com:443, docs.google.com:443, storage.googleapis.com:443
+    observed: on a redirect from google.com to googleapis.com, authorization at the second hop is none
+> get_operation  (downloadUri: https://www.googleapis.com:8443/content-e; a port in the URI)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-a-port-in-the-URI  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com:8443/content-e  authorization: Bearer probe-access  -> 200, 22 bytes sent
+< {"name":"operations/op-J13-a-port-in-the-URI","done":true,"file":{"path":"<workdir>/files/case-13/a-port-in-the-URI.bin","mimeType":"text/csv","size":22}}
+    connections dialed: www.googleapis.com:443, www.googleapis.com:8443
+    observed: a URI naming a port passes the host check; the request is made to that port with authorization Bearer probe-access: {"name":"operations/op-J13-a-port-in-the-URI","done":true,"file":{"path":"<workdir>/files/case-13/a-port-in-the-URI.bin","mimeType":"text/csv","size":22}}
+> get_operation  (downloadUri: https://user:secret@www.googleapis.com/content-f; userinfo in the URI)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-J13-userinfo-in-the-URI  authorization: Bearer probe-access  -> 200
+< threw: Operation operations/op-J13-userinfo-in-the-URI is done, but its content was not saved; get_operation with that name tries again. https://user:secret@www.googleapis.com/content-f is an url with embedded credentials.
+    connections dialed: www.googleapis.com:443
+    observed: a URI with userinfo passes the host check; no content request is made: threw Operation operations/op-J13-userinfo-in-the-URI is done, but its content was not saved; get_operation with that name tries again. https://user:secret@www.googleapis.com/content-f is an url with embedded credentials.
+
+## 10. A refused savePath makes no request at all
+> download_file {fileId: FILE-K, savePath: <workdir>/config/tokens/agents.json}
+< threw: <workdir>/config/tokens/agents.json is refused: file paths may not reach the suite's credentials (<workdir>/config).
+  PASS  download_file, a path inside the suite's config directory: refused, and no request was made
+> get_operation {name: operations/op-K, savePath: <workdir>/config/tokens/agents.json}
+< threw: <workdir>/config/tokens/agents.json is refused: file paths may not reach the suite's credentials (<workdir>/config).
+  PASS  get_operation, a path inside the suite's config directory: refused, and no request was made
+> download_file {fileId: FILE-K, savePath: <workdir>/files/case-14}
+< threw: <workdir>/files/case-14 is refused: it is a directory, and savePath must name a file.
+  PASS  download_file, a directory: refused, and no request was made
+> get_operation {name: operations/op-K, savePath: <workdir>/files/case-14}
+< threw: <workdir>/files/case-14 is refused: it is a directory, and savePath must name a file.
+  PASS  get_operation, a directory: refused, and no request was made
+> download_file {fileId: FILE-K, savePath: <workdir>/outside.bin}  (GOOGLE_MCP_FILES_DIR=<workdir>/files/case-14)
+< threw: <workdir>/outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (<workdir>/files/case-14).
+  PASS  with GOOGLE_MCP_FILES_DIR set, a path outside it is refused, and no request was made
+> get_operation {name: operations/op-K, savePath: <workdir>/files/case-14/../outside.bin}
+< threw: <workdir>/files/case-14/../outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (<workdir>/files/case-14).
+  PASS  a ".." escape is refused the same way by get_operation
+> download_file {fileId: FILE-K, savePath: <workdir>/files/case-14/inside.bin}
+    POST https://www.googleapis.com/drive/v3/files/FILE-K/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/FILE-A  authorization: Bearer probe-access  -> 200, 300000 bytes sent
+< {"name":"operations/op-K","done":true,"file":{"path":"<workdir>/files/case-14/inside.bin","mimeType":"application/octet-stream","size":300000}}
+  PASS  a path inside it is written
+  PASS  nothing was written outside the directory or in the config directory
+
+## Every host the client dialed in this run (each connection was made to 127.0.0.1)
+  doc-0c-9s-docs.googleusercontent.com:443  1
+  docs.google.com:443  4
+  docs.usercontent.google.com:443  1
+  evil.example:443  1
+  storage.googleapis.com:443  1
+  sub.docs.google.com:443  1
+  www.googleapis.com:443  45
+  www.googleapis.com:8443  1
+  PASS  every connection the client asked for was served by this script  (55 connections, 55 requests served)
+
+## verdict PASS: 87 checks

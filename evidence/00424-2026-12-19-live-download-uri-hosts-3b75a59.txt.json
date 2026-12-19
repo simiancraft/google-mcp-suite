@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "node 00424-2026-12-19-live-download-uri-hosts.mjs <checkout built at the capture commit>, against the dedicated test account; one run",
+  "content_hash": "sha256:684875b64bac5cdbcda17cc5c4f552372be7d8e620a9a88942f3b5d4e8861caa"
+}

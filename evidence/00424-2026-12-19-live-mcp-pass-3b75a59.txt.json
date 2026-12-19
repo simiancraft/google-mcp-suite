@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-live-mcp-pass.mjs <checkout> <workdir in a temporary directory>, against the dedicated test account over stdio MCP; the second of two runs (the first passed 99 checks and deleted its fixtures; it was not stored because it printed operation names in full and worded one observation wrongly)",
+  "content_hash": "sha256:db68c3ceb7fbac73c1e912c6c179f18af9965644ad86cd596f32cef04b8b278e"
+}

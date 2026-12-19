@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "written for this capture; drives dist/drive/index.js over stdio MCP against the dedicated test account, making and permanently deleting its own fixtures",
+  "content_hash": "sha256:7e95f5f62de64a3bcf6b76ade537ce5f6df9e556c13f8c804f181c82c3139a86"
+}

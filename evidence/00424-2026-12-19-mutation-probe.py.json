@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "unit",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "written for this capture; applies one edit at a time to a source file of the change in a scratch checkout and runs bun test src/drive src/lib/limits.test.ts src/suite against each",
+  "content_hash": "sha256:71c8973bc45557c70a645df90d6dcc01900bdbcda40b3f3b8c34c7e3a3f72e60"
+}

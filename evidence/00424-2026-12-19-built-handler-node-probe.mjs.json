@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "transport",
+    "security"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "written for this capture; calls the built handlers under Node through google-auth-library, gaxios, and node-fetch, with every connection made to a TLS server on 127.0.0.1",
+  "content_hash": "sha256:afbf629e28f23c95cc6df7abf9bc57de70213ce55b61813b9529823de60c2b2d"
+}

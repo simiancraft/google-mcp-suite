@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "transport",
+    "security"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "bun run build on the capture commit, then node --expose-gc 00424-2026-12-19-built-handler-node-probe.mjs <checkout> 44424 <empty workdir>; no request leaves the machine; node 22.22.1",
+  "content_hash": "sha256:322ec968e39c0cee16998d61c38c89fe7362e7e3ed7d84ccaa7bd35e8776b2cf"
+}

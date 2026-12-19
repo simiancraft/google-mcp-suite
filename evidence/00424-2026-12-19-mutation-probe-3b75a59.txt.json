@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "unit",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "3b75a59d0c612746b7c91ff15decbd8aa98ac3ff",
+  "capture_method": "python3 00424-2026-12-19-mutation-probe.py <scratch checkout of the capture commit>; bun 1.4.4; one run; the checkout was clean before and after",
+  "content_hash": "sha256:6e3d2a8f10dd0abf7afb3261f2a07c243941039eec511573f03e3c59bb7bc01d"
+}
