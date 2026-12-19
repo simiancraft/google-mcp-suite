@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/",
+    "src/lib/"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "node 00442-2026-12-19-script-served-tools.mjs dist/calendar/index.js after bun run build at the head commit: an MCP client over stdio against the built Calendar server with a fake client secret and a fake token. networkNamespace is host (unshare -rn is not permitted on the capture machine), so the two calls that pass validation reached Google's token endpoint with the fake client and were answered invalid_client; no real account or credential is involved",
+  "content_hash": "sha256:deaae4ce1d45e5d5bb94b063b95c55a07db5f83107490cb2b355b4de0cd3d646"
+}

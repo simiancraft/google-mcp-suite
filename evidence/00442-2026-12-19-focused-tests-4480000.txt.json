@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/",
+    "src/calendar/operations.test.ts",
+    "src/lib/capabilities.test.ts",
+    "src/calendar/CAPABILITIES.md"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "bash 00442-2026-12-19-script-focused-tests.sh from the checkout root: the test command issue #414 names. Run with CLAUDECODE unset, because bun otherwise omits the names of passing tests; the counts and exit code are the same either way. Local bun 1.4.4",
+  "content_hash": "sha256:02970fd2a872e21f2e915f37fa702be21d403527925c11e65a344f793090e28d"
+}

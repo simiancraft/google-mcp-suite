@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "knip.json"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "bash 00442-2026-12-19-script-pre-pr-gate.sh from the checkout root: bun install --frozen-lockfile, then bun run check (lint:fix, build, typecheck, test with coverage, knip), each exit code recorded, with the count of tracked changes before and after. The lint:fix step reports one fixed file; it is an untracked JSON file in the working directory that is not part of the repository, and the tracked tree is unchanged (0 tracked changes before and after). Local bun 1.4.4",
+  "content_hash": "sha256:8c8f2fd11f1594ab04237f931c7dbc13dff3b4d4c9150db6bbde8dcaf2531ac2"
+}

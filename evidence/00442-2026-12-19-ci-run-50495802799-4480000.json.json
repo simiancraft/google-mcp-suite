@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "knip.json",
+    ".github/workflows/ci.yml",
+    "Dockerfile"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "gh run view 50495802799 -R simiancraft/google-mcp-suite --json databaseId,url,workflowName,event,headBranch,headSha,status,conclusion,createdAt,updatedAt,jobs, reduced to those fields with per-job step conclusions and pretty-printed: the CI workflow's own run on the pull request at the head commit",
+  "content_hash": "sha256:62a190ad305368f87c8aa2387cdeed0f28f3f0a70bbf23a2117dcd2b7e53ebea"
+}

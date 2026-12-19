@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "node 00442-2026-12-19-script-red-green-mutations.mjs <checkout at 365092f4166349c294107fba85d2cd67d99ccd92> <checkout at 4480000a8edc2be2d8a3e57822010ab54bee93af>, both disposable worktrees with dependencies installed: the head's handler.test.ts on the base's source, then 15 single mutations of the head's handler.ts and schema.ts, each run against handler.test.ts and restored; a mutation no test catches is given to bun run typecheck. Base is the merge base with main. Local bun 1.4.4",
+  "content_hash": "sha256:0170f3406924710097d032fa15f97250d5c4f589cbae8684dccb8e2dcdacffdd"
+}

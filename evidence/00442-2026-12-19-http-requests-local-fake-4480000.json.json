@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "http"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/handler.ts",
+    "src/calendar/methods/list_calendar_entries/schema.ts",
+    "src/calendar/methods/list_calendar_entries/index.ts",
+    "src/lib/optionality.ts",
+    "src/calendar/lib/calendar.ts"
+  ],
+  "capture_commit": "4480000a8edc2be2d8a3e57822010ab54bee93af",
+  "capture_method": "node 00442-2026-12-19-script-http-requests.mjs 44414 from the checkout root after bun run build at the head commit: the built handler and schema driving the real @googleapis/calendar client against a loopback fake of calendarList.list; every HTTP request line the client sent. The fake's answers, including the 410, are scripted, not Google's. The bytes equal the captures at c0c82f7c5632d33809d6732a582709c20e16cab9 and 20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "content_hash": "sha256:e5558d1c2e74c79ee7968c9c1b217c67c8a29e6b447d59f1640650e907d3465a"
+}

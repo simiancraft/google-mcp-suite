@@ -1,0 +1,40 @@
+head: 4480000a8edc2be2d8a3e57822010ab54bee93af
+bun: 1.4.4
+date: 2026-12-19T14:00:56Z
+
+$ bun test src/calendar/methods/list_calendar_entries src/calendar/operations.test.ts src/lib/capabilities.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > exposes the full surface (pinned counts) [0.04ms]
+(pass) calendar operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [16.89ms]
+(pass) calendar operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) calendar operations > cites the matching reference page on every operation [0.07ms]
+(pass) calendar operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) calendar operations > marks exactly the read-only operations [0.06ms]
+(pass) calendar operations > marks exactly the non-idempotent operations [0.05ms]
+(pass) calendar operations > marks exactly the destructive operations [0.02ms]
+(pass) calendar operations > marks exactly the open-world operations [0.01ms]
+(pass) calendar operations > CAPABILITIES.md is the current render of these registries [0.24ms]
+
+src/lib/capabilities.test.ts:
+(pass) writeCapabilities > writes CAPABILITIES.md beside the bootstrap module and logs the count [0.95ms]
+(pass) renderCapabilities > renders a Markdown table, marking only destructive operations [0.05ms]
+(pass) renderCapabilities > describes a single-source surface without claiming the other source [0.03ms]
+
+src/calendar/methods/list_calendar_entries/handler.test.ts:
+(pass) list_calendar_entries > projects per-user fields for a page in one request [2.24ms]
+(pass) list_calendar_entries > forwards paging and filters and distinguishes hidden and deleted entries [0.51ms]
+(pass) list_calendar_entries > handles an empty organization-only response [0.06ms]
+(pass) list_calendar_entries > rejects invalid page sizes and the ACL-only none role [0.12ms]
+(pass) list_calendar_entries > resumes a full read with a paginated delta from its final sync token [0.27ms]
+(pass) list_calendar_entries > rejects each option that conflicts with syncToken [0.44ms]
+(pass) list_calendar_entries > forwards syncToken with paging and explicit true flags [0.07ms]
+(pass) list_calendar_entries > forwards explicit false flags on a read without syncToken [0.04ms]
+
+ 22 pass
+ 0 fail
+ 463 expect() calls
+Ran 22 tests across 3 files. [86.00ms]
+--- exit 0 ---
