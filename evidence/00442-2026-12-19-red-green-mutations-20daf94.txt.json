@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "node 00442-2026-12-19-script-red-green-mutations.mjs <checkout at b253efa9c766bd6f4cecaff2f6d4677e8b666ee9> <checkout at 20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c>: the head's handler.test.ts run on the base's source, then 15 single mutations of the head's handler.ts and schema.ts, each run against handler.test.ts and, when no test fails, against bun run typecheck",
+  "content_hash": "sha256:5fa1115244f4d93700d5a564be353e5bb1e2187574a5f6c9b17d1f0599bc2349"
+}

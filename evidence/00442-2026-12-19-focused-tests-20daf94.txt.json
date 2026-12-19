@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/",
+    "src/calendar/operations.test.ts",
+    "src/lib/capabilities.test.ts",
+    "src/calendar/CAPABILITIES.md"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "bash 00442-2026-12-19-script-focused-tests.sh from the checkout root: the test command issue #414 names",
+  "content_hash": "sha256:5f8edba7c72e557654258fa39ec163853caa121f1607886ea29e55697c51fc7e"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/handler.ts",
+    "src/calendar/methods/list_calendar_entries/schema.ts",
+    "src/calendar/methods/list_calendar_entries/index.ts",
+    "src/calendar/lib/calendar.ts"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "node 00442-2026-12-19-script-live-run1.mjs <checkout>: the first run of the live pass, same redaction. Exit 1: its two get_calendar read-back checks failed because Google keeps answering calendars.get for a just-deleted calendar; every check on list_calendar_entries passed. Superseded by the second run, which confirms deletion from the calendar list instead",
+  "content_hash": "sha256:17564bc94864e557d34785c5ea4ec79ea0dc577d12097c8c5413cc1be7ba6640"
+}

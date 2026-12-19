@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "http"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/handler.ts",
+    "src/calendar/methods/list_calendar_entries/schema.ts",
+    "src/calendar/methods/list_calendar_entries/index.ts"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "the script that produced the http-requests-local-fake capture",
+  "content_hash": "sha256:ec5839888bc97e679fa33004c85f9d0efbe1cbcafd4f7a89a6cd7fc0b08d86c6"
+}

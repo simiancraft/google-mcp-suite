@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/handler.ts",
+    "src/calendar/methods/list_calendar_entries/schema.ts",
+    "src/calendar/methods/list_calendar_entries/index.ts"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "the script that produced the first live transcript",
+  "content_hash": "sha256:aecd9a2841303824428ff378513639ca7e0714969c348bfbe8d5ddae213c5a66"
+}

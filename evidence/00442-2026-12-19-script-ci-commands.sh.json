@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "the script that produced the ci-commands transcript",
+  "content_hash": "sha256:e3ef6bb1a9cb6ccb088b3744a1a54bd8c92f7fe677f3aa9fe9eb730eb9e266e7"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "the script that produced the two served-tools captures",
+  "content_hash": "sha256:e6ceb30e5b19ffcda790bbf3cfccb238354b910c1a8535c2dd4d584652845684"
+}

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/handler.ts",
+    "src/calendar/methods/list_calendar_entries/schema.ts",
+    "src/calendar/methods/list_calendar_entries/index.ts",
+    "src/calendar/lib/calendar.ts"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "node 00442-2026-12-19-script-live.mjs <checkout>: an MCP client over stdio against the built dist/calendar/index.js of the capture commit, bound to the dedicated test account; creates two disposable calendars, reads deltas from saved sync tokens, deletes both, confirms them gone from the calendar list, and then calls calendarList.list directly to record Google's own answers for the refused combinations. Email-shaped IDs are redacted by the script, the pass's calendars are shown as labels, and tokens are shown as SHA-256 prefixes; entries for calendars the pass did not create are counted and not printed",
+  "content_hash": "sha256:27fe951c3f87f42db927652b18e42f45613121bcd0449103bcf44024421361c6"
+}

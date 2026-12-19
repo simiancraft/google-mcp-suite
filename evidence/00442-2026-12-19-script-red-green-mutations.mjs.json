@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/list_calendar_entries/"
+  ],
+  "capture_commit": "20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c",
+  "capture_method": "the script that produced the red-green-mutations transcript",
+  "content_hash": "sha256:1093c22f85ebcde9687f1b96da73bf709e3fb217f11ac132c9049faf315a78d2"
+}
