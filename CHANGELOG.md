@@ -1,3 +1,13 @@
+## [2.0.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.0...v2.0.1) (2026-12-19)
+
+### Bug Fixes
+
+* **calendar:** clear the old form when update_event switches times or reminders ([f7f7643](https://github.com/simiancraft/google-mcp-suite/commit/f7f7643bae70aad400a266ede4874168c28922c8)), references [#455](https://github.com/simiancraft/google-mcp-suite/issues/455)
+
+### Documentation
+
+* **calendar:** state that patch_event keeps an event's all-day or timed form ([b3e7792](https://github.com/simiancraft/google-mcp-suite/commit/b3e7792b12f077d903ed92309bbc30c8b7323a3c)), references [#455](https://github.com/simiancraft/google-mcp-suite/issues/455)
+
 ## [2.0.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.121.0...v2.0.0) (2026-12-19)
 
 ### ⚠ BREAKING CHANGES
