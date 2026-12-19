@@ -46,6 +46,40 @@ conversation, and to `spaces.messages.list` then
   0000 is refused as written. For a thread it must also be at or after
   `1970-01-01T00:00:00Z`. Both are refused before any request.
 
+### Conversation creation
+
+`create_conversation` maps to `spaces.setup`, preceded by
+`spaces.findDirectMessage` or `spaces.findGroupChats` where an existing
+conversation can be reused, and followed by `spaces.patch` when `historyOn`
+is given for a conversation the call created.
+
+- A named space is never looked up first. Each call sets up a new one, so a
+  repeated call creates a duplicate or fails with `ALREADY_EXISTS`.
+- A direct message is set up directly, and `spaces.setup` returns an existing
+  one. Only a call with `historyOn` looks it up first, with
+  `spaces.findDirectMessage`.
+- A group chat is always looked up first, with `spaces.findGroupChats` in
+  the expanded view. A chat is reused only when its count of joined people is
+  the caller plus every member asked for; Google can answer with chats that
+  leave out people the caller blocks or is blocked by, and those are passed
+  over. A chat returned without a count is refused, and nothing is created.
+  When several chats match, the first one Google returns is reused.
+- An existing direct message or group chat is never changed. With `historyOn`
+  it is returned only when it reports that same history state; any other
+  state, or none, fails with `FAILED_PRECONDITION`.
+- `historyOn` is written after setup, with `updateMask=space_history_state`
+  and no other field. When that write fails, for example because domain
+  policy fixes history, the conversation already exists and the error names
+  it; the call is not repeated.
+- `spaces.setup` does not say whether a direct message is new. A direct
+  message that appears between the lookup and the setup is treated as new and
+  has its history set.
+- `externalUserAllowed` is sent only when true. Google can leave external
+  members out of the conversation without an error.
+- The confirmations the tool's page requires, for `externalUserAllowed` true
+  and for either `historyOn` value, are stated in the input descriptions for
+  the calling agent to carry out. The server cannot ask the user itself.
+
 ⚠️ = destructive (`destructiveHint`), transcribed from each tool's page.
 
 See [#416](https://github.com/simiancraft/google-mcp-suite/issues/416).
