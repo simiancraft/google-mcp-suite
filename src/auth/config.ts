@@ -23,7 +23,8 @@ import { z } from 'zod';
  *   GOOGLE_MCP_CLIENT_SECRET  path to the client secret JSON
  *   GOOGLE_MCP_TOKEN          a specific token file (single-account override)
  *   GOOGLE_MCP_ACCOUNT        which account this instance is bound to
- *   GOOGLE_MCP_FILES_DIR      the directory Gmail's file paths are confined to
+ *   GOOGLE_MCP_FILES_DIR      the directory Gmail's and Drive's file paths are
+ *                             confined to
  *                             (unset: any path outside the credentials; see
  *                             src/auth/files.ts)
  */

@@ -60,14 +60,14 @@ All are read lazily, so a host can set them before calling:
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
-| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's and Drive's file paths may read or write | unset: any path outside the credentials |
 
 ## File paths
 
 Gmail's compose `attachments` and the `path` of `insert_message` and
 `import_message` read local files, and `download_attachment`'s `savePath`
-writes one. `permittedFilePath()` in `files.ts` checks each path
-before it is touched:
+writes one. Drive's `create_file_from_path` reads the file it uploads.
+`permittedFilePath()` in `files.ts` checks each path before it is touched:
 
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the
   client secret, and a `GOOGLE_MCP_TOKEN` file are always refused. Symlinks

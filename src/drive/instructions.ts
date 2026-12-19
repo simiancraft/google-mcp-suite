@@ -23,7 +23,9 @@ export const instructions =
   'translates to REST v3 syntax. read_file_content serves text ' +
   'representations (Docs, Sheets, and Slides exports, and text-like blobs); ' +
   'download_file_content returns base64; upload_file_revision replaces blob content. ' +
-  'All three refuse blobs over 25 MiB. create_file converts text/plain to Google Docs and text/csv ' +
+  'All three refuse blobs over 25 MiB. create_file_from_path creates a file of any size from ' +
+  'an absolute path on this server, and the call lasts as long as the upload. ' +
+  'create_file converts text/plain to Google Docs and text/csv ' +
   'to Google Sheets unless disableConversionToGoogleType is set. Shared ' +
   'drives have their own methods (list_shared_drives through ' +
   'delete_shared_drive), distinct from file operations. get_file_permissions returns ' +

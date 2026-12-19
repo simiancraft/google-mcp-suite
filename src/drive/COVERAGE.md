@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 46 operations across 13 Drive MCP tools and 33 REST methods.
+This server exposes 47 operations across 13 Drive MCP tools and 34 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -124,11 +124,11 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 33)
+## Methods: REST reference (`methods/`, 34)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
@@ -167,8 +167,48 @@ test file with `sendNotificationEmail: false`, list and get the grant, update
 it to commenter, revoke it, confirm its absence, and remove the test file.
 Keep public access, email delivery, and ownership transfer out of this pass.
 
+### Local file paths (suite extension, #38)
+
+`create_file_from_path` is [`files.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create)
+with media sent by [resumable upload](https://developers.google.com/workspace/drive/api/guides/manage-uploads#resumable).
+REST takes the file data as request media. The MCP wire is JSON only, so the
+`path` input is a suite extension: an absolute path, as the server process
+sees it, that the server reads. It follows Gmail's `AttachmentFile` and uses
+the same guard, `permittedFilePath()`: a path that reaches the suite's
+credentials is refused under any name, and with `GOOGLE_MCP_FILES_DIR` set
+the path must resolve inside that directory. The server opens only the
+resolved path, requires a regular file, and checks all of it before
+contacting Drive.
+
+- **Inputs.** `path`, plus REST's `name` (default: the basename of `path`),
+  `parents` (one folder), `description`, and `mimeType`. `mimeType` is sent as
+  the upload's content type, never as the file resource's type, and Google
+  Workspace types are rejected, so nothing is converted. Other writable File
+  fields, a pregenerated `id`, and the query parameters `keepRevisionForever`,
+  `ocrLanguage`, `useContentAsIndexableText`, and `ignoreDefaultVisibility`
+  are not exposed.
+- **Transfer.** 8 MiB chunks (a multiple of the 256 KiB Drive requires), read
+  from disk one at a time. The 25 MiB cap on inline content does not apply.
+  The output is the same File projection the other file methods return, and
+  only a completed upload returns one.
+- **Recovery.** Each chunk starts at the byte Drive acknowledged in the
+  previous response's `Range` header. After an interrupted request or a 5xx,
+  the server sends the status request (`Content-Range: bytes */<size>`) and
+  continues from the byte Drive reports. Six consecutive attempts without a
+  newly acknowledged byte fail the call, with waits of 1, 2, 4, 8, and 16
+  seconds between them. Any 4xx ends the session, as the guide directs, and
+  fails the call; Drive answers 404 for an expired session.
+- **How long a session can resume.** Within the call only. Drive keeps a
+  session for one week, but the session URI is neither returned nor stored,
+  so a later call starts a new session from the first byte.
+- **Annotations.** A create under the rubric: additive, not idempotent, and
+  closed-world, so the server never replays it after a credential refresh.
+
 ### Naming notes
 
+- `create_file_from_path` is `files.create`. The toolset's `create_file` owns
+  the bare name and carries content inline, so the method is named for what it
+  adds, as `copy_file_with_comments` is.
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
 
@@ -216,8 +256,8 @@ as follows.
 
 - **#38 media beyond the toolset's base64 boundary**: content updates
   beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
-  downloads for video and large blobs), resumable uploads, direct
-  `files.export`.
+  downloads for video and large blobs), and direct `files.export`. Resumable
+  creates ship as `create_file_from_path`.
 - **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
   `channels.stop`; a stdio server has no natural place to receive push
   notifications.
