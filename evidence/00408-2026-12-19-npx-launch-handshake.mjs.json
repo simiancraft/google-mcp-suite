@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "launch",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "server.json",
+    "README.md"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "the script the npx-launch-handshake receipt ran: spawns the package bin through npx and sends MCP initialize and tools/list over stdio",
+  "content_hash": "sha256:9ffe1dd8ff9e60853712cda19ee7936120832a69eaedbb388aeff0ea5b75da30"
+}

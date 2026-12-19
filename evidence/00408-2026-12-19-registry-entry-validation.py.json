@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "registry",
+    "schema",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "server.json"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "the script the registry-entry-validation receipt ran (python jsonschema 4.19.2, Draft 7)",
+  "content_hash": "sha256:c4a5bb350ef3d2bd9194547943b8f6389c0e430e669fba5cabbf71ddeba5b62b"
+}

@@ -1,0 +1,63 @@
+# Drift tests and their negative controls, in a pristine checkout of 18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83
+# Each control makes one edit, runs the two test files, then restores with git checkout
+# date: 2026-12-19T07:34:19Z
+
+$ bun test src/suite/registry-entry.test.ts src/suite/install-links.test.ts   # unmodified head
+ 20 pass
+ 0 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 0]
+
+# control 1: server.json drops "sheets" from choices
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > offers every dispatchable service as the one required positional argument [0.16ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [7.00ms]
+[exit 1]
+
+# control 2: the npm package version in server.json lags package.json (1.95.0)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > carries the package version in every version field [0.21ms]
+(fail) stampVersion > stamps server.json to a version the entry then carries throughout [0.27ms]
+ 18 pass
+ 2 fail
+Ran 20 tests across 2 files. [9.00ms]
+[exit 1]
+
+# control 3: package.json mcpName differs from the entry name
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > is named by the published package [0.16ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [10.00ms]
+[exit 1]
+
+# control 4: GOOGLE_MCP_ACCOUNT is no longer required in server.json
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) server.json, the MCP registry entry > requires the account variable [0.20ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [10.00ms]
+[exit 1]
+
+# control 5: the README VS Code link for Gmail launches the calendar service
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) README install links > VS Code installs gmail and prompts for the account [0.30ms]
+ 19 pass
+ 1 fail
+Ran 20 tests across 2 files. [8.00ms]
+[exit 1]
+
+# control 6: the README loses the Sheets row
+ 1 file changed, 1 deletion(-)
+(fail) README install links > VS Code installs sheets and prompts for the account [0.23ms]
+(fail) README install links > Cursor installs sheets with a placeholder account [0.08ms]
+(fail) README install links > there is one pair of links per service and no others [0.06ms]
+ 17 pass
+ 3 fail
+Ran 20 tests across 2 files. [8.00ms]
+[exit 1]
+
+$ git status --porcelain | wc -l   # restored
+0

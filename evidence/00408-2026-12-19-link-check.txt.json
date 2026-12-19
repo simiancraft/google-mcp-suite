@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "docs",
+    "links"
+  ],
+  "covered_paths": [
+    ".github/workflows/link-check.yml",
+    "README.md",
+    "llms-install.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "lychee 0.24.2 (the version lychee-action v2.9.0 installs) over README.md, llms-install.md, and ADDING-A-SERVICE.md with the exclude list from main, then with the exclude list at the head",
+  "content_hash": "sha256:c0884679ee1c1c83139be274f77743664cdcbf8acc7b98e8703f1ba73876257e"
+}

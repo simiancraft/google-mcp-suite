@@ -1,0 +1,50 @@
+# README install links at 18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83: what each registers, and how each endpoint answers
+# date: 2026-12-19T07:34:03Z
+$ node links.mjs README.md
+10 install links in README.md
+
+VS Code  name=google-mcp-gmail
+  registers: npx -y google-mcp-suite gmail   env={"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"}
+  inputs:    [{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]
+  answers:   HTTP 302 -> vscode:mcp/install?{"command":"npx","args":["-y","google-mcp-suite","gmail"],"env":{"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"},"name":"google-mcp-gmail","inputs":[{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]}
+
+Cursor  name=google-mcp-gmail
+  registers: npx -y google-mcp-suite gmail   env={"GOOGLE_MCP_ACCOUNT":"you@example.com"}
+  answers:   HTTP 200
+
+VS Code  name=google-mcp-calendar
+  registers: npx -y google-mcp-suite calendar   env={"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"}
+  inputs:    [{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]
+  answers:   HTTP 302 -> vscode:mcp/install?{"command":"npx","args":["-y","google-mcp-suite","calendar"],"env":{"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"},"name":"google-mcp-calendar","inputs":[{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]}
+
+Cursor  name=google-mcp-calendar
+  registers: npx -y google-mcp-suite calendar   env={"GOOGLE_MCP_ACCOUNT":"you@example.com"}
+  answers:   HTTP 200
+
+VS Code  name=google-mcp-drive
+  registers: npx -y google-mcp-suite drive   env={"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"}
+  inputs:    [{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]
+  answers:   HTTP 302 -> vscode:mcp/install?{"command":"npx","args":["-y","google-mcp-suite","drive"],"env":{"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"},"name":"google-mcp-drive","inputs":[{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]}
+
+Cursor  name=google-mcp-drive
+  registers: npx -y google-mcp-suite drive   env={"GOOGLE_MCP_ACCOUNT":"you@example.com"}
+  answers:   HTTP 200
+
+VS Code  name=google-mcp-docs
+  registers: npx -y google-mcp-suite docs   env={"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"}
+  inputs:    [{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]
+  answers:   HTTP 302 -> vscode:mcp/install?{"command":"npx","args":["-y","google-mcp-suite","docs"],"env":{"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"},"name":"google-mcp-docs","inputs":[{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]}
+
+Cursor  name=google-mcp-docs
+  registers: npx -y google-mcp-suite docs   env={"GOOGLE_MCP_ACCOUNT":"you@example.com"}
+  answers:   HTTP 200
+
+VS Code  name=google-mcp-sheets
+  registers: npx -y google-mcp-suite sheets   env={"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"}
+  inputs:    [{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]
+  answers:   HTTP 302 -> vscode:mcp/install?{"command":"npx","args":["-y","google-mcp-suite","sheets"],"env":{"GOOGLE_MCP_ACCOUNT":"${input:google_mcp_account}"},"name":"google-mcp-sheets","inputs":[{"type":"promptString","id":"google_mcp_account","description":"Google account label given to google-mcp-doctor auth"}]}
+
+Cursor  name=google-mcp-sheets
+  registers: npx -y google-mcp-suite sheets   env={"GOOGLE_MCP_ACCOUNT":"you@example.com"}
+  answers:   HTTP 200
+[exit 0]

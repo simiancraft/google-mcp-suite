@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "release",
+    "packaging"
+  ],
+  "covered_paths": [
+    "package.json",
+    "server.json",
+    "src/suite/stamp-registry-entry.ts",
+    "src/suite/registry-entry.ts",
+    ".releaserc.json"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "npm version 9.9.9 --no-git-tag-version --allow-same-version (the command @semantic-release/npm 14.0.0 runs), under npm 9.2.0 and npm 11.21.3, then restored to 1.96.0 and checked by sha256",
+  "content_hash": "sha256:e399d40cf62b0244277d3c605d0fa102ba3985ce3316edb6093d601478bb5812"
+}

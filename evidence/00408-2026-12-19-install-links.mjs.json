@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "README.md"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "the script the install-links receipt ran",
+  "content_hash": "sha256:b0fa09d41abec29254cdf2594e1f103a1c7b7af3ae6c28daa66708f4b1314b9a"
+}

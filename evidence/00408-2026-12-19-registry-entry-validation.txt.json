@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "registry",
+    "schema",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "server.json"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "python3 -I registry-entry-validation.py <schema> server.json; POST server.json to https://registry.modelcontextprotocol.io/v0.1/validate; gh api repos/simiancraft/google-mcp-suite -q .id",
+  "content_hash": "sha256:b92b87713e77443f842823c3f85665975b98ef34258914832ed1df75c6833856"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "packaging",
+    "over-the-wire",
+    "launch"
+  ],
+  "covered_paths": [
+    "package.json",
+    "server.json",
+    "README.md",
+    "llms-install.md",
+    "src/suite/dispatch.ts"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "npm pack at the head; npx -y --package=<tarball> google-mcp-suite <help|service>; node npx-launch-handshake.mjs <tarball> <service> with a throwaway GOOGLE_MCP_DIR holding fake credentials",
+  "content_hash": "sha256:0604779284389a94b8857b113bd817345ae0e45b0fe8be11934cba1590532fd4"
+}

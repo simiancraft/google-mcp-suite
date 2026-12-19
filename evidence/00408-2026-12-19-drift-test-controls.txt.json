@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "negative-control"
+  ],
+  "covered_paths": [
+    "src/suite/registry-entry.test.ts",
+    "src/suite/install-links.test.ts",
+    "server.json",
+    "package.json",
+    "README.md"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "bun test src/suite/registry-entry.test.ts src/suite/install-links.test.ts at the head, then after each of six single edits, restoring with git checkout between them",
+  "content_hash": "sha256:cb0bcc991778c3937b83c561adf5e5c80d0068fb78ecd14c431ea20d01bdc29a"
+}

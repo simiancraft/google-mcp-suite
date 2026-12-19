@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "ci",
+    "lint",
+    "build",
+    "typecheck",
+    "test",
+    "dead-code"
+  ],
+  "covered_paths": [
+    "src/suite/registry-entry.ts",
+    "src/suite/registry-entry.test.ts",
+    "src/suite/install-links.test.ts",
+    "src/suite/stamp-registry-entry.ts",
+    "server.json",
+    "package.json",
+    "README.md"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "the steps of the check job in .github/workflows/ci.yml, run in order in a pristine checkout: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip (bun 1.4.4; CI pins 1.4.5)",
+  "content_hash": "sha256:ce9a1bd10a1031f344726c5e47f5c651d27c61d1ee61736774edc77cec0d83c9"
+}

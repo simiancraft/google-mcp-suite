@@ -1,0 +1,40 @@
+# server.json at 18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83 against the MCP registry's schema and its validate endpoint
+# date: 2026-12-19T07:35:59Z
+
+$ curl -sS -o server.schema.json https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json; sha256sum server.schema.json
+3fba09590c99f61735d234822279f4223fab9e300c0a81e81c91ab62a4114de0  server.schema.json
+
+$ python3 -I validate.py server.schema.json server.json   # offline, JSON Schema only
+jsonschema 4.19.2; schema $id https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+entry $schema  https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+server.json: 0 error(s)
+negative control, 120-character description: 1 error(s)
+   description: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+negative control, package without transport: 1 error(s)
+   packages/0: 'transport' is a required property
+negative control, name without a namespace: 1 error(s)
+   name: 'google-mcp-suite' does not match '^[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+$'
+[exit 0]
+
+# The registry itself: POST /v0.1/validate ("Validate a server.json file without publishing it to the registry")
+$ curl -sS -X POST https://registry.modelcontextprotocol.io/v0.1/validate -H "content-type: application/json" --data-binary @server.json -w "\n[http %{http_code}]\n"
+{"valid":true,"issues":[]}
+
+[http 200]
+
+$ jq ".description = (\"x\" * 120)" server.json | curl -sS -X POST .../v0.1/validate --data-binary @-   # negative control
+{"title":"Unprocessable Entity","status":422,"detail":"validation failed","errors":[{"message":"expected length <= 100","location":"body.description","value":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+[http 422]
+
+$ jq -r .repository.id server.json; gh api repos/simiancraft/google-mcp-suite -q .id   # the entry names this repository
+1259697804
+1259697804
+
+$ jq -r ".description | length" server.json   # registry limit: 100
+97
+
+$ curl -s "https://registry.modelcontextprotocol.io/v0.1/servers?search=simiancraft" | jq "{count: .metadata.count}"   # nothing was published
+{
+  "count": 0
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "README.md",
+    "src/suite/install-links.test.ts"
+  ],
+  "capture_commit": "18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83",
+  "capture_method": "node install-links.mjs README.md: decodes each install link and requests it with redirect: manual",
+  "content_hash": "sha256:b5ac1f5347796efcec29753980c9a0ff1c3d985b6381f77640dac3648ee9c6b7"
+}
