@@ -1,3 +1,9 @@
+## [1.96.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.0...v1.96.1) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** align label creation and remove catalog pagination ([cd54b88](https://github.com/simiancraft/google-mcp-suite/commit/cd54b8823aaeb5c286124c3ad4c2283b0f432715))
+
 ## [1.96.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.95.0...v1.96.0) (2026-12-19)
 
 ### Features
