@@ -448,4 +448,26 @@ describe('download_media_item', () => {
       expect(body.reads).toBeLessThan(40);
     });
   });
+
+  it('keeps the request path out of a transport failure, on the first request and after a redirect', async () => {
+    // node-fetch's wording for a request that never got an answer.
+    const refuse = (call: Call): never => {
+      throw new Error(`request to ${call.url} failed, reason: connect ECONNREFUSED 192.0.2.1:443`);
+    };
+    const expected =
+      'request to https://lh3.googleusercontent.com failed, reason: connect ECONNREFUSED 192.0.2.1:443';
+    const direct = photos(refuse);
+    await expect(download(direct.client, { mediaItem: plate })).rejects.toThrow(
+      new Error(expected),
+    );
+    expect(direct.calls).toStrictEqual([get(`${BASE}=d`)]);
+    const moved = photos((call, count) =>
+      count === 1 ? redirect('/p/moved=d?signature=abc') : refuse(call),
+    );
+    await expect(download(moved.client, { mediaItem: plate })).rejects.toThrow(new Error(expected));
+    expect(moved.calls).toStrictEqual([
+      get(`${BASE}=d`),
+      get('https://lh3.googleusercontent.com/p/moved=d?signature=abc'),
+    ]);
+  });
 });

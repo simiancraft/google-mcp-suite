@@ -62,6 +62,20 @@ async function discard(body: MediaBody): Promise<void> {
   else await body.cancel();
 }
 
+/**
+ * node-fetch words a failed connection as "request to <url> failed, reason:
+ * ...", and that URL is the base URL plus its parameter. Its path is what
+ * grants access to the media, so drop the path and keep the origin; every
+ * other error passes through as thrown.
+ */
+function withoutRequestPath(error: unknown, url: URL): unknown {
+  const path = `${url.pathname}${url.search}`;
+  if (error instanceof Error && error.message.includes(path)) {
+    error.message = error.message.replaceAll(path, '');
+  }
+  return error;
+}
+
 /** The media guide's base URL parameter for this request, built from typed inputs only. */
 function downloadParameter({ mediaItem, width, height }: z.infer<typeof schema.input>): string {
   if (mediaItem.type === undefined) {
@@ -88,14 +102,18 @@ function downloadParameter({ mediaItem, width, height }: z.infer<typeof schema.i
 async function fetchMedia(client: PhotosClient, start: URL): Promise<Buffer> {
   let url = start;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    const res = await client.request<MediaBody>({
-      method: 'GET',
-      url: url.href,
-      responseType: 'stream',
-      redirect: 'manual',
-      // 401 stays an error, so the client can refresh the access token and retry.
-      validateStatus: (status) => status !== 401,
-    });
+    const res = await client
+      .request<MediaBody>({
+        method: 'GET',
+        url: url.href,
+        responseType: 'stream',
+        redirect: 'manual',
+        // 401 stays an error, so the client can refresh the access token and retry.
+        validateStatus: (status) => status !== 401,
+      })
+      .catch((error: unknown) => {
+        throw withoutRequestPath(error, url);
+      });
     if (res.status === 200) {
       try {
         assertWithinCap(res.headers.get('content-length'), CAP);
