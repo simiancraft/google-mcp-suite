@@ -1,3 +1,13 @@
+## [1.117.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.116.0...v1.117.0) (2026-12-19)
+
+### Features
+
+* **sheets:** add get_spreadsheet_by_data_filter for filtered grid reads ([e5bd5f0](https://github.com/simiancraft/google-mcp-suite/commit/e5bd5f0bffdafbaa9da353d4999e6e46087db23d))
+
+### Documentation
+
+* **sheets:** qualify the get_spreadsheet_by_data_filter scope claim ([c9c52ee](https://github.com/simiancraft/google-mcp-suite/commit/c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb))
+
 ## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
 
 ### Features
