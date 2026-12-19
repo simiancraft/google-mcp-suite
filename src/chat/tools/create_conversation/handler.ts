@@ -4,11 +4,13 @@ import { forGoogle } from '../../../lib/optionality.js';
 import { errorMessage } from '../../../lib/utils/error.js';
 import {
   conversationCreation,
+  conversationOptions,
   exactGroupChat,
   isNotFound,
   projectConversation,
   reusableConversation,
 } from '../../lib/conversation.js';
+import type { ChatClient } from '../../operation.js';
 import type { schema } from './schema.js';
 
 type Existing = ReturnType<typeof conversationCreation>['existing'];
@@ -45,15 +47,22 @@ async function existingConversation(chat: chat_v1.Chat, existing: Existing) {
 }
 
 export async function handler(
-  chat: chat_v1.Chat,
+  chat: ChatClient,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { existing, setup, history } = conversationCreation(args);
+  const options = conversationOptions(args);
+  // The account is read only once the options are valid, and before anything is looked up or set up.
+  const { existing, setup, history, provenNew } = conversationCreation(
+    options,
+    await chat.account(),
+  );
   const found = await existingConversation(chat, existing);
-  if (found) return projectConversation(reusableConversation(found, history));
+  if (found) return projectConversation(reusableConversation(found, history, 'found'));
   // One setup per call and no requestId: the published tool has no deduplication key, so a
   // repeated call for a named space creates another.
   const { data: created } = await chat.spaces.setup({ requestBody: setup });
+  // A direct message is not provably new, even after a lookup that found none, so it is never patched.
+  if (!provenNew) return projectConversation(reusableConversation(created, history, 'setUp'));
   if (history !== undefined) {
     if (!created.name) {
       throw new Error(

@@ -1,5 +1,5 @@
-import type { chat_v1 } from '@googleapis/chat';
 import type { AnyOperation } from '../../lib/operation.js';
+import type { ChatClient } from '../operation.js';
 import { add_membership } from './add_membership/index.js';
 import { add_reaction } from './add_reaction/index.js';
 import { create_conversation } from './create_conversation/index.js';
@@ -30,4 +30,4 @@ export const tools = {
   update_notification_settings,
   mark_as_read,
   mark_as_unread,
-} satisfies Record<string, AnyOperation<chat_v1.Chat>>;
+} satisfies Record<string, AnyOperation<ChatClient>>;

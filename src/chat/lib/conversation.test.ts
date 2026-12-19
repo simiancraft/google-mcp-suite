@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { Conversation } from '../entities/Conversation.js';
 import {
   conversationCreation,
+  conversationOptions,
   conversationSearch,
   exactGroupChat,
   isNotFound,
@@ -227,18 +228,140 @@ describe('isNotFound', () => {
 const member = (email: string) => ({ member: { name: `users/${email}`, type: 'HUMAN' } });
 const emails = (count: number) => Array.from({ length: count }, (_, i) => `p${i}@example.org`);
 
-describe('conversationCreation', () => {
-  it('sets up a named space from a display name alone', () => {
-    expect(conversationCreation({ displayName: 'Launch' })).toStrictEqual({
-      existing: { kind: 'none' },
-      setup: { space: { spaceType: 'SPACE', displayName: 'Launch' } },
+describe('conversationOptions', () => {
+  it('describes a named space from a display name alone', () => {
+    expect(conversationOptions({ displayName: 'Launch' })).toStrictEqual({
+      space: { displayName: 'Launch', description: '', externalUserAllowed: false },
+      members: [],
       history: undefined,
     });
   });
 
   it('carries the description, external access, members, and history of a named space', () => {
     expect(
-      conversationCreation({
+      conversationOptions({
+        displayName: 'Launch',
+        description: 'Q4 plans',
+        externalUserAllowed: true,
+        members: ['Sam@Example.org', 'kim@example.org'],
+        historyOn: false,
+      }),
+    ).toStrictEqual({
+      space: { displayName: 'Launch', description: 'Q4 plans', externalUserAllowed: true },
+      members: ['sam@example.org', 'kim@example.org'],
+      history: 'HISTORY_OFF',
+    });
+  });
+
+  it('accepts an empty description and external access set to false on a named space', () => {
+    expect(
+      conversationOptions({ displayName: 'Launch', description: '', externalUserAllowed: false })
+        .space,
+    ).toEqual({ displayName: 'Launch', description: '', externalUserAllowed: false });
+  });
+
+  it('describes a direct message or group chat from members alone', () => {
+    expect(conversationOptions({ members: ['Sam@Example.org'] })).toStrictEqual({
+      space: undefined,
+      members: ['sam@example.org'],
+      history: undefined,
+    });
+  });
+
+  it('counts one person named twice as one member', () => {
+    expect(
+      conversationOptions({ members: ['sam@example.org', 'SAM@example.org'] }).members,
+    ).toEqual(['sam@example.org']);
+  });
+
+  it('maps historyOn to the two history states and its absence to none', () => {
+    const history = (historyOn?: boolean) =>
+      conversationOptions({ displayName: 'Launch', historyOn }).history;
+    expect([history(true), history(false), history()]).toEqual([
+      'HISTORY_ON',
+      'HISTORY_OFF',
+      undefined,
+    ]);
+  });
+
+  it('accepts a display name of 1 or 128 characters and a description of 4096, counted by code point', () => {
+    expect(conversationOptions({ displayName: '😀' }).space?.displayName).toBe('😀');
+    const displayName = '😀'.repeat(128);
+    const description = '😀'.repeat(4096);
+    expect(conversationOptions({ displayName, description }).space).toEqual({
+      displayName,
+      description,
+      externalUserAllowed: false,
+    });
+  });
+
+  it('refuses an empty display name, with or without members, and one past its limit', () => {
+    for (const args of [
+      { displayName: '' },
+      { displayName: '', members: emails(1) },
+      { displayName: '', members: emails(2) },
+      { displayName: 'x'.repeat(129) },
+    ]) {
+      expect(() => conversationOptions(args)).toThrow(
+        'displayName must hold 1 to 128 characters; leave it out to create a direct message or group chat.',
+      );
+    }
+  });
+
+  it('refuses a description past its limit', () => {
+    expect(() =>
+      conversationOptions({ displayName: 'Launch', description: 'x'.repeat(4097) }),
+    ).toThrow('description allows at most 4096 characters.');
+  });
+
+  it('refuses a description or external access of any value without a display name', () => {
+    for (const members of [emails(1), emails(2), []]) {
+      for (const args of [
+        { description: 'Q4 plans' },
+        { description: '' },
+        { externalUserAllowed: true },
+        { externalUserAllowed: false },
+        { description: '', externalUserAllowed: false },
+      ]) {
+        expect(() => conversationOptions({ ...args, members })).toThrow(
+          'description and externalUserAllowed apply only to a named space',
+        );
+      }
+    }
+  });
+
+  it('refuses a member that is not one email address', () => {
+    for (const email of ['', 'sam', 'users/sam@example.org', 'sam@example.org, kim@example.org']) {
+      expect(() => conversationOptions({ displayName: 'Launch', members: [email] })).toThrow(
+        'Each members entry must be a single email address.',
+      );
+    }
+  });
+
+  it('refuses a call with neither a display name nor members', () => {
+    for (const args of [{}, { members: [] }, { historyOn: true }]) {
+      expect(() => conversationOptions(args)).toThrow('Provide displayName, members, or both.');
+    }
+  });
+});
+
+describe('conversationCreation', () => {
+  const me = { email: 'me@example.org', consumer: false };
+  const creation = (args: Parameters<typeof conversationOptions>[0], account = me) =>
+    conversationCreation(conversationOptions(args), account);
+
+  it('sets up a named space from a display name alone', () => {
+    expect(creation({ displayName: 'Launch' })).toStrictEqual({
+      existing: { kind: 'none' },
+      setup: { space: { spaceType: 'SPACE', displayName: 'Launch' } },
+      history: undefined,
+      provenNew: true,
+    });
+  });
+
+  it('carries the description, external access, members, and history of a named space', () => {
+    expect(
+      creation({
         displayName: 'Launch',
         description: 'Q4 plans',
         externalUserAllowed: true,
@@ -257,12 +380,13 @@ describe('conversationCreation', () => {
         memberships: [member('sam@example.org'), member('kim@example.org')],
       },
       history: 'HISTORY_OFF',
+      provenNew: true,
     });
   });
 
   it('omits external access unless it is true, and an empty description or member list', () => {
     for (const externalUserAllowed of [false, undefined]) {
-      const { setup } = conversationCreation({
+      const { setup } = creation({
         displayName: 'Launch',
         description: '',
         externalUserAllowed,
@@ -272,136 +396,106 @@ describe('conversationCreation', () => {
     }
   });
 
-  it('never looks for an existing named space, with or without history', () => {
-    for (const historyOn of [true, false, undefined]) {
-      const { existing } = conversationCreation({ displayName: 'Launch', historyOn });
-      expect(existing).toEqual({ kind: 'none' });
+  it('omits external access for a consumer account, even when true is asked for', () => {
+    for (const email of ['me@gmail.com', 'me@googlemail.com']) {
+      for (const externalUserAllowed of [true, false, undefined]) {
+        const { setup } = creation(
+          { displayName: 'Launch', externalUserAllowed, members: ['sam@example.org'] },
+          { email, consumer: true },
+        );
+        expect(setup).toStrictEqual({
+          space: { spaceType: 'SPACE', displayName: 'Launch' },
+          memberships: [member('sam@example.org')],
+        });
+      }
     }
   });
 
-  it('maps historyOn to the two history states and its absence to none', () => {
-    const history = (historyOn?: boolean) =>
-      conversationCreation({ displayName: 'Launch', historyOn }).history;
-    expect([history(true), history(false), history()]).toEqual([
-      'HISTORY_ON',
-      'HISTORY_OFF',
-      undefined,
-    ]);
-  });
-
-  it('accepts a display name of 128 characters and a description of 4096, counted by code point', () => {
-    const displayName = '😀'.repeat(128);
-    const description = '😀'.repeat(4096);
-    expect(conversationCreation({ displayName, description }).setup.space).toEqual({
-      spaceType: 'SPACE',
-      displayName,
-      spaceDetails: { description },
-    });
-  });
-
-  it('refuses a display name or description past its limit', () => {
-    expect(() => conversationCreation({ displayName: 'x'.repeat(129) })).toThrow(
-      'displayName allows at most 128 characters.',
-    );
-    expect(() =>
-      conversationCreation({ displayName: 'Launch', description: 'x'.repeat(4097) }),
-    ).toThrow('description allows at most 4096 characters.');
+  it('never looks for an existing named space, with or without history', () => {
+    for (const historyOn of [true, false, undefined]) {
+      expect(creation({ displayName: 'Launch', historyOn }).existing).toEqual({ kind: 'none' });
+    }
   });
 
   it('sets up a direct message with one member, relying on setup to return an existing one', () => {
-    expect(conversationCreation({ members: ['Sam@Example.org'] })).toStrictEqual({
+    expect(creation({ members: ['Sam@Example.org'] })).toStrictEqual({
       existing: { kind: 'none' },
       setup: {
         space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
         memberships: [member('sam@example.org')],
       },
       history: undefined,
+      provenNew: false,
     });
   });
 
-  it('looks up the direct message first when a history state is asked for', () => {
+  it('looks up the direct message first when a history state is asked for, and never calls it new', () => {
     for (const [historyOn, history] of [
       [true, 'HISTORY_ON'],
       [false, 'HISTORY_OFF'],
     ] as const) {
-      const creation = conversationCreation({ members: ['sam@example.org'], historyOn });
-      expect(creation.existing).toEqual({ kind: 'directMessage', name: 'users/sam@example.org' });
-      expect(creation.history).toBe(history);
+      const made = creation({ members: ['sam@example.org'], historyOn });
+      expect(made.existing).toEqual({ kind: 'directMessage', name: 'users/sam@example.org' });
+      expect(made.history).toBe(history);
+      expect(made.provenNew).toBe(false);
     }
-  });
-
-  it('counts one person named twice as one member', () => {
-    const { existing, setup } = conversationCreation({
-      members: ['sam@example.org', 'SAM@example.org'],
-      historyOn: true,
-    });
-    expect(existing).toEqual({ kind: 'directMessage', name: 'users/sam@example.org' });
-    expect(setup.memberships).toEqual([member('sam@example.org')]);
   });
 
   it('sets up a group chat with 2 to 20 members and always looks for an existing one', () => {
     for (const count of [2, 20]) {
       for (const historyOn of [true, undefined]) {
-        const creation = conversationCreation({ members: emails(count), historyOn });
+        const made = creation({ members: emails(count), historyOn });
         const users = emails(count).map((email) => `users/${email}`);
-        expect(creation.existing).toEqual({ kind: 'groupChats', users });
-        expect(creation.setup).toStrictEqual({
+        expect(made.existing).toEqual({ kind: 'groupChats', users });
+        expect(made.setup).toStrictEqual({
           space: { spaceType: 'GROUP_CHAT' },
           memberships: emails(count).map(member),
         });
+        expect(made.provenNew).toBe(true);
       }
     }
   });
 
-  it('treats an empty display name as absent', () => {
-    expect(conversationCreation({ displayName: '', members: emails(2) }).setup.space).toEqual({
-      spaceType: 'GROUP_CHAT',
+  it('takes the account out of the members before choosing the kind of conversation', () => {
+    // The account and one other person are a direct message, not a group chat.
+    expect(creation({ members: ['ME@example.org', 'sam@example.org'], historyOn: true })).toEqual({
+      existing: { kind: 'directMessage', name: 'users/sam@example.org' },
+      setup: {
+        space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
+        memberships: [member('sam@example.org')],
+      },
+      history: 'HISTORY_ON',
+      provenNew: false,
+    });
+    // The account and two others are a group chat of those two.
+    const group = creation({ members: ['sam@example.org', 'me@example.org', 'kim@example.org'] });
+    expect(group.existing).toEqual({
+      kind: 'groupChats',
+      users: ['users/sam@example.org', 'users/kim@example.org'],
+    });
+    expect(group.setup.memberships).toEqual([member('sam@example.org'), member('kim@example.org')]);
+    // A named space never lists the account among its initial members.
+    expect(creation({ displayName: 'Launch', members: ['me@example.org'] }).setup).toStrictEqual({
+      space: { spaceType: 'SPACE', displayName: 'Launch' },
     });
   });
 
-  it('refuses more than 20 unique members, for every kind of conversation', () => {
+  it('refuses members that name only the account, without a display name', () => {
+    for (const members of [['me@example.org'], ['Me@Example.org', 'me@example.org']]) {
+      expect(() => creation({ members })).toThrow(
+        "members names only the account's own address; name at least one other person, or set displayName to create a named space.",
+      );
+    }
+  });
+
+  it('refuses more than 20 unique members besides the account, for every kind of conversation', () => {
     for (const displayName of ['Launch', undefined]) {
-      expect(() => conversationCreation({ displayName, members: emails(21) })).toThrow(
-        'members allows at most 20 unique email addresses',
+      expect(() => creation({ displayName, members: emails(21) })).toThrow(
+        "members allows at most 20 unique email addresses besides the account's own",
       );
-    }
-    // 21 entries naming 20 people are within the limit.
-    const members = [...emails(20), 'P0@example.org'];
-    expect(conversationCreation({ members }).setup.memberships).toHaveLength(20);
-  });
-
-  it('refuses a member that is not one email address', () => {
-    for (const email of ['', 'sam', 'users/sam@example.org', 'sam@example.org, kim@example.org']) {
-      expect(() => conversationCreation({ displayName: 'Launch', members: [email] })).toThrow(
-        'Each members entry must be a single email address.',
-      );
-    }
-  });
-
-  it('refuses a description or external access without a display name', () => {
-    for (const args of [
-      { description: 'Q4 plans' },
-      { externalUserAllowed: true },
-      { description: 'Q4 plans', externalUserAllowed: true, displayName: '' },
-    ]) {
-      expect(() => conversationCreation({ ...args, members: ['sam@example.org'] })).toThrow(
-        'description and externalUserAllowed apply only to a named space',
-      );
-    }
-  });
-
-  it('allows external access set to false without a display name', () => {
-    const creation = conversationCreation({
-      members: ['sam@example.org'],
-      externalUserAllowed: false,
-      description: '',
-    });
-    expect(creation.setup.space).toEqual({ spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false });
-  });
-
-  it('refuses a call with neither a display name nor members', () => {
-    for (const args of [{}, { members: [] }, { displayName: '' }, { historyOn: true }]) {
-      expect(() => conversationCreation(args)).toThrow('Provide displayName, members, or both.');
+      // 22 entries naming 20 other people are within the limit.
+      const members = [...emails(20), 'P0@example.org', 'me@example.org'];
+      expect(creation({ displayName, members }).setup.memberships).toHaveLength(20);
     }
   });
 });
@@ -440,24 +534,44 @@ describe('exactGroupChat', () => {
 });
 
 describe('reusableConversation', () => {
-  it('returns any existing conversation when no history state is asked for', () => {
-    for (const space of [{}, { name: 'spaces/AAA', spaceHistoryState: 'HISTORY_OFF' }]) {
-      expect(reusableConversation(space, undefined)).toBe(space);
+  it('returns any conversation when no history state is asked for', () => {
+    for (const origin of ['found', 'setUp'] as const) {
+      for (const space of [{}, { name: 'spaces/AAA', spaceHistoryState: 'HISTORY_OFF' }]) {
+        expect(reusableConversation(space, undefined, origin)).toBe(space);
+      }
     }
   });
 
   it('returns a conversation that reports the history state asked for', () => {
-    for (const history of ['HISTORY_ON', 'HISTORY_OFF'] as const) {
-      const space = { name: 'spaces/AAA', spaceHistoryState: history };
-      expect(reusableConversation(space, history)).toBe(space);
+    for (const origin of ['found', 'setUp'] as const) {
+      for (const history of ['HISTORY_ON', 'HISTORY_OFF'] as const) {
+        const space = { name: 'spaces/AAA', spaceHistoryState: history };
+        expect(reusableConversation(space, history, origin)).toBe(space);
+      }
     }
   });
 
-  it('refuses a conversation that reports the other history state', () => {
+  it('refuses a found conversation that reports the other history state', () => {
     expect(() =>
-      reusableConversation({ name: 'spaces/AAA', spaceHistoryState: 'HISTORY_OFF' }, 'HISTORY_ON'),
+      reusableConversation(
+        { name: 'spaces/AAA', spaceHistoryState: 'HISTORY_OFF' },
+        'HISTORY_ON',
+        'found',
+      ),
     ).toThrow(
       'FAILED_PRECONDITION: the existing conversation spaces/AAA reports HISTORY_OFF, not the requested HISTORY_ON. It was not changed; omit historyOn to use it as it is.',
+    );
+  });
+
+  it('refuses a direct message from setup that reports the other history state', () => {
+    expect(() =>
+      reusableConversation(
+        { name: 'spaces/DM1', spaceHistoryState: 'HISTORY_ON' },
+        'HISTORY_OFF',
+        'setUp',
+      ),
+    ).toThrow(
+      'FAILED_PRECONDITION: the direct message spaces/DM1 reports HISTORY_ON, not the requested HISTORY_OFF. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.',
     );
   });
 
@@ -466,13 +580,24 @@ describe('reusableConversation', () => {
       reusableConversation(
         { name: 'spaces/AAA', spaceHistoryState: 'HISTORY_STATE_UNSPECIFIED' },
         'HISTORY_OFF',
+        'found',
       ),
     ).toThrow('reports HISTORY_STATE_UNSPECIFIED, not the requested HISTORY_OFF');
-    expect(() => reusableConversation({ spaceHistoryState: null }, 'HISTORY_ON')).toThrow(
+    expect(() => reusableConversation({ spaceHistoryState: null }, 'HISTORY_ON', 'found')).toThrow(
       'the existing conversation (unnamed) reports no message history state, not the requested HISTORY_ON',
     );
-    expect(() => reusableConversation({ name: 'spaces/AAA' }, 'HISTORY_ON')).toThrow(
+    expect(() => reusableConversation({ name: 'spaces/AAA' }, 'HISTORY_ON', 'found')).toThrow(
       'FAILED_PRECONDITION',
     );
+    expect(() => reusableConversation({ spaceHistoryState: null }, 'HISTORY_OFF', 'setUp')).toThrow(
+      'the direct message (unnamed) reports no message history state, not the requested HISTORY_OFF',
+    );
+    expect(() =>
+      reusableConversation(
+        { name: 'spaces/DM1', spaceHistoryState: 'HISTORY_STATE_UNSPECIFIED' },
+        'HISTORY_ON',
+        'setUp',
+      ),
+    ).toThrow('reports HISTORY_STATE_UNSPECIFIED, not the requested HISTORY_ON');
   });
 });
