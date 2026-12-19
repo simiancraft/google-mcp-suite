@@ -1,0 +1,41 @@
+# GitHub-rendered HTML of each marked document, head against base
+# head: 65973a53d88d2de99483d5edf6e77a539590cabb
+# base: 5652fb5a4c815e845db2aef3ce193811c293d5d2 (origin/main, and the merge base)
+# method: gh api 'repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>' -H 'Accept: application/vnd.github.html'; each of the two SHAs replaced with the constant SHA; then cmp
+# columns: document, count markers in the head source, rendered bytes, sha256 (first 16) of head and base HTML, verdict, occurrences of 'count:<key>' marker text in the head HTML
+# fetched: 2026-12-19T19:07:27Z
+
+README.md                  markers=29 bytes=40131  head=e81d36ca2c9cfcfd base=e81d36ca2c9cfcfd identical marker-text=0
+ADOPTING.md                markers=6  bytes=54325  head=74f654d70dc3d212 base=74f654d70dc3d212 identical marker-text=0
+src/gmail/README.md        markers=1  bytes=12388  head=be657c5eabad30ac base=be657c5eabad30ac identical marker-text=0
+src/gmail/COVERAGE.md      markers=3  bytes=58629  head=f2dfdccbeba8fac8 base=f2dfdccbeba8fac8 identical marker-text=0
+src/calendar/README.md     markers=1  bytes=17544  head=6cef3399c84861a4 base=6cef3399c84861a4 identical marker-text=0
+src/calendar/COVERAGE.md   markers=2  bytes=44638  head=1b5e36945c43194b base=1b5e36945c43194b identical marker-text=0
+src/drive/README.md        markers=4  bytes=19439  head=5b6c8b7ce6c7bdcb base=5b6c8b7ce6c7bdcb identical marker-text=0
+src/drive/COVERAGE.md      markers=5  bytes=53955  head=ea81307acb1163b2 base=ea81307acb1163b2 identical marker-text=0
+src/docs/README.md         markers=2  bytes=21476  head=e945895f4b980784 base=e945895f4b980784 identical marker-text=0
+src/docs/COVERAGE.md       markers=3  bytes=23588  head=87336bc939a28fd0 base=87336bc939a28fd0 identical marker-text=0
+src/sheets/README.md       markers=1  bytes=13128  head=8acfc185fafd27f3 base=8acfc185fafd27f3 identical marker-text=0
+src/sheets/COVERAGE.md     markers=3  bytes=43141  head=e72f34871380cd7b base=e72f34871380cd7b identical marker-text=0
+
+12 of 12 identical
+
+# source bytes: each head document with every '<!-- count:<key> -->' removed, against the base document
+README.md byte-identical after stripping
+ADOPTING.md byte-identical after stripping
+src/gmail/README.md byte-identical after stripping
+src/gmail/COVERAGE.md byte-identical after stripping
+src/calendar/README.md byte-identical after stripping
+src/calendar/COVERAGE.md byte-identical after stripping
+src/drive/README.md byte-identical after stripping
+src/drive/COVERAGE.md byte-identical after stripping
+src/docs/README.md byte-identical after stripping
+src/docs/COVERAGE.md byte-identical after stripping
+src/sheets/README.md byte-identical after stripping
+src/sheets/COVERAGE.md byte-identical after stripping
+12 of 12 byte-identical
+
+# marker placement in the head sources
+lines that open with a marker: 0
+markers in total: 60
+markers inside headings: 9

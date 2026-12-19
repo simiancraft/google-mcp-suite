@@ -1,0 +1,320 @@
+# Add-an-operation drill
+# head: 65973a53d88d2de99483d5edf6e77a539590cabb
+# bun: 1.4.5
+# date: 2026-12-19T19:11:20Z
+# dist/ built once at the head with bun run build (the host tests spawn node dist/host/index.js; CI builds before it tests)
+# probe: one new key, zz_probe, aliasing an operation the registry already holds
+# tree at start: 0 changed files
+
+## gmail.tools (src/gmail/tools/registry.ts)
+registry diff: +  zz_probe: apply_sensitive_message_label, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/gmail/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/gmail/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > gmail capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/gmail/CAPABILITIES.md
+      M src/gmail/COVERAGE.md
+      M src/gmail/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     gmail.operations       76 -> 77 (x4)
+     gmail.tools            30 -> 31 (x2)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2491 pass; 3 fail;
+    src/gmail/operations.test.ts :: gmail operations > exposes the full surface (pinned counts)
+    src/gmail/operations.test.ts :: gmail operations > cites the matching reference page on every operation
+    src/gmail/operations.test.ts :: gmail operations > marks exactly the destructive operations
+5. bun test after hand-editing only src/gmail/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names apply_sensitive_message_label):  2493 pass; 1 fail;
+    src/gmail/operations.test.ts :: gmail operations > cites the matching reference page on every operation
+restored: 0 changed files
+
+## gmail.methods (src/gmail/methods/registry.ts)
+registry diff: +  zz_probe: add_smime_info, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/gmail/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/gmail/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > gmail capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/gmail/CAPABILITIES.md
+      M src/gmail/COVERAGE.md
+      M src/gmail/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     gmail.methods          46 -> 47 (x1)
+     gmail.operations       76 -> 77 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2492 pass; 2 fail;
+    src/gmail/operations.test.ts :: gmail operations > exposes the full surface (pinned counts)
+    src/gmail/operations.test.ts :: gmail operations > marks exactly the non-idempotent operations
+5. bun test after hand-editing only src/gmail/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names add_smime_info):  2494 pass; 0 fail;
+restored: 0 changed files
+
+## calendar.tools (src/calendar/tools/registry.ts)
+registry diff: +  zz_probe: create_event, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/calendar/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/calendar/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > calendar capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/calendar/CAPABILITIES.md
+      M src/calendar/COVERAGE.md
+      M src/calendar/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     calendar.operations    39 -> 40 (x4)
+     calendar.tools         8 -> 9 (x2)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2491 pass; 3 fail;
+    src/calendar/operations.test.ts :: calendar operations > exposes the full surface (pinned counts)
+    src/calendar/operations.test.ts :: calendar operations > cites the matching reference page on every operation
+    src/calendar/operations.test.ts :: calendar operations > marks exactly the non-idempotent operations
+5. bun test after hand-editing only src/calendar/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names create_event):  2493 pass; 1 fail;
+    src/calendar/operations.test.ts :: calendar operations > cites the matching reference page on every operation
+restored: 0 changed files
+
+## calendar.methods (src/calendar/methods/registry.ts)
+registry diff: +  zz_probe: add_acl_rule, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/calendar/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/calendar/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > calendar capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/calendar/CAPABILITIES.md
+      M src/calendar/COVERAGE.md
+      M src/calendar/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     calendar.methods       31 -> 32 (x2)
+     calendar.operations    39 -> 40 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2490 pass; 4 fail;
+    src/calendar/operations.test.ts :: calendar operations > exposes the full surface (pinned counts)
+    src/calendar/operations.test.ts :: calendar operations > marks exactly the non-idempotent operations
+    src/calendar/operations.test.ts :: calendar operations > marks exactly the destructive operations
+    src/calendar/operations.test.ts :: calendar operations > marks exactly the open-world operations
+5. bun test after hand-editing only src/calendar/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names add_acl_rule):  2494 pass; 0 fail;
+restored: 0 changed files
+
+## drive.tools (src/drive/tools/registry.ts)
+registry diff: +  zz_probe: add_comment_reply, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/drive/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/drive/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > drive capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/drive/CAPABILITIES.md
+      M src/drive/COVERAGE.md
+      M src/drive/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     drive.operations       53 -> 54 (x5)
+     drive.tools            13 -> 14 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2490 pass; 4 fail;
+    src/drive/operations.test.ts :: drive operations > exposes the full surface (pinned counts)
+    src/drive/operations.test.ts :: drive operations > cites the matching reference page on every operation
+    src/drive/operations.test.ts :: drive operations > marks exactly the non-idempotent operations
+    src/drive/operations.test.ts :: drive operations > marks exactly the open-world operations
+5. bun test after hand-editing only src/drive/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names add_comment_reply):  2493 pass; 1 fail;
+    src/drive/operations.test.ts :: drive operations > cites the matching reference page on every operation
+restored: 0 changed files
+
+## drive.methods (src/drive/methods/registry.ts)
+registry diff: +  zz_probe: copy_file_with_comments, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/drive/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/drive/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > drive capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/drive/CAPABILITIES.md
+      M src/drive/COVERAGE.md
+      M src/drive/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     drive.methods          40 -> 41 (x3)
+     drive.operations       53 -> 54 (x5)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2492 pass; 2 fail;
+    src/drive/operations.test.ts :: drive operations > exposes the full surface (pinned counts)
+    src/drive/operations.test.ts :: drive operations > marks exactly the non-idempotent operations
+5. bun test after hand-editing only src/drive/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names copy_file_with_comments):  2494 pass; 0 fail;
+restored: 0 changed files
+
+## docs.tools (src/docs/tools/registry.ts)
+registry diff: -export const tools = { read_doc } satisfies Record<string, AnyOperation<DocsClient>>; +export const tools = { read_doc, zz_probe: read_doc } satisfies Record<string, AnyOperation<DocsClient>>; 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/docs/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/docs/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > docs capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/docs/CAPABILITIES.md
+      M src/docs/COVERAGE.md
+      M src/docs/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     docs.operations        58 -> 59 (x4)
+     docs.tools             1 -> 2 (x1)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2490 pass; 4 fail;
+    src/docs/operations.test.ts :: docs operations > exposes the full surface (pinned counts)
+    src/docs/operations.test.ts :: docs operations > cites the matching reference page on every operation
+    src/docs/operations.test.ts :: docs operations > marks exactly the read-only operations
+    src/docs/operations.test.ts :: docs operations > marks exactly the open-world operations
+5. bun test after hand-editing only src/docs/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names read_doc):  2493 pass; 1 fail;
+    src/docs/operations.test.ts :: docs operations > cites the matching reference page on every operation
+restored: 0 changed files
+
+## docs.methods (src/docs/methods/registry.ts)
+registry diff: +  zz_probe: accept_suggestion, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/docs/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/docs/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > docs capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/docs/CAPABILITIES.md
+      M src/docs/COVERAGE.md
+      M src/docs/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     docs.methods           57 -> 58 (x4)
+     docs.operations        58 -> 59 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2492 pass; 2 fail;
+    src/docs/operations.test.ts :: docs operations > exposes the full surface (pinned counts)
+    src/docs/operations.test.ts :: docs operations > marks exactly the destructive operations
+5. bun test after hand-editing only src/docs/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names accept_suggestion):  2495 pass; 0 fail;
+restored: 0 changed files
+
+## sheets.tools (src/sheets/tools/registry.ts)
+registry diff: +import { add_banding } from '../methods/add_banding/index.js'; -export const tools = {} satisfies Record<string, AnyOperation<sheets_v4.Sheets>>; +export const tools = { zz_probe: add_banding } satisfies Record<string, AnyOperation<sheets_v4.Sheets>>; 
+1. bun test src/suite/counts.test.ts before regenerating:  27 pass; 7 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/sheets/README.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > sheets capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (3 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/sheets/CAPABILITIES.md
+      M src/sheets/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     sheets.operations      82 -> 83 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  33 pass; 1 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2490 pass; 4 fail;
+    src/sheets/operations.test.ts :: sheets operations > exposes the full surface (pinned counts)
+    src/sheets/operations.test.ts :: sheets operations > cites the matching reference page on every operation
+    src/sheets/operations.test.ts :: sheets operations > marks exactly the non-idempotent operations
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+5. bun test after hand-editing only src/sheets/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names add_banding):  2492 pass; 2 fail;
+    src/sheets/operations.test.ts :: sheets operations > cites the matching reference page on every operation
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+restored: 0 changed files
+
+## sheets.methods (src/sheets/methods/registry.ts)
+registry diff: +  zz_probe: add_banding, 
+1. bun test src/suite/counts.test.ts before regenerating:  26 pass; 8 fail;
+    src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/sheets/README.md matches the registries
+    src/suite/counts.test.ts :: marked operation counts > src/sheets/COVERAGE.md matches the registries
+    src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+    src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+    src/suite/counts.test.ts :: service README operation counts > sheets capabilities match the registry count
+2. bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+   files changed besides the registry:
+      M ADOPTING.md
+      M README.md
+      M src/sheets/CAPABILITIES.md
+      M src/sheets/COVERAGE.md
+      M src/sheets/README.md
+   marked counts rewritten (old -> new, by key, occurrences):
+     sheets.methods         82 -> 83 (x4)
+     sheets.operations      82 -> 83 (x4)
+     suite.operations       308 -> 309 (x3)
+   changed lines in those documents that are not explained by a marked count: 0
+3. bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+4. bun test (whole suite) after regenerating, no hand edit:  2492 pass; 2 fail;
+    src/sheets/operations.test.ts :: sheets operations > exposes the full surface (pinned counts)
+    src/sheets/operations.test.ts :: sheets operations > marks exactly the non-idempotent operations
+5. bun test after hand-editing only src/sheets/operations.test.ts (pinned count +1; zz_probe added to each pinned hint set that names add_banding):  2494 pass; 0 fail;
+restored: 0 changed files

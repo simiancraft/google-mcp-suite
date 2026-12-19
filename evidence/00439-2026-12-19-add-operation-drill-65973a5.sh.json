@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts",
+    "src/docs/tools/registry.ts",
+    "src/docs/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "65973a53d88d2de99483d5edf6e77a539590cabb",
+  "capture_method": "The script that produced 00439-2026-12-19-add-operation-drill-65973a5.txt. Run with D=<scratch checkout of the capture commit, dependencies installed, dist built> and bun 1.4.5 first on PATH.",
+  "content_hash": "sha256:11b019f49e998b8c14a7e5ecb5e4f415c8f85938743109ed581eb80fbc898778"
+}

@@ -1,0 +1,57 @@
+# Guard drills
+# head: 65973a53d88d2de99483d5edf6e77a539590cabb
+# bun: 1.4.5
+# date: 2026-12-19T19:16:28Z
+# tree at start: 0 changed files
+
+## 1. A stale marked count (40 typed as 39 for drive.methods in README.md and src/drive/COVERAGE.md)
+  lines changed by hand: 3 in README.md src/drive/COVERAGE.md 
+  bun test src/suite/counts.test.ts:  32 pass; 2 fail;
+      marked operation counts > README.md matches the registries
+      marked operation counts > src/drive/COVERAGE.md matches the registries
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (2 of 12 documents changed)
+  tree afterwards: 0 changed files
+
+## 2. A marker that opens a line (src/docs/README.md reflowed so the marker follows a line break)
+  bun test src/suite/counts.test.ts:  31 pass; 3 fail;
+      marked operation counts > src/docs/README.md matches the registries
+      marked operation counts > src/docs/README.md opens no line with a marker
+      service README operation counts > docs capabilities match the registry count
+  bun run src/suite/write-counts.ts: exit 1; error: 1 count marker(s) are malformed or do not directly follow a number
+  tree afterwards: 1 changed files
+
+## 3. A key the counts do not hold (drive.tools typed as drive.tool in src/drive/README.md)
+  bun test src/suite/counts.test.ts:  33 pass; 1 fail;
+      marked operation counts > src/drive/README.md matches the registries
+  bun run src/suite/write-counts.ts: exit 1; error: Unknown count key "drive.tool"
+  tree afterwards: 1 changed files
+
+## 4. A space between the number and its marker (README.md)
+  bun test src/suite/counts.test.ts:  32 pass; 2 fail;
+      marked operation counts > README.md matches the registries
+      front-door operation counts > README totals match the registries
+  bun run src/suite/write-counts.ts: exit 1; error: 1 count marker(s) are malformed or do not directly follow a number
+  tree afterwards: 1 changed files
+
+# Limits: what nothing catches
+
+## 5. One marker deleted from a document that keeps others (README.md), and that number typed stale
+  bun test src/suite/counts.test.ts:  34 pass; 0 fail;
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  tree afterwards: 1 changed files
+
+## 6. Counts that carry no marker, after a new operation and bun run capabilities
+ a new Docs method (docs.methods 57 -> 58):
+  bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+    src/docs/COVERAGE.md:31:One uses `documents.create` to create a document. The other 53 methods each send
+    src/docs/COVERAGE.md:39:The 58<!-- count:docs.methods --> methods are those 53 plus the four that never call
+ a new Drive tool (drive.tools 13 -> 14):
+  bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+    AGENTS.md:28:    ├── drive/       # the Drive server; MCP toolset (13 tools) + REST methods
+    src/drive/COVERAGE.md:11:## Tools: the MCP toolset (`tools/`, 14<!-- count:drive.tools --> of 18)
+ a new Calendar tool (calendar.tools 8 -> 9):
+  bun test src/suite/counts.test.ts after regenerating:  34 pass; 0 fail;
+    src/calendar/COVERAGE.md:10:## Tools: the MCP toolset (`tools/`, 9<!-- count:calendar.tools --> of 9)
+    src/calendar/COVERAGE.md:12:Eight of the nine tools on the MCP reference are implemented (`tools/`). Each
+
+# scratch checkout restored: 0 changed files at 65973a53d88d2de99483d5edf6e77a539590cabb

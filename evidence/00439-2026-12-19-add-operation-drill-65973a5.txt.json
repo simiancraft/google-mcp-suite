@@ -1,0 +1,38 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/calendar/tools/registry.ts",
+    "src/calendar/methods/registry.ts",
+    "src/drive/tools/registry.ts",
+    "src/drive/methods/registry.ts",
+    "src/docs/tools/registry.ts",
+    "src/docs/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "65973a53d88d2de99483d5edf6e77a539590cabb",
+  "capture_method": "Output of 00439-2026-12-19-add-operation-drill-65973a5.sh in a scratch checkout of the capture commit (dist built once, bun 1.4.5).",
+  "content_hash": "sha256:7ad43a145440cee3911e61b8d5210c05a0d6eebc82aaf27c04693dc5ccdb2faa"
+}

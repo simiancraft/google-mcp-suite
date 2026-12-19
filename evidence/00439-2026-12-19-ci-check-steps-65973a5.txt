@@ -1,0 +1,81 @@
+# CI check job steps (.github/workflows/ci.yml, job 'check'), run locally
+# head: 65973a53d88d2de99483d5edf6e77a539590cabb
+# bun: 1.4.5 (CI pins 1.4.5)
+# date: 2026-12-19T19:07:05Z
+# tracked files changed before the run: 0
+
+$ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+[exit 0]
+
+$ bun run lint
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1865 files in 164ms. No fixes applied.
+Found 2 infos.
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test --coverage --coverage-reporter=lcov
+(pass) returns an empty reply list when Google omits replies [0.06ms]
+(pass) propagates a Google rejection after a single call, without resending the batch [0.07ms]
+(pass) requires presentationId and requests, and rejects keys outside the MCP contract [0.08ms]
+
+src/tasks/tools/create_task_list/handler.test.ts:
+(pass) create_task_list sends only the title in the body and returns the actual REST ID [0.38ms]
+(pass) create_task_list validates required inputs and counts UTF-16 code units [0.23ms]
+(pass) create_task_list propagates upstream failures [0.08ms]
+
+src/tasks/tools/list_task_lists/handler.test.ts:
+(pass) defaults to 100 and handles an empty account [0.34ms]
+(pass) caps REST requests and follows short pages to exhaustion [0.11ms]
+(pass) reports overflow or continuation without fetching past the requested size [0.11ms]
+(pass) requires positive integer sizes [0.14ms]
+(pass) propagates a later page failure [0.06ms]
+
+src/tasks/tools/update_task_list/handler.test.ts:
+(pass) update_task_list sends only the title in the body and returns the actual REST ID [0.21ms]
+(pass) update_task_list validates required inputs and counts UTF-16 code units [0.25ms]
+(pass) update_task_list propagates upstream failures [0.06ms]
+
+ 2494 pass
+ 0 fail
+ 28707 expect() calls
+Ran 2494 tests across 440 files. [4.84s]
+[exit 0]
+
+$ bun run check:knip
+$ knip
+[exit 0]
+
+# tracked files changed after the run: 0

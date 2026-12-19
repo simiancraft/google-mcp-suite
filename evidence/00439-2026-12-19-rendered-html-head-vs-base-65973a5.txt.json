@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "65973a53d88d2de99483d5edf6e77a539590cabb",
+  "capture_method": "gh api 'repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>' -H 'Accept: application/vnd.github.html' at the capture commit and at base 5652fb5a4c815e845db2aef3ce193811c293d5d2; each SHA replaced with a constant; cmp. Then each head source with every count marker removed, compared with the base source.",
+  "content_hash": "sha256:98e59bc44f35c1e51cb0357797fc34fcdd0b2d6a3576c4ff32095f26847cf6c7"
+}
