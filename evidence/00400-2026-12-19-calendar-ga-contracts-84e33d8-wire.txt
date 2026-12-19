@@ -1,0 +1,154 @@
+tools/list over stdio from the built server (dist/calendar/index.js), captured with wire-tools-list.mjs
+base: ee8453703bc4925117d178afb2d60c2813446978
+head: 84e33d8e1ee5fcf95b12fd2a93b851dd33384259
+
+===== diff, base to head =====
+--- base
++++ head
+@@ -4,8 +4,6 @@
+   "list_calendars.outputSchema.properties.calendars.items": {
+     "properties": [
+       "id",
+-      "labelProperties",
+-      "workingHours",
+       "summary",
+       "description",
+       "timeZone"
+@@ -15,21 +13,37 @@
+     ]
+   },
+   "delete_event.inputSchema.properties.notificationLevel": {
+-    "description": "Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+-    "type": "string",
+-    "enum": [
+-      "NONE",
+-      "EXTERNAL_ONLY",
+-      "ALL"
++    "description": "Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
++    "anyOf": [
++      {
++        "type": "string",
++        "enum": [
++          "NONE",
++          "EXTERNAL_ONLY",
++          "ALL"
++        ]
++      },
++      {
++        "type": "string",
++        "const": "NOTIFICATION_LEVEL_UNSPECIFIED"
++      }
+     ]
+   },
+   "respond_to_event.inputSchema.properties.notificationLevel": {
+-    "description": "Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+-    "type": "string",
+-    "enum": [
+-      "NONE",
+-      "EXTERNAL_ONLY",
+-      "ALL"
++    "description": "Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
++    "anyOf": [
++      {
++        "type": "string",
++        "enum": [
++          "NONE",
++          "EXTERNAL_ONLY",
++          "ALL"
++        ]
++      },
++      {
++        "type": "string",
++        "const": "NOTIFICATION_LEVEL_UNSPECIFIED"
++      }
+     ]
+   }
+ }
+
+===== reply excerpt at base =====
+{
+  "server": "dist/calendar/index.js",
+  "toolCount": 34,
+  "list_calendars.outputSchema.properties.calendars.items": {
+    "properties": [
+      "id",
+      "labelProperties",
+      "workingHours",
+      "summary",
+      "description",
+      "timeZone"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "delete_event.inputSchema.properties.notificationLevel": {
+    "description": "Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+    "type": "string",
+    "enum": [
+      "NONE",
+      "EXTERNAL_ONLY",
+      "ALL"
+    ]
+  },
+  "respond_to_event.inputSchema.properties.notificationLevel": {
+    "description": "Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+    "type": "string",
+    "enum": [
+      "NONE",
+      "EXTERNAL_ONLY",
+      "ALL"
+    ]
+  }
+}
+
+===== reply excerpt at head =====
+{
+  "server": "dist/calendar/index.js",
+  "toolCount": 34,
+  "list_calendars.outputSchema.properties.calendars.items": {
+    "properties": [
+      "id",
+      "summary",
+      "description",
+      "timeZone"
+    ],
+    "required": [
+      "id"
+    ]
+  },
+  "delete_event.inputSchema.properties.notificationLevel": {
+    "description": "Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+    "anyOf": [
+      {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "EXTERNAL_ONLY",
+          "ALL"
+        ]
+      },
+      {
+        "type": "string",
+        "const": "NOTIFICATION_LEVEL_UNSPECIFIED"
+      }
+    ]
+  },
+  "respond_to_event.inputSchema.properties.notificationLevel": {
+    "description": "Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).",
+    "anyOf": [
+      {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "EXTERNAL_ONLY",
+          "ALL"
+        ]
+      },
+      {
+        "type": "string",
+        "const": "NOTIFICATION_LEVEL_UNSPECIFIED"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "84e33d8e1ee5fcf95b12fd2a93b851dd33384259",
+  "capture_method": "bun install --frozen-lockfile, then bun run check, in a detached checkout of the capture commit (bun 1.4.4)",
+  "content_hash": "sha256:5d7c57d05f24d0fd0059cd0e893380eb513d5ed3ba4440037c0ce7351d12a363"
+}

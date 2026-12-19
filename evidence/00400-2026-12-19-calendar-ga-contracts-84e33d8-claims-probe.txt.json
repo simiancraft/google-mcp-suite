@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "handler",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/get_event/",
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/",
+    "src/calendar/lib/event.ts",
+    "src/calendar/COVERAGE.md",
+    "src/calendar/README.md"
+  ],
+  "capture_commit": "84e33d8e1ee5fcf95b12fd2a93b851dd33384259",
+  "capture_method": "bun claims-probe.ts at the capture commit; stub client, no network",
+  "content_hash": "sha256:05a4e31f1466741bd0c281e60c4bc479b64fdf75809f5b7acc96582d6b42f676"
+}
