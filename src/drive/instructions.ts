@@ -32,4 +32,7 @@ export const instructions =
   'Setting permissionId to anyoneWithLink grants public link access. Chat spaces are unsupported. ' +
   'create_permission emails users and groups by default. Anyone access can expose ' +
   'the file publicly. create_permission and update_permission can transfer ownership ' +
-  'and demote the current owner. Serialize permission changes on the same file.';
+  'and demote the current owner. Serialize permission changes on the same file. ' +
+  'The changes feed keeps no state here: get_start_page_token returns a page token ' +
+  'for the caller to hold, and list_changes reads one page after a token. Follow ' +
+  'nextPageToken, and save newStartPageToken only after consuming the final page.';
