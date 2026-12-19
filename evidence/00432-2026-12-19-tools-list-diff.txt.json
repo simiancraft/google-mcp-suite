@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "wire-schema",
+    "compatibility"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/CellDataReadout.ts",
+    "src/sheets/entities/DataValidationRuleReadout.ts",
+    "src/sheets/entities/DropdownStyle.ts",
+    "src/sheets/entities/ExtendedValueReadout.ts",
+    "src/sheets/entities/GridData.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/lib/server.ts",
+    "src/sheets/service.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "bun 00432-2026-12-19-script-dump-tools-list.ts <repo-root> at ee8453703bc4925117d178afb2d60c2813446978 and at the capture commit, then a structural JSON diff; bun run capabilities && git status --porcelain",
+  "content_hash": "sha256:bb54ed5ba18230e1376b293fae84508f5975ef8e9169427fb3c7f3755d4702de"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/grid.test.ts",
+    "src/sheets/lib/spreadsheet.test.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "written for this proof; applies one defect at a time and runs the two focused test files",
+  "content_hash": "sha256:ed986005a5564150f622ad30fd04264d1033f383da9674f1675768f747ee6fd2"
+}

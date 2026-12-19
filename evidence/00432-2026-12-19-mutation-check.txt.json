@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/grid.test.ts",
+    "src/sheets/lib/spreadsheet.test.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "python3 -I 00432-2026-12-19-script-mutants.py <throwaway checkout>",
+  "content_hash": "sha256:44d2f389ce9413101d7b4ad1198e9b8b80774932e2891d9996a0c45ffbb92eb8"
+}

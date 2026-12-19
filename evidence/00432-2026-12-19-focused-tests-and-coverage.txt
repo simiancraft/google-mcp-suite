@@ -1,0 +1,68 @@
+captured against: simiancraft/google-mcp-suite@90f9fab521997db0649756bf1d48018450a96f68
+captured: 2026-12-19T11:15:02Z, bun 1.4.4, linux
+
+$ bun test src/sheets/lib/grid.test.ts src/sheets/lib/spreadsheet.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/sheets/lib/spreadsheet.test.ts:
+(pass) projectSheetProperties > projects the curated fields and cleans nulls
+(pass) projectSheetProperties > drops unknown sheet types and defaults a missing id
+(pass) projectSheetProperties > carries the tab color and drops unknown theme colors
+(pass) projectSpreadsheet > flattens sheets to their properties and skips property-less sheets
+(pass) projectSpreadsheet > drops unknown recalc intervals and survives a bare resource
+(pass) projectSpreadsheet > carries named ranges
+(pass) projectSpreadsheet > projects drawings and embedded images only on their own sheet
+(pass) projectSpreadsheet > carries each sheet's filters, protected ranges, rules, banding, groups, slicers, and merges
+(pass) projectSpreadsheet > leaves absent band colors and an absent slicer background undefined
+(pass) projectSpreadsheet grid data > never carries grid data or comments by default, even when the response holds them
+(pass) projectSpreadsheet grid data > carries comments without grid data when only comments are requested
+(pass) projectSpreadsheet grid data > carries each sheet block in range order, with its offsets, beside the metadata
+(pass) projectSpreadsheet grid data > carries grid data and comments together when both are requested
+(pass) spreadsheetFields > selects the metadata alone by default
+(pass) spreadsheetFields > adds comments and their sheet anchors only when comments are requested
+(pass) spreadsheetFields > adds the bounded grid paths only when grid data is requested
+(pass) spreadsheetFields > adds both when both are requested, keeping the metadata
+(pass) spreadsheetFields > names every top-level and sheet-level field the projection reads
+(pass) projectConditionalFormatRule > keeps an unrecognized condition type instead of dropping the rule
+(pass) projectConditionalFormatRule > projects a gradient rule, reading the deprecated color field for old sheets
+(pass) projectConditionalFormatRule > survives a bare rule
+(pass) projectConditionalFormatRule > falls back to the deprecated boolean-rule color fields for old sheets
+(pass) projectConditionalFormatRule > leaves a boolean rule without a condition, colors, or text format sparse
+(pass) projectConditionalFormatRule > leaves absent gradient points and a colorless point sparse
+(pass) projectNamedRange > projects the fields and cleans nulls
+(pass) projectNamedRange > survives a bare resource
+
+src/sheets/lib/grid.test.ts:
+(pass) GRID_DATA_FIELDS > selects the block offsets and the bounded cell allowlist, leaf by leaf
+(pass) GRID_DATA_FIELDS > selects every path the projection reads and nothing it leaves behind
+(pass) projectGridData > projects the bounded cell and leaves every other field behind
+(pass) projectGridData > defaults omitted zero offsets and survives a bare block
+(pass) projectGridData > keeps blank rows and blank cells in position
+(pass) projectGridData > keeps false, zero, and the empty string, and cleans nulls
+(pass) projectGridData > reads a formula with its calculated value and each value kind on both sides
+(pass) projectGridData > narrows the error type, dropping an unknown one without dropping the error
+(pass) projectGridData > reads an arrow dropdown, an explicit false, and per-option styles
+(pass) projectGridData > drops unknown validation enums without dropping the rule or a condition value
+(pass) projectGridData > never synthesizes a relative date and survives a bare rule
+(pass) projectGridData > keeps a theme color and prefers the modern color style over the legacy color
+(pass) projectGridData > falls back to the legacy colors when the modern styles are absent
+(pass) projectGridData > drops unknown format enums, keeping the number format pattern
+(pass) projectGridData > leaves an absent effective format absent and an empty format sparse
+(pass) projectGridData > keeps rich text runs in order, defaulting an omitted start and a missing format
+
+ 42 pass
+ 0 fail
+ 172 expect() calls
+Ran 42 tests across 2 files.
+[exit 0]
+
+Coverage of the changed source files, read from coverage/lcov.info written by
+`bun test --coverage --coverage-reporter=lcov` (the CI test step) at the same commit:
+  src/sheets/entities/CellDataReadout.ts  lines 51/51  functions 0/0
+  src/sheets/entities/DataValidationRuleReadout.ts  lines 56/56  functions 0/0
+  src/sheets/entities/DropdownStyle.ts  lines 6/6  functions 0/0
+  src/sheets/entities/ExtendedValueReadout.ts  lines 40/40  functions 0/0
+  src/sheets/entities/GridData.ts  lines 21/21  functions 0/0
+  src/sheets/entities/Spreadsheet.ts  lines 112/112  functions 0/0
+  src/sheets/lib/grid.ts  lines 128/128  functions 9/9
+  src/sheets/lib/spreadsheet.ts  lines 236/236  functions 14/14

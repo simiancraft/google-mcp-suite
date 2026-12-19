@@ -1,0 +1,51 @@
+captured against: simiancraft/google-mcp-suite@90f9fab521997db0649756bf1d48018450a96f68
+captured: 2026-12-19T11:15:02Z, bun 1.4.4, linux
+
+discovery document: https://sheets.googleapis.com/$discovery/rest?version=v4
+sha256 of the bytes used: a16954ed8a825312ed0e7855165ab2e6eea742c15edac675f63fb59179627b5c
+
+The four masks spreadsheetFields() builds:
+
+comments=false grid=false:
+spreadsheetId,spreadsheetUrl,properties,namedRanges,sheets(properties,basicFilter,filterViews,protectedRanges,conditionalFormats,bandedRanges,rowGroups,columnGroups,slicers,drawings,embeddedImages,merges)
+
+comments=true grid=false:
+spreadsheetId,spreadsheetUrl,properties,namedRanges,sheets(properties,basicFilter,filterViews,protectedRanges,conditionalFormats,bandedRanges,rowGroups,columnGroups,slicers,drawings,embeddedImages,merges,commentAnchors),comments
+
+comments=false grid=true:
+spreadsheetId,spreadsheetUrl,properties,namedRanges,sheets(properties,basicFilter,filterViews,protectedRanges,conditionalFormats,bandedRanges,rowGroups,columnGroups,slicers,drawings,embeddedImages,merges,data(startRow,startColumn,rowData(values(userEnteredValue(stringValue,numberValue,boolValue,formulaValue,errorValue(type,message)),effectiveValue(stringValue,numberValue,boolValue,formulaValue,errorValue(type,message)),formattedValue,note,hyperlink,dataValidation(condition(type,values(userEnteredValue,relativeDate,dropdownStyle(backgroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColorStyle(rgbColor(red,green,blue),themeColor))),allowMultipleSelections),inputMessage,strict,showCustomUi,customUiMode),userEnteredFormat(numberFormat(type,pattern),backgroundColorStyle(rgbColor(red,green,blue),themeColor),backgroundColor(red,green,blue),textFormat(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri)),horizontalAlignment,verticalAlignment,wrapStrategy),effectiveFormat(numberFormat(type,pattern),backgroundColorStyle(rgbColor(red,green,blue),themeColor),backgroundColor(red,green,blue),textFormat(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri)),horizontalAlignment,verticalAlignment,wrapStrategy),textFormatRuns(startIndex,format(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri)))))))
+
+comments=true grid=true:
+spreadsheetId,spreadsheetUrl,properties,namedRanges,sheets(properties,basicFilter,filterViews,protectedRanges,conditionalFormats,bandedRanges,rowGroups,columnGroups,slicers,drawings,embeddedImages,merges,commentAnchors,data(startRow,startColumn,rowData(values(userEnteredValue(stringValue,numberValue,boolValue,formulaValue,errorValue(type,message)),effectiveValue(stringValue,numberValue,boolValue,formulaValue,errorValue(type,message)),formattedValue,note,hyperlink,dataValidation(condition(type,values(userEnteredValue,relativeDate,dropdownStyle(backgroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColorStyle(rgbColor(red,green,blue),themeColor))),allowMultipleSelections),inputMessage,strict,showCustomUi,customUiMode),userEnteredFormat(numberFormat(type,pattern),backgroundColorStyle(rgbColor(red,green,blue),themeColor),backgroundColor(red,green,blue),textFormat(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri)),horizontalAlignment,verticalAlignment,wrapStrategy),effectiveFormat(numberFormat(type,pattern),backgroundColorStyle(rgbColor(red,green,blue),themeColor),backgroundColor(red,green,blue),textFormat(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri)),horizontalAlignment,verticalAlignment,wrapStrategy),textFormatRuns(startIndex,format(foregroundColorStyle(rgbColor(red,green,blue),themeColor),foregroundColor(red,green,blue),fontFamily,fontSize,bold,italic,strikethrough,underline,link(uri))))))),comments
+
+$ bun mask-vs-discovery.ts <repo-root> <discovery.json>
+discovery: sheets v4 revision 20261215
+mask(comments=false, grid=false): 204 chars, 16 leaf paths, 0 unresolved
+mask(comments=true, grid=false): 228 chars, 18 leaf paths, 0 unresolved
+mask(comments=false, grid=true): 1626 chars, 116 leaf paths, 0 unresolved
+mask(comments=true, grid=true): 1650 chars, 118 leaf paths, 0 unresolved
+GridData not selected: columnMetadata, rowMetadata
+RowData not selected: (none)
+CellData not selected: chipRuns, dataSourceFormula, dataSourceTable, pivotTable
+ExtendedValue not selected: (none)
+ErrorValue not selected: (none)
+CellFormat not selected: borders, hyperlinkDisplayType, padding, textDirection, textRotation
+TextFormat not selected: (none)
+TextFormatRun not selected: (none)
+Color not selected: alpha
+ColorStyle not selected: (none)
+DataValidationRule not selected: (none)
+BooleanCondition not selected: (none)
+ConditionValue not selected: (none)
+DropdownStyle not selected: (none)
+enum errorValue.type: readout 9, Google 9; Google values the readout drops: (none); readout values Google lacks: (none)
+enum dataValidation.customUiMode: readout 2, Google 2; Google values the readout drops: (none); readout values Google lacks: (none)
+enum dataValidation.condition.type: readout 30, Google 32; Google values the readout drops: TEXT_NOT_EQ, DATE_NOT_EQ; readout values Google lacks: (none)
+enum condition.values[].relativeDate: readout 6, Google 6; Google values the readout drops: (none); readout values Google lacks: (none)
+enum numberFormat.type: readout 8, Google 8; Google values the readout drops: (none); readout values Google lacks: (none)
+enum horizontalAlignment: readout 3, Google 3; Google values the readout drops: (none); readout values Google lacks: (none)
+enum verticalAlignment: readout 3, Google 3; Google values the readout drops: (none); readout values Google lacks: (none)
+enum wrapStrategy: readout 4, Google 4; Google values the readout drops: (none); readout values Google lacks: (none)
+enum colorStyle.themeColor: readout 9, Google 9; Google values the readout drops: (none); readout values Google lacks: (none)
+RESULT: every mask path resolves and no readout enum value is unknown to Google
+[exit 0]

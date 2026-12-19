@@ -1,0 +1,47 @@
+captured against: simiancraft/google-mcp-suite@90f9fab521997db0649756bf1d48018450a96f68
+captured: 2026-12-19T11:15:02Z, bun 1.4.4, linux
+
+$ python3 -I mutants.py <throwaway checkout of the commit above>
+Each mutant is one small defect applied to src/sheets/lib/grid.ts or
+src/sheets/lib/spreadsheet.ts, then:
+  bun test src/sheets/lib/grid.test.ts src/sheets/lib/spreadsheet.test.ts
+
+01 KILLED   block offset no longer defaults to zero [grid.ts]: 14 failing, 28 passing
+02 KILLED   blank cells are skipped, shifting later cells left [grid.ts]: 3 failing, 39 passing
+03 KILLED   blank rows are skipped, shifting later rows up [grid.ts]: 3 failing, 39 passing
+04 KILLED   boolean false is dropped from a value [grid.ts]: 3 failing, 39 passing
+05 KILLED   numeric zero is dropped from a value [grid.ts]: 3 failing, 39 passing
+06 KILLED   empty string is dropped from a value [grid.ts]: 1 failing, 41 passing
+07 KILLED   error value is not carried [grid.ts]: 4 failing, 38 passing
+08 KILLED   unknown error type passes through un-narrowed [grid.ts]: 1 failing, 41 passing
+09 KILLED   legacy background color fallback removed [grid.ts]: 3 failing, 39 passing
+10 KILLED   legacy color wins over the modern style [grid.ts]: 3 failing, 39 passing
+11 KILLED   omitted run start no longer defaults to zero [grid.ts]: 3 failing, 39 passing
+12 KILLED   missing run format no longer becomes empty [grid.ts]: 1 failing, 41 passing
+13 KILLED   explicit false allowMultipleSelections is dropped [grid.ts]: 1 failing, 41 passing
+14 KILLED   explicit false strict is dropped [grid.ts]: 1 failing, 41 passing
+15 KILLED   customUiMode passes through un-narrowed [grid.ts]: 1 failing, 41 passing
+16 KILLED   per-option dropdownStyle is not carried [grid.ts]: 3 failing, 39 passing
+17 KILLED   a condition value with an unknown relative date is dropped [grid.ts]: 1 failing, 41 passing
+18 KILLED   a relative date is synthesized [grid.ts]: 5 failing, 37 passing
+19 KILLED   absent effective format gains a default [grid.ts]: 13 failing, 29 passing
+20 KILLED   unknown number format type drops the whole number format [grid.ts]: 1 failing, 41 passing
+21 KILLED   mask loses customUiMode [grid.ts]: 3 failing, 39 passing
+22 KILLED   mask loses dropdownStyle [grid.ts]: 3 failing, 39 passing
+23 KILLED   mask loses allowMultipleSelections [grid.ts]: 3 failing, 39 passing
+24 KILLED   mask leaks borders [grid.ts]: 2 failing, 40 passing
+25 KILLED   mask leaks color alpha [grid.ts]: 2 failing, 40 passing
+26 KILLED   mask leaks pivotTable [grid.ts]: 2 failing, 40 passing
+27 KILLED   mask loses the legacy colors that feed the fallback [grid.ts]: 2 failing, 40 passing
+28 KILLED   grid data is carried without the opt-in [spreadsheet.ts]: 6 failing, 36 passing
+29 KILLED   grid data is dropped even with the opt-in [spreadsheet.ts]: 3 failing, 39 passing
+30 KILLED   a sheet with no data loses its empty data list [spreadsheet.ts]: 2 failing, 40 passing
+31 KILLED   block order is reversed [spreadsheet.ts]: 2 failing, 40 passing
+32 KILLED   default mask selects grid data [spreadsheet.ts]: 2 failing, 40 passing
+33 KILLED   default mask selects comment anchors [spreadsheet.ts]: 2 failing, 40 passing
+34 KILLED   comments mask loses top-level comments [spreadsheet.ts]: 3 failing, 39 passing
+35 KILLED   metadata mask loses merges [spreadsheet.ts]: 5 failing, 37 passing
+36 KILLED   metadata mask loses namedRanges [spreadsheet.ts]: 5 failing, 37 passing
+
+36 of 36 mutants killed by the focused tests
+checkout restored clean: True

@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/CellDataReadout.ts",
+    "src/sheets/entities/DataValidationRuleReadout.ts",
+    "src/sheets/entities/DropdownStyle.ts",
+    "src/sheets/entities/ExtendedValueReadout.ts",
+    "src/sheets/entities/GridData.ts",
+    "src/sheets/entities/Spreadsheet.ts",
+    "src/sheets/lib/grid.test.ts",
+    "src/sheets/lib/spreadsheet.test.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "bun test src/sheets/lib/grid.test.ts src/sheets/lib/spreadsheet.test.ts; per-file totals read from coverage/lcov.info written by bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:a7b3a1cd3dfb432cd19de5813b3d3add937412c2f1fab7565bbd4def97c78c65"
+}

@@ -1,0 +1,49 @@
+captured against: simiancraft/google-mcp-suite@90f9fab521997db0649756bf1d48018450a96f68
+captured: 2026-12-19T11:15:02Z, bun 1.4.4, linux
+
+discovery document sha256: a16954ed8a825312ed0e7855165ab2e6eea742c15edac675f63fb59179627b5c
+
+$ bun reads-vs-mask.ts <repo-root> <discovery.json>
+discovery: sheets v4 revision 20261215
+comments=false grid=false: projector read 333 distinct paths; mask selects 17 nodes
+  read but not selected by the mask: (none)
+  selected by the mask but never read: (none)
+  reads outside the discovery schema: (none)
+  projected result parses through SpreadsheetReadout: true
+comments=true grid=false: projector read 363 distinct paths; mask selects 19 nodes
+  read but not selected by the mask: (none)
+  selected by the mask but never read: (none)
+  reads outside the discovery schema: (none)
+  projected result parses through SpreadsheetReadout: true
+comments=false grid=true: projector read 474 distinct paths; mask selects 158 nodes
+  read but not selected by the mask: (none)
+  selected by the mask but never read: (none)
+  reads outside the discovery schema: (none)
+  projected result parses through SpreadsheetReadout: true
+comments=true grid=true: projector read 504 distinct paths; mask selects 160 nodes
+  read but not selected by the mask: (none)
+  selected by the mask but never read: (none)
+  reads outside the discovery schema: (none)
+  projected result parses through SpreadsheetReadout: true
+RESULT: for all four opt-in combinations the projector reads exactly what the mask selects
+[exit 0]
+
+Negative controls, run in a throwaway checkout of the same commit to show the two
+checkers can fail (output filtered to the lines that differ from the run above):
+
+== control 1: `note` removed from the grid mask
+comments=false grid=true: projector read 474 distinct paths; mask selects 157 nodes
+  read but not selected by the mask: sheets.data.rowData.values.note
+comments=true grid=true: projector read 504 distinct paths; mask selects 159 nodes
+  read but not selected by the mask: sheets.data.rowData.values.note
+RESULT: 2 combination(s) disagree
+
+== control 2: `pivotTable` and a misspelled `customUIMode` added to the grid mask
+comments=false grid=true: projector read 474 distinct paths; mask selects 160 nodes
+  selected by the mask but never read: sheets.data.rowData.values.customUIMode, sheets.data.rowData.values.pivotTable
+comments=true grid=true: projector read 504 distinct paths; mask selects 162 nodes
+  selected by the mask but never read: sheets.data.rowData.values.customUIMode, sheets.data.rowData.values.pivotTable
+RESULT: 2 combination(s) disagree
+mask-vs-discovery.ts on the same control:
+  MISSING sheets.data.rowData.values.customUIMode (not a property of CellData)
+RESULT: 2 failure(s)

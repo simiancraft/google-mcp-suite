@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "api-contract",
+    "fields-mask",
+    "projection"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/CellDataReadout.ts",
+    "src/sheets/entities/DataValidationRuleReadout.ts",
+    "src/sheets/entities/DropdownStyle.ts",
+    "src/sheets/entities/ExtendedValueReadout.ts",
+    "src/sheets/entities/GridData.ts",
+    "src/sheets/entities/Spreadsheet.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "bun 00432-2026-12-19-script-reads-vs-mask.ts <repo-root> <discovery.json>, plus two negative controls in a throwaway checkout",
+  "content_hash": "sha256:f9f837349cd16ea1cec79a60cefa658bc26e07d16d97c7621b3e9688a7ea9d0a"
+}

@@ -1,0 +1,77 @@
+captured against: simiancraft/google-mcp-suite@90f9fab521997db0649756bf1d48018450a96f68
+captured: 2026-12-19T11:15:02Z, bun 1.4.4, linux
+
+tools/list payload of the Sheets server, built with toolDefinitions(service.operations)
+(src/lib/server.ts), at the base ee8453703bc4925117d178afb2d60c2813446978 and at the head.
+
+operations before/after: 81 / 81; same names: True
+operations whose wire definition changed: ['get_spreadsheet']
+get_spreadsheet
+  ADDED   /outputSchema/properties/sheets/items/properties/data (18375 bytes of JSON Schema, minified)
+  inputSchema identical: True
+  annotations identical: True
+  description identical: True
+  _meta identical: True
+  sheets[].data listed as required: False
+
+get_spreadsheet definition, minified bytes: before 59709, after 78092 (+18383)
+whole Sheets tools/list, minified bytes: before 604248, after 622631 (+3.0%)
+
+The added node, sheets[].data, as emitted:
+{
+ "description": "Grid data when requested: one block of cells per requested range on this sheet, in request order, or one block for the whole sheet when no range is requested.",
+ "items": {
+  "additionalProperties": false,
+  "properties": {
+   "rowData": {
+    "description": "The data in the grid, one entry per row, starting with the row in startRow; a blank row keeps its entry so later rows keep their position.",
+    "items": {
+     "additionalProperties": false,
+     "properties": {
+      "values": {
+       "description": "The cells in the row, one per column, starting with the column in startColumn; an empty cell is an empty object. Absent for a row with no cells.",
+       "items": {
+        "additionalProperties": false,
+        "properties": {
+         "dataValidation": {
+          "additionalProperties": false,
+          "description": "The data validation rule on the cell, if any.",
+          "properties": {
+           "condition": {
+            "additionalProperties": false,
+            "description": "The condition that data in the cell must match.",
+            "properties": {
+             "allowMultipleSelections": {
+              "description": "Whether multiple selections are allowed; supported for ONE_OF_LIST and ONE_OF_RANGE conditions with the CHIP custom UI mode.",
+              "type": "boolean"
+             },
+             "type": {
+              "description": "The type of condition.",
+              "enum": [
+               "NUMBER_GREATER",
+               "NUMBER_GREATER_THAN_EQ",
+               "NUMBER_LESS",
+               "NUMBER_LESS_THAN_EQ",
+               "NUMBER_EQ",
+               "NUMBER_NOT_EQ",
+               "NUMBER_BETWEEN",
+               "NUMBER_NOT_BETWEEN",
+               "TEXT_CONTAINS",
+               "TEXT_NOT_CONTAINS",
+     
+  ... (truncated; rebuild with dump-tools-list.ts for the whole node)
+
+$ git diff --name-only ee84537..90f9fab
+src/sheets/entities/CellDataReadout.ts
+src/sheets/entities/DataValidationRuleReadout.ts
+src/sheets/entities/DropdownStyle.ts
+src/sheets/entities/ExtendedValueReadout.ts
+src/sheets/entities/GridData.ts
+src/sheets/entities/Spreadsheet.ts
+src/sheets/lib/grid.test.ts
+src/sheets/lib/grid.ts
+src/sheets/lib/spreadsheet.test.ts
+src/sheets/lib/spreadsheet.ts
+
+$ bun run capabilities && git status --porcelain   (throwaway checkout of the head)
+(no output: the regenerated CAPABILITIES.md files match the committed ones)

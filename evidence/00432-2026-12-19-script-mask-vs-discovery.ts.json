@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/CellDataReadout.ts",
+    "src/sheets/entities/DataValidationRuleReadout.ts",
+    "src/sheets/entities/DropdownStyle.ts",
+    "src/sheets/entities/ExtendedValueReadout.ts",
+    "src/sheets/entities/GridData.ts",
+    "src/sheets/entities/Spreadsheet.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "written for this proof; walks spreadsheetFields() output against the discovery document",
+  "content_hash": "sha256:7d43b54f25c926d1624b21d1f609bc2872133d13a2b5b7f606d4452d48695be8"
+}

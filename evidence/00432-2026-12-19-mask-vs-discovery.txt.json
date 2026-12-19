@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "api-contract",
+    "fields-mask"
+  ],
+  "covered_paths": [
+    "src/sheets/lib/grid.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/entities/CellDataReadout.ts",
+    "src/sheets/entities/DataValidationRuleReadout.ts",
+    "src/sheets/entities/DropdownStyle.ts",
+    "src/sheets/entities/ExtendedValueReadout.ts",
+    "src/sheets/entities/GridData.ts",
+    "src/sheets/entities/Spreadsheet.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "bun 00432-2026-12-19-script-mask-vs-discovery.ts <repo-root> <discovery.json>, with the Sheets v4 discovery document revision 20261215",
+  "content_hash": "sha256:6eed9f8b84909f75b0ee893b1ba35cbe2d9453c4dcfa3dd09172a779d94be3e2"
+}

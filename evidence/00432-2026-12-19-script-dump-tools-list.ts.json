@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/lib/server.ts",
+    "src/sheets/service.ts"
+  ],
+  "capture_commit": "90f9fab521997db0649756bf1d48018450a96f68",
+  "capture_method": "written for this proof; prints the Sheets tools/list payload with sorted keys",
+  "content_hash": "sha256:debc55abc68c2c2f335557ad8cc72f708b4d18e7ee5255600c452eda06e6e090"
+}
