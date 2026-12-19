@@ -100,13 +100,15 @@ function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
 }
 
 /**
- * The text parts that can be a body, in tree order, in two ranks. `genuine`
- * parts are plain body text. `fallback` parts are text that is a file by its
+ * The text parts that can be a body, in two ranks. `genuine` parts are plain
+ * body text, in tree order. `fallback` parts are text that is a file by its
  * disposition alone, or text inside such a part: Gmail leaves a text part
  * with an `attachment` disposition and no filename in place with no
  * `attachmentId` (observed live on 2026-12-19), so nothing lists or downloads
  * it, and it stays readable as the body only when the message has no genuine
- * body of that type.
+ * body of that type. The fallbacks are in tree order too, except inside a
+ * part that carries the disposition: there a child with no disposition of its
+ * own is that part's own text, and comes ahead of a sibling that has one.
  */
 type BodyParts = {
   genuine: gmail_v1.Schema$MessagePart[];
@@ -134,7 +136,16 @@ function collectBodyParts(
   } else if (part.body?.attachmentId) {
     return;
   }
-  for (const child of part.parts ?? []) {
+  // The disposition a child inherits ranks it below a genuine body, never
+  // below a sibling that carries one itself.
+  const children = part.parts ?? [];
+  const ordered = fallback
+    ? [
+        ...children.filter((child) => !hasAttachmentDisposition(child)),
+        ...children.filter(hasAttachmentDisposition),
+      ]
+    : children;
+  for (const child of ordered) {
     collectBodyParts(child, found, fallback, depth + 1);
   }
 }

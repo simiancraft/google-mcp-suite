@@ -309,3 +309,43 @@ for (const view of ['PLAIN_TEXT', 'FULL_CONTENT'] as const) {
     });
   });
 }
+
+for (const view of ['PLAIN_TEXT', 'FULL_CONTENT'] as const) {
+  it(`reads a stored body beside a sibling that carries the disposition itself for ${view}`, async () => {
+    const headers = [{ name: 'Content-Disposition', value: 'attachment' }];
+    const container = {
+      mimeType: 'multipart/mixed',
+      filename: '',
+      headers,
+      body: { size: 0 },
+      parts: [
+        {
+          mimeType: 'text/plain',
+          filename: '',
+          headers,
+          body: { data: Buffer.from('INNER').toString('base64url') },
+        },
+        { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY', size: 1_267_948 } },
+      ],
+    };
+    const payload = { mimeType: 'multipart/mixed', parts: [container] };
+    const stores = mock(async (_params: { userId: string; messageId: string; id: string }) => ({
+      data: { data: Buffer.from('REAL BODY').toString('base64url') },
+    }));
+    const gmail = {
+      users: {
+        messages: {
+          get: async () => ({ data: { id: 'M', payload } }),
+          attachments: { get: stores },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = await handler(
+      gmail,
+      schema.input.parse({ messageId: 'M', messageFormat: view }),
+    );
+    expect(stores.mock.calls).toEqual([[{ userId: 'me', messageId: 'M', id: 'BODY' }]]);
+    // The stored part is the body, so its ID is no longer listed.
+    expect(schema.output.parse(result)).toEqual({ ...sparse, plaintextBody: 'REAL BODY' });
+  });
+}

@@ -488,6 +488,45 @@ describe('projectMessage body extraction', () => {
     expect(projectMessage(message).plaintextBody).toBe('BODY TEXT');
   });
 
+  it('inside a part with that disposition, puts text with none of its own ahead of a sibling that has one', () => {
+    const disposed = (...parts: gmail_v1.Schema$MessagePart[]): gmail_v1.Schema$MessagePart => ({
+      mimeType: 'multipart/mixed',
+      filename: '',
+      headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+      parts,
+    });
+    const own = disposedText('OWN DISPOSITION');
+    const inherited = genuineText('text/plain', 'INHERITED');
+    const nested: gmail_v1.Schema$MessagePart = {
+      mimeType: 'multipart/alternative',
+      filename: '',
+      parts: [inherited],
+    };
+    for (const message of [
+      mixed(disposed(own, inherited)),
+      mixed(disposed(inherited, own)),
+      mixed(disposed(own, nested)),
+      withPayload(disposed(own, inherited)),
+    ]) {
+      expect(projectMessage(message).plaintextBody).toBe('INHERITED');
+      expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('INHERITED');
+    }
+    // A child part that carries the disposition ranks with a text sibling that
+    // carries it: the two keep the order of the message.
+    expect(projectMessage(mixed(disposed(own, disposed(inherited)))).plaintextBody).toBe(
+      'OWN DISPOSITION',
+    );
+    expect(projectMessage(mixed(disposed(disposed(inherited), own))).plaintextBody).toBe(
+      'INHERITED',
+    );
+    // Outside such a part the fallbacks keep the order of the message.
+    const plain: gmail_v1.Schema$MessagePart = { mimeType: 'multipart/mixed', parts: [inherited] };
+    expect(projectMessage(mixed(own, disposed(inherited))).plaintextBody).toBe('OWN DISPOSITION');
+    expect(
+      projectMessage(mixed(own, { ...plain, parts: [disposedText('LATER')] })).plaintextBody,
+    ).toBe('OWN DISPOSITION');
+  });
+
   it('handles a message with no payload', () => {
     const result = projectMessage({ id: 'M1' });
     expect(result.attachmentIds).toBeUndefined();
@@ -743,6 +782,41 @@ describe('stored bodies', () => {
     expect(result.attachments).toBeUndefined();
     expect(result.attachmentIds).toBeUndefined();
     expect(projectDraft({ id: 'D1', message: read }).plaintextBody).toBe('REAL BODY');
+  });
+
+  it('reads a stored body ahead of a sibling that carries the disposition itself, inside a part that carries it', async () => {
+    const headers = [{ name: 'Content-Disposition', value: 'attachment' }];
+    const own = { mimeType: 'text/plain', filename: '', headers, body: { data: b64('INNER') } };
+    const message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          {
+            mimeType: 'multipart/mixed',
+            filename: '',
+            headers,
+            parts: [own, stored('text/plain', 'BODY')],
+          },
+        ],
+      },
+    };
+    // Unread, the stored body is listed by id and the text in place stands in for it.
+    expect(projectMessage(message)).toMatchObject({
+      plaintextBody: 'INNER',
+      attachmentIds: ['BODY'],
+    });
+
+    const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
+    const { message: read, holders } = await readStoredBodies(gmail, message);
+    expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    const result = projectMessage(read);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+    expect(projectDraft({ id: 'D1', message: read }).plaintextBody).toBe('REAL BODY');
+    expect(holders.has(own)).toBe(false);
+    expect(holders.size).toBe(3);
   });
 
   it('reads a stored fallback body only when the message has no genuine body', async () => {

@@ -323,6 +323,10 @@ text part with that disposition, no filename, and its data in place (seen
 live) has no download ID and is not listed under `attachments`. It is the body
 only when the message has no other body of that type, so it never displaces a
 stored body, and beside another body of its type its text is not returned.
+Text inside a part that carries the disposition is a body on the same terms.
+Inside that part, text with no disposition of its own comes ahead of a sibling
+that carries one, so a stored body there is read even when such a sibling,
+with its data in place, precedes it.
 
 `get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
 differ in what is left. `get_thread` lists the part under `attachments` and
