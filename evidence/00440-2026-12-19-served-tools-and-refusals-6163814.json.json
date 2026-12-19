@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/auth/accounts.ts",
+    "src/auth/client.ts",
+    "src/auth/config.ts",
+    "src/auth/consent.ts",
+    "src/auth/identity.ts",
+    "src/auth/lock.ts",
+    "src/auth/oauth.ts",
+    "src/lib/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/capabilities.ts",
+    "src/lib/instructions.ts",
+    "src/lib/optionality.ts",
+    "src/lib/utils/",
+    "package.json"
+  ],
+  "capture_commit": "6163814c671c9561d2c4bc53b9c5056f6d8b339d",
+  "capture_method": "node script-served-tools.mjs dist/chat/index.js after bun run build: MCP initialize, tools/list, and tools/call on refusal paths over stdio, with a throwaway GOOGLE_MCP_DIR holding fake credentials, in the host network namespace (unshare -rn is not permitted on the capture machine)",
+  "content_hash": "sha256:c57ba6bf0482a855fb5d616aa8f537f74b1f3f9447c53b7b0082094af25b0c11"
+}

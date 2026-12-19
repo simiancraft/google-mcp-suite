@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [],
+  "capture_commit": "6163814c671c9561d2c4bc53b9c5056f6d8b339d",
+  "capture_method": "the script that produced focused-tests-coverage-capabilities-6163814.txt",
+  "content_hash": "sha256:1e7ecedcb705c0ec9834e2967323ee340a60acd68ebadd6c4b5a82d781618510"
+}

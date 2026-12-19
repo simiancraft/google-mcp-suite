@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "wire",
+    "security"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/auth/accounts.ts",
+    "src/auth/client.ts",
+    "src/auth/config.ts",
+    "src/auth/consent.ts",
+    "src/auth/identity.ts",
+    "src/auth/lock.ts",
+    "src/auth/oauth.ts",
+    "src/lib/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/capabilities.ts",
+    "src/lib/instructions.ts",
+    "src/lib/optionality.ts",
+    "src/lib/utils/",
+    "package.json"
+  ],
+  "capture_commit": "6163814c671c9561d2c4bc53b9c5056f6d8b339d",
+  "capture_method": "strace -f -e trace=connect,sendto,sendmsg over node script-served-tools.mjs dist/chat/index.js after bun run build; the trace output is appended to the file",
+  "content_hash": "sha256:8577d29c0227fef62cc5eecc0879c8a76ae5326d051c1a805c8e960c346d2b74"
+}

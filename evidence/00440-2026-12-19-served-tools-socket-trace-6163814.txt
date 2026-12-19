@@ -1,0 +1,27 @@
+head: 6163814c671c9561d2c4bc53b9c5056f6d8b339d (dist built by bun run build at this commit)
+$ strace -f -e trace=connect,sendto,sendmsg -o trace.txt node script-served-tools.mjs dist/chat/index.js > served.json   [exit 0]
+served.json from this traced run is byte-identical to 00440-2026-12-19-served-tools-and-refusals-6163814.json
+The trace follows the driver script, its 'unshare -rn true' probe (which exits 1 here, so the server ran in the host network namespace), and the server process with its threads.
+It records every connect, sendto, and sendmsg call any of them made, plus signals and exits. There are none of the three calls:
+connect/sendto/sendmsg lines: 0
+
+--- trace.txt ---
+4075118 +++ exited with 1 +++
+4075101 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4075118, si_uid=1000, si_status=1, si_utime=0, si_stime=0} ---
+4075119 --- SIGTERM {si_signo=SIGTERM, si_code=SI_USER, si_pid=4075101, si_uid=1000} ---
+4075119 --- SIGTERM {si_signo=SIGTERM, si_code=SI_TKILL, si_pid=4075119, si_uid=1000} ---
+4075122 +++ killed by SIGTERM +++
+4075125 +++ killed by SIGTERM +++
+4075124 +++ killed by SIGTERM +++
+4075123 +++ killed by SIGTERM +++
+4075121 +++ killed by SIGTERM +++
+4075120 +++ killed by SIGTERM +++
+4075119 +++ killed by SIGTERM +++
+4075101 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=4075119, si_uid=1000, si_status=SIGTERM, si_utime=27 /* 0.27 s */, si_stime=4 /* 0.04 s */} ---
+4075106 +++ exited with 0 +++
+4075108 +++ exited with 0 +++
+4075105 +++ exited with 0 +++
+4075107 +++ exited with 0 +++
+4075104 +++ exited with 0 +++
+4075109 +++ exited with 0 +++
+4075101 +++ exited with 0 +++

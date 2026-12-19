@@ -1,0 +1,38 @@
+head: 6163814c671c9561d2c4bc53b9c5056f6d8b339d (dist built by bun run build at this commit)
+$ node probe.mjs   # imports dist/chat/lib/read-state.js; prints requestedInstant(t) or the refusal, then precedesReadState(a, {lastReadTime: b})
+
+"2026-03-04T05:06:07z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04t05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2016-12-31T23:59:60Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T24:00:00Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T05:06:07-00:00"  ->  {"seconds":1772600767,"nanos":0}
+"2026-03-04T05:06:07+24:00"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T05:06:07.1234567890Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04 05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"0000-01-01T00:00:00Z"  ->  {"seconds":-62167219200,"nanos":0}
+"1969-12-31T23:59:59.5Z"  ->  {"seconds":-1,"nanos":500000000}
+"1970-01-01T05:30:00+05:30"  ->  {"seconds":0,"nanos":0}
+"2024-02-29T00:00:00Z"  ->  {"seconds":1709164800,"nanos":0}
+"2023-02-29T00:00:00Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+" 2026-03-04T05:06:07Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T05:06:07Z\n"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T05:06:07.Z"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+"2026-03-04T05:06:07+0530"  ->  refused: lastReadTime must be an RFC 3339 timestamp.
+1969-12-31T23:59:59.5Z precedes 1969-12-31T23:59:59.6Z  ->  true
+1969-12-31T23:59:59.6Z precedes 1969-12-31T23:59:59.5Z  ->  false
+2026-03-04T05:06:07.1Z precedes 2026-03-04T05:06:07.100000000Z  ->  false
+9999-12-31T23:59:59Z precedes 9999-12-31T23:59:59.999999999Z  ->  true
+2026-03-04T05:06:07Z precedes 2026-03-04T05:06:07.000Z  ->  false
+
+--- probe.mjs ---
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const lib = await import(pathToFileURL(path.resolve('dist/chat/lib/read-state.js')).href);
+const cur = (t) => ({ lastReadTime: t });
+const rows = [];
+const parse = (t) => { try { return JSON.stringify(lib.requestedInstant(t)); } catch (e) { return `refused: ${e.message}`; } };
+for (const t of ['2026-03-04T05:06:07z','2026-03-04t05:06:07Z','2016-12-31T23:59:60Z','2026-03-04T24:00:00Z','2026-03-04T05:06:07-00:00','2026-03-04T05:06:07+24:00','2026-03-04T05:06:07.1234567890Z','2026-03-04 05:06:07Z','0000-01-01T00:00:00Z','1969-12-31T23:59:59.5Z','1970-01-01T05:30:00+05:30','2024-02-29T00:00:00Z','2023-02-29T00:00:00Z',' 2026-03-04T05:06:07Z','2026-03-04T05:06:07Z\n','2026-03-04T05:06:07.Z','2026-03-04T05:06:07+0530'])
+  rows.push([JSON.stringify(t), parse(t)]);
+for (const [a,b] of [['1969-12-31T23:59:59.5Z','1969-12-31T23:59:59.6Z'],['1969-12-31T23:59:59.6Z','1969-12-31T23:59:59.5Z'],['2026-03-04T05:06:07.1Z','2026-03-04T05:06:07.100000000Z'],['9999-12-31T23:59:59Z','9999-12-31T23:59:59.999999999Z'],['2026-03-04T05:06:07Z','2026-03-04T05:06:07.000Z']])
+  rows.push([`${a} precedes ${b}`, String(lib.precedesReadState(lib.requestedInstant(a), cur(b)))]);
+for (const r of rows) console.log(r.join('  ->  '));

@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [],
+  "capture_commit": "6163814c671c9561d2c4bc53b9c5056f6d8b339d",
+  "capture_method": "the script that produced check-gate-6163814.txt",
+  "content_hash": "sha256:2396824b9b3d9d780128a12657aec5ac780d86486f1de7f5835dc897de322d63"
+}

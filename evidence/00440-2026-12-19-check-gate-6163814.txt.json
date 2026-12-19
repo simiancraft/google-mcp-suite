@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.base.json",
+    "tsconfig.build.json",
+    "knip.json"
+  ],
+  "capture_commit": "6163814c671c9561d2c4bc53b9c5056f6d8b339d",
+  "capture_method": "script-check.sh run in a clean detached checkout of the commit: bun run check (lint-fix, build, typecheck, test with the text coverage table, knip), bun 1.4.4",
+  "content_hash": "sha256:3f811b5ed4e4a2fa76b6e64bf628bcedb4706ab4756f04aaeba15657a3fa334e"
+}
