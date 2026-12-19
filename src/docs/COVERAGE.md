@@ -25,13 +25,12 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 53)
+## Methods: REST reference (`methods/`, 56)
 
 Three methods use `documents.get` to read document content, comments, or suggestion threads.
-One uses `documents.create` to create a document. The other 49 methods each send
+One uses `documents.create` to create a document. The other 52 methods each send
 one `documents.batchUpdate` request through [`lib/batch.ts`](./lib/batch.ts).
-The Google client defines additional comment and suggestion
-requests outside this set.
+The Google client also defines `deleteComment`, which this server does not expose.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,
 or both. Set `writeMode` to `SUGGEST` to propose changes. Normal edits are the
@@ -49,6 +48,7 @@ a comment failure without a reply.
 | Resource | Implemented |
 |----------|-------------|
 | documents | `get_document`, `get_document_comments`, `get_document_suggestions`, `create_document` |
+| documents.batchUpdate (suggestions) | `accept_suggestion` (`acceptSuggestion`) ⚠️, `reject_suggestion` (`rejectSuggestion`) ⚠️, `delete_suggestion` (`deleteSuggestion`) ⚠️ |
 | documents.batchUpdate (comments) | `insert_comment` (`insertComment`), `add_comment_reply` (`addCommentReply`), `update_comment_post` (`updateCommentPost`), `delete_comment_reply` (`deleteCommentReply`) ⚠️ |
 | documents.batchUpdate (tabs) | `add_document_tab`, `update_document_tab_properties`, `delete_tab` ⚠️ |
 | documents.batchUpdate (dropdown definitions) | `create_dropdown_definition`, `update_dropdown_definition_properties`, `delete_dropdown_definition` ⚠️ |
@@ -61,6 +61,10 @@ a comment failure without a reply.
 | documents.batchUpdate (named ranges) | `create_named_range`, `delete_named_range` ⚠️, `replace_named_range_content` ⚠️ |
 | documents.batchUpdate (headers and footers) | `create_header`, `create_footer`, `delete_header` ⚠️, `delete_footer` ⚠️ |
 | documents.batchUpdate (page breaks, footnotes, and objects) | `insert_page_break`, `create_footnote`, `insert_inline_image`, `replace_image` ⚠️, `delete_positioned_object` ⚠️ |
+
+Accepting a suggestion can remove document content, rejecting one discards
+the proposed change, and deleting one removes the suggestion. Each targets a
+single suggestion ID, so repeating the request cannot affect another suggestion.
 
 `replace_all_text` matches literal text by default. Set
 `containsText.searchByRegex` to `true` to use a regular expression.

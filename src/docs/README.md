@@ -1,6 +1,6 @@
 # Docs server
 
-The Docs server combines Google's MCP tool `read_doc` with 53 REST methods.
+The Docs server combines Google's MCP tool `read_doc` with 56 REST methods.
 It follows the structure established by
 [Gmail](../gmail/README.md) for the [google-mcp-suite](../../README.md)
 pattern: verbs over `entities/` (nouns), all zod, each an `operation()` from
@@ -9,7 +9,7 @@ the shared [`lib`](../lib) and served by `server()` over an
 
 ## Capabilities
 
-54 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
+57 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
 `create_document`) and edits through `documents.batchUpdate`. You can edit
 text, insert dates, and add person and rich-link smart chips. You can also
 apply styles, update named styles, change page and section layout, manage
@@ -116,6 +116,11 @@ Suggestion previews require `COMMENTS_VIEW_MODE_OMITTED` (the default).
 Use `get_document_suggestions` with a `documentId` to read suggestion IDs,
 statuses, summaries, head posts, and ordered replies. The `suggestions` array
 is empty when Docs returns no threads.
+
+With a `documentId` and `suggestionId`, call `accept_suggestion` as an editor,
+`reject_suggestion` as an editor or the suggestion author, or `delete_suggestion`
+as the author. No prior read or write mode is required. Check the returned
+`suggestionResponse` for the IDs Docs actually accepted, rejected, or deleted.
 
 Use `suggestionsViewMode` on `get_document` to show suggestions inline or
 preview the document with all suggestions accepted or rejected. Omit it to

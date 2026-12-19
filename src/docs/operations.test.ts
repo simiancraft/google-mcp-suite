@@ -16,9 +16,12 @@ describe('docs operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/docs/api/reference/rest/v1/',
-    counts: { tools: 1, methods: 53 },
+    counts: { tools: 1, methods: 56 },
     readOnly: ['get_document', 'get_document_comments', 'get_document_suggestions', 'read_doc'],
     destructive: [
+      'accept_suggestion',
+      'reject_suggestion',
+      'delete_suggestion',
       'delete_comment_reply',
       'delete_dropdown_definition',
       'delete_tab',
@@ -66,6 +69,24 @@ describe('docs operations', () => {
   });
 });
 
+describe('suggestion decisions', () => {
+  for (const name of ['accept_suggestion', 'reject_suggestion', 'delete_suggestion'] as const) {
+    it(`${name} does not infer an outcome when Docs reports only a revision`, async () => {
+      const { handler, schema } = methods[name];
+      const docs = {
+        documents: {
+          batchUpdate: async () => ({ data: { writeControl: { requiredRevisionId: 'rev-2' } } }),
+        },
+      } as unknown as docs_v1.Docs;
+      const input = schema.input.parse({ documentId: 'D1', suggestionId: 's1' });
+      expect(schema.output.parse(await handler(docs, input))).toStrictEqual({
+        documentId: 'D1',
+        revisionId: 'rev-2',
+      });
+    });
+  }
+});
+
 describe('curated write controls', () => {
   const range = { startIndex: 1, endIndex: 3 };
   const tableStartLocation = { index: 1 };
@@ -73,6 +94,9 @@ describe('curated write controls', () => {
   const tableRange = { tableCellLocation, rowSpan: 1, columnSpan: 2 };
   const uri = 'https://example.com/image.png';
   const edits = {
+    accept_suggestion: { suggestionId: 's1' },
+    reject_suggestion: { suggestionId: 's1' },
+    delete_suggestion: { suggestionId: 's1' },
     delete_dropdown_definition: { dropdownDefinitionId: 'kix.ab' },
     update_dropdown_definition_properties: {
       dropdownDefinitionId: 'kix.ab',
