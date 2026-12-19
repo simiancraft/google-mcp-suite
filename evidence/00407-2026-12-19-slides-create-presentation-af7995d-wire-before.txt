@@ -1,0 +1,13 @@
+
+## tools/list: names
+[
+  "read_presentation",
+  "read_slide_page",
+  "read_slide_page_thumbnail",
+  "update_presentation"
+]
+
+## tools/list: create_presentation (full definition)
+null
+
+## total HTTP requests received by the stub: 0

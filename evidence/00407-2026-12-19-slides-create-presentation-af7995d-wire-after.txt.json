@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/slides/",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "af7995d559d9e135bdb44e3e7a7d5b646ebf9777",
+  "capture_method": "bun 00407-2026-12-19-slides-create-presentation-af7995d-wire-capture.ts <checkout of the head with dependencies installed>; in-memory MCP transport, real @googleapis/slides client, loopback HTTP stub on 127.0.0.1; no Google account",
+  "content_hash": "sha256:da596c2368b7c1a0ef704f89ce7ff125cef64ba2860b1582a58f283bbe13201e"
+}

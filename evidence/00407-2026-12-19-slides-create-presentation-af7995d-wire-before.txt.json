@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "before"
+  ],
+  "covered_paths": [
+    "src/slides/",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "ebe00720bfa615bf638255706bd33873d7381322",
+  "capture_method": "bun 00407-2026-12-19-slides-create-presentation-af7995d-wire-capture.ts <checkout of the merge base ebe0072 on main with dependencies installed>",
+  "content_hash": "sha256:856ceb0467b44a7c0f9aa9946713f92130809cf9609c077bb7fe283ec0dfefbd"
+}

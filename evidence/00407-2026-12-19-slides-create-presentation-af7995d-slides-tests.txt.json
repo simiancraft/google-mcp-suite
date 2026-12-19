@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/slides/"
+  ],
+  "capture_commit": "af7995d559d9e135bdb44e3e7a7d5b646ebf9777",
+  "capture_method": "bun test src/slides",
+  "content_hash": "sha256:ac7d28bf74e60c9b317fbd1c53673777dad788ec1c76a92b4afc055488d64887"
+}

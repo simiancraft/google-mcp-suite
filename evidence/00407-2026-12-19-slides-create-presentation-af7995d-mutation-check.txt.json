@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/slides/methods/create_presentation/",
+    "src/slides/methods/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "af7995d559d9e135bdb44e3e7a7d5b646ebf9777",
+  "capture_method": "bash 00407-2026-12-19-slides-create-presentation-af7995d-mutation-check.sh <throwaway checkout of the head with dependencies installed>",
+  "content_hash": "sha256:453ba204ad633d49099ee18e9b849de045266bd5135f62ac4653fa25ffa4b956"
+}

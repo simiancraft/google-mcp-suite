@@ -1,0 +1,143 @@
+
+## tools/list: names
+[
+  "read_presentation",
+  "read_slide_page",
+  "read_slide_page_thumbnail",
+  "update_presentation",
+  "create_presentation"
+]
+
+## tools/list: create_presentation (full definition)
+{
+  "name": "create_presentation",
+  "description": "Create a new blank presentation with a title; returns the ID and title of the new presentation. This always makes a new presentation; it does not add a slide to an existing one.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "The title of the presentation. The API ignores any other creation fields, including content."
+      },
+      "presentationId": {
+        "description": "The ID of the presentation. If provided, it is used as the ID of the new presentation; otherwise a new ID is generated.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "presentationId": {
+        "type": "string",
+        "description": "The ID of the presentation."
+      },
+      "title": {
+        "description": "The title of the presentation.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "presentationId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/create"
+  }
+}
+
+## tools/call create_presentation {"title":"Quarterly review"}: title only
+{
+  "HTTP requests the Google client sent": [
+    {
+      "method": "POST",
+      "path": "/v1/presentations",
+      "contentType": "application/json",
+      "body": {
+        "title": "Quarterly review"
+      }
+    }
+  ],
+  "MCP result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"presentationId\": \"GENERATED-ID-1\",\n  \"title\": \"Quarterly review\"\n}"
+      }
+    ],
+    "structuredContent": {
+      "presentationId": "GENERATED-ID-1",
+      "title": "Quarterly review"
+    }
+  }
+}
+
+## tools/call create_presentation {"title":"Deck","presentationId":"chosen-id"}: title and caller-chosen presentationId
+{
+  "HTTP requests the Google client sent": [
+    {
+      "method": "POST",
+      "path": "/v1/presentations",
+      "contentType": "application/json",
+      "body": {
+        "title": "Deck",
+        "presentationId": "chosen-id"
+      }
+    }
+  ],
+  "MCP result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"presentationId\": \"chosen-id\",\n  \"title\": \"Deck\"\n}"
+      }
+    ],
+    "structuredContent": {
+      "presentationId": "chosen-id",
+      "title": "Deck"
+    }
+  }
+}
+
+## tools/call create_presentation {"title":"Deck","slides":[{"objectId":"p"}]}: a field the API ignores (rejected before any HTTP)
+{
+  "HTTP requests the Google client sent": [],
+  "MCP result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Error: Invalid arguments for create_presentation:\n✖ Unrecognized key: \"slides\""
+      }
+    ],
+    "isError": true
+  }
+}
+
+## tools/call create_presentation {"presentationId":"chosen-id"}: missing title (rejected before any HTTP)
+{
+  "HTTP requests the Google client sent": [],
+  "MCP result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Error: Invalid arguments for create_presentation:\n✖ Invalid input: expected string, received undefined\n  → at title"
+      }
+    ],
+    "isError": true
+  }
+}
+
+## total HTTP requests received by the stub: 2

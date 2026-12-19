@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/slides/methods/create_presentation/",
+    "src/slides/methods/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "af7995d559d9e135bdb44e3e7a7d5b646ebf9777",
+  "capture_method": "hand-written mutation script; run as: bash 00407-2026-12-19-slides-create-presentation-af7995d-mutation-check.sh <throwaway checkout of the head>",
+  "content_hash": "sha256:0a690366632ee75b68ba8580365652c0f4d72bf027d218f5d5414723eab88fb0"
+}
