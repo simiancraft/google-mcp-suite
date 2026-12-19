@@ -143,7 +143,7 @@ google-mcp-doctor check --no-probe
 
 First write the roster, so each label from step 0 maps to the email it stands
 for. The label is the token filename and the `GOOGLE_MCP_ACCOUNT` value; the
-email is only the browser login hint:
+email is the browser login hint and the label's pin:
 
 ```sh
 mkdir -p ~/.google-mcp
@@ -163,10 +163,13 @@ email its own label, and the instance names in step 4 then carry the email.)
 An agent runs these `google-mcp-doctor auth` commands itself, and the person
 only approves consent; see [Agents run this](./src/doctor/README.md#agents-run-this).
 
-At each consent, the browser's account chooser must pick the email that
-matches the label being authorized. The login hint preselects it, but a
-mis-click binds the wrong mailbox to the label; step 7's identity check
-catches that, so verify there rather than trusting the click.
+At each consent, the browser's account chooser should pick the email that
+matches the label being authorized; the login hint preselects it. The doctor
+reads the consenting account's address and holds it to the pin, so a consent
+by any other Google account is refused and nothing is saved; the agent then
+runs `google-mcp-doctor auth <label>` again. A label with no email in the
+roster has no pin until its first consent, which pins it to whichever account
+approved.
 
 Gate: `doctor` ends with its `All set:` line and no `Next:` action before you
 continue; its live probes also catch APIs left un-enabled in step 2. One
@@ -461,9 +464,12 @@ Start a fresh session of the client, then:
    account's `emailAddress`, and the Calendar list contains the primary
    calendar, whose id is the account's email. `google-mcp-doctor` prints the
    same mapping from outside the client: its Services table shows each label
-   beside the email its probes resolved. A consent mis-click in step 3
-   surfaces here as the wrong email; the agent runs
-   `google-mcp-doctor auth <label>`, and the human selects the intended account.
+   beside the email its probes resolved. A label with an email in the roster
+   cannot show another account, since a mismatched consent is refused; a
+   label without one is pinned to whichever account approved its first
+   consent, so a mis-click there surfaces here as the wrong email. To correct
+   it, set the intended email on that label in `accounts.json`; the agent runs
+   `google-mcp-doctor auth <label>`, and the human selects that account.
 3. The superseded surfaces are gone. Claude Code: in a fresh session, no
    `claude_ai_*` Google tool is listed or callable. Codex CLI: the curated
    Google plugins expose no tools. Gemini CLI: the Workspace extension is
