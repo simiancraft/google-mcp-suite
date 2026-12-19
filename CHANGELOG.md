@@ -1,3 +1,13 @@
+## [1.119.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.118.0...v1.119.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_calendar_entries and watch_settings ([dd2cc44](https://github.com/simiancraft/google-mcp-suite/commit/dd2cc442373008431ba31d5f6da02ff67d3573bb)), references [#431](https://github.com/simiancraft/google-mcp-suite/issues/431)
+
+### Documentation
+
+* **readme:** parenthesize the Calendar change-notification list ([4a9d0c9](https://github.com/simiancraft/google-mcp-suite/commit/4a9d0c989d6320c8b41bc05dd8dfe6802a330133))
+
 ## [1.118.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.117.0...v1.118.0) (2026-12-19)
 
 ### Features
