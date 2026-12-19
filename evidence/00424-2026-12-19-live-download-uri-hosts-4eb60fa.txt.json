@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "node 00424-2026-12-19-live-download-uri-hosts.mjs <checkout built at the capture commit>, with the dedicated test account's client; the script is already in this locker, unchanged. Four fixtures made and permanently deleted; only hosts, status codes, and content types are printed",
+  "content_hash": "sha256:06201a1d02f00ede6c5f33ac407402d584d18e81379dbc9bb3fe7c4bffccdbe1"
+}

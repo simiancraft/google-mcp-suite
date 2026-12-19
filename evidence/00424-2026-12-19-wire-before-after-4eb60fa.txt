@@ -1,0 +1,94 @@
+# tools/list, served instructions, and the inline cap refusals, base against head, 2026-12-19T20:35:04.654Z
+base: 0de7724514a70c3627aeb39ecf4d85e73c277f16 (main, the merge base)
+head: 4eb60fad349c6704f05d0b3a2757a628c53c423d
+node v22.22.1; each server is the build's dist/<service>/index.js over stdio
+
+## gmail
+tools: base 76, head 76; added []; removed []; changed []
+  PASS  gmail: tools/list is byte for byte the same at the base and at the head  (76 tools)
+  PASS  gmail: the served instructions are the same
+
+## calendar
+tools: base 39, head 39; added []; removed []; changed []
+  PASS  calendar: tools/list is byte for byte the same at the base and at the head  (39 tools)
+  PASS  calendar: the served instructions are the same
+
+## sheets
+tools: base 82, head 82; added []; removed []; changed []
+  PASS  sheets: tools/list is byte for byte the same at the base and at the head  (82 tools)
+  PASS  sheets: the served instructions are the same
+
+## docs
+tools: base 58, head 58; added []; removed []; changed []
+  PASS  docs: tools/list is byte for byte the same at the base and at the head  (58 tools)
+  PASS  docs: the served instructions are the same
+
+## drive
+tools: base 53, head 55; added [download_file, get_operation]; removed []; changed []
+  PASS  drive: 53 tools at the base, 55 at the head  (53 -> 55)
+  PASS  drive: the two tools added are download_file and get_operation
+  PASS  drive: no tool is removed
+  PASS  drive: the other 53 tools are byte for byte the same (name, description, input and output schema, annotations, _meta)
+  PASS  drive: read_file_content is served unchanged
+  PASS  drive: download_file_content is served unchanged
+  PASS  drive: export_file is served unchanged
+  PASS  drive: upload_file_revision is served unchanged
+  PASS  drive: create_file_from_path is served unchanged
+  PASS  drive: get_revision is served unchanged
+  PASS  drive: list_revisions is served unchanged
+  PASS  drive: the served instructions differ by one inserted passage and one word after it ("The savePath" became "A savePath")
+  the inserted passage: download_file starts a long-running download (Google Vids video, blobs over 25 MiB, and earlier revisions of Docs and Sheets) and returns an operation: when done is true the content is already written to savePath; when it is false nothing is written, so wait and call get_operation with the returned name until done is true or an error is reported.
+  download_file as served: {"name":"download_file","description":"Start a long-running download of a file's content and, once Drive has it ready, write it to a file on this server, by absolute path. This is the way to get Google Vids video, blobs over the 25 MiB inline cap, and earlier revisions of Google Docs and Sheets. Returns the operation: its name, whether it is done, and, when done, either an error or the saved file's path, MIME type, and size; the content never crosses the MCP wire. While done is false nothing is written: wait (Google suggests exponential backoff, such as 10 seconds), then call get_operation with the name. Operations are valid for 24 hours from the time of creation. For inline content within the cap, use read_file_content or download_file_content.","inputSchema":{"type":"object","properties":{"fileId":{"type":"string","description":"Required. The ID of the file to download."},"mimeType":{"description":"Optional. The MIME type the file should be downloaded as. This field can only be set when downloading Google Workspace documents. For a list of supported MIME types, see Export MIME types for Google Workspace documents (https://developers.google.com/workspace/drive/api/guides/ref-export-formats). If not set, a Google Workspace document is downloaded with a default MIME type. The default MIME type might change in the future.","type":"string"},"revisionId":{"description":"Optional. The revision ID of the file to download. This field can only be set when downloading blob files, Google Docs, and Google Sheets. Returns `INVALID_ARGUMENT` if downloading a specific revision on the file is unsupported.","type":"string"},"savePath":{"type":"string","minLength":1,"description":"Absolute filesystem path, as this server process sees it (e.g. a WSL /mnt/... path), to write the content to. Parent directories are created if missing, and a file already at the path is replaced, but only once the whole content is written. Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, the path must be inside that directory. Nothing is written while the operation is still in progress, or when it failed."}},"required":["fileId","savePath"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{"name":{"type":"string","description":"The server-assigned name, which is only unique within the same service that originally returns it. Pass it to get_operation to read the operation again."},"done":{"type":"boolean","description":"If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `file` is available."},"error":{"description":"The error result of the operation in case of failure or cancellation. No file was written.","type":"object","properties":{"code":{"description":"The status code, which should be an enum value of google.rpc.Code.","type":"number"},"message":{"description":"A developer-facing error message, which should be in English.","type":"string"}},"additionalProperties":false},"file":{"description":"The receipt for the downloaded content, present only when the operation is done and the whole content is written to savePath.","type":"object","properties":{"path":{"type":"string","description":"The path the content was written to, with symlinks resolved."},"mimeType":{"type":"string","description":"The MIME type of the saved content."},"size":{"type":"number","description":"The size of the saved content in bytes."}},"required":["path","mimeType","size"],"additionalProperties":false}},"required":["name","done"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/files/download"}}
+  get_operation as served: {"name":"get_operation","description":"Get the latest state of a long-running download that download_file started, by operation name, and, when the operation is done, write its content to a file on this server, by absolute path. Returns the operation: its name, whether it is done, and, when done, either an error or the saved file's path, MIME type, and size. While done is false nothing is written: wait (Google suggests exponential backoff, such as 10 seconds) and call again. Only the account that started an operation can read it. Drive may refuse to read an operation that has already completed (403) or has expired; start again with download_file.","inputSchema":{"type":"object","properties":{"name":{"type":"string","minLength":1,"description":"The name of the operation resource: the `name` a download_file result returned."},"savePath":{"type":"string","minLength":1,"description":"Absolute filesystem path, as this server process sees it (e.g. a WSL /mnt/... path), to write the content to. Parent directories are created if missing, and a file already at the path is replaced, but only once the whole content is written. Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, the path must be inside that directory. Nothing is written while the operation is still in progress, or when it failed."}},"required":["name","savePath"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"outputSchema":{"type":"object","properties":{"name":{"type":"string","description":"The server-assigned name, which is only unique within the same service that originally returns it. Pass it to get_operation to read the operation again."},"done":{"type":"boolean","description":"If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `file` is available."},"error":{"description":"The error result of the operation in case of failure or cancellation. No file was written.","type":"object","properties":{"code":{"description":"The status code, which should be an enum value of google.rpc.Code.","type":"number"},"message":{"description":"A developer-facing error message, which should be in English.","type":"string"}},"additionalProperties":false},"file":{"description":"The receipt for the downloaded content, present only when the operation is done and the whole content is written to savePath.","type":"object","properties":{"path":{"type":"string","description":"The path the content was written to, with symlinks resolved."},"mimeType":{"type":"string","description":"The MIME type of the saved content."},"size":{"type":"number","description":"The size of the saved content in bytes."}},"required":["path","mimeType","size"],"additionalProperties":false}},"required":["name","done"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false},"annotations":{"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/operations/get"}}
+
+## chat
+tools: base 14, head 14; added []; removed []; changed []
+  PASS  chat: tools/list is byte for byte the same at the base and at the head  (14 tools)
+  PASS  chat: the served instructions are the same
+
+## photos
+tools: base 4, head 4; added []; removed []; changed []
+  PASS  photos: tools/list is byte for byte the same at the base and at the head  (4 tools)
+  PASS  photos: the served instructions are the same
+
+## slides
+tools: base 5, head 5; added []; removed []; changed []
+  PASS  slides: tools/list is byte for byte the same at the base and at the head  (5 tools)
+  PASS  slides: the served instructions are the same
+
+## tasks
+tools: base 3, head 3; added []; removed []; changed []
+  PASS  tasks: tools/list is byte for byte the same at the base and at the head  (3 tools)
+  PASS  tasks: the served instructions are the same
+
+## The inline read caps, base against head (built handlers, stub Drive client, no network)
+base read_file_content: metadata declares 26214401 bytes -> File is 26214401 bytes; this server caps content reads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (Drive calls: metadata)
+base read_file_content: no declared size, 26214401 bytes arrive -> File content is 26214401 bytes; this server caps content reads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (Drive calls: metadata+media)
+base read_file_content: exactly 26214400 bytes declared and sent -> SERVED   (Drive calls: metadata+media)
+head read_file_content: metadata declares 26214401 bytes -> File is 26214401 bytes; this server caps content reads at 26214400 bytes (25 MiB). download_file saves a larger file to a local path.   (Drive calls: metadata)
+head read_file_content: no declared size, 26214401 bytes arrive -> File content is 26214401 bytes; this server caps content reads at 26214400 bytes (25 MiB). download_file saves a larger file to a local path.   (Drive calls: metadata+media)
+head read_file_content: exactly 26214400 bytes declared and sent -> SERVED   (Drive calls: metadata+media)
+  PASS  read_file_content, base: both refusals cite the #38 deferral
+  PASS  read_file_content, head: both refusals name download_file, with the same subject, action, and cap
+  PASS  read_file_content: at both builds a declared size over the cap is refused after the metadata read alone, with no content request
+  PASS  read_file_content: at both builds exactly 26214400 bytes is served; the cap did not move
+base download_file_content: metadata declares 26214401 bytes -> File is 26214401 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (Drive calls: metadata)
+base download_file_content: no declared size, 26214401 bytes arrive -> File content is 26214401 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (Drive calls: metadata+media)
+base download_file_content: exactly 26214400 bytes declared and sent -> SERVED   (Drive calls: metadata+media)
+head download_file_content: metadata declares 26214401 bytes -> File is 26214401 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). download_file saves a larger file to a local path.   (Drive calls: metadata)
+head download_file_content: no declared size, 26214401 bytes arrive -> File content is 26214401 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). download_file saves a larger file to a local path.   (Drive calls: metadata+media)
+head download_file_content: exactly 26214400 bytes declared and sent -> SERVED   (Drive calls: metadata+media)
+  PASS  download_file_content, base: both refusals cite the #38 deferral
+  PASS  download_file_content, head: both refusals name download_file, with the same subject, action, and cap
+  PASS  download_file_content: at both builds a declared size over the cap is refused after the metadata read alone, with no content request
+  PASS  download_file_content: at both builds exactly 26214400 bytes is served; the cap did not move
+
+## Outside this change: upload_file_revision over its cap, and the shared helper with no extra sentence
+base: upload_file_revision with 26214401 bytes -> Revision content is 26214401 bytes; this server caps revision uploads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (0 Drive calls)
+base: assertWithinCap with neither deferral nor alternative -> Attachment is 26214401 bytes; this server caps attachment downloads at 26214400 bytes (25 MiB).
+head: upload_file_revision with 26214401 bytes -> Revision content is 26214401 bytes; this server caps revision uploads at 26214400 bytes (25 MiB). Larger transfers are deferred to https://github.com/simiancraft/google-mcp-suite/issues/38.   (0 Drive calls)
+head: assertWithinCap with neither deferral nor alternative -> Attachment is 26214401 bytes; this server caps attachment downloads at 26214400 bytes (25 MiB).
+  PASS  upload_file_revision refuses with the same words at both builds, still citing #38
+  PASS  a caller that names neither sentence gets the same message from both builds
+
+## verdict PASS: 38 checks, 0 failed

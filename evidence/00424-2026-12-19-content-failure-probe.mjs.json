@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "transport",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/lib/server.ts",
+    "src/lib/utils/error.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "written for this capture. Calls the built download_file and get_operation through the suite's callOperation with a real OAuth2Client, then through the built stdio server over MCP, while a local TLS server fails the request for the content in eight ways. Usage: node content-failure-probe.mjs <checkout with dist built> <port> <empty workdir>",
+  "content_hash": "sha256:567dfce5852c4bec9fca4d7f760ec8749a122e80435b96fa318fe2c784d584cb"
+}

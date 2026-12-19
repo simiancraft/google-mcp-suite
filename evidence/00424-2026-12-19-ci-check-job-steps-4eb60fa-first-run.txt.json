@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci",
+    "unit"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "src/auth/oauth-flow.test.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "the same script on another fresh checkout of the capture commit, minutes earlier, while other checkouts on the same machine were running the same test suite. Three cases of src/auth/oauth-flow.test.ts failed (they bind fixed loopback ports 31734, 31737, and 31741); every other step exited 0. bun test src/auth alone passed 134 of 134 right after. Kept as the record of that run, not as proof of anything else",
+  "content_hash": "sha256:2b0c447a84944d5eb5acc68e983c8e06c129f25fb321bf3e9957dacdd8bde714"
+}

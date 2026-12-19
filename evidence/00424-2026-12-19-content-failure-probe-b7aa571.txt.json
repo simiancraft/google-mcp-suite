@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "transport",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts"
+  ],
+  "capture_commit": "b7aa571884f72786f13398db03bc232620bbabdf",
+  "capture_method": "the same probe against a build of the commit before the fix (the parent of 4eb60fa), as the before state: 52 of 133 checks fail there, 14 of them because the tool result quotes the download URI",
+  "content_hash": "sha256:e2ff3015db1a17e1e0d22b9746aedfa23b2149524db0d0ed28819bd3fb3378f7"
+}

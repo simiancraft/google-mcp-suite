@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "unit"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "00424-2026-12-19-mutation-probe.py with two edits re-aimed at the reformatted content request and sixteen added for the error handling 4eb60fa introduced. Usage: python3 mutation-probe-revised.py <scratch checkout of the head>",
+  "content_hash": "sha256:662527677c157bbba0b114d901e10f22efadc54301597fd02a42e5eebf92af7f"
+}

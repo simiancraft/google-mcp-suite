@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "transport"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "bun run build on the capture commit, then node --expose-gc 00424-2026-12-19-built-handler-node-probe.mjs <checkout> 44424 <empty directory>; the script is already in this locker, unchanged. Every connection is made to a TLS server on 127.0.0.1; nothing reaches Google",
+  "content_hash": "sha256:a32a7ed93c008535eb469fa084ae86e8aa4c8d3145f7db1a8e28b67732a8788a"
+}

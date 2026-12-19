@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "unit"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "python3 00424-2026-12-19-mutation-probe-revised.py <checkout of the capture commit with dependencies installed>; each mutant is one source edit, judged by bun test src/drive src/lib/limits.test.ts src/suite, and restored",
+  "content_hash": "sha256:797d03afe4318092d77f61449e6b99825218a49e7d6ea364209e00f27eece008"
+}

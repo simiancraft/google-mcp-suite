@@ -1,0 +1,353 @@
+# Tool errors of download_file and get_operation when the transport fails, 2026-12-19T20:37:27.593Z
+code under test: 4eb60fad349c6704f05d0b3a2757a628c53c423d (dist built from it)
+node v22.22.1; gaxios 8.4.0; node-fetch 3.3.2; google-auth-library 11.4.1
+TLS stand-in on 127.0.0.1:44424; closed port 44425; the access token is the made-up string "probe-access"; every download URI carries the query ?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST
+  PASS  a closed local port was found for the refused-connection case
+
+## Part 1. The built operations through callOperation, with the production OAuth2Client transport
+
+## 1. The request for the content fails before any answer
+
+### 1a. The connection is dropped before any answer
+> download_file {"fileId":"FILE-D1","savePath":"<workdir>/files/case-01/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/x-D1?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D1/download  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/x-D1?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> dropped before any answer, 0 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNRESET).
+    cause 2: [code "ECONNRESET"] request to https://www.googleapis.com/download/drive/v3/files/x-D1?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+    cause 3: [code "ECONNRESET"] request to https://www.googleapis.com/download/drive/v3/files/x-D1?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D1 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D1 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET).)
+  PASS  download_file: the only word of the transport's it carries is the error code ECONNRESET  (code shown: ECONNRESET)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G2","savePath":"<workdir>/files/case-02/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/x-G2?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G2  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/x-G2?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> dropped before any answer, 0 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNRESET).
+    cause 2: [code "ECONNRESET"] request to https://www.googleapis.com/download/drive/v3/files/x-G2?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+    cause 3: [code "ECONNRESET"] request to https://www.googleapis.com/download/drive/v3/files/x-G2?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G2 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G2 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET).)
+  PASS  get_operation: the only word of the transport's it carries is the error code ECONNRESET  (code shown: ECONNRESET)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 1b. The connection is refused
+> download_file {"fileId":"FILE-D3","savePath":"<workdir>/files/case-03/kept.bin"}   (downloadUri: https://docs.usercontent.google.com/download/x-D3?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D3/download  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNREFUSED).
+    cause 2: [code "ECONNREFUSED"] request to https://docs.usercontent.google.com/download/x-D3?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: connect ECONNREFUSED 127.0.0.1:44425
+    cause 3: [code "ECONNREFUSED"] request to https://docs.usercontent.google.com/download/x-D3?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: connect ECONNREFUSED 127.0.0.1:44425
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D3 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED)."}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D3 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED).)
+  PASS  download_file: the only word of the transport's it carries is the error code ECONNREFUSED  (code shown: ECONNREFUSED)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, google.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST, 127.0.0.1), so this case is one that would show it
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G4","savePath":"<workdir>/files/case-04/kept.bin"}   (downloadUri: https://docs.usercontent.google.com/download/x-G4?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G4  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNREFUSED).
+    cause 2: [code "ECONNREFUSED"] request to https://docs.usercontent.google.com/download/x-G4?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: connect ECONNREFUSED 127.0.0.1:44425
+    cause 3: [code "ECONNREFUSED"] request to https://docs.usercontent.google.com/download/x-G4?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: connect ECONNREFUSED 127.0.0.1:44425
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G4 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED)."}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G4 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED).)
+  PASS  get_operation: the only word of the transport's it carries is the error code ECONNREFUSED  (code shown: ECONNREFUSED)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, google.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST, 127.0.0.1), so this case is one that would show it
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 1c. The host name does not resolve
+> download_file {"fileId":"FILE-D5","savePath":"<workdir>/files/case-05/kept.bin"}   (downloadUri: https://storage.googleapis.com/download/x-D5?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D5/download  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ENOTFOUND).
+    cause 2: [code "ENOTFOUND"] request to https://storage.googleapis.com/download/x-D5?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: getaddrinfo ENOTFOUND issue-424-probe.invalid
+    cause 3: [code "ENOTFOUND"] request to https://storage.googleapis.com/download/x-D5?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: getaddrinfo ENOTFOUND issue-424-probe.invalid
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D5 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ENOTFOUND)."}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D5 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ENOTFOUND).)
+  PASS  download_file: the only word of the transport's it carries is the error code ENOTFOUND  (code shown: ENOTFOUND)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST, .invalid), so this case is one that would show it
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G6","savePath":"<workdir>/files/case-06/kept.bin"}   (downloadUri: https://storage.googleapis.com/download/x-G6?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G6  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ENOTFOUND).
+    cause 2: [code "ENOTFOUND"] request to https://storage.googleapis.com/download/x-G6?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: getaddrinfo ENOTFOUND issue-424-probe.invalid
+    cause 3: [code "ENOTFOUND"] request to https://storage.googleapis.com/download/x-G6?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: getaddrinfo ENOTFOUND issue-424-probe.invalid
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G6 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ENOTFOUND)."}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G6 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ENOTFOUND).)
+  PASS  get_operation: the only word of the transport's it carries is the error code ENOTFOUND  (code shown: ENOTFOUND)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST, .invalid), so this case is one that would show it
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 1d. The TLS handshake fails (the certificate does not name the host)
+> download_file {"fileId":"FILE-D7","savePath":"<workdir>/files/case-07/kept.bin"}   (downloadUri: https://drive.usercontent.google.com/download/x-D7?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D7/download  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID).
+    cause 2: [code "ERR_TLS_CERT_ALTNAME_INVALID"] request to https://drive.usercontent.google.com/download/x-D7?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: Hostname/IP does not match certificate's altnames: Host: drive.usercontent.google.com. is not in the cert's altnames: DNS:www.googleapis.com, DNS:oauth2.googleapis.com, DNS:docs.google.com, DNS:docs.usercontent.google.com, DNS:storage.googleapis.com, DNS:doc-0c-9s-docs.googleusercontent.com
+    cause 3: [code "ERR_TLS_CERT_ALTNAME_INVALID"] request to https://drive.usercontent.google.com/download/x-D7?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: Hostname/IP does not match certificate's altnames: Host: drive.usercontent.google.com. is not in the cert's altnames: DNS:www.googleapis.com, DNS:oauth2.googleapis.com, DNS:docs.google.com, DNS:docs.usercontent.google.com, DNS:storage.googleapis.com, DNS:doc-0c-9s-docs.googleusercontent.com
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D7 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID)."}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D7 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID).)
+  PASS  download_file: the only word of the transport's it carries is the error code /^ERR_TLS_\w+$/  (code shown: ERR_TLS_CERT_ALTNAME_INVALID)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, google.com, googleusercontent.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G8","savePath":"<workdir>/files/case-08/kept.bin"}   (downloadUri: https://drive.usercontent.google.com/download/x-G8?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G8  -> 200
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID).
+    cause 2: [code "ERR_TLS_CERT_ALTNAME_INVALID"] request to https://drive.usercontent.google.com/download/x-G8?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: Hostname/IP does not match certificate's altnames: Host: drive.usercontent.google.com. is not in the cert's altnames: DNS:www.googleapis.com, DNS:oauth2.googleapis.com, DNS:docs.google.com, DNS:docs.usercontent.google.com, DNS:storage.googleapis.com, DNS:doc-0c-9s-docs.googleusercontent.com
+    cause 3: [code "ERR_TLS_CERT_ALTNAME_INVALID"] request to https://drive.usercontent.google.com/download/x-G8?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST failed, reason: Hostname/IP does not match certificate's altnames: Host: drive.usercontent.google.com. is not in the cert's altnames: DNS:www.googleapis.com, DNS:oauth2.googleapis.com, DNS:docs.google.com, DNS:docs.usercontent.google.com, DNS:storage.googleapis.com, DNS:doc-0c-9s-docs.googleusercontent.com
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G8 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID)."}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G8 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ERR_TLS_CERT_ALTNAME_INVALID).)
+  PASS  get_operation: the only word of the transport's it carries is the error code /^ERR_TLS_\w+$/  (code shown: ERR_TLS_CERT_ALTNAME_INVALID)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleapis.com, google.com, googleusercontent.com, /download/, SECRET-FILE, SECRET-KEY, resourcekey, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 1e. The answer redirects, and the connection to the second address is dropped
+> download_file {"fileId":"FILE-D9","savePath":"<workdir>/files/case-09/kept.bin"}   (downloadUri: https://docs.google.com/download/export-D9?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D9/download  -> 200
+    GET https://docs.google.com/download/export-D9?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 302, 0 bytes sent
+    GET https://doc-0c-9s-docs.googleusercontent.com/download/hop-D9?token=SECRET-KEY&marker=PRIVATE_TEST  -> dropped before any answer, 0 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNRESET).
+    cause 2: [code "ECONNRESET"] request to https://doc-0c-9s-docs.googleusercontent.com/download/hop-D9?token=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+    cause 3: [code "ECONNRESET"] request to https://doc-0c-9s-docs.googleusercontent.com/download/hop-D9?token=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D9 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D9 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET).)
+  PASS  download_file: the only word of the transport's it carries is the error code ECONNRESET  (code shown: ECONNRESET)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleusercontent.com, /download/, SECRET-KEY, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G10","savePath":"<workdir>/files/case-10/kept.bin"}   (downloadUri: https://docs.google.com/download/export-G10?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G10  -> 200
+    GET https://docs.google.com/download/export-G10?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 302, 0 bytes sent
+    GET https://doc-0c-9s-docs.googleusercontent.com/download/hop-G10?token=SECRET-KEY&marker=PRIVATE_TEST  -> dropped before any answer, 0 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: The request for the content failed before Drive answered (ECONNRESET).
+    cause 2: [code "ECONNRESET"] request to https://doc-0c-9s-docs.googleusercontent.com/download/hop-G10?token=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+    cause 3: [code "ECONNRESET"] request to https://doc-0c-9s-docs.googleusercontent.com/download/hop-G10?token=SECRET-KEY&marker=PRIVATE_TEST failed, reason: socket hang up
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G10 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G10 is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET).)
+  PASS  get_operation: the only word of the transport's it carries is the error code ECONNRESET  (code shown: ECONNRESET)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does quote the address (https://, ://, googleusercontent.com, /download/, SECRET-KEY, marker, PRIVATE_TEST), so this case is one that would show it
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+## 2. The transfer stops partway through the body
+
+### 2a. 100000 of a declared 300000 bytes, then the connection is destroyed
+> download_file {"fileId":"FILE-D11","savePath":"<workdir>/files/case-11/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/y-D11?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D11/download  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/y-D11?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-11/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 2: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 3: [code "ECONNRESET"] aborted
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D11 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-11/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D11 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-11/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET))
+  PASS  download_file: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ECONNRESET)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G12","savePath":"<workdir>/files/case-12/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/y-G12?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G12  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/y-G12?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-12/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 2: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 3: [code "ECONNRESET"] aborted
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G12 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-12/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G12 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-12/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET))
+  PASS  get_operation: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ECONNRESET)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 2b. The same, sent chunked with no Content-Length
+> download_file {"fileId":"FILE-D13","savePath":"<workdir>/files/case-13/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/z-D13?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D13/download  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/z-D13?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-13/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)
+    cause 2: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)
+    cause 3: [code "ERR_STREAM_PREMATURE_CLOSE"] Premature close
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D13 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-13/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)"}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D13 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-13/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE))
+  PASS  download_file: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ERR_STREAM_PREMATURE_CLOSE)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G14","savePath":"<workdir>/files/case-14/kept.bin"}   (downloadUri: https://www.googleapis.com/download/drive/v3/files/z-G14?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G14  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/z-G14?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-14/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)
+    cause 2: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)
+    cause 3: [code "ERR_STREAM_PREMATURE_CLOSE"] Premature close
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G14 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-14/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE)"}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G14 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-14/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ERR_STREAM_PREMATURE_CLOSE))
+  PASS  get_operation: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ERR_STREAM_PREMATURE_CLOSE)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+### 2c. After a redirect, the body from the second address stops partway
+> download_file {"fileId":"FILE-D15","savePath":"<workdir>/files/case-15/kept.bin"}   (downloadUri: https://docs.google.com/download/export2-D15?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    POST https://www.googleapis.com/drive/v3/files/FILE-D15/download  -> 200
+    GET https://docs.google.com/download/export2-D15?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 302, 0 bytes sent
+    GET https://doc-0c-9s-docs.googleusercontent.com/download/hop2-D15?token=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-15/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 2: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 3: [code "ECONNRESET"] aborted
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-D15 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-15/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  download_file: the result is an MCP tool error with one text item and no structured content
+  PASS  download_file: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-D15 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-15/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET))
+  PASS  download_file: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ECONNRESET)
+  PASS  download_file: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  download_file: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  download_file: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+> get_operation {"name":"operations/op-G16","savePath":"<workdir>/files/case-16/kept.bin"}   (downloadUri: https://docs.google.com/download/export2-G16?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-G16  -> 200
+    GET https://docs.google.com/download/export2-G16?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  -> 302, 0 bytes sent
+    GET https://doc-0c-9s-docs.googleusercontent.com/download/hop2-G16?token=SECRET-KEY&marker=PRIVATE_TEST  -> 200, 100000 bytes sent
+  the transport's own account, from the thrown error's cause chain (never part of a result):
+    cause 1: Saving to <workdir>/files/case-16/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 2: the transfer from Drive stopped before the content ended (ECONNRESET)
+    cause 3: [code "ECONNRESET"] aborted
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-G16 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-16/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  get_operation: the result is an MCP tool error with one text item and no structured content
+  PASS  get_operation: its text is the fixed wording, names the operation, and says get_operation tries again  (Error: Operation operations/op-G16 is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-16/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET))
+  PASS  get_operation: the only word of the transport's it carries is the error code /^\w+$/  (code shown: ECONNRESET)
+  PASS  get_operation: the whole result names no scheme, host, path, query key, query value, or token
+  PASS  get_operation: the tool result's text is "Error: " and the message the handler throws, nothing more
+  observed: the transport's own message does not quote the address in this case
+  PASS  get_operation: the file at savePath is as it was, and nothing else is in the directory  (kept.bin)
+
+## 3. The name in the error is enough to try again: a failed start, then get_operation with the name read from the error text
+> download_file {fileId: FILE-RETRY, savePath}  (the transfer stops partway)
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-RETRY is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-17/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  the failed start is a tool error whose text gives the operation name  (operations/op-RETRY)
+  PASS  savePath is as it was
+> get_operation {name: operations/op-RETRY, savePath}  (the content is now served whole)
+< tool result: {"content":[{"type":"text","text":"{\n  \"name\": \"operations/op-RETRY\",\n  \"done\": true,\n  \"file\": {\n    \"path\": \"<workdir>/files/case-17/kept.bin\",\n    \"mimeType\": \"application/octet-stream\",\n    \"size\": 300000\n  }\n}"}],"structuredContent":{"name":"operations/op-RETRY","done":true,"file":{"path":"<workdir>/files/case-17/kept.bin","mimeType":"application/octet-stream","size":300000}}}
+  PASS  get_operation with that name returns the receipt
+  PASS  the file now holds the served bytes (sha256), and nothing else is in the directory  (0fc0e05fe47debb9)
+
+## 4. A failure of the local write is still reported in its own words, and the connection is closed
+> get_operation {name: operations/op-WRITE, savePath: <a file in a directory this user cannot write to>}  (67108864 bytes on offer)
+< tool result: {"content":[{"type":"text","text":"Error: Operation operations/op-WRITE is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-18/read-only/never.bin failed, and that path is as it was: EACCES: permission denied, open '<workdir>/files/case-18/read-only/.google-mcp-49cdb7a7-7b75-40d1-8e74-1c2dcf48cb9f.part'"}],"isError":true}
+  PASS  the error names the operation and reports the write failure in the file system's words (EACCES)
+  PASS  it is not reported as a failed transfer
+  PASS  the result names no part of the download URI
+  PASS  the connection for the content was closed, with most of the content unsent  (1572864 of 67108864 bytes left the server; closed true)
+  PASS  nothing was written
+
+## Part 2. The built stdio server (dist/drive/index.js) over MCP: the JSON-RPC answer and stderr
+> tools/call download_file {"fileId":"FILE-W1-D","savePath":"<workdir>/files/case-19/kept.bin"}   (the connection is dropped before any answer)
+    POST https://www.googleapis.com/drive/v3/files/FILE-W1-D/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/w-W1-D?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  authorization: Bearer probe-access  -> dropped before any answer, 0 bytes sent
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W1-D is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  download_file, the connection is dropped before any answer: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNRESET)
+  PASS  download_file, the connection is dropped before any answer: the JSON-RPC result names no part of the download URI and no token
+  PASS  download_file, the connection is dropped before any answer: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  download_file, the connection is dropped before any answer: savePath is as it was, and nothing else is in the directory
+> tools/call get_operation {"name":"operations/op-W1-G","savePath":"<workdir>/files/case-20/kept.bin"}   (the connection is dropped before any answer)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-W1-G  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/w-W1-G?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  authorization: Bearer probe-access  -> dropped before any answer, 0 bytes sent
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W1-G is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNRESET)."}],"isError":true}
+  PASS  get_operation, the connection is dropped before any answer: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNRESET)
+  PASS  get_operation, the connection is dropped before any answer: the JSON-RPC result names no part of the download URI and no token
+  PASS  get_operation, the connection is dropped before any answer: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  get_operation, the connection is dropped before any answer: savePath is as it was, and nothing else is in the directory
+> tools/call download_file {"fileId":"FILE-W2-D","savePath":"<workdir>/files/case-21/kept.bin"}   (the connection is refused)
+    POST https://www.googleapis.com/drive/v3/files/FILE-W2-D/download  authorization: Bearer probe-access  -> 200
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W2-D is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED)."}],"isError":true}
+  PASS  download_file, the connection is refused: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNREFUSED)
+  PASS  download_file, the connection is refused: the JSON-RPC result names no part of the download URI and no token
+  PASS  download_file, the connection is refused: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  download_file, the connection is refused: savePath is as it was, and nothing else is in the directory
+> tools/call get_operation {"name":"operations/op-W2-G","savePath":"<workdir>/files/case-22/kept.bin"}   (the connection is refused)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-W2-G  authorization: Bearer probe-access  -> 200
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W2-G is done, but its content was not saved; get_operation with that name tries again. The request for the content failed before Drive answered (ECONNREFUSED)."}],"isError":true}
+  PASS  get_operation, the connection is refused: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNREFUSED)
+  PASS  get_operation, the connection is refused: the JSON-RPC result names no part of the download URI and no token
+  PASS  get_operation, the connection is refused: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  get_operation, the connection is refused: savePath is as it was, and nothing else is in the directory
+> tools/call download_file {"fileId":"FILE-W3-D","savePath":"<workdir>/files/case-23/kept.bin"}   (the transfer stops partway)
+    POST https://www.googleapis.com/drive/v3/files/FILE-W3-D/download  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/w-W3-D?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  authorization: Bearer probe-access  -> 200, 100000 bytes sent
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W3-D is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-23/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  download_file, the transfer stops partway: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNRESET)
+  PASS  download_file, the transfer stops partway: the JSON-RPC result names no part of the download URI and no token
+  PASS  download_file, the transfer stops partway: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  download_file, the transfer stops partway: savePath is as it was, and nothing else is in the directory
+> tools/call get_operation {"name":"operations/op-W3-G","savePath":"<workdir>/files/case-24/kept.bin"}   (the transfer stops partway)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-W3-G  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/w-W3-G?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  authorization: Bearer probe-access  -> 200, 100000 bytes sent
+< {"content":[{"type":"text","text":"Error: Operation operations/op-W3-G is done, but its content was not saved; get_operation with that name tries again. Saving to <workdir>/files/case-24/kept.bin failed, and that path is as it was: the transfer from Drive stopped before the content ended (ECONNRESET)"}],"isError":true}
+  PASS  get_operation, the transfer stops partway: isError, with the fixed wording, the operation name, and a bare error code  (code shown: ECONNRESET)
+  PASS  get_operation, the transfer stops partway: the JSON-RPC result names no part of the download URI and no token
+  PASS  get_operation, the transfer stops partway: the server's request for the operation carried the account token, so the call ran as the account
+  PASS  get_operation, the transfer stops partway: savePath is as it was, and nothing else is in the directory
+> tools/call get_operation {"name":"operations/op-W3-G","savePath":"<workdir>/files/case-25/saved.bin"}   (the content is now served whole)
+    GET https://www.googleapis.com/drive/v3/operations/operations%2Fop-W3-G  authorization: Bearer probe-access  -> 200
+    GET https://www.googleapis.com/download/drive/v3/files/w-W3-G?id=SECRET-FILE&resourcekey=SECRET-KEY&marker=PRIVATE_TEST  authorization: Bearer probe-access  -> 200, 300000 bytes sent
+< {"content":[{"type":"text","text":"{\n  \"name\": \"operations/op-W3-G\",\n  \"done\": true,\n  \"file\": {\n    \"path\": \"<workdir>/files/case-25/saved.bin\",\n    \"mimeType\": \"application/octet-stream\",\n    \"size\": 300000\n  }\n}"}],"structuredContent":{"name":"operations/op-W3-G","done":true,"file":{"path":"<workdir>/files/case-25/saved.bin","mimeType":"application/octet-stream","size":300000}}}
+  PASS  after the failures, get_operation with the same name saves the content over the same server
+
+everything the server wrote to stderr during those calls (68 characters):
+  | issue-424 probe preload: TLS connections are routed to the stand-in
+  | 
+  PASS  stderr was being captured: the line the preload writes at startup is there
+  PASS  the server's stderr names no part of a download URI and no token
+
+## Where the connections of Part 1 were asked to go (each was made to this machine, or to the closed port or the .invalid name)
+  doc-0c-9s-docs.googleusercontent.com:443  8
+  docs.google.com:443  8
+  docs.usercontent.google.com:443  4
+  drive.usercontent.google.com:443  4
+  storage.googleapis.com:443  4
+  www.googleapis.com:443  50
+
+## verdict PASS: 133 checks

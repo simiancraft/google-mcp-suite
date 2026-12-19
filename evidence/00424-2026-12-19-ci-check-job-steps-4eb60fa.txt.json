@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "ci",
+    "unit"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "bash 00424-2026-12-19-ci-check-job-steps.sh <a fresh detached checkout of the capture commit>; the script (already in this locker, unchanged) runs the run steps of the check job in .github/workflows/ci.yml in order, then bun test src/drive, the change's own test files, and bun run capabilities. bun 1.4.4 (the pipeline pins 1.4.5). This is the second of two runs; the first is stored beside it as ...-first-run.txt",
+  "content_hash": "sha256:e7a2280ec05ae02a624575bf28bfe4cf82a87841ab4c49e79e4421c4447aabdb"
+}

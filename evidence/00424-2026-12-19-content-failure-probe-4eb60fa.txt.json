@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "transport",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/lib/server.ts",
+    "src/lib/utils/error.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-content-failure-probe.mjs <checkout> 44424 <empty directory>. Nothing reaches Google; the credentials and the download URIs are made up",
+  "content_hash": "sha256:34d5580cfe8d163ed36bd075da8583de157a0285ca72fc48e1f59f0965d02b27"
+}

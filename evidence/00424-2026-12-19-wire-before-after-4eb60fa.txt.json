@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts",
+    "src/drive/tools/registry.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "bun run build on main at 0de7724514a70c3627aeb39ecf4d85e73c277f16 (the merge base) and on the capture commit, then node 00424-2026-12-19-wire-before-after.mjs <base checkout> <head checkout>; the script is already in this locker, unchanged. No Google request",
+  "content_hash": "sha256:4617b7e425d5860c5c7d3a6404a3d75df6cb3baca61178bcbd9a5aae75631cce"
+}

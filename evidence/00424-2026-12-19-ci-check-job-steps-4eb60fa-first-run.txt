@@ -1,0 +1,509 @@
+# The CI check job's steps, run in the pipeline's own form on a clean checkout of the head
+head: 4eb60fad349c6704f05d0b3a2757a628c53c423d
+bun: 1.4.4 (CI pins 1.4.5)   node: v22.22.1
+date: 2026-12-19T20:33:12Z
+tracked changes before: 0
+
+===== $ bun install --frozen-lockfile =====
+bun install v1.4.4 (38afee6c8)
+
++ @biomejs/biome@2.6.11
++ @semantic-release/changelog@8.0.0
++ @semantic-release/git@12.0.0
++ @semantic-release/npm@14.0.0
++ @types/addressparser@1.0.3
++ @types/bun@1.4.5
++ conventional-changelog-conventionalcommits@10.4.1
++ fast-check@5.0.1
++ knip@6.56.2
++ semantic-release@26.0.2
++ typescript@7.1.2
++ @googleapis/calendar@20.2.0
++ @googleapis/chat@51.7.0
++ @googleapis/docs@14.1.1
++ @googleapis/drive@28.0.0
++ @googleapis/gmail@22.2.0
++ @googleapis/sheets@18.3.0
++ @googleapis/slides@10.1.1
++ @googleapis/tasks@19.0.0
++ @modelcontextprotocol/sdk@1.32.3
++ addressparser@1.0.1
++ google-auth-library@11.4.1
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+
+437 packages installed [67.00ms]
+===== exit 0 =====
+
+===== $ bun run lint =====
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1877 files in 136ms. No fixes applied.
+Found 2 infos.
+===== exit 0 =====
+
+===== $ bun run build =====
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+===== exit 0 =====
+
+===== $ bun run check:pack =====
+$ bun run scripts/check-pack.ts
+===== exit 0 =====
+
+## What check:pack judged (npm pack --dry-run --json on the dist just built; npm 9.2.0)
+files: 5583   unpacked bytes: 9825842
+of them belonging to the two new operations: 32 files, 47331 bytes
+  dist/drive/entities/DownloadOperation.d.ts  1368
+  dist/drive/entities/DownloadOperation.d.ts.map  310
+  dist/drive/entities/DownloadOperation.js  2072
+  dist/drive/entities/DownloadOperation.js.map  2927
+  dist/drive/lib/download.d.ts  1612
+  dist/drive/lib/download.d.ts.map  429
+  dist/drive/lib/download.js  5631
+  dist/drive/lib/download.js.map  9794
+  dist/drive/methods/download_file/handler.d.ts  293
+  dist/drive/methods/download_file/handler.d.ts.map  449
+  dist/drive/methods/download_file/handler.js  798
+  dist/drive/methods/download_file/handler.js.map  1695
+  dist/drive/methods/download_file/index.d.ts  1407
+  dist/drive/methods/download_file/index.d.ts.map  188
+  dist/drive/methods/download_file/index.js  1708
+  dist/drive/methods/download_file/index.js.map  2270
+  dist/drive/methods/download_file/schema.d.ts  735
+  dist/drive/methods/download_file/schema.d.ts.map  236
+  dist/drive/methods/download_file/schema.js  1364
+  dist/drive/methods/download_file/schema.js.map  2043
+  dist/drive/methods/get_operation/handler.d.ts  293
+  dist/drive/methods/get_operation/handler.d.ts.map  449
+  dist/drive/methods/get_operation/handler.js  536
+  dist/drive/methods/get_operation/handler.js.map  1278
+  dist/drive/methods/get_operation/index.d.ts  1259
+  dist/drive/methods/get_operation/index.d.ts.map  186
+  dist/drive/methods/get_operation/index.js  1582
+  dist/drive/methods/get_operation/index.js.map  2132
+  dist/drive/methods/get_operation/schema.d.ts  639
+  dist/drive/methods/get_operation/schema.d.ts.map  233
+  dist/drive/methods/get_operation/schema.js  484
+  dist/drive/methods/get_operation/schema.js.map  931
+limits, from scripts/packlist.ts: const maxFiles = 6800; const maxBytes = 11_900_000; 
+
+===== $ bun run typecheck =====
+$ tsc --noEmit
+===== exit 0 =====
+
+===== $ bun test --coverage --coverage-reporter=lcov =====
+[... the other test files' lines are omitted here; this change's files, any failure, and the totals follow ...]
+(fail) runAuthFlow > uses loginHint to prefill the consent account [0.52ms]
+(fail) runAuthFlow > recreates a pre-existing loose token file at 0600 [0.35ms]
+(fail) runAuthFlow > times out an abandoned consent and frees the port [0.35ms]
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.01ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.02ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [6.44ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.04ms]
+(pass) drive operations > cites the matching reference page on every operation [0.04ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) drive operations > marks exactly the read-only operations [0.02ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) drive operations > marks exactly the destructive operations
+(pass) drive operations > marks exactly the open-world operations
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.07ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB [0.01ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.06ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.07ms]
+(pass) assertWithinCap > ends with the alternative it is given, in place of a deferral [0.03ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.02ms]
+(pass) assertWithinCap > applies the limit it is given [0.03ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/drive/lib/download.test.ts:
+(pass) downloadSavePath > is the shared savePath, and says when it is written [0.34ms]
+(pass) settleDownload > reports an operation still in progress, requesting and writing nothing [0.67ms]
+(pass) settleDownload > reports a failed operation's error, requesting and writing nothing [0.42ms]
+(pass) settleDownload > fetches a finished download as the account and returns the receipt [4.99ms]
+(pass) settleDownload > records the type the answer declares without its parameters, or octet-stream [2.37ms]
+(pass) settleDownload > accepts a download URI at google.com or googleapis.com, or under them [1.42ms]
+(pass) settleDownload > sends the account's token to no URI that is not HTTPS at Google [0.65ms]
+(pass) settleDownload > fails on any answer but 200, discarding its body and writing nothing [0.59ms]
+(pass) settleDownload > names the operation when the content is interrupted, leaving the destination as it was [1.39ms]
+(pass) settleDownload > names the operation, and no URI, when the request fails before any answer [0.51ms]
+(pass) settleDownload > reports a write that fails in its own words, and closes the content [0.55ms]
+(pass) settleDownload > needs a client authorized for an account [0.24ms]
+
+src/drive/methods/download_file/handler.test.ts:
+(pass) download_file > starts a video download and reports the pending operation, writing nothing [0.65ms]
+(pass) download_file > starts a blob download by file ID alone, or with a revision [0.64ms]
+(pass) download_file > saves the content when the operation is already done, and returns the receipt [1.78ms]
+(pass) download_file > streams content past the inline cap to disk [10.19ms]
+(pass) download_file > reports an operation that failed, requesting no content and writing nothing [0.81ms]
+(pass) download_file > names the operation when the content is interrupted, and leaves savePath as it was [0.85ms]
+(pass) download_file > tells the caller of no download URI when the request for the content fails [1.01ms]
+(pass) download_file > starts no operation when Drive refuses the request [0.48ms]
+(pass) download_file > refuses a savePath that reaches the credentials, without calling Drive or writing [0.67ms]
+(pass) download_file > refuses a savePath outside GOOGLE_MCP_FILES_DIR, or a directory, without calling Drive [1.92ms]
+(pass) download_file > requires a file ID and an absolute savePath, and takes no unknown input [0.21ms]
+
+src/drive/methods/get_operation/handler.test.ts:
+(pass) get_operation > reports an operation still in progress, requesting no content and writing nothing [1.17ms]
+(pass) get_operation > follows an operation from pending to done, saving only the finished content [1.97ms]
+(pass) get_operation > reports an operation that failed, requesting no content and writing nothing [0.56ms]
+(pass) get_operation > saves again on a second read, after an interrupted one left savePath as it was [1.48ms]
+(pass) get_operation > tells the caller of no download URI when the request for the content fails [2.25ms]
+(pass) get_operation > passes on the refusal Drive gives for an operation it no longer serves [0.49ms]
+(pass) get_operation > refuses a savePath the guard does not permit, without calling Drive or writing [1.11ms]
+(pass) get_operation > requires an operation name and an absolute savePath, and takes no unknown input [0.13ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [11.26ms]
+(pass) download_file_content > returns distinct base64 content for the latest and selected versions of one blob [0.55ms]
+(pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.31ms]
+(pass) download_file_content > checks both the revision size before transfer and the received bytes [11.50ms]
+(pass) download_file_content > never substitutes the latest native export for a requested revision [0.21ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.15ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, naming download_file [0.05ms]
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.75ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.09ms]
+(pass) read_file_content > reads every page of threads only on request and links posts by ID [0.67ms]
+(pass) read_file_content > flags unsupported representations without fetching media or comments [0.07ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [11.41ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.16ms]
+
+(fail) runAuthFlow > uses loginHint to prefill the consent account [0.52ms]
+(fail) runAuthFlow > recreates a pre-existing loose token file at 0600 [0.35ms]
+(fail) runAuthFlow > times out an abandoned consent and frees the port [0.35ms]
+
+ 2538 pass
+ 3 fail
+ 29214 expect() calls
+Ran 2541 tests across 445 files. [5.06s]
+===== exit 1 =====
+
+===== $ bun run check:knip =====
+$ knip
+===== exit 0 =====
+
+===== $ bun test src/drive =====
+[... the other test files' lines are omitted here; this change's files, any failure, and the totals follow ...]
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.08ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [13.30ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) drive operations > cites the matching reference page on every operation [2.42ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.18ms]
+(pass) drive operations > marks exactly the read-only operations [0.10ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.49ms]
+
+src/drive/lib/download.test.ts:
+(pass) downloadSavePath > is the shared savePath, and says when it is written [0.55ms]
+(pass) settleDownload > reports an operation still in progress, requesting and writing nothing [0.72ms]
+(pass) settleDownload > reports a failed operation's error, requesting and writing nothing [0.43ms]
+(pass) settleDownload > fetches a finished download as the account and returns the receipt [4.46ms]
+(pass) settleDownload > records the type the answer declares without its parameters, or octet-stream [2.00ms]
+(pass) settleDownload > accepts a download URI at google.com or googleapis.com, or under them [1.06ms]
+(pass) settleDownload > sends the account's token to no URI that is not HTTPS at Google [0.38ms]
+(pass) settleDownload > fails on any answer but 200, discarding its body and writing nothing [0.36ms]
+(pass) settleDownload > names the operation when the content is interrupted, leaving the destination as it was [1.41ms]
+(pass) settleDownload > names the operation, and no URI, when the request fails before any answer [0.52ms]
+(pass) settleDownload > reports a write that fails in its own words, and closes the content [0.51ms]
+(pass) settleDownload > needs a client authorized for an account [0.20ms]
+
+src/drive/methods/download_file/handler.test.ts:
+(pass) download_file > starts a video download and reports the pending operation, writing nothing [0.80ms]
+(pass) download_file > starts a blob download by file ID alone, or with a revision [0.73ms]
+(pass) download_file > saves the content when the operation is already done, and returns the receipt [1.45ms]
+(pass) download_file > streams content past the inline cap to disk [15.25ms]
+(pass) download_file > reports an operation that failed, requesting no content and writing nothing [0.62ms]
+(pass) download_file > names the operation when the content is interrupted, and leaves savePath as it was [0.82ms]
+(pass) download_file > tells the caller of no download URI when the request for the content fails [1.17ms]
+(pass) download_file > starts no operation when Drive refuses the request [0.49ms]
+(pass) download_file > refuses a savePath that reaches the credentials, without calling Drive or writing [0.71ms]
+(pass) download_file > refuses a savePath outside GOOGLE_MCP_FILES_DIR, or a directory, without calling Drive [2.00ms]
+(pass) download_file > requires a file ID and an absolute savePath, and takes no unknown input [0.21ms]
+
+src/drive/methods/get_operation/handler.test.ts:
+(pass) get_operation > reports an operation still in progress, requesting no content and writing nothing [0.67ms]
+(pass) get_operation > follows an operation from pending to done, saving only the finished content [1.44ms]
+(pass) get_operation > reports an operation that failed, requesting no content and writing nothing [0.49ms]
+(pass) get_operation > saves again on a second read, after an interrupted one left savePath as it was [1.41ms]
+(pass) get_operation > tells the caller of no download URI when the request for the content fails [1.45ms]
+(pass) get_operation > passes on the refusal Drive gives for an operation it no longer serves [0.46ms]
+(pass) get_operation > refuses a savePath the guard does not permit, without calling Drive or writing [1.05ms]
+(pass) get_operation > requires an operation name and an absolute savePath, and takes no unknown input [0.15ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [14.53ms]
+(pass) download_file_content > returns distinct base64 content for the latest and selected versions of one blob [0.63ms]
+(pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.29ms]
+(pass) download_file_content > checks both the revision size before transfer and the received bytes [10.74ms]
+(pass) download_file_content > never substitutes the latest native export for a requested revision [0.25ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.15ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, naming download_file [0.07ms]
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.62ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.08ms]
+(pass) read_file_content > reads every page of threads only on request and links posts by ID [0.78ms]
+(pass) read_file_content > flags unsupported representations without fetching media or comments [0.08ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [14.57ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [4.15ms]
+
+
+ 290 pass
+ 0 fail
+ 1575 expect() calls
+Ran 290 tests across 68 files. [402.00ms]
+===== exit 0 =====
+
+===== $ bun test src/drive/lib/download.test.ts src/drive/methods/download_file src/drive/methods/get_operation src/drive/tools/read_file_content src/drive/tools/download_file_content src/drive/operations.test.ts src/lib/limits.test.ts =====
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.05ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.09ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [16.45ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.18ms]
+(pass) drive operations > cites the matching reference page on every operation [0.09ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) drive operations > marks exactly the read-only operations [0.08ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.08ms]
+(pass) drive operations > marks exactly the destructive operations [0.03ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.32ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB [0.03ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.33ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.09ms]
+(pass) assertWithinCap > ends with the alternative it is given, in place of a deferral [0.05ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.05ms]
+(pass) assertWithinCap > applies the limit it is given [0.04ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check [0.01ms]
+
+src/drive/lib/download.test.ts:
+(pass) downloadSavePath > is the shared savePath, and says when it is written [0.85ms]
+(pass) settleDownload > reports an operation still in progress, requesting and writing nothing [1.47ms]
+(pass) settleDownload > reports a failed operation's error, requesting and writing nothing [0.61ms]
+(pass) settleDownload > fetches a finished download as the account and returns the receipt [5.72ms]
+(pass) settleDownload > records the type the answer declares without its parameters, or octet-stream [2.03ms]
+(pass) settleDownload > accepts a download URI at google.com or googleapis.com, or under them [1.11ms]
+(pass) settleDownload > sends the account's token to no URI that is not HTTPS at Google [0.34ms]
+(pass) settleDownload > fails on any answer but 200, discarding its body and writing nothing [0.34ms]
+(pass) settleDownload > names the operation when the content is interrupted, leaving the destination as it was [1.40ms]
+(pass) settleDownload > names the operation, and no URI, when the request fails before any answer [0.47ms]
+(pass) settleDownload > reports a write that fails in its own words, and closes the content [0.50ms]
+(pass) settleDownload > needs a client authorized for an account [0.20ms]
+
+src/drive/methods/download_file/handler.test.ts:
+(pass) download_file > starts a video download and reports the pending operation, writing nothing [1.81ms]
+(pass) download_file > starts a blob download by file ID alone, or with a revision [0.99ms]
+(pass) download_file > saves the content when the operation is already done, and returns the receipt [1.50ms]
+(pass) download_file > streams content past the inline cap to disk [10.49ms]
+(pass) download_file > reports an operation that failed, requesting no content and writing nothing [0.62ms]
+(pass) download_file > names the operation when the content is interrupted, and leaves savePath as it was [0.84ms]
+(pass) download_file > tells the caller of no download URI when the request for the content fails [1.20ms]
+(pass) download_file > starts no operation when Drive refuses the request [0.53ms]
+(pass) download_file > refuses a savePath that reaches the credentials, without calling Drive or writing [0.77ms]
+(pass) download_file > refuses a savePath outside GOOGLE_MCP_FILES_DIR, or a directory, without calling Drive [2.08ms]
+(pass) download_file > requires a file ID and an absolute savePath, and takes no unknown input [0.23ms]
+
+src/drive/methods/get_operation/handler.test.ts:
+(pass) get_operation > reports an operation still in progress, requesting no content and writing nothing [0.65ms]
+(pass) get_operation > follows an operation from pending to done, saving only the finished content [1.45ms]
+(pass) get_operation > reports an operation that failed, requesting no content and writing nothing [0.49ms]
+(pass) get_operation > saves again on a second read, after an interrupted one left savePath as it was [1.33ms]
+(pass) get_operation > tells the caller of no download URI when the request for the content fails [1.46ms]
+(pass) get_operation > passes on the refusal Drive gives for an operation it no longer serves [0.45ms]
+(pass) get_operation > refuses a savePath the guard does not permit, without calling Drive or writing [1.15ms]
+(pass) get_operation > requires an operation name and an absolute savePath, and takes no unknown input [0.18ms]
+
+src/drive/tools/download_file_content/handler.test.ts:
+(pass) download_file_content > refuses an oversized body even when the metadata carries no size [13.76ms]
+(pass) download_file_content > returns distinct base64 content for the latest and selected versions of one blob [0.63ms]
+(pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.26ms]
+(pass) download_file_content > checks both the revision size before transfer and the received bytes [11.51ms]
+(pass) download_file_content > never substitutes the latest native export for a requested revision [0.23ms]
+(pass) download_file_content > exports a native file to the requested format, defaulting to text [0.13ms]
+(pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, naming download_file [0.05ms]
+
+src/drive/tools/read_file_content/handler.test.ts:
+(pass) read_file_content > exports Google-native files to their text representation [0.85ms]
+(pass) read_file_content > downloads text-like blobs as UTF-8 [0.10ms]
+(pass) read_file_content > reads every page of threads only on request and links posts by ID [1.11ms]
+(pass) read_file_content > flags unsupported representations without fetching media or comments [0.08ms]
+(pass) read_file_content > refuses an oversized body even when the metadata carries no size [12.16ms]
+(pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.32ms]
+
+ 63 pass
+ 0 fail
+ 880 expect() calls
+Ran 63 tests across 7 files. [206.00ms]
+===== exit 0 =====
+
+===== $ bun run capabilities =====
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (55 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (82 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+===== exit 0 =====
+
+tracked changes after (a nonzero count would mean lint, build, or capabilities rewrote a tracked file): 0
+untracked, not ignored, after: 0
+
+===== Focused checks, same checkout, same run =====
+
+## Coverage of the new and changed source files, from coverage/lcov.info written by the test step above
+src/drive/lib/download.ts: lines 67/67, functions 10/10
+src/drive/methods/download_file/handler.ts: lines 11/11, functions 1/1
+src/drive/methods/download_file/index.ts: lines 16/16, functions 0/0
+src/drive/methods/download_file/schema.ts: lines 22/22, functions 0/0
+src/drive/methods/get_operation/handler.ts: lines 8/8, functions 1/1
+src/drive/methods/get_operation/index.ts: lines 16/16, functions 0/0
+src/drive/methods/get_operation/schema.ts: lines 13/13, functions 0/0
+src/drive/entities/DownloadOperation.ts: lines 32/32, functions 0/0
+src/lib/limits.ts: lines 15/15, functions 2/2
+src/drive/lib/content.ts: lines 22/22, functions 4/4
+src/drive/tools/read_file_content/handler.ts: lines 84/84, functions 5/5
+src/drive/tools/download_file_content/handler.ts: lines 56/56, functions 1/1
+src/drive/methods/registry.ts: lines 86/86, functions 0/0
+src/drive/instructions.ts: lines 9/9, functions 0/0
+
+## What the branch changes against main (git diff --stat origin/main...HEAD; merge base 0de7724514a70c3627aeb39ecf4d85e73c277f16)
+ ADOPTING.md                                        |   4 +-
+ README.md                                          |  10 +-
+ src/auth/README.md                                 |  12 +-
+ src/auth/files.ts                                  |   2 +-
+ src/drive/CAPABILITIES.md                          |   4 +-
+ src/drive/COVERAGE.md                              |  82 +++++-
+ src/drive/README.md                                |  63 +++-
+ src/drive/entities/DownloadOperation.ts            |  51 ++++
+ src/drive/instructions.ts                          |   7 +-
+ src/drive/lib/content.ts                           |   5 +-
+ src/drive/lib/download.test.ts                     | 325 +++++++++++++++++++++
+ src/drive/lib/download.ts                          | 146 +++++++++
+ src/drive/methods/download_file/handler.test.ts    | 321 ++++++++++++++++++++
+ src/drive/methods/download_file/handler.ts         |  21 ++
+ src/drive/methods/download_file/index.ts           |  32 ++
+ src/drive/methods/download_file/schema.ts          |  30 ++
+ src/drive/methods/get_operation/handler.test.ts    | 278 ++++++++++++++++++
+ src/drive/methods/get_operation/handler.ts         |  16 +
+ src/drive/methods/get_operation/index.ts           |  31 ++
+ src/drive/methods/get_operation/schema.ts          |  14 +
+ src/drive/methods/registry.ts                      |   5 +
+ src/drive/operations.test.ts                       |   4 +-
+ .../tools/download_file_content/handler.test.ts    |  19 +-
+ src/drive/tools/download_file_content/handler.ts   |   6 +-
+ src/drive/tools/read_file_content/handler.test.ts  |  11 +-
+ src/drive/tools/read_file_content/handler.ts       |   6 +-
+ src/lib/limits.test.ts                             |  13 +
+ src/lib/limits.ts                                  |  14 +-
+ 28 files changed, 1481 insertions(+), 51 deletions(-)
+
+## Surfaces the issue says to preserve: files changed against main
+src/drive/tools/upload_file_revision                     0 changed files
+src/drive/methods/export_file                            0 changed files
+src/drive/lib/save.ts                                    0 changed files
+src/drive/lib/save.test.ts                               0 changed files
+src/drive/lib/upload.ts                                  0 changed files
+src/drive/tools/read_file_content/schema.ts              0 changed files
+src/drive/tools/read_file_content/index.ts               0 changed files
+src/drive/tools/download_file_content/schema.ts          0 changed files
+src/drive/tools/download_file_content/index.ts           0 changed files
+src/drive/tools/registry.ts                              0 changed files
+src/auth/files.ts                                        1 changed files
+src/lib/server.ts                                        0 changed files
+src/lib/operation.ts                                     0 changed files
+src/gmail                                                0 changed files
+src/calendar                                             0 changed files
+src/sheets                                               0 changed files
+src/docs                                                 0 changed files
+src/host                                                 0 changed files
+src/suite                                                0 changed files
+package.json                                             0 changed files
+bun.lock                                                 0 changed files
+.github                                                  0 changed files
+
+## The one change under src/auth/files.ts (a comment)
+diff --git a/src/auth/files.ts b/src/auth/files.ts
+index b88a776..52c4e1e 100644
+--- a/src/auth/files.ts
++++ b/src/auth/files.ts
+@@ -9,7 +9,7 @@ import { type Config, loadConfig } from './config.js';
+  * `path` of `insert_message` and `import_message`,
+  * `download_attachment`'s `savePath`, the `path` Drive's
+  * `create_file_from_path` uploads, and the `savePath` of Drive's
+- * `export_file`. Two rules:
++ * `export_file`, `download_file`, and `get_operation`. Two rules:
+  *
+  * - The suite's credentials are never a target. The config directory (every
+  *   token, the roster, the lock, `host.env`), the client secret, and the
+
+## The inline cap: the constant at the head, and the lines of the branch's diff that define or change a cap constant
+11:export const MAX_DOWNLOAD_BYTES = 25 * MIB;
+changed lines naming MAX_DOWNLOAD_BYTES or MIB in src/lib/limits.ts: 0
+assertWithinCap calls in the two inline tools at the head: read_file_content 2, download_file_content 2; at main: read_file_content 2, download_file_content 2
+
+## Em dashes in the lines the branch adds: 0
+
+## overall: A STEP FAILED

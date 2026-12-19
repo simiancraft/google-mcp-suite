@@ -1,0 +1,51 @@
+# Download URI hosts, live, 2026-12-19T20:38:13.551Z
+code under test: 4eb60fad349c6704f05d0b3a2757a628c53c423d (its dist/auth client; node v22.22.1)
+account: the dedicated agent test account; every fixture is made and removed here
+printed: hosts, status codes, and content types only; no URI path, query, or token
+
+fixtures: a blob 1s2kGCZjLonIeKVYtM2kuHyJ8jlOPWYj2 (application/octet-stream); a Google Doc 1XBrn90gW05hhbuskEfqd0sigxqoF1K5XVCR9aDX2Ubc (application/vnd.google-apps.document); a Google Sheet 1l57wYnS2ceXavA1M7VnwYziVIOdx0YepkyUQhPjv3wM (application/vnd.google-apps.spreadsheet); a Google Vids file 1KWHEFe5ckW8VBWiFuzzGE063dNlZgrm7kUOB7_z3pTU (application/vnd.google-apps.vid)
+
+## a blob
+files.download: done true; keys done, metadata, name, response; response keys @type, downloadUri, partialDownloadAllowed
+  PASS  the operation finished with a download URI and no error
+download URI: https://www.googleapis.com/...   (partialDownloadAllowed true)
+  PASS  it is HTTPS at a host the handler accepts (google.com or googleapis.com, or a host under them), with no port and no userinfo  (www.googleapis.com)
+hop 1: GET https://www.googleapis.com/... with the token -> 200, content-type application/octet-stream
+  PASS  the last hop answers 200  (200)
+
+## a Google Doc
+files.download: done true; keys done, metadata, name, response; response keys @type, downloadUri, partialDownloadAllowed
+  PASS  the operation finished with a download URI and no error
+download URI: https://docs.google.com/...   (partialDownloadAllowed false)
+  PASS  it is HTTPS at a host the handler accepts (google.com or googleapis.com, or a host under them), with no port and no userinfo  (docs.google.com)
+hop 1: GET https://docs.google.com/... with the token -> 307, Location at doc-00-5o-docstext.googleusercontent.com
+hop 2: GET https://doc-00-5o-docstext.googleusercontent.com/... without the token -> 200, content-type application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  PASS  the last hop answers 200  (200)
+
+## a Google Sheet
+files.download: done true; keys done, metadata, name, response; response keys @type, downloadUri, partialDownloadAllowed
+  PASS  the operation finished with a download URI and no error
+download URI: https://docs.google.com/...   (partialDownloadAllowed false)
+  PASS  it is HTTPS at a host the handler accepts (google.com or googleapis.com, or a host under them), with no port and no userinfo  (docs.google.com)
+hop 1: GET https://docs.google.com/... with the token -> 307, Location at doc-0s-c8-sheets.googleusercontent.com
+hop 2: GET https://doc-0s-c8-sheets.googleusercontent.com/... without the token -> 200, content-type application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+  PASS  the last hop answers 200  (200)
+
+## a Google Vids file
+files.download: done false; keys metadata, name, response; response keys @type, partialDownloadAllowed
+operations.get 1 (after 10 s): done true; keys done, metadata, name, response
+  PASS  the operation finished with a download URI and no error
+download URI: https://docs.usercontent.google.com/...   (partialDownloadAllowed false)
+  PASS  it is HTTPS at a host the handler accepts (google.com or googleapis.com, or a host under them), with no port and no userinfo  (docs.usercontent.google.com)
+hop 1: GET https://docs.usercontent.google.com/... with the token -> 302, Location at docs.usercontent.google.com
+hop 2: GET https://docs.usercontent.google.com/... with the token -> 200, content-type video/mp4
+  PASS  the last hop answers 200  (200)
+
+## Cleanup
+  PASS  1s2kGCZjLonIeKVYtM2kuHyJ8jlOPWYj2 is deleted and reads back as not found
+  PASS  1XBrn90gW05hhbuskEfqd0sigxqoF1K5XVCR9aDX2Ubc is deleted and reads back as not found
+  PASS  1l57wYnS2ceXavA1M7VnwYziVIOdx0YepkyUQhPjv3wM is deleted and reads back as not found
+  PASS  1KWHEFe5ckW8VBWiFuzzGE063dNlZgrm7kUOB7_z3pTU is deleted and reads back as not found
+  PASS  no file titled issue-424 remains, in or out of the trash
+
+## verdict PASS: 17 checks

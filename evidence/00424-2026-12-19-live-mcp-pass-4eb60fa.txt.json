@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "4eb60fad349c6704f05d0b3a2757a628c53c423d",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-live-mcp-pass.mjs <checkout> <work directory>, against the dedicated test account over stdio MCP; the driver is already in this locker, unchanged. One run; it made six Drive fixtures and permanently deleted them",
+  "content_hash": "sha256:d246e2bb673efa35d28030a414186ffa18c1b9886ead3614ab805b790698a62b"
+}
