@@ -1,3 +1,9 @@
+## [1.95.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.94.0...v1.95.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add resumable event reads via events.list ([ba008c9](https://github.com/simiancraft/google-mcp-suite/commit/ba008c9426545f4e8642bdf053befa51af2d8075))
+
 ## [1.94.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.93.0...v1.94.0) (2026-12-19)
 
 ### Features
