@@ -1,0 +1,203 @@
+# saveContent and export_file when the source stream fails before it is piped
+node: v22.22.1   date: 2026-12-19T13:30:12.998Z
+each case below is one Node process; "exit" is that process's exit status
+
+## dist/ built from 685d17a046be0de0c3a44f97f210a4f5d6a1ac0c
+
+### 1. next tick, parent directories missing (the review reproduction)
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: []
+.part files left: 0
+
+### 2. next tick, a file already at the destination
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 3. destroyed in the same tick the writer takes the stream
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 4. after one chunk was queued, before anything was piped
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 5. through the built export_file handler: the body fails on the tick after files.export answers
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["made-for-it/"]
+.part files left: 0
+
+### 6. a new PassThrough fed by another stream through pipe(), failed on the next tick (the construction the live pass uses)
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["not-there-yet/"]
+.part files left: 0
+
+### 7. the directory cannot be made, and the source fails while that is found out
+exit: 1
+the process ended without settling the call; stderr:
+  | node:events:497
+  |       throw er; // Unhandled 'error' event
+  |       ^
+  | Error: socket hang up
+  |     at drop (file:///tmp/proof-423-3YECRV/early-failure-probe.mjs:21:34)
+the case's directory afterwards: ["file"]
+.part files left: 0
+
+### 8. control: the source fails after the pipeline has started (midstream)
+exit: 0
+destination: <scratch>/685d17a/case-8/out.txt
+rejected: Saving to <scratch>/685d17a/case-8/out.txt failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the destination holds: "old"
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 9. control: nothing fails
+exit: 0
+destination: <scratch>/685d17a/case-9/new/out.txt
+resolved: {"path":"<scratch>/685d17a/case-9/new/out.txt","mimeType":"text/plain","size":5}
+the destination holds: "hello"
+the case's directory afterwards: ["new/","new/out.txt"]
+.part files left: 0
+
+## dist/ built from 6cf265ab16906fcec43d1add39542b7e9e882570
+
+### 1. next tick, parent directories missing (the review reproduction)
+exit: 0
+destination: <scratch>/6cf265a/case-1/not/there/yet/out.pdf
+rejected: Saving to <scratch>/6cf265a/case-1/not/there/yet/out.pdf failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the source stream is destroyed: true
+the case's directory afterwards: ["not/","not/there/","not/there/yet/"]
+.part files left: 0
+
+### 2. next tick, a file already at the destination
+exit: 0
+destination: <scratch>/6cf265a/case-2/out.txt
+rejected: Saving to <scratch>/6cf265a/case-2/out.txt failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the destination holds: "old"
+the source stream is destroyed: true
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 3. destroyed in the same tick the writer takes the stream
+exit: 0
+destination: <scratch>/6cf265a/case-3/out.txt
+rejected: Saving to <scratch>/6cf265a/case-3/out.txt failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the destination holds: "old"
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 4. after one chunk was queued, before anything was piped
+exit: 0
+destination: <scratch>/6cf265a/case-4/out.txt
+rejected: Saving to <scratch>/6cf265a/case-4/out.txt failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the destination holds: "old"
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 5. through the built export_file handler: the body fails on the tick after files.export answers
+exit: 0
+destination: <scratch>/6cf265a/case-5/made-for-it/out.pdf
+rejected: Saving to <scratch>/6cf265a/case-5/made-for-it/out.pdf failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+calls the handler made to Drive: [[{"fileId":"stub-file","mimeType":"application/pdf"},{"responseType":"stream"}]]
+the case's directory afterwards: ["made-for-it/"]
+.part files left: 0
+
+### 6. a new PassThrough fed by another stream through pipe(), failed on the next tick (the construction the live pass uses)
+exit: 0
+destination: <scratch>/6cf265a/case-6/not-there-yet/out.csv
+rejected: Saving to <scratch>/6cf265a/case-6/not-there-yet/out.csv failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+'error' listeners on the stream when the writer took it: 1 (the one pipe() installs, which raises the error again when no other listener exists)
+the case's directory afterwards: ["not-there-yet/"]
+.part files left: 0
+
+### 7. the directory cannot be made, and the source fails while that is found out
+exit: 0
+destination: <scratch>/6cf265a/case-7/file/out.txt
+rejected: Saving to <scratch>/6cf265a/case-7/file/out.txt failed, and that path is as it was: EEXIST: file already exists, mkdir '<scratch>/6cf265a/case-7/file'
+  cause: EEXIST: file already exists, mkdir '<scratch>/6cf265a/case-7/file' (EEXIST)
+the source stream is destroyed: true
+the case's directory afterwards: ["file"]
+.part files left: 0
+
+### 8. control: the source fails after the pipeline has started (midstream)
+exit: 0
+destination: <scratch>/6cf265a/case-8/out.txt
+rejected: Saving to <scratch>/6cf265a/case-8/out.txt failed, and that path is as it was: socket hang up
+  cause: socket hang up (ECONNRESET)
+the destination holds: "old"
+the case's directory afterwards: ["out.txt"]
+.part files left: 0
+
+### 9. control: nothing fails
+exit: 0
+destination: <scratch>/6cf265a/case-9/new/out.txt
+resolved: {"path":"<scratch>/6cf265a/case-9/new/out.txt","mimeType":"text/plain","size":5}
+the destination holds: "hello"
+the case's directory afterwards: ["new/","new/out.txt"]
+.part files left: 0
+
+## Summary
+built from  case  exit  outcome
+685d17a     1     1     process ended: Unhandled 'error' event   next tick, parent directories missing (the review reproduction)
+685d17a     2     1     process ended: Unhandled 'error' event   next tick, a file already at the destination
+685d17a     3     1     process ended: Unhandled 'error' event   destroyed in the same tick the writer takes the stream
+685d17a     4     1     process ended: Unhandled 'error' event   after one chunk was queued, before anything was piped
+685d17a     5     1     process ended: Unhandled 'error' event   through the built export_file handler: the body fails on the tick after files.export answers
+685d17a     6     1     process ended: Unhandled 'error' event   a new PassThrough fed by another stream through pipe(), failed on the next tick (the construction the live pass uses)
+685d17a     7     1     process ended: Unhandled 'error' event   the directory cannot be made, and the source fails while that is found out
+685d17a     8     0     rejected                                 control: the source fails after the pipeline has started (midstream)
+685d17a     9     0     resolved                                 control: nothing fails
+6cf265a     1     0     rejected                                 next tick, parent directories missing (the review reproduction)
+6cf265a     2     0     rejected                                 next tick, a file already at the destination
+6cf265a     3     0     rejected                                 destroyed in the same tick the writer takes the stream
+6cf265a     4     0     rejected                                 after one chunk was queued, before anything was piped
+6cf265a     5     0     rejected                                 through the built export_file handler: the body fails on the tick after files.export answers
+6cf265a     6     0     rejected                                 a new PassThrough fed by another stream through pipe(), failed on the next tick (the construction the live pass uses)
+6cf265a     7     0     rejected                                 the directory cannot be made, and the source fails while that is found out
+6cf265a     8     0     rejected                                 control: the source fails after the pipeline has started (midstream)
+6cf265a     9     0     resolved                                 control: nothing fails

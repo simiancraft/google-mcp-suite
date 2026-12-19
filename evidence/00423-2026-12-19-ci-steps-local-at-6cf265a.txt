@@ -1,0 +1,243 @@
+# The CI check job's steps, run in the pipeline's own form on a clean checkout of the head
+head: 6cf265ab16906fcec43d1add39542b7e9e882570
+bun: 1.4.4 (CI pins 1.4.5)   node: v22.22.1
+date: 2026-12-19T13:27:08Z
+tracked changes before: 0
+
+===== $ bun install --frozen-lockfile =====
+bun install v1.4.4 (38afee6c8)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+===== exit 0 =====
+
+===== $ bun run lint =====
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1858 files in 162ms. No fixes applied.
+Found 2 infos.
+===== exit 0 =====
+
+===== $ bun run build =====
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+===== exit 0 =====
+
+===== $ bun run typecheck =====
+$ tsc --noEmit
+===== exit 0 =====
+
+===== $ bun test --coverage --coverage-reporter=lcov =====
+[... the other test files' lines are omitted here; this change's files and the totals follow ...]
+src/drive/lib/save.test.ts:
+(pass) savePath > accepts an absolute path [0.29ms]
+(pass) savePath > rejects a relative or empty path [0.20ms]
+(pass) saveDestination > returns the path with symlinks resolved, for a file that does not exist yet [1.59ms]
+(pass) saveDestination > returns an existing file, which the content will replace [0.60ms]
+(pass) saveDestination > refuses the suite's credentials, by name or through a symlink [0.77ms]
+(pass) saveDestination > refuses a path outside GOOGLE_MCP_FILES_DIR, however it leaves [1.67ms]
+(pass) saveDestination > refuses a directory, GOOGLE_MCP_FILES_DIR itself included [0.80ms]
+(pass) saveContent > writes every chunk, creates parent directories, and returns the receipt [2.80ms]
+(pass) saveContent > saves bytes that are not text exactly [1.86ms]
+(pass) saveContent > saves empty content as an empty file [0.41ms]
+(pass) saveContent > replaces a file already at the destination [0.45ms]
+(pass) saveContent > leaves nothing at the destination when the stream is interrupted [0.91ms]
+(pass) saveContent > keeps the file already at the destination when the stream is interrupted [0.51ms]
+(pass) saveContent > replaces a symlink placed at the destination after the check, without writing through it [0.78ms]
+(pass) saveContent > removes the new file when it cannot be renamed over the destination [0.50ms]
+(pass) saveContent > rejects, without an unheard error, when the stream fails while the directory is made [0.48ms]
+(pass) saveContent > closes the stream when the parent directory cannot be created [0.29ms]
+
+src/drive/methods/export_file/handler.test.ts:
+(pass) export_file > requests the export as a stream and saves it, returning the receipt [1.94ms]
+(pass) export_file > requests the format the caller names [0.78ms]
+(pass) export_file > returns the resolved path, not the one it was given [0.82ms]
+(pass) export_file > leaves nothing at savePath when the export is interrupted [0.87ms]
+(pass) export_file > writes nothing when Drive refuses the export, as it does past Drive's 10 MB limit [0.50ms]
+(pass) export_file > refuses a savePath that reaches the credentials, without calling Drive or writing [1.01ms]
+(pass) export_file > refuses a savePath that escapes GOOGLE_MCP_FILES_DIR, without calling Drive or writing [1.77ms]
+(pass) export_file > requires an absolute savePath, and every input [0.45ms]
+
+
+ 2273 pass
+ 0 fail
+ 27585 expect() calls
+Ran 2273 tests across 438 files. [4.76s]
+===== exit 0 =====
+
+===== $ bun run check:knip =====
+$ knip
+===== exit 0 =====
+
+===== $ bun test src/drive =====
+[... the other test files' lines are omitted here; this change's files and the totals follow ...]
+src/drive/lib/save.test.ts:
+(pass) savePath > accepts an absolute path [0.45ms]
+(pass) savePath > rejects a relative or empty path [0.28ms]
+(pass) saveDestination > returns the path with symlinks resolved, for a file that does not exist yet [1.61ms]
+(pass) saveDestination > returns an existing file, which the content will replace [0.55ms]
+(pass) saveDestination > refuses the suite's credentials, by name or through a symlink [0.79ms]
+(pass) saveDestination > refuses a path outside GOOGLE_MCP_FILES_DIR, however it leaves [1.74ms]
+(pass) saveDestination > refuses a directory, GOOGLE_MCP_FILES_DIR itself included [0.78ms]
+(pass) saveContent > writes every chunk, creates parent directories, and returns the receipt [3.34ms]
+(pass) saveContent > saves bytes that are not text exactly [1.62ms]
+(pass) saveContent > saves empty content as an empty file [0.48ms]
+(pass) saveContent > replaces a file already at the destination [0.52ms]
+(pass) saveContent > leaves nothing at the destination when the stream is interrupted [0.93ms]
+(pass) saveContent > keeps the file already at the destination when the stream is interrupted [0.56ms]
+(pass) saveContent > replaces a symlink placed at the destination after the check, without writing through it [1.00ms]
+(pass) saveContent > removes the new file when it cannot be renamed over the destination [0.50ms]
+(pass) saveContent > rejects, without an unheard error, when the stream fails while the directory is made [0.44ms]
+(pass) saveContent > closes the stream when the parent directory cannot be created [0.29ms]
+
+src/drive/methods/export_file/handler.test.ts:
+(pass) export_file > requests the export as a stream and saves it, returning the receipt [1.23ms]
+(pass) export_file > requests the format the caller names [0.73ms]
+(pass) export_file > returns the resolved path, not the one it was given [0.82ms]
+(pass) export_file > leaves nothing at savePath when the export is interrupted [0.80ms]
+(pass) export_file > writes nothing when Drive refuses the export, as it does past Drive's 10 MB limit [0.47ms]
+(pass) export_file > refuses a savePath that reaches the credentials, without calling Drive or writing [0.99ms]
+(pass) export_file > refuses a savePath that escapes GOOGLE_MCP_FILES_DIR, without calling Drive or writing [1.77ms]
+(pass) export_file > requires an absolute savePath, and every input [0.35ms]
+
+
+ 259 pass
+ 0 fail
+ 1347 expect() calls
+Ran 259 tests across 65 files. [342.00ms]
+===== exit 0 =====
+
+===== $ bun test src/drive/lib/save.test.ts =====
+bun test v1.4.4 (38afee6c8)
+
+src/drive/lib/save.test.ts:
+(pass) savePath > accepts an absolute path [0.58ms]
+(pass) savePath > rejects a relative or empty path [0.26ms]
+(pass) saveDestination > returns the path with symlinks resolved, for a file that does not exist yet [2.32ms]
+(pass) saveDestination > returns an existing file, which the content will replace [0.55ms]
+(pass) saveDestination > refuses the suite's credentials, by name or through a symlink [0.84ms]
+(pass) saveDestination > refuses a path outside GOOGLE_MCP_FILES_DIR, however it leaves [1.70ms]
+(pass) saveDestination > refuses a directory, GOOGLE_MCP_FILES_DIR itself included [0.77ms]
+(pass) saveContent > writes every chunk, creates parent directories, and returns the receipt [4.52ms]
+(pass) saveContent > saves bytes that are not text exactly [1.68ms]
+(pass) saveContent > saves empty content as an empty file [0.53ms]
+(pass) saveContent > replaces a file already at the destination [0.51ms]
+(pass) saveContent > leaves nothing at the destination when the stream is interrupted [0.93ms]
+(pass) saveContent > keeps the file already at the destination when the stream is interrupted [0.53ms]
+(pass) saveContent > replaces a symlink placed at the destination after the check, without writing through it [0.82ms]
+(pass) saveContent > removes the new file when it cannot be renamed over the destination [0.48ms]
+(pass) saveContent > rejects, without an unheard error, when the stream fails while the directory is made [0.44ms]
+(pass) saveContent > closes the stream when the parent directory cannot be created [0.27ms]
+
+ 17 pass
+ 0 fail
+ 48 expect() calls
+Ran 17 tests across 1 file. [42.00ms]
+===== exit 0 =====
+
+===== $ bun run capabilities =====
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (9 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+===== exit 0 =====
+
+tracked changes after: 0
+untracked, not ignored, after: 0
+
+===== Focused checks, same checkout, same run =====
+
+## Coverage of the five new source files, from coverage/lcov.info written by the test step above
+src/drive/lib/save.ts: lines 45/45, functions 5/5
+src/drive/methods/export_file/handler.ts: lines 10/10, functions 1/1
+src/drive/methods/export_file/index.ts: lines 16/16, functions 0/0
+src/drive/methods/export_file/schema.ts: lines 15/15, functions 0/0
+src/drive/entities/SavedFile.ts: lines 6/6, functions 0/0
+
+## What this head adds on top of 685d17a (git diff --stat 685d17a HEAD)
+ src/drive/lib/save.test.ts | 21 ++++++++++++++++++++-
+ src/drive/lib/save.ts      |  9 +++++++++
+ 2 files changed, 29 insertions(+), 1 deletion(-)
+
+## What the branch changes against main (git diff --stat origin/main...HEAD; merge base b253efa9c766bd6f4cecaff2f6d4677e8b666ee9)
+ ADOPTING.md                                   |   4 +-
+ README.md                                     |  10 +-
+ src/auth/README.md                            |   7 +-
+ src/auth/files.ts                             |   5 +-
+ src/drive/CAPABILITIES.md                     |   3 +-
+ src/drive/COVERAGE.md                         |  43 ++++-
+ src/drive/README.md                           |  50 +++++-
+ src/drive/entities/SavedFile.ts               |  17 ++
+ src/drive/instructions.ts                     |   4 +
+ src/drive/lib/save.test.ts                    | 232 ++++++++++++++++++++++++++
+ src/drive/lib/save.ts                         |  92 ++++++++++
+ src/drive/methods/export_file/handler.test.ts | 194 +++++++++++++++++++++
+ src/drive/methods/export_file/handler.ts      |  20 +++
+ src/drive/methods/export_file/index.ts        |  28 ++++
+ src/drive/methods/export_file/schema.ts       |  18 ++
+ src/drive/methods/registry.ts                 |   2 +
+ src/drive/operations.test.ts                  |   3 +-
+ 17 files changed, 706 insertions(+), 26 deletions(-)
+
+## Surfaces the issue says to leave alone: files changed against main
+src/drive/tools              0 changed files
+src/drive/lib/content.ts     0 changed files
+src/drive/lib/upload.ts      0 changed files
+src/lib                      0 changed files
+src/gmail                    0 changed files
+src/host                     0 changed files
+src/suite                    0 changed files
+package.json                 0 changed files
+bun.lock                     0 changed files
+.github                      0 changed files
+
+## overall: every step exited 0

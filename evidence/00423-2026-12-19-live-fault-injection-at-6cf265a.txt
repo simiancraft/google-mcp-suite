@@ -1,0 +1,90 @@
+# export_file fault injection, 2026-12-19T13:29:14.853Z
+code under test: 6cf265ab16906fcec43d1add39542b7e9e882570 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+
+## Antecedents
+folder 1egN3e8V3w4p233aXPTJGKLc-L5LtuCE6
+sheet 1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY (application/vnd.google-apps.spreadsheet), from 80000 rows, 8400000 bytes of CSV
+its text/csv export is expected to be the same rows with CRLF line endings and no final line ending: 8479998 bytes, md5 a95d3dbe655e5f43b89fa75a0bcabfc0
+
+## 1. Nothing injected: watch the bytes arrive and the file appear
+  handler -> Drive: files.export {"fileId":"1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  receipt: {"path":"/tmp/proof-423-3YECRV/fault-work/one/export.csv","mimeType":"text/csv","size":8479998}
+  the body arrived in 2633 chunks, the largest 16384 bytes
+  during the transfer the directory held: .google-mcp-05da5a11-2f0d-4826-92cd-0f858b6c72e5.part
+  samples: 50216 on disk when 52825 had arrived; 98988 on disk when 101592 had arrived; 158252 on disk when 160851 had arrived; 230716 on disk when 233248 had arrived
+  PASS  the body arrived in many chunks, none close to the whole  (2633 chunks, largest 16384)
+  PASS  the bytes went to one file named .google-mcp-<uuid>.part beside the destination
+  PASS  savePath did not exist while the transfer ran
+  PASS  afterwards the directory holds only export.csv
+  PASS  receipt.size equals the file size on disk  (8479998 vs 8479998)
+  PASS  the saved bytes are the expected export, byte for byte  (md5 a95d3dbe655e5f43b89fa75a0bcabfc0 vs a95d3dbe655e5f43b89fa75a0bcabfc0)
+
+## 2. [injected] the connection drops after 3 MiB; nothing was at savePath
+  handler -> Drive: files.export {"fileId":"1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  [injected] the stream failed with "socket hang up" once 3145728 bytes of Drive's body had gone by
+  handler threw: Saving to /tmp/proof-423-3YECRV/fault-work/two/not-there-yet/export.csv failed, and that path is as it was: socket hang up
+  PASS  the call threw; no receipt was returned
+  PASS  the error names the path and says it is as it was
+  PASS  nothing is at savePath
+  PASS  no .part file remains  ([])
+  observed: the parent directory the transfer created (two/not-there-yet) is still there, empty: true
+
+## 3. [injected] the connection drops after 3 MiB; a file was already at savePath
+  handler -> Drive: files.export {"fileId":"1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  [injected] the stream failed once 3145728 bytes had gone by
+  handler threw: Saving to /tmp/proof-423-3YECRV/fault-work/three/export.csv failed, and that path is as it was: socket hang up
+  PASS  the call threw
+  PASS  the file at savePath is byte for byte what it was
+  PASS  the directory holds only that file  (["export.csv"])
+
+## 4. The local write fails: the destination directory is read-only (nothing injected into the stream)
+  handler -> Drive: files.export {"fileId":"1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY","mimeType":"text/csv"} {"responseType":"stream"}
+  Drive -> handler: 200, content-type text/csv, content-length (none; chunked)
+  handler threw after 1070 ms: Saving to /tmp/proof-423-3YECRV/fault-work/four/export.csv failed, and that path is as it was: EACCES: permission denied, open '/tmp/proof-423-3YECRV/fault-work/four/.google-mcp-929890fa-af2f-4b4b-afcc-ffc62faaba1f.part'
+  PASS  the call threw, naming the path
+  PASS  the file at savePath is byte for byte what it was
+  PASS  the directory holds only that file
+
+## 5. [injected] the server process is killed (SIGKILL) partway through a slowed transfer
+  [injected] SIGKILL when the .part file held 262144 bytes; the process ended with {"code":null,"signal":"SIGKILL"}
+  the directory afterwards: [".google-mcp-4e20d7d0-237a-4f21-b5b0-af3acf2ee6a0.part","export.csv"]; the .part file holds 262144 of 8479998 bytes
+  PASS  the process was killed mid-transfer
+  PASS  the file at savePath is byte for byte what it was; the partial bytes are not under that name
+  PASS  the partial bytes stay behind in the .part file, as the README says they can
+
+## 6. [injected] Drive's own body fails on the tick after files.export answers, before it is piped; a file was already at savePath
+  the process ended with {"code":0,"signal":null}
+  the body: Gunzip with 5 'error' listener(s) when the handler receives it
+  handler threw: Saving to /tmp/proof-423-3YECRV/fault-work/six/export.csv failed, and that path is as it was: socket hang up
+  cause: socket hang up
+  PASS  the process did not end on an unheard 'error' event; the call settled
+  PASS  the call threw; no receipt was returned
+  PASS  the error names the path and says it is as it was
+  PASS  the file at savePath is byte for byte what it was
+  PASS  the directory holds only that file  (["export.csv"])
+
+## 7. [injected] the same failure on a new stream nothing else listens to, fed by Drive's body; the parent directories did not exist
+  the process ended with {"code":0,"signal":null}
+  the body: a new PassThrough fed by Drive's Gunzip, with 1 'error' listener(s) when the handler receives it
+  handler threw: Saving to /tmp/proof-423-3YECRV/fault-work/seven/not-there-yet/export.csv failed, and that path is as it was: socket hang up
+  cause: socket hang up
+  PASS  the process did not end on an unheard 'error' event; the call settled
+  PASS  the call threw; no receipt was returned
+  PASS  the error names the path and says it is as it was
+  PASS  nothing is at savePath
+  PASS  no .part file remains  ([])
+  observed: the parent directory the transfer created (seven/not-there-yet) is still there, empty: true
+
+## Cleanup
+  files.delete 1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY -> 204; files.get afterwards -> 404
+  PASS  1Bway0wz3_LBN2v3U7GaCw13MBgwpHHiUvLarY6g22AY is gone
+  files.delete 1egN3e8V3w4p233aXPTJGKLc-L5LtuCE6 -> 204; files.get afterwards -> 404
+  PASS  1egN3e8V3w4p233aXPTJGKLc-L5LtuCE6 is gone
+  working directory removed: true
+
+## Result
+every check passed

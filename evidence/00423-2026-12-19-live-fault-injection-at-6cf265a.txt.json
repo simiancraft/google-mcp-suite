@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts"
+  ],
+  "capture_commit": "6cf265ab16906fcec43d1add39542b7e9e882570",
+  "capture_method": "bun run build, then node evidence/00423-2026-12-19-live-fault-injection-at-6cf265a.mjs <checkout> <scratch dir>: the built handler with the real Drive client on a dedicated test account, and a wrapper that watches or breaks Drive's response body",
+  "content_hash": "sha256:1ca15e124d02ba5de3b891772f61ff1b12da6722edbec51c4385249e8740637e"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "6cf265ab16906fcec43d1add39542b7e9e882570",
+  "capture_method": "the script that produced 00423-2026-12-19-ci-steps-local-at-6cf265a.txt",
+  "content_hash": "sha256:089c901824253039d510d531d419101939a185066bc9ac432e421245de7c1965"
+}
