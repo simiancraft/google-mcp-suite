@@ -1,3 +1,44 @@
+## [1.92.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.91.0...v1.92.0) (2026-12-19)
+
+### Features
+
+* **auth:** add an authorized account to the roster ([c5ce0a7](https://github.com/simiancraft/google-mcp-suite/commit/c5ce0a7cacf273d3c279e2131ebd559fd33c2166))
+* **auth:** verify the consenting Google account before saving ([d7d637c](https://github.com/simiancraft/google-mcp-suite/commit/d7d637cd991496e434d95acc2a4e1b763c526940))
+* **host:** add a loopback health route and --healthcheck ([5873302](https://github.com/simiancraft/google-mcp-suite/commit/5873302678ada0e32d445b80b622a0b63958bdac))
+* **host:** add the opt-in setup listener with login and status ([53bd283](https://github.com/simiancraft/google-mcp-suite/commit/53bd28382a6c7e28afac1b78a28fc3b8b2920454))
+* **host:** authorize accounts from the setup page ([250bb9a](https://github.com/simiancraft/google-mcp-suite/commit/250bb9aa56d579b872bb7ae250d35d4f474f3d6c))
+* **host:** install the OAuth client from the setup page ([c50a73b](https://github.com/simiancraft/google-mcp-suite/commit/c50a73b0faf2a6355b60d0deaa03ced7b2507c08))
+* **host:** read the bearer token from GOOGLE_MCP_HOST_TOKEN_FILE ([1bd8627](https://github.com/simiancraft/google-mcp-suite/commit/1bd8627d71f9ce545f77e624a161d01ce1f9dbdb))
+* **host:** read the roster when a session opens ([2235985](https://github.com/simiancraft/google-mcp-suite/commit/2235985f6b3303674071d6e7ed21956e576a21e3))
+* **host:** reject browser origins on non-loopback binds ([d152c46](https://github.com/simiancraft/google-mcp-suite/commit/d152c461550e31ebabcac1e7e1af61bbe8440d9f))
+* **host:** remove accounts from the setup page ([6b66d2e](https://github.com/simiancraft/google-mcp-suite/commit/6b66d2e9b0f149e4bab6ff3b5a83e10d2c86b64e))
+* **serve:** add HTTP transport with /admin setup UI ([ddf7c33](https://github.com/simiancraft/google-mcp-suite/commit/ddf7c330fcee234292145c4129c83e2e15381ffd))
+
+### Bug Fixes
+
+* **auth:** keep a lock from another PID namespace until it ages out ([2ee07c4](https://github.com/simiancraft/google-mcp-suite/commit/2ee07c4c777027e32def03e76dc32a7bc65de627))
+* **auth:** prefill a pinned label's address and refuse another before consent ([2f55f4b](https://github.com/simiancraft/google-mcp-suite/commit/2f55f4b34fa54a4d819cf3380e398fdbce922dd9))
+* **auth:** refuse a consent that returns no refresh token ([c96e486](https://github.com/simiancraft/google-mcp-suite/commit/c96e486e461526a0bf619e9cf12b44f5a8ea094b))
+* **auth:** replace token files atomically ([5cc884d](https://github.com/simiancraft/google-mcp-suite/commit/5cc884d80ead4d41287ae88309157c32efefc8f7))
+* **auth:** send the token to revoke in a POST body ([fc7b839](https://github.com/simiancraft/google-mcp-suite/commit/fc7b839288fdb1527a351e79ee0ac06af7730590))
+* **host:** answer malformed request targets with 400 or 404, not 500 ([040a11b](https://github.com/simiancraft/google-mcp-suite/commit/040a11bc595f06731e98837107905281067db1b4))
+* **host:** close an account's live sessions after setup saves its token ([a8b5013](https://github.com/simiancraft/google-mcp-suite/commit/a8b5013c838ef02181f3e40d278b420fb2cd4004))
+* **host:** close an oversized setup form's connection after the 413 ([2912a26](https://github.com/simiancraft/google-mcp-suite/commit/2912a2633fff5966a82e9c9bc1dbb2925b178a2f))
+* **host:** compare the bearer token by digest ([be469bf](https://github.com/simiancraft/google-mcp-suite/commit/be469bfbe202af3814faae7d5526b474ed7d938b))
+* **host:** refuse GOOGLE_MCP_TOKEN and an empty bearer token ([225a440](https://github.com/simiancraft/google-mcp-suite/commit/225a440add25c6a386e80028db73c7c25b089605))
+* **lib:** keep file text out of JSON parse errors ([4df59df](https://github.com/simiancraft/google-mcp-suite/commit/4df59df61f1faa0cb919dfe170af52b94dae29a3))
+
+### Refactoring
+
+* **auth:** move the refresh-token countdown from doctor to auth ([4d9a786](https://github.com/simiancraft/google-mcp-suite/commit/4d9a7865ed9edb010df45bfeca6e7ac31dccbff1))
+* **auth:** split the consent flow into start and complete ([6b743be](https://github.com/simiancraft/google-mcp-suite/commit/6b743be9c04638d3901603ecddc200ecd9390689))
+* **serve:** remove the transport superseded by google-mcp-host ([170a628](https://github.com/simiancraft/google-mcp-suite/commit/170a6288421582d1895df6451c3ba9d20d9389a3))
+
+### Documentation
+
+* **adopting:** describe how consent holds an account to its pin ([88e4ff0](https://github.com/simiancraft/google-mcp-suite/commit/88e4ff08f2109c9d1eec365d53eda5b233b296e4))
+* document browser setup and the Docker image ([2fa1779](https://github.com/simiancraft/google-mcp-suite/commit/2fa1779c2e0fc9e54eea09232ac11255bfce30e3))
+
 ## [1.91.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.90.1...v1.91.0) (2026-12-19)
 
 ### Features
