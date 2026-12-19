@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "memory",
+    "mcp",
+    "drive"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "9ef9929b3a9eb8409ccca83a64554340bcaf10da",
+  "capture_method": "node 00422-2026-12-19-live-memory-bound-02.mjs <worktree> <workdir>: VmHWM of the stdio server process after a 20-byte and a 256 MiB upload. Supersedes 00422-2026-12-19-live-memory-bound.txt, whose heading miscounted the chunks as 33; the count is 32.",
+  "content_hash": "sha256:1460f2a4c6c13355e87e5c7bc5df02cca379466cafed648d0e69a4635447efea"
+}
