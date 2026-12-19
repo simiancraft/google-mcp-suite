@@ -47,7 +47,15 @@ same split Drive's `files/update` page gets: `SetDataValidationRequest` is
 `set_data_validation` (rule required) and `clear_data_validation` (the
 no-rule form, a removal), and `UpdateConditionalFormatRuleRequest`'s oneof
 is `update_conditional_format_rule` (replace) and
-`move_conditional_format_rule` (reorder, which also needs `sheetId`). The
+`move_conditional_format_rule` (reorder, which also needs `sheetId`).
+`set_data_validation` carries the three dropdown chip fields, each at its
+REST level: `customUiMode` (`ARROW` or `CHIP`) on the rule,
+`allowMultipleSelections` on its condition, and `dropdownStyle` (background
+and text color) on each condition value. All three are optional, and a rule
+that names none of them sends none. They are data validation fields, so the
+`BooleanCondition` and `ConditionValue` that conditional format rules and
+filters accept do not take them; they are transcribed from the Sheets
+discovery document (revision 20261215), ahead of the reference pages. The
 mask-deriving updates (`update_spreadsheet_properties`,
 `update_sheet_properties`, `update_dimension_properties`,
 `update_named_range`, `update_developer_metadata`, `update_protected_range`,
