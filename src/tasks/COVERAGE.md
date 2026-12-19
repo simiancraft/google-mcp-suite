@@ -1,5 +1,34 @@
 # Google Tasks coverage
 
+## Reading tasks through REST
+
+Google's hosted [`list_tasks`](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/list_tasks)
+runs on backends REST v1 does not expose. This server keeps its name and
+parameters and rebuilds it from [`tasks.list`](https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/list),
+which differs by necessity:
+
+- **IDs are REST IDs.** Task and task list IDs from the hosted server do not
+  work here, and these do not work there. `~default` resolves to the default
+  list, and every task reports the actual ID of its list.
+- **`list_tasks` composes.** `tasks.list` reads one list, so the tool walks
+  lists in ID order. Date bounds go to REST as a wider candidate window, and
+  the inclusive day window is applied here: date-only for `SCHEDULED_TIME`,
+  and on the local day in `timeFilter.timeZone` (UTC by default) for
+  `COMPLETED_TIME`. A task without the windowed date never matches.
+- **`nextPageToken` is this server's.** It is bound to the filter and
+  `pageSize` it was issued for and to a task list of the issuing account. A
+  changed request, another account's token, a list deleted since, or tasks
+  that changed before the resume point are refused; start over without
+  `pageToken`. A page can be empty when the remaining lists hold no match.
+- **`filter.starred` is refused.** REST has no star, as a filter or a field.
+- **The Task is smaller.** `attachments`, `scheduledTime`, `timeZone`,
+  `recurrenceRule`, and `starred` are never returned. `position` is REST's
+  opaque string, which sorts lexicographically and is not an integer.
+  `parentTaskId` and `position` are returned whenever REST supplies them.
+
+Hosted ID interoperability, stars, attachments, exact scheduling, and
+recurrence are tracked in [#371](https://github.com/simiancraft/google-mcp-suite/issues/371).
+
 ## Full replacements intentionally excluded
 
 | Excluded PUT | Planned PATCH alternative |
