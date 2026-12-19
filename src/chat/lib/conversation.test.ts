@@ -274,6 +274,25 @@ describe('conversationOptions', () => {
     ).toEqual(['sam@example.org']);
   });
 
+  it('counts the dotted spellings of one Gmail address as one member, keeping the first given', () => {
+    expect(
+      conversationOptions({
+        members: [
+          'Sam.Lee@gmail.com',
+          'samlee@gmail.com',
+          'kim@example.org',
+          's.a.m.l.e.e@googlemail.com',
+        ],
+      }).members,
+    ).toEqual(['sam.lee@gmail.com', 'kim@example.org']);
+  });
+
+  it('keeps addresses that differ by dots apart on every other domain', () => {
+    expect(
+      conversationOptions({ members: ['sam.lee@example.org', 'samlee@example.org'] }).members,
+    ).toEqual(['sam.lee@example.org', 'samlee@example.org']);
+  });
+
   it('maps historyOn to the two history states and its absence to none', () => {
     const history = (historyOn?: boolean) =>
       conversationOptions({ displayName: 'Launch', historyOn }).history;
@@ -477,6 +496,46 @@ describe('conversationCreation', () => {
     // A named space never lists the account among its initial members.
     expect(creation({ displayName: 'Launch', members: ['me@example.org'] }).setup).toStrictEqual({
       space: { spaceType: 'SPACE', displayName: 'Launch' },
+    });
+  });
+
+  it('takes a Gmail account out of the members in every dotted spelling of its address', () => {
+    for (const email of ['first.last@gmail.com', 'firstlast@gmail.com']) {
+      for (const self of [
+        'firstlast@gmail.com',
+        'First.Last@gmail.com',
+        'f.irstlast@googlemail.com',
+      ]) {
+        const made = creation({ members: [self, 'peer@example.org'] }, { email, consumer: true });
+        expect(made.existing).toEqual({ kind: 'none' });
+        expect(made.setup).toStrictEqual({
+          space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
+          memberships: [member('peer@example.org')],
+        });
+      }
+    }
+    expect(() =>
+      creation(
+        { members: ['firstlast@gmail.com', 'first.last@gmail.com'] },
+        { email: 'first.last@gmail.com', consumer: true },
+      ),
+    ).toThrow("members names only the account's own address");
+  });
+
+  it('keeps a Workspace address that differs from the account only by dots as another person', () => {
+    const account = { email: 'first.last@example.org', consumer: false };
+    // On a Workspace domain firstlast is somebody else, so the account is not taken out.
+    expect(creation({ members: ['firstlast@example.org'] }, account).setup).toStrictEqual({
+      space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
+      memberships: [member('firstlast@example.org')],
+    });
+    const group = creation(
+      { members: ['firstlast@example.org', 'first.last@example.org', 'peer@example.org'] },
+      account,
+    );
+    expect(group.existing).toEqual({
+      kind: 'groupChats',
+      users: ['users/firstlast@example.org', 'users/peer@example.org'],
     });
   });
 

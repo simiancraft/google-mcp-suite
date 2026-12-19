@@ -13,7 +13,7 @@ export const schema = {
       .array(z.string())
       .optional()
       .describe(
-        "Email addresses of the people to add, excluding the caller, at most 20 unique. The account's own address is left out if it is listed, before the members are counted. Without displayName, one member makes a direct message and 2 to 20 make a group chat; with displayName they are the named space's initial members. In a Workspace organization, people outside it join only a named space with externalUserAllowed true, and only where domain policy allows; otherwise Google leaves them out without an error. Add more people afterwards with add_membership.",
+        "Email addresses of the people to add, excluding the caller, at most 20 unique. The account's own address is left out if it is listed, before the members are counted. Case never sets two addresses apart, and neither do the dots in a gmail.com address; on any other domain dots do. Without displayName, one member makes a direct message and 2 to 20 make a group chat; with displayName they are the named space's initial members. In a Workspace organization, people outside it join only a named space with externalUserAllowed true, and only where domain policy allows; otherwise Google leaves them out without an error. Add more people afterwards with add_membership.",
       ),
     description: z
       .string()

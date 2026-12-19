@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { forGoogle } from '../../lib/optionality.js';
 import { narrow } from '../../lib/utils/narrow.js';
 import { Conversation } from '../entities/Conversation.js';
-import type { ChatAccount } from './account.js';
+import { type ChatAccount, personKey } from './account.js';
 import { emailAlias } from './membership.js';
 
 export function projectConversation(space: chat_v1.Schema$Space): z.infer<typeof Conversation> {
@@ -135,7 +135,10 @@ type ConversationCreationArgs = {
  */
 type ConversationOptions = {
   space: { displayName: string; description: string; externalUserAllowed: boolean } | undefined;
-  /** Unique lowercased addresses as given; the caller may still be among them. */
+  /**
+   * One lowercased address per person, in the first spelling given; the
+   * caller may still be among them.
+   */
   members: string[];
   /** Undefined leaves the conversation's default history state alone. */
   history: HistoryState | undefined;
@@ -184,12 +187,14 @@ function historyState(historyOn: boolean | undefined): HistoryState | undefined 
  */
 export function conversationOptions(args: ConversationCreationArgs): ConversationOptions {
   const { displayName, description, externalUserAllowed } = args;
-  // Emails are case-insensitive, so one person named twice is still one member.
-  const members = [
-    ...new Set(
-      (args.members ?? []).map((email) => emailAlias(email, 'Each members entry').toLowerCase()),
-    ),
-  ];
+  // One person named twice, in any spelling personKey takes as the same, is still one member.
+  const people = new Map<string, string>();
+  for (const email of args.members ?? []) {
+    const address = emailAlias(email, 'Each members entry').toLowerCase();
+    const person = personKey(address);
+    if (!people.has(person)) people.set(person, address);
+  }
+  const members = [...people.values()];
   const history = historyState(args.historyOn);
   if (displayName === undefined) {
     if (description !== undefined || externalUserAllowed !== undefined) {
@@ -222,17 +227,19 @@ export function conversationOptions(args: ConversationCreationArgs): Conversatio
 
 /**
  * The creation a call's options describe for the account that makes it. The
- * account's own address is taken out of the members first, so it is never
- * counted or sent: after that, at most 20 people may remain, and without a
- * display name one makes a direct message and 2 to 20 make a group chat.
+ * account's own address, in any spelling personKey takes as the same, is
+ * taken out of the members first, so it is never counted or sent: after that,
+ * at most 20 people may remain, and without a display name one makes a direct
+ * message and 2 to 20 make a group chat.
  */
 export function conversationCreation(
   options: ConversationOptions,
   account: ChatAccount,
 ): ConversationCreation {
   const { space, history } = options;
+  const caller = personKey(account.email);
   const users = options.members
-    .filter((email) => email !== account.email)
+    .filter((email) => personKey(email) !== caller)
     .map((email) => `users/${email}`);
   if (users.length > MAX_MEMBERS) {
     throw new Error(

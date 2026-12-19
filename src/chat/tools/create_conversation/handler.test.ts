@@ -475,6 +475,97 @@ it('leaves the account out of a group chat lookup, head count, and setup', async
   ]);
 });
 
+it('takes a dotted spelling of a Gmail account for the account, so it and one peer are a direct message', async () => {
+  const peer = 'peer@example.org';
+  const peerSetup = {
+    requestBody: {
+      space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
+      memberships: [member(peer)],
+    },
+  };
+  const account = { email: 'first.last@gmail.com', consumer: true };
+  for (const self of ['firstlast@gmail.com', 'First.Last@gmail.com', 'firstlast@googlemail.com']) {
+    const plainDm = stub({ account, setup: directMessage('HISTORY_ON') });
+    const result = await handler(plainDm.chat, { members: [self, peer] });
+    // One setup with a single membership, and no group chat lookup.
+    expect(plainDm.calls).toEqual([['spaces.setup', peerSetup]]);
+    expect(schema.output.parse(result).conversationType).toBe('DIRECT_MESSAGE');
+
+    const withHistory = stub({ account, directMessage: directMessage('HISTORY_ON') });
+    await handler(withHistory.chat, { members: [peer, self], historyOn: true });
+    expect(withHistory.calls).toEqual([['spaces.findDirectMessage', { name: `users/${peer}` }]]);
+  }
+});
+
+it('takes two dotted spellings of one Gmail peer for one person, so they are a direct message', async () => {
+  const dotted = stub({ setup: directMessage('HISTORY_ON') });
+  const result = await handler(dotted.chat, {
+    members: ['Sam.Lee@gmail.com', 'samlee@gmail.com', 's.a.m.lee@googlemail.com'],
+  });
+  // The first spelling given is the one sent, lowercased, with its dots.
+  expect(dotted.calls).toEqual([
+    [
+      'spaces.setup',
+      {
+        requestBody: {
+          space: { spaceType: 'DIRECT_MESSAGE', singleUserBotDm: false },
+          memberships: [member('sam.lee@gmail.com')],
+        },
+      },
+    ],
+  ]);
+  expect(schema.output.parse(result).conversationType).toBe('DIRECT_MESSAGE');
+
+  const withHistory = stub({ directMessage: directMessage('HISTORY_OFF') });
+  await handler(withHistory.chat, {
+    members: ['samlee@gmail.com', 'sam.lee@gmail.com'],
+    historyOn: false,
+  });
+  expect(withHistory.calls).toEqual([
+    ['spaces.findDirectMessage', { name: 'users/samlee@gmail.com' }],
+  ]);
+});
+
+it('keeps Workspace addresses that differ only by dots as distinct people', async () => {
+  const dotted = 'sam.lee@example.org';
+  const undotted = 'samlee@example.org';
+  const find = {
+    users: [`users/${dotted}`, `users/${undotted}`],
+    spaceView: 'SPACE_VIEW_EXPANDED',
+    pageSize: 30,
+  };
+  const peers = stub({ groupChats: [{}], setup: group('NEW', 3) });
+  await handler(peers.chat, { members: [dotted, undotted] });
+  expect(peers.calls).toEqual([
+    ['spaces.findGroupChats', find],
+    [
+      'spaces.setup',
+      {
+        requestBody: {
+          space: { spaceType: 'GROUP_CHAT' },
+          memberships: [member(dotted), member(undotted)],
+        },
+      },
+    ],
+  ]);
+
+  // A Workspace account is not taken out under a spelling that differs by dots: that is a peer.
+  const account = { email: dotted, consumer: false };
+  const self = stub({ account, groupChats: [{ spaces: [group('GGG', 3)] }] });
+  const found = await handler(self.chat, { members: [undotted, dotted, sam] });
+  expect(self.calls).toEqual([
+    [
+      'spaces.findGroupChats',
+      {
+        users: [`users/${undotted}`, `users/${sam}`],
+        spaceView: 'SPACE_VIEW_EXPANDED',
+        pageSize: 30,
+      },
+    ],
+  ]);
+  expect(found.conversationId).toBe('spaces/GGG');
+});
+
 it('leaves the account out of the initial members of a named space', async () => {
   const { chat, calls } = stub({ setup: { name: 'spaces/AAA', spaceType: 'SPACE' } });
   await handler(chat, { displayName: 'Launch', members: [me, sam] });
@@ -540,6 +631,9 @@ it('serves the confirmation requirements the server cannot enforce, and what it 
   );
   expect(members.description).toContain(
     "The account's own address is left out if it is listed, before the members are counted.",
+  );
+  expect(members.description).toContain(
+    'Case never sets two addresses apart, and neither do the dots in a gmail.com address; on any other domain dots do.',
   );
   expect(externalUserAllowed.description).toContain(
     'It is not sent for a consumer (gmail.com) account',

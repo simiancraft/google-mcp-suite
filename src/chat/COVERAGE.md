@@ -64,6 +64,16 @@ is given for a named space or group chat the call created.
   counted, so the account and one other person make a direct message. Members
   that name only the account are refused. The limit of 20 counts the people
   who remain.
+- One comparison decides both whether a member is the account and whether
+  two members are one person; it runs before the kind of conversation is
+  chosen and before any request is built. Case never sets two addresses
+  apart. For a `gmail.com` or `googlemail.com` address the dots in the
+  username do not either, and the two domains are taken as one, so
+  `first.last@gmail.com`, `firstlast@gmail.com`, and
+  `firstlast@googlemail.com` are one person. On every other domain, a
+  Workspace organization's included, dots are kept and tell two people apart.
+  A `+tag` suffix is not folded. The comparison is never sent: a person named
+  in several spellings is sent once, in the first spelling given, lowercased.
 - A consumer account is recognized by a `gmail.com` or `googlemail.com`
   address. For one, `externalUserAllowed` is never sent, even when true:
   Google asks for it to be omitted, and such a space admits any Chat user. An
