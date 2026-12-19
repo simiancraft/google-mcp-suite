@@ -12,9 +12,12 @@ import { delete_permission } from './delete_permission/index.js';
 import { delete_reply } from './delete_reply/index.js';
 import { delete_revision } from './delete_revision/index.js';
 import { delete_shared_drive } from './delete_shared_drive/index.js';
+import { download_file } from './download_file/index.js';
 import { empty_trash } from './empty_trash/index.js';
+import { export_file } from './export_file/index.js';
 import { get_about } from './get_about/index.js';
 import { get_comment } from './get_comment/index.js';
+import { get_operation } from './get_operation/index.js';
 import { get_permission } from './get_permission/index.js';
 import { get_reply } from './get_reply/index.js';
 import { get_revision } from './get_revision/index.js';
@@ -33,6 +36,7 @@ import { unhide_shared_drive } from './unhide_shared_drive/index.js';
 import { untrash_file } from './untrash_file/index.js';
 import { update_comment } from './update_comment/index.js';
 import { update_file } from './update_file/index.js';
+import { update_file_from_path } from './update_file_from_path/index.js';
 import { update_permission } from './update_permission/index.js';
 import { update_reply } from './update_reply/index.js';
 import { update_revision } from './update_revision/index.js';
@@ -47,6 +51,9 @@ import { watch_file } from './watch_file/index.js';
  * deletes, the reversible trash, empty_trash, and stop_channel) carry
  * `destructiveHint`; see EXTENDING.md's annotation rubric.
  *
+ * update_file_from_path carries it too: it overwrites a blob's bytes, the
+ * replacement the toolset's upload_file_revision page marks destructive.
+ *
  * watch_changes and watch_file carry it as standing side effects, and are
  * open-world: each channel keeps POSTing to an HTTPS address the caller names
  * until it expires or stop_channel ends it.
@@ -56,10 +63,13 @@ export const methods = {
   create_file_from_path,
   copy_file_with_comments,
   update_file,
+  update_file_from_path,
   trash_file,
   untrash_file,
   delete_file,
   empty_trash,
+  export_file,
+  download_file,
   watch_file,
   // permissions
   list_permissions,
@@ -98,6 +108,8 @@ export const methods = {
   watch_changes,
   // notification channels
   stop_channel,
+  // operations
+  get_operation,
   // account
   get_about,
 } satisfies Record<string, AnyOperation<drive_v3.Drive>>;

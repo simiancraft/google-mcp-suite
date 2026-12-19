@@ -1,10 +1,11 @@
 import { expect, it } from 'bun:test';
-import type { chat_v1 } from '@googleapis/chat';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import type { OAuth2Client } from 'google-auth-library';
 import { isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
 import { createServer } from '../lib/server.js';
 import { fakeCredentials } from '../lib/testing/fake-credentials.js';
+import type { ChatClient } from './operation.js';
 import { service } from './service.js';
 
 it('registers Chat with shared OAuth', () => {
@@ -12,13 +13,18 @@ it('registers Chat with shared OAuth', () => {
   expect(Object.keys(service.operations).sort()).toEqual([
     'add_membership',
     'add_reaction',
+    'create_conversation',
+    'get_notification_settings',
     'list_memberships',
     'list_messages',
+    'mark_as_read',
+    'mark_as_unread',
     'remove_membership',
     'search_conversations',
     'search_messages',
     'send_message',
     'update_membership',
+    'update_notification_settings',
   ]);
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);
@@ -30,6 +36,16 @@ it('builds the Chat client from the bound account’s stored credentials', async
     const client = await service.client('someone');
     expect(client.spaces.messages).toBeDefined();
     await expect(service.client('another')).rejects.toThrow(/another\.json/);
+    // The account is read through the same credentials, from Gmail's profile, on request only.
+    const urls: string[] = [];
+    const auth = client.context._options.auth as OAuth2Client;
+    auth.request = (async (options: { url: string }) => {
+      urls.push(options.url);
+      return { data: { emailAddress: 'Someone@Example.org' } };
+    }) as never;
+    expect(urls).toEqual([]);
+    expect(await client.account()).toEqual({ email: 'someone@example.org', consumer: false });
+    expect(urls).toEqual(['https://gmail.googleapis.com/gmail/v1/users/me/profile']);
   } finally {
     restore();
   }
@@ -45,7 +61,7 @@ it('never replays a send after a credential refresh, and replays a reaction once
   };
   const staleClient = {
     spaces: { messages: { create: stale, reactions: { create: stale } } },
-  } as unknown as chat_v1.Chat;
+  } as unknown as ChatClient;
   const healedClient = {
     spaces: {
       messages: {
@@ -61,7 +77,7 @@ it('never replays a send after a credential refresh, and replays a reaction once
         },
       },
     },
-  } as unknown as chat_v1.Chat;
+  } as unknown as ChatClient;
   const connect = async () => {
     const builds = [staleClient];
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();

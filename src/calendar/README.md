@@ -8,7 +8,7 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-36 operations across events, calendars, the user's calendar list, sharing,
+39<!-- count:calendar.operations --> operations across events, calendars, the user's calendar list, sharing,
 availability, settings, and notification channels: read (`list_events`, `get_event`,
 `list_event_changes`, `list_event_instances`), write (`create_event`,
 `update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,
@@ -17,13 +17,23 @@ management (`list_calendars`, `list_calendar_entries`, the calendars and
 calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), account lookups (`get_colors`, `list_settings`,
-`get_setting`), and change notifications (`watch_events`, `stop_channel`).
+`get_setting`), and change notifications (`watch_events`, `watch_calendar_entries`,
+`watch_acl_rules`, `watch_settings`, `stop_channel`).
 
 Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
 `pageToken`, keeping the other parameters unchanged. Save the final page's
 `nextSyncToken` and pass it as `syncToken` on the next read. A cancelled event
 may have only an ID and status. If the token expires (HTTP 410), start a new
 full read. For a timestamp filter, use `updatedMin` without `syncToken`.
+
+`list_calendar_entries` resumes the same way. With `syncToken` it returns only
+the entries changed since the checkpoint, always including hidden and removed
+ones (`deleted: true`). Omit `minAccessRole` and `showOwnOrganizationOnly`,
+and leave `showDeleted` and `showHidden` unset or true.
+
+`list_acl_rules` resumes the same way: save the final page's `nextSyncToken`
+and pass it as `syncToken` to read only the sharing rules changed since. A
+revoked rule arrives with the role `none`; leave `showDeleted` unset or true.
 
 `watch_events` asks Google to POST to a public HTTPS `address` whenever events
 on a calendar change. You operate that receiver; this server opens and stops
@@ -36,6 +46,19 @@ token as your own checkpoint. Channels are not renewed automatically; before
 the returned `expiration`, open a replacement with a new `channelId`. Keep the
 returned `id` and `resourceId`, and pass them to `stop_channel` as `channelId`
 and `resourceId` to end delivery.
+
+`watch_acl_rules` opens the same kind of channel on a calendar's sharing: its
+access control rules. It takes the calendar and the same channel fields, and
+the same receiver, renewal, and `stop_channel` rules apply. After a
+notification, read the rules again with `list_acl_rules`.
+
+`watch_calendar_entries` and `watch_settings` open the same kind of channel on
+the user's calendar list and Calendar settings. Both belong to the account, so
+neither takes a `calendarId`. After a notification, read what changed with
+`list_calendar_entries` or `list_settings` and the saved `syncToken`.
+`watch_calendar_entries` also accepts the `list_calendar_entries` filters
+(`minAccessRole`, `showDeleted`, `showHidden`, and `showOwnOrganizationOnly`);
+Google does not document how they narrow notifications.
 
 For `create_event`, use `attendees` with an `email` per guest. Set
 `notificationLevel` to `ALL` to send invitations. The default is `NONE`.
@@ -53,6 +76,12 @@ fields to keep existing reminders or set `useDefaultReminders` to true alone
 to restore calendar defaults. Notifications default to `NONE`. A new start
 alone preserves duration. Supply both bounds when setting `allDay`, with an
 exclusive end date for whole days. Include `timeZone` for local timestamps.
+Setting `allDay` also switches an event between all-day and timed.
+
+`patch_event` cannot make that switch. A patch merges `start` and `end` into
+the stored bounds, and its input cannot clear the field of the form being
+left, so Google refuses the request ("Invalid start time."). Give `patch_event`
+bounds in the form the event already has.
 
 `delete_event` and `respond_to_event` also default `notificationLevel` to
 `NONE`. Set `ALL` or `EXTERNAL_ONLY` to email guests about the removal or
@@ -82,15 +111,16 @@ Every operation carries the four MCP annotation hints. Marked destructive
 `clear_calendar`, `remove_calendar_entry`, `delete_acl_rule`, `stop_channel`),
 the three remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
 `patch_acl_rule`), which are not removals but standing grants of access, and
-`watch_events`, whose channel keeps notifying its address until it expires or
-is stopped.
+the four watches (`watch_events`, `watch_calendar_entries`, `watch_acl_rules`,
+and `watch_settings`), whose channels keep notifying their address until they
+expire or are stopped.
 
-Those same three sharing writes and `watch_events` are the surface's only
+Those same three sharing writes and the four watches are the surface's only
 open-world operations (`openWorldHint`), and are also non-idempotent, alongside
 the creates (`create_event`, `create_calendar`, `quick_add_event`,
 `import_event`). For the sharing writes the reason is `sendNotifications`:
 Google enables sharing notifications by default, so a write may notify and a
-replay may notify again. Access removal never notifies. `watch_events` is
+replay may notify again. Access removal never notifies. The watches are
 open-world because Google delivers to an external address the caller names.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),

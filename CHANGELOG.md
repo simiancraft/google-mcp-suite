@@ -1,3 +1,250 @@
+## [2.2.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.0...v2.2.1) (2026-12-19)
+
+### Documentation
+
+* generate the prose operation counts from the registries ([69e19b9](https://github.com/simiancraft/google-mcp-suite/commit/69e19b92b36bf351b68ebe53507bfa9d0e6f2889))
+* generate the remaining tool counts and the Sheets split ([e3dfaee](https://github.com/simiancraft/google-mcp-suite/commit/e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32))
+* put each marked count before its marker ([1dd90bb](https://github.com/simiancraft/google-mcp-suite/commit/1dd90bb6841f740ae4810e444ba829ef7a49ee5f))
+* **sheets:** drop the hand-derived key totals from the wire migration ([f794e93](https://github.com/simiancraft/google-mcp-suite/commit/f794e930b97c04796e6a07853ca63bf0c8923040))
+* stop asserting that the Sheets tool registry is empty ([c3ebaee](https://github.com/simiancraft/google-mcp-suite/commit/c3ebaeeba4dac118d6880b1ad4a9e3a515c032ed))
+* stop listing by hand which services hold MCP tools ([f7b4bea](https://github.com/simiancraft/google-mcp-suite/commit/f7b4beacb40eecbd481372810dbe1ad2c19d1431))
+
+## [2.2.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.1.0...v2.2.0) (2026-12-19)
+
+### Features
+
+* **drive:** download a file to a guarded local path by long-running operation ([5ef7d79](https://github.com/simiancraft/google-mcp-suite/commit/5ef7d79a78196b00274d913cde6d9f0e9a8ddeca)), references [#424](https://github.com/simiancraft/google-mcp-suite/issues/424) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** keep the download URI out of content fetch errors ([4eb60fa](https://github.com/simiancraft/google-mcp-suite/commit/4eb60fad349c6704f05d0b3a2757a628c53c423d))
+* **drive:** name download_file in the inline read cap refusals ([e7e3562](https://github.com/simiancraft/google-mcp-suite/commit/e7e3562cd3924b74967d761ea9a4c456d787a850)), references [#38](https://github.com/simiancraft/google-mcp-suite/issues/38) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38) [#424](https://github.com/simiancraft/google-mcp-suite/issues/424) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+## [2.1.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.2...v2.1.0) (2026-12-19)
+
+### Features
+
+* **drive:** replace a blob's content from a guarded local path ([bd93c69](https://github.com/simiancraft/google-mcp-suite/commit/bd93c69425dde0821f08062113249a2a26454bd8)), references [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** qualify update_file_from_path MIME wording for application/octet-stream files ([62218c5](https://github.com/simiancraft/google-mcp-suite/commit/62218c5a4f57710f57114525adcf2f08d38ecbe0))
+* **drive:** refuse Workspace MIME types in any letter case in update_file_from_path ([3b06efa](https://github.com/simiancraft/google-mcp-suite/commit/3b06efa6ec03d87a475c4b3db3eb923a6b22d035))
+* **drive:** state what update_file_from_path does with application/octet-stream ([8595871](https://github.com/simiancraft/google-mcp-suite/commit/8595871ca08cbcb3240b4117b7eaeede8909b3bd))
+
+### Documentation
+
+* **auth:** name update_file_from_path among the guarded path operations ([6a1d0c1](https://github.com/simiancraft/google-mcp-suite/commit/6a1d0c1ae91d96895c7190a28a5e4ca13f3e0eca))
+
+## [2.0.2](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.1...v2.0.2) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** keep a read stored body through the unserved tools' file filters ([c038276](https://github.com/simiancraft/google-mcp-suite/commit/c0382766d4503de8b4304546ab591fc766621bf7))
+* **gmail:** keep disposition-only text readable as the message body ([ef5096b](https://github.com/simiancraft/google-mcp-suite/commit/ef5096bbd9fa0830223d709ff8d8b933b60768c9))
+* **gmail:** keep file parts out of the projected message body ([da99115](https://github.com/simiancraft/google-mcp-suite/commit/da99115197d18573d319897ff6de267b4ceefe7b))
+* **gmail:** rank disposition-only text below a genuine message body ([d35a982](https://github.com/simiancraft/google-mcp-suite/commit/d35a98222f27fcc73edc59a121d61dcf19e47edf))
+* **gmail:** rank inherited attachment disposition ahead of a sibling's own ([128c687](https://github.com/simiancraft/google-mcp-suite/commit/128c68784bed0dff97c75474d2dd160ef520ea55))
+* **gmail:** read a stored body behind disposed text the tools strip ([9a124b7](https://github.com/simiancraft/google-mcp-suite/commit/9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3))
+* **gmail:** read text bodies that Gmail stores behind attachmentId ([7847786](https://github.com/simiancraft/google-mcp-suite/commit/7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc))
+
+### Refactoring
+
+* **gmail:** drop the stored-body wrappers main left without a caller ([04c4f3d](https://github.com/simiancraft/google-mcp-suite/commit/04c4f3d808151d33aa5a141fe94d6ed9a36a974b))
+
+## [2.0.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.0...v2.0.1) (2026-12-19)
+
+### Bug Fixes
+
+* **calendar:** clear the old form when update_event switches times or reminders ([f7f7643](https://github.com/simiancraft/google-mcp-suite/commit/f7f7643bae70aad400a266ede4874168c28922c8)), references [#455](https://github.com/simiancraft/google-mcp-suite/issues/455)
+
+### Documentation
+
+* **calendar:** state that patch_event keeps an event's all-day or timed form ([b3e7792](https://github.com/simiancraft/google-mcp-suite/commit/b3e7792b12f077d903ed92309bbc30c8b7323a3c)), references [#455](https://github.com/simiancraft/google-mcp-suite/issues/455)
+
+## [2.0.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.121.0...v2.0.0) (2026-12-19)
+
+### ⚠ BREAKING CHANGES
+
+* **gmail:** Eleven Gmail operations now follow Google's GA tool pages instead of the REST reference. No operation is renamed: `get_message`, `get_draft`, `send_message`, `update_draft`, `update_label`, `create_filter`, `list_filters`, `trash_message`, `trash_thread`, `untrash_message`, and `untrash_thread` keep their names. Their inputs, outputs, and hints change as listed, old to new.
+    - `update_label`: input `name` is now `displayName`. `labelId` and
+      `color` are unchanged. New inputs: `colorPreset` (overrides `color`),
+      `messageListVisibility`, and `labelListVisibility`. The output still
+      names the label in `name`. `idempotentHint` true to false.
+    - `create_filter`: `criteria.negatedQuery` is now
+      `criteria.doesNotContainWords`, a list of words; write any other
+      negated search with `-` terms in `criteria.query`. New input
+      `criteria.containWords`. `criteria.query` cannot accompany either
+      word list. `criteria.sizeComparison` values `smaller` and `larger`
+      are now `SMALLER` and `LARGER`, and `size` and `sizeComparison` must
+      be given together. `criteria.from` and `criteria.to` take a display
+      name or an address alone. Removed without a replacement:
+      `criteria.excludeChats` and `action.forward`; a forwarding filter can
+      no longer be created, and `get_filter` still reads one.
+      `criteria.subject`, `criteria.hasAttachment`, `action.addLabelIds`,
+      and `action.removeLabelIds` are unchanged. The output uses the same
+      criteria and action fields. `destructiveHint` true to false;
+      `idempotentHint` false to true.
+    - `list_filters`: was input-free and returned every filter; now takes
+      `pageSize` (default 20, maximum 50) and `pageToken`, and returns
+      `nextPageToken` while more remain. Each filter has the
+      `create_filter` output shape, without `forward`, `excludeChats`, or
+      `negatedQuery`.
+    - `send_message`: `attachments` entries change from local files
+      (`path`, `filename`, `mimeType`) to base64 content (`content`,
+      `filename`, `mimeType`, `inline`), up to 25 MiB combined. `path` is
+      removed; pass the bytes as `content`, or attach by path with
+      `create_draft` and send that draft with the new `draftId`. `to` is
+      required only without `draftId`. `to`, `cc`, and `bcc` accept bare
+      email addresses only. New inputs: `draftId`, `replyThreadId`, and
+      `includeSignature`. `subject`, `body`, `htmlBody`, and
+      `replyToMessageId` are unchanged, except that `htmlBody` loses every
+      `img` that does not reference an inline attachment. The output is
+      now `id`, `threadId`, and `viewUrl`, plus `labelIds` for a sent
+      draft, not the full message. `destructiveHint` true to false.
+    - `update_draft`: `attachments` entries change from local files to
+      base64 content, as for `send_message`; `path` is removed, and
+      `create_draft` still accepts paths. `to` is now optional. Omitted or
+      empty `to`, `cc`, `bcc`, and `subject` keep the draft's values; `cc`
+      and `bcc` were cleared by omission before. Omitting both `body` and
+      `htmlBody` keeps the current bodies; it emptied them before. `body`
+      alone no longer derives an HTML part, and supplying one format
+      clears the other. Recipients accept bare email addresses only.
+      `draftId` is unchanged. The output is the `get_draft` shape below.
+      `idempotentHint` true to false.
+    - `get_message`: `messageId` is unchanged. `messageFormat` gains
+      `METADATA_ONLY`, `PLAIN_TEXT`, and `RAW`, and its default changes
+      from `FULL_CONTENT` to `PLAIN_TEXT`; request `FULL_CONTENT` for
+      `htmlBody`, `threadId`, `historyId`, `internalDate`, and
+      `sizeEstimate`. Output `sender`, `toRecipients`, `ccRecipients`, and
+      `bccRecipients` change from name and address objects to address
+      strings, with names in `addressDisplayNames`. `date` changes from
+      the RFC 5322 header to RFC 3339 UTC. `labelIds` lists system and
+      user labels only.
+    - `get_draft`: `draftId` is unchanged. New input `messageFormat`,
+      default `PLAIN_TEXT`; it always returned the full draft before, so
+      request `FULL_CONTENT` for `htmlBody`. Output addresses and `date`
+      change as for `get_message`, without `addressDisplayNames`, and
+      `viewUrl` now opens the draft's compose view.
+    - `trash_message` and `untrash_message`: `messageId` is unchanged. The
+      output changes from the message to an empty object.
+    - `trash_thread` and `untrash_thread`: `threadId` is unchanged. The
+      output changes from the thread to an empty object.
+
+### Features
+
+* **gmail:** serve the eleven GA-named operations from the toolset ([103ed36](https://github.com/simiancraft/google-mcp-suite/commit/103ed36b62cb00277dc1ab90da46b16ff93d2931))
+
+## [1.121.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.120.0...v1.121.0) (2026-12-19)
+
+### Features
+
+* **photos:** download picked media inline or to savePath ([a32e961](https://github.com/simiancraft/google-mcp-suite/commit/a32e9614836c98c55e0ad909e166edaba811c6ce))
+
+### Bug Fixes
+
+* **photos:** close a 401 body unread in download_media_item ([96c1d7f](https://github.com/simiancraft/google-mcp-suite/commit/96c1d7f21d4f1825650d3448e2de881b5732819f))
+* **photos:** close a Node stream body in download_media_item ([f7b30b8](https://github.com/simiancraft/google-mcp-suite/commit/f7b30b8a50741e5a2ec20569b4d3b3d03641efa8))
+* **photos:** keep the request path out of a transport failure message ([f3fc723](https://github.com/simiancraft/google-mcp-suite/commit/f3fc7233cbe48b19786f767ec13e26f269cdb0aa))
+* **photos:** refuse a base URL ending in a bare ? or # ([c8eb559](https://github.com/simiancraft/google-mcp-suite/commit/c8eb559a14b14c188d7a34d95d8e84756deb5789)), references [#228](https://github.com/simiancraft/google-mcp-suite/issues/228)
+
+## [1.120.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.119.0...v1.120.0) (2026-12-19)
+
+### Features
+
+* **chat:** add create_conversation ([3d11167](https://github.com/simiancraft/google-mcp-suite/commit/3d111678d7b9d26f326b56065e1a5948aefd780d))
+
+### Bug Fixes
+
+* **chat:** compare create_conversation members without Gmail dots ([4e8bacc](https://github.com/simiancraft/google-mcp-suite/commit/4e8bacc35b94385141136b077e4d12935a1d39c3))
+* **chat:** never write direct message history in create_conversation ([3ed5376](https://github.com/simiancraft/google-mcp-suite/commit/3ed53762003db6b05061de51aafdc1ba1dfe13b0))
+
+### Documentation
+
+* **chat:** record the create_conversation partial mapping in COVERAGE.md ([f174c55](https://github.com/simiancraft/google-mcp-suite/commit/f174c559650dd512175f6c8391672a055f484e85))
+
+## [1.119.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.118.0...v1.119.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_calendar_entries and watch_settings ([dd2cc44](https://github.com/simiancraft/google-mcp-suite/commit/dd2cc442373008431ba31d5f6da02ff67d3573bb)), references [#431](https://github.com/simiancraft/google-mcp-suite/issues/431)
+
+### Documentation
+
+* **readme:** parenthesize the Calendar change-notification list ([4a9d0c9](https://github.com/simiancraft/google-mcp-suite/commit/4a9d0c989d6320c8b41bc05dd8dfe6802a330133))
+
+## [1.118.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.117.0...v1.118.0) (2026-12-19)
+
+### Features
+
+* **calendar:** add watch_acl_rules ([4255268](https://github.com/simiancraft/google-mcp-suite/commit/42552680539cf8056ff5144cf740323b37e00698)), references [#430](https://github.com/simiancraft/google-mcp-suite/issues/430)
+
+## [1.117.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.116.0...v1.117.0) (2026-12-19)
+
+### Features
+
+* **sheets:** add get_spreadsheet_by_data_filter for filtered grid reads ([e5bd5f0](https://github.com/simiancraft/google-mcp-suite/commit/e5bd5f0bffdafbaa9da353d4999e6e46087db23d))
+
+### Documentation
+
+* **sheets:** qualify the get_spreadsheet_by_data_filter scope claim ([c9c52ee](https://github.com/simiancraft/google-mcp-suite/commit/c9c52eeac004eb417a1bd4d26fc4ac57bb56cdeb))
+
+## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume ACL rule reads with syncToken ([8799586](https://github.com/simiancraft/google-mcp-suite/commit/879958607243429acea297a354d23190d0c23d78))
+
+## [1.115.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.114.0...v1.115.0) (2026-12-19)
+
+### Features
+
+* **chat:** add mark_as_read ([10726e6](https://github.com/simiancraft/google-mcp-suite/commit/10726e6d39abe014f21676217fb13d46503842d7))
+* **chat:** add mark_as_unread ([37fe1b3](https://github.com/simiancraft/google-mcp-suite/commit/37fe1b3880fdde8c8088594e36097188a6fd70de))
+
+### Bug Fixes
+
+* **chat:** refuse mark_as_unread timestamps outside the Timestamp range ([ddedfc5](https://github.com/simiancraft/google-mcp-suite/commit/ddedfc5553738eb05244e5ed20911f48bb8bc624))
+
+### Documentation
+
+* **chat:** point the read-state schemas at their index.ts source ([478a74e](https://github.com/simiancraft/google-mcp-suite/commit/478a74e00bf2557d8f6f2a1e54224a2f120d354f))
+* **chat:** record the read-state partial mappings in COVERAGE.md ([c464567](https://github.com/simiancraft/google-mcp-suite/commit/c464567fcd0444e18667124e5bcd2dab3cf8d3b4))
+
+## [1.114.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.1...v1.114.0) (2026-12-19)
+
+### Features
+
+* **sheets:** read ranges and grid data through get_spreadsheet ([3949d41](https://github.com/simiancraft/google-mcp-suite/commit/3949d41784b7a43cbb54cd292f94d969b1d30c34))
+
+## [1.113.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.0...v1.113.1) (2026-12-19)
+
+### Documentation
+
+* **docs:** reconcile batchUpdate request coverage with the Discovery union ([2a9f901](https://github.com/simiancraft/google-mcp-suite/commit/2a9f901ca13ce279cb524a83e459471c1d6dbd89))
+
+## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume list_calendar_entries with syncToken ([20daf94](https://github.com/simiancraft/google-mcp-suite/commit/20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c))
+
+## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
+
+### Features
+
+* **chat:** get and update space notification settings ([c6e4591](https://github.com/simiancraft/google-mcp-suite/commit/c6e4591dd7eed1f54ca34244c49b732098613bf3))
+
+## [1.111.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.110.0...v1.111.0) (2026-12-19)
+
+### Features
+
+* **drive:** export a native file to a guarded local path ([761c104](https://github.com/simiancraft/google-mcp-suite/commit/761c104b2c306df22c0a064bcfbe53041835080c)), references [#423](https://github.com/simiancraft/google-mcp-suite/issues/423) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** reject saveContent when the source fails before the pipeline starts ([6cf265a](https://github.com/simiancraft/google-mcp-suite/commit/6cf265ab16906fcec43d1add39542b7e9e882570))
+
 ## [1.110.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.109.0...v1.110.0) (2026-12-19)
 
 ### Features

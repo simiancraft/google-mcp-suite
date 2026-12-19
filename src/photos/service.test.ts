@@ -9,7 +9,7 @@ import { createServer } from '../lib/server.js';
 import { fakeCredentials } from '../lib/testing/fake-credentials.js';
 import { service } from './service.js';
 
-it('serves the Photos session methods with shared auth recovery', async () => {
+it('serves the Photos methods with shared auth recovery', async () => {
   const restore = fakeCredentials('first');
   const mcp = new Client({ name: 'test-client', version: '0' });
   try {
@@ -29,6 +29,7 @@ it('serves the Photos session methods with shared auth recovery', async () => {
       get_session: 'https://developers.google.com/photos/picker/reference/rest/v1/sessions/get',
       list_picked_media_items:
         'https://developers.google.com/photos/picker/reference/rest/v1/mediaItems/list',
+      download_media_item: 'https://developers.google.com/photos/picker/guides/media-items',
     });
   } finally {
     restore();

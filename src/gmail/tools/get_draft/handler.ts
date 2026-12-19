@@ -1,7 +1,12 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
-import { headerMap, projectDraft, projectMessageMetadata } from '../../lib/message.js';
+import {
+  headerMap,
+  projectDraft,
+  projectMessageMetadata,
+  readStoredBodies,
+} from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
@@ -12,14 +17,22 @@ function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
   );
 }
 
+// A stored body that was read is not an attachment, wherever it sits: the
+// parts that hold it stay, and inside an attachment nothing else does.
 function withoutAttachments(
   part: gmail_v1.Schema$MessagePart,
+  holders: ReadonlySet<gmail_v1.Schema$MessagePart>,
+  attached = false,
   depth = 0,
 ): gmail_v1.Schema$MessagePart {
+  const inside = attached || isAttachment(part);
   // Match the depth limit in projectDraft's body collector.
-  if (depth > 100 || isAttachment(part)) return {};
+  if (depth > 100 || (inside && !holders.has(part))) return {};
   if (!part.parts?.length) return part;
-  return { ...part, parts: part.parts.map((child) => withoutAttachments(child, depth + 1)) };
+  return {
+    ...part,
+    parts: part.parts.map((child) => withoutAttachments(child, holders, inside, depth + 1)),
+  };
 }
 
 function bodyOnly(part: gmail_v1.Schema$MessagePart, root = true): boolean {
@@ -104,8 +117,10 @@ export async function handler(
   if (reduced) return result;
 
   if (!message?.payload) return result;
+  // Read stored bodies first: their attachmentId would otherwise mark them as files.
+  const { message: read, holders } = await readStoredBodies(gmail, message);
   const { plaintextBody, htmlBody } = projectDraft({
-    message: { payload: withoutAttachments(message.payload) },
+    message: { payload: withoutAttachments(read.payload ?? message.payload, holders) },
   });
   if (messageFormat === 'FULL_CONTENT') return forGoogle({ ...result, plaintextBody, htmlBody });
   return forGoogle({ ...result, plaintextBody: plaintextBody ?? (htmlBody && htmlText(htmlBody)) });
