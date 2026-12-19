@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "schema",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/",
+    "src/calendar/entities/",
+    "src/calendar/COVERAGE.md"
+  ],
+  "capture_commit": "faa8dd2add5677f2caaf6d4304a3769ed32b9df0",
+  "capture_method": "curl of the eight GA tool pages on 2026-12-19; python3 -I ga-parse.py; bun compare-ga.ts ga-fields.json at the capture commit and at 8606808dec6bef3e1743512fe955df221567357d; the row-to-COVERAGE and defaults tables were written by reading COVERAGE.md at the capture commit",
+  "content_hash": "sha256:f14b98ac7895dd6ec5d2942846867a0f6e2079bc282f0b871086ac7e817c2d79"
+}

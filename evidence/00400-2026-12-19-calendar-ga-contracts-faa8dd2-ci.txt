@@ -1,0 +1,68 @@
+commit: faa8dd2add5677f2caaf6d4304a3769ed32b9df0
+tree status (empty means clean): 
+bun: 1.4.4   node: v22.22.1   (CI pins bun 1.4.5)
+
+$ bun install --frozen-lockfile
+    + @googleapis/docs@14.1.1
+    + @googleapis/drive@28.0.0
+    + @googleapis/gmail@22.2.0
+    + @googleapis/sheets@18.3.0
+    + @googleapis/slides@10.1.1
+    + @googleapis/tasks@19.0.0
+    + @modelcontextprotocol/sdk@1.32.3
+    + addressparser@1.0.1
+    + google-auth-library@11.4.1
+    + mail-mime-builder@1.0.4
+    + open@11.0.4
+    + zod@4.6.7
+    
+    437 packages installed [68.00ms]
+exit: 0
+
+$ bun run lint
+      i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+      
+      i Unsafe fix: Use a template literal.
+      
+        31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+        32 32 │     const limit = '📋'.repeat(512);
+        33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+           33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+        34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+        35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+      
+    
+    Checked 1727 files in 150ms. No fixes applied.
+    Found 2 infos.
+exit: 0
+
+$ bun run build
+    $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit: 0
+
+$ bun run typecheck
+    $ tsc --noEmit
+exit: 0
+
+$ bun test --coverage --coverage-reporter=lcov
+    Authorizing: plain
+    
+    → plain
+      done.
+    
+    Done. Confirm with: google-mcp-doctor status
+    Authorizing: plain
+    
+    → plain
+    
+     2002 pass
+     0 fail
+     25940 expect() calls
+    Ran 2002 tests across 407 files. [4.69s]
+exit: 0
+
+$ bun run check:knip
+    $ knip
+exit: 0
+
+overall: 0

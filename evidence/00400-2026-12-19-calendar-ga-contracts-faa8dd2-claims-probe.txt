@@ -1,0 +1,37 @@
+# get_event, calendarId omitted, REST event with confidential visibility, an sms reminder, and no self attendee
+  arguments: {"eventId":"E1"}
+  result:    ok {"id":"E1","status":"tentative","transparency":"transparent","visibility":"confidential","attendees":[{"email":"guest@example.com","responseStatus":"needsAction"}],"eventType":"focusTime","conferenceData":{"videoEntryPoint":{"uri":"https://meet.google.com/abc-defg-hij"}},"availability":"AVAILABILITY_FREE","useDefaultReminders":false,"conferenceUrl":"https://meet.google.com/abc-defg-hij","overrideReminders":[{"minutes":5},{"method":"popup","minutes":10}]}
+  sent to Google:
+    events.get {"calendarId":"primary","eventId":"E1"}
+# get_event, eventId omitted
+  arguments: {}
+  result:    isError "Error: Invalid arguments for get_event:\n✖ Invalid input: expected string, received undefined\n  → at eventId"
+  sent to Google: (nothing)
+# delete_event, result is the event read before removal
+  arguments: {"eventId":"E1"}
+  result:    ok {"id":"E1","status":"tentative","transparency":"transparent","visibility":"confidential","attendees":[{"email":"guest@example.com","responseStatus":"needsAction"}],"eventType":"focusTime","conferenceData":{"videoEntryPoint":{"uri":"https://meet.google.com/abc-defg-hij"}},"availability":"AVAILABILITY_FREE","useDefaultReminders":false,"conferenceUrl":"https://meet.google.com/abc-defg-hij","overrideReminders":[{"minutes":5},{"method":"popup","minutes":10}]}
+  sent to Google:
+    events.get {"calendarId":"primary","eventId":"E1"}
+    events.delete {"calendarId":"primary","eventId":"E1","sendUpdates":"none"}
+# respond_to_event, account not on the guest list
+  arguments: {"eventId":"E1","responseStatus":"accepted"}
+  result:    isError "Error: The event has no self attendee; the authenticated user is not on the guest list, so there is no response to set."
+  sent to Google:
+    events.get {"calendarId":"primary","eventId":"E1"}
+# respond_to_event, responseStatus needsAction (not on the page)
+  arguments: {"eventId":"E1","responseStatus":"needsAction"}
+  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"declined\"|\"tentative\"|\"accepted\"\n  → at responseStatus"
+  sent to Google: (nothing)
+# respond_to_event, responseStatus omitted
+  arguments: {"eventId":"E1"}
+  result:    isError "Error: Invalid arguments for respond_to_event:\n✖ Invalid option: expected one of \"declined\"|\"tentative\"|\"accepted\"\n  → at responseStatus"
+  sent to Google: (nothing)
+# list_calendars, pageSize 250
+  arguments: {"pageSize":250}
+  result:    ok {"calendars":[]}
+  sent to Google:
+    calendarList.list {"maxResults":250}
+# list_calendars, pageSize 251
+  arguments: {"pageSize":251}
+  result:    isError "Error: Invalid arguments for list_calendars:\n✖ Too big: expected number to be <=250\n  → at pageSize"
+  sent to Google: (nothing)

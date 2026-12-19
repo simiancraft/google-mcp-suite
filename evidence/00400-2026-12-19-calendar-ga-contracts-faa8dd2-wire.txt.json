@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "schema"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/delete_event/",
+    "src/calendar/tools/respond_to_event/",
+    "src/calendar/tools/list_calendars/"
+  ],
+  "capture_commit": "faa8dd2add5677f2caaf6d4304a3769ed32b9df0",
+  "capture_method": "bun run build, then node wire-tools-list.mjs (a real tools/list request to dist/calendar/index.js over stdio) at the capture commit and at 8606808dec6bef3e1743512fe955df221567357d",
+  "content_hash": "sha256:f171c21301d16041a8794932c0f1376e834cbf4009beb0f14c2daa0c19248721"
+}
