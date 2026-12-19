@@ -1,3 +1,16 @@
+## [1.121.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.120.0...v1.121.0) (2026-12-19)
+
+### Features
+
+* **photos:** download picked media inline or to savePath ([a32e961](https://github.com/simiancraft/google-mcp-suite/commit/a32e9614836c98c55e0ad909e166edaba811c6ce))
+
+### Bug Fixes
+
+* **photos:** close a 401 body unread in download_media_item ([96c1d7f](https://github.com/simiancraft/google-mcp-suite/commit/96c1d7f21d4f1825650d3448e2de881b5732819f))
+* **photos:** close a Node stream body in download_media_item ([f7b30b8](https://github.com/simiancraft/google-mcp-suite/commit/f7b30b8a50741e5a2ec20569b4d3b3d03641efa8))
+* **photos:** keep the request path out of a transport failure message ([f3fc723](https://github.com/simiancraft/google-mcp-suite/commit/f3fc7233cbe48b19786f767ec13e26f269cdb0aa))
+* **photos:** refuse a base URL ending in a bare ? or # ([c8eb559](https://github.com/simiancraft/google-mcp-suite/commit/c8eb559a14b14c188d7a34d95d8e84756deb5789)), references [#228](https://github.com/simiancraft/google-mcp-suite/issues/228)
+
 ## [1.120.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.119.0...v1.120.0) (2026-12-19)
 
 ### Features
