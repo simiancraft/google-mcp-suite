@@ -85,9 +85,19 @@ function decodeBody(data?: string | null): string {
 
 type Bodies = { plain?: string; html?: string };
 
-/** A MIME part that is a file: it has a filename or an `attachment` disposition. */
+/**
+ * A MIME part that is a file: one a reader can still reach as an attachment,
+ * by its filename, or by its `attachmentId` when it has an `attachment`
+ * disposition. Gmail leaves a text part with that disposition and no filename
+ * in place with no `attachmentId` (observed live on 2026-12-19); nothing
+ * lists or downloads such a part, so it is not a file here.
+ */
 function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
-  return !!part.filename || /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
+  if (part.filename) {
+    return true;
+  }
+  const disposition = headerMap(part)['content-disposition'] ?? '';
+  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
 }
 
 /**

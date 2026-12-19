@@ -110,4 +110,46 @@ describe('get_message', () => {
     expect(result.attachments).toEqual([{ filename: 'notes.txt', mimeType: 'text/plain' }]);
     expect(result.attachmentIds).toBeUndefined();
   });
+
+  it('returns text that is a file only by its disposition as the body', async () => {
+    // The payload Gmail returned live on 2026-12-19: the part has an `attachment`
+    // disposition, no filename, its data in place, and no attachmentId.
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        messages: {
+          get: async () => ({
+            data: {
+              id: 'M1',
+              payload: {
+                mimeType: 'multipart/mixed',
+                filename: '',
+                parts: [
+                  {
+                    partId: '0',
+                    mimeType: 'text/plain',
+                    filename: '',
+                    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+                    body: { size: 13, data: b64('DISPOSED TEXT') },
+                  },
+                ],
+              },
+            },
+          }),
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: {} };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+    expect(reads).toEqual([]);
+    expect(result.plaintextBody).toBe('DISPOSED TEXT');
+    expect(result.htmlBody).toBeUndefined();
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+  });
 });

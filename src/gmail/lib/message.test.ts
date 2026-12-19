@@ -390,7 +390,12 @@ describe('projectMessage body extraction', () => {
     const disposition = [{ name: 'Content-Disposition', value: 'attachment' }];
     const files: gmail_v1.Schema$MessagePart[] = [
       { ...body('text/plain', 'named file'), filename: 'notes.txt' },
-      { ...body('text/html', '<p>disposed file</p>'), headers: disposition },
+      // The rule, not a shape Gmail was seen to return: an id makes a disposed part a file.
+      {
+        mimeType: 'text/html',
+        headers: disposition,
+        body: { attachmentId: 'DISPOSED', data: b64('<p>disposed file</p>') },
+      },
       { mimeType: 'multipart/mixed', filename: 'x.eml', parts: [body('text/plain', 'in file')] },
       // A whole message held apart: the text inside is not this message's body.
       {
@@ -411,11 +416,50 @@ describe('projectMessage body extraction', () => {
     expect(result.plaintextBody).toBe('the body');
     expect(result.htmlBody).toBe('<p>the body</p>');
     expect(result.attachments).toContainEqual({ filename: 'notes.txt', mimeType: 'text/plain' });
-    expect(result.attachmentIds).toEqual(['WHOLE']);
+    expect(result.attachmentIds).toEqual(['DISPOSED', 'WHOLE']);
     expect(projectDraft({ id: 'D1', message })).toMatchObject({
       plaintextBody: 'the body',
       htmlBody: '<p>the body</p>',
     });
+  });
+
+  // Gmail leaves a text part with an `attachment` disposition and no filename
+  // in place, with no attachmentId (observed live on 2026-12-19). Nothing
+  // lists or downloads it, so it is read as a body.
+  const disposedText = (text: string): gmail_v1.Schema$MessagePart => ({
+    mimeType: 'text/plain',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { data: b64(text), size: text.length },
+  });
+
+  it('keeps text that is a file only by its disposition as the body', () => {
+    const message = withPayload({
+      mimeType: 'multipart/mixed',
+      filename: '',
+      parts: [disposedText('DISPOSED TEXT')],
+    });
+    const result = projectMessage(message);
+    expect(result.plaintextBody).toBe('DISPOSED TEXT');
+    expect(result.htmlBody).toBeUndefined();
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+    expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('DISPOSED TEXT');
+  });
+
+  it('takes such text ahead of a later text part of the same type', () => {
+    const message = withPayload({
+      mimeType: 'multipart/mixed',
+      filename: '',
+      parts: [
+        disposedText('DISPOSED TEXT'),
+        { mimeType: 'text/plain', filename: '', body: { data: b64('BODY TEXT') } },
+      ],
+    });
+    const result = projectMessage(message);
+    expect(result.plaintextBody).toBe('DISPOSED TEXT');
+    expect(result.attachments).toBeUndefined();
+    expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('DISPOSED TEXT');
   });
 
   it('handles a message with no payload', () => {
@@ -646,6 +690,28 @@ describe('stored bodies', () => {
     expect(calls.map(({ id }) => id)).toEqual(['FIRST']);
     expect(result.htmlBody).toBe('<p>first</p>');
     expect(result.attachmentIds).toEqual(['SECOND']);
+  });
+
+  it('leaves a stored part unread behind text that is a file only by its disposition', async () => {
+    const message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          {
+            mimeType: 'text/plain',
+            filename: '',
+            headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+            body: { data: b64('DISPOSED TEXT') },
+          },
+          stored('text/plain', 'LATER'),
+        ],
+      },
+    };
+    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, message)).toBe(message);
+    const result = projectMessage(message);
+    expect(result.plaintextBody).toBe('DISPOSED TEXT');
+    expect(result.attachmentIds).toEqual(['LATER']);
   });
 
   it('puts the stored body ahead of a text file with inline data that precedes it', async () => {

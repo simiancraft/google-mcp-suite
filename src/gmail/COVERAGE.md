@@ -314,7 +314,11 @@ and return it as `plaintextBody` or `htmlBody`; it is not listed under
 first of each type with no filename and no `attachment` disposition, so a
 message costs at most two extra requests. A stored body over 25 MiB is refused
 with an error. A file part is never the body, and neither is text inside one,
-even when its data is in place.
+even when its data is in place. A file part has a filename, or an `attachment`
+disposition together with an `attachmentId`. A text part with that disposition,
+no filename, and its data in place (seen live) has no download ID and is not
+listed under `attachments`, so it stays a body candidate like any other text
+part: the first of its type in the message is the body.
 
 `get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
 differ in what is left. `get_thread` lists the part under `attachments` and
