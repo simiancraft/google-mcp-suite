@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "behavior",
+    "test"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json",
+    "AGENTS.md"
+  ],
+  "capture_commit": "e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32",
+  "capture_method": "The script that produced the guard drill log; run with D set to a scratch checkout of the head.",
+  "content_hash": "sha256:f655c4e18d9176db109ccb501cf112bf4a7c5d05cc8c33a23303b869ed6f794b"
+}

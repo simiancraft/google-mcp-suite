@@ -1,0 +1,28 @@
+{
+  "scope_tags": [
+    "merge",
+    "test"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "package.json"
+  ],
+  "capture_commit": "e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32",
+  "capture_method": "The script that produced the merge drill log; run with HEAD_SHA and D (a scratch checkout of the head).",
+  "content_hash": "sha256:a1ace933ad5bdf09de4cef2022e53a3933b296294a4891351fe7564c00bc9b0b"
+}

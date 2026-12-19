@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32",
+  "capture_method": "The script that produced the rendered-HTML log; run with HEAD_SHA, BASE_SHA, and D (a checkout of the head).",
+  "content_hash": "sha256:f46e8d0ea86289c4940c133575826e02e900a518cdcdf76c69b3f6be7ea10563"
+}

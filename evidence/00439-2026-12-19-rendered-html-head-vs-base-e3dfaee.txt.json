@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32",
+  "capture_method": "Output of 00439-2026-12-19-rendered-html-head-vs-base-e3dfaee.sh: GitHub contents API with Accept application/vnd.github.html at the capture commit and at base 5652fb5a4c815e845db2aef3ce193811c293d5d2.",
+  "content_hash": "sha256:10991de4ec0e3ecb543209e7d5c52a500ed6840a09bf2eefb6109833e7cdf312"
+}

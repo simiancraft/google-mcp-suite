@@ -1,0 +1,85 @@
+# Two-branch merge drill
+# head: e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32
+# bun: 1.4.5
+# date: 2026-12-19T19:34:41Z
+# each side: registry key added, bun run capabilities, then the hand edit in the service's operations.test.ts (pinned count +1 and the new name in the pinned hint set)
+
+## Scenario 1: one side adds a Gmail method, the other a Drive method
+  commit 16d014ee36a3afa1d86385285e54b16a62e02182 adds gmail method zz_probe_a (alias of add_smime_info): 7 files changed, 13 insertions(+), 10 deletions(-)
+    files: ADOPTING.md README.md src/gmail/CAPABILITIES.md src/gmail/COVERAGE.md src/gmail/README.md src/gmail/methods/registry.ts src/gmail/operations.test.ts 
+    bun test at this commit:  2504 pass; 0 fail;
+  commit eaf3e94092ea0c97050edd45e482a93cb7f9b162 adds drive method zz_probe_b (alias of copy_file_with_comments): 7 files changed, 15 insertions(+), 12 deletions(-)
+    files: ADOPTING.md README.md src/drive/CAPABILITIES.md src/drive/COVERAGE.md src/drive/README.md src/drive/methods/registry.ts src/drive/operations.test.ts 
+    bun test at this commit:  2504 pass; 0 fail;
+
+ 1a. merge B into A, take A's side of each conflict
+  git merge: exit 1; conflicted files: ADOPTING.md README.md 
+    ADOPTING.md: 1 conflict hunk(s)
+    README.md: 2 conflict hunk(s)
+  resolution: took the 'ours' side of every conflicted file whole, with no hand editing
+  counts the documents state now:  gmail.operations=77 drive.methods=40,41 drive.operations=53,54 suite.operations=309 
+  counts the registries hold:      gmail.operations=77 drive.methods=41 drive.operations=54 suite.operations=310
+  bun test src/suite/counts.test.ts before regenerating:  39 pass; 5 fail;
+      src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+      src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+      src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+  bun run capabilities: exit 0; Wrote operation counts (2 of 12 documents changed)
+  counts the documents state now:  gmail.operations=77 drive.methods=41 drive.operations=54 suite.operations=310 
+  unmerged files left: 0; conflict markers left in tracked files: 0
+  bun test (whole suite):  2504 pass; 0 fail;
+  sha256 (first 16) of the 12 documents and every CAPABILITIES.md: de8a32a9fe5677cc
+
+ 1b. merge B into A, take B's side of each conflict
+  git merge: exit 1; conflicted files: ADOPTING.md README.md 
+    ADOPTING.md: 1 conflict hunk(s)
+    README.md: 2 conflict hunk(s)
+  resolution: took the 'theirs' side of every conflicted file whole, with no hand editing
+  counts the documents state now:  gmail.operations=76,77 drive.methods=41 drive.operations=54 suite.operations=309 
+  counts the registries hold:      gmail.operations=77 drive.methods=41 drive.operations=54 suite.operations=310
+  bun test src/suite/counts.test.ts before regenerating:  39 pass; 5 fail;
+      src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+      src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+      src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+  bun run capabilities: exit 0; Wrote operation counts (2 of 12 documents changed)
+  counts the documents state now:  gmail.operations=77 drive.methods=41 drive.operations=54 suite.operations=310 
+  unmerged files left: 0; conflict markers left in tracked files: 0
+  bun test (whole suite):  2504 pass; 0 fail;
+  sha256 (first 16) of the 12 documents and every CAPABILITIES.md: de8a32a9fe5677cc
+
+ result: the two resolutions produce identical documents (de8a32a9fe5677cc, de8a32a9fe5677cc)
+
+## Scenario 2: both sides add a Drive method (different keys, different lines of the same registry)
+  commit c60ef3818f76327318cfa40bd3b4dfd5cec74afe adds drive method zz_probe_a (alias of copy_file_with_comments): 7 files changed, 15 insertions(+), 12 deletions(-)
+    files: ADOPTING.md README.md src/drive/CAPABILITIES.md src/drive/COVERAGE.md src/drive/README.md src/drive/methods/registry.ts src/drive/operations.test.ts 
+    bun test at this commit:  2504 pass; 0 fail;
+  commit 0c03aec2cb6b04f4c2a8fa84823ed450a23b403c adds drive method zz_probe_b (alias of get_about): 7 files changed, 15 insertions(+), 12 deletions(-)
+    files: ADOPTING.md README.md src/drive/CAPABILITIES.md src/drive/COVERAGE.md src/drive/README.md src/drive/methods/registry.ts src/drive/operations.test.ts 
+    bun test at this commit:  2504 pass; 0 fail;
+
+ 2. merge B into A
+  git merge: exit 0; conflicted files: none
+  counts the documents state now:  gmail.operations=76 drive.methods=41 drive.operations=54 suite.operations=309 
+  counts the registries hold:      gmail.operations=76 drive.methods=42 drive.operations=55 suite.operations=310
+  bun test src/suite/counts.test.ts before regenerating:  36 pass; 8 fail;
+      src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > src/drive/README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > src/drive/COVERAGE.md matches the registries
+      src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+      src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+      src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+      src/suite/counts.test.ts :: service README operation counts > drive capabilities match the registry count
+  bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+  counts the documents state now:  gmail.operations=76 drive.methods=42 drive.operations=55 suite.operations=310 
+  unmerged files left: 0; conflict markers left in tracked files: 0
+  bun test (whole suite):  2503 pass; 1 fail;
+      src/drive/operations.test.ts :: drive operations > exposes the full surface (pinned counts)
+  sha256 (first 16) of the 12 documents and every CAPABILITIES.md: 4611fdd81f4eb27e
+  pinned count in src/drive/operations.test.ts after the merge: counts: { tools: 13, methods: 41 }
+  after the one hand edit (counts: { tools: 13, methods: 42 }): bun test (whole suite):  2504 pass; 0 fail;
+
+# scratch checkout restored to e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32; 0 changed files
