@@ -1,3 +1,14 @@
+## [2.2.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.1.0...v2.2.0) (2026-12-19)
+
+### Features
+
+* **drive:** download a file to a guarded local path by long-running operation ([5ef7d79](https://github.com/simiancraft/google-mcp-suite/commit/5ef7d79a78196b00274d913cde6d9f0e9a8ddeca)), references [#424](https://github.com/simiancraft/google-mcp-suite/issues/424) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** keep the download URI out of content fetch errors ([4eb60fa](https://github.com/simiancraft/google-mcp-suite/commit/4eb60fad349c6704f05d0b3a2757a628c53c423d))
+* **drive:** name download_file in the inline read cap refusals ([e7e3562](https://github.com/simiancraft/google-mcp-suite/commit/e7e3562cd3924b74967d761ea9a4c456d787a850)), references [#38](https://github.com/simiancraft/google-mcp-suite/issues/38) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38) [#424](https://github.com/simiancraft/google-mcp-suite/issues/424) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
 ## [2.1.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.0.2...v2.1.0) (2026-12-19)
 
 ### Features
