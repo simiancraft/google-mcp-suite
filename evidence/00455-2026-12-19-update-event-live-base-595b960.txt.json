@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live",
+    "before"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts"
+  ],
+  "capture_commit": "595b9602d33bd98f176b51517b00622d1becb924",
+  "capture_method": "node 00455-2026-12-19-update-event-live-driver.mjs <checkout built at the commit> <out>: the same driver against the base build; three runs, run 3 is the record",
+  "content_hash": "sha256:71fcc0518f78eaf1dfde7341698e05b30443c90a4f238c4a0b19a3b92ff41695"
+}

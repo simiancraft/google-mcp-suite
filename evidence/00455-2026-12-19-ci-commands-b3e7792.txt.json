@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/**"
+  ],
+  "capture_commit": "b3e7792b12f077d903ed92309bbc30c8b7323a3c",
+  "capture_method": "bash 00455-2026-12-19-ci-commands.sh <checkout at the commit>: the commands of ci.yml job check, in order; bun 1.4.4 where CI pins 1.4.5",
+  "content_hash": "sha256:169e7568151c58da10475b561fc6492c33232631b6e8764b59f8d9db983de8b9"
+}

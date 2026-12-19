@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/update_event/handler.test.ts",
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts"
+  ],
+  "capture_commit": "b3e7792b12f077d903ed92309bbc30c8b7323a3c",
+  "capture_method": "bash 00455-2026-12-19-unit-sensitivity.sh <checkout at 595b960> <checkout at the commit>: the head's update_event test file against base source, then against head source",
+  "content_hash": "sha256:1e87f0faafd27d8a81d97308157f341892da0cb528d0c76cf8961a2163269169"
+}

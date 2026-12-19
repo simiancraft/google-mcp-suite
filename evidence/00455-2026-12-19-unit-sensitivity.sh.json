@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/calendar/tools/update_event/handler.test.ts"
+  ],
+  "capture_commit": "b3e7792b12f077d903ed92309bbc30c8b7323a3c",
+  "capture_method": "the script that produced 00455-2026-12-19-unit-sensitivity-b3e7792.txt",
+  "content_hash": "sha256:f907ba80e9976bd68b38cf87959afed1fd7dc9cbe4920f6303cc6c0efe8ca721"
+}

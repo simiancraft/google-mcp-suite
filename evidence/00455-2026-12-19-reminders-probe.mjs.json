@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-write.ts"
+  ],
+  "capture_commit": "b3e7792b12f077d903ed92309bbc30c8b7323a3c",
+  "capture_method": "the script that produced 00455-2026-12-19-reminders-probe-b3e7792.txt",
+  "content_hash": "sha256:9bd1a0b720adc48028e3a8090cb5cfdaa73bf596d6736c19371cc789c55ca446"
+}
