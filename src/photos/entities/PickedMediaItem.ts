@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const PhotoMetadata = z.object({
+const PhotoMetadata = z.strictObject({
   focalLength: z
     .number()
     .optional()
@@ -22,7 +22,7 @@ const PhotoMetadata = z.object({
     ),
 });
 
-const VideoMetadata = z.object({
+const VideoMetadata = z.strictObject({
   fps: z.number().optional().describe('Frame rate of the video.'),
   processingStatus: z
     .enum(['PROCESSING', 'READY', 'FAILED'])
@@ -32,7 +32,7 @@ const VideoMetadata = z.object({
     ),
 });
 
-const MediaFileMetadata = z.object({
+const MediaFileMetadata = z.strictObject({
   width: z.number().int().optional().describe('Original width (in pixels) of the media file.'),
   height: z.number().int().optional().describe('Original height (in pixels) of the media file.'),
   cameraMake: z
@@ -49,7 +49,7 @@ const MediaFileMetadata = z.object({
   videoMetadata: VideoMetadata.optional().describe('Metadata for a video media type.'),
 });
 
-const MediaFile = z.object({
+const MediaFile = z.strictObject({
   baseUrl: z
     .url()
     .optional()
@@ -68,7 +68,7 @@ const MediaFile = z.object({
  *
  * @see https://developers.google.com/photos/picker/reference/rest/v1/mediaItems
  */
-export const PickedMediaItem = z.object({
+export const PickedMediaItem = z.strictObject({
   id: z
     .string()
     .describe(
