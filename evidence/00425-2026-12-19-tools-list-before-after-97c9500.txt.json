@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "97c95004bac7f55c42f8cb3868b86ea32a0a9ce2",
+  "capture_method": "node 00425-2026-12-19-tools-list-before-after.mjs <checkout of main c373b54 with dist built> <checkout of the capture commit with dist built>; no Google request",
+  "content_hash": "sha256:efaaa1037b643837836e6544ca7f3040a5fa6243fdefad02261bf47c4b6eba66"
+}

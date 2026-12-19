@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "live",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md"
+  ],
+  "capture_commit": "97c95004bac7f55c42f8cb3868b86ea32a0a9ce2",
+  "capture_method": "node 00425-2026-12-19-live-mime-wording-head-run1.mjs <checkout> <workdir>; the first run, 214 checks passed and 1 failed on an expectation of the driver that no text at the capture commit states",
+  "content_hash": "sha256:68266bab1b6db23729afa27acf5cdd36fac52cb60f74ff99f8180068d7c7b8d2"
+}

@@ -1,0 +1,180 @@
+# update_file_from_path: wire requests and fault injection against real Drive, 2026-12-19T18:56:11.799Z
+code under test: 97c95004bac7f55c42f8cb3868b86ea32a0a9ce2 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every Drive fixture below is made and removed by this pass
+method: the built handler runs unchanged; lines marked [injected] are the only interference, at the request transport
+redacted: email addresses and the upload session identifier
+  -> POST https://www.googleapis.com/upload/drive/v3/files?fields=id&uploadType=multipart
+     headers: {}
+     body: [object Object]
+  <- 200  Location: undefined  body: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz"}
+
+antecedents: folder 1tUprOquOzg0-rbJDDllqGBdYY1G_qXak; blob 1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz (issue-425-target.bin, 65 bytes, md5 718fbf24065e09455bc5d5660f687a79)
+  before: head 0B2Sxpd5E3gqUZjEvcXVPK3hmaVNZY0x4SXp5R0dyWHhpZmhrPQ, size 65, md5 718fbf24065e09455bc5d5660f687a79, 1 revision(s), modifiedTime 2026-12-19T18:56:12.597Z
+
+## 1. A clean replacement of 26214401 bytes (md5 26de63cd9fa8425cfb36487b21f6e1fe); the file is read after Drive holds 16 MiB of it
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-16777215
+     [read, not injected] with 16777216 of 26214401 bytes acknowledged, Drive reports the file as: head 0B2Sxpd5E3gqUZjEvcXVPK3hmaVNZY0x4SXp5R0dyWHhpZmhrPQ, size 65, md5 718fbf24065e09455bc5d5660f687a79, 1 revision(s), modifiedTime 2026-12-19T18:56:12.597Z
+  -> PUT #3  Content-Range: bytes 16777216-25165823/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-25165823
+  -> PUT #4  Content-Range: bytes 25165824-26214400/26214401  body: 1048577 bytes
+  <- 200  Range: null  body: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","name":"issue-425-target.bin","mimeType":"application/octet-stream","description":"issue 425 fault pass; disposable","starred":false,"trashed":false,"parents":["1tUprOquOzg0-rbJDDllqGBdYY1G_qXak"],"webViewLink":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:56:14.986Z","owners":[{"emailAddress":"<email>"}],"capabilities":{"canAddChildren":false},"copyRequiresWriterPermission":false,"writersCanShare":true,"fileExtension":"bin","size":"26214401"}
+  handler returned in 2173 ms: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","title":"issue-425-target.bin","parentId":"1tUprOquOzg0-rbJDDllqGBdYY1G_qXak","mimeType":"application/octet-stream","fileSize":"26214401","description":"issue 425 fault pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:56:14.986Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  after: head 0B2Sxpd5E3gqUWE9FOHNJRW90ZldSVW5sb0JMZTBiOFRYLytJPQ, size 26214401, md5 26de63cd9fa8425cfb36487b21f6e1fe, 2 revision(s), modifiedTime 2026-12-19T18:56:14.986Z
+  PASS  the session request is PATCH on the file's upload URL  (PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz)
+  PASS  its parameters are uploadType=resumable, the File fields, and supportsAllDrives=true  (uploadType, fields, supportsAllDrives)
+  PASS  its body is the empty file resource {}  ({})
+  PASS  it declares the length and the file's current MIME type  ({"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"})
+  PASS  four PUTs carry the file in 8 MiB chunks  (bytes 0-8388607/26214401 | bytes 8388608-16777215/26214401 | bytes 16777216-25165823/26214401 | bytes 25165824-26214400/26214401)
+  PASS  partway through, the file still has its original content and revisions  (head 0B2Sxpd5E3gqUZjEvcXVPK3hmaVNZY0x4SXp5R0dyWHhpZmhrPQ, size 65, md5 718fbf24065e09455bc5d5660f687a79, 1 revision(s), modifiedTime 2026-12-19T18:56:12.597Z)
+  PASS  clean: the handler returned the file, same ID  (1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz)
+  PASS  clean: Drive md5Checksum equals the local md5  (26de63cd9fa8425cfb36487b21f6e1fe vs 26de63cd9fa8425cfb36487b21f6e1fe)
+  PASS  clean: Drive sha256Checksum equals the local sha256
+  PASS  clean: size is 26214401  (26214401)
+  PASS  clean: exactly one revision was added, and the earlier ones are intact  (1 -> 2)
+  PASS  clean: a new head revision
+  PASS  clean: name, parent, description, and MIME type are kept  (issue-425-target.bin, application/octet-stream)
+
+## 2. A chunk cut mid-body, a lost answer, and a lost final answer (md5 43686b4f9359b0a0d6c71e03024807d4); the replacement must still complete byte-exact, once
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+     [injected] only 4194304 bytes of the chunk reach Drive (bytes 8388608-12582911/26214401); Drive answered 308 (Range: bytes=0-12582911); the answer is withheld and the handler sees an interruption
+  -> PUT #3  Content-Range: bytes */26214401  body: 0 bytes
+  <- 308  Range: bytes=0-12582911
+  -> PUT #4  Content-Range: bytes 12582912-20971519/26214401  body: 8388608 bytes
+     [injected] Drive answered 308 (Range: bytes=0-20971519); the answer is withheld and the handler sees an interruption
+  -> PUT #5  Content-Range: bytes */26214401  body: 0 bytes
+  <- 308  Range: bytes=0-20971519
+  -> PUT #6  Content-Range: bytes 20971520-26214400/26214401  body: 5242881 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #7  Content-Range: bytes */26214401  body: 0 bytes
+  <- 200  Range: null  body: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","name":"issue-425-target.bin","mimeType":"application/octet-stream","description":"issue 425 fault pass; disposable","starred":false,"trashed":false,"parents":["1tUprOquOzg0-rbJDDllqGBdYY1G_qXak"],"webViewLink":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:56:19.116Z","owners":[{"emailAddress":"<email>"}],"capabilities":{"canAddChildren":false},"copyRequiresWriterPermission":false,"writersCanShare":true,"fileExtension":"bin","size":"26214401"}
+  handler returned in 4873 ms: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","title":"issue-425-target.bin","parentId":"1tUprOquOzg0-rbJDDllqGBdYY1G_qXak","mimeType":"application/octet-stream","fileSize":"26214401","description":"issue 425 fault pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:56:19.116Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  after: head 0B2Sxpd5E3gqUWFpFdkw1bTVUeHZKYUNCcTc0RUxMYlUzMjNVPQ, size 26214401, md5 43686b4f9359b0a0d6c71e03024807d4, 3 revision(s), modifiedTime 2026-12-19T18:56:19.116Z
+  PASS  the handler returned a file after the interruptions
+  PASS  the chunk after the cut starts at the byte Drive acknowledged, not the byte sent  (bytes 0-8388607/26214401 | bytes 8388608-16777215/26214401 | bytes */26214401 | bytes 12582912-20971519/26214401 | bytes */26214401 | bytes 20971520-26214400/26214401 | bytes */26214401)
+  PASS  interrupted: the handler returned the file, same ID  (1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz)
+  PASS  interrupted: Drive md5Checksum equals the local md5  (43686b4f9359b0a0d6c71e03024807d4 vs 43686b4f9359b0a0d6c71e03024807d4)
+  PASS  interrupted: Drive sha256Checksum equals the local sha256
+  PASS  interrupted: size is 26214401  (26214401)
+  PASS  interrupted: exactly one revision was added, and the earlier ones are intact  (2 -> 3)
+  PASS  interrupted: a new head revision
+  PASS  interrupted: name, parent, description, and MIME type are kept  (issue-425-target.bin, application/octet-stream)
+
+## 3. The session is ended after the first chunk; the call must fail at once and leave the file as it was
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+     [injected] the session is ended first: DELETE on the session URI answered 499
+  <- 499  body: {"error":{"code":499,"message":"clientClosedRequest","errors":[{"message":"clientClosedRequest","domain":"global","reason":"clientClosedRequest"}]}}
+  handler threw in 1009 ms: The upload did not complete: Drive ended the session (HTTP 499: clientClosedRequest).
+  after: head 0B2Sxpd5E3gqUWFpFdkw1bTVUeHZKYUNCcTc0RUxMYlUzMjNVPQ, size 26214401, md5 43686b4f9359b0a0d6c71e03024807d4, 3 revision(s), modifiedTime 2026-12-19T18:56:19.116Z
+  PASS  the handler threw
+  PASS  the error names the ended session  (The upload did not complete: Drive ended the session (HTTP 499: clientClosedRequest).)
+  PASS  it failed at once: two PUTs, no retry  (2 PUTs)
+  PASS  the file is exactly as it was: same head revision, checksum, revisions, and modifiedTime
+
+## 4. Every request after the first chunk is interrupted; the call must give up and leave the file as it was
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #3  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #4  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #5  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #6  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  -> PUT #7  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] the request never leaves; the handler sees an interruption
+  handler threw in 31655 ms: The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 8388608 of 26214401. Call again to start a new upload.
+  after: head 0B2Sxpd5E3gqUWFpFdkw1bTVUeHZKYUNCcTc0RUxMYlUzMjNVPQ, size 26214401, md5 43686b4f9359b0a0d6c71e03024807d4, 3 revision(s), modifiedTime 2026-12-19T18:56:19.116Z
+  PASS  the handler threw
+  PASS  the error reports the stall and the acknowledged byte  (The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 8388608 of 26214401. Call again to start a new upload.)
+  PASS  the file is exactly as it was
+  cleanup: the abandoned session is ended; DELETE answered 499
+
+## 5. The answer to the last chunk and to every later question is lost (md5 da5cc3ac3a43f07c947c76d8f76465b7); the call must fail and say the outcome is open
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-16777215
+  -> PUT #3  Content-Range: bytes 16777216-25165823/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-25165823
+  -> PUT #4  Content-Range: bytes 25165824-26214400/26214401  body: 1048577 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #5  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #6  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #7  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #8  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  -> PUT #9  Content-Range: bytes */26214401  body: 0 bytes
+     [injected] Drive answered 200 (Range: null); the answer is withheld and the handler sees an interruption
+  handler threw in 32993 ms: The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 25165824 of 26214401. The end of the file was sent, so Drive may hold the finished file; look for it before starting a new upload.
+  after: head 0B2Sxpd5E3gqURGVuNHdPNmVqM01xS3VnODllT21uYkRoaVhFPQ, size 26214401, md5 da5cc3ac3a43f07c947c76d8f76465b7, 4 revision(s), modifiedTime 2026-12-19T18:56:55.745Z
+  PASS  the handler threw
+  PASS  the error says the end of the file was sent and the outcome is open  (The upload was not confirmed complete: 6 consecutive attempts got no new bytes acknowledged past byte 25165824 of 26214401. The end of the file was sent, so Drive may hold the finished file; look for it before starting a new upload.)
+  observed: Drive did replace the content: head md5 da5cc3ac3a43f07c947c76d8f76465b7 equals the local md5, 3 -> 4 revisions
+  PASS  the open outcome is real: Drive holds the new content, in one new revision
+
+## 6. A new call after the failed ones (md5 bac182a408c28935584dc25aa93f77c1) starts a new upload from the first byte
+  -> PATCH https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true
+     headers: {"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Length":"26214401","X-Upload-Content-Type":"application/octet-stream"}
+     body: {}
+  <- 200  Location: https://www.googleapis.com/upload/drive/v3/files/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz?uploadType=resumable&fields=id%2Cname%2Cparents%2CmimeType%2Csize%2Cdescription%2CfileExtension%2CwebViewLink%2CsharedWithMeTime%2CcreatedTime%2CmodifiedTime%2CviewedByMeTime%2Cowners%28emailAddress%29%2Ccapabilities%28canAddChildren%29%2Cstarred%2Ctrashed%2CfolderColorRgb%2CcopyRequiresWriterPermission%2CwritersCanShare&supportsAllDrives=true&upload_id=<redacted>&session_crd=<redacted>  body: ""
+  -> PUT #1  Content-Range: bytes 0-8388607/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-8388607
+  -> PUT #2  Content-Range: bytes 8388608-16777215/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-16777215
+  -> PUT #3  Content-Range: bytes 16777216-25165823/26214401  body: 8388608 bytes
+  <- 308  Range: bytes=0-25165823
+  -> PUT #4  Content-Range: bytes 25165824-26214400/26214401  body: 1048577 bytes
+  <- 200  Range: null  body: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","name":"issue-425-target.bin","mimeType":"application/octet-stream","description":"issue 425 fault pass; disposable","starred":false,"trashed":false,"parents":["1tUprOquOzg0-rbJDDllqGBdYY1G_qXak"],"webViewLink":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:57:28.944Z","owners":[{"emailAddress":"<email>"}],"capabilities":{"canAddChildren":false},"copyRequiresWriterPermission":false,"writersCanShare":true,"fileExtension":"bin","size":"26214401"}
+  handler returned in 1714 ms: {"id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","title":"issue-425-target.bin","parentId":"1tUprOquOzg0-rbJDDllqGBdYY1G_qXak","mimeType":"application/octet-stream","fileSize":"26214401","description":"issue 425 fault pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz/view?usp=drivesdk","createdTime":"2026-12-19T18:56:12.597Z","modifiedTime":"2026-12-19T18:57:28.944Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  after: head 0B2Sxpd5E3gqUL1h5a0NmaTlxNGNzSFo1UGo4RVJjQUlLMTJnPQ, size 26214401, md5 bac182a408c28935584dc25aa93f77c1, 5 revision(s), modifiedTime 2026-12-19T18:57:28.944Z
+  PASS  it starts at byte 0  (bytes 0-8388607/26214401)
+  PASS  retry: the handler returned the file, same ID  (1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz)
+  PASS  retry: Drive md5Checksum equals the local md5  (bac182a408c28935584dc25aa93f77c1 vs bac182a408c28935584dc25aa93f77c1)
+  PASS  retry: Drive sha256Checksum equals the local sha256
+  PASS  retry: size is 26214401  (26214401)
+  PASS  retry: exactly one revision was added, and the earlier ones are intact  (4 -> 5)
+  PASS  retry: a new head revision
+  PASS  retry: name, parent, description, and MIME type are kept  (issue-425-target.bin, application/octet-stream)
+
+## Cleanup
+  PASS  the folder holds exactly the one target: no scenario made a second file  ([{"size":"26214401","id":"1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz","name":"issue-425-target.bin"}])
+  files.delete 1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz: 204
+  files.delete 1tUprOquOzg0-rbJDDllqGBdYY1G_qXak: 204
+  PASS  1jBs22FCiDnSwhb3LX60zGO4s1vjaajkz is gone  (GET answered 404)
+  PASS  1tUprOquOzg0-rbJDDllqGBdYY1G_qXak is gone  (GET answered 404)
+  PASS  no file named issue-425 remains in the account  ([])
+
+## verdict PASS

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "live",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/drive/CAPABILITIES.md"
+  ],
+  "capture_commit": "97c95004bac7f55c42f8cb3868b86ea32a0a9ce2",
+  "capture_method": "the driver that produced 00425-2026-12-19-live-mime-wording-head-97c9500.txt",
+  "content_hash": "sha256:0bae180f01148f1c55516676fd88bd52a62ac39973d4b21d480c6e7e732ea0bd"
+}

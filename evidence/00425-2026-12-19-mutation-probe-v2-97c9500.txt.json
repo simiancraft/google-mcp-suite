@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/methods/update_file_from_path/handler.test.ts",
+    "src/drive/tools/upload_file_revision/handler.test.ts",
+    "src/drive/operations.test.ts",
+    "src/lib/limits.test.ts"
+  ],
+  "capture_commit": "97c95004bac7f55c42f8cb3868b86ea32a0a9ce2",
+  "capture_method": "python3 00425-2026-12-19-mutation-probe-v2.py <scratch checkout of the capture commit> (the script is unchanged from the earlier capture)",
+  "content_hash": "sha256:8b526abbb3a023808ded6cb692a9268ace6b585cd44afd0f8c77f87699b58bf8"
+}

@@ -1,0 +1,419 @@
+# The CI check job's steps, run in the pipeline's own form on a clean checkout of the head
+head: 97c95004bac7f55c42f8cb3868b86ea32a0a9ce2
+bun: 1.4.4 (CI pins 1.4.5)   node: v22.22.1
+date: 2026-12-19T18:53:51Z
+tracked changes before: 0
+
+===== $ bun install --frozen-lockfile =====
+bun install v1.4.4 (38afee6c8)
+
++ @biomejs/biome@2.6.11
++ @semantic-release/changelog@8.0.0
++ @semantic-release/git@12.0.0
++ @semantic-release/npm@14.0.0
++ @types/addressparser@1.0.3
++ @types/bun@1.4.5
++ conventional-changelog-conventionalcommits@10.4.1
++ fast-check@5.0.1
++ knip@6.56.2
++ semantic-release@26.0.2
++ typescript@7.1.2
++ @googleapis/calendar@20.2.0
++ @googleapis/chat@51.7.0
++ @googleapis/docs@14.1.1
++ @googleapis/drive@28.0.0
++ @googleapis/gmail@22.2.0
++ @googleapis/sheets@18.3.0
++ @googleapis/slides@10.1.1
++ @googleapis/tasks@19.0.0
++ @modelcontextprotocol/sdk@1.32.3
++ addressparser@1.0.1
++ google-auth-library@11.4.1
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+
+437 packages installed [68.00ms]
+===== exit 0 =====
+
+===== $ bun run lint =====
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1866 files in 149ms. No fixes applied.
+Found 2 infos.
+===== exit 0 =====
+
+===== $ bun run build =====
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+===== exit 0 =====
+
+===== $ bun run typecheck =====
+$ tsc --noEmit
+===== exit 0 =====
+
+===== $ bun test --coverage --coverage-reporter=lcov =====
+[... the other test files' lines are omitted here; this change's files, any failure, and the totals follow ...]
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts)
+(pass) drive operations > every operation has a description, a schema, and a handler [0.04ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [7.31ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.04ms]
+(pass) drive operations > cites the matching reference page on every operation [0.05ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.03ms]
+(pass) drive operations > marks exactly the read-only operations [0.02ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.01ms]
+(pass) drive operations > marks exactly the destructive operations
+(pass) drive operations > marks exactly the open-world operations
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.08ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB
+(pass) capLabel > spells a cap in bytes, then MiB [0.01ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.08ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.06ms]
+(pass) assertWithinCap > names the operation that takes larger transfers [0.02ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.02ms]
+(pass) assertWithinCap > applies the limit it is given [0.02ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.02ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.16ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.03ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.04ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/drive/lib/upload.test.ts:
+(pass) uploadPath > accepts an absolute path and refuses a relative or empty one [0.24ms]
+(pass) resumableUpload > starts a session, sends each chunk from the acknowledged byte, and returns the file [1.45ms]
+(pass) resumableUpload > accepts every status itself, so the transport never throws on one [0.41ms]
+(pass) resumableUpload > omits the content type header when no MIME type is given [0.39ms]
+(pass) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.42ms]
+(pass) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.47ms]
+(pass) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.47ms]
+(pass) resumableUpload > treats a 5xx like an interruption, and resends a chunk Drive did not keep [0.51ms]
+(pass) resumableUpload > returns the file when the completing response was lost but the upload finished [0.41ms]
+(pass) resumableUpload > doubles the wait while the question itself goes unanswered [0.36ms]
+(pass) resumableUpload > fails when the session expired, reporting no file [0.48ms]
+(pass) resumableUpload > fails on any 4xx to a chunk without sending more [0.35ms]
+(pass) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [0.46ms]
+(pass) resumableUpload > says the file may exist when the request carrying its end was never answered [1.29ms]
+(pass) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.42ms]
+(pass) resumableUpload > uploads an empty file with one bodiless request [0.43ms]
+(pass) resumableUpload > fails when the file shrinks during the upload [0.54ms]
+(pass) resumableUpload > fails on an acknowledgement it cannot read or that passes the end of the file [0.81ms]
+(pass) resumableUpload > fails when Drive does not start the session [0.36ms]
+(pass) resumableUpload > sends nothing to a session URI that is missing or not Google over HTTPS [1.28ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.54ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [1.05ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it is not a regular file, or does not exist [0.59ms]
+(pass) resumableUpload > refuses the path before contacting Drive > without waiting, when it is a FIFO no writer has opened [2.58ms]
+(pass) resumableUpload > refuses a client that has no account transport [0.08ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.20ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.05ms]
+
+src/drive/methods/update_file_from_path/handler.test.ts:
+(pass) update_file_from_path > replaces the file's content with one resumable session on its ID [0.87ms]
+(pass) update_file_from_path > sends the given MIME type, and the file ID as one path segment [0.96ms]
+(pass) update_file_from_path > sends a replacement over the inline cap in 8 MiB chunks, byte for byte [30.39ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file [0.27ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it [0.03ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive refuses the read [0.09ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink [1.18ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR [1.28ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory [0.34ms]
+(pass) update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR [0.52ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive does not start the session [0.44ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive ends the session [0.39ms]
+(pass) update_file_from_path > rejects malformed input before the handler runs [0.44ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.34ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.78ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [38.17ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [25.87ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.20ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.13ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.14ms]
+
+
+ 2477 pass
+ 0 fail
+ 28586 expect() calls
+Ran 2477 tests across 441 files. [4.75s]
+===== exit 0 =====
+
+===== $ bun run check:knip =====
+$ knip
+===== exit 0 =====
+
+===== $ bun test src/drive =====
+[... the other test files' lines are omitted here; this change's files, any failure, and the totals follow ...]
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [1.76ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.12ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [15.69ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+(pass) drive operations > cites the matching reference page on every operation [0.09ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) drive operations > marks exactly the read-only operations [0.08ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.52ms]
+
+src/drive/lib/upload.test.ts:
+(pass) uploadPath > accepts an absolute path and refuses a relative or empty one [0.52ms]
+(pass) resumableUpload > starts a session, sends each chunk from the acknowledged byte, and returns the file [1.49ms]
+(pass) resumableUpload > accepts every status itself, so the transport never throws on one [0.40ms]
+(pass) resumableUpload > omits the content type header when no MIME type is given [0.38ms]
+(pass) resumableUpload > resends from a partial acknowledgement, not from the byte it sent [0.40ms]
+(pass) resumableUpload > waits and resends when a 308 acknowledges nothing new [0.41ms]
+(pass) resumableUpload > asks Drive how much it holds after an interrupted chunk, then continues from there [0.42ms]
+(pass) resumableUpload > treats a 5xx like an interruption, and resends a chunk Drive did not keep [0.47ms]
+(pass) resumableUpload > returns the file when the completing response was lost but the upload finished [0.42ms]
+(pass) resumableUpload > doubles the wait while the question itself goes unanswered [0.36ms]
+(pass) resumableUpload > fails when the session expired, reporting no file [0.41ms]
+(pass) resumableUpload > fails on any 4xx to a chunk without sending more [0.35ms]
+(pass) resumableUpload > fails after six consecutive attempts without a newly acknowledged byte [0.37ms]
+(pass) resumableUpload > says the file may exist when the request carrying its end was never answered [1.12ms]
+(pass) resumableUpload > propagates an error that carries a response, such as a refused token refresh [0.39ms]
+(pass) resumableUpload > uploads an empty file with one bodiless request [0.37ms]
+(pass) resumableUpload > fails when the file shrinks during the upload [0.46ms]
+(pass) resumableUpload > fails on an acknowledgement it cannot read or that passes the end of the file [0.63ms]
+(pass) resumableUpload > fails when Drive does not start the session [0.39ms]
+(pass) resumableUpload > sends nothing to a session URI that is missing or not Google over HTTPS [1.12ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it names a credential, directly or through a symlink [0.53ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it escapes GOOGLE_MCP_FILES_DIR [0.93ms]
+(pass) resumableUpload > refuses the path before contacting Drive > when it is not a regular file, or does not exist [0.59ms]
+(pass) resumableUpload > refuses the path before contacting Drive > without waiting, when it is a FIFO no writer has opened [2.83ms]
+(pass) resumableUpload > refuses a client that has no account transport [0.09ms]
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [0.14ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.04ms]
+
+src/drive/methods/update_file_from_path/handler.test.ts:
+(pass) update_file_from_path > replaces the file's content with one resumable session on its ID [0.86ms]
+(pass) update_file_from_path > sends the given MIME type, and the file ID as one path segment [0.49ms]
+(pass) update_file_from_path > sends a replacement over the inline cap in 8 MiB chunks, byte for byte [38.46ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file [0.25ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it [0.03ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive refuses the read [0.10ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink [1.02ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR [1.16ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory [0.29ms]
+(pass) update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR [0.47ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive does not start the session [0.34ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive ends the session [0.38ms]
+(pass) update_file_from_path > rejects malformed input before the handler runs [0.64ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.01ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.36ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [0.82ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [18.30ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [39.18ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.24ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [0.15ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.14ms]
+
+
+ 272 pass
+ 0 fail
+ 1429 expect() calls
+Ran 272 tests across 66 files. [380.00ms]
+===== exit 0 =====
+
+===== $ bun test src/drive/methods/update_file_from_path src/drive/tools/upload_file_revision src/drive/methods/update_file src/drive/operations.test.ts src/lib/limits.test.ts src/suite/counts.test.ts =====
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.04ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.10ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [17.18ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.16ms]
+(pass) drive operations > cites the matching reference page on every operation [0.09ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.08ms]
+(pass) drive operations > marks exactly the read-only operations [0.12ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.34ms]
+
+src/lib/limits.test.ts:
+(pass) MAX_DOWNLOAD_BYTES > is 25 MiB [0.01ms]
+(pass) capLabel > spells a cap in bytes, then MiB [0.04ms]
+(pass) assertWithinCap > passes sizes at or under the cap, including string metadata sizes [0.34ms]
+(pass) assertWithinCap > refuses oversize transfers, deriving the label and citing the deferral [0.08ms]
+(pass) assertWithinCap > names the operation that takes larger transfers [0.02ms]
+(pass) assertWithinCap > omits the deferral sentence when none applies [0.03ms]
+(pass) assertWithinCap > applies the limit it is given [0.02ms]
+(pass) assertWithinCap > lets a non-finite metadata size pass to the post-fetch re-check
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.04ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.20ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.03ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.07ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count
+
+src/drive/methods/update_file/handler.test.ts:
+(pass) update_file > patches exactly the populated fields and projects the result [2.54ms]
+(pass) update_file > moves between folders with addParents/removeParents [0.06ms]
+
+src/drive/methods/update_file_from_path/handler.test.ts:
+(pass) update_file_from_path > replaces the file's content with one resumable session on its ID [3.12ms]
+(pass) update_file_from_path > sends the given MIME type, and the file ID as one path segment [1.10ms]
+(pass) update_file_from_path > sends a replacement over the inline cap in 8 MiB chunks, byte for byte [36.68ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file [0.30ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it [0.04ms]
+(pass) update_file_from_path > refuses the target before starting an upload > when Drive refuses the read [0.12ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink [1.45ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR [1.45ms]
+(pass) update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory [0.49ms]
+(pass) update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR [0.57ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive does not start the session [0.49ms]
+(pass) update_file_from_path > reports no file when the transfer fails > because Drive ends the session [0.47ms]
+(pass) update_file_from_path > rejects malformed input before the handler runs [1.32ms]
+
+src/drive/tools/upload_file_revision/handler.test.ts:
+(pass) upload_file_revision > matches the GA source and hints [0.02ms]
+(pass) upload_file_revision > requires a file, MIME type, and exactly one valid content field [0.61ms]
+(pass) upload_file_revision > sends UTF-8 and reads the returned head by ID [2.79ms]
+(pass) upload_file_revision > preserves binary and empty media without inventing an etag [32.96ms]
+(pass) upload_file_revision > checks decoded bytes before contacting Drive [34.95ms]
+(pass) upload_file_revision > refuses Workspace files before writing [0.25ms]
+(pass) upload_file_revision > identifies a completed upload when its metadata read fails [1.42ms]
+(pass) upload_file_revision > refuses a supplied etag before contacting Drive [0.19ms]
+
+ 50 pass
+ 0 fail
+ 764 expect() calls
+Ran 50 tests across 6 files. [264.00ms]
+===== exit 0 =====
+
+===== $ bun run capabilities =====
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (54 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (82 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+===== exit 0 =====
+
+tracked changes after: 0
+untracked, not ignored, after: 0
+
+===== Focused checks, same checkout, same run =====
+
+## Coverage of the changed source files, from coverage/lcov.info written by the test step above
+src/drive/methods/update_file_from_path/handler.ts: lines 22/22, functions 1/1
+src/drive/methods/update_file_from_path/index.ts: lines 16/16, functions 0/0
+src/drive/methods/update_file_from_path/schema.ts: lines 22/22, functions 1/1
+src/drive/tools/upload_file_revision/handler.ts: lines 51/51, functions 2/2
+src/lib/limits.ts: lines 15/15, functions 2/2
+src/drive/lib/upload.ts: lines 152/152, functions 10/10
+src/drive/lib/content.ts: lines 21/21, functions 4/4
+src/drive/methods/registry.ts: lines 84/84, functions 0/0
+src/drive/instructions.ts: lines 9/9, functions 0/0
+
+## What the branch changes against main (git diff --stat origin/main...HEAD; merge base c373b546b64efb0a6b1ad0a6a037439f2188a54d)
+ ADOPTING.md                                        |   4 +-
+ README.md                                          |  10 +-
+ src/auth/README.md                                 |   4 +-
+ src/auth/files.ts                                  |   4 +-
+ src/drive/CAPABILITIES.md                          |   3 +-
+ src/drive/COVERAGE.md                              |  99 +++++-
+ src/drive/README.md                                |  53 +++-
+ src/drive/instructions.ts                          |   1 +
+ src/drive/lib/content.ts                           |   2 +-
+ src/drive/methods/registry.ts                      |   5 +
+ .../methods/update_file_from_path/handler.test.ts  | 335 +++++++++++++++++++++
+ src/drive/methods/update_file_from_path/handler.ts |  37 +++
+ src/drive/methods/update_file_from_path/index.ts   |  44 +++
+ src/drive/methods/update_file_from_path/schema.ts  |  32 ++
+ src/drive/operations.test.ts                       |   4 +-
+ .../tools/upload_file_revision/handler.test.ts     |   6 +-
+ src/drive/tools/upload_file_revision/handler.ts    |   4 +-
+ src/lib/limits.test.ts                             |  14 +
+ src/lib/limits.ts                                  |  14 +-
+ 19 files changed, 636 insertions(+), 39 deletions(-)
+
+## Surfaces the issue says to preserve: files changed against main
+src/drive/lib/upload.ts                              0 changed files
+src/drive/lib/upload.test.ts                         0 changed files
+src/auth                                             2 changed files
+src/drive/methods/update_file                        0 changed files
+src/drive/methods/create_file_from_path              0 changed files
+src/drive/tools/upload_file_revision/schema.ts       0 changed files
+src/drive/tools/upload_file_revision/index.ts        0 changed files
+src/drive/tools/read_file_content                    0 changed files
+src/drive/tools/download_file_content                0 changed files
+src/drive/tools/create_file                          0 changed files
+src/gmail                                            0 changed files
+src/host                                             0 changed files
+src/suite                                            0 changed files
+package.json                                         0 changed files
+bun.lock                                             0 changed files
+.github                                              0 changed files
+
+## overall: every step exited 0
