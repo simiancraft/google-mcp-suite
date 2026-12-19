@@ -241,14 +241,15 @@ Attendee `optional` becomes `optionalAttendee`. Reminder overrides and
 without overrides. Missing values stay absent on sparse or cancelled events.
 
 GA deprecates `conferenceUrl` and `transparency` and still lists both on
-the Event. The suite keeps returning them. `conferenceUrl` mirrors the video URI (including the legacy
-`hangoutLink` fallback), and `transparency` remains alongside `availability`
-(opaque means busy, transparent means free). For existing callers,
-`eventType` retains its REST spelling (`focusTime`, where GA has
-`FOCUS_TIME`). `status`, `visibility`, and attendee `responseStatus` pass
-REST values through, so `visibility` can also be `confidential`, which the
-page omits. GA requires a reminder `method`. The output leaves it absent
-when REST reports one other than `email` or `popup`. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
+the Event. The suite keeps returning them. `conferenceUrl` mirrors the
+video URI (including the legacy `hangoutLink` fallback), and
+`transparency` remains alongside `availability` (opaque means busy,
+transparent means free). For existing callers, `eventType` retains its
+REST spelling (`focusTime`, where GA has `FOCUS_TIME`). `status`,
+`visibility`, and attendee `responseStatus` pass REST values through, so
+`visibility` can also be `confidential`, which the page omits. GA requires
+a reminder `method`. The output leaves it absent when REST reports one
+other than `email` or `popup`. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
 only supplies `eventLabelId`, retained alongside `label.id`. The label name
 and required background color need a separate calendar lookup, so the
 output allows an ID alone. REST supplies neither the linked `taskId` nor
