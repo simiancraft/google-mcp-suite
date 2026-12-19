@@ -401,10 +401,15 @@ that carries one, so a stored body there is read even when such a sibling,
 with its data in place, precedes it.
 
 That rule is the shared projection's, and it chooses the stored body the three
-tools read. `get_message`, `get_draft`, and `update_draft` are stricter about
-text with its data in place: text that carries the disposition, or sits inside
-a part that does, is never their body, so a message with no other text of that
-type returns none. A stored body they read is returned wherever it sits.
+tools read, with one difference. `get_message`, `get_draft`, and `update_draft`
+are stricter about text with its data in place: text that carries the
+disposition, or sits inside a part that does, is never their body, so a message
+with no other text of that type returns none. Such text does not stand in for a
+stored body either. When no text of a type is free of the disposition, the
+three tools read the first stored body of that type inside a part that carries
+it, whatever text with its data in place precedes it there, and that stored
+body is not listed under `attachments` or `attachmentIds`. A stored body they
+read is returned wherever it sits.
 
 `get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
 differ in what is left. `get_thread` lists the part under `attachments` and

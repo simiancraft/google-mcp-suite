@@ -820,6 +820,72 @@ describe('stored bodies', () => {
     expect(holders.size).toBe(3);
   });
 
+  it('reads a stored body behind text in place that carries or inherits the disposition', async () => {
+    const headers = [{ name: 'Content-Disposition', value: 'attachment' }];
+    const inline = { mimeType: 'text/plain', filename: '', body: { data: b64('INLINE') } };
+    const inside = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          {
+            mimeType: 'multipart/mixed',
+            filename: '',
+            headers,
+            parts: [inline, stored('text/plain', 'BODY')],
+          },
+        ],
+      },
+    };
+    // Unread, the stored body is listed by id and the text in place stands in for it.
+    expect(projectMessage(inside)).toMatchObject({
+      plaintextBody: 'INLINE',
+      attachmentIds: ['BODY'],
+    });
+
+    const first = storedGmail({ BODY: b64('REAL BODY') });
+    const { message: read, holders } = await readStoredBodies(first.gmail, inside);
+    expect(first.calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    const [container] = read.payload?.parts ?? [];
+    const body = container?.parts?.[1];
+    expect(body?.body).toEqual({ attachmentId: null, size: 1_060_393, data: b64('REAL BODY') });
+    // Projected as is, the text in place is still the body, and the read part is not listed.
+    expect(projectMessage(read).plaintextBody).toBe('INLINE');
+    expect(projectMessage(read).attachmentIds).toBeUndefined();
+    // The text in place is not a holder, so a tool that strips it keeps the stored body alone.
+    expect(container?.parts?.[0]).toBe(inline);
+    expect(holders.has(inline)).toBe(false);
+    expect(holders.size).toBe(3);
+    for (const holder of [body, container, read.payload]) {
+      expect(holder && holders.has(holder)).toBe(true);
+    }
+
+    // The same holds for text that carries the disposition itself, at the top level.
+    const beside = {
+      id: 'M2',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          { ...inline, headers },
+          { mimeType: 'multipart/mixed', headers, parts: [stored('text/plain', 'BODY')] },
+        ],
+      },
+    };
+    const second = storedGmail({ BODY: b64('REAL BODY') });
+    await readStoredBodies(second.gmail, beside);
+    expect(second.calls).toEqual([{ userId: 'me', messageId: 'M2', id: 'BODY' }]);
+
+    // A genuine body in place still settles its type ahead of the stored part.
+    const genuine = {
+      id: 'M3',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [...inside.payload.parts, { mimeType: 'text/plain', body: { data: b64('OUTER') } }],
+      },
+    };
+    expect((await readStoredBodies({} as gmail_v1.Gmail, genuine)).message).toBe(genuine);
+  });
+
   it('reads a stored fallback body only when the message has no genuine body', async () => {
     const container = {
       mimeType: 'multipart/mixed',

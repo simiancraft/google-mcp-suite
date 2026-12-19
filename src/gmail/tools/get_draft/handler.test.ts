@@ -309,6 +309,44 @@ it('reads a stored body beside a sibling that carries the disposition itself', a
   ]);
 });
 
+it('reads a stored body behind text in place inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [
+      { mimeType: 'text/plain', filename: '', body: { data: encode('INLINE') } },
+      { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY', size: 1_268_425 } },
+    ],
+  };
+  const payload = { mimeType: 'multipart/mixed', parts: [container] };
+  const stores = mock(async (_params: { userId: string; messageId: string; id: string }) => ({
+    data: { data: encode('REAL BODY') },
+  }));
+  const gmail = {
+    users: {
+      drafts: { get: async () => ({ data: { id: 'D', message: { id: 'M', payload } } }) },
+      messages: { attachments: { get: stores } },
+    },
+  } as unknown as gmail_v1.Gmail;
+
+  // The tool strips the text in place, so the stored part is the body in both views.
+  for (const messageFormat of ['FULL_CONTENT', 'PLAIN_TEXT']) {
+    const result = await handler(gmail, schema.input.parse({ draftId: 'D', messageFormat }));
+    expect(schema.output.parse(result)).toStrictEqual({
+      id: 'D',
+      messageId: 'M',
+      viewUrl: ids.viewUrl,
+      plaintextBody: 'REAL BODY',
+    });
+  }
+  expect(stores.mock.calls).toEqual([
+    [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+    [{ userId: 'me', messageId: 'M', id: 'BODY' }],
+  ]);
+});
+
 for (const [preceding, first] of [
   ['a text file with inline data', { filename: 'notes.txt' }],
   [

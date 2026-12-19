@@ -291,6 +291,29 @@ it('keeps a stored body beside a sibling that carries the disposition itself', a
     expect(mime).not.toContain(dropped);
 });
 
+it('keeps a stored body behind text in place inside a part with an attachment disposition', async () => {
+  const container = {
+    mimeType: 'multipart/mixed',
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+    body: { size: 0 },
+    parts: [{ ...part('text/plain', 'inline text'), filename: '' }, storedBody('text/plain', 'P')],
+  };
+  const f = fixture([container]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  const mime = f.decoded();
+  for (const field of [
+    'Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=',
+    'Content-Type: text/plain; charset=UTF-8',
+  ])
+    expect(mime).toContain(field);
+  // The replacement carries the stored body, not an empty one.
+  expect(mime).toEndWith('\r\n\r\nstored P');
+  for (const dropped of ['inline text', 'multipart/', 'text/html'])
+    expect(mime).not.toContain(dropped);
+});
+
 it('does not read a stored body that the update replaces', async () => {
   const f = fixture([storedBody('text/plain', 'P'), storedBody('text/html', 'H')]);
   await handler(f.gmail, { ...target, body: 'replacement' });

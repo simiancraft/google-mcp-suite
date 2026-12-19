@@ -119,7 +119,8 @@ type BodyParts = {
  * Collect the body candidates. A file part is never a body, and neither is
  * anything inside one; the same holds for any other part Gmail holds apart
  * from the payload. The body projection and the stored-body read both choose
- * from this one list, in the same order, so they cannot disagree.
+ * from this one list, in the same order; the stored-body read alone passes
+ * over fallback text with its data in place (see `storedBodies`).
  */
 function collectBodyParts(
   part: gmail_v1.Schema$MessagePart | undefined,
@@ -150,13 +151,19 @@ function collectBodyParts(
   }
 }
 
+/** The body candidates of a payload, by rank. */
+function bodyParts(payload: gmail_v1.Schema$MessagePart | undefined): BodyParts {
+  const found: BodyParts = { genuine: [], fallback: [] };
+  collectBodyParts(payload, found);
+  return found;
+}
+
 /** The body candidates in order of precedence: every genuine part, then the fallbacks. */
 function bodyCandidates(
   payload: gmail_v1.Schema$MessagePart | undefined,
 ): gmail_v1.Schema$MessagePart[] {
-  const found: BodyParts = { genuine: [], fallback: [] };
-  collectBodyParts(payload, found);
-  return [...found.genuine, ...found.fallback];
+  const { genuine, fallback } = bodyParts(payload);
+  return [...genuine, ...fallback];
 }
 
 /** The first text/plain and the first text/html body candidate with data in place. */
@@ -178,14 +185,19 @@ function collectBodies(part: gmail_v1.Schema$MessagePart | undefined, acc: Bodie
  * observed live on 2026-12-19) apart from the payload, so its part carries an
  * `attachmentId` and no `data`. Only a part that would be the body counts: the
  * first text/plain and the first text/html body candidate, and only when no
- * candidate ahead of it of that type has its data in place. A genuine stored
- * body is therefore read even when fallback text precedes it in the message.
+ * genuine candidate ahead of it of that type has its data in place. A genuine
+ * stored body is therefore read even when fallback text precedes it in the
+ * message. Fallback text with its data in place settles nothing: the tools
+ * that read stored bodies strip it by their wider file rule, so a stored body
+ * left unread behind it would leave them with no body of that type at all.
  */
 function storedBodies(
   payload: gmail_v1.Schema$MessagePart | undefined,
 ): gmail_v1.Schema$MessagePart[] {
+  const { genuine, fallback } = bodyParts(payload);
+  const candidates = [...genuine, ...fallback.filter(({ body }) => !body?.data)];
   const settled = new Set<unknown>();
-  return bodyCandidates(payload).filter(({ mimeType, body }) => {
+  return candidates.filter(({ mimeType, body }) => {
     if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
       return false;
     }
@@ -210,6 +222,9 @@ type StoredBodiesRead = {
  * suite's 25 MiB transfer ceiling is refused, never dropped. `holders` names
  * the parts that now hold a read body, for a caller that strips files from
  * the payload by a wider rule than `isFilePart` and must not strip the body.
+ * A stored fallback body is read even behind fallback text with its data in
+ * place, which only such a caller strips: projected as is, that message still
+ * takes the text in place as its body.
  */
 export async function readStoredBodies(
   gmail: gmail_v1.Gmail,
