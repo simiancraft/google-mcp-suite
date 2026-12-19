@@ -66,7 +66,8 @@ All are read lazily, so a host can set them before calling:
 
 Gmail's compose `attachments` and the `path` of `insert_message` and
 `import_message` read local files, and `download_attachment`'s `savePath`
-writes one. Drive's `create_file_from_path` reads the file it uploads.
+writes one. Drive's `create_file_from_path` reads the file it uploads, and
+`export_file` writes the file it exports.
 `permittedFilePath()` in `files.ts` checks each path before it is touched:
 
 - The config directory (tokens, `accounts.json`, `host.env`, the lock), the
@@ -92,7 +93,9 @@ config directory that cannot be read in full therefore refuses every path.
 The operation reads or writes the resolved path, so the file checked is the
 file touched; `download_attachment` returns that path. It opens the path with
 `O_NOFOLLOW`, so a symlink created there after the check fails the write
-instead of redirecting it. Paths must be absolute.
+instead of redirecting it. `export_file` returns the resolved path too, and
+renames a finished file over it, which replaces such a symlink instead of
+writing through it. Paths must be absolute.
 
 ## Authorize an account
 
