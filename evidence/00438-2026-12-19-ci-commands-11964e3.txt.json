@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/service.ts",
+    "src/lib/",
+    "src/auth/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "11964e33a9bb33bd2984def4c90340b4577837a7",
+  "capture_method": "00438-2026-12-19-script-ci-steps.sh <checkout>: the six commands of .github/workflows/ci.yml job check, in order, on a clean detached checkout of the commit; bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:dd85d914efcc2f7d9ae4e06f042ebe3d31938fd8c097a691dd25100857101af8"
+}

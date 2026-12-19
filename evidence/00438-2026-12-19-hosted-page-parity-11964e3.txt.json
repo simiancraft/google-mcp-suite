@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/schema.ts",
+    "src/chat/tools/search_conversations/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "11964e33a9bb33bd2984def4c90340b4577837a7",
+  "capture_method": "python3 00438-2026-12-19-script-page-parity.py 00438-2026-12-19-hosted-page-search-conversations-refetch.txt 00438-2026-12-19-served-tool-definition-11964e3.json; three header lines and the exit line added around the script output",
+  "content_hash": "sha256:09362442cc3ce2f7d42e5b84cb58b72d6c1ebb3862d18d384e1be1704fb02405"
+}

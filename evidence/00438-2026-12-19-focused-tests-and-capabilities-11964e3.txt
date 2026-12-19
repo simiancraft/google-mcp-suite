@@ -1,0 +1,116 @@
+## head: 11964e33a9bb33bd2984def4c90340b4577837a7
+## bun: 1.4.4 (ci.yml pins 1.4.5)
+## date: 2026-12-19T13:11:34Z
+
+## $ bun test src/chat/tools/search_conversations src/chat/lib/conversation.test.ts src/chat/lib/membership.test.ts src/chat/operations.test.ts src/chat/service.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/chat/operations.test.ts:
+(pass) chat operations > exposes the full surface (pinned counts)
+(pass) chat operations > every operation has a description, a schema, and a handler
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively)
+(pass) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(pass) chat operations > cites the matching reference page on every operation
+(pass) chat operations > annotates every operation with the four MCP hints, explicitly
+(pass) chat operations > marks exactly the read-only operations
+(pass) chat operations > marks exactly the non-idempotent operations
+(pass) chat operations > marks exactly the destructive operations
+(pass) chat operations > marks exactly the open-world operations
+(pass) chat operations > CAPABILITIES.md is the current render of these registries
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth
+(pass) builds the Chat client from the bound account’s stored credentials
+(pass) never replays a send after a credential refresh, and replays a reaction once
+
+src/chat/lib/conversation.test.ts:
+(pass) projectConversation > projects a named space under the hosted names
+(pass) projectConversation > maps every concrete REST space type
+(pass) projectConversation > drops unspecified and unknown space types instead of coercing them
+(pass) projectConversation > leaves every absent or null field out
+(pass) projectConversation > keeps a direct message that has no display name
+(pass) matchesSpaceName > matches a case-insensitive substring anywhere in the name
+(pass) matchesSpaceName > does not match text that is absent, split, or longer than the name
+(pass) matchesSpaceName > matches every name, even a missing one, when the query is empty
+(pass) matchesSpaceName > never matches a missing name against a real query
+(pass) conversationSearch > searches named spaces when no participant is given
+(pass) conversationSearch > looks up the direct message for one participant, by email alias
+(pass) conversationSearch > counts one person named twice as one participant
+(pass) conversationSearch > scans group chats for several participants, lowercased and deduplicated
+(pass) conversationSearch > refuses a participant that is not one email address
+(pass) conversationSearch > refuses the development modes together
+(pass) conversationSearch > refuses a development mode combined with participants
+(pass) conversationSearch > refuses each development mode on its own as unsupported
+(pass) conversationSearch > refuses a page token for a direct message lookup
+(pass) joinedHumanEmails > returns the lowercased emails of joined people
+(pass) joinedHumanEmails > leaves out invited members, apps, groups, and people without a visible email
+(pass) isNotFound > recognizes HTTP 404 on the error or on its response
+(pass) isNotFound > rejects every other status and anything that is not an error object
+
+src/chat/lib/membership.test.ts:
+(pass) projectMembership > projects a person with the hosted role and state vocabulary
+(pass) projectMembership > maps every concrete REST role and state
+(pass) projectMembership > drops unspecified, non-member, and unknown values instead of coercing them
+(pass) projectMembership > projects a Google Group by its resource name and an app without an email
+(pass) spaceName > returns a conversation resource name unchanged
+(pass) spaceName > refuses anything that is not exactly spaces/{space}
+(pass) emailAlias > returns an email address unchanged
+(pass) emailAlias > refuses values that would change the resource path
+(pass) emailAlias > names the input the refused email came from
+(pass) membershipName > names a membership under its conversation by ID or by email
+(pass) membershipName > refuses a conversation that is not exactly spaces/{space}
+(pass) memberSegment > returns the user segment of a users/{user} name
+(pass) memberSegment > refuses users/me with the way to leave instead
+(pass) memberSegment > refuses the calling app, groups, and anything that is not one user name
+(pass) membership page tokens > starts with people when there is no token
+(pass) membership page tokens > reads the phase and keeps the Google cursor whole
+(pass) membership page tokens > refuses a token this tool did not issue
+(pass) membership page tokens > continues a phase, then moves from people to apps, then ends
+(pass) membership page tokens > round-trips every token it issues
+
+src/chat/tools/search_conversations/handler.test.ts:
+(pass) lists joined named spaces whose name contains the query, anywhere and in any case
+(pass) lists every joined named space for an absent or empty query
+(pass) keeps the continuation token when the filter empties the page
+(pass) returns no token on the last page, even an empty one
+(pass) defaults the page size to 20, caps it at 1000, and leaves a negative one for Google to reject
+(pass) finds the direct message with one participant by email alias
+(pass) treats one person named twice as a direct message lookup
+(pass) returns no conversation when Google reports no direct message, and lists nothing instead
+(pass) propagates any other direct message failure without a second call
+(pass) filters the direct message by the display name Google stores
+(pass) finds group chats that hold every participant, allowing extra members
+(pass) pages a group chat membership until every participant is seen, and no further
+(pass) does not count invited members, apps, or people whose email is hidden
+(pass) matches group chat membership first, then applies the name query
+(pass) propagates a membership read failure on a group chat whose name fails the query
+(pass) passes over a group chat that has no resource name to read membership from
+(pass) propagates a membership read failure instead of skipping the group chat
+(pass) propagates a listing failure without retrying in the handler
+(pass) never widens access: no administrator flag, no space search, no group chat finder
+(pass) refuses the development modes and invalid combinations before any call
+(pass) searches normally when the development modes are explicitly off
+(pass) rejects an unknown input key and a wrongly typed field at the schema
+
+ 77 pass
+ 0 fail
+ 348 expect() calls
+Ran 77 tests across 5 files.
+## exit: 0
+
+## $ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (9 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (52 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+## exit: 0
+## $ git diff --exit-code --stat   (tracked files, which is every CAPABILITIES.md)
+## exit: 0 (0 means the regenerated files are byte-identical to the committed ones)
+## $ git ls-files --others --exclude-standard -- src   (new untracked files under src)
+## end of list

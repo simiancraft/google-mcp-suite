@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/search_conversations/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/lib/membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/service.ts",
+    "src/lib/",
+    "src/auth/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "11964e33a9bb33bd2984def4c90340b4577837a7",
+  "capture_method": "bun run check (package.json: lint:fix, build, typecheck, bun test --coverage, knip) at the commit after bun install --frozen-lockfile, output and exit code recorded; no tracked file modified by the run; bun 1.4.4",
+  "content_hash": "sha256:194399eaa40283071d379231ff320f6992c70b4345367ac6250f41a2a4246520"
+}
