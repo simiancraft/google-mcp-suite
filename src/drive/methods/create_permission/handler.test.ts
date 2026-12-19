@@ -33,3 +33,37 @@ it('create_permission sends the expected parameters and returns the documented s
   });
   expect(schema.output.parse(result)).toEqual({ id: 'P', role: 'reader', pendingOwner: false });
 });
+
+it('passes ownership and notification options separately from the new owner grant', async () => {
+  let captured: drive_v3.Params$Resource$Permissions$Create | undefined;
+  const drive = {
+    permissions: {
+      create: async (params: drive_v3.Params$Resource$Permissions$Create) => {
+        captured = params;
+        return { data: { id: 'P', role: 'owner' } };
+      },
+    },
+  } as unknown as drive_v3.Drive;
+  const result = await handler(
+    drive,
+    schema.input.parse({
+      fileId: 'F',
+      type: 'user',
+      emailAddress: 'owner@example.org',
+      role: 'owner',
+      transferOwnership: true,
+      moveToNewOwnersRoot: false,
+      emailMessage: 'You now own this file.',
+    }),
+  );
+  expect(captured).toStrictEqual({
+    fileId: 'F',
+    transferOwnership: true,
+    moveToNewOwnersRoot: false,
+    emailMessage: 'You now own this file.',
+    supportsAllDrives: true,
+    requestBody: { type: 'user', emailAddress: 'owner@example.org', role: 'owner' },
+    fields: PERMISSION_FIELDS,
+  });
+  expect(schema.output.parse(result)).toEqual({ id: 'P', role: 'owner' });
+});
