@@ -219,10 +219,20 @@ with media, sent through the same guard and the same resumable transfer
 toolset's `upload_file_revision`.
 
 - **Inputs.** REST's `fileId`, plus `path` and `mimeType`. `mimeType` is sent
-  as the upload's content type, and Drive stores it as the file's MIME type.
+  as the upload's content type, and Drive sets the file's MIME type from it.
   When it is omitted the handler sends the type the file has now, so the type
-  is kept; a given type that differs changes it (observed live:
+  is kept; a given type that differs can change it (observed live:
   `text/plain` became `text/csv` on the same file ID, with no conversion).
+  Drive does not apply `application/octet-stream` (observed live: given on a
+  file of another type in six calls, it replaced the content and wrote a new
+  revision each time, and the file kept its type, whether `text/plain`,
+  `application/pdf`, `image/png`, `text/csv`, or
+  `application/vnd.google-earth.kml+xml`; `binary/octet-stream` did the same
+  in the one call tried). So this method cannot set a file of another type
+  back to `application/octet-stream`. Ten other given types were stored as
+  the file's type; no type beyond those twelve was tried, and why Drive
+  leaves the type alone is not known. The File in the answer carries the
+  type the file has afterwards.
   Google Workspace types are rejected, in any letter case. The session
   request carries an empty file resource, so no other metadata changes:
   those stay with `update_file`, which does not take a MIME type.

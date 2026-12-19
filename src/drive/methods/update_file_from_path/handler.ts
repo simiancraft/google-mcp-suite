@@ -26,8 +26,9 @@ export async function handler(
     // An empty file resource: the session request patches no metadata field.
     metadata: {},
     path: args.path,
-    // Drive stores the upload's content type as the file's MIME type, so a given
-    // mimeType can change it; sending the current type when it is omitted keeps it.
+    // The upload's content type. Drive sets the file's MIME type from it, so a given
+    // mimeType can change it (application/octet-stream does not); sending the current
+    // type when it is omitted keeps it.
     mimeType: args.mimeType ?? file.mimeType,
   });
   return projectFile(data);
