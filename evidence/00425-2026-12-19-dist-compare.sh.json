@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "the script that produced 00425-2026-12-19-dist-compare-ae963ff-6df8840.txt",
+  "content_hash": "sha256:6fabc0f9af5e6983d98189aa9c6a549349f40af17bf9da3e7157bd5a4b05a709"
+}

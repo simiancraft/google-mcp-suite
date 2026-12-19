@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "tsconfig.base.json",
+    "src"
+  ],
+  "capture_commit": "6df884069d231ce4f58cb9062f02d16db3290bbf",
+  "capture_method": "bash 00425-2026-12-19-dist-compare.sh <clean detached checkout of ae963ff, dependencies installed> <clean detached checkout of the capture commit, dependencies installed> (bun 1.4.4, node 22.22.1)",
+  "content_hash": "sha256:5c8a46fd6f6d3badccd3066fcabab7c852bb5c9b989342b0d78fb233e1adc422"
+}

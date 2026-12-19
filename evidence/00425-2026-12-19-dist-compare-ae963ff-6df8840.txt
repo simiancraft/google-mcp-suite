@@ -1,0 +1,31 @@
+# dist of the previous proved head against dist of the current head
+previous: ae963ff37f3c0afcb67edbf23144abf6908223a9
+current:  6df884069d231ce4f58cb9062f02d16db3290bbf
+bun: 1.4.4   node: v22.22.1   date: 2026-12-19T19:51:12Z
+
+## Files that differ between the two commits (git diff --stat)
+ .github/workflows/ci.yml   |  3 +++
+ AGENTS.md                  |  2 +-
+ CONTRIBUTING.md            |  7 ++++++-
+ README.md                  |  2 +-
+ biome.jsonc                |  2 +-
+ package.json               |  3 ++-
+ scripts/check-pack.test.ts | 22 ++++++++++++++++++++++
+ scripts/check-pack.ts      |  8 ++++++++
+ scripts/packlist.test.ts   | 38 ++++++++++++++++++++++++++++++++++++++
+ scripts/packlist.ts        | 29 +++++++++++++++++++++++++++++
+ tsconfig.build.json        |  2 ++
+ tsconfig.json              |  4 ++--
+ 12 files changed, 115 insertions(+), 7 deletions(-)
+
+bun run build at ae963ff: exit 0
+bun run build at 6df8840: exit 0
+
+files in dist: previous 5556, current 5556
+sha256 over every file's sha256 and path: previous fc0a37cd5e1292974afacaf4b2921d789305c695f110d07a02f9c5f285e40d22
+                                          current  fc0a37cd5e1292974afacaf4b2921d789305c695f110d07a02f9c5f285e40d22
+
+## diff -rq previous/dist current/dist
+(end of diff; 0 lines)
+
+## verdict: the two dist trees are identical, file for file and byte for byte
