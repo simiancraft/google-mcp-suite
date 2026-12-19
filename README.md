@@ -69,7 +69,7 @@ This is an MCP server, and deliberately more than one. Google publishes an MCP t
 - **`tools/`** mirrors Google's **MCP toolset** reference, verbatim.
 - **`methods/`** covers the broader **REST** reference, the operations the MCP toolset omits.
 
-The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where everything is an MCP tool). The breadth of [the operation list](./src/gmail/CAPABILITIES.md) is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool `read_doc` with 53 REST methods. Sheets remains methods-only with [81](./src/sheets/CAPABILITIES.md) operations. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in [EXTENDING.md](./EXTENDING.md).
+The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one `Operation` type, one merged wire surface where everything is an MCP tool). The breadth of [the operation list](./src/gmail/CAPABILITIES.md) is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool `read_doc` with 53 REST methods. Sheets merges both registries and currently ships [81](./src/sheets/CAPABILITIES.md) REST methods and zero GA tools. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in [EXTENDING.md](./EXTENDING.md).
 
 ## Quickstart
 
@@ -174,7 +174,7 @@ src/
   doctor/    # google-mcp-doctor: provisioning + auth-health CLI
   gmail/     # the Gmail server (reference/canary); new services mirror its shape
   calendar/  # the Calendar server; same shape
-  sheets/    # the Sheets server; same shape, methods-only (REST-sourced)
+  sheets/    # the Sheets server; empty MCP tool registry + REST methods
   docs/      # the Docs server with read_doc and REST methods
   drive/     # the Drive server; same shape (MCP toolset + REST methods)
 ```
@@ -227,7 +227,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for the full task list, [AGENTS.md](./A
 | **Docs** | ✅ Implemented | [54 operations](./src/docs/CAPABILITIES.md): document reads with optional comments, selectable suggestion views, and suggestion threads, document creation, anchored comments, replies, post edits, tab management, dropdown definitions and chips, [writes to selected tabs](./src/docs/README.md#capabilities), [revision controls](./src/docs/README.md#write-modes-and-revision-controls) for curated edits, text editing and styling, document and section layout, tables, named ranges, headers and footers, page breaks, footnotes, date elements, smart chips, and images |
 | **Drive** | ✅ Implemented | [40 operations](./src/drive/CAPABILITIES.md): files, search, content, comments, revisions, shared drives |
 
-Gmail is the reference (canary) implementation; Calendar is its first replication; Sheets is methods-only (REST-sourced). Drive and Docs carry both wings, and each new service mirrors the same shape.
+Gmail is the reference (canary) implementation. Calendar was its first replication. Sheets, Drive, and Docs follow the same pattern.
 
 ---
 

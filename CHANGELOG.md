@@ -1,3 +1,44 @@
+## [1.88.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.1...v1.88.2) (2026-12-18)
+
+### Bug Fixes
+
+* **calendar:** preserve untouched event data in GA updates ([e817eb0](https://github.com/simiancraft/google-mcp-suite/commit/e817eb022ef87096fa4ff2ff6cf529bce1889db4))
+
+## [1.88.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.0...v1.88.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** hydrate search_threads views and retire thread snippets ([10465e0](https://github.com/simiancraft/google-mcp-suite/commit/10465e0d4a60704b5db7de4855e06bf2281031c0))
+
+## [1.88.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+### Features
+
+* **tasks:** create and rename task lists ([55a5e51](https://github.com/simiancraft/google-mcp-suite/commit/55a5e5123423483c4fdc9a0b1f0ebbbe96d13458))
+* **tasks:** list task lists with REST IDs and pagination ([5f563ed](https://github.com/simiancraft/google-mcp-suite/commit/5f563ed1372280c90d75417d821eefc375959ea9))
+
+## [1.87.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+### Features
+
+* **photos:** create Picker sessions and check selection readiness ([4992f88](https://github.com/simiancraft/google-mcp-suite/commit/4992f88fa52586e5381f14f845c0deca2b4533e3))
+
+## [1.86.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.0...v1.86.1) (2026-12-18)
+
+### Documentation
+
+* **tasks:** document full replacement risks and PATCH alternatives ([d779182](https://github.com/simiancraft/google-mcp-suite/commit/d7791821a6f0487ca8c02f4962f61ec64971cd08))
+
+## [1.86.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+### Features
+
+* **gmail:** replace draft attachments and filter inline images ([c04ec4c](https://github.com/simiancraft/google-mcp-suite/commit/c04ec4c78f20a512400d1c4cfe80ee44def7bb1b))
+
+### Bug Fixes
+
+* **drive:** align file discovery and metadata selection with GA ([f7562c3](https://github.com/simiancraft/google-mcp-suite/commit/f7562c34c639967fa7a060fc2bd7122fa40993d4))
+
 ## [1.85.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.84.0...v1.85.0) (2026-12-18)
 
 ### Features

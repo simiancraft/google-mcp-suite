@@ -24,15 +24,29 @@ it('matches the staged update_draft contract with no compose defaults', () => {
     'subject',
     'body',
     'htmlBody',
+    'attachments',
   ]);
   expect(schema.input.parse(target)).toEqual(target);
   for (const input of [
     {},
     { draftId: 1 },
-    { ...target, attachments: [] },
+    { ...target, attachments: 'file' },
     { ...target, threadId: 'T' },
   ]) {
     expect(schema.input.safeParse(input).success).toBe(false);
+  }
+  const content = 'YQ==';
+  expect(schema.input.parse({ ...target, attachments: [{ content }] }).attachments).toEqual([
+    { content, mimeType: 'application/octet-stream', inline: false },
+  ]);
+  for (const file of [
+    {},
+    { content, id: 'X' },
+    { content, mimeType: 'invalid' },
+    { content, inline: 1 },
+    { content, filename: 1 },
+  ]) {
+    expect(schema.input.safeParse({ ...target, attachments: [file] }).success).toBe(false);
   }
   for (const key of ['to', 'cc', 'bcc']) {
     expect(schema.input.safeParse({ ...target, [key]: ['Name <a@example.com>'] }).success).toBe(
@@ -123,6 +137,7 @@ function fixture(parts: gmail_v1.Schema$MessagePart[] = original, fail = false) 
   return {
     gmail,
     calls,
+    raw: () => mime,
     decoded: () => {
       const start = mime.indexOf('\r\n\r\n');
       return (
@@ -228,4 +243,70 @@ it('surfaces a failed upload after stream consumption without retry or refresh',
   await expect(handler(f.gmail, { ...target, body: 'consumed' })).rejects.toThrow('upload failed');
   expect(f.decoded()).toEndWith('consumed');
   expect(f.calls).toEqual(['get', 'put']);
+});
+
+it('clears files and stale images with an empty list while keeping Drive links', async () => {
+  const f = fixture([...original.slice(0, 2), part('text/html', '<p>old</p><img src="cid:att0">')]);
+  const result = await handler(f.gmail, { ...target, attachments: [] });
+  expect(schema.output.parse(result).messageId).toBe('M2');
+  const mime = f.decoded();
+  expect(mime).toContain(drive);
+  expect(mime).toContain('<p>old</p>');
+  expect(mime).not.toMatch(/<img|Content-Disposition|secret.txt|private file/i);
+});
+
+it('replaces files and keeps only images referencing inline files by full list index', async () => {
+  const f = fixture();
+  const result = await handler(
+    f.gmail,
+    schema.input.parse({
+      ...target,
+      body: 'alternative',
+      htmlBody:
+        '<img src="cid:att0"><img src="cid:att1"><img src="cid:att2"><img src="https://example.com"><img alt="missing">',
+      attachments: [
+        { content: 'AP8=' },
+        { filename: 'new.png', mimeType: 'image/png', inline: true, content: 'iVBORw==' },
+      ],
+    }),
+  );
+  expect(schema.output.parse(result)).toMatchObject({ id: 'D', messageId: 'M2' });
+  const mime = f.decoded();
+  expect(mime).toContain('alternative');
+  expect(mime.match(/<img[^>]*>/g)).toEqual(['<img src="cid:att1">']);
+  expect(mime).not.toContain('secret.txt');
+  expect(mime.match(/^Content-ID: .*$/gm)).toEqual(['Content-ID: <att1>']);
+  expect(mime.match(/^Content-Disposition:/gm)).toHaveLength(2);
+  expect(mime).toContain('Content-Disposition: inline; filename="new.png"');
+  expect(mime).toContain('Content-Disposition: attachment;');
+  expect(mime).toContain('Content-Type: application/octet-stream');
+  expect(mime).toContain('Content-Type: image/png');
+  const data = f.raw().match(/^(?:AP8=|iVBORw==)$/gm) ?? [];
+  expect(data.map((value) => Buffer.from(value, 'base64').toString('hex')).sort()).toEqual([
+    '00ff',
+    '89504e47',
+  ]);
+});
+
+it('places a plain-only replacement inside the multipart message', async () => {
+  const f = fixture();
+  await handler(
+    f.gmail,
+    schema.input.parse({ ...target, body: 'plain', attachments: [{ content: 'YQ==' }] }),
+  );
+  expect(f.raw()).toContain('\r\n\r\nplain\r\n\r\n--');
+  expect(f.raw()).not.toContain('text/html');
+});
+
+it('accepts 25 MiB decoded and rejects invalid base64 or one extra byte before PUT', async () => {
+  const f = fixture();
+  const content = Buffer.alloc(1024 * 1024).toString('base64');
+  const attachments = Array(25).fill({ content });
+  const update = (files: unknown[]) =>
+    handler(f.gmail, schema.input.parse({ ...target, attachments: files }));
+  expect(() => update([{ content: '!' }])).toThrow();
+  await expect(update([...attachments, { content: 'YQ==' }])).rejects.toThrow('25 MiB');
+  expect(f.calls).toEqual([]);
+  await update(attachments);
+  expect(f.calls).toEqual(['get', 'put', 'get']);
 });
