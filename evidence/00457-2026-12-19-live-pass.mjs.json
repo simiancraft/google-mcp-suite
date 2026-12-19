@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "source of the capture; wrote 00457-2026-12-19-live-pass-01.json",
+  "content_hash": "sha256:55cecb0f49e3b4543e886a27e2426af560a9c2909d896d732b576d9903ccec7c"
+}

@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "source of the capture; wrote 00457-2026-12-19-release-dry-run.log and 00457-2026-12-19-release-notes-dry-run.md",
+  "content_hash": "sha256:c1c20e963da4c6cfd0eff578f86ac31de1095813436e921d1dd13aaab8585290"
+}

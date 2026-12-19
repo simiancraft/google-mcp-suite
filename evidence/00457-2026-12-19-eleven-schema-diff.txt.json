@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire",
+    "breaking-change"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-eleven-schema-diff.mjs 00457-2026-12-19-tools-list-base.json 00457-2026-12-19-tools-list-head.json",
+  "content_hash": "sha256:2aea88c7b05de4629f638f5656f33e7f5d57764b0350cf997ad00899375211ab"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-eleven-summary.mjs 00457-2026-12-19-tools-list-base.json 00457-2026-12-19-tools-list-head.json",
+  "content_hash": "sha256:bdb4e035116f4663171d805de87fbb3bbff9cdd1f6dd35a7e1cd1f944cbad1aa"
+}

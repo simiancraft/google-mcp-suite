@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/",
+    "src/gmail/lib/",
+    "src/gmail/entities/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "console output of the run that wrote 00457-2026-12-19-live-pass-01.json (lines cut at 600 characters, account address redacted)",
+  "content_hash": "sha256:88082c06135e8ab0c71929e2cbbe52dbe794086a5a0d44cb872d64a3bd39a195"
+}

@@ -1,0 +1,38 @@
+head: 103ed36b62cb00277dc1ab90da46b16ff93d2931
+$ bun test src/gmail
+bun test v1.4.4 (38afee6c8)
+
+ 401 pass
+ 0 fail
+ 13332 expect() calls
+Ran 401 tests across 86 files. [1458.00ms]
+exit 0
+
+$ env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u AGENT bun test src/gmail/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > advertises a single unpaginated label catalog [2.63ms]
+(pass) gmail operations > serves the eleven names Google published as GA tools from the toolset alone [0.08ms]
+(pass) gmail operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) gmail operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [8.31ms]
+(pass) gmail operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.11ms]
+(pass) gmail operations > cites the matching reference page on every operation [0.08ms]
+(pass) gmail operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) gmail operations > marks exactly the read-only operations [0.08ms]
+(pass) gmail operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) gmail operations > marks exactly the destructive operations [0.03ms]
+(pass) gmail operations > marks exactly the open-world operations [0.02ms]
+(pass) gmail operations > CAPABILITIES.md is the current render of these registries [0.31ms]
+(pass) advertises thread links and counts and limits search previews to messages [1.45ms]
+(pass) advertises optional GA message fields on get_thread [0.95ms]
+(pass) advertises the shared draft fields and read-only listing hints [0.96ms]
+(pass) advertises empty outputs for label and spam operations [0.06ms]
+(pass) requires only a message ID for both message spam tools [0.21ms]
+
+ 18 pass
+ 0 fail
+ 893 expect() calls
+Ran 18 tests across 1 file. [86.00ms]
+exit 0

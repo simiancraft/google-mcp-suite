@@ -1,0 +1,129 @@
+#1 head get_profile ok
+#2 head create_label ok
+#3 head update_label ERROR Error: Invalid arguments for update_label: ✖ Unrecognized key: "name"
+   PASS update_label rejects the retired input `name` :: "Error: Invalid arguments for update_label:\n✖ Unrecognized key: \"name\""
+#4 base update_label ok
+   PASS base update_label accepted `name` and renamed the label
+#5 head update_label ok
+   PASS update_label takes `displayName` and the output names the label in `name` :: "proof-303-1797704214235-renamed"
+   PASS update_label applies colorPreset and both visibility inputs :: {"colorPreset":"LABEL_COLOR_PRESET_BLUE","messageListVisibility":"HIDE","labelListVisibility":"LABEL_SHOW_IF_UNREAD"}
+#6 head get_label ok
+   PASS get_label confirms the new name
+#7 base list_filters ok
+#8 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Unrecognized key: "negatedQuery"   → at criteria
+   PASS create_filter rejects retired criteria.negatedQuery :: "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"negatedQuery\"\n  → at criteria"
+#9 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Unrecognized key: "excludeChats"   → at criteria
+   PASS create_filter rejects removed criteria.excludeChats :: "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"excludeChats\"\n  → at criteria"
+#10 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Unrecognized key: "forward"   → at action
+   PASS create_filter rejects removed action.forward :: "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"forward\"\n  → at action"
+#11 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Invalid option: expected one of "SIZE_COMPARISON_UNSPECIFIED"|"SMALLER"|"LARGER"   → at criteria.sizeComparison
+   PASS create_filter rejects retired lowercase sizeComparison :: "Error: Invalid arguments for create_filter:\n✖ Invalid option: expected one of \"SIZE_COMPARISON_UNSPECIFIED\"|\"SMALLER\"|\"LARGER\"\n  → at criteria.sizeComparison"
+#12 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Use query or word lists separately.   → at criteria
+   PASS create_filter rejects query with a word list :: "Error: Invalid arguments for create_filter:\n✖ Use query or word lists separately.\n  → at criteria"
+#13 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Supply size and sizeComparison together.   → at criteria
+   PASS create_filter rejects size without sizeComparison :: "Error: Invalid arguments for create_filter:\n✖ Supply size and sizeComparison together.\n  → at criteria"
+#14 head create_filter ERROR Error: Invalid arguments for create_filter: ✖ Use a display name or an email address alone.   → at criteria
+   PASS create_filter rejects from as name plus address :: "Error: Invalid arguments for create_filter:\n✖ Use a display name or an email address alone.\n  → at criteria"
+#15 head create_filter ok
+   PASS create_filter accepts containWords, doesNotContainWords, and SMALLER/LARGER and returns them :: {"from":"proof-303-1797704214235-a@example.com","size":1000,"sizeComparison":"LARGER","containWords":["alpha","beta"],"doesNotContainWords":["gamma"]}
+#16 head get_filter ok
+   PASS Gmail stored the word lists as query and negatedQuery :: {"from":"proof-303-1797704214235-a@example.com","query":"{\"alpha\" \"beta\"}","negatedQuery":"{\"gamma\"}","size":1000,"sizeComparison":"larger"}
+#17 head create_filter ERROR Error: Filter already exists
+   PASS a repeated create_filter adds no second filter :: "Error: Filter already exists"
+#18 head create_filter ok
+#19 head list_filters ok
+#20 head list_filters ok
+   PASS list_filters pages: pageSize 1 walks every filter once, and the last page has no nextPageToken :: {"pages":2,"filters":2,"countBefore":0,"created":2}
+#21 head list_filters ok
+   PASS list_filters returns each filter in the create_filter output shape :: {"id":"ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA","criteria":{"from":"proof-303-1797704214235-a@example.com","size":1000,"sizeComparison":"LARGER","containWords":["alpha","beta"],"doesNotContainWords":["gamma"]},"action":{"addLabelIds":["Label_5"]}}
+#22 head list_filters ERROR Error: Invalid arguments for list_filters: ✖ Too big: expected number to be <=50   → at pageSize
+   PASS list_filters rejects pageSize 51 :: "Error: Invalid arguments for list_filters:\n✖ Too big: expected number to be <=50\n  → at pageSize"
+#23 head create_draft ok
+#24 base get_draft ok
+#25 head get_draft ok
+   PASS base get_draft returned sender and recipients as name and address objects :: {"sender":["address"]}
+   PASS head get_draft returns sender and recipients as address strings
+   PASS base get_draft returned htmlBody with no format input
+   PASS head get_draft default (PLAIN_TEXT) has plaintextBody and no htmlBody :: ["ccRecipients","date","id","labelIds","messageId","plaintextBody","sender","snippet","subject","threadId","toRecipients","viewUrl"]
+   PASS head get_draft date is RFC 3339 UTC; base date was the RFC 5322 header :: {"base":"Sat, 19 Dec 2026 10:17:00 -0800","head":"2026-12-19T18:17:00Z"}
+   PASS head get_draft has no addressDisplayNames field
+   PASS get_draft viewUrl changed to the compose view :: {"base":"https://mail.google.com/mail/#drafts/1a28f857f7910557","head":"https://mail.google.com/mail/#drafts?compose=1a28f857f7910557"}
+#26 head get_draft ok
+   PASS head get_draft FULL_CONTENT returns htmlBody
+#27 head update_draft ERROR Error: Invalid arguments for update_draft: ✖ Unrecognized key: "path"   → at attachments[0] ✖ Invalid input: expected string, received undefined   → at attachme
+   PASS update_draft rejects attachments given as a local path :: "Error: Invalid arguments for update_draft:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+#28 head update_draft ERROR Error: Invalid arguments for update_draft: ✖ Invalid email address   → at to[0]
+   PASS update_draft rejects a recipient with a display name :: "Error: Invalid arguments for update_draft:\n✖ Invalid email address\n  → at to[0]"
+#29 head update_draft ok
+   PASS update_draft accepts a call without `to`
+   PASS update_draft output has the get_draft fields only :: ["ccRecipients","date","htmlBody","id","labelIds","messageId","plaintextBody","sender","snippet","subject","threadId","toRecipients","viewUrl"]
+#30 head get_draft ok
+   PASS omitted to and cc kept the draft values :: {"to":1,"cc":1}
+   PASS omitting body and htmlBody kept both bodies
+#31 head update_draft ok
+#32 head get_draft ok
+   PASS body alone replaced the text and cleared the HTML part (no derived HTML) :: {}
+#33 head update_draft ok
+   PASS update_draft accepts a base64 `content` attachment
+#34 head send_message ok
+   PASS send_message with draftId returns exactly id, threadId, viewUrl, and labelIds :: ["id","labelIds","threadId","viewUrl"]
+#35 head send_message ERROR Error: Invalid arguments for send_message: ✖ A new message requires at least one to recipient.
+   PASS send_message without draftId requires `to` :: "Error: Invalid arguments for send_message:\n✖ A new message requires at least one to recipient."
+#36 head send_message ERROR Error: Invalid arguments for send_message: ✖ Unrecognized key: "path"   → at attachments[0] ✖ Invalid input: expected string, received undefined   → at attachme
+   PASS send_message rejects attachments given as a local path :: "Error: Invalid arguments for send_message:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+#37 head send_message ERROR Error: Invalid arguments for send_message: ✖ Invalid email address   → at to[0]
+   PASS send_message rejects a recipient with a display name :: "Error: Invalid arguments for send_message:\n✖ Invalid email address\n  → at to[0]"
+#38 head send_message ok
+   PASS send_message for a new message returns exactly id, threadId, and viewUrl :: ["id","threadId","viewUrl"]
+#39 base get_message ok
+#40 head get_message ok
+#41 head get_message ok
+   PASS base get_message default returned htmlBody (FULL_CONTENT) and address objects :: {"sender":["address"]}
+   PASS head get_message default has plaintextBody and none of htmlBody, threadId, historyId, internalDate, sizeEstimate :: ["attachmentIds","attachments","date","id","labelIds","plaintextBody","sender","snippet","subject","toRecipients","viewUrl"]
+   PASS head get_message FULL_CONTENT has htmlBody, threadId, historyId, internalDate, and sizeEstimate :: ["attachmentIds","attachments","date","historyId","htmlBody","id","internalDate","labelIds","plaintextBody","sender","sizeEstimate","snippet","subject","threadId","toRecipients","viewUrl"]
+   PASS head get_message returns address strings
+   PASS head get_message date is RFC 3339 UTC; base date was the RFC 5322 header :: {"base":"Sat, 19 Dec 2026 10:17:08 -0800","head":"2026-12-19T18:17:08Z"}
+   PASS sent htmlBody kept the inline image and lost the remote image :: "<p>new <img src=\"cid:att0\"> </p>"
+#42 head get_message ok
+   PASS head get_message accepts MINIMAL :: ["ccRecipients","date","id","labelIds","sender","snippet","subject","toRecipients","viewUrl"]
+#43 head get_message ok
+   PASS head get_message accepts METADATA_ONLY :: ["ccRecipients","date","id","labelIds","sender","toRecipients","viewUrl"]
+#44 head get_message ERROR Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead.
+   PASS head get_message accepts RAW :: "Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+#45 base get_message ERROR Error: Invalid arguments for get_message: ✖ Invalid option: expected one of "MESSAGE_FORMAT_UNSPECIFIED"|"MINIMAL"|"FULL_CONTENT"   → at messageFormat
+   PASS base get_message rejected PLAIN_TEXT :: "Error: Invalid arguments for get_message:\n✖ Invalid option: expected one of \"MESSAGE_FORMAT_UNSPECIFIED\"|\"MINIMAL\"|\"FULL_CONTENT\"\n  → at messageFormat"
+#46 head trash_message ok
+   PASS trash_message returns an empty object :: {}
+#47 head get_message ok
+   PASS the message is in Trash
+#48 head untrash_message ok
+   PASS untrash_message returns an empty object :: {}
+#49 head get_message ok
+   PASS the message is out of Trash
+#50 head trash_thread ok
+   PASS trash_thread returns an empty object :: {}
+#51 head get_thread ok
+   PASS every message of the thread is in Trash
+#52 head untrash_thread ok
+   PASS untrash_thread returns an empty object :: {}
+#53 head get_thread ok
+   PASS no message of the thread is in Trash
+#54 head delete_message ok
+#55 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f85988e91a51 is gone :: "Error: Requested entity was not found."
+#56 head delete_message ok
+#57 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f859cbf7e8cd is gone :: "Error: Requested entity was not found."
+#58 head delete_filter ok
+#59 head get_filter ERROR Error: Requested entity was not found.
+   PASS cleanup: filter ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA is gone :: "Error: Requested entity was not found."
+#60 head delete_filter ok
+#61 head get_filter ERROR Error: Requested entity was not found.
+   PASS cleanup: filter ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ is gone :: "Error: Requested entity was not found."
+#62 head delete_label ok
+#63 head get_label ERROR Error: Requested entity was not found.
+   PASS cleanup: label Label_5 is gone :: "Error: Requested entity was not found."
+#64 base list_filters ok
+   PASS cleanup: the filter count equals the count before the pass :: {"before":0,"after":0}
+
+63 of 63 checks passed; 64 steps

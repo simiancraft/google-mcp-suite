@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "reference",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/",
+    "src/gmail/entities/",
+    "src/gmail/COVERAGE.md"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "00457-2026-12-19-ga-pages-compare.sh 00457-2026-12-19-tools-list-head.json 00457-2026-12-19-tools-list-base.json (fetches Google's pages at run time)",
+  "content_hash": "sha256:2d3bb4de31d46ffd7dc4df1fd8b55bf1f43962e02924445d3e298509246a7aed"
+}

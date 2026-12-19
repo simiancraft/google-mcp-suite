@@ -1,0 +1,88 @@
+fetched: 2026-12-19T18:21:08Z
+head capture: "commit":"103ed36b62cb00277dc1ab90da46b16ff93d2931"
+pages: https://developers.google.com/workspace/gmail/api/reference/mcp (index) and https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/<name> for: get_message get_draft send_message update_draft update_label create_filter list_filters trash_message trash_thread untrash_message untrash_thread
+
+== the GA tool index against the tool-sourced operations ==
+tool pages linked from the index: 30
+595b9602d33bd98f176b51517b00622d1becb924: 19 tool-sourced operations | GA names not served as tools: create_filter, get_draft, get_message, list_filters, send_message, trash_message, trash_thread, untrash_message, untrash_thread, update_draft, update_label | tool-sourced names not on the GA list: (none)
+103ed36b62cb00277dc1ab90da46b16ff93d2931: 30 tool-sourced operations | GA names not served as tools: (none) | tool-sourced names not on the GA list: (none)
+
+== annotation hints: page against wire ==
+MATCH    get_message      page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌   wire: destr=false idem=true ro=true open=false
+MATCH    get_draft        page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌   wire: destr=false idem=true ro=true open=false
+MATCH    send_message     page: Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅   wire: destr=false idem=false ro=false open=true
+MATCH    update_draft     page: Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=false idem=false ro=false open=false
+MATCH    update_label     page: Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=false idem=false ro=false open=false
+MATCH    create_filter    page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=false idem=true ro=false open=false
+MATCH    list_filters     page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ❌   wire: destr=false idem=true ro=true open=false
+MATCH    trash_message    page: Destructive Hint: ✅ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=true idem=true ro=false open=false
+MATCH    trash_thread     page: Destructive Hint: ✅ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=true idem=true ro=false open=false
+MATCH    untrash_message  page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=false idem=true ro=false open=false
+MATCH    untrash_thread   page: Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ❌ | Open World Hint: ❌   wire: destr=false idem=true ro=false open=false
+
+all eleven match: true
+
+== field names: page JSON representation against wire schema properties ==
+MATCH    get_message Input Schema GetMessageRequest: 2 page fields, 2 wire fields
+MATCH    get_message Output Schema Message: 21 page fields, 21 wire fields
+MATCH    get_message Output Schema AttachmentMetadata (at attachments): 4 page fields, 4 wire fields
+MATCH    get_message Output Schema AddressDisplayName (at addressDisplayNames): 2 page fields, 2 wire fields
+MATCH    get_draft Input Schema GetDraftRequest: 2 page fields, 2 wire fields
+MATCH    get_draft Output Schema Draft: 15 page fields, 15 wire fields
+MATCH    send_message Input Schema SendRequest: 11 page fields, 11 wire fields
+MATCH    send_message Input Schema Attachment (at attachments): 5 page fields, 4 wire fields; page field id is marked "Output only" on the page and is not an input
+MATCH    send_message Output Schema Message: 21 page fields, 21 wire fields
+MATCH    send_message Output Schema AttachmentMetadata (at attachments): 4 page fields, 4 wire fields
+MATCH    send_message Output Schema AddressDisplayName (at addressDisplayNames): 2 page fields, 2 wire fields
+MATCH    update_draft Input Schema UpdateDraftRequest: 8 page fields, 8 wire fields
+MATCH    update_draft Input Schema Attachment (at attachments): 5 page fields, 4 wire fields; page field id is marked "Output only" on the page and is not an input
+MATCH    update_draft Output Schema Draft: 15 page fields, 15 wire fields
+MATCH    update_label Input Schema UpdateLabelRequest: 6 page fields, 6 wire fields
+MATCH    update_label Input Schema LabelColor (at color): 2 page fields, 2 wire fields
+MATCH    update_label Output Schema Label: 11 page fields, 11 wire fields
+MATCH    update_label Output Schema LabelColor (at color): 2 page fields, 2 wire fields
+MATCH    create_filter Input Schema CreateFilterRequest: 2 page fields, 2 wire fields
+MATCH    create_filter Input Schema FilterCriteria (at criteria): 9 page fields, 9 wire fields
+MATCH    create_filter Input Schema FilterAction (at action): 2 page fields, 2 wire fields
+MATCH    create_filter Output Schema Filter: 3 page fields, 3 wire fields
+MATCH    create_filter Output Schema FilterCriteria (at criteria): 9 page fields, 9 wire fields
+MATCH    create_filter Output Schema FilterAction (at action): 2 page fields, 2 wire fields
+MATCH    list_filters Input Schema ListFiltersRequest: 2 page fields, 2 wire fields
+MATCH    list_filters Output Schema ListFiltersResponse: 2 page fields, 2 wire fields
+MATCH    list_filters Output Schema Filter (at filters): 3 page fields, 3 wire fields
+MATCH    list_filters Output Schema FilterCriteria (at filters.criteria): 9 page fields, 9 wire fields
+MATCH    list_filters Output Schema FilterAction (at filters.action): 2 page fields, 2 wire fields
+MATCH    trash_message Input Schema TrashMessageRequest: 1 page fields, 1 wire fields
+MATCH    trash_message Output Schema: page documents no fields; wire has none
+MATCH    trash_thread Input Schema TrashThreadRequest: 1 page fields, 1 wire fields
+MATCH    trash_thread Output Schema: page documents no fields; wire has none
+MATCH    untrash_message Input Schema UntrashMessageRequest: 1 page fields, 1 wire fields
+MATCH    untrash_message Output Schema: page documents no fields; wire has none
+MATCH    untrash_thread Input Schema UntrashThreadRequest: 1 page fields, 1 wire fields
+MATCH    untrash_thread Output Schema: page documents no fields; wire has none
+
+every mapped type has identical field names: true
+
+== enum values: page against wire ==
+MATCH get_message Input Schema MessageFormat -> messageFormat: 6 page values, 6 wire values
+MATCH get_draft Input Schema MessageFormat -> messageFormat: 6 page values, 6 wire values
+DIFF  update_label Input Schema LabelColorPreset -> colorPreset: 22 page values, 21 wire values; only on page: LABEL_COLOR_PRESET_UNSPECIFIED
+DIFF  update_label Input Schema MessageListVisibility -> messageListVisibility: 3 page values, 2 wire values; only on page: MESSAGE_LIST_VISIBILITY_UNSPECIFIED
+DIFF  update_label Input Schema LabelListVisibility -> labelListVisibility: 4 page values, 3 wire values; only on page: LABEL_LIST_VISIBILITY_UNSPECIFIED
+MATCH update_label Output Schema LabelColorPreset -> colorPreset: 22 page values, 22 wire values
+DIFF  update_label Output Schema LabelType -> labelType: 3 page values, 2 wire values; only on page: LABEL_TYPE_UNSPECIFIED
+DIFF  update_label Output Schema MessageListVisibility -> messageListVisibility: 3 page values, 2 wire values; only on page: MESSAGE_LIST_VISIBILITY_UNSPECIFIED
+DIFF  update_label Output Schema LabelListVisibility -> labelListVisibility: 4 page values, 3 wire values; only on page: LABEL_LIST_VISIBILITY_UNSPECIFIED
+MATCH create_filter Input Schema SizeComparison -> sizeComparison: 3 page values, 3 wire values
+MATCH create_filter Output Schema SizeComparison -> sizeComparison: 3 page values, 3 wire values
+MATCH list_filters Output Schema SizeComparison -> sizeComparison: 3 page values, 3 wire values
+
+== defaults and limits the pages state, quoted from the page text ==
+get_message messageFormat: Defaults to PLAIN_TEXT.
+get_draft messageFormat: Defaults to PLAIN_TEXT.
+list_filters pageSize: If unspecified, defaults to 20. The maximum allowed value is 50.
+send_message to: Required if draftId is not provided.
+send_message includeSignature: Ignored if draftId is provided. Defaults to false.
+send_message output: Returns a Message object with the id, threadId, and viewUrl (if available) fields populated (plus labelIds when draftId is provided).
+update_draft to, cc, bcc: If omitted or empty, the existing recipients are preserved.
+update_draft body and htmlBody: if only one is provided, the other is cleared to keep content in sync

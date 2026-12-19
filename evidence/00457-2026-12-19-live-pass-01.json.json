@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "wire",
+    "breaking-change"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/",
+    "src/gmail/lib/",
+    "src/gmail/entities/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-live-pass.mjs <head checkout, built> <base checkout, built> <out.json>; real Gmail test account, self-made data only, account address redacted",
+  "content_hash": "sha256:7263d6c7c97e3a29088ad7ad11e04e1a853aa84db01a62245a5b293ace9ad7e6"
+}

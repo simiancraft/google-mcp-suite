@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "source of the capture; wrote 00457-2026-12-19-ga-pages-compare.txt",
+  "content_hash": "sha256:b18cb4a7d51af12e096ac015b2b84929d46ad70f40000c9ae35c1379b6a28842"
+}

@@ -1,0 +1,40 @@
+#1 head get_profile ok
+#2 head send_message ok
+#3 head get_message ok
+   PASS get_message RAW returns raw MIME for a body-only message :: {"keys":["id","raw"],"rawLength":944,"rawContainsSubject":false}
+#4 head send_message ok
+   PASS send_message with replyThreadId lands in that thread :: {"threadId":"1a28f866099b8961"}
+#5 head send_message ok
+   PASS send_message with replyToMessageId lands in the same thread :: {"threadId":"1a28f866099b8961"}
+#6 head send_message ERROR Error: Invalid arguments for send_message: ✖ Specify only one reply target.
+   PASS send_message rejects two reply targets :: "Error: Invalid arguments for send_message:\n✖ Specify only one reply target."
+#7 head send_message ERROR Error: Invalid arguments for send_message: ✖ A draft cannot take attachments or a new reply target.
+   PASS send_message rejects draftId with a reply target :: "Error: Invalid arguments for send_message:\n✖ A draft cannot take attachments or a new reply target."
+#8 head send_message ok
+   PASS send_message accepts includeSignature :: ["id","threadId","viewUrl"]
+#9 head create_draft ok
+#10 head get_draft ok
+   PASS get_draft accepts MINIMAL :: ["date","id","labelIds","messageId","sender","snippet","subject","threadId","toRecipients","viewUrl"]
+#11 head get_draft ok
+   PASS get_draft accepts METADATA_ONLY :: ["date","id","labelIds","messageId","sender","threadId","toRecipients","viewUrl"]
+#12 head get_draft ok
+   PASS get_draft accepts RAW and returns raw :: ["id","messageId","raw","threadId","viewUrl"]
+#13 head delete_draft ok
+#14 head get_draft ERROR Error: Requested entity was not found.
+   PASS cleanup: draft r-4306217752865583074 is gone :: "Error: Requested entity was not found."
+#15 head delete_message ok
+#16 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f866099b8961 is gone :: "Error: Requested entity was not found."
+#17 head delete_message ok
+#18 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f8664fffec18 is gone :: "Error: Requested entity was not found."
+#19 head delete_message ok
+#20 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f866870fc773 is gone :: "Error: Requested entity was not found."
+#21 head delete_message ok
+#22 head get_message ERROR Error: Requested entity was not found.
+   PASS cleanup: message 1a28f866e82cf14b is gone :: "Error: Requested entity was not found."
+#23 head get_profile ok
+   PASS cleanup: the mailbox message total equals the total before the pass :: {"before":16,"after":16}
+
+15 of 15 checks passed; 23 steps

@@ -1,0 +1,75 @@
+history since 8685, read 2026-12-19T18:21:50.017Z
+messagesAdded: 11 in the transcripts, 7 not in the transcripts
+messagesDeleted: 11 in the transcripts, 40 not in the transcripts
+deleted messages not in the transcripts were created between 2026-12-19T18:14:29.103Z and 2026-12-19T18:18:24.132Z (creation time is the top bits of a Gmail message id)
+every transcript message that was added is also deleted: true
+
+8748 messagesAdded   1a28f857bb8d21b4 created 2026-12-19T18:16:59.576Z not in the transcripts
+8756 messagesAdded   1a28f857f7910557 created 2026-12-19T18:17:00.537Z in the transcripts
+8766 messagesDeleted 1a28f857bb8d21b4 created 2026-12-19T18:16:59.576Z not in the transcripts
+8767 messagesAdded   1a28f85837871da6 created 2026-12-19T18:17:01.560Z not in the transcripts
+8773 messagesDeleted 1a28f857f7910557 created 2026-12-19T18:17:00.537Z in the transcripts
+8774 messagesAdded   1a28f8585874db6a created 2026-12-19T18:17:02.087Z in the transcripts
+8778 messagesAdded   1a28f858ab5ac682 created 2026-12-19T18:17:03.413Z not in the transcripts
+8788 messagesDeleted 1a28f8585874db6a created 2026-12-19T18:17:02.087Z in the transcripts
+8789 messagesAdded   1a28f858cd421e6a created 2026-12-19T18:17:03.956Z in the transcripts
+8795 messagesDeleted 1a28f858cd421e6a created 2026-12-19T18:17:03.956Z in the transcripts
+8796 messagesAdded   1a28f8595357e6ec created 2026-12-19T18:17:06.101Z in the transcripts
+8802 messagesDeleted 1a28f8595357e6ec created 2026-12-19T18:17:06.101Z in the transcripts
+8803 messagesAdded   1a28f85988e91a51 created 2026-12-19T18:17:06.958Z in the transcripts
+8837 messagesDeleted 1a28f858ab5ac682 created 2026-12-19T18:17:03.413Z not in the transcripts
+8838 messagesAdded   1a28f859beaf176d created 2026-12-19T18:17:07.818Z not in the transcripts
+8844 messagesAdded   1a28f859cbf7e8cd created 2026-12-19T18:17:08.031Z in the transcripts
+8886 messagesAdded   1a28f85a3eaf0b83 created 2026-12-19T18:17:09.866Z not in the transcripts
+9047 messagesDeleted 1a28f85988e91a51 created 2026-12-19T18:17:06.958Z in the transcripts
+9068 messagesDeleted 1a28f859cbf7e8cd created 2026-12-19T18:17:08.031Z in the transcripts
+9098 messagesDeleted 1a28f85a3eaf0b83 created 2026-12-19T18:17:09.866Z not in the transcripts
+9099 messagesAdded   1a28f85b817eed8f created 2026-12-19T18:17:15.031Z not in the transcripts
+9126 messagesDeleted 1a28f832fef8b19d created 2026-12-19T18:14:29.103Z not in the transcripts
+9135 messagesDeleted 1a28f8339fcce9af created 2026-12-19T18:14:31.676Z not in the transcripts
+9144 messagesDeleted 1a28f8342a0fb50e created 2026-12-19T18:14:33.888Z not in the transcripts
+9153 messagesDeleted 1a28f837742525a8 created 2026-12-19T18:14:47.362Z not in the transcripts
+9162 messagesDeleted 1a28f83877e40960 created 2026-12-19T18:14:51.518Z not in the transcripts
+9171 messagesDeleted 1a28f83a8d6f1963 created 2026-12-19T18:15:00.054Z not in the transcripts
+9180 messagesDeleted 1a28f83c0091550c created 2026-12-19T18:15:05.993Z not in the transcripts
+9189 messagesDeleted 1a28f83f09b86dd9 created 2026-12-19T18:15:18.427Z not in the transcripts
+9202 messagesDeleted 1a28f840887eb02d created 2026-12-19T18:15:24.551Z not in the transcripts
+9211 messagesDeleted 1a28f841b8f702ea created 2026-12-19T18:15:29.423Z not in the transcripts
+9220 messagesDeleted 1a28f84c6e130d5e created 2026-12-19T18:16:13.281Z not in the transcripts
+9228 messagesDeleted 1a28f84e33d42389 created 2026-12-19T18:16:20.541Z not in the transcripts
+9237 messagesDeleted 1a28f85010c41706 created 2026-12-19T18:16:28.172Z not in the transcripts
+9246 messagesDeleted 1a28f85287f95b09 created 2026-12-19T18:16:38.271Z not in the transcripts
+9254 messagesDeleted 1a28f854399a83c1 created 2026-12-19T18:16:45.209Z not in the transcripts
+9262 messagesDeleted 1a28f855c5f74e0f created 2026-12-19T18:16:51.551Z not in the transcripts
+9271 messagesDeleted 1a28f85837871da6 created 2026-12-19T18:17:01.560Z not in the transcripts
+9279 messagesDeleted 1a28f859beaf176d created 2026-12-19T18:17:07.818Z not in the transcripts
+9287 messagesDeleted 1a28f85b817eed8f created 2026-12-19T18:17:15.031Z not in the transcripts
+9296 messagesDeleted 1a28f83931a106f3 created 2026-12-19T18:14:54.490Z not in the transcripts
+9305 messagesDeleted 1a28f8421d17bdb4 created 2026-12-19T18:15:31.025Z not in the transcripts
+9314 messagesDeleted 1a28f842ef782ea3 created 2026-12-19T18:15:34.391Z not in the transcripts
+9327 messagesDeleted 1a28f843b90ddcd8 created 2026-12-19T18:15:37.616Z not in the transcripts
+9336 messagesDeleted 1a28f8442e9b7eb4 created 2026-12-19T18:15:39.497Z not in the transcripts
+9345 messagesDeleted 1a28f844d5e6a691 created 2026-12-19T18:15:42.174Z not in the transcripts
+9354 messagesDeleted 1a28f845655c1004 created 2026-12-19T18:15:44.469Z not in the transcripts
+9363 messagesDeleted 1a28f845e8708d29 created 2026-12-19T18:15:46.567Z not in the transcripts
+9372 messagesDeleted 1a28f846b160cc1c created 2026-12-19T18:15:49.782Z not in the transcripts
+9381 messagesDeleted 1a28f847436d6a19 created 2026-12-19T18:15:52.118Z not in the transcripts
+9390 messagesDeleted 1a28f84842849d31 created 2026-12-19T18:15:56.200Z not in the transcripts
+9399 messagesDeleted 1a28f849397bbd5f created 2026-12-19T18:16:00.151Z not in the transcripts
+9408 messagesDeleted 1a28f849e58fab0a created 2026-12-19T18:16:02.904Z not in the transcripts
+9417 messagesDeleted 1a28f84a62788f0b created 2026-12-19T18:16:04.903Z not in the transcripts
+9426 messagesDeleted 1a28f84aea013725 created 2026-12-19T18:16:07.072Z not in the transcripts
+9435 messagesDeleted 1a28f850864d622f created 2026-12-19T18:16:30.052Z not in the transcripts
+9448 messagesDeleted 1a28f8567aed6f36 created 2026-12-19T18:16:54.446Z not in the transcripts
+9456 messagesAdded   1a28f866099b8961 created 2026-12-19T18:17:58.169Z in the transcripts
+9494 messagesAdded   1a28f8664fffec18 created 2026-12-19T18:17:59.295Z in the transcripts
+9516 messagesAdded   1a28f866870fc773 created 2026-12-19T18:18:00.176Z in the transcripts
+9561 messagesAdded   1a28f866e82cf14b created 2026-12-19T18:18:01.730Z in the transcripts
+9612 messagesAdded   1a28f867305a00e2 created 2026-12-19T18:18:02.885Z in the transcripts
+9625 messagesDeleted 1a28f867305a00e2 created 2026-12-19T18:18:02.885Z in the transcripts
+9635 messagesDeleted 1a28f866099b8961 created 2026-12-19T18:17:58.169Z in the transcripts
+9655 messagesDeleted 1a28f8664fffec18 created 2026-12-19T18:17:59.295Z in the transcripts
+9675 messagesDeleted 1a28f866870fc773 created 2026-12-19T18:18:00.176Z in the transcripts
+9709 messagesDeleted 1a28f866e82cf14b created 2026-12-19T18:18:01.730Z in the transcripts
+9741 messagesAdded   1a28f86c604d7542 created 2026-12-19T18:18:24.132Z not in the transcripts
+9750 messagesDeleted 1a28f86c604d7542 created 2026-12-19T18:18:24.132Z not in the transcripts

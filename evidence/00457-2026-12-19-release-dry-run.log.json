@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "release"
+  ],
+  "covered_paths": [
+    ".releaserc.json",
+    "package.json"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-release-dry-run.mjs <checkout at the capture commit, dependencies installed> <notes-out.md>; reads the commit message of the capture commit",
+  "content_hash": "sha256:81b7ab2b349c09265c2f116332b2d452fb8b03d221928cba288431c3eeee4592"
+}

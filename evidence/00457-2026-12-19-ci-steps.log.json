@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "lint",
+    "build"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "src/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "00457-2026-12-19-ci-steps.sh, run from the repository root at the capture commit (bun 1.4.4 locally; ci.yml pins 1.4.5)",
+  "content_hash": "sha256:0675faebc8e027ef6927e7fc57a8c17a933529fb252e0b974f36cd24c0cbf918"
+}

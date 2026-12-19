@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "live",
+    "cleanup"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/",
+    "src/gmail/methods/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-history-probe.mjs <head checkout, built> 8685 00457-2026-12-19-live-pass-01.json 00457-2026-12-19-live-pass-02.json (read-only)",
+  "content_hash": "sha256:19df6a29eaa80c9da22bbc0d9a1ff51c455dd01d1269292db11f48c782e19532"
+}

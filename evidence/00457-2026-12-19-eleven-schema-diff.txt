@@ -1,0 +1,557 @@
+# Wire schema of the eleven switched Gmail operations: base 595b9602d33bd98f176b51517b00622d1becb924 (-) vs head 103ed36b62cb00277dc1ab90da46b16ff93d2931 (+)
+# Source: tools/list over stdio from dist/gmail/index.js at each commit. A leading space means the line is identical in both.
+
+## get_message
+### inputSchema
+  (root additionalProperties=false)
+  messageId: string [required]
+- messageFormat: string {enum=["MESSAGE_FORMAT_UNSPECIFIED","MINIMAL","FULL_CONTENT"]}
++ messageFormat: string {default="PLAIN_TEXT", enum=["MESSAGE_FORMAT_UNSPECIFIED","MINIMAL","FULL_CONTENT","METADATA_ONLY","PLAIN_TEXT","RAW"]}
+### outputSchema
+  (root additionalProperties=false)
+  id: string [required]
+  historyId: string
+  snippet: string
+  subject: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+  toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+  ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+  bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+  addressDisplayNames: array
+  addressDisplayNames[]: object {additionalProperties=false}
+  addressDisplayNames[].emailAddress: string [required]
+  addressDisplayNames[].displayName: string [required]
+  labelIds: array
+  labelIds[]: string
+  raw: string
+  threadId: string
+  internalDate: string
+  sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+  viewUrl: string
+  originalMessageId: string
+  date: string
+  plaintextBody: string
+  htmlBody: string
+  attachments: array
+  attachments[]: object {additionalProperties=false}
+  attachments[].id: string
+  attachments[].mimeType: string
+  attachments[].filename: string
+  attachments[].partId: string
+  attachmentIds: array
+  attachmentIds[]: string
++ sender: string
++ toRecipients[]: string
++ ccRecipients[]: string
++ bccRecipients[]: string
+
+## get_draft
+### inputSchema
+  (root additionalProperties=false)
+  draftId: string [required]
++ messageFormat: string {default="PLAIN_TEXT", enum=["MESSAGE_FORMAT_UNSPECIFIED","MINIMAL","FULL_CONTENT","METADATA_ONLY","PLAIN_TEXT","RAW"]}
+### outputSchema
+  (root additionalProperties=false)
+  id: string [required]
+  messageId: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+  snippet: string
+  labelIds: array
+  labelIds[]: string
+  raw: string
+  viewUrl: string
+  subject: string
+  threadId: string
+  toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+  ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+  bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+  plaintextBody: string
+  htmlBody: string
+  date: string
++ sender: string
++ toRecipients[]: string
++ ccRecipients[]: string
++ bccRecipients[]: string
+
+## send_message
+### inputSchema
+  (root additionalProperties=false)
+- to: array [required] {minItems=1}
+- to[]: string
+  cc: array
+- cc[]: string
+  bcc: array
+- bcc[]: string
+  subject: string
+  body: string
+  htmlBody: string
+- replyToMessageId: string
+  attachments: array
+  attachments[]: object {additionalProperties=false}
+- attachments[].path: string [required] {minLength=1}
+- attachments[].filename: string {minLength=1}
+- attachments[].mimeType: string {minLength=1, pattern="^[\\w.+-]+\\/[\\w.+-]+$"}
++ to: array
++ to[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ cc[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ bcc[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ attachments[].filename: string
++ attachments[].mimeType: string {default="application/octet-stream", pattern="^[\\w.+-]+\\/[\\w.+-]+$"}
++ attachments[].content: string [required] {pattern="^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$", format="base64"}
++ attachments[].inline: boolean {default=false}
++ includeSignature: boolean {default=false}
++ draftId: string {minLength=1}
++ replyToMessageId: string {minLength=1}
++ replyThreadId: string {minLength=1}
+### outputSchema
+  (root additionalProperties=false)
+  id: string [required]
+  historyId: string
+  snippet: string
+  subject: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+  toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+  ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+  bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+  addressDisplayNames: array
+  addressDisplayNames[]: object {additionalProperties=false}
+  addressDisplayNames[].emailAddress: string [required]
+  addressDisplayNames[].displayName: string [required]
+  labelIds: array
+  labelIds[]: string
+  raw: string
+  threadId: string
+  internalDate: string
+  sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+  viewUrl: string
+  originalMessageId: string
+  date: string
+  plaintextBody: string
+  htmlBody: string
+  attachments: array
+  attachments[]: object {additionalProperties=false}
+  attachments[].id: string
+  attachments[].mimeType: string
+  attachments[].filename: string
+  attachments[].partId: string
+  attachmentIds: array
+  attachmentIds[]: string
++ sender: string
++ toRecipients[]: string
++ ccRecipients[]: string
++ bccRecipients[]: string
+
+## update_draft
+### inputSchema
+  (root additionalProperties=false)
+  draftId: string [required]
+- to: array [required] {minItems=1}
+- to[]: string
+  cc: array
+- cc[]: string
+  bcc: array
+- bcc[]: string
+  subject: string
+  body: string
+  htmlBody: string
+  attachments: array
+  attachments[]: object {additionalProperties=false}
+- attachments[].path: string [required] {minLength=1}
+- attachments[].filename: string {minLength=1}
+- attachments[].mimeType: string {minLength=1, pattern="^[\\w.+-]+\\/[\\w.+-]+$"}
++ to: array
++ to[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ cc[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ bcc[]: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ attachments[].filename: string
++ attachments[].mimeType: string {default="application/octet-stream", pattern="^[\\w.+-]+\\/[\\w.+-]+$"}
++ attachments[].content: string [required] {pattern="^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$", format="base64"}
++ attachments[].inline: boolean {default=false}
+### outputSchema
+  (root additionalProperties=false)
+  id: string [required]
+  messageId: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+  snippet: string
+  labelIds: array
+  labelIds[]: string
+  raw: string
+  viewUrl: string
+  subject: string
+  threadId: string
+  toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+  ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+  bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+  plaintextBody: string
+  htmlBody: string
+  date: string
++ sender: string
++ toRecipients[]: string
++ ccRecipients[]: string
++ bccRecipients[]: string
+
+## update_label
+### inputSchema
+  (root additionalProperties=false)
+  labelId: string [required]
+- name: string
+  color: object {additionalProperties=false}
+  color.textColor: string [required] {pattern="^#[0-9a-fA-F]{6}$"}
+  color.backgroundColor: string [required] {pattern="^#[0-9a-fA-F]{6}$"}
++ displayName: string
++ colorPreset: string {enum=["LABEL_COLOR_PRESET_BLACK","LABEL_COLOR_PRESET_DARK_GRAY","LABEL_COLOR_PRESET_GRAY","LABEL_COLOR_PRESET_LIGHT_GRAY","LABEL_COLOR_PRESET_WHITE","LABEL_COLOR_PRESET_RED","LABEL_COLOR_PRESET_ORANGE","LABEL_COLOR_PRESET_YELLOW","LABEL_COLOR_PRESET_GREEN","LABEL_COLOR_PRESET_MINT","LABEL_COLOR_PRESET_TEAL","LABEL_COLOR_PRESET_BLUE","LABEL_COLOR_PRESET_PURPLE","LABEL_COLOR_PRESET_PINK","LABEL_COLOR_PRESET_DARK_RED","LABEL_COLOR_PRESET_DARK_ORANGE","LABEL_COLOR_PRESET_DARK_GREEN","LABEL_COLOR_PRESET_DARK_BLUE","LABEL_COLOR_PRESET_DARK_PURPLE","LABEL_COLOR_PRESET_DARK_PINK","LABEL_COLOR_PRESET_BROWN"]}
++ messageListVisibility: string {enum=["SHOW","HIDE"]}
++ labelListVisibility: string {enum=["LABEL_SHOW","LABEL_SHOW_IF_UNREAD","LABEL_HIDE"]}
+### outputSchema
+  (root additionalProperties=false)
+  labelId: string [required]
+  name: string [required]
+  color: object {additionalProperties=false}
+  color.textColor: string [required] {pattern="^#[0-9a-fA-F]{6}$"}
+  color.backgroundColor: string [required] {pattern="^#[0-9a-fA-F]{6}$"}
+  colorPreset: string {enum=["LABEL_COLOR_PRESET_BLACK","LABEL_COLOR_PRESET_DARK_GRAY","LABEL_COLOR_PRESET_GRAY","LABEL_COLOR_PRESET_LIGHT_GRAY","LABEL_COLOR_PRESET_WHITE","LABEL_COLOR_PRESET_RED","LABEL_COLOR_PRESET_ORANGE","LABEL_COLOR_PRESET_YELLOW","LABEL_COLOR_PRESET_GREEN","LABEL_COLOR_PRESET_MINT","LABEL_COLOR_PRESET_TEAL","LABEL_COLOR_PRESET_BLUE","LABEL_COLOR_PRESET_PURPLE","LABEL_COLOR_PRESET_PINK","LABEL_COLOR_PRESET_DARK_RED","LABEL_COLOR_PRESET_DARK_ORANGE","LABEL_COLOR_PRESET_DARK_GREEN","LABEL_COLOR_PRESET_DARK_BLUE","LABEL_COLOR_PRESET_DARK_PURPLE","LABEL_COLOR_PRESET_DARK_PINK","LABEL_COLOR_PRESET_BROWN","LABEL_COLOR_PRESET_UNSPECIFIED"]}
+- labelType: string {enum=["LABEL_TYPE_UNSPECIFIED","SYSTEM","USER"]}
+- messageListVisibility: string {enum=["MESSAGE_LIST_VISIBILITY_UNSPECIFIED","SHOW","HIDE"]}
+- labelListVisibility: string {enum=["LABEL_LIST_VISIBILITY_UNSPECIFIED","LABEL_SHOW","LABEL_SHOW_IF_UNREAD","LABEL_HIDE"]}
+  messagesTotal: integer {minimum=-9007199254740991, maximum=9007199254740991}
+  messagesUnread: integer {minimum=-9007199254740991, maximum=9007199254740991}
+  threadsTotal: integer {minimum=-9007199254740991, maximum=9007199254740991}
+  threadsUnread: integer {minimum=-9007199254740991, maximum=9007199254740991}
++ labelType: string {enum=["SYSTEM","USER"]}
++ messageListVisibility: string {enum=["SHOW","HIDE"]}
++ labelListVisibility: string {enum=["LABEL_SHOW","LABEL_SHOW_IF_UNREAD","LABEL_HIDE"]}
+
+## create_filter
+### inputSchema
+  (root additionalProperties=false)
+  criteria: object [required] {additionalProperties=false}
+  criteria.from: string
+  criteria.to: string
+  criteria.subject: string
+  criteria.query: string
+- criteria.negatedQuery: string
+  criteria.hasAttachment: boolean
+- criteria.excludeChats: boolean
+  criteria.size: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- criteria.sizeComparison: string {enum=["smaller","larger"]}
+  action: object [required] {additionalProperties=false}
+  action.addLabelIds: array
+  action.addLabelIds[]: string
+  action.removeLabelIds: array
+  action.removeLabelIds[]: string
+- action.forward: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ criteria.sizeComparison: string {enum=["SIZE_COMPARISON_UNSPECIFIED","SMALLER","LARGER"]}
++ criteria.containWords: array
++ criteria.containWords[]: string
++ criteria.doesNotContainWords: array
++ criteria.doesNotContainWords[]: string
+### outputSchema
+  (root additionalProperties=false)
+  id: string [required]
+  criteria: object [required] {additionalProperties=false}
+  criteria.from: string
+  criteria.to: string
+  criteria.subject: string
+  criteria.query: string
+- criteria.negatedQuery: string
+  criteria.hasAttachment: boolean
+- criteria.excludeChats: boolean
+  criteria.size: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- criteria.sizeComparison: string {enum=["smaller","larger"]}
+  action: object [required] {additionalProperties=false}
+  action.addLabelIds: array
+  action.addLabelIds[]: string
+  action.removeLabelIds: array
+  action.removeLabelIds[]: string
+- action.forward: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ criteria.sizeComparison: string {enum=["SIZE_COMPARISON_UNSPECIFIED","SMALLER","LARGER"]}
++ criteria.containWords: array
++ criteria.containWords[]: string
++ criteria.doesNotContainWords: array
++ criteria.doesNotContainWords[]: string
+
+## list_filters
+### inputSchema
+  (root additionalProperties=false)
++ pageSize: integer {minimum=1, maximum=50}
++ pageToken: string
+### outputSchema
+  (root additionalProperties=false)
+  filters: array [required]
+  filters[]: object {additionalProperties=false}
+  filters[].id: string [required]
+  filters[].criteria: object [required] {additionalProperties=false}
+  filters[].criteria.from: string
+  filters[].criteria.to: string
+  filters[].criteria.subject: string
+  filters[].criteria.query: string
+- filters[].criteria.negatedQuery: string
+  filters[].criteria.hasAttachment: boolean
+- filters[].criteria.excludeChats: boolean
+  filters[].criteria.size: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- filters[].criteria.sizeComparison: string {enum=["smaller","larger"]}
+  filters[].action: object [required] {additionalProperties=false}
+  filters[].action.addLabelIds: array
+  filters[].action.addLabelIds[]: string
+  filters[].action.removeLabelIds: array
+  filters[].action.removeLabelIds[]: string
+- filters[].action.forward: string {pattern="^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$", format="email"}
++ filters[].criteria.sizeComparison: string {enum=["SIZE_COMPARISON_UNSPECIFIED","SMALLER","LARGER"]}
++ filters[].criteria.containWords: array
++ filters[].criteria.containWords[]: string
++ filters[].criteria.doesNotContainWords: array
++ filters[].criteria.doesNotContainWords[]: string
++ nextPageToken: string
+
+## trash_message
+### inputSchema
+  (root additionalProperties=false)
+  messageId: string [required]
+### outputSchema
+  (root additionalProperties=false)
+- id: string [required]
+- historyId: string
+- snippet: string
+- subject: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+- toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+- ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+- bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+- addressDisplayNames: array
+- addressDisplayNames[]: object {additionalProperties=false}
+- addressDisplayNames[].emailAddress: string [required]
+- addressDisplayNames[].displayName: string [required]
+- labelIds: array
+- labelIds[]: string
+- raw: string
+- threadId: string
+- internalDate: string
+- sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- viewUrl: string
+- originalMessageId: string
+- date: string
+- plaintextBody: string
+- htmlBody: string
+- attachments: array
+- attachments[]: object {additionalProperties=false}
+- attachments[].id: string
+- attachments[].mimeType: string
+- attachments[].filename: string
+- attachments[].partId: string
+- attachmentIds: array
+- attachmentIds[]: string
+
+## trash_thread
+### inputSchema
+  (root additionalProperties=false)
+  threadId: string [required]
+### outputSchema
+  (root additionalProperties=false)
+- id: string [required]
+- historyId: string
+- viewUrl: string
+- messageCount: integer {minimum=0, maximum=9007199254740991}
+- messages: array [required]
+- messages[]: object {additionalProperties=false}
+- messages[].id: string [required]
+- messages[].historyId: string
+- messages[].snippet: string
+- messages[].subject: string
+- messages[].sender: object {additionalProperties=false}
+- messages[].sender.name: string
+- messages[].sender.address: string [required]
+- messages[].toRecipients: array
+- messages[].toRecipients[]: object {additionalProperties=false}
+- messages[].toRecipients[].name: string
+- messages[].toRecipients[].address: string [required]
+- messages[].ccRecipients: array
+- messages[].ccRecipients[]: object {additionalProperties=false}
+- messages[].ccRecipients[].name: string
+- messages[].ccRecipients[].address: string [required]
+- messages[].bccRecipients: array
+- messages[].bccRecipients[]: object {additionalProperties=false}
+- messages[].bccRecipients[].name: string
+- messages[].bccRecipients[].address: string [required]
+- messages[].addressDisplayNames: array
+- messages[].addressDisplayNames[]: object {additionalProperties=false}
+- messages[].addressDisplayNames[].emailAddress: string [required]
+- messages[].addressDisplayNames[].displayName: string [required]
+- messages[].labelIds: array
+- messages[].labelIds[]: string
+- messages[].raw: string
+- messages[].threadId: string
+- messages[].internalDate: string
+- messages[].sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- messages[].viewUrl: string
+- messages[].originalMessageId: string
+- messages[].date: string
+- messages[].plaintextBody: string
+- messages[].htmlBody: string
+- messages[].attachments: array
+- messages[].attachments[]: object {additionalProperties=false}
+- messages[].attachments[].id: string
+- messages[].attachments[].mimeType: string
+- messages[].attachments[].filename: string
+- messages[].attachments[].partId: string
+- messages[].attachmentIds: array
+- messages[].attachmentIds[]: string
+
+## untrash_message
+### inputSchema
+  (root additionalProperties=false)
+  messageId: string [required]
+### outputSchema
+  (root additionalProperties=false)
+- id: string [required]
+- historyId: string
+- snippet: string
+- subject: string
+- sender: object {additionalProperties=false}
+- sender.name: string
+- sender.address: string [required]
+- toRecipients: array
+- toRecipients[]: object {additionalProperties=false}
+- toRecipients[].name: string
+- toRecipients[].address: string [required]
+- ccRecipients: array
+- ccRecipients[]: object {additionalProperties=false}
+- ccRecipients[].name: string
+- ccRecipients[].address: string [required]
+- bccRecipients: array
+- bccRecipients[]: object {additionalProperties=false}
+- bccRecipients[].name: string
+- bccRecipients[].address: string [required]
+- addressDisplayNames: array
+- addressDisplayNames[]: object {additionalProperties=false}
+- addressDisplayNames[].emailAddress: string [required]
+- addressDisplayNames[].displayName: string [required]
+- labelIds: array
+- labelIds[]: string
+- raw: string
+- threadId: string
+- internalDate: string
+- sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- viewUrl: string
+- originalMessageId: string
+- date: string
+- plaintextBody: string
+- htmlBody: string
+- attachments: array
+- attachments[]: object {additionalProperties=false}
+- attachments[].id: string
+- attachments[].mimeType: string
+- attachments[].filename: string
+- attachments[].partId: string
+- attachmentIds: array
+- attachmentIds[]: string
+
+## untrash_thread
+### inputSchema
+  (root additionalProperties=false)
+  threadId: string [required]
+### outputSchema
+  (root additionalProperties=false)
+- id: string [required]
+- historyId: string
+- viewUrl: string
+- messageCount: integer {minimum=0, maximum=9007199254740991}
+- messages: array [required]
+- messages[]: object {additionalProperties=false}
+- messages[].id: string [required]
+- messages[].historyId: string
+- messages[].snippet: string
+- messages[].subject: string
+- messages[].sender: object {additionalProperties=false}
+- messages[].sender.name: string
+- messages[].sender.address: string [required]
+- messages[].toRecipients: array
+- messages[].toRecipients[]: object {additionalProperties=false}
+- messages[].toRecipients[].name: string
+- messages[].toRecipients[].address: string [required]
+- messages[].ccRecipients: array
+- messages[].ccRecipients[]: object {additionalProperties=false}
+- messages[].ccRecipients[].name: string
+- messages[].ccRecipients[].address: string [required]
+- messages[].bccRecipients: array
+- messages[].bccRecipients[]: object {additionalProperties=false}
+- messages[].bccRecipients[].name: string
+- messages[].bccRecipients[].address: string [required]
+- messages[].addressDisplayNames: array
+- messages[].addressDisplayNames[]: object {additionalProperties=false}
+- messages[].addressDisplayNames[].emailAddress: string [required]
+- messages[].addressDisplayNames[].displayName: string [required]
+- messages[].labelIds: array
+- messages[].labelIds[]: string
+- messages[].raw: string
+- messages[].threadId: string
+- messages[].internalDate: string
+- messages[].sizeEstimate: integer {minimum=-9007199254740991, maximum=9007199254740991}
+- messages[].viewUrl: string
+- messages[].originalMessageId: string
+- messages[].date: string
+- messages[].plaintextBody: string
+- messages[].htmlBody: string
+- messages[].attachments: array
+- messages[].attachments[]: object {additionalProperties=false}
+- messages[].attachments[].id: string
+- messages[].attachments[].mimeType: string
+- messages[].attachments[].filename: string
+- messages[].attachments[].partId: string
+- messages[].attachmentIds: array
+- messages[].attachmentIds[]: string
+

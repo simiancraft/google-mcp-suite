@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "source of the capture; wrote 00457-2026-12-19-mailbox-history.txt",
+  "content_hash": "sha256:a5648b0360f7e3079adad0b2abe705349f2bca1afdba2edb78d18500e40e2ed1"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "release"
+  ],
+  "covered_paths": [
+    ".releaserc.json",
+    "package.json"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "written by 00457-2026-12-19-release-dry-run.mjs in the same run as 00457-2026-12-19-release-dry-run.log",
+  "content_hash": "sha256:5647de68725e461b1fe9a2e98b9d1545a379ae8133682616d300665e55503d21"
+}

@@ -1,0 +1,489 @@
+{
+  "headCommit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "bin": "dist/gmail/index.js over stdio",
+  "account": "the dedicated test account (address redacted as self@redacted.example)",
+  "tag": "proof-303-1797704276712",
+  "capturedAt": "2026-12-19T18:18:07.350Z",
+  "summary": {
+    "steps": 23,
+    "checks": 15,
+    "passed": 15,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "claim": "get_message RAW returns raw MIME for a body-only message",
+      "pass": true,
+      "step": 3,
+      "detail": {
+        "keys": [
+          "id",
+          "raw"
+        ],
+        "rawLength": 944,
+        "rawContainsSubject": false
+      }
+    },
+    {
+      "claim": "send_message with replyThreadId lands in that thread",
+      "pass": true,
+      "step": 4,
+      "detail": {
+        "threadId": "1a28f866099b8961"
+      }
+    },
+    {
+      "claim": "send_message with replyToMessageId lands in the same thread",
+      "pass": true,
+      "step": 5,
+      "detail": {
+        "threadId": "1a28f866099b8961"
+      }
+    },
+    {
+      "claim": "send_message rejects two reply targets",
+      "pass": true,
+      "step": 6,
+      "detail": "Error: Invalid arguments for send_message:\n✖ Specify only one reply target."
+    },
+    {
+      "claim": "send_message rejects draftId with a reply target",
+      "pass": true,
+      "step": 7,
+      "detail": "Error: Invalid arguments for send_message:\n✖ A draft cannot take attachments or a new reply target."
+    },
+    {
+      "claim": "send_message accepts includeSignature",
+      "pass": true,
+      "step": 8,
+      "detail": [
+        "id",
+        "threadId",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "get_draft accepts MINIMAL",
+      "pass": true,
+      "step": 10,
+      "detail": [
+        "date",
+        "id",
+        "labelIds",
+        "messageId",
+        "sender",
+        "snippet",
+        "subject",
+        "threadId",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "get_draft accepts METADATA_ONLY",
+      "pass": true,
+      "step": 11,
+      "detail": [
+        "date",
+        "id",
+        "labelIds",
+        "messageId",
+        "sender",
+        "threadId",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "get_draft accepts RAW and returns raw",
+      "pass": true,
+      "step": 12,
+      "detail": [
+        "id",
+        "messageId",
+        "raw",
+        "threadId",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "cleanup: draft r-4306217752865583074 is gone",
+      "pass": true,
+      "step": 14,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: message 1a28f866099b8961 is gone",
+      "pass": true,
+      "step": 16,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: message 1a28f8664fffec18 is gone",
+      "pass": true,
+      "step": 18,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: message 1a28f866870fc773 is gone",
+      "pass": true,
+      "step": 20,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: message 1a28f866e82cf14b is gone",
+      "pass": true,
+      "step": 22,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: the mailbox message total equals the total before the pass",
+      "pass": true,
+      "step": 23,
+      "detail": {
+        "before": 16,
+        "after": 16
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "server": "head",
+      "operation": "get_profile",
+      "arguments": {},
+      "result": {
+        "emailAddress": "self@redacted.example",
+        "messagesTotal": 16,
+        "threadsTotal": 14,
+        "historyId": "9454"
+      }
+    },
+    {
+      "n": 2,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "proof-303-1797704276712 body only",
+        "body": "plain only"
+      },
+      "note": "body-only message to the account itself",
+      "result": {
+        "id": "1a28f866099b8961",
+        "threadId": "1a28f866099b8961",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f866099b8961"
+      }
+    },
+    {
+      "n": 3,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f866099b8961",
+        "messageFormat": "RAW"
+      },
+      "result": {
+        "keys": [
+          "id",
+          "raw"
+        ],
+        "rawLength": 944,
+        "rawContainsSubject": false
+      }
+    },
+    {
+      "n": 4,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "Re: proof-303-1797704276712 body only",
+        "body": "reply by thread",
+        "replyThreadId": "1a28f866099b8961"
+      },
+      "note": "replyThreadId",
+      "result": {
+        "id": "1a28f8664fffec18",
+        "threadId": "1a28f866099b8961",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f8664fffec18"
+      }
+    },
+    {
+      "n": 5,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "Re: proof-303-1797704276712 body only",
+        "body": "reply by message",
+        "replyToMessageId": "1a28f866099b8961"
+      },
+      "note": "replyToMessageId",
+      "result": {
+        "id": "1a28f866870fc773",
+        "threadId": "1a28f866099b8961",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f866870fc773"
+      }
+    },
+    {
+      "n": 6,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "body": "x",
+        "replyThreadId": "1a28f866099b8961",
+        "replyToMessageId": "1a28f866099b8961"
+      },
+      "note": "rejection: two reply targets",
+      "error": "Error: Invalid arguments for send_message:\n✖ Specify only one reply target."
+    },
+    {
+      "n": 7,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "draftId": "r-0",
+        "replyThreadId": "1a28f866099b8961"
+      },
+      "note": "rejection: draftId with a reply target",
+      "error": "Error: Invalid arguments for send_message:\n✖ A draft cannot take attachments or a new reply target."
+    },
+    {
+      "n": 8,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "proof-303-1797704276712 signature",
+        "body": "with signature flag",
+        "includeSignature": true
+      },
+      "note": "includeSignature true",
+      "result": {
+        "id": "1a28f866e82cf14b",
+        "threadId": "1a28f866e82cf14b",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f866e82cf14b"
+      }
+    },
+    {
+      "n": 9,
+      "server": "head",
+      "operation": "create_draft",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "proof-303-1797704276712 raw draft",
+        "body": "draft plain only"
+      },
+      "note": "antecedent for get_draft RAW",
+      "result": {
+        "id": "r-4306217752865583074",
+        "viewUrl": "https://mail.google.com/mail/#drafts/1a28f867305a00e2",
+        "threadId": "1a28f867305a00e2"
+      }
+    },
+    {
+      "n": 10,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r-4306217752865583074",
+        "messageFormat": "MINIMAL"
+      },
+      "result": {
+        "keys": [
+          "date",
+          "id",
+          "labelIds",
+          "messageId",
+          "sender",
+          "snippet",
+          "subject",
+          "threadId",
+          "toRecipients",
+          "viewUrl"
+        ]
+      }
+    },
+    {
+      "n": 11,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r-4306217752865583074",
+        "messageFormat": "METADATA_ONLY"
+      },
+      "result": {
+        "keys": [
+          "date",
+          "id",
+          "labelIds",
+          "messageId",
+          "sender",
+          "threadId",
+          "toRecipients",
+          "viewUrl"
+        ]
+      }
+    },
+    {
+      "n": 12,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r-4306217752865583074",
+        "messageFormat": "RAW"
+      },
+      "result": {
+        "keys": [
+          "id",
+          "messageId",
+          "raw",
+          "threadId",
+          "viewUrl"
+        ],
+        "rawLength": 722
+      }
+    },
+    {
+      "n": 13,
+      "server": "head",
+      "operation": "delete_draft",
+      "arguments": {
+        "draftId": "r-4306217752865583074"
+      },
+      "note": "cleanup",
+      "result": {
+        "draftId": "r-4306217752865583074"
+      }
+    },
+    {
+      "n": 14,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r-4306217752865583074"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 15,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f866099b8961"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f866099b8961"
+      }
+    },
+    {
+      "n": 16,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f866099b8961",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 17,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f8664fffec18"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f8664fffec18"
+      }
+    },
+    {
+      "n": 18,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f8664fffec18",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 19,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f866870fc773"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f866870fc773"
+      }
+    },
+    {
+      "n": 20,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f866870fc773",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 21,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f866e82cf14b"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f866e82cf14b"
+      }
+    },
+    {
+      "n": 22,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f866e82cf14b",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 23,
+      "server": "head",
+      "operation": "get_profile",
+      "arguments": {},
+      "note": "message total after cleanup",
+      "result": {
+        "emailAddress": "self@redacted.example",
+        "messagesTotal": 16,
+        "threadsTotal": 14,
+        "historyId": "9739"
+      }
+    }
+  ]
+}

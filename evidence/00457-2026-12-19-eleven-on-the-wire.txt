@@ -1,0 +1,28 @@
+base 595b9602d33bd98f176b51517b00622d1becb924: 76 operations on the wire; 19 with an MCP-page source, 57 with a REST source; 76 distinct names
+head 103ed36b62cb00277dc1ab90da46b16ff93d2931: 76 operations on the wire; 30 with an MCP-page source, 46 with a REST source; 76 distinct names
+
+get_message | base | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get"
+get_message | head | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_message"
+get_draft | base | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/get"
+get_draft | head | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/get_draft"
+send_message | base | x1 | ro=false destr=true idem=false open=true | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send"
+send_message | head | x1 | ro=false destr=false idem=false open=true | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/send_message"
+update_draft | base | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.drafts/update"
+update_draft | head | x1 | ro=false destr=false idem=false open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/update_draft"
+update_label | base | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels/patch"
+update_label | head | x1 | ro=false destr=false idem=false open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/update_label"
+create_filter | base | x1 | ro=false destr=true idem=false open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/create"
+create_filter | head | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/create_filter"
+list_filters | base | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.settings.filters/list"
+list_filters | head | x1 | ro=true destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_filters"
+trash_message | base | x1 | ro=false destr=true idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/trash"
+trash_message | head | x1 | ro=false destr=true idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/trash_message"
+trash_thread | base | x1 | ro=false destr=true idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/trash"
+trash_thread | head | x1 | ro=false destr=true idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/trash_thread"
+untrash_message | base | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/untrash"
+untrash_message | head | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/untrash_message"
+untrash_thread | base | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.threads/untrash"
+untrash_thread | head | x1 | ro=false destr=false idem=true open=false | "https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/untrash_thread"
+
+the other 65 operations byte-identical base vs head (sorted by name): true
+names base vs head identical as sets: true

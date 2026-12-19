@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "bun test src/gmail, then bun test src/gmail/operations.test.ts with the agent environment variables unset so test names print, at the capture commit",
+  "content_hash": "sha256:6ad3a37bfb88f9a633050d4aea1776791ff58477c8e54b17f3a757cd4ca60b70"
+}

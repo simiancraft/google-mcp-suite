@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/registry.ts",
+    "src/gmail/methods/registry.ts",
+    "src/gmail/tools/",
+    "src/gmail/methods/",
+    "src/gmail/instructions.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "node 00457-2026-12-19-tools-list.mjs <checkout at the capture commit, built> <out>",
+  "content_hash": "sha256:236b0813cf01f6074a123128d171d13b15bc75b94ba62582092a523e749c444b"
+}

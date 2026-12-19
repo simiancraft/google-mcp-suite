@@ -1,0 +1,1851 @@
+{
+  "headCommit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "baseCommit": "595b9602d33bd98f176b51517b00622d1becb924",
+  "bin": "dist/gmail/index.js over stdio",
+  "account": "the dedicated test account (address redacted as self@redacted.example)",
+  "tag": "proof-303-1797704214235",
+  "capturedAt": "2026-12-19T18:17:16.521Z",
+  "summary": {
+    "steps": 64,
+    "checks": 63,
+    "passed": 63,
+    "failed": 0
+  },
+  "checks": [
+    {
+      "claim": "update_label rejects the retired input `name`",
+      "pass": true,
+      "step": 3,
+      "detail": "Error: Invalid arguments for update_label:\n✖ Unrecognized key: \"name\""
+    },
+    {
+      "claim": "base update_label accepted `name` and renamed the label",
+      "pass": true,
+      "step": 4
+    },
+    {
+      "claim": "update_label takes `displayName` and the output names the label in `name`",
+      "pass": true,
+      "step": 5,
+      "detail": "proof-303-1797704214235-renamed"
+    },
+    {
+      "claim": "update_label applies colorPreset and both visibility inputs",
+      "pass": true,
+      "step": 5,
+      "detail": {
+        "colorPreset": "LABEL_COLOR_PRESET_BLUE",
+        "messageListVisibility": "HIDE",
+        "labelListVisibility": "LABEL_SHOW_IF_UNREAD"
+      }
+    },
+    {
+      "claim": "get_label confirms the new name",
+      "pass": true,
+      "step": 6
+    },
+    {
+      "claim": "create_filter rejects retired criteria.negatedQuery",
+      "pass": true,
+      "step": 8,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"negatedQuery\"\n  → at criteria"
+    },
+    {
+      "claim": "create_filter rejects removed criteria.excludeChats",
+      "pass": true,
+      "step": 9,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"excludeChats\"\n  → at criteria"
+    },
+    {
+      "claim": "create_filter rejects removed action.forward",
+      "pass": true,
+      "step": 10,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"forward\"\n  → at action"
+    },
+    {
+      "claim": "create_filter rejects retired lowercase sizeComparison",
+      "pass": true,
+      "step": 11,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Invalid option: expected one of \"SIZE_COMPARISON_UNSPECIFIED\"|\"SMALLER\"|\"LARGER\"\n  → at criteria.sizeComparison"
+    },
+    {
+      "claim": "create_filter rejects query with a word list",
+      "pass": true,
+      "step": 12,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Use query or word lists separately.\n  → at criteria"
+    },
+    {
+      "claim": "create_filter rejects size without sizeComparison",
+      "pass": true,
+      "step": 13,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Supply size and sizeComparison together.\n  → at criteria"
+    },
+    {
+      "claim": "create_filter rejects from as name plus address",
+      "pass": true,
+      "step": 14,
+      "detail": "Error: Invalid arguments for create_filter:\n✖ Use a display name or an email address alone.\n  → at criteria"
+    },
+    {
+      "claim": "create_filter accepts containWords, doesNotContainWords, and SMALLER/LARGER and returns them",
+      "pass": true,
+      "step": 15,
+      "detail": {
+        "from": "proof-303-1797704214235-a@example.com",
+        "size": 1000,
+        "sizeComparison": "LARGER",
+        "containWords": [
+          "alpha",
+          "beta"
+        ],
+        "doesNotContainWords": [
+          "gamma"
+        ]
+      }
+    },
+    {
+      "claim": "Gmail stored the word lists as query and negatedQuery",
+      "pass": true,
+      "step": 16,
+      "detail": {
+        "from": "proof-303-1797704214235-a@example.com",
+        "query": "{\"alpha\" \"beta\"}",
+        "negatedQuery": "{\"gamma\"}",
+        "size": 1000,
+        "sizeComparison": "larger"
+      }
+    },
+    {
+      "claim": "a repeated create_filter adds no second filter",
+      "pass": true,
+      "step": 17,
+      "detail": "Error: Filter already exists"
+    },
+    {
+      "claim": "list_filters pages: pageSize 1 walks every filter once, and the last page has no nextPageToken",
+      "pass": true,
+      "step": 20,
+      "detail": {
+        "pages": 2,
+        "filters": 2,
+        "countBefore": 0,
+        "created": 2
+      }
+    },
+    {
+      "claim": "list_filters returns each filter in the create_filter output shape",
+      "pass": true,
+      "step": 21,
+      "detail": {
+        "id": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA",
+        "criteria": {
+          "from": "proof-303-1797704214235-a@example.com",
+          "size": 1000,
+          "sizeComparison": "LARGER",
+          "containWords": [
+            "alpha",
+            "beta"
+          ],
+          "doesNotContainWords": [
+            "gamma"
+          ]
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      }
+    },
+    {
+      "claim": "list_filters rejects pageSize 51",
+      "pass": true,
+      "step": 22,
+      "detail": "Error: Invalid arguments for list_filters:\n✖ Too big: expected number to be <=50\n  → at pageSize"
+    },
+    {
+      "claim": "base get_draft returned sender and recipients as name and address objects",
+      "pass": true,
+      "step": 25,
+      "detail": {
+        "sender": [
+          "address"
+        ]
+      }
+    },
+    {
+      "claim": "head get_draft returns sender and recipients as address strings",
+      "pass": true,
+      "step": 25
+    },
+    {
+      "claim": "base get_draft returned htmlBody with no format input",
+      "pass": true,
+      "step": 25
+    },
+    {
+      "claim": "head get_draft default (PLAIN_TEXT) has plaintextBody and no htmlBody",
+      "pass": true,
+      "step": 25,
+      "detail": [
+        "ccRecipients",
+        "date",
+        "id",
+        "labelIds",
+        "messageId",
+        "plaintextBody",
+        "sender",
+        "snippet",
+        "subject",
+        "threadId",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "head get_draft date is RFC 3339 UTC; base date was the RFC 5322 header",
+      "pass": true,
+      "step": 25,
+      "detail": {
+        "base": "Sat, 19 Dec 2026 10:17:00 -0800",
+        "head": "2026-12-19T18:17:00Z"
+      }
+    },
+    {
+      "claim": "head get_draft has no addressDisplayNames field",
+      "pass": true,
+      "step": 25
+    },
+    {
+      "claim": "get_draft viewUrl changed to the compose view",
+      "pass": true,
+      "step": 25,
+      "detail": {
+        "base": "https://mail.google.com/mail/#drafts/1a28f857f7910557",
+        "head": "https://mail.google.com/mail/#drafts?compose=1a28f857f7910557"
+      }
+    },
+    {
+      "claim": "head get_draft FULL_CONTENT returns htmlBody",
+      "pass": true,
+      "step": 26
+    },
+    {
+      "claim": "update_draft rejects attachments given as a local path",
+      "pass": true,
+      "step": 27,
+      "detail": "Error: Invalid arguments for update_draft:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+    },
+    {
+      "claim": "update_draft rejects a recipient with a display name",
+      "pass": true,
+      "step": 28,
+      "detail": "Error: Invalid arguments for update_draft:\n✖ Invalid email address\n  → at to[0]"
+    },
+    {
+      "claim": "update_draft accepts a call without `to`",
+      "pass": true,
+      "step": 29
+    },
+    {
+      "claim": "update_draft output has the get_draft fields only",
+      "pass": true,
+      "step": 29,
+      "detail": [
+        "ccRecipients",
+        "date",
+        "htmlBody",
+        "id",
+        "labelIds",
+        "messageId",
+        "plaintextBody",
+        "sender",
+        "snippet",
+        "subject",
+        "threadId",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "omitted to and cc kept the draft values",
+      "pass": true,
+      "step": 30,
+      "detail": {
+        "to": 1,
+        "cc": 1
+      }
+    },
+    {
+      "claim": "omitting body and htmlBody kept both bodies",
+      "pass": true,
+      "step": 30
+    },
+    {
+      "claim": "body alone replaced the text and cleared the HTML part (no derived HTML)",
+      "pass": true,
+      "step": 32,
+      "detail": {}
+    },
+    {
+      "claim": "update_draft accepts a base64 `content` attachment",
+      "pass": true,
+      "step": 33
+    },
+    {
+      "claim": "send_message with draftId returns exactly id, threadId, viewUrl, and labelIds",
+      "pass": true,
+      "step": 34,
+      "detail": [
+        "id",
+        "labelIds",
+        "threadId",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "send_message without draftId requires `to`",
+      "pass": true,
+      "step": 35,
+      "detail": "Error: Invalid arguments for send_message:\n✖ A new message requires at least one to recipient."
+    },
+    {
+      "claim": "send_message rejects attachments given as a local path",
+      "pass": true,
+      "step": 36,
+      "detail": "Error: Invalid arguments for send_message:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+    },
+    {
+      "claim": "send_message rejects a recipient with a display name",
+      "pass": true,
+      "step": 37,
+      "detail": "Error: Invalid arguments for send_message:\n✖ Invalid email address\n  → at to[0]"
+    },
+    {
+      "claim": "send_message for a new message returns exactly id, threadId, and viewUrl",
+      "pass": true,
+      "step": 38,
+      "detail": [
+        "id",
+        "threadId",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "base get_message default returned htmlBody (FULL_CONTENT) and address objects",
+      "pass": true,
+      "step": 41,
+      "detail": {
+        "sender": [
+          "address"
+        ]
+      }
+    },
+    {
+      "claim": "head get_message default has plaintextBody and none of htmlBody, threadId, historyId, internalDate, sizeEstimate",
+      "pass": true,
+      "step": 41,
+      "detail": [
+        "attachmentIds",
+        "attachments",
+        "date",
+        "id",
+        "labelIds",
+        "plaintextBody",
+        "sender",
+        "snippet",
+        "subject",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "head get_message FULL_CONTENT has htmlBody, threadId, historyId, internalDate, and sizeEstimate",
+      "pass": true,
+      "step": 41,
+      "detail": [
+        "attachmentIds",
+        "attachments",
+        "date",
+        "historyId",
+        "htmlBody",
+        "id",
+        "internalDate",
+        "labelIds",
+        "plaintextBody",
+        "sender",
+        "sizeEstimate",
+        "snippet",
+        "subject",
+        "threadId",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "head get_message returns address strings",
+      "pass": true,
+      "step": 41
+    },
+    {
+      "claim": "head get_message date is RFC 3339 UTC; base date was the RFC 5322 header",
+      "pass": true,
+      "step": 41,
+      "detail": {
+        "base": "Sat, 19 Dec 2026 10:17:08 -0800",
+        "head": "2026-12-19T18:17:08Z"
+      }
+    },
+    {
+      "claim": "sent htmlBody kept the inline image and lost the remote image",
+      "pass": true,
+      "step": 41,
+      "detail": "<p>new <img src=\"cid:att0\"> </p>"
+    },
+    {
+      "claim": "head get_message accepts MINIMAL",
+      "pass": true,
+      "step": 42,
+      "detail": [
+        "ccRecipients",
+        "date",
+        "id",
+        "labelIds",
+        "sender",
+        "snippet",
+        "subject",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "head get_message accepts METADATA_ONLY",
+      "pass": true,
+      "step": 43,
+      "detail": [
+        "ccRecipients",
+        "date",
+        "id",
+        "labelIds",
+        "sender",
+        "toRecipients",
+        "viewUrl"
+      ]
+    },
+    {
+      "claim": "head get_message accepts RAW",
+      "pass": true,
+      "step": 44,
+      "detail": "Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+    },
+    {
+      "claim": "base get_message rejected PLAIN_TEXT",
+      "pass": true,
+      "step": 45,
+      "detail": "Error: Invalid arguments for get_message:\n✖ Invalid option: expected one of \"MESSAGE_FORMAT_UNSPECIFIED\"|\"MINIMAL\"|\"FULL_CONTENT\"\n  → at messageFormat"
+    },
+    {
+      "claim": "trash_message returns an empty object",
+      "pass": true,
+      "step": 46,
+      "detail": {}
+    },
+    {
+      "claim": "the message is in Trash",
+      "pass": true,
+      "step": 47
+    },
+    {
+      "claim": "untrash_message returns an empty object",
+      "pass": true,
+      "step": 48,
+      "detail": {}
+    },
+    {
+      "claim": "the message is out of Trash",
+      "pass": true,
+      "step": 49
+    },
+    {
+      "claim": "trash_thread returns an empty object",
+      "pass": true,
+      "step": 50,
+      "detail": {}
+    },
+    {
+      "claim": "every message of the thread is in Trash",
+      "pass": true,
+      "step": 51
+    },
+    {
+      "claim": "untrash_thread returns an empty object",
+      "pass": true,
+      "step": 52,
+      "detail": {}
+    },
+    {
+      "claim": "no message of the thread is in Trash",
+      "pass": true,
+      "step": 53
+    },
+    {
+      "claim": "cleanup: message 1a28f85988e91a51 is gone",
+      "pass": true,
+      "step": 55,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: message 1a28f859cbf7e8cd is gone",
+      "pass": true,
+      "step": 57,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: filter ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA is gone",
+      "pass": true,
+      "step": 59,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: filter ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ is gone",
+      "pass": true,
+      "step": 61,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: label Label_5 is gone",
+      "pass": true,
+      "step": 63,
+      "detail": "Error: Requested entity was not found."
+    },
+    {
+      "claim": "cleanup: the filter count equals the count before the pass",
+      "pass": true,
+      "step": 64,
+      "detail": {
+        "before": 0,
+        "after": 0
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "server": "head",
+      "operation": "get_profile",
+      "arguments": {},
+      "result": {
+        "emailAddress": "self@redacted.example",
+        "messagesTotal": 49,
+        "threadsTotal": 47,
+        "historyId": "8685"
+      }
+    },
+    {
+      "n": 2,
+      "server": "head",
+      "operation": "create_label",
+      "arguments": {
+        "displayName": "proof-303-1797704214235"
+      },
+      "note": "antecedent for update_label",
+      "result": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235",
+        "messageListVisibility": "SHOW",
+        "labelListVisibility": "LABEL_SHOW"
+      }
+    },
+    {
+      "n": 3,
+      "server": "head",
+      "operation": "update_label",
+      "arguments": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235-old-input"
+      },
+      "note": "the retired input name",
+      "error": "Error: Invalid arguments for update_label:\n✖ Unrecognized key: \"name\""
+    },
+    {
+      "n": 4,
+      "server": "base",
+      "operation": "update_label",
+      "arguments": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235-via-base"
+      },
+      "note": "base server accepts `name` (before state)",
+      "result": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235-via-base",
+        "labelType": "USER",
+        "messageListVisibility": "SHOW",
+        "labelListVisibility": "LABEL_SHOW",
+        "messagesTotal": 0,
+        "messagesUnread": 0,
+        "threadsTotal": 0,
+        "threadsUnread": 0
+      }
+    },
+    {
+      "n": 5,
+      "server": "head",
+      "operation": "update_label",
+      "arguments": {
+        "labelId": "Label_5",
+        "displayName": "proof-303-1797704214235-renamed",
+        "colorPreset": "LABEL_COLOR_PRESET_BLUE",
+        "messageListVisibility": "HIDE",
+        "labelListVisibility": "LABEL_SHOW_IF_UNREAD"
+      },
+      "result": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235-renamed",
+        "color": {
+          "textColor": "#ffffff",
+          "backgroundColor": "#4a86e8"
+        },
+        "colorPreset": "LABEL_COLOR_PRESET_BLUE",
+        "labelType": "USER",
+        "messageListVisibility": "HIDE",
+        "labelListVisibility": "LABEL_SHOW_IF_UNREAD",
+        "messagesTotal": 0,
+        "messagesUnread": 0,
+        "threadsTotal": 0,
+        "threadsUnread": 0
+      }
+    },
+    {
+      "n": 6,
+      "server": "head",
+      "operation": "get_label",
+      "arguments": {
+        "labelId": "Label_5"
+      },
+      "note": "confirm the rename with a follow-up read",
+      "result": {
+        "labelId": "Label_5",
+        "name": "proof-303-1797704214235-renamed",
+        "color": {
+          "textColor": "#ffffff",
+          "backgroundColor": "#4a86e8"
+        },
+        "colorPreset": "LABEL_COLOR_PRESET_BLUE",
+        "labelType": "USER",
+        "messageListVisibility": "HIDE",
+        "labelListVisibility": "LABEL_SHOW_IF_UNREAD",
+        "messagesTotal": 0,
+        "messagesUnread": 0,
+        "threadsTotal": 0,
+        "threadsUnread": 0
+      }
+    },
+    {
+      "n": 7,
+      "server": "base",
+      "operation": "list_filters",
+      "arguments": {},
+      "note": "base server: input-free, returns every filter (count only is kept)",
+      "result": {
+        "filterCount": 0
+      }
+    },
+    {
+      "n": 8,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235@example.com",
+          "negatedQuery": "zzz"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: retired criteria.negatedQuery",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"negatedQuery\"\n  → at criteria"
+    },
+    {
+      "n": 9,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235@example.com",
+          "excludeChats": true
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: removed criteria.excludeChats",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"excludeChats\"\n  → at criteria"
+    },
+    {
+      "n": 10,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235@example.com"
+        },
+        "action": {
+          "forward": "self@redacted.example"
+        }
+      },
+      "note": "rejection: removed action.forward",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Unrecognized key: \"forward\"\n  → at action"
+    },
+    {
+      "n": 11,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235@example.com",
+          "size": 10,
+          "sizeComparison": "larger"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: retired lowercase sizeComparison",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Invalid option: expected one of \"SIZE_COMPARISON_UNSPECIFIED\"|\"SMALLER\"|\"LARGER\"\n  → at criteria.sizeComparison"
+    },
+    {
+      "n": 12,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "query": "x",
+          "containWords": [
+            "y"
+          ]
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: query with a word list",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Use query or word lists separately.\n  → at criteria"
+    },
+    {
+      "n": 13,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235@example.com",
+          "size": 10
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: size without sizeComparison",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Supply size and sizeComparison together.\n  → at criteria"
+    },
+    {
+      "n": 14,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "Proof <proof-303-1797704214235@example.com>"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "rejection: from as name plus address",
+      "error": "Error: Invalid arguments for create_filter:\n✖ Use a display name or an email address alone.\n  → at criteria"
+    },
+    {
+      "n": 15,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235-a@example.com",
+          "containWords": [
+            "alpha",
+            "beta"
+          ],
+          "doesNotContainWords": [
+            "gamma"
+          ],
+          "size": 1000,
+          "sizeComparison": "LARGER"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "result": {
+        "id": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA",
+        "criteria": {
+          "from": "proof-303-1797704214235-a@example.com",
+          "size": 1000,
+          "sizeComparison": "LARGER",
+          "containWords": [
+            "alpha",
+            "beta"
+          ],
+          "doesNotContainWords": [
+            "gamma"
+          ]
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      }
+    },
+    {
+      "n": 16,
+      "server": "head",
+      "operation": "get_filter",
+      "arguments": {
+        "filterId": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA"
+      },
+      "note": "the REST-shaped read of the same filter, to show what Gmail stored",
+      "result": {
+        "id": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA",
+        "criteria": {
+          "from": "proof-303-1797704214235-a@example.com",
+          "query": "{\"alpha\" \"beta\"}",
+          "negatedQuery": "{\"gamma\"}",
+          "size": 1000,
+          "sizeComparison": "larger"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      }
+    },
+    {
+      "n": 17,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235-a@example.com",
+          "containWords": [
+            "alpha",
+            "beta"
+          ],
+          "doesNotContainWords": [
+            "gamma"
+          ],
+          "size": 1000,
+          "sizeComparison": "LARGER"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "same arguments again (idempotentHint true)",
+      "error": "Error: Filter already exists"
+    },
+    {
+      "n": 18,
+      "server": "head",
+      "operation": "create_filter",
+      "arguments": {
+        "criteria": {
+          "from": "proof-303-1797704214235-b@example.com"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      },
+      "note": "second filter so paging has at least two entries",
+      "result": {
+        "id": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ",
+        "criteria": {
+          "from": "proof-303-1797704214235-b@example.com"
+        },
+        "action": {
+          "addLabelIds": [
+            "Label_5"
+          ]
+        }
+      }
+    },
+    {
+      "n": 19,
+      "server": "head",
+      "operation": "list_filters",
+      "arguments": {
+        "pageSize": 1
+      },
+      "note": "paging with pageSize 1",
+      "result": {
+        "filters": [
+          {
+            "id": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA",
+            "criteria": {
+              "from": "proof-303-1797704214235-a@example.com",
+              "size": 1000,
+              "sizeComparison": "LARGER",
+              "containWords": [
+                "alpha",
+                "beta"
+              ],
+              "doesNotContainWords": [
+                "gamma"
+              ]
+            },
+            "action": {
+              "addLabelIds": [
+                "Label_5"
+              ]
+            }
+          }
+        ],
+        "nextPageToken": "1"
+      }
+    },
+    {
+      "n": 20,
+      "server": "head",
+      "operation": "list_filters",
+      "arguments": {
+        "pageSize": 1,
+        "pageToken": "1"
+      },
+      "note": "paging with pageSize 1",
+      "result": {
+        "filters": [
+          {
+            "id": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ",
+            "criteria": {
+              "from": "proof-303-1797704214235-b@example.com"
+            },
+            "action": {
+              "addLabelIds": [
+                "Label_5"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "n": 21,
+      "server": "head",
+      "operation": "list_filters",
+      "arguments": {},
+      "note": "default page",
+      "result": {
+        "filters": [
+          {
+            "id": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA",
+            "criteria": {
+              "from": "proof-303-1797704214235-a@example.com",
+              "size": 1000,
+              "sizeComparison": "LARGER",
+              "containWords": [
+                "alpha",
+                "beta"
+              ],
+              "doesNotContainWords": [
+                "gamma"
+              ]
+            },
+            "action": {
+              "addLabelIds": [
+                "Label_5"
+              ]
+            }
+          },
+          {
+            "id": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ",
+            "criteria": {
+              "from": "proof-303-1797704214235-b@example.com"
+            },
+            "action": {
+              "addLabelIds": [
+                "Label_5"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "n": 22,
+      "server": "head",
+      "operation": "list_filters",
+      "arguments": {
+        "pageSize": 51
+      },
+      "note": "rejection: above the maximum of 50",
+      "error": "Error: Invalid arguments for list_filters:\n✖ Too big: expected number to be <=50\n  → at pageSize"
+    },
+    {
+      "n": 23,
+      "server": "head",
+      "operation": "create_draft",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "cc": [
+          "self@redacted.example"
+        ],
+        "subject": "proof-303-1797704214235 draft",
+        "body": "plain body one",
+        "htmlBody": "<p>html body <b>one</b></p>"
+      },
+      "note": "antecedent for get_draft, update_draft, and send_message with draftId",
+      "result": {
+        "id": "r5027532460950917527",
+        "viewUrl": "https://mail.google.com/mail/#drafts/1a28f857f7910557",
+        "threadId": "1a28f857f7910557"
+      }
+    },
+    {
+      "n": 24,
+      "server": "base",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527"
+      },
+      "note": "base server (before state)",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f857f7910557",
+        "sender": {
+          "address": "self@redacted.example"
+        },
+        "snippet": "html body one",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts/1a28f857f7910557",
+        "subject": "proof-303-1797704214235 draft",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          {
+            "address": "self@redacted.example"
+          }
+        ],
+        "ccRecipients": [
+          {
+            "address": "self@redacted.example"
+          }
+        ],
+        "plaintextBody": "plain body one\r\n",
+        "htmlBody": "<p>html body <b>one</b></p>\r\n",
+        "date": "Sat, 19 Dec 2026 10:17:00 -0800"
+      }
+    },
+    {
+      "n": 25,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527"
+      },
+      "note": "no messageFormat: defaults to PLAIN_TEXT",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f857f7910557",
+        "sender": "self@redacted.example",
+        "snippet": "html body one",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f857f7910557",
+        "subject": "proof-303-1797704214235 draft",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body one\r\n",
+        "date": "2026-12-19T18:17:00Z"
+      }
+    },
+    {
+      "n": 26,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "messageFormat": "FULL_CONTENT"
+      },
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f857f7910557",
+        "sender": "self@redacted.example",
+        "snippet": "html body one",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f857f7910557",
+        "subject": "proof-303-1797704214235 draft",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body one\r\n",
+        "htmlBody": "<p>html body <b>one</b></p>\r\n",
+        "date": "2026-12-19T18:17:00Z"
+      }
+    },
+    {
+      "n": 27,
+      "server": "head",
+      "operation": "update_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "to": [
+          "self@redacted.example"
+        ],
+        "attachments": [
+          {
+            "path": "/tmp/nope.txt"
+          }
+        ]
+      },
+      "note": "rejection: retired attachments[].path",
+      "error": "Error: Invalid arguments for update_draft:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+    },
+    {
+      "n": 28,
+      "server": "head",
+      "operation": "update_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "to": [
+          "Proof <self@redacted.example>"
+        ]
+      },
+      "note": "rejection: name plus address",
+      "error": "Error: Invalid arguments for update_draft:\n✖ Invalid email address\n  → at to[0]"
+    },
+    {
+      "n": 29,
+      "server": "head",
+      "operation": "update_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "subject": "proof-303-1797704214235 draft v2"
+      },
+      "note": "only subject: to is optional; recipients and bodies must survive",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f8585874db6a",
+        "sender": "self@redacted.example",
+        "snippet": "html body one",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f8585874db6a",
+        "subject": "proof-303-1797704214235 draft v2",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body one\r\n\r\n",
+        "htmlBody": "<p>html body <b>one</b></p>\r\n\r\n",
+        "date": "2026-12-19T18:17:02Z"
+      }
+    },
+    {
+      "n": 30,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "messageFormat": "FULL_CONTENT"
+      },
+      "note": "read back",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f8585874db6a",
+        "sender": "self@redacted.example",
+        "snippet": "html body one",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f8585874db6a",
+        "subject": "proof-303-1797704214235 draft v2",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body one\r\n\r\n",
+        "htmlBody": "<p>html body <b>one</b></p>\r\n\r\n",
+        "date": "2026-12-19T18:17:02Z"
+      }
+    },
+    {
+      "n": 31,
+      "server": "head",
+      "operation": "update_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "body": "plain body two"
+      },
+      "note": "body alone",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f858cd421e6a",
+        "sender": "self@redacted.example",
+        "snippet": "plain body two",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f858cd421e6a",
+        "subject": "proof-303-1797704214235 draft v2",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body two",
+        "date": "2026-12-19T18:17:03Z"
+      }
+    },
+    {
+      "n": 32,
+      "server": "head",
+      "operation": "get_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "messageFormat": "FULL_CONTENT"
+      },
+      "note": "read back",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f858cd421e6a",
+        "sender": "self@redacted.example",
+        "snippet": "plain body two",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f858cd421e6a",
+        "subject": "proof-303-1797704214235 draft v2",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body two",
+        "date": "2026-12-19T18:17:03Z"
+      }
+    },
+    {
+      "n": 33,
+      "server": "head",
+      "operation": "update_draft",
+      "arguments": {
+        "draftId": "r5027532460950917527",
+        "attachments": [
+          {
+            "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            "filename": "dot.png",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "note": "base64 attachment",
+      "result": {
+        "id": "r5027532460950917527",
+        "messageId": "1a28f8595357e6ec",
+        "sender": "self@redacted.example",
+        "snippet": "plain body two",
+        "labelIds": [
+          "DRAFT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#drafts?compose=1a28f8595357e6ec",
+        "subject": "proof-303-1797704214235 draft v2",
+        "threadId": "1a28f857f7910557",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "ccRecipients": [
+          "self@redacted.example"
+        ],
+        "plaintextBody": "plain body two\r\n",
+        "date": "2026-12-19T18:17:05Z"
+      }
+    },
+    {
+      "n": 34,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "draftId": "r5027532460950917527"
+      },
+      "note": "send the draft to the account itself",
+      "result": {
+        "id": "1a28f85988e91a51",
+        "labelIds": [
+          "UNREAD",
+          "SENT",
+          "INBOX"
+        ],
+        "threadId": "1a28f857f7910557",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f85988e91a51"
+      }
+    },
+    {
+      "n": 35,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "subject": "x",
+        "body": "x"
+      },
+      "note": "rejection: no to and no draftId",
+      "error": "Error: Invalid arguments for send_message:\n✖ A new message requires at least one to recipient."
+    },
+    {
+      "n": 36,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "x",
+        "body": "x",
+        "attachments": [
+          {
+            "path": "/tmp/nope.txt"
+          }
+        ]
+      },
+      "note": "rejection: retired attachments[].path",
+      "error": "Error: Invalid arguments for send_message:\n✖ Unrecognized key: \"path\"\n  → at attachments[0]\n✖ Invalid input: expected string, received undefined\n  → at attachments[0].content"
+    },
+    {
+      "n": 37,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "Proof <self@redacted.example>"
+        ],
+        "subject": "x",
+        "body": "x"
+      },
+      "note": "rejection: name plus address",
+      "error": "Error: Invalid arguments for send_message:\n✖ Invalid email address\n  → at to[0]"
+    },
+    {
+      "n": 38,
+      "server": "head",
+      "operation": "send_message",
+      "arguments": {
+        "to": [
+          "self@redacted.example"
+        ],
+        "subject": "proof-303-1797704214235 new",
+        "body": "plain new",
+        "htmlBody": "<p>new <img src=\"cid:att0\"> <img src=\"https://example.com/remote.png\"></p>",
+        "attachments": [
+          {
+            "content": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+            "filename": "dot.png",
+            "mimeType": "image/png",
+            "inline": true
+          }
+        ]
+      },
+      "note": "new message to the account itself, with an inline image and a remote image",
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "threadId": "1a28f859cbf7e8cd",
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd"
+      }
+    },
+    {
+      "n": 39,
+      "server": "base",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd"
+      },
+      "note": "base server, no messageFormat (before state)",
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "historyId": "8844",
+        "snippet": "new",
+        "subject": "proof-303-1797704214235 new",
+        "sender": {
+          "address": "self@redacted.example"
+        },
+        "toRecipients": [
+          {
+            "address": "self@redacted.example"
+          }
+        ],
+        "labelIds": [
+          "UNREAD",
+          "SENT",
+          "INBOX"
+        ],
+        "threadId": "1a28f859cbf7e8cd",
+        "internalDate": "1797704228000",
+        "sizeEstimate": 1059,
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd",
+        "date": "Sat, 19 Dec 2026 10:17:08 -0800",
+        "plaintextBody": "plain new",
+        "htmlBody": "<p>new <img src=\"cid:att0\"> </p>",
+        "attachments": [
+          {
+            "id": "ANGjdJ8Um0ash06t0P994vUf7YNTAu3xivYvPIlC_29uuIo0iYAehDB_W0ZRwM_-7z9zhh4CBxXxBDlWXbmVbvPxg82FbFbyGbU-XhA43MplAKt1bfCJLWzfYOV-5tONEYgtWoXc2TKzjSvTjxvHzF57_solO4wZm0Ka2wjgyr2nDSo8zCCzqIp4dEoi6CMp4fnfoCfkO2-D4miHGPHu-wjABdfGnZ-3gYw61OibCV_2CJ_GobleNyCg0Qu5kE2QBRw4kZQBXQzJGe0cdZtXpJ0apVpFnvDwnFsQC0x8gefWARZe5oKDdm9hJL_yln18EAu9v5pL3xoz39N90XpIplPQDXyk_pV-o4rmSLKDiPt_Ss-6GtY-kN3V5HYLtGHngEEFDI_5SJquv-rNdBS9",
+            "mimeType": "image/png",
+            "filename": "dot.png",
+            "partId": "1"
+          }
+        ],
+        "attachmentIds": [
+          "ANGjdJ8Um0ash06t0P994vUf7YNTAu3xivYvPIlC_29uuIo0iYAehDB_W0ZRwM_-7z9zhh4CBxXxBDlWXbmVbvPxg82FbFbyGbU-XhA43MplAKt1bfCJLWzfYOV-5tONEYgtWoXc2TKzjSvTjxvHzF57_solO4wZm0Ka2wjgyr2nDSo8zCCzqIp4dEoi6CMp4fnfoCfkO2-D4miHGPHu-wjABdfGnZ-3gYw61OibCV_2CJ_GobleNyCg0Qu5kE2QBRw4kZQBXQzJGe0cdZtXpJ0apVpFnvDwnFsQC0x8gefWARZe5oKDdm9hJL_yln18EAu9v5pL3xoz39N90XpIplPQDXyk_pV-o4rmSLKDiPt_Ss-6GtY-kN3V5HYLtGHngEEFDI_5SJquv-rNdBS9"
+        ]
+      }
+    },
+    {
+      "n": 40,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd"
+      },
+      "note": "no messageFormat: defaults to PLAIN_TEXT",
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "snippet": "new",
+        "subject": "proof-303-1797704214235 new",
+        "sender": "self@redacted.example",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "labelIds": [
+          "UNREAD",
+          "SENT",
+          "INBOX"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd",
+        "date": "2026-12-19T18:17:08Z",
+        "plaintextBody": "plain new",
+        "attachments": [
+          {
+            "id": "ANGjdJ-bSdOUXDsQkfSdd3Yf34CG7nEFTvZBGkHSthkZhLkCOrquhbiC-z0DOgy6j9SrZ0IAxG-eHG6A4bKw28Q8NNFIRA0islyGlCN9_AUAhU-f4kYUnoaSQoGSpE-QOEABBNm9lo_kjJQspVuNNuUHEQlHZmtYNjt-YhVfvqc6TZokrJivOVG3esYN-rrTvZzXGUM3LkphXuGE4wrzW-xvLWC-brxE4LPw-gotp93R5TKYfPuqscSkrA77O591cYKgNFZcKS1wH5BnpqTD2u3cp6Kax1ZUqcUIUM4os5_7i2H5N9e56J3ukfmhlTt-Ss5SkfnTKtEKiexDIl41RrLKGYLQ7zCw_zBBXsynl4mEutfHIZ8MsNpd4OoQ4cBoSKZbluccjW9U3KU1dKiL",
+            "mimeType": "image/png",
+            "filename": "dot.png",
+            "partId": "1"
+          }
+        ],
+        "attachmentIds": [
+          "ANGjdJ-bSdOUXDsQkfSdd3Yf34CG7nEFTvZBGkHSthkZhLkCOrquhbiC-z0DOgy6j9SrZ0IAxG-eHG6A4bKw28Q8NNFIRA0islyGlCN9_AUAhU-f4kYUnoaSQoGSpE-QOEABBNm9lo_kjJQspVuNNuUHEQlHZmtYNjt-YhVfvqc6TZokrJivOVG3esYN-rrTvZzXGUM3LkphXuGE4wrzW-xvLWC-brxE4LPw-gotp93R5TKYfPuqscSkrA77O591cYKgNFZcKS1wH5BnpqTD2u3cp6Kax1ZUqcUIUM4os5_7i2H5N9e56J3ukfmhlTt-Ss5SkfnTKtEKiexDIl41RrLKGYLQ7zCw_zBBXsynl4mEutfHIZ8MsNpd4OoQ4cBoSKZbluccjW9U3KU1dKiL"
+        ]
+      }
+    },
+    {
+      "n": 41,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd",
+        "messageFormat": "FULL_CONTENT"
+      },
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "historyId": "8844",
+        "snippet": "new",
+        "subject": "proof-303-1797704214235 new",
+        "sender": "self@redacted.example",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "labelIds": [
+          "UNREAD",
+          "SENT",
+          "INBOX"
+        ],
+        "threadId": "1a28f859cbf7e8cd",
+        "internalDate": "1797704228000",
+        "sizeEstimate": 1059,
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd",
+        "date": "2026-12-19T18:17:08Z",
+        "plaintextBody": "plain new",
+        "htmlBody": "<p>new <img src=\"cid:att0\"> </p>",
+        "attachments": [
+          {
+            "id": "ANGjdJ_qFfTLQDhT_00qDdTZGNscZCNwIReGIXpxlB4ucNnExuD-3StE88Sl9aR-A3-Js5gFPxO4V2ZITSuF4OfRodfj6-5xUHtQLvlePJxfIcD8kx7UQs-WIBuNgP8laoVqbKgzRXpmUV8HdgAi775VZXhVobO1g_zs2IaXGH1sDeRtjJxW-TtiB2NTOFgEKQpp5DbwKjfpWOpsV0unCmPqH6OvBDukv4E8ZpdH-z7zWUNgZZqsaSAgjWbMVQHBZVLoOC4Zd8srofM1zJaFC9LBV6XPBD0uzDbVg3ufzOorhKrVpIjJcxPFg5qwEvRl8JluVN2mQdEGpycWCBCCr2c7EBc-ohXB3dHLks2mSvsHmNFGRfJx6kYgi2KUUW1zKYgCiOVOSzd1zSVPSt8b",
+            "mimeType": "image/png",
+            "filename": "dot.png",
+            "partId": "1"
+          }
+        ],
+        "attachmentIds": [
+          "ANGjdJ_qFfTLQDhT_00qDdTZGNscZCNwIReGIXpxlB4ucNnExuD-3StE88Sl9aR-A3-Js5gFPxO4V2ZITSuF4OfRodfj6-5xUHtQLvlePJxfIcD8kx7UQs-WIBuNgP8laoVqbKgzRXpmUV8HdgAi775VZXhVobO1g_zs2IaXGH1sDeRtjJxW-TtiB2NTOFgEKQpp5DbwKjfpWOpsV0unCmPqH6OvBDukv4E8ZpdH-z7zWUNgZZqsaSAgjWbMVQHBZVLoOC4Zd8srofM1zJaFC9LBV6XPBD0uzDbVg3ufzOorhKrVpIjJcxPFg5qwEvRl8JluVN2mQdEGpycWCBCCr2c7EBc-ohXB3dHLks2mSvsHmNFGRfJx6kYgi2KUUW1zKYgCiOVOSzd1zSVPSt8b"
+        ]
+      }
+    },
+    {
+      "n": 42,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f85988e91a51",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "a format the base enum lacked or that is new",
+      "result": {
+        "keys": [
+          "ccRecipients",
+          "date",
+          "id",
+          "labelIds",
+          "sender",
+          "snippet",
+          "subject",
+          "toRecipients",
+          "viewUrl"
+        ]
+      }
+    },
+    {
+      "n": 43,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f85988e91a51",
+        "messageFormat": "METADATA_ONLY"
+      },
+      "note": "a format the base enum lacked or that is new",
+      "result": {
+        "keys": [
+          "ccRecipients",
+          "date",
+          "id",
+          "labelIds",
+          "sender",
+          "toRecipients",
+          "viewUrl"
+        ]
+      }
+    },
+    {
+      "n": 44,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f85988e91a51",
+        "messageFormat": "RAW"
+      },
+      "note": "a format the base enum lacked or that is new",
+      "error": "Error: RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+    },
+    {
+      "n": 45,
+      "server": "base",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd",
+        "messageFormat": "PLAIN_TEXT"
+      },
+      "note": "base server rejects a format it did not have",
+      "error": "Error: Invalid arguments for get_message:\n✖ Invalid option: expected one of \"MESSAGE_FORMAT_UNSPECIFIED\"|\"MINIMAL\"|\"FULL_CONTENT\"\n  → at messageFormat"
+    },
+    {
+      "n": 46,
+      "server": "head",
+      "operation": "trash_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd"
+      },
+      "result": {}
+    },
+    {
+      "n": 47,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm TRASH",
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "snippet": "new",
+        "subject": "proof-303-1797704214235 new",
+        "sender": "self@redacted.example",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "labelIds": [
+          "UNREAD",
+          "TRASH",
+          "SENT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd",
+        "date": "2026-12-19T18:17:08Z"
+      }
+    },
+    {
+      "n": 48,
+      "server": "head",
+      "operation": "untrash_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd"
+      },
+      "result": {}
+    },
+    {
+      "n": 49,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm restored",
+      "result": {
+        "id": "1a28f859cbf7e8cd",
+        "snippet": "new",
+        "subject": "proof-303-1797704214235 new",
+        "sender": "self@redacted.example",
+        "toRecipients": [
+          "self@redacted.example"
+        ],
+        "labelIds": [
+          "UNREAD",
+          "SENT"
+        ],
+        "viewUrl": "https://mail.google.com/mail/#all/1a28f859cbf7e8cd",
+        "date": "2026-12-19T18:17:08Z"
+      }
+    },
+    {
+      "n": 50,
+      "server": "head",
+      "operation": "trash_thread",
+      "arguments": {
+        "threadId": "1a28f857f7910557"
+      },
+      "result": {}
+    },
+    {
+      "n": 51,
+      "server": "head",
+      "operation": "get_thread",
+      "arguments": {
+        "threadId": "1a28f857f7910557",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm TRASH",
+      "result": {
+        "messages": [
+          {
+            "id": "1a28f85988e91a51",
+            "labelIds": [
+              "UNREAD",
+              "TRASH",
+              "SENT"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 52,
+      "server": "head",
+      "operation": "untrash_thread",
+      "arguments": {
+        "threadId": "1a28f857f7910557"
+      },
+      "result": {}
+    },
+    {
+      "n": 53,
+      "server": "head",
+      "operation": "get_thread",
+      "arguments": {
+        "threadId": "1a28f857f7910557",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm restored",
+      "result": {
+        "messages": [
+          {
+            "id": "1a28f85988e91a51",
+            "labelIds": [
+              "UNREAD",
+              "SENT"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "n": 54,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f85988e91a51"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f85988e91a51"
+      }
+    },
+    {
+      "n": 55,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f85988e91a51",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 56,
+      "server": "head",
+      "operation": "delete_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd"
+      },
+      "note": "cleanup",
+      "result": {
+        "messageId": "1a28f859cbf7e8cd"
+      }
+    },
+    {
+      "n": 57,
+      "server": "head",
+      "operation": "get_message",
+      "arguments": {
+        "messageId": "1a28f859cbf7e8cd",
+        "messageFormat": "MINIMAL"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 58,
+      "server": "head",
+      "operation": "delete_filter",
+      "arguments": {
+        "filterId": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA"
+      },
+      "note": "cleanup",
+      "result": {
+        "filterId": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA"
+      }
+    },
+    {
+      "n": 59,
+      "server": "head",
+      "operation": "get_filter",
+      "arguments": {
+        "filterId": "ANe1BmiPZRIlYXXPfbF69Kajw6RdfK6vFZbohA"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 60,
+      "server": "head",
+      "operation": "delete_filter",
+      "arguments": {
+        "filterId": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ"
+      },
+      "note": "cleanup",
+      "result": {
+        "filterId": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ"
+      }
+    },
+    {
+      "n": 61,
+      "server": "head",
+      "operation": "get_filter",
+      "arguments": {
+        "filterId": "ANe1BmjScaf3sWdm5MczKDxXbVAo-FsuXVjEKQ"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 62,
+      "server": "head",
+      "operation": "delete_label",
+      "arguments": {
+        "labelId": "Label_5"
+      },
+      "note": "cleanup",
+      "result": {
+        "labelId": "Label_5"
+      }
+    },
+    {
+      "n": 63,
+      "server": "head",
+      "operation": "get_label",
+      "arguments": {
+        "labelId": "Label_5"
+      },
+      "note": "confirm gone",
+      "error": "Error: Requested entity was not found."
+    },
+    {
+      "n": 64,
+      "server": "base",
+      "operation": "list_filters",
+      "arguments": {},
+      "note": "filter count after cleanup (count only is kept)",
+      "result": {
+        "filterCount": 0
+      }
+    }
+  ]
+}

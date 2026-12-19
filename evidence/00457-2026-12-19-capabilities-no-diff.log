@@ -1,0 +1,16 @@
+head: 103ed36b62cb00277dc1ab90da46b16ff93d2931
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (53 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (82 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit 0
+$ git status --porcelain --untracked-files=no
+(end of status; empty means the regenerated files equal the committed ones)
+$ git diff --stat

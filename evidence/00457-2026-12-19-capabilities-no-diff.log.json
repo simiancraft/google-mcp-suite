@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "generated"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/*/capabilities.ts"
+  ],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "bun run capabilities, then git status and git diff --stat, at the capture commit",
+  "content_hash": "sha256:14c385ec02358d09225f52245efda08c24be89447f8df1364a65783c000efeb6"
+}

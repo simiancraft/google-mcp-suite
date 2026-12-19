@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "103ed36b62cb00277dc1ab90da46b16ff93d2931",
+  "capture_method": "source of the capture; the stdio JSON-RPC client the other capture scripts import",
+  "content_hash": "sha256:25852afd69de4f056f2e45d68165d328ae235e1b45546014807b1f7b6536ce26"
+}
