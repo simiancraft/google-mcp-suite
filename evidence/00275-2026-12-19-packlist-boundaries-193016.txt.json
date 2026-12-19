@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["ci", "packaging"],
+  "covered_paths": [".github/workflows/ci.yml", "scripts/check-pack.ts", "scripts/packlist.ts", "scripts/check-pack.test.ts", "scripts/packlist.test.ts", "package.json", "bun.lock", "tsconfig.build.json", "tsconfig.json", "tsconfig.base.json", "src/**"],
+  "capture_commit": "9a25d568479280896ce8512f0ef59b36db882a4a",
+  "capture_method": "bun install --frozen-lockfile, bun run check, then the included Bash script with npm pack --dry-run --json and bun run check:pack",
+  "content_hash": "sha256:9bd768d74d479c6f9709d4c25259f20c8c1cc359620cbd406db4aeebb5a2ad5f"
+}

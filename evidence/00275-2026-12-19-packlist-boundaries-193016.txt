@@ -1,0 +1,72 @@
+$ bun install --frozen-lockfile
+437 packages installed [71.00ms]
+exit 0
+$ bun run check
+Selected output
+$ bun run lint:fix && bun run build && bun run check:pack && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1866 files in 157ms. No fixes applied.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ bun run scripts/check-pack.ts
+$ tsc --noEmit
+ 2467 pass
+ 0 fail
+Ran 2467 tests across 442 files. [5.37s]
+$ knip
+exit 0
+
+Bash reproduction after the gate
+set -eu
+git rev-parse HEAD
+date -u
+bun --version
+node --version
+# Start with the clean dist from bun run check.
+mkdir dist/budget90
+trap 'rm -rf dist/budget90' EXIT
+check_package() {
+  rc=0
+  bun run check:pack || rc=$?
+  echo "check:pack exit $rc"
+  test "$rc" = "$1"
+}
+check_package 0
+touch dist/budget90/{1..1249}.js
+truncate -s 2147782 dist/budget90/1.js
+npm pack --dry-run --json | node -e 'const p=Object.values(JSON.parse(require("fs").readFileSync(0)))[0];console.log(p.files.length,"files",p.unpackedSize,"bytes");require("assert")(p.files.length===6800 && p.unpackedSize===11900000)'
+check_package 0
+touch dist/budget90/1250.js
+check_package 1
+rm dist/budget90/1250.js
+printf x >>dist/budget90/1.js
+check_package 1
+rm -rf dist/budget90
+mkdir dist/budget90
+touch dist/budget90/example.test.js
+check_package 1
+rm -rf dist/budget90
+check_package 0
+Captured output
+9a25d568479280896ce8512f0ef59b36db882a4a
+Sat Dec 19 19:30:16 UTC 2026
+1.4.4
+v22.22.1
+$ bun run scripts/check-pack.ts
+check:pack exit 0
+6800 files 11900000 bytes
+$ bun run scripts/check-pack.ts
+check:pack exit 0
+$ bun run scripts/check-pack.ts
+6801 files exceed the limit of 6800
+error: script "check:pack" exited with code 1
+check:pack exit 1
+$ bun run scripts/check-pack.ts
+11900001 unpacked bytes exceed the limit of 11900000
+error: script "check:pack" exited with code 1
+check:pack exit 1
+$ bun run scripts/check-pack.ts
+Prohibited package path: dist/budget90/example.test.js
+error: script "check:pack" exited with code 1
+check:pack exit 1
+$ bun run scripts/check-pack.ts
+check:pack exit 0
