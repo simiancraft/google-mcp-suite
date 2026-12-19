@@ -65,7 +65,7 @@ bun run lint:fix         # biome check --write
 bun run build            # tsc -> dist, then mark the bins executable
 bun run capabilities     # regenerate CAPABILITIES.md and the marked prose counts from the registries
 bun run doctor           # provisioning + auth health (also: doctor status | auth | scopes)
-bun run check            # full pre-PR gate (lint-fix, build, typecheck, test, knip)
+bun run check            # full pre-PR gate (lint-fix, build, package check, typecheck, test, and knip)
 ```
 
 ## Adding a tool, method, entity, or service

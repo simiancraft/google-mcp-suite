@@ -76,8 +76,9 @@
     "doctor": "bun run src/doctor/index.ts",
     "tokens": "bun run src/doctor/index.ts status",
     "reauth": "bun run src/doctor/index.ts auth",
+    "check:pack": "bun run scripts/check-pack.ts",
     "check:knip": "knip",
-    "check": "bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip",
+    "check": "bun run lint:fix && bun run build && bun run check:pack && bun run typecheck && bun test --coverage && bun run check:knip",
     "prepublishOnly": "bun run build && bun run typecheck && bun test"
   },
   "dependencies": {
