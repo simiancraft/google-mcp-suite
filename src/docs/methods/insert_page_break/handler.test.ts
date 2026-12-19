@@ -20,6 +20,17 @@ function fakeDocs(
 }
 
 describe('insert_page_break', () => {
+  it.each([
+    [{ tabId: 't.2', index: 3 }, { location: { tabId: 't.2', index: 3 } }],
+    [{ tabId: 't.2' }, { endOfSegmentLocation: { tabId: 't.2' } }],
+  ] as const)('targets a tab with %j', async (address, expected) => {
+    const captured: Captured = {};
+    const args = schema.input.parse({ documentId: 'D1', ...address });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params?.requestBody?.requests).toEqual([{ insertPageBreak: { ...expected } }]);
+    schema.output.parse(result);
+  });
+
   it('appends at the end of the body when no index is given', async () => {
     const captured: Captured = {};
     const result = await handler(

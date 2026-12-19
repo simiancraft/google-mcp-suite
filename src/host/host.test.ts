@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { request as httpRequest, IncomingMessage } from 'node:http';
-import { Socket } from 'node:net';
+import { connect as netConnect, Socket } from 'node:net';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { z } from 'zod';
 import { operation } from '../lib/operation.js';
 import { createServer } from '../lib/server.js';
-import { allowedHosts, type Host, host, readBody, route, type ServiceFactory } from './host.js';
+import { readBody } from './body.js';
+import { allowedHosts, type Host, host, route, type ServiceFactory } from './host.js';
 
 type FakeClient = { account: string };
 
@@ -52,7 +53,7 @@ async function start(
 ): Promise<Host> {
   const h = await host({
     services: { echo },
-    accounts: ['personal', 'work'],
+    accounts: () => ['personal', 'work'],
     port: 0,
     ...(quiet ? { log: () => {} } : {}),
     ...overrides,
@@ -77,15 +78,16 @@ async function connect(url: string, opts?: { headers?: Record<string, string> })
 describe('route', () => {
   it('parses /<account>/<service>, decoding each segment', () => {
     expect(route('/personal/gmail')).toEqual({ account: 'personal', service: 'gmail' });
-    expect(route('/me%40x.com/drive?x=1')).toEqual({ account: 'me@x.com', service: 'drive' });
+    expect(route('/me%40x.com/drive')).toEqual({ account: 'me@x.com', service: 'drive' });
     expect(route('/personal/gmail/')).toEqual({ account: 'personal', service: 'gmail' });
   });
 
-  it('misses on any other depth, and on no URL at all', () => {
+  it('misses on any other depth, and on percent-encoding that is not UTF-8', () => {
     expect(route('/')).toBeNull();
     expect(route('/personal')).toBeNull();
     expect(route('/personal/gmail/extra')).toBeNull();
-    expect(route(undefined)).toBeNull();
+    expect(route('/%E0%A4%A/gmail')).toBeNull();
+    expect(route('/personal/%FF')).toBeNull();
   });
 });
 
@@ -169,12 +171,12 @@ describe('host', () => {
   it('rejects a listen failure and reports an occupied port from the CLI', async () => {
     const h = await start();
     await expect(start({ port: h.port })).rejects.toMatchObject({ code: 'EADDRINUSE' });
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('GOOGLE_MCP_')),
+    );
     const child = Bun.spawn(
       ['node', 'dist/host/index.js', '--port', String(h.port), '--account', 'test'],
-      {
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+      { env, stdout: 'pipe', stderr: 'pipe' },
     );
     expect(await child.exited).toBe(1);
     expect(await new Response(child.stderr).text()).toBe(
@@ -191,17 +193,25 @@ describe('host', () => {
         'a non-loopback --host requires',
       );
     }
+    // Other test files leave credential variables set; the CLI refuses some of them.
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([key]) => !key.startsWith('GOOGLE_MCP_')),
+    );
     const child = Bun.spawn(
       ['node', 'dist/host/index.js', '--host', '0.0.0.0', '--account', 'test'],
-      {
-        env: { ...process.env, GOOGLE_MCP_HOST_TOKEN: '' },
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+      { env, stdout: 'pipe', stderr: 'pipe' },
     );
     expect(await child.exited).toBe(1);
     expect(await new Response(child.stderr).text()).toBe(
       'google-mcp-host: a non-loopback --host requires --token or GOOGLE_MCP_HOST_TOKEN\n',
+    );
+    const empty = Bun.spawn(
+      ['node', 'dist/host/index.js', '--host', '0.0.0.0', '--account', 'test'],
+      { env: { ...env, GOOGLE_MCP_HOST_TOKEN: '' }, stdout: 'pipe', stderr: 'pipe' },
+    );
+    expect(await empty.exited).toBe(1);
+    expect(await new Response(empty.stderr).text()).toStartWith(
+      'the bearer token is empty; set a nonempty --token, GOOGLE_MCP_HOST_TOKEN, or GOOGLE_MCP_HOST_TOKEN_FILE\n',
     );
     const h = await start({ hostname: '0.0.0.0', token: 'secret' });
     const res = await fetch(`http://127.0.0.1:${h.port}/personal/echo`, {
@@ -267,6 +277,30 @@ describe('host', () => {
     const h = await start();
     const res = await fetch(`${h.url}/personal/echo`, { method: 'POST', headers, body: '{nope' });
     expect(res.status).toBe(400);
+  });
+
+  it('answers a target that is not a URL with 400, and bad percent-encoding with 404', async () => {
+    const lines: string[] = [];
+    const h = await start({ log: (l) => lines.push(l) });
+    const raw = (head: string) =>
+      new Promise<string>((resolve) => {
+        let text = '';
+        const socket = netConnect(h.port, '127.0.0.1', () => socket.write(head));
+        socket.on('data', (chunk) => {
+          text += chunk.toString();
+        });
+        socket.on('end', () => resolve(text));
+      });
+    const absolute = await raw(
+      `GET http:// HTTP/1.1\r\nHost: 127.0.0.1:${h.port}\r\nConnection: close\r\n\r\n`,
+    );
+    expect(absolute).toStartWith('HTTP/1.1 400');
+    expect(absolute).toContain('the request target is not a URL');
+    const encoded = await raw(
+      `POST /%E0%A4%A/echo HTTP/1.1\r\nHost: 127.0.0.1:${h.port}\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}`,
+    );
+    expect(encoded).toStartWith('HTTP/1.1 404');
+    expect(lines.filter((l) => l.includes('request failed'))).toEqual([]);
   });
 
   it('answers 413 past the body limit', async () => {
@@ -438,14 +472,34 @@ describe('host', () => {
     }
   });
 
-  it('turns the rebinding guard off on a non-loopback bind, where the token is the guard', async () => {
-    const h = await start({ hostname: '0.0.0.0', token: 'secret' });
-    // On a loopback bind this Origin is a 403; here only the token decides.
-    const { mcp } = await connect(`http://127.0.0.1:${h.port}/personal/echo`, {
-      headers: { authorization: 'Bearer secret', origin: 'https://elsewhere.example' },
+  it('turns the Host guard off on a non-loopback bind, and refuses unlisted browser origins', async () => {
+    const h = await start({
+      hostname: '0.0.0.0',
+      token: 'secret',
+      allowOrigins: ['https://app.example'],
+    });
+    // Any Host is accepted here; the token and the Origin check decide.
+    const refused = await fetch(`http://127.0.0.1:${h.port}/personal/echo`, {
+      method: 'POST',
+      headers: { ...headers, authorization: 'Bearer secret', origin: 'https://elsewhere.example' },
+      body: JSON.stringify(initialize),
+    });
+    expect(refused.status).toBe(403);
+    for (const origin of [undefined, 'https://app.example']) {
+      const { mcp } = await connect(`http://127.0.0.1:${h.port}/personal/echo`, {
+        headers: { authorization: 'Bearer secret', ...(origin ? { origin } : {}) },
+      });
+      expect((await mcp.listTools()).tools).toHaveLength(1);
+      await mcp.close();
+    }
+  });
+
+  it('accepts an allowed origin on a loopback bind too', async () => {
+    const h = await start({ allowOrigins: ['https://app.example'] });
+    const { mcp } = await connect(`${h.url}/personal/echo`, {
+      headers: { origin: 'https://app.example' },
     });
     expect((await mcp.listTools()).tools).toHaveLength(1);
-    expect(h.sessions()).toBe(1);
     await mcp.close();
   });
 
@@ -487,12 +541,71 @@ describe('host', () => {
     await mcp.close();
   });
 
+  it('answers GET and HEAD /healthz with 204 for a loopback peer, before the token, with no accounts', async () => {
+    const h = await start({ token: 'secret', accounts: () => [] });
+    for (const method of ['GET', 'HEAD']) {
+      const res = await fetch(`${h.url}/healthz`, { method });
+      expect(res.status).toBe(204);
+    }
+    // Other methods take the ordinary path: the token first.
+    expect((await fetch(`${h.url}/healthz`, { method: 'POST' })).status).toBe(401);
+    // The rebinding guard still runs first on a loopback bind.
+    const rebound = await new Promise<number>((resolve) => {
+      httpRequest(
+        { host: '127.0.0.1', port: h.port, path: '/healthz', headers: { host: 'evil.example' } },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode ?? 0);
+        },
+      ).end();
+    });
+    expect(rebound).toBe(403);
+  });
+
+  it('reads the roster for each new session, not for requests on a live one', async () => {
+    const roster = ['personal'];
+    const accounts = mock(() => roster);
+    const h = await start({ accounts });
+    const missing = await fetch(`${h.url}/work/echo`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(initialize),
+    });
+    expect(missing.status).toBe(404);
+    roster.push('work');
+    const work = await connect(`${h.url}/work/echo`);
+    const calls = accounts.mock.calls.length;
+    expect((await work.mcp.callTool({ name: 'whoami', arguments: {} })).structuredContent).toEqual({
+      account: 'work',
+    });
+    expect(accounts.mock.calls.length).toBe(calls);
+    await work.mcp.close();
+  });
+
+  it('closeAccount closes only the sessions bound to that account', async () => {
+    const h = await start();
+    const personal = await connect(`${h.url}/personal/echo`);
+    await connect(`${h.url}/work/echo`);
+    await connect(`${h.url}/work/echo`);
+    expect(h.sessions()).toBe(3);
+    expect(h.closeAccount('work')).toBe(2);
+    await Bun.sleep(10);
+    expect(h.sessions()).toBe(1);
+    expect(h.closeAccount('nobody')).toBe(0);
+    expect(
+      (await personal.mcp.callTool({ name: 'whoami', arguments: {} })).structuredContent,
+    ).toEqual({ account: 'personal' });
+    await personal.mcp.close();
+  });
+
   it('logs to stderr by default and reports its listening line', async () => {
     const err = spyOn(console, 'error').mockImplementation(() => {});
     try {
       const h = await start({}, { quiet: false });
       expect(err).toHaveBeenCalledWith(expect.stringContaining(`listening on ${h.url}`));
       expect(err).toHaveBeenCalledWith(expect.stringContaining('accounts: personal, work'));
+      await start({ accounts: () => [] }, { quiet: false });
+      expect(err).toHaveBeenCalledWith(expect.stringContaining('accounts: none yet'));
     } finally {
       err.mockRestore();
     }

@@ -26,7 +26,7 @@ describe('delete_positioned_object', () => {
       documentId: 'D1',
       objectId: 'kix.po1',
     });
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: { requests: [{ deletePositionedObject: { objectId: 'kix.po1' } }] },
     });
@@ -36,5 +36,26 @@ describe('delete_positioned_object', () => {
 
   it('rejects an empty objectId at the schema', () => {
     expect(schema.input.safeParse({ documentId: 'D2', objectId: '' }).success).toBe(false);
+  });
+
+  it('targets a specific tab at the request level', async () => {
+    const captured: Captured = {};
+    const tabId = 't.1';
+    const request = { objectId: 'po1', tabId };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ deletePositionedObject: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabId', () => {
+    for (const tabId of ['', 1]) {
+      expect(schema.input.safeParse({ documentId: 'D1', objectId: 'po1', tabId }).success).toBe(
+        false,
+      );
+    }
   });
 });

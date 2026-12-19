@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -17,6 +18,15 @@ function fakeCalendar(captured: Captured, data: calendar_v3.Schema$Events): cale
 }
 
 describe('list_event_instances', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(fakeCalendar(captured, { items: [data] }), { eventId: 'E1' });
+      expect(captured).toEqual({ params: { calendarId: 'primary', eventId: 'E1' } });
+      expect(schema.output.parse(result).events).toEqual([expected]);
+    });
+  }
+
   it('expands the series on the primary calendar by default and projects the page', async () => {
     const captured: Captured = {};
     const result = await handler(

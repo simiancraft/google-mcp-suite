@@ -23,19 +23,117 @@ equivalent (it is `freebusy.query` plus pure slot computation in
 `lib/suggest.ts`), and `respond_to_event` is an `events.patch` of the
 self-attendee's response status.
 
-## Methods: REST reference (`methods/`, 24)
+### Creating events
+
+[`create_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/create_event)
+requires `summary`, `startTime`, and `endTime`, keeps the four GA annotation
+hints, and returns the shared Event projection below. Write inputs exclude
+output-only fields and `FROM_GMAIL`, which Google cannot create. The suite
+retains `eventLabelId` and `eventLabelVersion` for existing REST label writes.
+
+- GA deprecates `attendeeEmails` without specifying how to combine lists.
+  Structured guests take priority. Legacy addresses add missing guests,
+  comparing case-insensitively. REST manages organizer attendance. We do
+  not guess the user's email or promise GA's automatic self-invitation.
+- GA defaults notifications to `ALL`. Omitted and unspecified levels keep
+  the suite's `NONE` default to avoid emailing guests on existing calls.
+- Supply an offset, `Z`, or an explicit IANA `timeZone` for timed events.
+  REST needs a zone for local times and recurrence. We do not look up the
+  user's zone. Use a full Meet URL because REST entry points require a URI
+  and the suite passes the value through without resolving bare IDs.
+- [Calendar status events](https://developers.google.com/workspace/calendar/api/guides/calendar-status)
+  require type-specific REST properties. Working locations default to home,
+  public, and free. Birthdays default to private and free.
+  Focus time and out of office default to busy and require
+  timed bounds. Google validates explicit visibility and availability against
+  the event type, account eligibility, and birthday recurrence constraints.
+
+### Updating events
+
+[`update_event`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/update_event)
+requires only `eventId`, defaults to the primary calendar, keeps all four
+GA hints, and returns the shared Event below. As for creation, the suite
+keeps REST label inputs, excludes output-only attendee fields, requires
+a full Meet URL, and keeps `NONE` for omitted or unspecified notifications
+to avoid sending unexpected mail (GA defaults to `ALL`).
+
+- REST replaces lists. Remove entries first, keep existing metadata on
+  duplicates, then add structured guests before deprecated
+  `addedAttendeeEmails`. Match addresses case-insensitively and file URLs
+  exactly. Refuse guest edits if Google reports a partial list.
+- A start alone preserves elapsed duration or the number of whole days.
+  An end alone changes only the end. Setting `allDay` requires both bounds.
+  A zone alone changes the zone on both existing bounds. As for creation,
+  supply an offset or IANA zone for local times because REST needs one
+  and the suite does not fetch user settings.
+- Omit reminder fields to preserve them. Overrides replace existing reminders
+  and cannot accompany `useDefaultReminders: true`. False alone disables them.
+
+### Listing events
+
+[`list_events`](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/list_events)
+accepts GA `eventType` names such as `FOCUS_TIME`. Google deprecates
+`eventTypeFilter` without specifying precedence. We use it only when
+`eventType` is absent and retain the six validated REST names for existing
+callers. An empty effective filter or no filter requests regular, out-of-office,
+focus-time, and Gmail events. Request birthdays and working locations explicitly.
+
+We keep [REST pagination](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
+(250 by default, up to 2500, versus GA's 100 and 250) to preserve existing
+page sizes and token handling. REST offers ascending start times only, so
+both start-time orders expand recurrences and `startTimeDesc` reverses each
+page independently. To keep open-ended queries possible, omitted bounds
+stay unbounded instead of defaulting to the next seven days. Supply RFC 3339
+offsets or `Z` for explicit bounds. REST uses `timeZone` for the response
+and cannot infer local input offsets. `fullText` delegates to REST `q`,
+whose search fields and matching can differ from GA's verbatim AND search.
+The response uses the shared Event projection described below.
+
+### Scheduling with `suggest_time`
+
+The [GA tool](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/suggest_time)
+excludes inaccessible attendees and lists them in `omittedAttendees`. We
+retain the all-attendee contract because existing callers can act on
+`timeSlots` alone and would silently schedule around only part of the group.
+A missing calendar or a nonempty calendar error list fails the whole call,
+naming the affected IDs. This also applies when no calendars are readable.
+There is no partial success or `omittedAttendees` field. A failure says
+nothing about whether those attendees are free or busy.
+
+On success, slots avoid the reported busy periods across all requested
+calendars. An error-free calendar with an empty or absent busy list reports
+no conflicts. Only intervals with both bounds participate. An empty slot
+list means no slot fit the window and preferences.
+
+The request fields, required inputs, preference fields, and four annotation
+hints match GA. The local computation has these constraints.
+
+- Use ISO 8601 bounds with an explicit offset or `Z`. We pass the bounds
+  straight to REST and scan absolute instants locally. We do not resolve
+  offsetless times in the user's account zone. The optional IANA `timeZone`
+  governs preference checks and defaults to UTC to avoid a settings lookup.
+- The scan emits consecutive slots of exactly `durationMinutes` (default 30)
+  to fit as many meetings as possible in each gap. Duration and `pageSize`
+  must be positive for progress and a useful result. The page defaults to
+  five slots and caps at 50 to bound output.
+- We retain GA's deprecated `startTime`, `endTime`, and `durationMinutes`
+  for existing callers. The scan produces timed UTC instants only, so we
+  keep one representation of each bound instead of duplicating it in GA's
+  nested `start` and `end` objects.
+
+## Methods: REST reference (`methods/`, 26)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
 | Resource | Implemented |
 |----------|-------------|
-| events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `patch_event` |
+| events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event` |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
-| calendarList | `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
+| calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
-| settings | `list_settings`, `get_setting` |
+| settings | `list_settings` (including incremental sync), `get_setting` |
 
 ⚠️ = destructive (`destructiveHint`), which on this surface covers two of the
 rubric's clusters in EXTENDING.md. Most are removals: `remove_calendar_entry`
@@ -83,9 +181,17 @@ neither writable). Both are therefore exposed, and they differ as Google
 documents: `update_acl_rule` replaces and requires `scope`, while
 `patch_acl_rule` leaves unset fields alone. The discovery document marks `role`
 required for `acl.insert` alone, so `add_acl_rule` requires it and the two
-edit methods do not. `calendarList.list` with the full per-user view is a real
-gap (the `list_calendars` tool returns the 4-field MCP projection); tracked as
-issue #24.
+edit methods do not.
+
+**Resumable event reads.** `list_event_changes` uses [`events.list`](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
+to page through events and resume with the final page's `nextSyncToken`.
+A request with `syncToken` includes cancellations and rejects `updatedMin`
+and `showDeleted: false`.
+
+**Calendar list views.** `list_calendars` returns the four MCP fields (id,
+summary, description, and timeZone). `list_calendar_entries` returns the
+per-user view, including access roles, primary status, visibility, colors,
+and default reminders.
 
 **Also not exposed.** [`calendars.transferOwnership`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/transferOwnership)
 requires `useAdminAccess=true` and a Google Workspace administrator with the
@@ -93,20 +199,35 @@ Manage Calendars privilege.
 
 ## The MCP Event projection and its gap-filler
 
-The MCP toolset defines a lossy Event projection, which the tools return
-verbatim: `conferenceData` collapses to a `conferenceUrl` string, attendee
-`optional` is renamed `optionalAttendee`, `reminders.overrides` surfaces as
-`overrideReminders`, and etag, sequence, iCalUID, extendedProperties,
-attachments, and the guest-permission flags are omitted. Because `etag` is
-omitted, the read-modify-write paths (`update_event` attendee deltas,
+Six tools and six methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
+The projection groups conference entry points and guest permissions, keeps
+attachment URLs and titles, and maps working locations to the MCP names.
+Attachments without a required URL are skipped. Phone numbers come from
+the dial-in URI. Toll status is absent without a recognized toll feature.
+Attendee `optional` becomes `optionalAttendee`. Reminder overrides and
+`useDefaultReminders` are independent, so explicit false survives even
+without overrides. Missing values stay absent on sparse or cancelled events.
+
+For existing callers, `conferenceUrl` mirrors the video URI (including the
+legacy `hangoutLink` fallback), `transparency` remains alongside
+`availability` (opaque means busy, transparent means free), and `eventType`
+retains its REST spelling. The [REST event](https://developers.google.com/workspace/calendar/api/v3/reference/events)
+only supplies `eventLabelId`, retained alongside `label.id`. The label name
+and required background color need a separate calendar lookup, so the
+output allows an ID alone. REST supplies neither the linked `taskId` nor
+the working location's own `timeZone`. Both stay absent.
+
+The projection omits etag, sequence, iCalUID, and extendedProperties.
+Because `etag` is
+omitted, the read-modify-write paths (`update_event` list and time edits,
 `respond_to_event`) carry no `If-Match` concurrency guard; a lost update is
 possible under concurrent edits, an accepted simplification for a single-agent
 surface.
 
 `patch_event` (methods/) is the fidelity gap-filler on the write side: it
 exposes the REST fields the `update_event` tool cannot touch (recurrence,
-status, transparency, the full attendee shape, `extendedProperties`, and the
-`guestsCan*` permissions).
+status, the full attendee shape, and `extendedProperties`). The tool maps
+`availability` to transparency and `guestPermissions` to REST guest flags.
 
 ## Custom event labels
 
@@ -125,9 +246,8 @@ include `eventLabelId` when assigned.
 Every `acl` method is implemented except `acl.watch`, which belongs to the
 watch-channels issue below: `list_acl_rules`, `get_acl_rule`, `add_acl_rule`,
 `update_acl_rule`, `patch_acl_rule`, and `delete_acl_rule`. The `syncToken` and
-`nextSyncToken` fields on `acl.list` are deferred with the other incremental
-sync surfaces, issue #21. A calendar's rules are what its sharing consists of,
-each pairing an `AclRole` with an `AclScope`.
+`nextSyncToken` fields on `acl.list` are deferred to issue #21. Each sharing
+rule pairs an `AclRole` with an `AclScope`.
 
 Four details are worth knowing before calling them, each checked against the
 live API rather than inferred from the reference:
@@ -159,6 +279,4 @@ Tracked as issues, not missing by accident:
 
 - **Watch channels** (events.watch, calendarList.watch, settings.watch,
   channels.stop): issue #20.
-- **Event import** (`events.import`), issue #259.
-- **Settings sync** (`settings.list`), issue #260.
 - **ACL sync** (`acl.list`), issue #21.

@@ -17,7 +17,7 @@ import { schema } from './schema.js';
  */
 export const get_spreadsheet = sheetsOperation({
   description:
-    "Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Cell values are read with the values operations.",
+    "Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED for comment threads and cell anchors. Cell values are read with the values operations.",
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

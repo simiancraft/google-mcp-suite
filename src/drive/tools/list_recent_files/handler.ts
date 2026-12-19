@@ -1,6 +1,7 @@
 import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
+import { ownLookup } from '../../../lib/utils/lookup.js';
 import { projectFile, TOOL_FILE_FIELDS } from '../../lib/file.js';
 import type { schema } from './schema.js';
 
@@ -17,7 +18,7 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   const { data } = await drive.files.list(
     forGoogle({
-      orderBy: orderings[args.orderBy ?? 'recency'],
+      orderBy: ownLookup(orderings, args.orderBy ?? '') ?? orderings.recency,
       pageSize: args.pageSize ?? 10,
       pageToken: args.pageToken,
       fields: `nextPageToken,files(${TOOL_FILE_FIELDS})`,

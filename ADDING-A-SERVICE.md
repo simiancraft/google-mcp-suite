@@ -23,8 +23,10 @@ Read Google's documentation for the candidate service and write down:
    If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
    `mergeOperations(methods)`, `capabilities.ts` renders a single
    `REST Method` section, the surface-count test pins methods only, and
-   COVERAGE.md leads with why. Sheets and Docs remain methods-only
-   even though Google now publishes GA MCP toolsets for both.
+   COVERAGE.md leads with why. Sheets merges both registries and pins both
+   counts, including zero GA tools. It omits the empty group from the
+   capability table. Docs combines
+   `read_doc` with its REST methods.
 2. **The REST surface size**, from the discovery document
    (`googleapis.com/discovery/v1/apis/<svc>/<version>/rest`). The discovery
    doc is machine-readable and is the precise source for parameter names,

@@ -22,28 +22,40 @@ function fakeDrive(captured: Captured, pages: drive_v3.Schema$PermissionList[]):
 describe('get_file_permissions', () => {
   it('walks every page and projects the permissions', async () => {
     const captured: Captured = { params: [] };
+    const writer = {
+      id: 'U1',
+      role: 'writer',
+      type: 'user',
+      displayName: 'Ada',
+      emailAddress: 'a@b.example',
+      pendingOwner: true,
+    } as const;
+    const reader = {
+      id: 'G1',
+      role: 'reader',
+      type: 'group',
+      view: 'metadata',
+      expirationTime: '2027-01-02T03:04:05Z',
+    } as const;
     const result = await handler(
       fakeDrive(captured, [
         {
-          permissions: [{ role: 'owner', type: 'user', emailAddress: 'a@b.example' }],
+          permissions: [writer],
           nextPageToken: 'P2',
         },
-        { permissions: [{ role: 'reader', type: 'anyone' }] },
+        { permissions: [{ ...reader, pendingOwner: false }] },
       ]),
       { fileId: 'F1' },
     );
-    expect(captured.params).toHaveLength(2);
-    expect(captured.params[0]).toEqual({
+    const request = {
       fileId: 'F1',
-      fields: 'nextPageToken,permissions(role,displayName,type,emailAddress,view)',
+      fields:
+        'nextPageToken,permissions(role,displayName,type,emailAddress,view,expirationTime,pendingOwner,id)',
       supportsAllDrives: true,
-    });
-    expect(captured.params[1]).toMatchObject({ pageToken: 'P2' });
-    expect(result.permissions).toEqual([
-      { role: 'owner', type: 'user', emailAddress: 'a@b.example' },
-      { role: 'reader', type: 'anyone' },
-    ]);
-    expect(() => schema.output.parse(result)).not.toThrow();
+    };
+    expect(captured.params).toEqual([request, { ...request, pageToken: 'P2' }]);
+    expect(schema.output.parse(result)).toEqual({ permissions: [writer, reader] });
+    expect(result.permissions[1]?.pendingOwner).toBeUndefined();
   });
 
   it('serves an empty grant list as an empty array', async () => {

@@ -2,6 +2,7 @@ import type { sheets_v4 } from '@googleapis/sheets';
 import type { AnyOperation } from '../../lib/operation.js';
 import { add_banding } from './add_banding/index.js';
 import { add_chart } from './add_chart/index.js';
+import { add_comment_reply } from './add_comment_reply/index.js';
 import { add_conditional_format_rule } from './add_conditional_format_rule/index.js';
 import { add_dimension_group } from './add_dimension_group/index.js';
 import { add_filter_view } from './add_filter_view/index.js';
@@ -28,6 +29,8 @@ import { create_developer_metadata } from './create_developer_metadata/index.js'
 import { create_spreadsheet } from './create_spreadsheet/index.js';
 import { cut_paste } from './cut_paste/index.js';
 import { delete_banding } from './delete_banding/index.js';
+import { delete_comment } from './delete_comment/index.js';
+import { delete_comment_reply } from './delete_comment_reply/index.js';
 import { delete_conditional_format_rule } from './delete_conditional_format_rule/index.js';
 import { delete_developer_metadata } from './delete_developer_metadata/index.js';
 import { delete_dimension } from './delete_dimension/index.js';
@@ -45,6 +48,7 @@ import { find_replace } from './find_replace/index.js';
 import { get_developer_metadata } from './get_developer_metadata/index.js';
 import { get_spreadsheet } from './get_spreadsheet/index.js';
 import { get_values } from './get_values/index.js';
+import { insert_comment } from './insert_comment/index.js';
 import { insert_dimension } from './insert_dimension/index.js';
 import { insert_range } from './insert_range/index.js';
 import { merge_cells } from './merge_cells/index.js';
@@ -63,6 +67,7 @@ import { update_banding } from './update_banding/index.js';
 import { update_borders } from './update_borders/index.js';
 import { update_cells } from './update_cells/index.js';
 import { update_chart_spec } from './update_chart_spec/index.js';
+import { update_comment_post } from './update_comment_post/index.js';
 import { update_conditional_format_rule } from './update_conditional_format_rule/index.js';
 import { update_developer_metadata } from './update_developer_metadata/index.js';
 import { update_dimension_group } from './update_dimension_group/index.js';
@@ -80,9 +85,6 @@ import { update_values } from './update_values/index.js';
 /**
  * REST-sourced operations, from
  * `developers.google.com/workspace/sheets/api/reference/rest`.
- * The Sheets server shipped before Google's Sheets MCP toolset was available.
- * The toolset reached GA on 2026-11-24. This server remains methods-only,
- * so this registry is its whole wire surface. See issue #76 for reconciliation.
  * Removals (the clears)
  * carry `destructiveHint`; see EXTENDING.md's annotation rubric.
  */
@@ -125,6 +127,12 @@ export const methods = {
   add_dimension_group,
   update_dimension_group,
   delete_dimension_group,
+  // comments
+  insert_comment,
+  add_comment_reply,
+  update_comment_post,
+  delete_comment,
+  delete_comment_reply,
   // named ranges
   add_named_range,
   update_named_range,

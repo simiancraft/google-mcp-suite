@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const update_table_column_properties = docsOperation({
   description:
-    'Set column properties (evenly distributed or fixed width, and the fixed width in points) on specific table columns, or on every column when no indices are given; only the provided fields change.',
+    'Set column properties (evenly distributed or fixed width, and the fixed width in points) on specific table columns, or on every column when no indices are given. Even distribution clears stored widths.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

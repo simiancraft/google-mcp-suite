@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -17,6 +18,20 @@ function fakeCalendar(captured: Captured, moved: calendar_v3.Schema$Event): cale
 }
 
 describe('move_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(fakeCalendar(captured, data), {
+        eventId: 'E1',
+        destination: 'team@example.com',
+      });
+      expect(captured).toEqual({
+        params: { calendarId: 'primary', eventId: 'E1', destination: 'team@example.com' },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('moves the event from the primary calendar by default', async () => {
     const captured: Captured = {};
     const result = await handler(fakeCalendar(captured, { id: 'E1', summary: 'Standup' }), {

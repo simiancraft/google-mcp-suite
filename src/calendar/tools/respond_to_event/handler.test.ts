@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -27,6 +28,31 @@ function fakeCalendar(
 }
 
 describe('respond_to_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(
+        fakeCalendar(captured, {
+          current: { attendees: [{ email: 'me@example.com', self: true }] },
+          patched: data,
+        }),
+        { eventId: 'E1', responseStatus: 'accepted' },
+      );
+      expect(captured).toEqual({
+        getParams: { calendarId: 'primary', eventId: 'E1' },
+        patchParams: {
+          calendarId: 'primary',
+          eventId: 'E1',
+          sendUpdates: 'none',
+          requestBody: {
+            attendees: [{ email: 'me@example.com', self: true, responseStatus: 'accepted' }],
+          },
+        },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('accepts the invitation by rewriting the self attendee on the primary calendar', async () => {
     const captured: Captured = {};
     const result = await handler(
