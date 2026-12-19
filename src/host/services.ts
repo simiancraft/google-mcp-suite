@@ -3,6 +3,7 @@ import { service as docs } from '../docs/service.js';
 import { service as drive } from '../drive/service.js';
 import { service as gmail } from '../gmail/service.js';
 import { createServer, type ServiceDefinition } from '../lib/server.js';
+import { service as photos } from '../photos/service.js';
 import { service as sheets } from '../sheets/service.js';
 import type { ServiceFactory } from './host.js';
 
@@ -26,4 +27,5 @@ export const services: Record<string, ServiceFactory> = {
   drive: factory(drive),
   docs: factory(docs),
   sheets: factory(sheets),
+  photos: factory(photos),
 };

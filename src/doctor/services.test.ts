@@ -32,12 +32,13 @@ describe('SERVICES registration', () => {
     });
   });
 
-  it('attributes only the Picker grant to the planned Photos service', () => {
+  it('attributes only the Picker grant to the implemented Photos service', () => {
     expect(SERVICES.find((service) => service.name === 'photos')).toEqual({
       name: 'photos',
       api: 'photospicker.googleapis.com',
       scopes: ['https://www.googleapis.com/auth/photospicker.mediaitems.readonly'],
-      implemented: false,
+      implemented: true,
+      probe: expect.any(Function),
     });
   });
 

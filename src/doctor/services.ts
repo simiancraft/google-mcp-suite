@@ -88,6 +88,40 @@ async function sheetsProbe(account: string): Promise<string> {
   return res.data.properties?.title ?? '(reachable)';
 }
 
+// The Picker API has no id-free read (there is no sessions.list, and
+// mediaItems.list needs a session), no public artifact to read, and no
+// `@googleapis/*` client, so the probe sends one GET through the account's
+// OAuth client for a sentinel session id. sessions.get documents a session
+// that is missing or not owned by the user as NOT_FOUND, so only an HTTP 404
+// whose Google error body says NOT_FOUND counts as reachable: it proves the
+// token authenticated, carries the Picker scope, and the API is enabled, and
+// it says nothing about any selection. A 404 without that body (a wrong path
+// answers with an HTML page) is not the sentinel; it rethrows, like 401 (auth),
+// 403 (disabled API, missing scope, expired session access), 429 (quota), and
+// transport failures. The probe never creates a session: that is a write
+// which hands the user a picking link.
+const PHOTOS_PROBE_SENTINEL_URL =
+  'https://photospicker.googleapis.com/v1/sessions/google-mcp-doctor-probe-sentinel';
+
+function isPickerNotFound(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const response = (error as { response?: { status?: unknown; data?: unknown } }).response;
+  if (response?.status !== 404) return false;
+  const body = response.data as { error?: { status?: unknown } } | null | undefined;
+  return body?.error?.status === 'NOT_FOUND';
+}
+
+async function photosProbe(account: string): Promise<string> {
+  const client = await authorizedClient(account);
+  try {
+    await client.request({ method: 'GET', url: PHOTOS_PROBE_SENTINEL_URL });
+    return '(reachable)';
+  } catch (error) {
+    if (isPickerNotFound(error)) return '(reachable)';
+    throw error;
+  }
+}
+
 const S = 'https://www.googleapis.com/auth/';
 
 export const SERVICES: ServiceInfo[] = [
@@ -129,7 +163,8 @@ export const SERVICES: ServiceInfo[] = [
     name: 'photos',
     api: 'photospicker.googleapis.com',
     scopes: [`${S}photospicker.mediaitems.readonly`],
-    implemented: false,
+    implemented: true,
+    probe: photosProbe,
   },
   {
     name: 'tasks',
