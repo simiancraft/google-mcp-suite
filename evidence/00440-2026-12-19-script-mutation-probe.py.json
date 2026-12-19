@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "the script that produced mutation-probe-718c2d9.txt",
+  "content_hash": "sha256:4a81c3d9dde0ecc8e76fa38f50d01dedbe906ad0705a13152d82df1c795b1a60"
+}

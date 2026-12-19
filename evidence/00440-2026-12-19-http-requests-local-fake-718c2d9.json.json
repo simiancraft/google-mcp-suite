@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/lib/membership.ts",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "bun run build, then node 00440-2026-12-19-script-http-requests.mjs 44416 from the checkout root; the real @googleapis/chat client with rootUrl on 127.0.0.1",
+  "content_hash": "sha256:d7efd372c6e2e6e2d67f82478f000b0ff12fbec1517f125377632be23f19e1eb"
+}

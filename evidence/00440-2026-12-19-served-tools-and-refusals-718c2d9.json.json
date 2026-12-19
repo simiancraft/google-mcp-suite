@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/auth/",
+    "src/lib/",
+    "package.json"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "bun run build, then node 00440-2026-12-19-script-served-tools.mjs dist/chat/index.js; throwaway credentials folder; host network namespace",
+  "content_hash": "sha256:3a2a4249c1279470c1594ece6dfdf02f72e992622ed471a123837be440c379be"
+}

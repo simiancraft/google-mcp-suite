@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire",
+    "security"
+  ],
+  "covered_paths": [
+    "src/chat/",
+    "src/auth/",
+    "src/lib/",
+    "package.json"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "strace -f -e trace=connect,sendto,sendmsg over node 00440-2026-12-19-script-served-tools.mjs dist/chat/index.js after bun run build; the trace output is appended to the file",
+  "content_hash": "sha256:fd05ade7438aeb099517b8101b0b725fc26ffac98afa510385fd14774124b255"
+}

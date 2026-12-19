@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "knip.json"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "bash 00440-2026-12-19-script-ci-commands.sh in a clean detached checkout of the capture commit; bun 1.4.4",
+  "content_hash": "sha256:cdd11d7fb70283c106e29324984db6e4d7ed82ca9eb6215220431dee7c59d55b"
+}

@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/lib/read-state.test.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/capabilities.ts"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "bash 00440-2026-12-19-script-focused-tests.sh in a clean detached checkout of the capture commit after bun install; bun 1.4.4",
+  "content_hash": "sha256:c739ce318c348c210bbb1ec47d45fd3c28c2c7864fff702da464827dddfa5aa3"
+}

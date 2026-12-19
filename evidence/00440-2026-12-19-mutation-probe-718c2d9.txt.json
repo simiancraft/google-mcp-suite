@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/lib/read-state.ts",
+    "src/chat/tools/mark_as_read/",
+    "src/chat/tools/mark_as_unread/",
+    "src/chat/lib/read-state.test.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "718c2d9040d1d34b85fa15125370ef98c3f9f25d",
+  "capture_method": "python3 00440-2026-12-19-script-mutation-probe.py in a clean detached checkout of the capture commit after bun install; 31 single-edit mutants, each run against bun test src/chat and then restored",
+  "content_hash": "sha256:b3d2cc46577855c5d36621631b9fe41bcafac7164fdedd22ceac711863740ce8"
+}
