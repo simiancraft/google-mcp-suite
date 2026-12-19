@@ -30,6 +30,10 @@ the entries changed since the checkpoint, always including hidden and removed
 ones (`deleted: true`). Omit `minAccessRole` and `showOwnOrganizationOnly`,
 and leave `showDeleted` and `showHidden` unset or true.
 
+`list_acl_rules` resumes the same way: save the final page's `nextSyncToken`
+and pass it as `syncToken` to read only the sharing rules changed since. A
+revoked rule arrives with the role `none`; leave `showDeleted` unset or true.
+
 `watch_events` asks Google to POST to a public HTTPS `address` whenever events
 on a calendar change. You operate that receiver; this server opens and stops
 channels and never receives or relays a notification. Choose a new `channelId`
