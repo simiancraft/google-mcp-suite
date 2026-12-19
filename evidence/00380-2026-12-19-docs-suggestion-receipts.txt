@@ -1,0 +1,98 @@
+ac2cb7f886eaf8025c2f4f89bcfba935b25b0133
+1.4.4
+$ bun test src/docs
+(pass) docs operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) docs operations > every operation has a description, a schema, and a handler [0.06ms]
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [22.20ms]
+(pass) docs operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) docs operations > cites the matching reference page on every operation [0.08ms]
+(pass) docs operations > annotates every operation with the four MCP hints, explicitly [0.05ms]
+(pass) docs operations > marks exactly the read-only operations [0.06ms]
+(pass) docs operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) docs operations > marks exactly the destructive operations [0.02ms]
+(pass) docs operations > marks exactly the open-world operations [0.02ms]
+(pass) docs operations > CAPABILITIES.md is the current render of these registries [0.29ms]
+(pass) suggestion decisions > accept_suggestion does not infer an outcome when Docs reports only a revision [1.83ms]
+(pass) suggestion decisions > reject_suggestion does not infer an outcome when Docs reports only a revision [0.20ms]
+(pass) suggestion decisions > delete_suggestion does not infer an outcome when Docs reports only a revision [0.05ms]
+(pass) accept_suggestion > sends one acceptSuggestion request and returns the reported outcome [0.14ms]
+(pass) accept_suggestion > requires both IDs [0.07ms]
+(pass) accept_suggestion > propagates an upstream rejection [0.06ms]
+(pass) delete_suggestion > sends one deleteSuggestion request and returns the reported outcome [0.10ms]
+(pass) delete_suggestion > requires both IDs [0.04ms]
+(pass) delete_suggestion > propagates an upstream rejection [0.05ms]
+(pass) reject_suggestion > sends one rejectSuggestion request and returns the reported outcome [0.10ms]
+(pass) reject_suggestion > requires both IDs [0.04ms]
+(pass) reject_suggestion > propagates an upstream rejection [0.05ms]
+
+ 356 pass
+ 0 fail
+ 4114 expect() calls
+Ran 356 tests across 62 files. [243.00ms]
+exit 0
+$ bun test --coverage --coverage-reporter=lcov
+
+ 1983 pass
+ 0 fail
+ 25823 expect() calls
+Ran 1983 tests across 404 files. [4.73s]
+exit 0
+SF:src/docs/entities/SuggestionTarget.ts
+LF:6
+LH:6
+--
+SF:src/docs/methods/accept_suggestion/handler.ts
+LF:8
+LH:8
+SF:src/docs/methods/accept_suggestion/index.ts
+LF:16
+LH:16
+SF:src/docs/methods/accept_suggestion/schema.ts
+LF:6
+LH:6
+--
+SF:src/docs/methods/delete_suggestion/handler.ts
+LF:8
+LH:8
+SF:src/docs/methods/delete_suggestion/index.ts
+LF:16
+LH:16
+SF:src/docs/methods/delete_suggestion/schema.ts
+LF:6
+LH:6
+--
+SF:src/docs/methods/reject_suggestion/handler.ts
+LF:8
+LH:8
+SF:src/docs/methods/reject_suggestion/index.ts
+LF:16
+LH:16
+SF:src/docs/methods/reject_suggestion/schema.ts
+LF:6
+LH:6
+Save as .proof212/probe.ts and run bun .proof212/probe.ts
+import { methods } from '../src/docs/methods/registry.ts'
+import assert from 'node:assert/strict'
+for (const verb of ['accept', 'reject', 'delete']) {
+  const name = verb + '_suggestion'
+  const {schema,handler} = methods[name]
+  const input = schema.input.parse({documentId:'D',suggestionId:'S'})
+  const key = (verb === 'delete' ? 'deleted' : verb+'ed') + 'SuggestionIds'
+  for (const reported of [true,false]) {
+    const calls = []
+    const outcome = {[key]:['A','B']}
+    const data = {writeControl:{requiredRevisionId:'R'}, ...(reported ? {suggestionResponses:[outcome]} : {})}
+    const docs = {documents:{batchUpdate: async params => {calls.push(params);return {data}}}}
+    const receipt = JSON.parse(JSON.stringify(schema.output.parse(await handler(docs,input))))
+    assert.deepEqual(calls,[{documentId:'D',requestBody:{requests:[{[verb+'Suggestion']:{suggestionId:'S'}}]}}])
+    assert.deepEqual(receipt,{documentId:'D',revisionId:'R',...(reported ? {suggestionResponse:outcome} : {})})
+    console.log(JSON.stringify({name,calls,data,receipt}))
+  }
+}
+Output
+{"name":"accept_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"acceptSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"},"suggestionResponses":[{"acceptedSuggestionIds":["A","B"]}]},"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"acceptedSuggestionIds":["A","B"]}}}
+{"name":"accept_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"acceptSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"}},"receipt":{"documentId":"D","revisionId":"R"}}
+{"name":"reject_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"rejectSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"},"suggestionResponses":[{"rejectedSuggestionIds":["A","B"]}]},"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"rejectedSuggestionIds":["A","B"]}}}
+{"name":"reject_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"rejectSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"}},"receipt":{"documentId":"D","revisionId":"R"}}
+{"name":"delete_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"deleteSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"},"suggestionResponses":[{"deletedSuggestionIds":["A","B"]}]},"receipt":{"documentId":"D","revisionId":"R","suggestionResponse":{"deletedSuggestionIds":["A","B"]}}}
+{"name":"delete_suggestion","calls":[{"documentId":"D","requestBody":{"requests":[{"deleteSuggestion":{"suggestionId":"S"}}]}}],"data":{"writeControl":{"requiredRevisionId":"R"}},"receipt":{"documentId":"D","revisionId":"R"}}

@@ -1,0 +1,34 @@
+{
+  "scope_tags": [
+    "docs",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/docs/CAPABILITIES.md",
+    "src/docs/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/entities/SuggestionTarget.ts",
+    "src/docs/instructions.ts",
+    "src/docs/methods/accept_suggestion/handler.test.ts",
+    "src/docs/methods/accept_suggestion/handler.ts",
+    "src/docs/methods/accept_suggestion/index.ts",
+    "src/docs/methods/accept_suggestion/schema.ts",
+    "src/docs/methods/delete_suggestion/handler.test.ts",
+    "src/docs/methods/delete_suggestion/handler.ts",
+    "src/docs/methods/delete_suggestion/index.ts",
+    "src/docs/methods/delete_suggestion/schema.ts",
+    "src/docs/methods/registry.ts",
+    "src/docs/methods/reject_suggestion/handler.test.ts",
+    "src/docs/methods/reject_suggestion/handler.ts",
+    "src/docs/methods/reject_suggestion/index.ts",
+    "src/docs/methods/reject_suggestion/schema.ts",
+    "src/docs/operations.test.ts",
+    "src/docs/lib/batch.ts",
+    "bunfig.toml",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "ac2cb7f886eaf8025c2f4f89bcfba935b25b0133",
+  "capture_method": "Bun 1.4.4, selected output from bun test src/docs and bun test --coverage --coverage-reporter=lcov, LCOV line counts, and embedded registry probe",
+  "content_hash": "sha256:a56acaadf1203933b2ece6ee3506c2f187ff8168532076243cf3bad5acb233cc"
+}
