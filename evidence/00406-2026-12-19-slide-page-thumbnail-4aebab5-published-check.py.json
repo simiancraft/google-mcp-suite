@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "comparison script; byte-identical to the one used for the 4c8bb32 capture",
+  "content_hash": "sha256:0fc551a2c56a30fdd5ebacc4e75df523dbb9730f3dfc52ebe47536c3c76ffc5a"
+}

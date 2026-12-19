@@ -1,0 +1,33 @@
+# head: 4aebab58eef086f2c7387605e538e9d045c96e93; bun 1.4.5; 2026-12-19T10:04:47Z
+
+$ bun test src/slides
+bun test v1.4.5 (a7733435c)
+
+ 33 pass
+ 0 fail
+ 107 expect() calls
+Ran 33 tests across 6 files. [98.00ms]
+[exit 0] bun test src/slides
+
+$ bun test src/slides/tools/read_slide_page_thumbnail
+bun test v1.4.5 (a7733435c)
+
+ 8 pass
+ 0 fail
+ 21 expect() calls
+Ran 8 tests across 1 file. [21.00ms]
+[exit 0] bun test src/slides/tools/read_slide_page_thumbnail
+
+$ bun run capabilities && git status --porcelain
+[exit 0] (no lines between the command and this one means every committed CAPABILITIES.md equals the regenerated one)
+
+$ git diff --stat eb1af56e1abfb4e7e0123e89ad7ce3e62461101c...HEAD   (the change against main)
+ src/slides/CAPABILITIES.md                         |  3 +-
+ src/slides/entities/ThumbnailProperties.ts         | 25 +++++++
+ src/slides/operations.test.ts                      |  4 +-
+ .../read_slide_page_thumbnail/handler.test.ts      | 80 ++++++++++++++++++++++
+ .../tools/read_slide_page_thumbnail/handler.ts     | 23 +++++++
+ .../tools/read_slide_page_thumbnail/index.ts       | 18 +++++
+ .../tools/read_slide_page_thumbnail/schema.ts      | 19 +++++
+ src/slides/tools/registry.ts                       | 11 +--
+ 8 files changed, 176 insertions(+), 7 deletions(-)

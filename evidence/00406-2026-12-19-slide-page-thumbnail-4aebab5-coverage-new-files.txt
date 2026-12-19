@@ -1,0 +1,32 @@
+# head: 4aebab58eef086f2c7387605e538e9d045c96e93; per-file records from coverage/lcov.info written by the CI coverage step (bun test --coverage --coverage-reporter=lcov, bun 1.4.5)
+# LF = lines found, LH = lines hit, FNF = functions found, FNH = functions hit
+SF:src/slides/entities/ThumbnailProperties.ts
+FNF:0
+FNH:0
+LF:15
+LH:15
+
+SF:src/slides/tools/read_slide_page_thumbnail/handler.ts
+FNF:1
+FNH:1
+LF:17
+LH:17
+
+SF:src/slides/tools/read_slide_page_thumbnail/index.ts
+FNF:0
+FNH:0
+LF:17
+LH:17
+
+SF:src/slides/tools/read_slide_page_thumbnail/schema.ts
+FNF:0
+FNH:0
+LF:18
+LH:18
+
+SF:src/slides/tools/registry.ts
+FNF:0
+FNH:0
+LF:10
+LH:10
+

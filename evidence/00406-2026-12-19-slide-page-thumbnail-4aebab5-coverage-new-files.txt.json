@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "coverage",
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "awk over coverage/lcov.info as written by the coverage step of the ci-check-steps run, keeping the SF, FNF, FNH, LF, and LH records of the files this change adds or edits",
+  "content_hash": "sha256:1680ea97057b03ee760feed8fc4c929303bc7b31e3ee67b801df59e02912f6c6"
+}

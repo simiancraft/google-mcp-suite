@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "generated-docs"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "in a checkout of the capture commit with bun 1.4.5: bun test src/slides; bun test src/slides/tools/read_slide_page_thumbnail; bun run capabilities then git status --porcelain; git diff --stat main...HEAD",
+  "content_hash": "sha256:027d39936da46daf1a1a0e177d3ab06b907a94b691733488ebf705fc207236e7"
+}

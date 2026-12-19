@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate",
+    "test",
+    "coverage",
+    "lint",
+    "typecheck",
+    "build",
+    "knip"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "bun.lock"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "the -ci-check-steps.sh artifact run against a clean detached checkout of the capture commit with bun 1.4.5 (the version CI pins) on PATH: the six run steps of the 'check' job in .github/workflows/ci.yml, in order",
+  "content_hash": "sha256:8e372ff3d18a8b311c0386631fdc09031f356cd65d61c27a57e5c96462d7f696"
+}

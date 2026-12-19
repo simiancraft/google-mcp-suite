@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "bash <the -mutation-check.sh artifact> <throwaway checkout of the capture commit, dependencies installed> with bun 1.4.5; each mutant judged by bun test src/slides, survivors also offered to bun run typecheck",
+  "content_hash": "sha256:59d827bc3ea951a692b0f3b0efc96fd31ca16c321ba8c87a7bcc341555568b8d"
+}

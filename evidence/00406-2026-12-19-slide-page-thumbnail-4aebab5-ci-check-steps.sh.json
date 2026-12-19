@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "gate",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "bun.lock"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "written for this capture; runs bun install --frozen-lockfile, bun run lint, bun run build, bun run typecheck, bun test --coverage --coverage-reporter=lcov, and bun run check:knip, recording each exit code",
+  "content_hash": "sha256:49cfe09fb4536929735140c9cb14074ed94e67abbbead7c4ff6262a4316ab6dc"
+}

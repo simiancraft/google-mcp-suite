@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "mutation script; the 4c8bb32 script plus one mutant (presentationId optional) and a typecheck pass for survivors",
+  "content_hash": "sha256:a93c6a6e9dbecbc08c786a150c34a4684b52b22dc46ce9c09ef5f7eb0d4f0f8c"
+}

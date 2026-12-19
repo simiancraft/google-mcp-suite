@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "python3 <the -published-check.py artifact> <the -wire.json artifact> <the -google-mcp-page.txt artifact> <the -google-discovery-excerpt.json artifact>; the same script against the live page HTML and the full discovery document printed identical lines",
+  "content_hash": "sha256:c4a130746071cc35d8f44d0da797a8b05e1e29e40b0fcee8f51f8cdeee9836d5"
+}

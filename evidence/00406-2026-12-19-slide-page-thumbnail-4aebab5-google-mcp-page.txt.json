@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "reference"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "curl of https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/read_slide_page_thumbnail on 2026-12-19, article text from the tool heading on, markup removed",
+  "content_hash": "sha256:eb0c79a6d059e1b099008aa8b7f45456eb95eb1a8953bb71196e430e5c2f51a4"
+}

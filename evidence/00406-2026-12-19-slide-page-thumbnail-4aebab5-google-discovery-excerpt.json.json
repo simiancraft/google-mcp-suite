@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "reference"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "curl of https://slides.googleapis.com/$discovery/rest?version=v1 on 2026-12-19 (revision 20261217); the getThumbnail method and the Thumbnail schema, unmodified, plus revision and rootUrl",
+  "content_hash": "sha256:0fa9dbb56b78da8eafa84e923987cf7dc7c5c7bfd495f6c29de79fb015b42aa4"
+}

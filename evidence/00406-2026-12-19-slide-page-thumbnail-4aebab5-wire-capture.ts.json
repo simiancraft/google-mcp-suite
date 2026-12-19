@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract",
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/service.ts",
+    "src/slides/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/operation.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "capture script; byte-identical to the one used for the 4c8bb32 capture",
+  "content_hash": "sha256:a8501b3308e66ee2638e5c8ec5f677c1a62c76dfb51fc9008091721c4313f810"
+}

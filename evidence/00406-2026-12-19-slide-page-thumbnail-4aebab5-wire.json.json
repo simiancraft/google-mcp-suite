@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/slides/tools/read_slide_page_thumbnail/",
+    "src/slides/entities/ThumbnailProperties.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/service.ts",
+    "src/slides/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/operation.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "4aebab58eef086f2c7387605e538e9d045c96e93",
+  "capture_method": "bun run <the -wire-capture.ts artifact, copied to the repository root> <output.json> with bun 1.4.5; real Slides ServiceDefinition over MCP InMemoryTransport, real @googleapis/slides 10.1.1 client, scripted loopback responder on 127.0.0.1:44163 in place of Google",
+  "content_hash": "sha256:7fdb2c27a825c39ed2f8540dfb88b068f7f1e806e4abc6dccab8c343d0e71b1f"
+}
