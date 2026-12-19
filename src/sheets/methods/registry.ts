@@ -47,6 +47,7 @@ import { duplicate_sheet } from './duplicate_sheet/index.js';
 import { find_replace } from './find_replace/index.js';
 import { get_developer_metadata } from './get_developer_metadata/index.js';
 import { get_spreadsheet } from './get_spreadsheet/index.js';
+import { get_spreadsheet_by_data_filter } from './get_spreadsheet_by_data_filter/index.js';
 import { get_values } from './get_values/index.js';
 import { insert_comment } from './insert_comment/index.js';
 import { insert_dimension } from './insert_dimension/index.js';
@@ -91,6 +92,7 @@ import { update_values } from './update_values/index.js';
 export const methods = {
   // spreadsheets
   get_spreadsheet,
+  get_spreadsheet_by_data_filter,
   create_spreadsheet,
   update_spreadsheet_properties,
   // values
