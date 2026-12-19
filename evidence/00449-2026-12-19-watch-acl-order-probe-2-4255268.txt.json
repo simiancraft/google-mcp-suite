@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "calendar",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/methods/watch_acl_rules/",
+    "src/calendar/lib/channel.ts",
+    "src/calendar/entities/Channel.ts",
+    "src/calendar/methods/registry.ts",
+    "src/calendar/methods/stop_channel/"
+  ],
+  "capture_commit": "42552680539cf8056ff5144cf740323b37e00698",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<test account> AGE_MS=60000 SETTLE_MS=20000 GAP_MS=20000 READBACK_POLLS=60 node 00449-2026-12-19-watch-acl-order-probe-2.mjs <checkout> <public https address>/hook-430 <receiver log>, one run against the dedicated test account and dist/ built from the capture commit; receiver 00433-2026-12-19-watch-receiver.mjs (unchanged, sha256 1b7efa731f184594a15d98a34ab02137747098819c9c21d3eddbdd2e9c98b27c) behind a temporary HTTPS tunnel; correlation token, emails, and project number redacted by the driver; receiver log rendered with token values withheld; leftovers scan by 00449-2026-12-19-watch-leftovers-scan.mjs",
+  "content_hash": "sha256:8209ae19f14a044df84e3303e3f89cab3f40096c5584a55c73ea81b3803d1a7f"
+}
