@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md",
+    "src/tasks/service.ts",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "d8dcafe711bed48a74958febfa8562ecc12d34d8",
+  "capture_method": "stdout of: bun 00462-2026-12-19-restore-recheck.ts <checkout-root> <account> (script unchanged, sha256 6661fdfa6acf3e1118ba1ca0658835f8b8ff69ad9ce107bd8a8e1193745debfa; bun 1.5.0; clean checkout at the capture commit; Google Tasks REST v1, consumer account, self-made task list, 2026-12-19T23:21:53Z to 2026-12-19T23:22:08Z)",
+  "content_hash": "sha256:4c97fb4bdcd44942b098e07a92fb0a6c6e9d014bcab9ac1401af1d88bd275966"
+}

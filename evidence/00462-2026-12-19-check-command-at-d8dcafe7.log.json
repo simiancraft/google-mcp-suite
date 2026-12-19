@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "d8dcafe711bed48a74958febfa8562ecc12d34d8",
+  "capture_method": "bun install --frozen-lockfile, then bun run check, in the branch checkout at the capture commit (bun 1.5.0; TMPDIR set to a scratch directory outside the checkout); tracked files unchanged afterward",
+  "content_hash": "sha256:61d264cfcd333223dbea127ee26195aa2fa705aff351f95b6eb9835860394f1e"
+}

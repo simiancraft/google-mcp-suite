@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md"
+  ],
+  "capture_commit": "d8dcafe711bed48a74958febfa8562ecc12d34d8",
+  "capture_method": "hand-written Python script; run as: python3 -I 00462-2026-12-19-reference-pages.py <download-dir> <head-sha> <coverage-blob-sha>",
+  "content_hash": "sha256:8a3c29dcddd4a3f8209c5f5cf3b8af2c8552dc6bcbeab4e960cc591c4857eed0"
+}

@@ -1,0 +1,53 @@
+Passages from the Google reference pages that src/tasks/COVERAGE.md cites, fetched again 2026-12-19T23:21Z with curl.
+Each page was reduced to the text of its <article> element; the discovery document was read as JSON.
+Repository head when checked: d8dcafe711bed48a74958febfa8562ecc12d34d8 (src/tasks/COVERAGE.md blob c124ab38c3a5e8e8118c7f8baab3b63bc40e07d1).
+
+Sources (HTTP status of this fetch):
+  undelete_task: https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task -> 200
+  Task resource: https://developers.google.com/workspace/tasks/reference/rest/v1/tasks -> 200
+  tasks.patch: https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/patch -> 200
+  discovery: https://tasks.googleapis.com/$discovery/rest?version=v1 -> 200
+
+[undelete_task] (article-scoped: True)
+nces. Tool: undelete_task Restores a deleted task. Use this tool when the user asks to bring back a deleted task. Only tasks that are not shared can be restored, and a single occurrence of a recurring task cannot be restored if the whole recurrence series was deleted. Tasks of a deleted task list cannot be restored either. Restoring a task that is not deleted has no effect. The following code sample shows how to use curl t
+
+[undelete_task contains: 'Only tasks that are not shared can be restored'] (article-scoped: True)
+True
+
+[undelete_task contains: 'Tasks of a deleted task list cannot be restored either'] (article-scoped: True)
+True
+
+[undelete_task contains: 'Restoring a task that is not deleted has no effect'] (article-scoped: True)
+True
+
+[undelete_task contains: 'cannot be restored if the whole recurrence series was deleted'] (article-scoped: True)
+True
+
+[Task.deleted] (article-scoped: True)
+ been completed. deleted boolean Optional. Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False. hidden boolean Flag indicating whether the task is hi
+
+[Task resource contains: 'For assigned tasks this field is read-only.'] (article-scoped: True)
+True
+
+[tasks.patch] (article-scoped: True)
+Updates the specified task. This method supports patch semantics. HTTP request PATCH https://tasks.googleapis.com/tasks/v1/lists/{tasklist}/tasks/{task} The URL uses gRPC Transcoding syntax. Path parameters Parameters tasklist string Task list identifier. task string Task identifier. Request body The request body contains an instance of Task . Response body If successful, the response body contains an instance of Task . Authorization scopes Requires the following OAuth scope: https://www.googleapis.com/auth/tasks F
+
+[tasks.patch article text: count of 'deleted'] (article-scoped: True)
+0
+
+[tasks.patch article text: count of 'restor' or 'undelet'] (article-scoped: True)
+0
+
+[discovery revision]
+20261215
+
+[discovery tasklists methods]
+delete, get, insert, list, patch, update
+
+[discovery tasks methods]
+clear, delete, get, insert, list, move, patch, update
+
+[links on lines this pull request adds or changes: HTTP status]
+200 https://github.com/simiancraft/google-mcp-suite/issues/372
+200 https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task
+200 https://developers.google.com/workspace/tasks/reference/rest/v1/tasks
