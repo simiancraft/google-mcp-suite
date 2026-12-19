@@ -7,7 +7,8 @@ import { type Config, loadConfig } from './config.js';
  * The local file paths an operation may read or write: Gmail's compose
  * `attachments` (`create_draft`, `update_draft`, and `send_message`), the
  * `path` of `insert_message` and `import_message`,
- * `download_attachment`'s `savePath`, and the `savePath` of Drive's
+ * `download_attachment`'s `savePath`, the `path` Drive's
+ * `create_file_from_path` uploads, and the `savePath` of Drive's
  * `export_file`. Two rules:
  *
  * - The suite's credentials are never a target. The config directory (every

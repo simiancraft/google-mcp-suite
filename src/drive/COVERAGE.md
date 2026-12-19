@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 47 operations across 13 Drive MCP tools and 34 REST methods.
+This server exposes 53 operations across 13 Drive MCP tools and 40 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -124,16 +124,18 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 34)
+## Methods: REST reference (`methods/`, 40)
 
 | Resource | Implemented |
 |----------|-------------|
-| files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file` |
+| files | `create_file_from_path`, `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️, `export_file`, `watch_file` ⚠️ |
 | permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
 | drives | `list_shared_drives`, `get_shared_drive`, `create_shared_drive`, `update_shared_drive`, `delete_shared_drive` ⚠️, `hide_shared_drive`, `unhide_shared_drive` |
+| changes | `get_start_page_token`, `list_changes`, `watch_changes` ⚠️ |
+| channels | `stop_channel` ⚠️ |
 | about | `get_about` |
 
 ⚠️ = destructive (`destructiveHint`), per the annotation rubric in
@@ -141,7 +143,13 @@ EXTENDING.md: `trash_file` is a reversible removal (reversible removals still
 count, Gmail's `trash_message` precedent), while `delete_file`,
 `empty_trash`, `delete_revision`, and `delete_shared_drive` are permanent.
 `hide_shared_drive`/`unhide_shared_drive` toggle a view flag and are
-classified as updates (Calendar's `hidden` precedent).
+classified as updates (Calendar's `hidden` precedent). `stop_channel` is a
+removal: it ends a channel's delivery. `watch_changes` and `watch_file` remove
+nothing and are destructive as standing side effects (the `create_filter` and
+Calendar `watch_events` precedents): a channel keeps reporting activity to an
+address until it expires or is stopped. Both are also open-world, because
+Google delivers to an external HTTPS address the caller names, and
+non-idempotent on the creates precedent: each call opens a channel.
 
 ### Sharing permissions
 
@@ -167,8 +175,153 @@ test file with `sendNotificationEmail: false`, list and get the grant, update
 it to commenter, revoke it, confirm its absence, and remove the test file.
 Keep public access, email delivery, and ownership transfer out of this pass.
 
+### Local file paths (suite extension, #38)
+
+`create_file_from_path` is [`files.create`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create)
+with media sent by [resumable upload](https://developers.google.com/workspace/drive/api/guides/manage-uploads#resumable).
+REST takes the file data as request media. The MCP wire is JSON only, so the
+`path` input is a suite extension: an absolute path, as the server process
+sees it, that the server reads. It follows Gmail's `AttachmentFile` and uses
+the same guard, `permittedFilePath()`: a path that reaches the suite's
+credentials is refused under any name, and with `GOOGLE_MCP_FILES_DIR` set
+the path must resolve inside that directory. The server opens only the
+resolved path, requires a regular file, and checks all of it before
+contacting Drive.
+
+- **Inputs.** `path`, plus REST's `name` (default: the basename of `path`),
+  `parents` (one folder), `description`, and `mimeType`. `mimeType` is sent as
+  the upload's content type, never as the file resource's type, and Google
+  Workspace types are rejected, so nothing is converted. Other writable File
+  fields, a pregenerated `id`, and the query parameters `keepRevisionForever`,
+  `ocrLanguage`, `useContentAsIndexableText`, and `ignoreDefaultVisibility`
+  are not exposed.
+- **Transfer.** 8 MiB chunks (a multiple of the 256 KiB Drive requires), read
+  from disk one at a time. The 25 MiB cap on inline content does not apply.
+  The output is the same File projection the other file methods return, and
+  only a completed upload returns one.
+- **Recovery.** Each chunk starts at the byte Drive acknowledged in the
+  previous response's `Range` header. After an interrupted request or a 5xx,
+  the server sends the status request (`Content-Range: bytes */<size>`) and
+  continues from the byte Drive reports. Six consecutive attempts without a
+  newly acknowledged byte fail the call, with waits of 1, 2, 4, 8, and 16
+  seconds between them. Any 4xx ends the session, as the guide directs, and
+  fails the call; Drive answers 404 for an expired session.
+- **How long a session can resume.** Within the call only. Drive keeps a
+  session for one week, but the session URI is neither returned nor stored,
+  so a later call starts a new session from the first byte.
+- **Annotations.** A create under the rubric: additive, not idempotent, and
+  closed-world, so the server never replays it after a credential refresh.
+
+### Changes feed
+
+The feed is read by pull and the caller holds every checkpoint. The server
+stores no page token, runs no poller, and hosts no notification receiver (#40);
+[Watch channels](#watch-channels) covers the notifications that say when to
+read.
+[`get_start_page_token`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/getStartPageToken)
+returns the token for the present moment. [`list_changes`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/list)
+requires a `pageToken` and returns one page of changes after it, oldest first.
+A page carries either `nextPageToken` (more pages remain) or
+`newStartPageToken` (the end of the list). Save the new checkpoint only after
+consuming the final page. Google documents that these page tokens do not
+expire.
+
+Each [Change](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes)
+projects `removed`, `fileId`, `time`, `driveId`, and `changeType`, plus `file`
+in the shared File shape (the method mask) or `drive` as a SharedDrive. A
+removal (deletion or loss of access) is an entry with `removed: true` and no
+`file` or `drive`. Drive includes removals unless `includeRemoved` is false.
+An unknown `changeType` is dropped. The deprecated `type`, `teamDriveId`, and
+`teamDrive` fields are not projected.
+
+Both methods accept `driveId` for one shared drive's feed. Three
+`changes.list` parameters are not exposed: `spaces` (its only other value,
+`appDataFolder`, needs the `drive.appdata` scope, which the suite does not
+request), and `includePermissionsForView` and `includeLabels` (the File
+projection carries neither permissions nor label info).
+
+### Watch channels
+
+A watch channel makes Google send an HTTPS POST to an address whenever a
+watched resource changes ([push notifications guide](https://developers.google.com/workspace/drive/api/guides/push)).
+The suite opens and stops channels. It neither receives nor relays a
+notification: the caller supplies the address and operates the receiver
+behind it, on the ruling in issue #40 (the suite does not host a receiver,
+and the caller keeps its own page tokens).
+
+[`watch_changes`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/watch)
+opens a channel on the changes feed of the user or, with `driveId`, a shared
+drive. Google requires a `pageToken`; pass one the caller already holds (from
+`get_start_page_token` or a saved `newStartPageToken`). [`watch_file`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/watch)
+opens a channel on one file by `fileId`. The channel fields are the shared
+`ChannelInput` entity, sent as the request body apart from the resource
+parameters; the result is the shared `Channel` entity. [`stop_channel`](https://developers.google.com/workspace/drive/api/reference/rest/v3/channels/stop)
+ends any channel, whichever method opened it.
+
+What the caller does around those three operations:
+
+- **Operate the receiver.** `address` must be a public HTTPS URL with a valid
+  certificate (not self-signed, not revoked, issued by a trusted authority,
+  and matching the hostname). The input rejects anything that is not an
+  `https://` URL before a request is sent; Google decides the rest. The
+  receiver answers 200, 201, 202, 204, or 102 to acknowledge a notification.
+- **Correlate each POST.** Choose a unique `channelId` (64 characters at most)
+  and, optionally, a `token` (256 at most). Google echoes them in the
+  `X-Goog-Channel-ID` and `X-Goog-Channel-Token` headers of every POST; check
+  both to verify and route it. Do not put secrets in the token.
+- **Read the changes.** A notification has no body and does not say what
+  changed. The first one (`X-Goog-Resource-State: sync`) only announces the
+  channel. On a feed channel, later ones mean the feed gained entries (the
+  guide's table names the state `change`; its example shows `changed`): read
+  them with `list_changes`. On a file channel the state is `add`, `remove`,
+  `update`, `trash`, or `untrash`, and an `update` may carry `X-Goog-Changed`
+  (`content`, `properties`, `parents`, `children`, `permissions`); read the
+  file with `get_file_metadata`. The guide says more states may be added, so
+  ignore any the receiver does not recognize.
+- **Keep your own checkpoints.** The page tokens from `list_changes` are the
+  caller's to store between notifications; the suite stores nothing. Treat a
+  notification as a prompt to read, and the saved token as the source of
+  truth.
+- **Renew before expiry.** A channel ends at the returned `expiration` (Unix
+  milliseconds) and is never renewed automatically. `expiration` on the
+  request asks for an end time; without it the channel lasts 3600 seconds
+  (one hour), and the maximum is 86400 seconds (one day) ahead for
+  `watch_file` and 604800 seconds (one week) for `watch_changes`. Open a
+  replacement with a new `channelId` before the old one expires, and expect
+  an overlap in which both deliver.
+- **Stop with the returned IDs.** Keep `id` and `resourceId` from the watch
+  result and pass them to `stop_channel` as `channelId` and `resourceId`. Only
+  the same account, through the same OAuth client, that opened a channel can
+  stop it. Google answers with an empty body, so the result confirms the two
+  IDs sent.
+
+Deliberate choices in the shapes:
+
+- The delivery `type` is not an input; the handlers send `web_hook`, the value
+  the push guide documents.
+- The lifetime is the Channel body's `expiration`, the field the Drive guide
+  documents. Calendar's `watch_events` takes `ttl` instead because its
+  reference page documents `params.ttl`; Drive's pages do not. The Channel
+  body's `payload` and `params` are not exposed.
+- `watch_changes` exposes the `changes.watch` parameters that select a feed
+  (`pageToken`, `driveId`, `includeRemoved`, `restrictToMyDrive`). `pageSize`
+  and `includeCorpusRemovals` shape a page of changes, and this method returns
+  a Channel, so they are not exposed; neither are `spaces`,
+  `includePermissionsForView`, and `includeLabels`, as on `list_changes`.
+- `watch_file` exposes `fileId` only. `acknowledgeAbuse` applies to media
+  downloads, and `includePermissionsForView` and `includeLabels` shape a File
+  response this method does not return.
+
+For live verification, open both channels with distinct IDs at an HTTPS
+endpoint the pass controls, make a disposable change, match each POST to its
+channel, stop both with the returned IDs (on failure too), and remove only the
+pass's own files.
+
 ### Naming notes
 
+- `create_file_from_path` is `files.create`. The toolset's `create_file` owns
+  the bare name and carries content inline, so the method is named for what it
+  adds, as `copy_file_with_comments` is.
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
 
@@ -246,11 +399,8 @@ as follows.
 
 - **#38 media beyond the toolset's base64 boundary**: content updates
   beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
-  downloads for video and large blobs), and resumable uploads. Direct
-  `files.export` ships as `export_file`.
-- **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
-  `channels.stop`; a stdio server has no natural place to receive push
-  notifications.
+  downloads for video and large blobs). Resumable creates ship as
+  `create_file_from_path`, and direct `files.export` ships as `export_file`.
 
 ## Intentionally not exposed
 
@@ -271,7 +421,7 @@ as follows.
 - `apps.*`: the user's installed Drive apps, an app-integration surface, not
   file work.
 - `approvals.*` / `accessproposals.*`: Workspace approval workflows.
-- `operations.get` / `channels.stop`: ride with #38 and #40 respectively.
+- `operations.get`: rides with #38.
 
 ## Staged update_file migration (#182, switch in #189)
 
