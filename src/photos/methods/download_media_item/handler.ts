@@ -1,7 +1,7 @@
 import { constants } from 'node:fs';
 import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import type { Readable } from 'node:stream';
+import { Readable } from 'node:stream';
 import type { z } from 'zod';
 import { permittedFilePath } from '../../../auth/files.js';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
@@ -62,6 +62,29 @@ async function discard(body: MediaBody): Promise<void> {
   else await body.cancel();
 }
 
+/** 401 stays an error, so the client can refresh the access token and retry. */
+const accepted = (status: number): boolean => status !== 401;
+
+type MediaRequest = Parameters<PhotosClient['request']>[0];
+
+const UNAUTHORIZED =
+  "Google answered the media request with HTTP 401: the account's access token was not accepted.";
+
+/**
+ * gaxios reads the whole body of a status it rejects into the error's
+ * message, before any cap applies. Close that body unread and give gaxios a
+ * one-line stand-in to read: the error it raises still carries the status, so
+ * the client refreshes the access token and retries, and a final failure
+ * reports the stand-in instead of the body.
+ */
+const closeRejectedBody: NonNullable<MediaRequest['adapter']> = async (options, send) => {
+  const res = await send(options);
+  if (accepted(res.status)) return res;
+  // With responseType 'stream' the data is the response's own body.
+  await discard(res.body);
+  return Object.assign(res, { data: Readable.from([UNAUTHORIZED]) });
+};
+
 /**
  * node-fetch words a failed connection as "request to <url> failed, reason:
  * ...", and that URL is the base URL plus its parameter. Its path is what
@@ -108,8 +131,8 @@ async function fetchMedia(client: PhotosClient, start: URL): Promise<Buffer> {
         url: url.href,
         responseType: 'stream',
         redirect: 'manual',
-        // 401 stays an error, so the client can refresh the access token and retry.
-        validateStatus: (status) => status !== 401,
+        validateStatus: accepted,
+        adapter: closeRejectedBody,
       })
       .catch((error: unknown) => {
         throw withoutRequestPath(error, url);

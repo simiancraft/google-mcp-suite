@@ -20,6 +20,10 @@ afterAll(() => restoreCredentials());
 const BASE = 'https://lh3.googleusercontent.com/p/fixture';
 // Not valid UTF-8, and base64url-distinct from base64 (0xfb 0xff encode as "-_").
 const BYTES = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x01, 0xfb, 0xff]);
+const UNAUTHORIZED =
+  "Google answered the media request with HTTP 401: the account's access token was not accepted.";
+// One MiB of ASCII: an error body that would read as text, 40 MiB of it from flood().
+const MIB_OF_TEXT = new Uint8Array(1024 * 1024).fill(0x41);
 
 // The plan's synthetic picked item, as a listing returns it.
 const plate = {
@@ -271,6 +275,39 @@ describe('download_media_item', () => {
     ]);
   });
 
+  it('closes the body of a 401 unread and reports the failure in a short message', async () => {
+    let pulled = 0;
+    let cancelled = false;
+    // 40 MiB, then the end: a client that buffered the body would fail here, not hang.
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 40) controller.close();
+        else controller.enqueue(MIB_OF_TEXT);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const { client, calls } = photos(() => new Response(body, { status: 401 }));
+    await expect(download(client, { mediaItem: plate })).rejects.toThrow(new Error(UNAUTHORIZED));
+    expect(calls).toStrictEqual([get(`${BASE}=d`)]);
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThanOrEqual(1);
+  });
+
+  it('refreshes and retries after a 401 that carries no body', async () => {
+    const { client, calls } = photos((call, count) => {
+      if (count === 1) return new Response(null, { status: 401 });
+      if (call.method === 'POST') return Response.json({ access_token: 'fresh', expires_in: 3600 });
+      return new Response(BYTES);
+    });
+    client.setCredentials({ access_token: 'fake-access', refresh_token: 'fake-refresh' });
+    const result = await download(client, { mediaItem: plate });
+    expect(result.data).toBe('_9j_4AAB-_8');
+    expect(calls).toHaveLength(3);
+  });
+
   it('refuses a declared size over the 25 MiB ceiling without reading the body', async () => {
     let pulled = 0;
     let cancelled = false;
@@ -421,6 +458,46 @@ describe('download_media_item', () => {
       expect(failure).toContain('60 minutes');
       expect(failure).not.toContain('fixture');
       expect(calls).toHaveLength(1);
+      expect(body.destroyed).toBe(true);
+      expect(body.reads).toBe(0);
+    });
+
+    it('closes an oversize 401 body unread, with and without a declared length', async () => {
+      const declared = { 'content-length': String(40 * MIB_OF_TEXT.byteLength) };
+      for (const headers of [declared, {}]) {
+        const body = flood(MIB_OF_TEXT);
+        const { client, calls } = photos(() => nodeResponse(body, { status: 401, headers }));
+        // No refresh token: the client has nothing to retry with, so the 401 is final.
+        await expect(download(client, { mediaItem: plate })).rejects.toThrow(
+          new Error(UNAUTHORIZED),
+        );
+        expect(calls).toStrictEqual([get(`${BASE}=d`)]);
+        expect(body.destroyed).toBe(true);
+        expect(body.reads).toBe(0);
+      }
+    });
+
+    it('refreshes the access token and retries after an oversize 401, leaving its body unread', async () => {
+      const body = flood(MIB_OF_TEXT);
+      const { client, calls } = photos((call, count) => {
+        if (count === 1) return nodeResponse(body, { status: 401 });
+        if (call.method === 'POST')
+          return Response.json({ access_token: 'fresh', expires_in: 3600 });
+        return nodeResponse(Readable.from([BYTES]));
+      });
+      client.setCredentials({ access_token: 'fake-access', refresh_token: 'fake-refresh' });
+      const result = schema.output.parse(await download(client, { mediaItem: plate }));
+      expect(result).toStrictEqual({ id: 'plate-1', size: BYTES.byteLength, data: '_9j_4AAB-_8' });
+      expect(calls).toStrictEqual([
+        get(`${BASE}=d`),
+        {
+          url: 'https://oauth2.googleapis.com/token',
+          method: 'POST',
+          authorization: null,
+          redirect: undefined,
+        },
+        { ...get(`${BASE}=d`), authorization: 'Bearer fresh' },
+      ]);
       expect(body.destroyed).toBe(true);
       expect(body.reads).toBe(0);
     });
