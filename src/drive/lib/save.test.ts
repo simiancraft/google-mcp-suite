@@ -13,7 +13,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
 import { SavedFile } from '../entities/SavedFile.js';
 import { saveContent, saveDestination, savePath } from './save.js';
@@ -199,6 +199,25 @@ describe('saveContent', () => {
     ).rejects.toThrow(`Saving to ${destination} failed, and that path is as it was: `);
     expect(await readdir(dir)).toEqual(['out.txt']);
     expect(await readdir(destination)).toEqual([]);
+  });
+
+  it('rejects, without an unheard error, when the stream fails while the directory is made', async () => {
+    const destination = join(dir, 'out.txt');
+    await writeFile(destination, 'old');
+    // A connection that drops before the first byte: the failure arrives while
+    // `mkdir` is pending, before anything is piped.
+    const content = new PassThrough();
+    process.nextTick(() => content.destroy(new Error('socket hang up')));
+    const failure = await saveContent(destination, content, 'text/plain').catch(
+      (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as Error).message).toBe(
+      `Saving to ${destination} failed, and that path is as it was: socket hang up`,
+    );
+    expect(((failure as Error).cause as Error).message).toBe('socket hang up');
+    expect(await readFile(destination, 'utf8')).toBe('old');
+    expect(await readdir(dir)).toEqual(['out.txt']);
   });
 
   it('closes the stream when the parent directory cannot be created', async () => {

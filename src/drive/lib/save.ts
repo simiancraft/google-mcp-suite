@@ -63,8 +63,17 @@ export async function saveContent(
 ): Promise<SavedFile> {
   const directory = dirname(destination);
   const partial = join(directory, `.google-mcp-${randomUUID()}.part`);
+  // Nothing listens to `content` until the pipeline starts, and Node ends the
+  // process on an 'error' event nobody hears. A source that fails while the
+  // directory is made (a connection dropped before the first byte) is held
+  // here and thrown once `mkdir` settles.
+  let early: { error: unknown } | undefined;
+  content.once('error', (error: unknown) => {
+    early = { error };
+  });
   try {
     await mkdir(directory, { recursive: true });
+    if (early) throw early.error;
     // 'wx': the open fails if anything, a symlink included, already has the name.
     const file = createWriteStream(partial, { flags: 'wx' });
     await pipeline(content, file);
