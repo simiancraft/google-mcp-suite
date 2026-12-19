@@ -60,6 +60,57 @@ describe('permittedFilePath', () => {
     );
   });
 
+  it('follows dangling symlinks, absolute, relative, or chained, and refuses those into the config directory', async () => {
+    const work = path.join(root, 'work');
+    await symlink(path.join(root, 'cfg', 'tokens', 'planted.json'), path.join(work, 'absolute'));
+    await symlink(path.join('..', 'cfg', 'tokens', 'planted.json'), path.join(work, 'relative'));
+    await symlink('hop', path.join(work, 'chained'));
+    await symlink(path.join('..', 'cfg', 'host.env'), path.join(work, 'hop'));
+    await symlink(path.join('..', 'cfg', 'fresh'), path.join(work, 'dir'));
+    for (const planted of [
+      path.join(work, 'absolute'),
+      path.join(work, 'relative'),
+      path.join(work, 'chained'),
+      path.join(work, 'dir', 'x.json'),
+    ]) {
+      await expect(permittedFilePath(planted, config)).rejects.toThrow(
+        `${planted} is refused: file paths may not reach the suite's credentials (${config.dir}).`,
+      );
+    }
+  });
+
+  it('returns the file a dangling symlink names, which is the file a write creates', async () => {
+    await symlink(path.join('inbox', 'new.bin'), path.join(root, 'work', 'alias'));
+    expect(await permittedFilePath(path.join(root, 'work', 'alias'), config)).toBe(
+      path.join(root, 'work', 'inbox', 'new.bin'),
+    );
+  });
+
+  it('follows up to 40 symlinks and fails with ELOOP past that or on a cycle', async () => {
+    const work = path.join(root, 'work');
+    // link-0 -> link-1 -> ... -> link-39 -> cfg/tokens/planted.json: 40 links.
+    for (let i = 0; i < 40; i++) {
+      const next = i === 39 ? path.join(root, 'cfg', 'tokens', 'planted.json') : `link-${i + 1}`;
+      await symlink(next, path.join(work, `link-${i}`));
+    }
+    await expect(permittedFilePath(path.join(work, 'link-0'), config)).rejects.toThrow(
+      /credentials/,
+    );
+    await symlink('link-0', path.join(work, 'link-extra'));
+    await expect(permittedFilePath(path.join(work, 'link-extra'), config)).rejects.toThrow(/ELOOP/);
+
+    // A cycle that passes through the config directory.
+    await symlink(path.join('..', 'cfg', 'tokens', 'cycle-b'), path.join(work, 'cycle-a'));
+    await symlink(
+      path.join('..', '..', 'work', 'cycle-a'),
+      path.join(root, 'cfg', 'tokens', 'cycle-b'),
+    );
+    await expect(permittedFilePath(path.join(work, 'cycle-a'), config)).rejects.toThrow(/ELOOP/);
+    await expect(permittedFilePath(path.join(work, 'cycle-a', 'me.json'), config)).rejects.toThrow(
+      /ELOOP/,
+    );
+  });
+
   it('refuses a hard link to a credential file by device and inode', async () => {
     const copy = path.join(root, 'work', 'copy.json');
     await link(path.join(root, 'cfg', 'client_secret.json'), copy);
@@ -125,6 +176,24 @@ describe('permittedFilePath', () => {
       await expect(permittedFilePath(path.join(root, 'workshop', 'a.bin'), files)).rejects.toThrow(
         /outside GOOGLE_MCP_FILES_DIR/,
       );
+    });
+
+    it('refuses dangling symlinks, absolute, relative, or chained, that leave it', async () => {
+      const files = confined(path.join(root, 'work'));
+      const work = path.join(root, 'work');
+      await symlink(path.join(root, 'outside', 'a.txt'), path.join(work, 'absolute'));
+      await symlink(path.join('..', 'outside', 'a.txt'), path.join(work, 'relative'));
+      await symlink('hop', path.join(work, 'chained'));
+      await symlink(path.join('..', 'outside', 'b.txt'), path.join(work, 'hop'));
+      for (const name of ['absolute', 'relative', 'chained']) {
+        const leaving = path.join(work, name);
+        await expect(permittedFilePath(leaving, files)).rejects.toThrow(
+          `${leaving} is refused: it is outside GOOGLE_MCP_FILES_DIR (${work}).`,
+        );
+      }
+      await symlink('cycle-b', path.join(work, 'cycle-a'));
+      await symlink('cycle-a', path.join(work, 'cycle-b'));
+      await expect(permittedFilePath(path.join(work, 'cycle-a'), files)).rejects.toThrow(/ELOOP/);
     });
 
     it('still refuses the credentials when the directory contains them', async () => {

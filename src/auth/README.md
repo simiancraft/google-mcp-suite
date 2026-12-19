@@ -57,8 +57,15 @@ before it is touched:
 - With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that directory,
   and every path is refused while the directory does not exist.
 
+Symlinks are resolved one path component at a time. A symlink whose target
+does not exist yet resolves to that target, the file a write through it would
+create, so both rules apply to the target. Following more than 40 symlinks
+fails with `ELOOP`.
+
 The operation reads or writes the resolved path, so the file checked is the
-file touched; `download_attachment` returns that path. Paths must be absolute.
+file touched; `download_attachment` returns that path. It opens the path with
+`O_NOFOLLOW`, so a symlink created there after the check fails the write
+instead of redirecting it. Paths must be absolute.
 
 ## Authorize an account
 

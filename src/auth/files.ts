@@ -1,4 +1,5 @@
-import { realpath, stat } from 'node:fs/promises';
+import type { BigIntStats } from 'node:fs';
+import { lstat, readlink, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { type Config, loadConfig } from './config.js';
 
@@ -9,8 +10,9 @@ import { type Config, loadConfig } from './config.js';
  * - The suite's credentials are never a target. The config directory (every
  *   token, the roster, the lock, `host.env`), the client secret, and the
  *   token override are refused, whatever path names them: symlinks are
- *   resolved first, and the same file or directory reached under another
- *   name (a hard link, a second mount) is matched by device and inode.
+ *   resolved first (a dangling one to the file it would create), and the
+ *   same file or directory reached under another name (a hard link, a
+ *   second mount) is matched by device and inode.
  * - With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that
  *   directory, which must exist.
  *
@@ -49,19 +51,42 @@ export async function permittedFilePath(
   return target;
 }
 
+/** Symlinks one resolution may follow before it fails as a loop; Linux's own limit. */
+const MAX_SYMLINKS = 40;
+
 /**
- * `p` made absolute, with symlinks resolved as far as it exists; a missing
- * tail (a file or directories a write will create) is appended as written.
- * `path.resolve` has already removed `.` and `..`, so the tail holds plain
- * names. Errors other than a missing component propagate.
+ * `p` made absolute and resolved one component at a time, so the result
+ * names no symlink: an existing component that is a symlink is replaced by
+ * its target, read relative to the directory holding it. A dangling symlink
+ * is followed too, to the file a write through it would create. The first
+ * missing component ends resolution, and the rest is appended as written.
+ * `path.resolve` removes `.` and `..` lexically, in `p` and in each link
+ * target. Following more than `MAX_SYMLINKS` links fails with ELOOP, and
+ * errors other than a missing component propagate.
  */
-async function resolveReal(p: string): Promise<string> {
+async function resolveReal(p: string, links = { followed: 0 }): Promise<string> {
   const absolute = path.resolve(p);
+  const above = path.dirname(absolute);
+  if (above === absolute) return absolute;
+  const parent = await resolveReal(above, links);
+  const candidate = path.join(parent, path.basename(absolute));
+  if (!(await lstatIfExists(candidate))?.isSymbolicLink()) return candidate;
+  links.followed += 1;
+  if (links.followed > MAX_SYMLINKS) {
+    throw Object.assign(new Error(`ELOOP: too many symbolic links encountered, resolving '${p}'`), {
+      code: 'ELOOP',
+    });
+  }
+  return resolveReal(path.resolve(parent, await readlink(candidate)), links);
+}
+
+/** `lstat` of `p`, or undefined when it does not exist; other errors propagate. */
+async function lstatIfExists(p: string): Promise<BigIntStats | undefined> {
   try {
-    return await realpath(absolute);
+    return await lstat(p, { bigint: true });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    return path.join(await resolveReal(path.dirname(absolute)), path.basename(absolute));
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
   }
 }
 
