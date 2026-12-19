@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "package.json",
+    "src"
+  ],
+  "capture_commit": "ae963ff37f3c0afcb67edbf23144abf6908223a9",
+  "capture_method": "bash 00425-2026-12-19-prepublish-only.sh <clean detached checkout of the capture commit, dependencies installed> (bun 1.4.4); the script runs bun run prepublishOnly and filters out the per-case lines of other test files",
+  "content_hash": "sha256:5ee12c85526f40ffd74ef65c7d820f0518d028eb33c158fde74c47ef58636ded"
+}

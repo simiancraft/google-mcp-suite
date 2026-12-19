@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/update_file"
+  ],
+  "capture_commit": "ae963ff37f3c0afcb67edbf23144abf6908223a9",
+  "capture_method": "bun run build on the capture commit, then node 00425-2026-12-19-live-mcp-pass-settled.mjs <checkout> <workdir>, against the dedicated test account over stdio MCP (the driver is unchanged from the earlier captures). This is the second run at this commit: the first passed the same 77 checks, but its work directory was not a neutral temporary path and its transcript printed that local path, so it is not stored",
+  "content_hash": "sha256:beb3bd8e94e8a137b830efa49fded3505bc38fd9e6e02841d32a07e399b56a95"
+}

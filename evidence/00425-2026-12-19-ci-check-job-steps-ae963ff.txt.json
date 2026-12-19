@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "src"
+  ],
+  "capture_commit": "ae963ff37f3c0afcb67edbf23144abf6908223a9",
+  "capture_method": "bash 00425-2026-12-19-ci-check-job-steps.sh <clean detached checkout of the capture commit> (bun 1.4.4; CI pins 1.4.5; the script is unchanged from the earlier captures)",
+  "content_hash": "sha256:d19cdfa3746f7a3107bfbc7c64a28a569a73a801e5c8050ec23e43a246eaf430"
+}

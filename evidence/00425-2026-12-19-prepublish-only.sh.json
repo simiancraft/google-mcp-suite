@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "package.json"
+  ],
+  "capture_commit": "ae963ff37f3c0afcb67edbf23144abf6908223a9",
+  "capture_method": "the script that produced 00425-2026-12-19-prepublish-only-ae963ff.txt",
+  "content_hash": "sha256:dcf1590ac842f0cb2472ec210db8037adc8e5bda5186b98930f6085505ad580b"
+}
