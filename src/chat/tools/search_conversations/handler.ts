@@ -56,11 +56,12 @@ export async function handler(
   );
   const conversations = [];
   for (const space of data.spaces ?? []) {
-    // The name filter and the membership check commute, so the name goes first: it costs no read.
-    if (!matchesSpaceName(space.displayName, spaceNameQuery)) continue;
+    // Membership is matched before the name filter, so a group chat whose membership cannot be
+    // read fails the call whatever its name; the name never decides which memberships are read.
     if (groupChats && !(space.name && (await holdsEveryPeer(chat, space.name, search.peers)))) {
       continue;
     }
+    if (!matchesSpaceName(space.displayName, spaceNameQuery)) continue;
     conversations.push(projectConversation(space));
   }
   // Google's token is returned as is, so a page the filters emptied still continues.

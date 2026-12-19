@@ -325,7 +325,7 @@ it('does not count invited members, apps, or people whose email is hidden', asyn
   expect(schema.output.parse(result)).toEqual({ conversations: [], nextPageToken: 'g2' });
 });
 
-it('applies the name query to group chats and reads no membership for a name that fails it', async () => {
+it('matches group chat membership first, then applies the name query', async () => {
   const { chat, calls } = stub({
     spaces: [
       {
@@ -339,13 +339,19 @@ it('applies the name query to group chats and reads no membership for a name tha
     ],
     members: {
       'spaces/G1': [{ memberships: [human(sam), human(kim)] }],
+      // Both participants are here; only the name keeps these two out.
+      'spaces/G2': [{ memberships: [human(sam), human(kim)] }],
+      'spaces/G3': [{ memberships: [human(sam), human(kim)] }],
       'spaces/G4': [{ memberships: [human(sam)] }],
     },
   });
   const result = await handler(chat, { participants: [sam, kim], spaceNameQuery: 'launch' });
+  // Membership is read for every listed group chat, including the names the query rejects.
   expect(calls).toEqual([
     ['spaces.list', { filter: GROUPS, pageSize: 20 }],
     ['spaces.members.list', { parent: 'spaces/G1', pageSize: 1000, filter: HUMANS }],
+    ['spaces.members.list', { parent: 'spaces/G2', pageSize: 1000, filter: HUMANS }],
+    ['spaces.members.list', { parent: 'spaces/G3', pageSize: 1000, filter: HUMANS }],
     ['spaces.members.list', { parent: 'spaces/G4', pageSize: 1000, filter: HUMANS }],
   ]);
   expect(schema.output.parse(result).conversations).toEqual([
@@ -355,6 +361,23 @@ it('applies the name query to group chats and reads no membership for a name tha
       conversationType: 'GROUP_CHAT',
       lastActiveTimestamp: '2026-12-01T10:00:00Z',
     },
+  ]);
+});
+
+it('propagates a membership read failure on a group chat whose name fails the query', async () => {
+  const { chat, calls } = stub({
+    spaces: [{ spaces: [group('G1', 'Lunch'), group('G2', 'Launch crew')] }],
+    members: {
+      'spaces/G1': [status(403, 'permission denied')],
+      'spaces/G2': [{ memberships: [human(sam), human(kim)] }],
+    },
+  });
+  await expect(
+    handler(chat, { participants: [sam, kim], spaceNameQuery: 'launch' }),
+  ).rejects.toThrow('permission denied');
+  expect(calls).toEqual([
+    ['spaces.list', { filter: GROUPS, pageSize: 20 }],
+    ['spaces.members.list', { parent: 'spaces/G1', pageSize: 1000, filter: HUMANS }],
   ]);
 });
 
