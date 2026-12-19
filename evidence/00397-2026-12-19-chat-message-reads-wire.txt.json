@@ -1,0 +1,36 @@
+{
+  "scope_tags": [
+    "code",
+    "chat",
+    "wire",
+    "contract",
+    "negative-control"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/ChatAttachmentMetadata.ts",
+    "src/chat/entities/ChatMessage.ts",
+    "src/chat/entities/SearchParameters.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/lib/search.ts",
+    "src/chat/operation.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/list_messages/handler.test.ts",
+    "src/chat/tools/list_messages/handler.ts",
+    "src/chat/tools/list_messages/index.ts",
+    "src/chat/tools/list_messages/schema.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/tools/search_messages/handler.test.ts",
+    "src/chat/tools/search_messages/handler.ts",
+    "src/chat/tools/search_messages/index.ts",
+    "src/chat/tools/search_messages/schema.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "3732c1ea670bdb3324845f9fb116e9b8c1ecdf32",
+  "capture_method": "node wire-probe.mjs <repo-root> against dist/ (MCP client over an in-memory transport to createServer(service) with a recording stub Google client), then node contract-check.mjs against the two public Google MCP reference pages; both scripts are printed in full inside the artifact",
+  "content_hash": "sha256:d9e950a8d1ef78a829feb0897e9901fdc13b7d1cd626f5b038110f8632d26acc"
+}

@@ -1,0 +1,37 @@
+{
+  "scope_tags": [
+    "code",
+    "chat",
+    "gate",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/ChatAttachmentMetadata.ts",
+    "src/chat/entities/ChatMessage.ts",
+    "src/chat/entities/SearchParameters.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/lib/search.ts",
+    "src/chat/operation.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/list_messages/handler.test.ts",
+    "src/chat/tools/list_messages/handler.ts",
+    "src/chat/tools/list_messages/index.ts",
+    "src/chat/tools/list_messages/schema.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/tools/search_messages/handler.test.ts",
+    "src/chat/tools/search_messages/handler.ts",
+    "src/chat/tools/search_messages/index.ts",
+    "src/chat/tools/search_messages/schema.ts",
+    "package.json",
+    "bunfig.toml"
+  ],
+  "capture_commit": "3732c1ea670bdb3324845f9fb116e9b8c1ecdf32",
+  "capture_method": "bun install --frozen-lockfile && bun run check, on Bun 1.4.4; full output with the per-file coverage table",
+  "content_hash": "sha256:893a7ff12ddc71a9f80f724c3220b4a8032a800378c51d8e97ec1324916a9aa6"
+}

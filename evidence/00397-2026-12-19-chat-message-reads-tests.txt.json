@@ -1,0 +1,35 @@
+{
+  "scope_tags": [
+    "code",
+    "chat",
+    "tests",
+    "capabilities",
+    "negative-control"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/ChatAttachmentMetadata.ts",
+    "src/chat/entities/ChatMessage.ts",
+    "src/chat/entities/SearchParameters.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/lib/search.ts",
+    "src/chat/operation.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/list_messages/handler.test.ts",
+    "src/chat/tools/list_messages/handler.ts",
+    "src/chat/tools/list_messages/index.ts",
+    "src/chat/tools/list_messages/schema.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/tools/search_messages/handler.test.ts",
+    "src/chat/tools/search_messages/handler.ts",
+    "src/chat/tools/search_messages/index.ts",
+    "src/chat/tools/search_messages/schema.ts"
+  ],
+  "capture_commit": "3732c1ea670bdb3324845f9fb116e9b8c1ecdf32",
+  "capture_method": "bun test src/chat (plus the JUnit reporter for test names); bun run capabilities && git diff --exit-code; twelve single-line source mutations, each followed by bun test src/chat in a throwaway checkout of the same commit",
+  "content_hash": "sha256:3446ea09271083ed60a90dc28195acca833da6631f23edfc62bd052aa57ecbbf"
+}

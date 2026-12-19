@@ -1,0 +1,117 @@
+# Steps of the 'check' job in .github/workflows/ci.yml, in order, run locally
+# head: 3732c1ea670bdb3324845f9fb116e9b8c1ecdf32
+# bun: 1.4.5 (the version the workflow pins); node: v22.22.1; Linux
+# date: 2026-12-19T03:34:52Z
+
+=== $ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+=== exit 0
+
+=== $ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1676 files in 154ms. No fixes applied.
+Found 2 infos.
+=== exit 0
+
+=== $ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+=== exit 0
+
+=== $ bun run typecheck
+$ tsc --noEmit
+=== exit 0
+
+=== $ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 1794 pass
+ 0 fail
+ 24741 expect() calls
+Ran 1794 tests across 389 files. [3.81s]
+=== exit 0
+
+=== $ bun run check:knip
+$ knip
+=== exit 0
+
+=== coverage/lcov.info totals
+all files (1233): lines 27199/27199  functions 982/982
+=== src/chat rows
+src/chat/entities/ChatAttachmentMetadata.ts  lines 8/8  functions 0/0
+src/chat/entities/ChatMessage.ts  lines 60/60  functions 0/0
+src/chat/entities/SearchParameters.ts  lines 23/23  functions 0/0
+src/chat/entities/User.ts  lines 7/7  functions 0/0
+src/chat/instructions.ts  lines 6/6  functions 0/0
+src/chat/lib/message.ts  lines 56/56  functions 5/5
+src/chat/lib/search.ts  lines 30/30  functions 7/7
+src/chat/methods/registry.ts  lines 1/1  functions 0/0
+src/chat/operation.ts  lines 4/4  functions 1/1
+src/chat/service.ts  lines 16/16  functions 1/1
+src/chat/tools/list_messages/handler.ts  lines 29/29  functions 2/2
+src/chat/tools/list_messages/index.ts  lines 15/15  functions 0/0
+src/chat/tools/list_messages/schema.ts  lines 13/13  functions 0/0
+src/chat/tools/registry.ts  lines 3/3  functions 0/0
+src/chat/tools/search_messages/handler.ts  lines 23/23  functions 1/1
+src/chat/tools/search_messages/index.ts  lines 17/17  functions 0/0
+src/chat/tools/search_messages/schema.ts  lines 11/11  functions 0/0
+
+=== $ git status --short --untracked-files=no (tracked tree after the run; no output means clean)

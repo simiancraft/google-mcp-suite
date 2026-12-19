@@ -1,0 +1,38 @@
+{
+  "scope_tags": [
+    "code",
+    "chat",
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/ChatAttachmentMetadata.ts",
+    "src/chat/entities/ChatMessage.ts",
+    "src/chat/entities/SearchParameters.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/lib/search.ts",
+    "src/chat/operation.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/list_messages/handler.test.ts",
+    "src/chat/tools/list_messages/handler.ts",
+    "src/chat/tools/list_messages/index.ts",
+    "src/chat/tools/list_messages/schema.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/tools/search_messages/handler.test.ts",
+    "src/chat/tools/search_messages/handler.ts",
+    "src/chat/tools/search_messages/index.ts",
+    "src/chat/tools/search_messages/schema.ts",
+    ".github/workflows/ci.yml",
+    "bunfig.toml",
+    "package.json"
+  ],
+  "capture_commit": "3732c1ea670bdb3324845f9fb116e9b8c1ecdf32",
+  "capture_method": "The steps of the check job in .github/workflows/ci.yml, in order, on Bun 1.4.5: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip; then totals read from coverage/lcov.info",
+  "content_hash": "sha256:5abb1f4cda2bfd13e14696e4ccd5e48fd1f52ed89e2a1bf481b4d93c8160ded8"
+}

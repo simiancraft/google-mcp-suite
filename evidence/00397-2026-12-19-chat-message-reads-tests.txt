@@ -1,0 +1,179 @@
+# Focused Chat tests, capabilities regeneration, and mutation probes at 3732c1ea670bdb3324845f9fb116e9b8c1ecdf32
+
+# head: 3732c1ea670bdb3324845f9fb116e9b8c1ecdf32; bun 1.4.4; 2026-12-19T03:33:51Z
+=== $ bun test src/chat
+bun test v1.4.4 (38afee6c8)
+
+ 24 pass
+ 0 fail
+ 62 expect() calls
+Ran 24 tests across 4 files. [106.00ms]
+=== exit 0
+
+=== test names ($ bun test src/chat --reporter=junit)
+src/chat/service.test.ts :: registers Chat with shared OAuth
+src/chat/service.test.ts :: builds the Chat client from the bound account’s stored credentials
+src/chat/operations.test.ts :: exposes the full surface (pinned counts)
+src/chat/operations.test.ts :: every operation has a description, a schema, and a handler
+src/chat/operations.test.ts :: declares strict inputs on the wire (additionalProperties: false, recursively)
+src/chat/operations.test.ts :: instructions cite the _meta key, carry the content advisory, and name only real operations
+src/chat/operations.test.ts :: cites the matching reference page on every operation
+src/chat/operations.test.ts :: annotates every operation with the four MCP hints, explicitly
+src/chat/operations.test.ts :: marks exactly the read-only operations
+src/chat/operations.test.ts :: marks exactly the non-idempotent operations
+src/chat/operations.test.ts :: marks exactly the destructive operations
+src/chat/operations.test.ts :: marks exactly the open-world operations
+src/chat/operations.test.ts :: CAPABILITIES.md is the current render of these registries
+src/chat/tools/list_messages/handler.test.ts :: lists one conversation newest first with the hosted default size
+src/chat/tools/list_messages/handler.test.ts :: combines strict bounds with a thread and preserves pagination after removing private messages
+src/chat/tools/list_messages/handler.test.ts :: rejects foreign or malformed thread names before listing
+src/chat/tools/list_messages/handler.test.ts :: projects messages including forwarded files and reactions
+src/chat/tools/list_messages/handler.test.ts :: keeps only available fields and excludes forward-only metadata from replies
+src/chat/tools/list_messages/handler.test.ts :: propagates a Google rejection without retrying in the handler
+src/chat/tools/search_messages/handler.test.ts :: requires strict criteria and supplies a filter for recent messages
+src/chat/tools/search_messages/handler.test.ts :: quotes literals, groups alternatives, and removes only exact start ties
+src/chat/tools/search_messages/handler.test.ts :: keeps resource names and tokens through empty pages without inverting false flags
+src/chat/tools/search_messages/handler.test.ts :: rejects overlong filters before searching
+src/chat/tools/search_messages/handler.test.ts :: propagates a Google rejection without retrying in the handler
+
+################ capabilities regeneration
+# head: 3732c1ea670bdb3324845f9fb116e9b8c1ecdf32; bun 1.4.4; 2026-12-19T03:33:51Z
+=== $ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (54 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+=== exit 0
+=== $ git diff --exit-code
+=== exit 0
+=== $ git status --short --untracked-files=no (no output means clean)
+
+################ mutation probes
+# Mutation probes at 3732c1ea670bdb3324845f9fb116e9b8c1ecdf32 in a throwaway checkout; bun 1.4.4; 2026-12-19T03:34:19Z
+# Each probe applies one source mutation, runs 'bun test src/chat', then reverts. A discriminating suite fails every probe.
+
+=== probe: list start bound inclusive instead of strict
+file: src/chat/tools/list_messages/handler.ts
+--- mutation (git diff):
+-  if (startTime) filters.push(`create_time > ${JSON.stringify(startTime)}`);
++  if (startTime) filters.push(`create_time >= ${JSON.stringify(startTime)}`);
+(fail) combines strict bounds with a thread and preserves pagination after removing private messages [0.28ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: list keeps private messages
+file: src/chat/tools/list_messages/handler.ts
+--- mutation (git diff):
+-    messages: (data.messages ?? []).filter((m) => !m.privateMessageViewer).map(projectMessage),
++    messages: (data.messages ?? []).map(projectMessage),
+(fail) combines strict bounds with a thread and preserves pagination after removing private messages [0.63ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: list page size cap removed
+file: src/chat/tools/list_messages/handler.ts
+--- mutation (git diff):
+-      pageSize: Math.min(pageSize ?? 20, 50),
++      pageSize: pageSize ?? 20,
+(fail) combines strict bounds with a thread and preserves pagination after removing private messages [0.26ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: list accepts a thread from another conversation
+file: src/chat/tools/list_messages/handler.ts
+--- mutation (git diff):
+-      !threadId.startsWith(`${conversationId}/threads/`)
++      false
+(fail) rejects foreign or malformed thread names before listing [0.16ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: search keeps exact start-time ties
+file: src/chat/tools/search_messages/handler.ts
+--- mutation (git diff):
+-    if (startTime && message.createTime && sameInstant(startTime, message.createTime)) continue;
++    
+(fail) quotes literals, groups alternatives, and removes only exact start ties [0.33ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: search sends NAMED_SPACE unmapped
+file: src/chat/lib/search.ts
+--- mutation (git diff):
+-        (type) => `space.space_type = "${type === 'NAMED_SPACE' ? 'SPACE' : type}"`,
++        (type) => `space.space_type = "${type}"`,
+(fail) quotes literals, groups alternatives, and removes only exact start ties [0.35ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: search emits is_unread() for an explicit false
+file: src/chat/lib/search.ts
+--- mutation (git diff):
+-    p.isUnread && 'is_unread()',
++    p.isUnread !== undefined && 'is_unread()',
+(fail) keeps resource names and tokens through empty pages without inverting false flags [0.22ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: search filter length limit off by one
+file: src/chat/lib/search.ts
+--- mutation (git diff):
+-  if (Array.from(filter).length > 1000)
++  if (Array.from(filter).length > 1001)
+(fail) rejects overlong filters before searching [0.18ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: bot email leaks through projection
+file: src/chat/lib/message.ts
+--- mutation (git diff):
+-    email: user.type === 'HUMAN' ? (user.email ?? undefined) : undefined,
++    email: user.email ?? undefined,
+(fail) keeps only available fields and excludes forward-only metadata from replies [0.36ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: reply quote carries forward-only attachments
+file: src/chat/lib/message.ts
+--- mutation (git diff):
+-    attachments: forward ? snapshot?.attachments?.map(attachment) : undefined,
++    attachments: snapshot?.attachments?.map(attachment),
+(fail) keeps only available fields and excludes forward-only metadata from replies [0.34ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: idempotent hint flipped on list_messages
+file: src/chat/tools/list_messages/index.ts
+--- mutation (git diff):
+-    idempotentHint: true,
++    idempotentHint: false,
+(fail) chat operations > marks exactly the non-idempotent operations [0.19ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
+
+=== probe: open-world hint flipped on search_messages
+file: src/chat/tools/search_messages/index.ts
+--- mutation (git diff):
+-    openWorldHint: false,
++    openWorldHint: true,
+(fail) chat operations > marks exactly the open-world operations [0.16ms]
+ 23 pass
+ 1 fail
+=== bun test src/chat exit 1
