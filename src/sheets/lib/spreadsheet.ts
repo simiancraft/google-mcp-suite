@@ -8,6 +8,7 @@ import { SpreadsheetProperties } from '../entities/SpreadsheetProperties.js';
 import { projectEmbeddedObjectPosition } from './charts.js';
 import { projectBasicFilter, projectFilterView } from './filtering.js';
 import { projectColorStyle } from './formats.js';
+import { GRID_DATA_FIELDS, projectGridData } from './grid.js';
 import { projectBandedRange, projectDimensionGroup } from './layout.js';
 import { projectGridRange, projectProtectedRange } from './rules.js';
 import { projectSlicer } from './slicers.js';
@@ -164,16 +165,52 @@ function projectPost(post: sheets_v4.Schema$Post) {
 }
 
 /**
+ * The sheet-level collections `projectSpreadsheet` reads, each selected
+ * whole: exactly what an unmasked read returns for them, so the collection
+ * projectors stay the single owner of which nested fields are read.
+ */
+const SHEET_FIELDS =
+  'properties,basicFilter,filterViews,protectedRanges,conditionalFormats,bandedRanges,rowGroups,columnGroups,slicers,drawings,embeddedImages,merges';
+
+/**
+ * Build the `fields` mask for a spreadsheet read, the request-side twin of
+ * `projectSpreadsheet` and gated by the same two opt-ins. The metadata is
+ * always selected, collection by collection; comments and their sheet
+ * anchors join only when comments are requested; and the grid joins only
+ * when grid data is requested, as the bounded cell allowlist
+ * (`GRID_DATA_FIELDS`). A `fields` selection overrides the REST
+ * `includeGridData` flag, so this mask, not the flag, decides whether cells
+ * are returned.
+ */
+export function spreadsheetFields(includeComments = false, includeGridData = false): string {
+  const sheet = [
+    SHEET_FIELDS,
+    ...(includeComments ? ['commentAnchors'] : []),
+    ...(includeGridData ? [`data(${GRID_DATA_FIELDS})`] : []),
+  ].join(',');
+  return [
+    'spreadsheetId',
+    'spreadsheetUrl',
+    'properties',
+    'namedRanges',
+    `sheets(${sheet})`,
+    ...(includeComments ? ['comments'] : []),
+  ].join(',');
+}
+
+/**
  * Project a REST spreadsheet onto the Spreadsheet shape: each `Sheet`
  * flattens to its properties plus its sheet-level collections (filters,
  * protected ranges, conditional format rules, banded ranges, ordered dimension
  * groups, slicers, drawings, embedded images, and merged ranges).
- * Grid data is never carried, and nulls clean
+ * Comments and grid data are carried only when requested (grid data as
+ * bounded cell blocks, one per returned range, in order), and nulls clean
  * to undefined.
  */
 export function projectSpreadsheet(
   data: sheets_v4.Schema$Spreadsheet,
   includeComments = false,
+  includeGridData = false,
 ): SpreadsheetReadout {
   return {
     ...(includeComments && {
@@ -209,6 +246,9 @@ export function projectSpreadsheet(
                       anchorId: anchor.anchorId ?? undefined,
                       range: anchor.range ? projectGridRange(anchor.range) : undefined,
                     })),
+                  }),
+                  ...(includeGridData && {
+                    data: (sheet.data ?? []).map(projectGridData),
                   }),
                   basicFilter: sheet.basicFilter
                     ? projectBasicFilter(sheet.basicFilter)
