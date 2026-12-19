@@ -1,3 +1,15 @@
+## [1.105.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.105.0...v1.105.1) (2026-12-19)
+
+### Bug Fixes
+
+* **calendar:** accept the unspecified notification level on delete and respond ([7a89da7](https://github.com/simiancraft/google-mcp-suite/commit/7a89da7f1979040e10a6e7b9e46a6de51922ae6b))
+* **calendar:** limit list_calendars output to the four GA fields ([100f55f](https://github.com/simiancraft/google-mcp-suite/commit/100f55ff7650833bfb46d275076fc30108dfd38e))
+
+### Documentation
+
+* **calendar:** record the GA comparison for the remaining four tools ([881ee0e](https://github.com/simiancraft/google-mcp-suite/commit/881ee0ed14220b5354fff83889fd820323bb963a))
+* **calendar:** rewrap the Event projection paragraph in COVERAGE ([faa8dd2](https://github.com/simiancraft/google-mcp-suite/commit/faa8dd2add5677f2caaf6d4304a3769ed32b9df0))
+
 ## [1.105.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.104.0...v1.105.0) (2026-12-19)
 
 ### Features
