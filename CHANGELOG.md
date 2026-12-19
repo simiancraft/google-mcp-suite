@@ -1,3 +1,31 @@
+## [1.116.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.115.0...v1.116.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume ACL rule reads with syncToken ([8799586](https://github.com/simiancraft/google-mcp-suite/commit/879958607243429acea297a354d23190d0c23d78))
+
+## [1.115.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.114.0...v1.115.0) (2026-12-19)
+
+### Features
+
+* **chat:** add mark_as_read ([10726e6](https://github.com/simiancraft/google-mcp-suite/commit/10726e6d39abe014f21676217fb13d46503842d7))
+* **chat:** add mark_as_unread ([37fe1b3](https://github.com/simiancraft/google-mcp-suite/commit/37fe1b3880fdde8c8088594e36097188a6fd70de))
+
+### Bug Fixes
+
+* **chat:** refuse mark_as_unread timestamps outside the Timestamp range ([ddedfc5](https://github.com/simiancraft/google-mcp-suite/commit/ddedfc5553738eb05244e5ed20911f48bb8bc624))
+
+### Documentation
+
+* **chat:** point the read-state schemas at their index.ts source ([478a74e](https://github.com/simiancraft/google-mcp-suite/commit/478a74e00bf2557d8f6f2a1e54224a2f120d354f))
+* **chat:** record the read-state partial mappings in COVERAGE.md ([c464567](https://github.com/simiancraft/google-mcp-suite/commit/c464567fcd0444e18667124e5bcd2dab3cf8d3b4))
+
+## [1.114.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.1...v1.114.0) (2026-12-19)
+
+### Features
+
+* **sheets:** read ranges and grid data through get_spreadsheet ([3949d41](https://github.com/simiancraft/google-mcp-suite/commit/3949d41784b7a43cbb54cd292f94d969b1d30c34))
+
 ## [1.113.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.113.0...v1.113.1) (2026-12-19)
 
 ### Documentation

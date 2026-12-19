@@ -162,7 +162,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event`, `watch_events` ⚠️🌐 |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries` (including incremental sync), `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
-| acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
+| acl | `list_acl_rules` (including incremental sync), `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
 | settings | `list_settings` (including incremental sync), `get_setting` |
@@ -300,9 +300,12 @@ include `eventLabelId` when assigned.
 
 Every `acl` method is implemented except `acl.watch`, which belongs to the
 watch-channels issue below: `list_acl_rules`, `get_acl_rule`, `add_acl_rule`,
-`update_acl_rule`, `patch_acl_rule`, and `delete_acl_rule`. The `syncToken` and
-`nextSyncToken` fields on `acl.list` are deferred to issue #21. Each sharing
+`update_acl_rule`, `patch_acl_rule`, and `delete_acl_rule`. Each sharing
 rule pairs an `AclRole` with an `AclScope`.
+
+`list_acl_rules` resumes with the final page's `nextSyncToken`, passed back as
+`syncToken`. A request with `syncToken` returns only the rules changed since,
+includes revoked rules with the role `none`, and rejects `showDeleted: false`.
 
 Four details are worth knowing before calling them, each checked against the
 live API rather than inferred from the reference:
@@ -386,4 +389,3 @@ Tracked as issues, not missing by accident:
 
 - **Remaining watch channels** (calendarList.watch, acl.watch,
   settings.watch): issue #20. `watch_events` and `stop_channel` ship.
-- **ACL sync** (`acl.list`), issue #21.

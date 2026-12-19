@@ -212,6 +212,28 @@ Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
 `COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
 holds threads with their head posts, replies, IDs, and authors. Each sheet's
 `commentAnchors` links threads by `anchorId` to a zero-based grid range.
+Only `get_spreadsheet` accepts `ranges`; it and
+`get_spreadsheet_by_data_filter` both accept `includeGridData`, and these
+opt-ins are independent of `commentsViewMode`. `ranges` (A1 notation) is
+forwarded as given and limits the read to the portions of the spreadsheet that
+intersect it, so sheets outside every range are not returned.
+`get_spreadsheet_by_data_filter` takes `dataFilters` instead (A1 ranges, grid
+ranges, or developer-metadata lookups) and returns the portions of the
+spreadsheet that intersect ranges matched by any filter. With
+`includeGridData: true`, each sheet carries `data`: on `get_spreadsheet`, one
+block per requested range, in request order, or one block for the whole sheet
+when no range is requested; on `get_spreadsheet_by_data_filter`, the matched
+cells as blocks. A block is located by `startRow` and `startColumn` and holds
+`rowData[].values[]`, a bounded `CellData` readout per cell (entered and
+effective values, formatted value, note, hyperlink, data validation rule with
+its dropdown chip fields, entered and effective formats bounded to the
+`CellFormat` subset, and rich text runs); an empty cell is an empty object and a
+blank row keeps its entry, so positions always hold. Both reads always
+send a `fields` mask built from this projection's allowlist. A `fields`
+selection overrides the REST `includeGridData` flag (a query parameter on
+`spreadsheets.get`, a request-body field on `spreadsheets.getByDataFilter`),
+so the mask selects the cell paths only when grid data is requested, and
+omitted or `false` never returns cells.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
@@ -225,18 +247,10 @@ backing detail is omitted. Connected Sheets sort and filter carrier details
 remain outside the write surface. Plain `spreadsheets.get` returns these
 filters, banded ranges, dimension groups, slicers, drawings, and embedded images
 directly on each Sheet resource;
-no grid-data flag is required. Grid data
-(per-cell values, formatting, validation, notes) is carried only by
-`get_spreadsheet_by_data_filter`, and only when `includeGridData` is `true`:
-each returned sheet's `data` holds the matched cells as blocks located by
-`startRow` and `startColumn`, every cell a bounded `CellData` readout
-(`userEnteredValue`, `effectiveValue`, `formattedValue`, `note`, `hyperlink`,
-`dataValidation` with the dropdown chip fields, `userEnteredFormat`,
-`effectiveFormat`, and `textFormatRuns`). The operation always sends a
-`fields` mask built from that allowlist, and the mask, not the request
-body's `includeGridData` flag, decides whether cells return, because a
-field mask overrides the flag. Themes and the default
-cell format are not carried; cell values flow through the values operations
+no grid-data flag is required. Themes and the default
+cell format are not carried, and grid data (per-cell values, formatting,
+validation, notes) only on the `includeGridData` opt-in of `get_spreadsheet`
+or `get_spreadsheet_by_data_filter` above; cell values flow through the values operations
 as plain `CellValue` (`string | number | boolean | null`) 2D arrays, and
 `update_cells` writes structured cell content. The API
 omits `values` entirely for an empty range, and rows may be ragged; the
@@ -264,7 +278,8 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   per-cell `dataValidation` travels
   through `set_data_validation` instead; and the read-only fields
   (effective value and format, formatted value, hyperlink) are grid data,
-  read with `get_spreadsheet_by_data_filter`.
+  read through `get_spreadsheet` or `get_spreadsheet_by_data_filter` with
+  `includeGridData`.
 - **Data-source condition variants**: `BooleanCondition` now carries
   `FILTER_EXPRESSION` for filter criteria, but still omits
   `TEXT_NOT_EQ` and `DATE_NOT_EQ`, which apply only to filters on data
@@ -282,19 +297,15 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   `dimensionIndex` and `sortOrder`; deprecated raw colors and modern
   foreground/background color-style sorting are deferred rather than adding
   another mutually exclusive sort mode in this section.
-- **`commentsViewMode` and `excludeTablesInBandedRanges` on
-  `spreadsheets.getByDataFilter`**: `get_spreadsheet_by_data_filter` carries
+- **`commentsViewMode` on `spreadsheets.getByDataFilter`** and the
+  `excludeTablesInBandedRanges` parameter of both `spreadsheets.get` and
+  `spreadsheets.getByDataFilter`: `get_spreadsheet_by_data_filter` carries
   `dataFilters` and `includeGridData` only. Comment threads and anchors are
-  read with `get_spreadsheet`; `excludeTablesInBandedRanges` is not carried
-  on either read.
-
-## Deferred
-
-Tracked as issues, not missing by accident:
-
-- **Grid data on `spreadsheets.get`** (the `ranges` and `includeGridData`
-  parameters of `get_spreadsheet`): issue #28. The bounded `CellData`
-  projection already ships through `get_spreadsheet_by_data_filter`.
+  read with `get_spreadsheet`; the tables parameter is not carried on either
+  read (tables are not part of this surface).
+- **Grid data beyond the bounded cell readout**: a grid read carries no row or
+  column metadata, pivot tables, chip runs, data-source fields, borders,
+  padding, rotation, text direction, hyperlink display type, or color alpha.
 
 ## Planned Sheets MCP integration (#76)
 
