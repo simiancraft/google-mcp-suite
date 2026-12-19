@@ -1,0 +1,51 @@
+import type { chat_v1 } from '@googleapis/chat';
+import type { z } from 'zod';
+import { narrow } from '../../lib/utils/narrow.js';
+import { Membership } from '../entities/Membership.js';
+import { projectUser } from './message.js';
+
+export function projectMembership(
+  membership: chat_v1.Schema$Membership,
+): z.infer<typeof Membership> {
+  return {
+    member: membership.member ? projectUser(membership.member) : undefined,
+    state: narrow(membership.state, Membership.shape.state.unwrap().options),
+    // REST spells concrete roles ROLE_MEMBER, ROLE_MANAGER, and ROLE_ASSISTANT_MANAGER.
+    role: narrow(membership.role?.replace(/^ROLE_/, ''), Membership.shape.role.unwrap().options),
+    groupId: membership.groupMember?.name ?? undefined,
+  };
+}
+
+/** The conversation's resource name, refused unless it is exactly spaces/{space}. */
+export function spaceName(conversationId: string): string {
+  if (!/^spaces\/[\w-]+$/.test(conversationId)) {
+    throw new Error('conversationId must be a conversation resource name, spaces/{space}.');
+  }
+  return conversationId;
+}
+
+const PHASES = ['people', 'apps'] as const;
+
+/**
+ * Where a list_memberships page resumes. The hosted tool returns people (and
+ * Google Groups) first and Chat apps on the final pages, so the local token
+ * carries the phase beside Google's own cursor for that phase's listing.
+ */
+type MembershipCursor = { phase: (typeof PHASES)[number]; cursor: string | undefined };
+
+export function readMembershipPageToken(pageToken: string | undefined): MembershipCursor {
+  if (!pageToken) return { phase: 'people', cursor: undefined };
+  const split = pageToken.indexOf(':');
+  const phase = narrow(pageToken.slice(0, Math.max(split, 0)), PHASES);
+  if (!phase) throw new Error('pageToken must come from the previous list_memberships page.');
+  return { phase, cursor: pageToken.slice(split + 1) || undefined };
+}
+
+/** The token for the page after this one, or undefined after the last app page. */
+export function nextMembershipPageToken(
+  phase: MembershipCursor['phase'],
+  googleToken: string | null | undefined,
+): string | undefined {
+  if (googleToken) return `${phase}:${googleToken}`;
+  return phase === 'people' ? 'apps:' : undefined;
+}

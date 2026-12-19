@@ -5,7 +5,11 @@ import { service } from './service.js';
 
 it('registers Chat with shared OAuth', () => {
   expect(service.name).toBe('chat');
-  expect(Object.keys(service.operations).sort()).toEqual(['list_messages', 'search_messages']);
+  expect(Object.keys(service.operations).sort()).toEqual([
+    'list_memberships',
+    'list_messages',
+    'search_messages',
+  ]);
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);
 });
