@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "script"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "hand-written wrapper that runs the run steps of the check job in .github/workflows/ci.yml verbatim and prints each exit code",
+  "content_hash": "sha256:16cfbed0e10fe3c94a103cf184dabd80a715c128a7db18c58624323e227aa814"
+}

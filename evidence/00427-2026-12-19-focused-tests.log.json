@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet/handler.ts",
+    "src/sheets/methods/get_spreadsheet/schema.ts",
+    "src/sheets/methods/get_spreadsheet/index.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/grid.ts"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts; bun test of the handler and mask tests with test names; the handler record from coverage/lcov.info; bun run capabilities followed by git status",
+  "content_hash": "sha256:1743c764eca79b8f28a6e41c8604df980b3e114e4044db5ac9638a8fabf1d3fb"
+}

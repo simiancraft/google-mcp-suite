@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet/handler.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "negative-controls.sh run in a disposable checkout of the base 355f3ca75f167d892afc50751b42abb9ea16d201, since removed",
+  "content_hash": "sha256:a58c4e6709af1d1c66a6ca4b556a057a1250cf6472b8347a6d42e411977bb1bc"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet/handler.ts",
+    "src/sheets/methods/get_spreadsheet/schema.ts",
+    "src/sheets/methods/get_spreadsheet/index.ts",
+    "src/sheets/lib/spreadsheet.ts",
+    "src/sheets/lib/grid.ts"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "node sheets-live.mjs <head checkout> <base checkout>; stdout of the third run, the first whose expectations were all correct; comment authors and email addresses redacted by the driver before printing",
+  "content_hash": "sha256:b1cc09498f331a2acafb086e70efaa9aa3d3c564f589384efadb4d2434fac1c6"
+}

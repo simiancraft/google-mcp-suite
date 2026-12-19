@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "ci-check-job-steps.sh run from the repository root; bun 1.4.4 locally where the workflow pins 1.4.5",
+  "content_hash": "sha256:8f137acfb93bbab81863de9ac6f40c0a20b1d922df6ed53a94b397c419036811"
+}

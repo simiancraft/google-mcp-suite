@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/methods/get_spreadsheet/handler.ts",
+    "src/sheets/methods/get_spreadsheet/handler.test.ts"
+  ],
+  "capture_commit": "d1b58bbb33b7834e9d74cd64c55632a6cb30bfae",
+  "capture_method": "hand-written script: runs the head handler tests against the base handler, then against nine single-line mutations of the head handler, in a disposable checkout",
+  "content_hash": "sha256:7e12b41065306be73f43702d71d9925d7154ab2ae7d05a55550c65fcf3e83a26"
+}

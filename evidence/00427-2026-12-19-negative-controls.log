@@ -1,0 +1,112 @@
+base: 355f3ca75f167d892afc50751b42abb9ea16d201   head: d1b58bbb33b7834e9d74cd64c55632a6cb30bfae   bun: 1.4.4   date: 2026-12-19T14:39:25Z
+
+===== control 1: the head's handler.test.ts against the base's handler and schema =====
+(fail) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.65ms]
+(fail) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.14ms]
+(fail) get_spreadsheet > returns empty collections when comments are requested but absent [1.05ms]
+(fail) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.20ms]
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.43ms]
+(fail) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.09ms]
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.06ms]
+(fail) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.04ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.06ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.05ms]
+(fail) get_spreadsheet > validates the optional inputs [0.12ms]
+(fail) get_spreadsheet > survives a bare spreadsheet [0.08ms]
+ 0 pass
+ 12 fail
+
+===== baseline: the head's whole tree, unmutated =====
+ 12 pass
+ 0 fail
+
+===== mutation: send no fields mask =====
+ 1 file changed, 1 deletion(-)
+(fail) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.84ms]
+(fail) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.15ms]
+(fail) get_spreadsheet > returns empty collections when comments are requested but absent [1.21ms]
+(fail) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.20ms]
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.37ms]
+(fail) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.14ms]
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.09ms]
+(fail) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.07ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.11ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.09ms]
+(fail) get_spreadsheet > survives a bare spreadsheet [0.07ms]
+ 1 pass
+ 11 fail
+
+===== mutation: mask never selects the grid =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.44ms]
+(fail) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.12ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.14ms]
+ 9 pass
+ 3 fail
+
+===== mutation: mask always selects the grid =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.68ms]
+(fail) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.14ms]
+(fail) get_spreadsheet > returns empty collections when comments are requested but absent [1.11ms]
+(fail) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.20ms]
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.14ms]
+(fail) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.13ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.14ms]
+(fail) get_spreadsheet > survives a bare spreadsheet [0.09ms]
+ 4 pass
+ 8 fail
+
+===== mutation: mask ignores the comments opt-in =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > returns empty collections when comments are requested but absent [0.37ms]
+(fail) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.20ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.16ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.11ms]
+ 8 pass
+ 4 fail
+
+===== mutation: do not forward ranges =====
+ 1 file changed, 1 deletion(-)
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.40ms]
+(fail) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.13ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.15ms]
+ 9 pass
+ 3 fail
+
+===== mutation: do not forward includeGridData =====
+ 1 file changed, 1 deletion(-)
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.40ms]
+(fail) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.15ms]
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.10ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.13ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.11ms]
+ 7 pass
+ 5 fail
+
+===== mutation: project cells whether or not they were requested =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.82ms]
+(fail) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [3.30ms]
+(fail) get_spreadsheet > returns empty collections when comments are requested but absent [0.42ms]
+(fail) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.25ms]
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.27ms]
+(fail) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.18ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.24ms]
+ 5 pass
+ 7 fail
+
+===== mutation: never project cells =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.38ms]
+(fail) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.18ms]
+(fail) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.18ms]
+ 9 pass
+ 3 fail
+
+===== mutation: treat any defined includeGridData as on =====
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+(fail) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.23ms]
+(fail) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.12ms]
+ 10 pass
+ 2 fail
