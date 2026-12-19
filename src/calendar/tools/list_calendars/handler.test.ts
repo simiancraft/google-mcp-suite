@@ -67,6 +67,15 @@ describe('list_calendars', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('declares only the four documented fields on each calendar', () => {
+    expect(Object.keys(schema.output.shape.calendars.element.shape)).toEqual([
+      'id',
+      'summary',
+      'description',
+      'timeZone',
+    ]);
+  });
+
   it('cleans null fields to undefined and an absent id to the empty string', async () => {
     const captured: Captured = {};
     const result = await handler(
