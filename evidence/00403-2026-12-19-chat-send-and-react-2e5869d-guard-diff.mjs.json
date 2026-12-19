@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/chat/lib/send.ts",
+    "src/chat/tools/send_message/handler.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "hand-written; gives every input of an enumerated corpus to assertMentions from two built checkouts",
+  "content_hash": "sha256:e13ef7c75a5495e4935d031f1fcef3578fef8be9a4d00b079d61197d65bca494"
+}

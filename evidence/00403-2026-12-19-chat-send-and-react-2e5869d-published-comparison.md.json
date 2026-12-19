@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/entities/",
+    "src/chat/lib/send.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "bun run build && bun compare-published.mjs <repo-root>, with the script stored as evidence/00403-2026-12-19-chat-send-and-react-b7f14cb-compare-published.mjs (unchanged); reads two public documentation pages",
+  "content_hash": "sha256:0c256e9e9bba4b6bb9d1aa2cfa4301d524114b400075bac3a3cbde143c490730"
+}

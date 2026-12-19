@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "hand-written; focused tests, capability regeneration, lcov line counts, and 50 runs of the timed tests",
+  "content_hash": "sha256:6d8b73e13a87f33c6b3e5328c373a14b4a677452711bd31bc52dbc8d7c67c0f3"
+}

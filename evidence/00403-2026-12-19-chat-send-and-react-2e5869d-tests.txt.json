@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "bash focused.sh <out.txt> in a clean checkout of the capture commit",
+  "content_hash": "sha256:334083122471014e1cd916b334980f2f6abf1a6b5cd77b7f457324736da634f6"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "python3 mutants.py <checkout-root> against a throwaway checkout of the capture commit",
+  "content_hash": "sha256:59a81e11e31cec35caa8d179768c22d24fb9d5428b484d06af48cf9c4338167a"
+}

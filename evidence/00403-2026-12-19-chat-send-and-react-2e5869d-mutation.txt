@@ -1,0 +1,134 @@
+# Mutation pass: bun test src/chat against one mutation at a time
+head: 2e5869d1a3a4f40ab57cf6e0550e54de0accaca3
+mutants: 54
+baseline (no mutation): exit code 0, 0.1 s
+
+KILLED    send_message declared idempotent (src/chat/tools/send_message/index.ts; suite took 0.1 s)
+            (fail) chat operations > marks exactly the non-idempotent operations
+            (fail) never replays a send after a credential refresh, and replays a reaction once
+KILLED    send_message declared closed-world (src/chat/tools/send_message/index.ts; suite took 0.1 s)
+            (fail) chat operations > marks exactly the open-world operations
+KILLED    send_message declared destructive (src/chat/tools/send_message/index.ts; suite took 0.1 s)
+            (fail) chat operations > marks exactly the destructive operations
+            (fail) chat operations > CAPABILITIES.md is the current render of these registries
+KILLED    add_reaction declared non-idempotent (src/chat/tools/add_reaction/index.ts; suite took 0.1 s)
+            (fail) chat operations > marks exactly the non-idempotent operations
+            (fail) never replays a send after a credential refresh, and replays a reaction once
+KILLED    add_reaction declared closed-world (src/chat/tools/add_reaction/index.ts; suite took 0.1 s)
+            (fail) chat operations > marks exactly the open-world operations
+KILLED    reply falls back to a new thread (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) replies in the named thread or fails, never falling back to a new thread
+KILLED    thread need not belong to the conversation (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) rejects a foreign or malformed thread before sending
+KILLED    thread name shape unchecked (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) rejects a foreign or malformed thread before sending
+KILLED    conversation id shape loosened (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) rejects a malformed destination before sending
+KILLED    cards no longer refused (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) refuses cards before sending and treats an empty list as none
+KILLED    mention guard skipped (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) refuses a mention of all users in every spelling before sending
+            (fail) refuses a flood of unclosed chat-user tags promptly, before sending
+            (fail) allows ten mentions and refuses an eleventh before sending
+KILLED    Markdown syntax dropped (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) sends Markdown text to the conversation as a new thread and projects the created message
+            (fail) replies in the named thread or fails, never falling back to a new thread
+            (fail) refuses cards before sending and treats an empty list as none
+            ... and 6 more failing tests
+KILLED    thread dropped from the body (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) replies in the named thread or fails, never falling back to a new thread
+KILLED    citations dropped from the body (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) maps inline citations and footer sources onto message elements, field by field
+            (fail) sends only the citation list that was given and no elements for empty lists
+KILLED    requestId added to the call (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) sends Markdown text to the conversation as a new thread and projects the created message
+            (fail) replies in the named thread or fails, never falling back to a new thread
+            (fail) refuses cards before sending and treats an empty list as none
+            ... and 6 more failing tests
+KILLED    created message not projected (src/chat/tools/send_message/handler.ts; suite took 0.1 s)
+            (fail) sends Markdown text to the conversation as a new thread and projects the created message
+            (fail) replies in the named thread or fails, never falling back to a new thread
+KILLED    mention cap raised to 11 (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses a flood of unclosed chat-user tags promptly, before sending
+            (fail) allows ten mentions and refuses an eleventh before sending
+KILLED    legacy all-users mention allowed (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses a mention of all users in every spelling before sending
+KILLED    chat-user all-users mention allowed (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses a mention of all users in every spelling before sending
+KILLED    literal @all allowed (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses a mention of all users in every spelling before sending
+KILLED    all-users match made case-sensitive (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses a mention of all users in every spelling before sending
+KILLED    chat-user users/all matched as a prefix again (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    chat-user boundary loses word characters (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    chat-user boundary loses the dot (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+SURVIVED  chat-user boundary loses the at sign (src/chat/lib/send.ts; suite took 0.1 s)
+SURVIVED  chat-user boundary loses the plus (src/chat/lib/send.ts; suite took 0.1 s)
+KILLED    chat-user boundary loses the hyphen (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    @all matched after any character (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    @all leading boundary loses word characters (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+SURVIVED  @all leading boundary loses the at sign (src/chat/lib/send.ts; suite took 0.1 s)
+KILLED    @all matched as a prefix of a longer name (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    @all trailing boundary loses word characters (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    @all trailing boundary loses the hyphen (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends a longer name that only begins with all
+KILLED    legacy mentions not counted (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) allows ten mentions and refuses an eleventh before sending
+KILLED    users token may contain '<' again (the pattern before 27abe72) (src/chat/lib/send.ts; suite took 16.4 s)
+            (fail) reads a flood of unclosed users tokens promptly, as text with no mention
+KILLED    all-users check runs before the count again (the order before 27abe72) (src/chat/lib/send.ts; suite took 27.6 s)
+            (fail) refuses a flood of unclosed chat-user tags promptly, before sending
+KILLED    mention cap never enforced (src/chat/lib/send.ts; suite took 26.7 s)
+            (fail) refuses a flood of unclosed chat-user tags promptly, before sending
+            (fail) allows ten mentions and refuses an eleventh before sending
+KILLED    mention cap off by one (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) allows ten mentions and refuses an eleventh before sending
+KILLED    mentions never counted (src/chat/lib/send.ts; suite took 31.0 s)
+            (fail) refuses a flood of unclosed chat-user tags promptly, before sending
+            (fail) allows ten mentions and refuses an eleventh before sending
+SURVIVED  cap checked only after every mention is counted (no early stop; same outcomes, linear cost) (src/chat/lib/send.ts; suite took 0.1 s)
+KILLED    citation cap raised to 21 (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses duplicate citation ids and the published citation and source limits before sending
+KILLED    source cap raised to 51 (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses duplicate citation ids and the published citation and source limits before sending
+KILLED    duplicate citation ids allowed (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) refuses duplicate citation ids and the published citation and source limits before sending
+KILLED    footer sources not counted toward the cap (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends only the citation list that was given and no elements for empty lists
+            (fail) refuses duplicate citation ids and the published citation and source limits before sending
+KILLED    source url sent under the wrong key (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) maps inline citations and footer sources onto message elements, field by field
+            (fail) sends only the citation list that was given and no elements for empty lists
+KILLED    snippet text dropped (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) maps inline citations and footer sources onto message elements, field by field
+KILLED    image preview dropped (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) maps inline citations and footer sources onto message elements, field by field
+KILLED    footer text dropped (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) maps inline citations and footer sources onto message elements, field by field
+KILLED    empty citation list sent as an empty array (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends only the citation list that was given and no elements for empty lists
+KILLED    empty elements object sent (src/chat/lib/send.ts; suite took 0.1 s)
+            (fail) sends Markdown text to the conversation as a new thread and projects the created message
+            (fail) replies in the named thread or fails, never falling back to a new thread
+            (fail) refuses cards before sending and treats an empty list as none
+            ... and 5 more failing tests
+KILLED    message id shape loosened (src/chat/tools/add_reaction/handler.ts; suite took 0.1 s)
+            (fail) rejects anything but one message resource name before reacting
+KILLED    emoji sent as a custom emoji (src/chat/tools/add_reaction/handler.ts; suite took 0.1 s)
+            (fail) never replays a send after a credential refresh, and replays a reaction once
+            (fail) adds the Unicode emoji to the named message and discards the reaction
+KILLED    reaction attached to the space, not the message (src/chat/tools/add_reaction/handler.ts; suite took 0.1 s)
+            (fail) never replays a send after a credential refresh, and replays a reaction once
+            (fail) adds the Unicode emoji to the named message and discards the reaction
+KILLED    reaction returned instead of discarded (src/chat/tools/add_reaction/handler.ts; suite took 0.1 s)
+            (fail) adds the Unicode emoji to the named message and discards the reaction
+
+mutants: 54; killed: 50; survived or not applied: 4

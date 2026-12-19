@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/chat/lib/send.ts",
+    "src/chat/tools/send_message/handler.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "node guard-diff.mjs <checkout of b7f14cb> <checkout of the capture commit>, both built with bun run build",
+  "content_hash": "sha256:aabd3c23f4c5011fe572cff6e788dae05550f6546e4a34f9a58d019ff8e14da1"
+}

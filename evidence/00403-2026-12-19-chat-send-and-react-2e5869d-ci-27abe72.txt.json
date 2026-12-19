@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "27abe72549a0dd584f84aacf31cb8efbf27dd23f",
+  "capture_method": "bash ci-steps.sh <out.log> in a clean checkout of the capture commit",
+  "content_hash": "sha256:60a845c1e85563cf0c47e0820b0575751a34b2bc0ae871fe92f3124253657333"
+}

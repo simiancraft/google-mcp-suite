@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "performance"
+  ],
+  "covered_paths": [
+    "src/chat/lib/send.ts",
+    "src/chat/tools/send_message/handler.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "bun run build && bun guard-cost.mjs <repo-root>",
+  "content_hash": "sha256:dbbb838280152e57cf165671c0e73faee99c40a644c93d6b809e4a4b9bcbc605"
+}

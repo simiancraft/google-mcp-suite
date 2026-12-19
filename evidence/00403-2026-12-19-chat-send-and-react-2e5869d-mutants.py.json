@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts"
+  ],
+  "capture_commit": "2e5869d1a3a4f40ab57cf6e0550e54de0accaca3",
+  "capture_method": "hand-written; the b7f14cb list with the mention-count pattern updated and six mutations of the reordered guard added",
+  "content_hash": "sha256:e458c24fc3fb9c50cfbacd9bacdf99e25d9f7a377fc92f8a676de6f5487bd166"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "performance"
+  ],
+  "covered_paths": [
+    "src/chat/lib/send.ts",
+    "src/chat/tools/send_message/handler.ts"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "bun run build && node guard-cost.mjs <repo-root>, in a checkout of the capture commit (the state before 27abe72)",
+  "content_hash": "sha256:0aa679fb46c658f16248e629e642ea4abdf122720c9b6b12b0560fd21e2ed512"
+}

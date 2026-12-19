@@ -1,0 +1,54 @@
+# Differential check of assertMentions (dist/chat/lib/send.js): old build against new build
+old: b7f14cb79053fc5716bf834e02e90540941cbf37
+new: 2e5869d1a3a4f40ab57cf6e0550e54de0accaca3
+runtime: bun 1.4.4
+date (UTC): 2026-12-19T08:55:09.356Z
+corpus: 439,342 distinct inputs: every sequence of 1 to 5 of the 13 tokens below, plus every sequence of 1 to 3 tokens with each of 10 runs of mentions before it and after it
+tokens: ["<chat-user ","<chat-user","<chat-user data-user=\"users/1\">","<users/","<users/1>","<users/all>","users/all","@all","<",">"," ","a","\""]
+runs of mentions:
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"
+  "<chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\">"
+  "<chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\">"
+  "<users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b>"
+  "<users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/a<b> <users/1>"
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\">"
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\"> <chat-user data-user=\"users/1\">"
+  "<users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user>"
+  "<users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user>"
+
+## Outcome at the old build -> outcome at the new build
+| Old build | New build | Inputs |
+|---|---|---:|
+| sent | sent | 191,726 |
+| sent | refused: all users | 0 |
+| sent | refused: over 10 mentions | 5,102 |
+| refused: all users | sent | 0 |
+| refused: all users | refused: all users | 208,913 |
+| refused: all users | refused: over 10 mentions | 12,290 |
+| refused: over 10 mentions | sent | 6,088 |
+| refused: over 10 mentions | refused: all users | 0 |
+| refused: over 10 mentions | refused: over 10 mentions | 15,223 |
+
+inputs whose outcome changed: 23,480
+  explained by precedence only (no "<" inside a users token): 8,746
+  explained by a users token with "<" before its ">": 14,734
+  explained by neither: 0
+inputs refused for all users at the old build and sent at the new build: 0
+
+## Shortest examples of each changed outcome
+### refused: over 10 mentions -> sent (6,088)
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/<>"
+  "<users/<> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/<users/>"
+  "<users/<users/> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"
+### sent -> refused: over 10 mentions (5,102)
+  "<users/\"> <users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user>"
+  "<users/a> <users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user>"
+  "<users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user> <users/\">"
+  "<users/x<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user<chat-user> <users/a>"
+### refused: all users -> refused: over 10 mentions (12,290)
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/all>"
+  "<users/all> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"
+  "<users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/@all>"
+  "<users/@all> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1> <users/1>"

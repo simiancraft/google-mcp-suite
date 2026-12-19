@@ -1,0 +1,28 @@
+# Cost of assertMentions (dist/chat/lib/send.js) on adversarial text
+head: b7f14cb79053fc5716bf834e02e90540941cbf37
+runtime: bun 1.4.4
+date (UTC): 2026-12-19T08:55:27.640Z
+one cold call per cell, each in its own process; wall-clock milliseconds; a cell is killed after 120 s
+
+| Text of the given length | Outcome at 1,000,000 | 125,000 chars | 250,000 chars | 500,000 chars | 1,000,000 chars |
+|---|---|---:|---:|---:|---:|
+| "<chat-user " repeated, never closed | refused: messageText allows at most 10 mentions | 524 ms | 2,101 ms | 7,763 ms | 29,874 ms |
+| "<CHAT-USER\t" repeated, never closed | refused: messageText allows at most 10 mentions | 533 ms | 2,012 ms | 7,129 ms | 26,611 ms |
+| "<users/" repeated, never closed | passes the guard | 297 ms | 1,264 ms | 4,347 ms | 16,464 ms |
+| "<users/x" repeated, never closed | passes the guard | 225 ms | 908 ms | 3,554 ms | 13,950 ms |
+| "<users/al" repeated, never closed | passes the guard | 194 ms | 710 ms | 3,025 ms | 12,173 ms |
+| "<users/all" repeated, never closed | passes the guard | 170 ms | 674 ms | 2,896 ms | 11,272 ms |
+| "<" repeated | passes the guard | 0.1 ms | 0.1 ms | 0.1 ms | 0.1 ms |
+| "@al" repeated | passes the guard | 0.3 ms | 0.5 ms | 0.9 ms | 1.8 ms |
+| "@all-" repeated | passes the guard | 0.3 ms | 0.4 ms | 0.8 ms | 1.5 ms |
+| "a@all" repeated | passes the guard | 0.3 ms | 0.4 ms | 0.8 ms | 1.4 ms |
+| one "<chat-user " then "a" repeated | passes the guard | 0.2 ms | 0.3 ms | 0.5 ms | 0.8 ms |
+| ten "<chat-user " then "users/al" repeated | passes the guard | 0.9 ms | 1.7 ms | 3.7 ms | 8.2 ms |
+| ten "<chat-user " then "users/all." repeated | passes the guard | 1.0 ms | 1.8 ms | 4.0 ms | 8.8 ms |
+| ten "<chat-user " then "users/all" repeated (each followed by a word character) | passes the guard | 1.0 ms | 1.8 ms | 3.6 ms | 7.1 ms |
+| ten "<chat-user " then "<users/" repeated | passes the guard | 279 ms | 1,097 ms | 3,966 ms | 16,019 ms |
+| ten "<chat-user " then "<users/x<" repeated | passes the guard | 189 ms | 781 ms | 3,111 ms | 12,291 ms |
+| eleven closed chat-user mentions then "<chat-user " repeated | refused: messageText allows at most 10 mentions | 608 ms | 1,979 ms | 6,741 ms | 27,490 ms |
+| one "<users/" then "a" repeated, never closed | passes the guard | 0.1 ms | 0.2 ms | 0.2 ms | 0.4 ms |
+
+slowest cell: 29,874 ms
