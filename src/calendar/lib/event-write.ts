@@ -40,3 +40,16 @@ export function buildEventWriteFields({
         : { useDefault: useDefaultReminders },
   });
 }
+
+/**
+ * The write fields for `events.patch`. A patch merges `reminders` into the
+ * stored object, so `useDefault` sent alone leaves the event's overrides in
+ * place: Google refuses that with `useDefault: true` and keeps the overrides
+ * with `useDefault: false`. An empty `overrides` clears them.
+ */
+export function patchEventWriteFields(args: EventWriteFields) {
+  const fields = buildEventWriteFields(args);
+  return fields.reminders
+    ? { ...fields, reminders: { overrides: [], ...fields.reminders } }
+    : fields;
+}
