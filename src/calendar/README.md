@@ -25,6 +25,11 @@ Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
 may have only an ID and status. If the token expires (HTTP 410), start a new
 full read. For a timestamp filter, use `updatedMin` without `syncToken`.
 
+`list_calendar_entries` resumes the same way. With `syncToken` it returns only
+the entries changed since the checkpoint, always including hidden and removed
+ones (`deleted: true`). Omit `minAccessRole` and `showOwnOrganizationOnly`,
+and leave `showDeleted` and `showHidden` unset or true.
+
 `watch_events` asks Google to POST to a public HTTPS `address` whenever events
 on a calendar change. You operate that receiver; this server opens and stops
 channels and never receives or relays a notification. Choose a new `channelId`
