@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "*.md"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-hand-count-sweep-267469b.txt",
+  "content_hash": "sha256:97974957cc21038954fe3d94f85c554e65c5becdf31ebf2781614afde60d70e2"
+}

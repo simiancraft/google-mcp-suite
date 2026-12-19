@@ -1,0 +1,27 @@
+{
+  "scope_tags": [
+    "merge",
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/suite/counts.test.ts",
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-merge-drill-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:542d4506e7c3e90c8940f12986a70ba9dffb94027df6d535a68f689fb9391859"
+}

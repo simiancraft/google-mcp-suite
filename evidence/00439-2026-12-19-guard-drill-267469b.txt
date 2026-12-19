@@ -1,0 +1,158 @@
+# Guard drills
+# head: 267469b327b2babddfcec27cd5fc69c5e580d663
+# bun: 1.4.5
+# date: 2026-12-19T21:17:08Z
+# tree at start: 0 changed files
+# baseline: bun test src/suite/counts.test.ts:  44 pass; 0 fail;
+
+## 1. A stale marked count (43 typed as 42 for drive.methods in README.md and src/drive/COVERAGE.md)
+  lines changed by hand: 3 in README.md src/drive/COVERAGE.md 
+  bun test src/suite/counts.test.ts:  42 pass; 2 fail;
+      marked operation counts > README.md matches the registries
+      marked operation counts > src/drive/COVERAGE.md matches the registries
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (2 of 12 documents changed)
+  files still differing from the head afterwards: 0
+
+## 2. A marker that opens a line (src/docs/README.md reflowed so the marker follows a line break)
+  lines changed by hand: 2 in src/docs/README.md 
+  bun test src/suite/counts.test.ts:  31 pass; 13 fail;
+      marked operation counts > src/docs/README.md matches the registries
+      marked operation counts > src/docs/README.md opens no line with a marker
+      service README operation counts > docs capabilities match the registry count
+      counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 1; error: 1 count marker(s) are malformed or do not directly follow a number
+  files still differing from the head afterwards: 1
+
+## 3. A key the counts do not hold (drive.tools typed as drive.tool in src/drive/README.md)
+  lines changed by hand: 1 in src/drive/README.md 
+  bun test src/suite/counts.test.ts:  33 pass; 11 fail;
+      marked operation counts > src/drive/README.md matches the registries
+      counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 1; error: Unknown count key "drive.tool"
+  files still differing from the head afterwards: 1
+
+## 4. A space between the number and its marker (README.md)
+  lines changed by hand: 1 in README.md 
+  bun test src/suite/counts.test.ts:  32 pass; 12 fail;
+      marked operation counts > README.md matches the registries
+      front-door operation counts > README totals match the registries
+      counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 1; error: 1 count marker(s) are malformed or do not directly follow a number
+  files still differing from the head afterwards: 1
+
+## 5. A wrong key whose count happens to be equal today, on a count the visible-text assertions read
+##    (README.md: the linked Sheets total in the 'currently ships' sentence marked sheets.methods, as it was before e3dfaee; both keys are 82)
+  lines changed by hand: 1 in README.md 
+  bun test src/suite/counts.test.ts:  43 pass; 1 fail;
+      counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+## 6. The whole sentence put back as it read before e3dfaee (README.md line 72)
+  lines changed by hand: 1 in README.md 
+  bun test src/suite/counts.test.ts:  43 pass; 1 fail;
+      counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+## 7. A marker deleted from a count the visible-text assertions read, the number left right
+##    (README.md: the Drive link in the 'REST plus MCP' bullet, [56<!-- count:drive.operations -->] typed as [56])
+  lines changed by hand: 1 in README.md 
+  bun test src/suite/counts.test.ts:  42 pass; 2 fail;
+      counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+# Limits: what nothing catches
+
+## 8. A marker deleted from a count the assertions do not read, and that number typed stale
+##    (README.md: '(13 plus 43<!-- count:drive.methods -->)' typed as '(13 plus 42)')
+  lines changed by hand: 1 in README.md 
+  bun test src/suite/counts.test.ts:  44 pass; 0 fail;
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+## 9. A wrong key whose count happens to be equal today, on a count the assertions do not read
+##    (src/sheets/COVERAGE.md line 9: '82<!-- count:sheets.methods --> REST methods' marked sheets.operations)
+  lines changed by hand: 1 in src/sheets/COVERAGE.md 
+  bun test src/suite/counts.test.ts:  44 pass; 0 fail;
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+## 10. A registry count written as a word again (src/sheets/COVERAGE.md line 9: '0<!-- count:sheets.tools --> of the GA tools' typed as 'zero GA tools')
+  lines changed by hand: 1 in src/sheets/COVERAGE.md 
+  bun test src/suite/counts.test.ts:  44 pass; 0 fail;
+  bun run src/suite/write-counts.ts: exit 0; Wrote operation counts (0 of 12 documents changed)
+  files still differing from the head afterwards: 1
+
+# The sentences that restated a registry count by hand before this branch, after a new operation and bun run capabilities
+
+ a new Sheets tool (sheets.tools 0 -> 1, sheets.operations 82 -> 83):
+  bun test src/suite/counts.test.ts after regenerating:  44 pass; 0 fail;
+    README.md:51:Sheets with [83](./src/sheets/CAPABILITIES.md) (1 plus 82)
+    README.md:72:Sheets merges both registries and currently ships [83 operations](.
+    README.md:33:<strong>Sheets</strong> (<a href="./src/sheets/CAPABILITIES.md">83</a>)
+    README.md:243:| **Sheets** | ✅ Implemented | [83 operations]
+    ADOPTING.md:49:Sheets (83)
+    src/sheets/README.md:13:83 operations
+    src/sheets/COVERAGE.md:9:It currently ships 1 of the GA tools and 82 REST methods.
+    src/sheets/COVERAGE.md:317:This server ships 1 of the nine GA tools below.
+  sentences that stated the Sheets tool registry's contents by hand at aae491e, as they read now (first-sheets-tool-sweep covers every Markdown file):
+    README.md:51:REST plus MCP in one surface.** Each service merges a registry of curated MCP tools with a registry of REST methods.
+    README.md:192:  sheets/    # the Sheets server; MCP tool and REST method registries
+    AGENTS.md:26:    ├── sheets/      # the Sheets server; MCP tool and REST method registries
+    AGENTS.md:44:Sheets merges both registries; its capability table leaves out a group whose registry is empty.
+    src/sheets/README.md: The Sheets server merges the `tools/` and `methods/` registries: operations
+    src/sheets/README.md: transcribed from Google's MCP toolset (1) and from the REST reference (82).
+    ADOPTING.md: - **MCP and then some.** Each service merges two registries: tools
+    ADOPTING.md:   transcribed from Google's MCP toolset, and methods transcribed from the REST
+    ADOPTING.md:   reference. How many of each a service ships is
+    ADOPTING.md:   [counted in the README](./README.md#what-it-does).
+
+ a new Calendar tool (calendar.tools 8 -> 9):
+  bun test src/suite/counts.test.ts after regenerating:  44 pass; 0 fail;
+    src/calendar/COVERAGE.md:10:## Tools: the MCP toolset (`tools/`, 9 of 9)
+    src/calendar/COVERAGE.md:12:The registry implements 9 of the nine tools on the MCP reference 
+    README.md:67:This server implements [9 of Google's 9 Calendar tools]
+
+ a new Drive tool (drive.tools 13 -> 14):
+  bun test src/suite/counts.test.ts after regenerating:  44 pass; 0 fail;
+    AGENTS.md:28:drive/       # the Drive server; MCP toolset + REST methods
+    src/drive/COVERAGE.md:11:## Tools: the MCP toolset (`tools/`, 14 of 18)
+    src/drive/COVERAGE.md:5:This server exposes 57 operations across 14 Drive MCP tools and 43 REST methods.
+
+ a new Docs method (docs.methods 57 -> 58):
+  bun test src/suite/counts.test.ts after regenerating:  44 pass; 0 fail;
+    src/docs/COVERAGE.md:28:## Methods: REST reference (`methods/`, 58)
+    src/docs/COVERAGE.md:31:One uses `documents.create` to create a document. Every other method sends
+    src/docs/COVERAGE.md:34:The Discovery `Request` schema (revision 20261217) is a union of 53 request
+
+# scratch checkout restored: 0 changed files at 267469b327b2babddfcec27cd5fc69c5e580d663

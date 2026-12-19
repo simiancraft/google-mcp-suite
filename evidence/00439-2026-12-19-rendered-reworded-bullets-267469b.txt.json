@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-rendered-reworded-bullets-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:a0d3c63e6e5c8b02c4973a2ecf381696f38922a9d6ccc002582d7e45a3e87c06"
+}

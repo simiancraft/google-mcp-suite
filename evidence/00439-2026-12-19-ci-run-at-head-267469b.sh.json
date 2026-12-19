@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "scripts/",
+    "package.json",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".github/workflows/ci.yml",
+    "Dockerfile"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-ci-run-at-head-267469b.txt",
+  "content_hash": "sha256:9ae33c63158c6d4a664f8c93375f838a318b115bbfdec843b2202ac692db0942"
+}

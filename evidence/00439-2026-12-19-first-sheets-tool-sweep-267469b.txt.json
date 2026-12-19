@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "behavior"
+  ],
+  "covered_paths": [
+    "*.md",
+    "src/sheets/tools/registry.ts",
+    "src/suite/dispatch.ts",
+    "src/*/service.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-first-sheets-tool-sweep-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:3d79a49a0412ae361c85905a4e40c465e9585071fd6270e6022ac1fc0cfc3a07"
+}

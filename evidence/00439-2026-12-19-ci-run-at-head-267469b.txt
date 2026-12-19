@@ -1,0 +1,213 @@
+# The pipeline's run at the head
+# head: 267469b327b2babddfcec27cd5fc69c5e580d663
+# run: https://github.com/simiancraft/google-mcp-suite/actions/runs/50540206682
+# fetched: 2026-12-19T21:18:09Z
+
+## The run
+  workflow: CI (.github/workflows/ci.yml); event: pull_request; head_sha: 267469b327b2babddfcec27cd5fc69c5e580d663; status: completed; conclusion: success; attempt: 1; created: 2026-12-19T21:11:04Z
+  head_sha equals the head: yes
+
+## Its jobs and steps
+  job 155946084485: Docker image (build and smoke test): success
+    step 1: Set up job: success
+    step 2: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    step 3: Build the image (amd64): success
+    step 4: Smoke-test the image: success
+    step 5: Container logs: skipped
+    step 10: Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    step 11: Complete job: success
+  job 155946085052: Lint, Typecheck, Build, Test: success
+    step 1: Set up job: success
+    step 2: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    step 3: Setup Bun: success
+    step 4: Install dependencies: success
+    step 5: Biome check: success
+    step 6: Build: success
+    step 7: Check npm packlist and size: success
+    step 8: Typecheck (tsc): success
+    step 9: Test (with coverage): success
+    step 10: Upload coverage to Codecov: success
+    step 11: Dead code (knip): success
+    step 21: Post Setup Bun: success
+    step 22: Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1: success
+    step 23: Complete job: success
+  job 155946251549: Release: skipped
+
+## What the check job checked out
+  [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a63e5ce7d8375a4eea9e18d256e21e6a40857b67:refs/remotes/pull/459/merge
+  [command]/usr/bin/git checkout --progress --force refs/remotes/pull/459/merge
+  HEAD is now at a63e5ce Merge 267469b327b2babddfcec27cd5fc69c5e580d663 into 980c6b707509ba3be72afd2de5c3146a5ea760bb
+  the pull request's merge commit the job tested: a63e5ce7d8375a4eea9e18d256e21e6a40857b67
+    its parents: 980c6b707509ba3be72afd2de5c3146a5ea760bb (the base), 267469b327b2babddfcec27cd5fc69c5e580d663 (the head)
+    its tree: 4c629f07c632bf30322ba5a768ce86ef30d2ff89; the head's tree: 4c629f07c632bf30322ba5a768ce86ef30d2ff89
+    the tested tree is the head's tree: yes
+
+## The commands the check job ran, in order, with the lines that follow each (per-test pass lines left out)
+
+  $ oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+    Cache hit for: bun-bt+R5Jfb45wKToWjz8t3UoJqeBk=
+    Received 49962225 of 49962225 (100.0%), 175.2 MBs/sec
+    Cache Size: ~48 MB (49962225 B)
+    [command]/usr/bin/tar -xf /home/runner/work/_temp/b1616c1c-2ae6-46ca-a65a-989e95f4c48d/cache.tzst -P -C /home/runner/work/google-mcp-suite/google-mcp-suite --use-compress-program unzstd
+    Cache restored successfully
+    [command]/home/runner/.bun/bin/bun --revision
+    1.4.5+a7733435c
+    Using a cached version of Bun: 1.4.5+a7733435c
+
+  $ bun install --frozen-lockfile
+    bun install --frozen-lockfile
+    bun install v1.4.5 (a7733435c)
+    + @biomejs/biome@2.6.11
+    + @semantic-release/changelog@8.0.0
+    + @semantic-release/git@12.0.0
+    + @semantic-release/npm@14.0.0
+    + @types/addressparser@1.0.3
+    + @types/bun@1.4.5
+    + conventional-changelog-conventionalcommits@10.4.1
+    + fast-check@5.0.1
+    + knip@6.56.2
+    + semantic-release@26.0.2
+    + typescript@7.1.2
+    + @googleapis/calendar@20.2.0
+    + @googleapis/chat@51.7.0
+    + @googleapis/docs@14.1.1
+    + @googleapis/drive@28.0.0
+    + @googleapis/gmail@22.2.0
+    + @googleapis/sheets@18.3.0
+    + @googleapis/slides@10.1.1
+    + @googleapis/tasks@19.0.0
+    + @modelcontextprotocol/sdk@1.32.3
+    + addressparser@1.0.1
+    + google-auth-library@11.4.1
+    + mail-mime-builder@1.0.4
+    + open@11.0.4
+    + zod@4.6.7
+    437 packages installed [728.00ms]
+
+  $ bun run lint
+    bun run lint
+    $ biome check
+    src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+      i Template literals are preferred over string concatenation.
+        22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+        23 │   const limit = '📋'.repeat(512);
+      > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+           │                                              ^^^^^^^^^^^
+        25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+        26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+      i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+      i Unsafe fix: Use a template literal.
+        22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+        23 23 │     const limit = '📋'.repeat(512);
+        24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+           24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+        25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+        26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+    src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+      i Template literals are preferred over string concatenation.
+        31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+        32 │   const limit = '📋'.repeat(512);
+      > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+           │                                              ^^^^^^^^^^^
+        34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+        35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+      i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+      i Unsafe fix: Use a template literal.
+        31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+        32 32 │     const limit = '📋'.repeat(512);
+        33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+           33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+        34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+        35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+    Checked 1883 files in 612ms. No fixes applied.
+    Found 2 infos.
+
+  $ bun run build
+    bun run build
+    $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+
+  $ bun run check:pack
+    bun run check:pack
+    $ bun run scripts/check-pack.ts
+
+  $ bun run typecheck
+    bun run typecheck
+    $ tsc --noEmit
+
+  $ bun test --coverage --coverage-reporter=lcov
+    bun test --coverage --coverage-reporter=lcov
+    bun test v1.4.5 (a7733435c)
+    Authorizing: plain
+    → plain
+      done.
+    Done. Confirm with: google-mcp-doctor status
+    Authorizing: plain
+    → plain
+     2595 pass
+     0 fail
+     29341 expect() calls
+    Ran 2595 tests across 446 files. [7.59s]
+
+  $ bun run check:knip
+    bun run check:knip
+    $ knip
+
+## The test groups for the files this branch adds or changes, as the job printed them
+  src/suite/counts.test.ts:
+    (pass) operationCounts > counts tools, methods, and their sum per service, and every operation for the suite
+    (pass) operationCounts > counts every dispatchable service
+    (pass) marked operation counts > README.md matches the registries
+    (pass) marked operation counts > README.md opens no line with a marker
+    (pass) marked operation counts > ADOPTING.md matches the registries
+    (pass) marked operation counts > ADOPTING.md opens no line with a marker
+    (pass) marked operation counts > src/gmail/README.md matches the registries
+    (pass) marked operation counts > src/gmail/README.md opens no line with a marker
+    (pass) marked operation counts > src/gmail/COVERAGE.md matches the registries
+    (pass) marked operation counts > src/gmail/COVERAGE.md opens no line with a marker
+    (pass) marked operation counts > src/calendar/README.md matches the registries
+    (pass) marked operation counts > src/calendar/README.md opens no line with a marker
+    (pass) marked operation counts > src/calendar/COVERAGE.md matches the registries
+    (pass) marked operation counts > src/calendar/COVERAGE.md opens no line with a marker
+    (pass) marked operation counts > src/drive/README.md matches the registries
+    (pass) marked operation counts > src/drive/README.md opens no line with a marker
+    (pass) marked operation counts > src/drive/COVERAGE.md matches the registries
+    (pass) marked operation counts > src/drive/COVERAGE.md opens no line with a marker
+    (pass) marked operation counts > src/docs/README.md matches the registries
+    (pass) marked operation counts > src/docs/README.md opens no line with a marker
+    (pass) marked operation counts > src/docs/COVERAGE.md matches the registries
+    (pass) marked operation counts > src/docs/COVERAGE.md opens no line with a marker
+    (pass) marked operation counts > src/sheets/README.md matches the registries
+    (pass) marked operation counts > src/sheets/README.md opens no line with a marker
+    (pass) marked operation counts > src/sheets/COVERAGE.md matches the registries
+    (pass) marked operation counts > src/sheets/COVERAGE.md opens no line with a marker
+    (pass) front-door operation counts > README totals match the registries
+    (pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+    (pass) front-door operation counts > ADOPTING totals and per-service counts match the registries
+    (pass) service README operation counts > gmail capabilities match the registry count
+    (pass) service README operation counts > calendar capabilities match the registry count
+    (pass) service README operation counts > drive capabilities match the registry count
+    (pass) service README operation counts > docs capabilities match the registry count
+    (pass) service README operation counts > sheets capabilities match the registry count
+    (pass) counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+    (pass) counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  src/lib/capabilities.test.ts:
+    (pass) writeCapabilities > writes CAPABILITIES.md beside the bootstrap module and logs the count
+    (pass) renderCapabilities > renders a Markdown table, marking only destructive operations
+    (pass) renderCapabilities > describes a single-source surface without claiming the other source
+    (pass) renderCounts > rewrites the number before each marker and leaves the rest alone
+    (pass) renderCounts > returns a current document unchanged, and one without markers as is
+    (pass) renderCounts > rejects a key the counts do not hold, including an inherited one
+    (pass) renderCounts > rejects a marker that does not directly follow a number
+    (pass) writeCounts > rewrites only the stale documents under the root and reports them
+
+## Failures anywhere in the job log
+  lines that open with (fail): 0
+  ##[error] lines: 0

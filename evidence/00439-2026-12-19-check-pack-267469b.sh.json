@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "packaging"
+  ],
+  "covered_paths": [
+    "scripts/packlist.ts",
+    "scripts/check-pack.ts",
+    "tsconfig.build.json",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-check-pack-267469b.txt",
+  "content_hash": "sha256:41c16177e3c97a3e71df1a48a47785d53348f113cd1838e7df03709b97335dd2"
+}

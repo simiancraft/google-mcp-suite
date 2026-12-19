@@ -1,0 +1,15 @@
+# Live registry counts typed without a marker, in every tracked file
+# head: 267469b327b2babddfcec27cd5fc69c5e580d663
+# date: 2026-12-19T21:20:41Z
+# live counts: gmail.tools=30 gmail.methods=46 gmail.operations=76 calendar.tools=8 calendar.methods=31 calendar.operations=39 drive.tools=13 drive.methods=43 drive.operations=56 docs.tools=1 docs.methods=57 docs.operations=58 sheets.tools=0 sheets.methods=82 sheets.operations=82 suite.operations=311
+# files searched: 1917 of 1928 tracked (CHANGELOG.md, bun.lock, and the generated CAPABILITIES.md files left out)
+
+## 1. A live count (311|82|76|58|57|56|46|43|39|31|30|13|8|1|0) directly before operation(s), tool(s), or method(s), on a line with no marker
+  src/lib/capabilities.test.ts:38:      expect(errSpy).toHaveBeenCalledWith('Wrote CAPABILITIES.md (1 operations)');
+  (end of list)
+
+## 2. The suite total (311) as a whole number anywhere, markers removed, binary files and SVG path data left out
+  ADOPTING.md:48:  The suite exposes [311 operations](./README.md#services)
+  README.md:17:  The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server per service per account: <strong>311 se
+  README.md:33:  <sub><strong>311 operations</strong> ship today: <strong>Gmail</strong> (<a href="./src/gmail/CAPABILITIES.md">76</a>), <strong>Calendar</strong> (<a href="./src/calendar/CAPABILITIES.md">39</a>), <strong>Sheets</strong> (<a 
+  (end of list)

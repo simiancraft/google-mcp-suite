@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "packaging"
+  ],
+  "covered_paths": [
+    "scripts/packlist.ts",
+    "scripts/check-pack.ts",
+    "tsconfig.build.json",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-check-pack-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:27ed9c8d81cea777a20966cb0f85a941d64aaa919a97551ce59a4361360aead6"
+}

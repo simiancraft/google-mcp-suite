@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-wire-migration-paragraph-267469b.txt",
+  "content_hash": "sha256:1f4bf49091848a9d40670ca0a72fda7c864dc6cefb8ec8fd91a1e48b839cc6e8"
+}

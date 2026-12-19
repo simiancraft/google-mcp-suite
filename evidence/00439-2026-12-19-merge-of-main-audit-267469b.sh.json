@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "merge",
+    "docs"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "package.json",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-merge-of-main-audit-267469b.txt",
+  "content_hash": "sha256:8f8c63c48426bc56396705794f0cc8ad169131d083871ffede631652ececfc8c"
+}

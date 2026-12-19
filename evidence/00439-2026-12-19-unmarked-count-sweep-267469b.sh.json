@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "README.md",
+    "ADOPTING.md",
+    "src/gmail/README.md",
+    "src/gmail/COVERAGE.md",
+    "src/calendar/README.md",
+    "src/calendar/COVERAGE.md",
+    "src/drive/README.md",
+    "src/drive/COVERAGE.md",
+    "src/docs/README.md",
+    "src/docs/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "AGENTS.md",
+    "EXTENDING.md",
+    "ADDING-A-SERVICE.md"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "the script that produced 00439-2026-12-19-unmarked-count-sweep-267469b.txt",
+  "content_hash": "sha256:a0d42a38e66044c4020ee154e0a06a7c466ec43bc0efecb87b2d6b63d7d2a068"
+}

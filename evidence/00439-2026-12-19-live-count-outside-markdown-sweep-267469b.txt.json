@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "every tracked file except CHANGELOG.md, bun.lock, and src/*/CAPABILITIES.md"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-live-count-outside-markdown-sweep-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:3d75bafd0afb65f8d5ffa4482b6c25fca24348e7f6117c2592142ff9e840cd67"
+}

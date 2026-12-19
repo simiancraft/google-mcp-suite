@@ -1,0 +1,118 @@
+# Audit of the merges of main carried by the head
+# head: 267469b327b2babddfcec27cd5fc69c5e580d663
+# branch tip before the merges (BEFORE): f794e930b97c04796e6a07853ca63bf0c8923040
+# main (MAIN): 980c6b707509ba3be72afd2de5c3146a5ea760bb; origin/main now: 980c6b707509ba3be72afd2de5c3146a5ea760bb
+# merge base of BEFORE and MAIN (OLD): 0de7724514a70c3627aeb39ecf4d85e73c277f16
+# bun: 1.4.5; git: 2.53.0
+# date: 2026-12-19T21:16:38Z
+# tree at start: 0 changed files
+
+## A. What sits between BEFORE and the head
+  MAIN is an ancestor of the head: yes
+  BEFORE is an ancestor of the head: yes
+  first-parent commits BEFORE..head: 2; of those, not merges: 0
+  merge 64d6d6141d286922c5a39c417be1bf489bc80dfa
+    parents: f794e930b97c04796e6a07853ca63bf0c8923040 (this branch), 1dfb4500dfed259040b46381bb225771a229d7a3 (main: Merge pull request #460 from simiancraft/fix/drive-long-running-downlo)
+    redone in memory (git merge-tree): exit 1; conflicted files: ADOPTING.md README.md src/drive/COVERAGE.md src/drive/README.md 
+    files where the committed merge differs from both parents: ADOPTING.md README.md package.json src/drive/COVERAGE.md src/drive/README.md 
+  merge 267469b327b2babddfcec27cd5fc69c5e580d663
+    parents: 64d6d6141d286922c5a39c417be1bf489bc80dfa (this branch), 980c6b707509ba3be72afd2de5c3146a5ea760bb (main: chore(release): 2.2.0 [skip ci])
+    redone in memory (git merge-tree): exit 0; conflicted files: none
+    files where the committed merge differs from both parents: package.json 
+
+## B. Outside the files this branch changes, the head is main
+  files this branch changed before the merges (OLD..BEFORE): 21
+  files main changed meanwhile (OLD..MAIN): 36
+  files that differ between MAIN and the head: 21
+  of those, files this branch did not change before the merges: 0 
+  files both sides changed: 5: ADOPTING.md README.md package.json src/drive/COVERAGE.md src/drive/README.md 
+  files only this branch changed, and whether the head holds them byte for byte as BEFORE did:
+    ADDING-A-SERVICE.md            identical
+    AGENTS.md                      identical
+    EXTENDING.md                   identical
+    src/calendar/COVERAGE.md       identical
+    src/calendar/README.md         identical
+    src/docs/COVERAGE.md           identical
+    src/docs/README.md             identical
+    src/gmail/COVERAGE.md          identical
+    src/gmail/README.md            identical
+    src/lib/capabilities.test.ts   identical
+    src/lib/capabilities.ts        identical
+    src/sheets/COVERAGE.md         identical
+    src/sheets/README.md           identical
+    src/suite/counts.test.ts       identical
+    src/suite/counts.ts            identical
+    src/suite/write-counts.ts      identical
+
+## C. The files both sides changed, line by line
+  Lines are compared with count markers removed and every run of digits written as N, so a count that
+  only changed its number, or only gained a marker, compares equal.
+
+### ADOPTING.md
+  lines main added or edited (in MAIN, not in OLD): 0; of those the head holds: 0
+    lines main added or edited that the head does NOT hold: 0
+  lines this branch added or edited (in BEFORE, not in OLD): 4; of those the head holds: 4
+    lines this branch added or edited that the head does NOT hold: 0
+  lines of the head that neither BEFORE nor MAIN holds (written in the merge): 0
+  count markers: BEFORE 6, MAIN 0, head 6
+
+### README.md
+  lines main added or edited (in MAIN, not in OLD): 2; of those the head holds: 2
+    lines main added or edited that the head does NOT hold: 0
+  lines this branch added or edited (in BEFORE, not in OLD): 3; of those the head holds: 3
+    lines this branch added or edited that the head does NOT hold: 0
+  lines of the head that neither BEFORE nor MAIN holds (written in the merge): 0
+  count markers: BEFORE 33, MAIN 0, head 33
+
+### package.json
+  lines main added or edited (in MAIN, not in OLD): 0; of those the head holds: 0
+    lines main added or edited that the head does NOT hold: 0
+  lines this branch added or edited (in BEFORE, not in OLD): 1; of those the head holds: 1
+    lines this branch added or edited that the head does NOT hold: 0
+  lines of the head that neither BEFORE nor MAIN holds (written in the merge): 0
+  count markers: BEFORE 0, MAIN 0, head 0
+
+### src/drive/COVERAGE.md
+  lines main added or edited (in MAIN, not in OLD): 141; of those the head holds: 141
+    lines main added or edited that the head does NOT hold: 0
+  lines this branch added or edited (in BEFORE, not in OLD): 0; of those the head holds: 0
+    lines this branch added or edited that the head does NOT hold: 0
+  lines of the head that neither BEFORE nor MAIN holds (written in the merge): 0
+  count markers: BEFORE 5, MAIN 0, head 5
+
+### src/drive/README.md
+  lines main added or edited (in MAIN, not in OLD): 97; of those the head holds: 97
+    lines main added or edited that the head does NOT hold: 0
+  lines this branch added or edited (in BEFORE, not in OLD): 0; of those the head holds: 0
+    lines this branch added or edited that the head does NOT hold: 0
+  lines of the head that neither BEFORE nor MAIN holds (written in the merge): 0
+  count markers: BEFORE 4, MAIN 0, head 4
+
+## D. The numbers in the merged documents against the registries
+  live counts: gmail.tools=30 gmail.methods=46 gmail.operations=76 calendar.tools=8 calendar.methods=31 calendar.operations=39 drive.tools=13 drive.methods=43 drive.operations=56 docs.tools=1 docs.methods=57 docs.operations=58 sheets.tools=0 sheets.methods=82 sheets.operations=82 suite.operations=311
+  live counts at BEFORE that differ: 1 file changed, 10 insertions(+)
+    registry key added by main: +  update_file_from_path,
+    registry key added by main: +  download_file,
+    registry key added by main: +  get_operation,
+  marked counts in the 12 documents, by key and value (occurrences):
+    calendar.methods=31 (x3)
+    calendar.operations=39 (x5)
+    calendar.tools=8 (x4)
+    docs.methods=57 (x4)
+    docs.operations=58 (x5)
+    docs.tools=1 (x2)
+    drive.methods=43 (x4)
+    drive.operations=56 (x6)
+    drive.tools=13 (x5)
+    gmail.methods=46 (x2)
+    gmail.operations=76 (x5)
+    gmail.tools=30 (x3)
+    sheets.methods=82 (x6)
+    sheets.operations=82 (x6)
+    sheets.tools=0 (x5)
+    suite.operations=311 (x3)
+  markers in the 12 documents: head 68; BEFORE 68
+  bun run capabilities: exit 0; Wrote operation counts (0 of 12 documents changed)
+  tree after the command: 0 changed files
+  bun test src/suite/counts.test.ts:  44 pass; 0 fail;
+  pinned counts in src/drive/operations.test.ts: counts: { tools: 13, methods: 43 } (the hand edit main made with its methods)

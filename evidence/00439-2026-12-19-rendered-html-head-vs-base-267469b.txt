@@ -1,0 +1,170 @@
+# GitHub-rendered HTML of each document the branch touches, head against base
+# head: 267469b327b2babddfcec27cd5fc69c5e580d663
+# base: 980c6b707509ba3be72afd2de5c3146a5ea760bb (origin/main, and the merge base)
+# method: gh api 'repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>' -H 'Accept: application/vnd.github.html'; each SHA replaced with the constant SHA; then cmp
+# columns: document, count markers in the head source, rendered bytes at the head, sha256 (first 16) of head and base HTML, verdict, occurrences of a real marker ('count:<service>.<kind> --') in the head HTML
+# fetched: 2026-12-19T21:16:40Z
+
+README.md                  markers=33 bytes=40328  head=ae61cdd8b9d4798d base=9f6317a728702155 DIFFERS   marker-text=0
+ADOPTING.md                markers=6  bytes=54439  head=7b69b7d6446c9bfb base=fc4f03011b3ae60a DIFFERS   marker-text=0
+src/gmail/README.md        markers=1  bytes=12725  head=99b36674ee3ee055 base=99b36674ee3ee055 identical marker-text=0
+src/gmail/COVERAGE.md      markers=3  bytes=62405  head=90c99f6f278a5406 base=90c99f6f278a5406 identical marker-text=0
+src/calendar/README.md     markers=1  bytes=17544  head=6cef3399c84861a4 base=6cef3399c84861a4 identical marker-text=0
+src/calendar/COVERAGE.md   markers=3  bytes=44642  head=3c64b2d9d3f26cc0 base=1b5e36945c43194b DIFFERS   marker-text=0
+src/drive/README.md        markers=4  bytes=28866  head=869901642ff7890a base=869901642ff7890a identical marker-text=0
+src/drive/COVERAGE.md      markers=5  bytes=64765  head=4a8bcbe7314951e9 base=4a8bcbe7314951e9 identical marker-text=0
+src/docs/README.md         markers=2  bytes=21476  head=e945895f4b980784 base=e945895f4b980784 identical marker-text=0
+src/docs/COVERAGE.md       markers=2  bytes=23488  head=3cbdd0db2e10b650 base=87336bc939a28fd0 DIFFERS   marker-text=0
+src/sheets/README.md       markers=3  bytes=13159  head=1667a040de527821 base=8acfc185fafd27f3 DIFFERS   marker-text=0
+src/sheets/COVERAGE.md     markers=5  bytes=43145  head=0050fca21963808a base=e72f34871380cd7b DIFFERS   marker-text=0
+AGENTS.md                  markers=0  bytes=23254  head=48f27611623d14c7 base=5d35bbe47a3c2321 DIFFERS   marker-text=0
+EXTENDING.md               markers=0  bytes=40292  head=6ef654725a53cdfd base=d3e77a439762e218 DIFFERS   marker-text=0
+ADDING-A-SERVICE.md        markers=0  bytes=25265  head=8851361b9392f6a1 base=f7fdc4abe5a6b6e4 DIFFERS   marker-text=0
+
+6 of 15 identical; differing: README.md ADOPTING.md src/calendar/COVERAGE.md src/docs/COVERAGE.md src/sheets/README.md src/sheets/COVERAGE.md AGENTS.md EXTENDING.md ADDING-A-SERVICE.md
+
+# for each differing document: unified diff of the visible text (one line per block element, tags dropped), base to head
+
+## README.md
+--- base README.md
++++ head README.md
+-REST plus MCP in one surface. Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with 76 operations (30 curated MCP tools plus 46 REST methods), Calendar with 39 (8 plus 31), Drive with 56 (13 plus 43), Sheets with 82 (REST only), and Docs with 58 (1 plus 57). The split is explained in MCP, and then some.
++REST plus MCP in one surface. Each service merges a registry of curated MCP tools with a registry of REST methods. Gmail ships with 76 operations (30 curated MCP tools plus 46 REST methods), Calendar with 39 (8 plus 31), Drive with 56 (13 plus 43), Sheets with 82 (0 plus 82), and Docs with 58 (1 plus 57). The split is explained in MCP, and then some.
+-The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one Operation type, one merged wire surface where everything is an MCP tool). The breadth of the operation list is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool read_doc with 57 REST methods. Sheets merges both registries and currently ships 82 REST methods and zero GA tools. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in EXTENDING.md.
++The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one Operation type, one merged wire surface where everything is an MCP tool). The breadth of the operation list is the evidence that MCP alone is not enough for real work. Docs combines the MCP tool read_doc with 57 REST methods. Sheets merges both registries and currently ships 82 operations: 0 from the GA toolset and 82 from the REST reference. Keeping the two sourced surfaces separate also makes each new operation a bounded, documentation-driven unit of work; the recipe is in EXTENDING.md.
+-sheets/    # the Sheets server; empty MCP tool registry + REST methods
++sheets/    # the Sheets server; MCP tool and REST method registries
+(block elements at base and head: 80, 80)
+
+## ADOPTING.md
+--- base ADOPTING.md
++++ head ADOPTING.md
+-MCP and then some. Gmail, Calendar, Drive, and Docs combine
+-Google MCP tools with REST methods. Sheets uses REST methods throughout.
++MCP and then some. Each service merges two registries: tools
++transcribed from Google's MCP toolset, and methods transcribed from the REST
++reference. How many of each a service ships is
++counted in the README.
+(block elements at base and head: 118, 118)
+
+## src/calendar/COVERAGE.md
+--- base src/calendar/COVERAGE.md
++++ head src/calendar/COVERAGE.md
+-Eight of the nine tools on the MCP reference are implemented (tools/). Each
++The registry implements 8 of the nine tools on the MCP reference (tools/). Each
+(block elements at base and head: 91, 91)
+
+## src/docs/COVERAGE.md
+--- base src/docs/COVERAGE.md
++++ head src/docs/COVERAGE.md
+-One uses documents.create to create a document. The other 53 methods each send
++One uses documents.create to create a document. Every other method sends
+-The 57 methods are those 53 plus the four that never call
+-documents.batchUpdate.
+(block elements at base and head: 56, 56)
+
+## src/sheets/README.md
+--- base src/sheets/README.md
++++ head src/sheets/README.md
+-The Sheets server merges the tools/ and methods/ registries. The tool
+-registry is empty, so every shipped operation comes from the REST reference.
++The Sheets server merges the tools/ and methods/ registries: operations
++transcribed from Google's MCP toolset (0) and from the REST reference (82).
+-tools/          # empty registry for planned GA tools
++tools/          # MCP-sourced ops; registry.ts + one folder per tool
+(block elements at base and head: 14, 14)
+
+## src/sheets/COVERAGE.md
+--- base src/sheets/COVERAGE.md
++++ head src/sheets/COVERAGE.md
+-It currently ships zero GA tools and 82 REST methods.
++It currently ships 0 of the GA tools and 82 REST methods.
+-None of the nine GA tools below ships here yet. The baseline is the 82
++This server ships 0 of the nine GA tools below. The baseline is the 82
+-alongside copy_sheet_to_another_spreadsheet. With this baseline the target
+-is 70 unchanged keys, six renamed methods, and nine tools, or 85 distinct
+-keys. Use mergeOperations(tools, methods) so duplicates still throw.
++alongside copy_sheet_to_another_spreadsheet. The target renames the six
++methods listed above, keeps every other method's name, and adds the nine GA
++tools. Use mergeOperations(tools, methods) so duplicates still throw.
+(block elements at base and head: 78, 78)
+
+## AGENTS.md
+--- base AGENTS.md
++++ head AGENTS.md
+-├── sheets/      # the Sheets server; empty MCP tool registry + REST methods
++├── sheets/      # the Sheets server; MCP tool and REST method registries
+-├── drive/       # the Drive server; MCP toolset (13 tools) + REST methods
+-├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals
++├── drive/       # the Drive server; MCP toolset + REST methods
++├── suite/       # the front-door bin (google-mcp-suite <service>); dispatches to a service, doctor, or host, imports none of their internals (counts.ts, which the bin never loads, reads every registry for `bun run capabilities`)
+-Tools vs methods, both operations. tools/ mirrors Google's MCP toolset reference; methods/ covers the broader REST reference (operations the toolset omits). Identical construction; both use operation(). The server merges them with mergeOperations(tools, methods), which throws on a duplicate wire name. On the MCP wire there is only "tools". Docs combines read_doc with REST methods. Sheets merges both registries. Its tools/ registry is empty, so all shipped operations come from methods/. The split is intentional, not incidental: MCP's toolset alone cannot fully drive a service, so methods/ is how the suite goes past MCP to fully instrument an account, and the two folders mirror Google's own two reference trees (MCP vs REST) to keep provenance obvious and enable documentation-driven updates (a reference page maps onto one schema/handler/index triple). Every operation declares all four MCP ToolAnnotations hints explicitly (read-only, destructive, idempotent, open-world), emitted verbatim in tools/list: tools transcribe their Google MCP page's Tool Annotations section; methods follow the same rubric (reads read-only, creates additive, updates non-destructive, removals destructive, sends destructive + open-world); see EXTENDING.md. All vocabulary is sourced from the docs; entity TSDoc from the guides Concepts page, field docs in .describe() so they reach the wire schema. See EXTENDING.md.
++Tools vs methods, both operations. tools/ mirrors Google's MCP toolset reference; methods/ covers the broader REST reference (operations the toolset omits). Identical construction; both use operation(). The server merges them with mergeOperations(tools, methods), which throws on a duplicate wire name. On the MCP wire there is only "tools". Docs combines read_doc with REST methods. Sheets merges both registries; its capability table leaves out a group whose registry is empty. The split is intentional, not incidental: MCP's toolset alone cannot fully drive a service, so methods/ is how the suite goes past MCP to fully instrument an account, and the two folders mirror Google's own two reference trees (MCP vs REST) to keep provenance obvious and enable documentation-driven updates (a reference page maps onto one schema/handler/index triple). Every operation declares all four MCP ToolAnnotations hints explicitly (read-only, destructive, idempotent, open-world), emitted verbatim in tools/list: tools transcribe their Google MCP page's Tool Annotations section; methods follow the same rubric (reads read-only, creates additive, updates non-destructive, removals destructive, sends destructive + open-world); see EXTENDING.md. All vocabulary is sourced from the docs; entity TSDoc from the guides Concepts page, field docs in .describe() so they reach the wire schema. See EXTENDING.md.
+-bun run capabilities     # regenerate CAPABILITIES.md from the registries
++bun run capabilities     # regenerate CAPABILITIES.md and the marked prose counts from the registries
+(block elements at base and head: 26, 26)
+
+## EXTENDING.md
+--- base EXTENDING.md
++++ head EXTENDING.md
+-bun run capabilities regenerates it.
++bun run capabilities regenerates it. The same command rewrites the
++marked prose counts in the root README, ADOPTING.md, and each service's
++README and COVERAGE: a marked count is the number with its marker directly
++after it, 40<!-- count:<service>.methods --> (keys: <service>.tools,
++<service>.methods, <service>.operations, and suite.operations). The
++number leads because a line that begins with <!-- breaks out of its
++paragraph when rendered. src/suite/counts.test.ts fails while a marked
++count is stale. Never type those digits by hand; the pinned counts in
++operations.test.ts is the one count you edit. Never restate a registry
++count as a word (zero tools) or as arithmetic on another number either;
++nothing regenerates those.
+-mergeOperations(tools, methods) and pins both counts. Its tools/ registry
+-is empty, so capabilities.ts lists only REST methods. See the
+-planned GA mapping.
++mergeOperations(tools, methods) and pins both counts. Its capabilities.ts
++leaves a group out of the table while that group's registry is empty. The
++current split and the planned GA mapping are in
++its COVERAGE.md.
+(block elements at base and head: 70, 70)
+
+## ADDING-A-SERVICE.md
+--- base ADDING-A-SERVICE.md
++++ head ADDING-A-SERVICE.md
+-counts, including zero GA tools. It omits the empty group from the
+-capability table. Docs combines
++counts; its capabilities.ts leaves a group out of the capability table
++while that group's registry is empty. Docs combines
++Operation counts in prose: add the service's registries to
++src/suite/counts.ts, then write each count as a number with its marker
++directly after it (0<!-- count:<svc>.operations -->) and let
++bun run capabilities fill in the digits.
+(block elements at base and head: 60, 61)
+
+# source: lines of each marked document at the head that open with a marker (an HTML block in CommonMark)
+README.md: 0
+ADOPTING.md: 0
+src/gmail/README.md: 0
+src/gmail/COVERAGE.md: 0
+src/calendar/README.md: 0
+src/calendar/COVERAGE.md: 0
+src/drive/README.md: 0
+src/drive/COVERAGE.md: 0
+src/docs/README.md: 0
+src/docs/COVERAGE.md: 0
+src/sheets/README.md: 0
+src/sheets/COVERAGE.md: 0
+
+# source: head documents with every '<!-- count:<key> -->' removed, against the base document
+README.md: 3 base line(s) reworded
+ADOPTING.md: 2 base line(s) reworded
+src/gmail/README.md: byte-identical after stripping
+src/gmail/COVERAGE.md: byte-identical after stripping
+src/calendar/README.md: byte-identical after stripping
+src/calendar/COVERAGE.md: 1 base line(s) reworded
+src/drive/README.md: byte-identical after stripping
+src/drive/COVERAGE.md: byte-identical after stripping
+src/docs/README.md: byte-identical after stripping
+src/docs/COVERAGE.md: 3 base line(s) reworded
+src/sheets/README.md: 3 base line(s) reworded
+src/sheets/COVERAGE.md: 5 base line(s) reworded

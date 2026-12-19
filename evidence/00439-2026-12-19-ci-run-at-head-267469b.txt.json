@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "scripts/",
+    "package.json",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    ".github/workflows/ci.yml",
+    "Dockerfile"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-ci-run-at-head-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:1cc2e6aaf7d4f42ea48b4c3ce20bb8bc367002980d27814bfd1183a95afaea73"
+}

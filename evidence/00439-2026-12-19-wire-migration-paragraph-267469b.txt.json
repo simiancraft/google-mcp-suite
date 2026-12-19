@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs",
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "267469b327b2babddfcec27cd5fc69c5e580d663",
+  "capture_method": "bash 00439-2026-12-19-wire-migration-paragraph-267469b.sh (stored beside this log); Bun 1.4.5; scratch checkout of the head",
+  "content_hash": "sha256:8ffb523340236d8a7c26b3cc41e2a022c763587688a6ac7500d2a8e56d59fbc0"
+}
