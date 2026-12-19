@@ -26,7 +26,7 @@ Unlike a pure-function library, these servers hold real credential, filesystem, 
 - **Scope over-grant.** A service requesting or using broader OAuth scopes than its operations require, widening blast radius if a token leaks.
 - **Account confusion.** A path by which an operation runs against a different account than the one the running instance was configured for (`GOOGLE_MCP_ACCOUNT`), causing cross-account reads or writes.
 - **Path traversal / unsafe file writes.** Download, attachment, or export operations that write outside an intended directory based on attacker-influenced filenames.
-- **Credential paths.** A Gmail operation that reads or writes a local path inside the config directory, the client secret, or a `GOOGLE_MCP_TOKEN` file, or outside `GOOGLE_MCP_FILES_DIR` when it is set ([File paths](./src/auth/README.md#file-paths)).
+- **Credential paths.** A Gmail or Drive operation that reads or writes a local path inside the config directory, the client secret, or a `GOOGLE_MCP_TOKEN` file, or outside `GOOGLE_MCP_FILES_DIR` when it is set ([File paths](./src/auth/README.md#file-paths)).
 - **The host's setup page.** A way past its login code, session, CSRF token, or `Host` and `Origin` checks; a response that shows the client secret, a token, or a login code; or a consent saved for a Google account other than the one a label is pinned to ([Browser setup](./src/host/README.md#browser-setup)).
 - **The container image.** The published image running as root, writing outside `/data` and `/tmp`, carrying a credential in a layer, or failing `gh attestation verify`.
 - **SSRF / request forgery.** Any path where untrusted input controls an outbound request target beyond the intended Google API surface.

@@ -277,7 +277,7 @@ Default layout (all overridable by env, read lazily):
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
-| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's and Drive's file paths may read or write | unset: any path outside the credentials |
 
 ---
 
