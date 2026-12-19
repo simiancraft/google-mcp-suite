@@ -85,50 +85,72 @@ function decodeBody(data?: string | null): string {
 
 type Bodies = { plain?: string; html?: string };
 
-/**
- * A MIME part that is a file: one a reader can still reach as an attachment,
- * by its filename, or by its `attachmentId` when it has an `attachment`
- * disposition. Gmail leaves a text part with that disposition and no filename
- * in place with no `attachmentId` (observed live on 2026-12-19); nothing
- * lists or downloads such a part, so it is not a file here.
- */
-function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
-  if (part.filename) {
-    return true;
-  }
-  const disposition = headerMap(part)['content-disposition'] ?? '';
-  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
+/** Whether the part itself carries an `attachment` Content-Disposition. */
+function hasAttachmentDisposition(part: gmail_v1.Schema$MessagePart): boolean {
+  return /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
 }
 
 /**
- * Collect the text parts that can be a body, in tree order. A file part is
- * never a body, and neither is anything inside one; the same holds for any
- * other part Gmail holds apart from the payload. The body projection and the
- * stored-body read both choose from this one list, so they cannot disagree.
+ * A MIME part that is a file: one a reader can still reach as an attachment,
+ * by its filename, or by its `attachmentId` when it has an `attachment`
+ * disposition.
+ */
+function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
+  return !!part.filename || (!!part.body?.attachmentId && hasAttachmentDisposition(part));
+}
+
+/**
+ * The text parts that can be a body, in tree order, in two ranks. `genuine`
+ * parts are plain body text. `fallback` parts are text that is a file by its
+ * disposition alone, or text inside such a part: Gmail leaves a text part
+ * with an `attachment` disposition and no filename in place with no
+ * `attachmentId` (observed live on 2026-12-19), so nothing lists or downloads
+ * it, and it stays readable as the body only when the message has no genuine
+ * body of that type.
+ */
+type BodyParts = {
+  genuine: gmail_v1.Schema$MessagePart[];
+  fallback: gmail_v1.Schema$MessagePart[];
+};
+
+/**
+ * Collect the body candidates. A file part is never a body, and neither is
+ * anything inside one; the same holds for any other part Gmail holds apart
+ * from the payload. The body projection and the stored-body read both choose
+ * from this one list, in the same order, so they cannot disagree.
  */
 function collectBodyParts(
   part: gmail_v1.Schema$MessagePart | undefined,
-  found: gmail_v1.Schema$MessagePart[],
+  found: BodyParts,
+  disposed = false,
   depth = 0,
 ): void {
   if (!part || depth > MAX_DEPTH || isFilePart(part)) {
     return;
   }
+  const fallback = disposed || hasAttachmentDisposition(part);
   if (part.mimeType === 'text/plain' || part.mimeType === 'text/html') {
-    found.push(part);
+    (fallback ? found.fallback : found.genuine).push(part);
   } else if (part.body?.attachmentId) {
     return;
   }
   for (const child of part.parts ?? []) {
-    collectBodyParts(child, found, depth + 1);
+    collectBodyParts(child, found, fallback, depth + 1);
   }
 }
 
-/** The first text/plain and the first text/html body part with data in place. */
+/** The body candidates in order of precedence: every genuine part, then the fallbacks. */
+function bodyCandidates(
+  payload: gmail_v1.Schema$MessagePart | undefined,
+): gmail_v1.Schema$MessagePart[] {
+  const found: BodyParts = { genuine: [], fallback: [] };
+  collectBodyParts(payload, found);
+  return [...found.genuine, ...found.fallback];
+}
+
+/** The first text/plain and the first text/html body candidate with data in place. */
 function collectBodies(part: gmail_v1.Schema$MessagePart | undefined, acc: Bodies): void {
-  const found: gmail_v1.Schema$MessagePart[] = [];
-  collectBodyParts(part, found);
-  for (const { mimeType, body } of found) {
+  for (const { mimeType, body } of bodyCandidates(part)) {
     if (!body?.data) {
       continue;
     }
@@ -144,16 +166,15 @@ function collectBodies(part: gmail_v1.Schema$MessagePart | undefined, acc: Bodie
  * The stored bodies: Gmail holds a large text body (about 1 MB and up,
  * observed live on 2026-12-19) apart from the payload, so its part carries an
  * `attachmentId` and no `data`. Only a part that would be the body counts: the
- * first text/plain and the first text/html body part, and only when no earlier
- * part of that type has its data in place.
+ * first text/plain and the first text/html body candidate, and only when no
+ * candidate ahead of it of that type has its data in place. A genuine stored
+ * body is therefore read even when fallback text precedes it in the message.
  */
 function storedBodies(
   payload: gmail_v1.Schema$MessagePart | undefined,
 ): gmail_v1.Schema$MessagePart[] {
-  const found: gmail_v1.Schema$MessagePart[] = [];
-  collectBodyParts(payload, found);
   const settled = new Set<unknown>();
-  return found.filter(({ mimeType, body }) => {
+  return bodyCandidates(payload).filter(({ mimeType, body }) => {
     if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
       return false;
     }

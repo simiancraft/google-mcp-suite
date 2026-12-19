@@ -425,20 +425,24 @@ describe('projectMessage body extraction', () => {
 
   // Gmail leaves a text part with an `attachment` disposition and no filename
   // in place, with no attachmentId (observed live on 2026-12-19). Nothing
-  // lists or downloads it, so it is read as a body.
+  // lists or downloads it, so it is the body when the message has no genuine
+  // body of that type.
   const disposedText = (text: string): gmail_v1.Schema$MessagePart => ({
     mimeType: 'text/plain',
     filename: '',
     headers: [{ name: 'Content-Disposition', value: 'attachment' }],
     body: { data: b64(text), size: text.length },
   });
+  const genuineText = (mimeType: string, text: string): gmail_v1.Schema$MessagePart => ({
+    mimeType,
+    filename: '',
+    body: { data: b64(text) },
+  });
+  const mixed = (...parts: gmail_v1.Schema$MessagePart[]) =>
+    withPayload({ mimeType: 'multipart/mixed', filename: '', parts });
 
   it('keeps text that is a file only by its disposition as the body', () => {
-    const message = withPayload({
-      mimeType: 'multipart/mixed',
-      filename: '',
-      parts: [disposedText('DISPOSED TEXT')],
-    });
+    const message = mixed(disposedText('DISPOSED TEXT'));
     const result = projectMessage(message);
     expect(result.plaintextBody).toBe('DISPOSED TEXT');
     expect(result.htmlBody).toBeUndefined();
@@ -447,19 +451,40 @@ describe('projectMessage body extraction', () => {
     expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('DISPOSED TEXT');
   });
 
-  it('takes such text ahead of a later text part of the same type', () => {
-    const message = withPayload({
+  it('puts a genuine body of the same type ahead of such text, on either side of it', () => {
+    const body = genuineText('text/plain', 'BODY TEXT');
+    for (const message of [
+      mixed(disposedText('DISPOSED TEXT'), body),
+      mixed(body, disposedText('DISPOSED TEXT')),
+    ]) {
+      const result = projectMessage(message);
+      expect(result.plaintextBody).toBe('BODY TEXT');
+      expect(result.attachments).toBeUndefined();
+      expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('BODY TEXT');
+    }
+  });
+
+  it('falls back per type: a genuine body of the other type does not displace such text', () => {
+    const message = mixed(disposedText('DISPOSED TEXT'), genuineText('text/html', '<p>body</p>'));
+    expect(projectMessage(message)).toMatchObject({
+      plaintextBody: 'DISPOSED TEXT',
+      htmlBody: '<p>body</p>',
+    });
+    // An empty genuine part is no body, so the fallback still stands.
+    const empty = mixed(disposedText('DISPOSED TEXT'), { mimeType: 'text/plain', body: {} });
+    expect(projectMessage(empty).plaintextBody).toBe('DISPOSED TEXT');
+  });
+
+  it('treats text inside a part with that disposition as the same fallback', () => {
+    const container: gmail_v1.Schema$MessagePart = {
       mimeType: 'multipart/mixed',
       filename: '',
-      parts: [
-        disposedText('DISPOSED TEXT'),
-        { mimeType: 'text/plain', filename: '', body: { data: b64('BODY TEXT') } },
-      ],
-    });
-    const result = projectMessage(message);
-    expect(result.plaintextBody).toBe('DISPOSED TEXT');
-    expect(result.attachments).toBeUndefined();
-    expect(projectDraft({ id: 'D1', message }).plaintextBody).toBe('DISPOSED TEXT');
+      headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+      parts: [genuineText('text/plain', 'IN DISPOSED')],
+    };
+    expect(projectMessage(mixed(container)).plaintextBody).toBe('IN DISPOSED');
+    const message = mixed(container, genuineText('text/plain', 'BODY TEXT'));
+    expect(projectMessage(message).plaintextBody).toBe('BODY TEXT');
   });
 
   it('handles a message with no payload', () => {
@@ -692,26 +717,58 @@ describe('stored bodies', () => {
     expect(result.attachmentIds).toEqual(['SECOND']);
   });
 
-  it('leaves a stored part unread behind text that is a file only by its disposition', async () => {
+  it('reads a stored body ahead of text that is a file only by its disposition', async () => {
+    const disposed = {
+      mimeType: 'text/plain',
+      filename: '',
+      headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+      body: { data: b64('FILE') },
+    };
     const message = {
+      id: 'M1',
+      payload: { mimeType: 'multipart/mixed', parts: [disposed, stored('text/plain', 'BODY')] },
+    };
+    // Unread, the stored body is listed by id and the text in place stands in for it.
+    expect(projectMessage(message)).toMatchObject({
+      plaintextBody: 'FILE',
+      attachmentIds: ['BODY'],
+    });
+
+    const { gmail, calls } = storedGmail({ BODY: b64('REAL BODY') });
+    const read = await messageWithStoredBodies(gmail, message);
+    expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    const result = projectMessage(read);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+    expect(projectDraft({ id: 'D1', message: read }).plaintextBody).toBe('REAL BODY');
+  });
+
+  it('reads a stored fallback body only when the message has no genuine body', async () => {
+    const container = {
+      mimeType: 'multipart/mixed',
+      headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+      parts: [stored('text/html', 'INNER')],
+    };
+    const alone = { id: 'M1', payload: { mimeType: 'multipart/mixed', parts: [container] } };
+    const { gmail, calls } = storedGmail({ INNER: b64('<p>inner</p>') });
+    const result = projectMessage(await messageWithStoredBodies(gmail, alone));
+    expect(calls.map(({ id }) => id)).toEqual(['INNER']);
+    expect(result.htmlBody).toBe('<p>inner</p>');
+    expect(result.attachmentIds).toBeUndefined();
+
+    const behind = {
       id: 'M1',
       payload: {
         mimeType: 'multipart/mixed',
-        parts: [
-          {
-            mimeType: 'text/plain',
-            filename: '',
-            headers: [{ name: 'Content-Disposition', value: 'attachment' }],
-            body: { data: b64('DISPOSED TEXT') },
-          },
-          stored('text/plain', 'LATER'),
-        ],
+        parts: [container, { mimeType: 'text/html', body: { data: b64('<p>body</p>') } }],
       },
     };
-    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, message)).toBe(message);
-    const result = projectMessage(message);
-    expect(result.plaintextBody).toBe('DISPOSED TEXT');
-    expect(result.attachmentIds).toEqual(['LATER']);
+    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, behind)).toBe(behind);
+    expect(projectMessage(behind)).toMatchObject({
+      htmlBody: '<p>body</p>',
+      attachmentIds: ['INNER'],
+    });
   });
 
   it('puts the stored body ahead of a text file with inline data that precedes it', async () => {

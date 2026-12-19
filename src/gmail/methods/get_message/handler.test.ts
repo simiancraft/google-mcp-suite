@@ -111,6 +111,54 @@ describe('get_message', () => {
     expect(result.attachmentIds).toBeUndefined();
   });
 
+  it('returns the stored body, not text with an attachment disposition that precedes it', async () => {
+    // Observed live on 2026-12-19: Gmail leaves the disposed part in place with
+    // no attachmentId, and stores the large body that follows it.
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        messages: {
+          get: async () => ({
+            data: {
+              id: 'M1',
+              payload: {
+                mimeType: 'multipart/mixed',
+                filename: '',
+                parts: [
+                  {
+                    partId: '0',
+                    mimeType: 'text/plain',
+                    filename: '',
+                    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+                    body: { size: 4, data: b64('FILE') },
+                  },
+                  {
+                    partId: '1',
+                    mimeType: 'text/plain',
+                    filename: '',
+                    body: { attachmentId: 'BODY', size: 1_060_393 },
+                  },
+                ],
+              },
+            },
+          }),
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: b64('REAL BODY') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result.plaintextBody).toBe('REAL BODY');
+    expect(result.htmlBody).toBeUndefined();
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+  });
+
   it('returns text that is a file only by its disposition as the body', async () => {
     // The payload Gmail returned live on 2026-12-19: the part has an `attachment`
     // disposition, no filename, its data in place, and no attachmentId.

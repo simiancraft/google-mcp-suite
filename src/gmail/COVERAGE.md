@@ -310,22 +310,28 @@ Gmail holds a large text body apart from the message: its `text/plain` or
 draft `update_draft` returns read such a body with
 [`users.messages.attachments.get`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get)
 and return it as `plaintextBody` or `htmlBody`; it is not listed under
-`attachments` or `attachmentIds`. Only the part that is the body is read: the
-first of each type with no filename and no `attachment` disposition, so a
+`attachments` or `attachmentIds`. Only the part that is the body is read, so a
 message costs at most two extra requests. A stored body over 25 MiB is refused
-with an error. A file part is never the body, and neither is text inside one,
-even when its data is in place. A file part has a filename, or an `attachment`
-disposition together with an `attachmentId`. A text part with that disposition,
-no filename, and its data in place (seen live) has no download ID and is not
-listed under `attachments`, so it stays a body candidate like any other text
-part: the first of its type in the message is the body.
+with an error.
+
+One rule picks the body of each type (`text/plain`, `text/html`), stored or in
+place. A file part is never the body, and neither is text inside one, even
+when its data is in place. A file part has a filename, or an `attachment`
+disposition together with an `attachmentId`. Of the text parts left, the first
+with no `attachment` disposition on it or on a part around it is the body. A
+text part with that disposition, no filename, and its data in place (seen
+live) has no download ID and is not listed under `attachments`. It is the body
+only when the message has no other body of that type, so it never displaces a
+stored body, and beside another body of its type its text is not returned.
 
 `get_thread`, `list_drafts`, and `forward` do not read stored bodies, and they
 differ in what is left. `get_thread` lists the part under `attachments` and
 `attachmentIds`, so `download_attachment` can read it. A full `list_drafts`
 view omits the stored body and carries no attachment IDs; read that draft with
 `get_draft`. `forward` leaves the stored body out of the quoted original and
-sends it on as a file named `attachment`.
+sends it on as a file named `attachment`. Where the stored body is not read,
+the next text part of that type with its data in place, when the message has
+one, is returned as the body in its stead.
 
 `sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
 objects (`{ name?, address }`), not bare strings, so callers can act on the

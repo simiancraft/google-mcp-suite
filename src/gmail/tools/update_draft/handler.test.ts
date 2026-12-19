@@ -225,6 +225,21 @@ it('keeps bodies Gmail stores behind attachmentId when both body fields are omit
   expect(f.decoded()).not.toContain('private file');
 });
 
+it('keeps a stored body that follows text with an attachment disposition', async () => {
+  const disposed = {
+    ...part('text/plain', 'disposed file'),
+    filename: '',
+    headers: [{ name: 'Content-Disposition', value: 'attachment' }],
+  };
+  const f = fixture([disposed, storedBody('text/plain', 'P')]);
+  await handler(f.gmail, { ...target, subject: 'new subject' });
+  expect(f.calls).toEqual(['get', 'read M1 P', 'put', 'get']);
+  expect(f.raw()).toContain('Subject: =?utf-8?B?bmV3IHN1YmplY3Q=?=');
+  expect(f.decoded()).toEndWith('\r\n\r\nstored P');
+  expect(f.decoded()).not.toContain('disposed file');
+  expect(f.decoded()).not.toContain('multipart/');
+});
+
 it('does not read a stored body that the update replaces', async () => {
   const f = fixture([storedBody('text/plain', 'P'), storedBody('text/html', 'H')]);
   await handler(f.gmail, { ...target, body: 'replacement' });
