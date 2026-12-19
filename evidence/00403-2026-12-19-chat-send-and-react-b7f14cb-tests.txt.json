@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "bun test src/chat; bun run capabilities; git status --porcelain --untracked-files=no; per-file line counts read from coverage/lcov.info written by the CI test step",
+  "content_hash": "sha256:a6f9b966a44536774cc491641d525a3a7df851f620c980aa4b639651664debb6"
+}

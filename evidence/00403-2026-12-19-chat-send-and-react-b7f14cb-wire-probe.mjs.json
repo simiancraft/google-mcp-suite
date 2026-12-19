@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "script that produced wire.txt",
+  "content_hash": "sha256:2b7b69c3416daa656e3fe85352ed80e5cd43cfd999a42805477faacc83bb6d8d"
+}

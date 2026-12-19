@@ -1,0 +1,103 @@
+# Focused tests, CAPABILITIES.md regeneration, and line coverage of the changed files
+head: b7f14cb79053fc5716bf834e02e90540941cbf37
+bun: 1.4.4
+date (UTC): 2026-12-19T08:36:03Z
+
+================================================================
+$ bun test src/chat
+bun test v1.4.4 (38afee6c8)
+
+src/chat/operations.test.ts:
+(pass) chat operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) chat operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively) [3.52ms]
+(pass) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.07ms]
+(pass) chat operations > cites the matching reference page on every operation [0.03ms]
+(pass) chat operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) chat operations > marks exactly the read-only operations [0.04ms]
+(pass) chat operations > marks exactly the non-idempotent operations [0.03ms]
+(pass) chat operations > marks exactly the destructive operations
+(pass) chat operations > marks exactly the open-world operations
+(pass) chat operations > CAPABILITIES.md is the current render of these registries [0.19ms]
+
+src/chat/service.test.ts:
+(pass) registers Chat with shared OAuth [0.03ms]
+(pass) builds the Chat client from the bound account’s stored credentials [2.75ms]
+(pass) never replays a send after a credential refresh, and replays a reaction once [10.72ms]
+
+src/chat/tools/add_reaction/handler.test.ts:
+(pass) adds the Unicode emoji to the named message and discards the reaction [0.11ms]
+(pass) rejects anything but one message resource name before reacting [0.10ms]
+(pass) propagates a Google failure after a single attempt [0.05ms]
+(pass) requires both published inputs and rejects unknown keys [0.11ms]
+
+src/chat/tools/list_messages/handler.test.ts:
+(pass) lists one conversation newest first with the hosted default size [0.40ms]
+(pass) combines strict bounds with a thread and preserves pagination after removing private messages [0.10ms]
+(pass) rejects foreign or malformed thread names before listing [0.07ms]
+(pass) projects messages including forwarded files and reactions [1.22ms]
+(pass) keeps only available fields and excludes forward-only metadata from replies [0.16ms]
+(pass) propagates a Google rejection without retrying in the handler [0.06ms]
+
+src/chat/tools/search_messages/handler.test.ts:
+(pass) requires strict criteria and supplies a filter for recent messages [0.77ms]
+(pass) quotes literals, groups alternatives, and removes only exact start ties [0.22ms]
+(pass) keeps resource names and tokens through empty pages without inverting false flags [0.08ms]
+(pass) rejects overlong filters before searching [0.07ms]
+(pass) propagates a Google rejection without retrying in the handler [0.06ms]
+
+src/chat/tools/send_message/handler.test.ts:
+(pass) sends Markdown text to the conversation as a new thread and projects the created message [0.36ms]
+(pass) replies in the named thread or fails, never falling back to a new thread [0.09ms]
+(pass) parses a sparse created message [0.04ms]
+(pass) rejects a malformed destination before sending [0.07ms]
+(pass) rejects a foreign or malformed thread before sending [0.05ms]
+(pass) refuses cards before sending and treats an empty list as none [0.06ms]
+(pass) refuses a mention of all users in every spelling before sending [0.06ms]
+(pass) sends a longer name that only begins with all [0.08ms]
+(pass) allows ten mentions and refuses an eleventh before sending [0.09ms]
+(pass) maps inline citations and footer sources onto message elements, field by field [0.13ms]
+(pass) sends only the citation list that was given and no elements for empty lists [0.10ms]
+(pass) refuses duplicate citation ids and the published citation and source limits before sending [0.26ms]
+(pass) sends again when the same call is repeated, with no deduplication key [0.06ms]
+(pass) propagates a Google failure after a single attempt [0.05ms]
+(pass) validates the published input shapes and rejects unknown keys at every depth [0.75ms]
+
+ 44 pass
+ 0 fail
+ 163 expect() calls
+Ran 44 tests across 6 files. [111.00ms]
+exit code: 0
+
+================================================================
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (34 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (46 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+exit code: 0
+
+================================================================
+$ git status --porcelain --untracked-files=no | wc -l
+0
+
+================================================================
+# Line coverage of every source file the change adds or edits, read from coverage/lcov.info
+# (written by the CI test step, bun test --coverage --coverage-reporter=lcov, at this head)
+# file: lines hit / lines found
+src/chat/entities/Citation.ts: 14 / 14
+src/chat/entities/CitedSource.ts: 22 / 22
+src/chat/lib/send.ts: 49 / 49
+src/chat/tools/add_reaction/handler.ts: 11 / 11
+src/chat/tools/add_reaction/index.ts: 16 / 16
+src/chat/tools/add_reaction/schema.ts: 8 / 8
+src/chat/tools/registry.ts: 10 / 10
+src/chat/tools/send_message/handler.ts: 31 / 31
+src/chat/tools/send_message/index.ts: 16 / 16
+src/chat/tools/send_message/schema.ts: 42 / 42

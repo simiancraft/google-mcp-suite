@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/entities/"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "script that produced published-comparison.md",
+  "content_hash": "sha256:966d25153cf83523a8c8d26457afc1c303e8139f13ae34270c157625f7853c77"
+}

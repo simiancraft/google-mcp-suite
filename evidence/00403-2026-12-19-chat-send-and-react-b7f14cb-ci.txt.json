@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "bash ci-steps.sh <log>: the steps of .github/workflows/ci.yml job check, in order, in a clean checkout of the capture commit",
+  "content_hash": "sha256:69a047e4699a8565e85a1e11107538373ecee36ed5240c8d02a4c2b8a63c00e9"
+}

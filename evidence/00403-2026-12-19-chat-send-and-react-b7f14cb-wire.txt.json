@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/lib/send.ts",
+    "src/chat/entities/Citation.ts",
+    "src/chat/entities/CitedSource.ts",
+    "src/chat/tools/registry.ts",
+    "src/lib/server.ts",
+    "src/chat/service.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/entities/ChatMessage.ts"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "bun run build && bun wire-probe.mjs <repo-root>; MCP SDK client over the in-memory transport, recording stand-in for the Google client",
+  "content_hash": "sha256:acc70cddbba6570a4f904af8b4933fc3805ae72e4b901309bdd36c95b4fb7d42"
+}

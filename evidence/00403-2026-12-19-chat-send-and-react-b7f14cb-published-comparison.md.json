@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/send_message/",
+    "src/chat/tools/add_reaction/",
+    "src/chat/entities/",
+    "src/chat/lib/send.ts"
+  ],
+  "capture_commit": "b7f14cb79053fc5716bf834e02e90540941cbf37",
+  "capture_method": "bun run build && bun compare-published.mjs <repo-root>; fetches the two public MCP tool pages",
+  "content_hash": "sha256:c1da8c52c603f4e1b3f9f7c754f178ca6be6569da6933980b12c14625538bcb0"
+}
