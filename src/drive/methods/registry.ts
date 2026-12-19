@@ -18,7 +18,9 @@ import { get_permission } from './get_permission/index.js';
 import { get_reply } from './get_reply/index.js';
 import { get_revision } from './get_revision/index.js';
 import { get_shared_drive } from './get_shared_drive/index.js';
+import { get_start_page_token } from './get_start_page_token/index.js';
 import { hide_shared_drive } from './hide_shared_drive/index.js';
+import { list_changes } from './list_changes/index.js';
 import { list_comments } from './list_comments/index.js';
 import { list_permissions } from './list_permissions/index.js';
 import { list_replies } from './list_replies/index.js';
@@ -80,6 +82,9 @@ export const methods = {
   delete_shared_drive,
   hide_shared_drive,
   unhide_shared_drive,
+  // changes
+  get_start_page_token,
+  list_changes,
   // account
   get_about,
 } satisfies Record<string, AnyOperation<drive_v3.Drive>>;
