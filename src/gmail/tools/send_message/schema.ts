@@ -1,21 +1,7 @@
 import { z } from 'zod';
+import { Attachment } from '../../entities/Attachment.js';
 import { Message } from '../../entities/Message.js';
 import { headerSafe } from '../../lib/headers.js';
-
-const Attachment = z.strictObject({
-  filename: headerSafe.optional().describe('Filename shown to recipients.'),
-  mimeType: headerSafe
-    .regex(/^[\w.+-]+\/[\w.+-]+$/)
-    .default('application/octet-stream')
-    .describe('IANA media type.'),
-  content: z.base64().describe('Base64-encoded file bytes.'),
-  inline: z
-    .boolean()
-    .default(false)
-    .describe(
-      'Display inline using cid:attN in htmlBody, where N indexes all attachments from zero.',
-    ),
-});
 
 const recipients = z.array(z.email()).optional();
 const identifier = headerSafe.trim().min(1);

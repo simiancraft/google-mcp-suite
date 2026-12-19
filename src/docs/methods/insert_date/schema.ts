@@ -8,6 +8,7 @@ export const schema = {
   input: z
     .strictObject({
       ...BatchUpdateInput.shape,
+      tabId: Location.shape.tabId,
       dateElementProperties: DateElementProperties.describe(
         'The instant and display settings for the date element.',
       ),

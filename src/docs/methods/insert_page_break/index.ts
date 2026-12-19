@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const insert_page_break = docsOperation({
   description:
-    'Insert a page break followed by a newline into the document body, so the following content starts on a new page; page breaks cannot go inside tables, footnotes, headers, or footers.',
+    'Insert a page break followed by a newline into the document body, so the following content starts on a new page; page breaks cannot go inside tables, footnotes, headers, or footers. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

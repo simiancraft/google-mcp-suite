@@ -1,21 +1,26 @@
 import type { drive_v3 } from '@googleapis/drive';
 import type { AnyOperation } from '../../lib/operation.js';
+import { copy_file_with_comments } from './copy_file_with_comments/index.js';
 import { create_comment } from './create_comment/index.js';
+import { create_permission } from './create_permission/index.js';
 import { create_reply } from './create_reply/index.js';
 import { create_shared_drive } from './create_shared_drive/index.js';
 import { delete_comment } from './delete_comment/index.js';
 import { delete_file } from './delete_file/index.js';
+import { delete_permission } from './delete_permission/index.js';
 import { delete_reply } from './delete_reply/index.js';
 import { delete_revision } from './delete_revision/index.js';
 import { delete_shared_drive } from './delete_shared_drive/index.js';
 import { empty_trash } from './empty_trash/index.js';
 import { get_about } from './get_about/index.js';
 import { get_comment } from './get_comment/index.js';
+import { get_permission } from './get_permission/index.js';
 import { get_reply } from './get_reply/index.js';
 import { get_revision } from './get_revision/index.js';
 import { get_shared_drive } from './get_shared_drive/index.js';
 import { hide_shared_drive } from './hide_shared_drive/index.js';
 import { list_comments } from './list_comments/index.js';
+import { list_permissions } from './list_permissions/index.js';
 import { list_replies } from './list_replies/index.js';
 import { list_revisions } from './list_revisions/index.js';
 import { list_shared_drives } from './list_shared_drives/index.js';
@@ -24,6 +29,7 @@ import { unhide_shared_drive } from './unhide_shared_drive/index.js';
 import { untrash_file } from './untrash_file/index.js';
 import { update_comment } from './update_comment/index.js';
 import { update_file } from './update_file/index.js';
+import { update_permission } from './update_permission/index.js';
 import { update_reply } from './update_reply/index.js';
 import { update_revision } from './update_revision/index.js';
 import { update_shared_drive } from './update_shared_drive/index.js';
@@ -37,11 +43,18 @@ import { update_shared_drive } from './update_shared_drive/index.js';
  */
 export const methods = {
   // files
+  copy_file_with_comments,
   update_file,
   trash_file,
   untrash_file,
   delete_file,
   empty_trash,
+  // permissions
+  list_permissions,
+  get_permission,
+  create_permission,
+  update_permission,
+  delete_permission,
   // comments
   list_comments,
   get_comment,

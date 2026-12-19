@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { Event, EventLabelVersion } from '../../entities/Event.js';
+import { Event, EventLabelVersion, WorkingLocationProperties } from '../../entities/Event.js';
+import { AttachmentInput, AttendeeInput, eventWriteFields } from '../../entities/EventWrite.js';
 import { NotificationLevel } from '../../entities/NotificationLevel.js';
-import { Reminder } from '../../entities/Reminder.js';
 
 export const schema = {
   input: z.strictObject({
@@ -11,15 +11,41 @@ export const schema = {
     attendeeEmails: z
       .array(z.string())
       .optional()
-      .describe('The additional attendees of the event, as email addresses.'),
+      .meta({ deprecated: true })
+      .describe('Deprecated. Use attendees. Only addresses missing from attendees are added.'),
+    attendees: z.array(AttendeeInput).optional().describe('Guests and resources to invite.'),
+    attachments: z.array(AttachmentInput).optional().describe('Files to attach by URL.'),
+    ...eventWriteFields,
+    eventType: z
+      .enum([
+        'EVENT_TYPE_UNSPECIFIED',
+        'DEFAULT',
+        'OUT_OF_OFFICE',
+        'FOCUS_TIME',
+        'WORKING_LOCATION',
+        'BIRTHDAY',
+      ])
+      .optional()
+      .describe(
+        'Immutable event type. Unspecified means DEFAULT. Focus time and out of office require timed events. Birthdays are annual all-day events.',
+      ),
+    workingLocationProperties: WorkingLocationProperties.omit({ timeZone: true })
+      .extend({
+        officeLocation: WorkingLocationProperties.shape.officeLocation
+          .unwrap()
+          .strict()
+          .optional()
+          .describe('Office location details.'),
+      })
+      .strict()
+      .optional()
+      .describe(
+        'Only for WORKING_LOCATION. Provide customLocationLabel for CUSTOM_LOCATION or officeLocation for OFFICE_LOCATION. Defaults to home.',
+      ),
     recurrenceData: z
       .array(z.string())
       .optional()
       .describe('The recurrence data of the event, as RRULE, RDATE, or EXDATE lines per RFC 5545.'),
-    overrideReminders: z
-      .array(Reminder)
-      .optional()
-      .describe('Reminders defined for this event, overriding the default reminders.'),
     calendarId: z
       .string()
       .optional()
@@ -28,16 +54,21 @@ export const schema = {
       ),
     description: z.string().optional().describe('Description of the event. Can contain HTML.'),
     location: z.string().optional().describe('Geographic location of the event as free-form text.'),
-    allDay: z.boolean().optional().describe('Whether the event is an all-day event.'),
+    allDay: z
+      .boolean()
+      .optional()
+      .describe('Use whole dates with an exclusive end date for all-day events.'),
     timeZone: z
       .string()
       .optional()
       .describe(
-        "Time zone of the event, as an IANA Time Zone Database name. The default is the calendar's time zone.",
+        'Time zone of the event, as an IANA Time Zone Database name. Required for local times without an offset and for recurrence.',
       ),
-    notificationLevel: NotificationLevel.optional().describe(
-      'Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).',
-    ),
+    notificationLevel: NotificationLevel.or(z.literal('NOTIFICATION_LEVEL_UNSPECIFIED'))
+      .optional()
+      .describe(
+        'Which email notification should be sent for this event update: NONE (also the default when unspecified, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).',
+      ),
     addGoogleMeetUrl: z
       .boolean()
       .optional()
@@ -58,7 +89,7 @@ export const schema = {
       .string()
       .optional()
       .describe(
-        'An existing Google Meet URL or meeting ID to attach to the event. Wins over addGoogleMeetUrl when both are given.',
+        'An existing full Google Meet URL to attach to the event. Wins over addGoogleMeetUrl when both are given.',
       ),
   }),
   output: Event,

@@ -11,7 +11,7 @@ import { schema } from './schema.js';
  */
 export const create_header = docsOperation({
   description:
-    'Create a header, returning its headerId: pass that as segmentId to insert_text and the styling ranges to put content in it (header content starts at index 0). Applies to the whole document, or to one section when sectionBreakIndex names a later section break; creating a header where one already exists fails with a 400.',
+    'Create a header, returning its headerId: pass that as segmentId to insert_text and the styling ranges to put content in it (header content starts at index 0). Applies to the whole document, or to one section when sectionBreakIndex names a later section break; creating a header where one already exists fails with a 400. Supply tabId with sectionBreakIndex to target a section in another tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

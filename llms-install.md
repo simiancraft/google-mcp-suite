@@ -74,6 +74,12 @@ extension).
 
 For supervisor templates, liveness probes, transport replacement, tokens, and sessions, follow the [shared-host setup guide](https://github.com/simiancraft/google-mcp-suite/blob/main/src/host/README.md#run-as-a-user-service).
 
+To run the host in Docker instead, use the repository's `docker-compose.yml`
+([Run in Docker](https://github.com/simiancraft/google-mcp-suite/blob/main/src/host/README.md#run-in-docker)):
+both ports stay on `127.0.0.1`, and the human authorizes accounts from the
+setup page at `http://127.0.0.1:8766/`. Never publish either port on another
+interface; that is the human's decision.
+
 ## 4. Verify
 
 Restart the client, confirm each `<service>-<account>` server connects, and

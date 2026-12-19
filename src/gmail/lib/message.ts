@@ -199,21 +199,43 @@ export function projectMessage(message: gmail_v1.Schema$Message): Message {
 }
 
 /** Project a raw Gmail draft onto the documented Draft shape. */
-export function projectDraft(draft: gmail_v1.Schema$Draft): Draft {
+export function projectDraft(
+  draft: gmail_v1.Schema$Draft,
+  format: 'created' | 'metadata' | 'full' | 'raw' = 'full',
+): Draft {
   const message = draft.message;
+  const threadId = message?.threadId ?? undefined;
+  const identity = { id: draft.id ?? '', threadId };
+  const viewUrl = threadId
+    ? `https://mail.google.com/mail/#drafts/${encodeURIComponent(threadId)}`
+    : undefined;
+  if (format === 'created') {
+    return { ...identity, viewUrl };
+  }
   const headers = headerMap(message?.payload);
+  const metadata = {
+    ...identity,
+    toRecipients: recipientList(message?.payload, 'to'),
+    ccRecipients: recipientList(message?.payload, 'cc'),
+    bccRecipients: recipientList(message?.payload, 'bcc'),
+    date: headers['date'],
+  };
+  if (format === 'metadata') {
+    return metadata;
+  }
   const bodies: Bodies = {};
   collectBodies(message?.payload, bodies);
   return {
-    id: draft.id ?? '',
-    threadId: message?.threadId ?? undefined,
+    ...metadata,
+    viewUrl,
+    messageId: message?.id ?? undefined,
+    sender: firstAddress(headers['from']),
+    snippet: message?.snippet ?? undefined,
+    labelIds: message?.labelIds ?? undefined,
+    ...(format === 'raw' ? { raw: message?.raw ?? undefined } : {}),
     subject: headers['subject'],
-    toRecipients: addresses(headers['to']),
-    ccRecipients: addresses(headers['cc']),
-    bccRecipients: addresses(headers['bcc']),
     plaintextBody: bodies.plain || undefined,
     htmlBody: bodies.html || undefined,
-    date: headers['date'],
   };
 }
 
@@ -291,6 +313,7 @@ export function buildMessageBytes(args: {
   inReplyTo?: Optional<string>;
   references?: Optional<string>;
   attachments?: Optional<MimeAttachment[]>;
+  generateHtml?: boolean;
 }): Buffer {
   // Strip CR/LF and control characters from every header-bound field: a line
   // break in an address or subject would otherwise inject a new header (e.g. a
@@ -336,7 +359,7 @@ export function buildMessageBytes(args: {
   }
   if (args.htmlBody !== undefined) {
     addText('text/html', args.htmlBody);
-  } else if (args.body !== undefined) {
+  } else if (args.body !== undefined && args.generateHtml !== false) {
     addText('text/html', plainTextToHtml(args.body));
   }
   if (args.body === undefined && args.htmlBody === undefined) {

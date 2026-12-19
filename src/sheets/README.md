@@ -1,9 +1,8 @@
 # Sheets server
 
-The Sheets server is **methods-only**.
-Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
-every operation from the REST reference through the `methods/` registry.
-Otherwise it is the same canary shape proven by
+The Sheets server merges the `tools/` and `methods/` registries. The tool
+registry is empty, so every shipped operation comes from the REST reference.
+It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
 (nouns), all zod, each an `operation()` from the shared [`lib`](../lib) and
@@ -67,13 +66,14 @@ surface, with input and output JSON Schema, from the server's `tools/list`.
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
+tools/          # empty registry for planned GA tools
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
 lib/            # projections (spreadsheet, values, filters, metadata)
 ```
 
-There is no `tools/` folder by construction; see
+For the planned GA tool mapping, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account is
 authorized once for the front-loaded union in [`auth`](../auth) (`config.ts`
 `SCOPES`).

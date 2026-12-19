@@ -110,11 +110,11 @@ describe('update_text_style', () => {
     const captured: Captured = {};
     await handler(fakeDocs(captured, {}), {
       documentId: 'D4',
-      range: { startIndex: 0, endIndex: 11, segmentId: 'kix.header1' },
+      range: { startIndex: 0, endIndex: 11, segmentId: 'kix.header1', tabId: 't.2' },
       textStyle: { bold: true },
     });
     expect(captured.params?.requestBody?.requests?.[0]?.updateTextStyle).toEqual({
-      range: { startIndex: 0, endIndex: 11, segmentId: 'kix.header1' },
+      range: { startIndex: 0, endIndex: 11, segmentId: 'kix.header1', tabId: 't.2' },
       textStyle: { bold: true },
       fields: 'bold',
     });

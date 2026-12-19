@@ -454,12 +454,13 @@ describe('projectMessage address parsing', () => {
 
 describe('projectDraft', () => {
   it('handles a missing message gracefully', () => {
-    expect(projectDraft({ id: 'D1' })).toMatchObject({
-      id: 'D1',
-      toRecipients: [],
-      ccRecipients: [],
-      bccRecipients: [],
-    });
+    expect(JSON.stringify(projectDraft({ id: 'D1' }))).toBe('{"id":"D1"}');
+  });
+
+  it('only exposes raw MIME for RAW responses', () => {
+    const draft = { id: 'D1', message: { raw: 'YWJj' } };
+    expect(projectDraft(draft).raw).toBeUndefined();
+    expect(projectDraft(draft, 'raw').raw).toBe('YWJj');
   });
 });
 
