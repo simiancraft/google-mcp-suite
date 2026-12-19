@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "mcp",
+    "before"
+  ],
+  "covered_paths": [
+    "src/slides/methods/registry.ts",
+    "src/slides/service.ts"
+  ],
+  "capture_commit": "8606808dec6bef3e1743512fe955df221567357d",
+  "capture_method": "bun 00407-2026-12-19-slides-create-presentation-0b3047f-wire-capture.ts <checkout of the parent commit>",
+  "content_hash": "sha256:152f197bcbf8f2d1fe1f7b37fcdd927057a5cdf0c75cf4d15bad83970a3bf522"
+}

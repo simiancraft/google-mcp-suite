@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "script"
+  ],
+  "covered_paths": [
+    "src/slides/",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "0b3047fc2b0a1f68c0132815c5769c406969969d",
+  "capture_method": "hand-written capture script; run as: bun 00407-2026-12-19-slides-create-presentation-0b3047f-wire-capture.ts <checkout>",
+  "content_hash": "sha256:368e1bf50966124773f10d5e77783356a2ee399b4966c794ebbced832ea30335"
+}

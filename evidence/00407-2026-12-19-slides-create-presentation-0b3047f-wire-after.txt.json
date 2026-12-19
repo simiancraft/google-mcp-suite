@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "mcp",
+    "http"
+  ],
+  "covered_paths": [
+    "src/slides/methods/",
+    "src/slides/service.ts",
+    "src/lib/server.ts",
+    "src/lib/operation.ts",
+    "src/lib/optionality.ts"
+  ],
+  "capture_commit": "0b3047fc2b0a1f68c0132815c5769c406969969d",
+  "capture_method": "bun 00407-2026-12-19-slides-create-presentation-0b3047f-wire-capture.ts <checkout of the head>",
+  "content_hash": "sha256:017a0a46a1ed3fb8093b2741d55a579015ca5ad22505219a8311bda800d4ea53"
+}

@@ -1,0 +1,61 @@
+# bash 00407-2026-12-19-slides-create-presentation-0b3047f-mutation-check.sh <throwaway checkout of the head>, 2026-12-19
+# KILLED: the suite failed with the defect applied. SURVIVED: the suite still passed.
+
+head: 0b3047fc2b0a1f68c0132815c5769c406969969d
+bun: 1.4.4
+baseline:  23 pass; 0 fail;
+
+M01 | KILLED | handler stops sending the caller-chosen presentationId
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 1 (create_presentation > passes a caller-chosen presentationId through as the new ID;create_presentation > passes a caller-chosen presentationId through as the new ID)
+M02 | KILLED | handler sends presentationId: undefined instead of omitting the key
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 1 (create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > creates a blank presentation with only the title and returns its identity)
+M03 | KILLED | handler sends a field the API ignores (locale)
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 2 (create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > passes a caller-chosen presentationId through as the new ID;create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > passes a caller-chosen presentationId through as the new ID)
+M04 | KILLED | handler returns the requested ID instead of the ID Google returned
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 1 (create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > creates a blank presentation with only the title and returns its identity)
+M05 | KILLED | handler drops the title from the returned identity
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 2 (create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > passes a caller-chosen presentationId through as the new ID;create_presentation > creates a blank presentation with only the title and returns its identity;create_presentation > passes a caller-chosen presentationId through as the new ID)
+M06 | SURVIVED | handler echoes the requested title instead of the title Google returned
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 0
+M07 | SURVIVED | handler returns the whole Presentation instead of only the identity
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 0
+M08 | KILLED | input stops rejecting unknown fields
+     file: src/slides/methods/create_presentation/schema.ts
+     tests failing: 2 (slides operations > declares strict inputs on the wire (additionalProperties: false, recursively);create_presentation > rejects creation fields the API would ignore;slides operations > declares strict inputs on the wire (additionalProperties: false, recursively);create_presentation > rejects creation fields the API would ignore)
+M09 | KILLED | input title becomes optional
+     file: src/slides/methods/create_presentation/schema.ts
+     tests failing: 1 (create_presentation > rejects creation fields the API would ignore;create_presentation > rejects creation fields the API would ignore)
+M10 | KILLED | operation annotated idempotent (the server would replay it after a credential refresh)
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 1 (slides operations > marks exactly the non-idempotent operations;slides operations > marks exactly the non-idempotent operations)
+M11 | KILLED | operation annotated destructive
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 2 (slides operations > marks exactly the destructive operations;slides operations > CAPABILITIES.md is the current render of these registries;slides operations > marks exactly the destructive operations;slides operations > CAPABILITIES.md is the current render of these registries)
+M12 | KILLED | operation annotated read-only
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 1 (slides operations > marks exactly the read-only operations;slides operations > marks exactly the read-only operations)
+M13 | KILLED | operation annotated open-world
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 1 (slides operations > marks exactly the open-world operations;slides operations > marks exactly the open-world operations)
+M14 | KILLED | source cites a different REST page under the same prefix
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 1 (slides operations > CAPABILITIES.md is the current render of these registries;slides operations > CAPABILITIES.md is the current render of these registries)
+M15 | KILLED | source cites an MCP toolset page for a REST method
+     file: src/slides/methods/create_presentation/index.ts
+     tests failing: 2 (slides operations > cites the matching reference page on every operation;slides operations > CAPABILITIES.md is the current render of these registries;slides operations > cites the matching reference page on every operation;slides operations > CAPABILITIES.md is the current render of these registries)
+M16 | KILLED | method removed from the registry
+     file: src/slides/methods/registry.ts
+     tests failing: 3 (slides operations > exposes the full surface (pinned counts);slides operations > marks exactly the non-idempotent operations;slides operations > CAPABILITIES.md is the current render of these registries)
+M17 | SURVIVED | fallback for a response with no presentationId changes value
+     file: src/slides/methods/create_presentation/handler.ts
+     tests failing: 0
+
+killed: 14; survived: 3
+tracked changes left behind: ''

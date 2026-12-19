@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/slides/methods/"
+  ],
+  "capture_commit": "0b3047fc2b0a1f68c0132815c5769c406969969d",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, then the SF:src/slides/methods/ records of coverage/lcov.info",
+  "content_hash": "sha256:ec98761c396106d0a40f487c8603a5d5fe36e96c9dbb5b3109cb54754fc82b57"
+}

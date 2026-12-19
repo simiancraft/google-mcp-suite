@@ -1,0 +1,41 @@
+# bun test src/slides, at 0b3047fc2b0a1f68c0132815c5769c406969969d (bun 1.4.4), 2026-12-19
+
+bun test v1.4.4 (38afee6c8)
+
+src/slides/operations.test.ts:
+(pass) slides operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) slides operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively) [1.88ms]
+(pass) slides operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.07ms]
+(pass) slides operations > cites the matching reference page on every operation [0.03ms]
+(pass) slides operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) slides operations > marks exactly the read-only operations [0.04ms]
+(pass) slides operations > marks exactly the non-idempotent operations [0.02ms]
+(pass) slides operations > marks exactly the destructive operations
+(pass) slides operations > marks exactly the open-world operations [0.02ms]
+(pass) slides operations > CAPABILITIES.md is the current render of these registries [0.19ms]
+
+src/slides/service.test.ts:
+(pass) registers Slides with shared OAuth [0.02ms]
+(pass) builds the Slides client from the bound account’s stored credentials [2.82ms]
+
+src/slides/methods/create_presentation/handler.test.ts:
+(pass) create_presentation > creates a blank presentation with only the title and returns its identity [0.55ms]
+(pass) create_presentation > passes a caller-chosen presentationId through as the new ID [0.07ms]
+(pass) create_presentation > rejects creation fields the API would ignore [0.39ms]
+
+src/slides/tools/read_presentation/handler.test.ts:
+(pass) reads a Google Slides presentation without a mask or comments by default [0.71ms]
+(pass) preserves nested selections and requests comments when enabled [0.17ms]
+(pass) omits empty masks and leaves comments off for explicit false [0.05ms]
+
+src/slides/tools/read_slide_page/handler.test.ts:
+(pass) reads a single page from a Google Slides presentation without a mask or comments by default [0.42ms]
+(pass) preserves nested selections and requests comments when enabled [0.06ms]
+(pass) omits empty masks and leaves comments off for explicit false [0.03ms]
+(pass) requires the MCP pageId even if given a REST pageObjectId [0.04ms]
+
+ 23 pass
+ 0 fail
+ 68 expect() calls
+Ran 23 tests across 5 files. [98.00ms]

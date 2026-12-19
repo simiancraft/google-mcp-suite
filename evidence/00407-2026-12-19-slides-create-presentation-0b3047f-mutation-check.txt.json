@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/slides/methods/create_presentation/",
+    "src/slides/methods/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md"
+  ],
+  "capture_commit": "0b3047fc2b0a1f68c0132815c5769c406969969d",
+  "capture_method": "bash 00407-2026-12-19-slides-create-presentation-0b3047f-mutation-check.sh <throwaway checkout of the head>; 17 single-defect mutants, bun test src/slides after each",
+  "content_hash": "sha256:7ff7b373eff7694247a4225742da7bd0ddc9add255ff90f844884e6268bb01ee"
+}

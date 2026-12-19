@@ -1,0 +1,13 @@
+# bun 00407-2026-12-19-slides-create-presentation-0b3047f-wire-capture.ts <checkout>, checkout at 8606808dec6bef3e1743512fe955df221567357d (the parent of the pull request head, on main), bun 1.4.4, 2026-12-19
+# The before state: the same capture with the change absent.
+
+## tools/list: names
+[
+  "read_presentation",
+  "read_slide_page"
+]
+
+## tools/list: create_presentation (full definition)
+null
+
+## total HTTP requests received by the stub: 0

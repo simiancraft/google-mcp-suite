@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage",
+    "lint",
+    "build"
+  ],
+  "covered_paths": [
+    "src/",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml",
+    "bun.lock"
+  ],
+  "capture_commit": "0b3047fc2b0a1f68c0132815c5769c406969969d",
+  "capture_method": "the six run: commands of the check job in .github/workflows/ci.yml, in order, in a clean checkout of the head: bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip (bun 1.4.4 locally; the workflow pins 1.4.5)",
+  "content_hash": "sha256:9097a830b01fc9b39c85389fcc830ae070a712c661daa350c5fdfc356ebaa30e"
+}
