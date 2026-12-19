@@ -1,0 +1,7 @@
+{"step":"tasklists.insert","data":{"id":"Z2phX082RU9YeDFjWkJ0WA"}}
+{"step":"ids","data":{"P":"RXd1M0pnYk1CX1E1VzNycw","C1":"ZHlnRk9pY0E5MEtHeXNPZA","C2":"Z2twUXJZTVM4Rmhpa25INA"}}
+{"step":"initial","data":{"P":{"position":"00000000000000000000","parent":null,"deleted":false},"C1":{"position":"00000000000000000000","parent":"P","deleted":false},"C2":{"position":"00000000000000000001","parent":"P","deleted":false}}}
+{"step":"P deleted","data":{"P":{"position":"00000000000000000000","parent":null,"deleted":true},"C1":{"position":"00000000000000000000","parent":null,"deleted":true},"C2":{"position":"00000000000000000000","parent":null,"deleted":true}}}
+{"step":"P restored","data":{"status":200,"view":{"P":{"position":"00000000000000000000","parent":null,"deleted":false},"C1":{"position":"00000000000000000000","parent":null,"deleted":true},"C2":{"position":"00000000000000000000","parent":null,"deleted":true}}}}
+{"step":"C1 restored after P","data":{"status":200,"get":{"id":true,"deleted":false,"parent":"P","position":"00000000000000000000"},"view":{"P":{"position":"00000000000000000000","parent":null,"deleted":false},"C1":{"position":"00000000000000000000","parent":"P","deleted":false},"C2":{"position":"00000000000000000000","parent":null,"deleted":true}}}}
+{"step":"cleanup","data":{"deleteStatus":204,"getStatus":404,"inventorySameAsBefore":true}}

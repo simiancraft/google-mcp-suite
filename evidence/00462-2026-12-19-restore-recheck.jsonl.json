@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md"
+  ],
+  "capture_commit": "d6c22f3653b4c489a3288d80996d877107d20ba3",
+  "capture_method": "stdout of: bun 00462-2026-12-19-restore-recheck.ts <checkout-root> agents (Google Tasks REST v1, consumer account, self-made task list, 2026-12-19T23:01Z)",
+  "content_hash": "sha256:8c662568e78d4fc18d1cd89d145e59f492f08d992e8655566e790ee59032ed78"
+}

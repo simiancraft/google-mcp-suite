@@ -1,0 +1,15 @@
+Passages from the Google reference pages that src/tasks/COVERAGE.md cites, fetched 2026-12-19 (UTC) with curl and reduced to text.
+
+== https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task
+Tool: undelete_task Restores a deleted task. Use this tool when the user asks to bring back a deleted task. Only tasks that are not shared can be restored, and a single occurrence of a recurring task cannot be restored if the whole recurrence series was deleted. Tasks of a deleted task list cannot be restored either. Restoring a task that is not deleted has no effect.
+
+== https://developers.google.com/workspace/tasks/reference/rest/v1/tasks (field: deleted)
+deleted boolean Optional. Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False.
+
+== https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/patch
+Updates the specified task. This method supports patch semantics. HTTP request PATCH https://tasks.googleapis.com/tasks/v1/lists/{tasklist}/tasks/{task} The URL uses gRPC Transcoding syntax. Path parameters Parameters tasklist string Task list identifier. task string Task identifier. Request body The request body contains an instance of Task . Response body If successful, the response body contains an instance of Task .
+occurrences of "deleted" on the page text: 0; of "restor" or "undelet": 0
+
+== https://tasks.googleapis.com/$discovery/rest?version=v1 (revision 20261215)
+tasks: clear, delete, get, insert, list, move, patch, update
+tasklists: delete, get, insert, list, patch, update

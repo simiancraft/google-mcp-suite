@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md"
+  ],
+  "capture_commit": "d6c22f3653b4c489a3288d80996d877107d20ba3",
+  "capture_method": "stdout of the author's live pass 2 on 2026-12-19 (about 22:55Z), the passes the COVERAGE section was written from; copied unmodified",
+  "content_hash": "sha256:848de4379376d0d0027e7ab7a31df57bf65d0028b913e9e51b6d17b3a6b7f9d8"
+}

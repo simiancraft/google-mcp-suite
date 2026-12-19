@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md"
+  ],
+  "capture_commit": "d6c22f3653b4c489a3288d80996d877107d20ba3",
+  "capture_method": "hand-written bun script; run as: bun 00462-2026-12-19-restore-recheck.ts <checkout-root> agents",
+  "content_hash": "sha256:6661fdfa6acf3e1118ba1ca0658835f8b8ff69ad9ce107bd8a8e1193745debfa"
+}
