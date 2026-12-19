@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "the script that produced head-tests-on-previous-f2504ad-at-9a124b7.txt: head-tests-on-main.sh with its labels reworded for a previous head",
+  "content_hash": "sha256:cb7a46fb00aaac3b364b8c5e0a9c58599dd6e693f06383b8ec3644faaa09a728"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "evidence/00446-2026-12-19-head-tests-on-previous-9a124b7.sh <installed clean checkout at f2504ad> <checkout at 9a124b7>: the four touched test files copied from the head into the checkout of the previous head, bun test on those four files, then the files restored; local checkout paths replaced with <previous-head checkout>",
+  "content_hash": "sha256:9b1b8c53a2b88a390af3abb097edab90b01ebc020ce38847a4748f43b39c9a8f"
+}

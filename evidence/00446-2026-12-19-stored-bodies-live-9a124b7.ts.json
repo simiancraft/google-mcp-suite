@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "the script that produced stored-bodies-live-9a124b7.json: stored-bodies-live-04c4f3d.ts with two message shapes added (u and v) and both run as drafts in step L10",
+  "content_hash": "sha256:14b99a92073ce8d18f2499eefb47c7e52a7b5e2fb7c2e4a7709d1da856add8f2"
+}

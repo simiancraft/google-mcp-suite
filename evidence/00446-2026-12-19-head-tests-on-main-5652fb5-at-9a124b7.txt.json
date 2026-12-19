@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "evidence/00446-2026-12-19-head-tests-on-main.sh <installed clean checkout of main at 5652fb5> <checkout at 9a124b7>: the four touched test files copied from the head into the main checkout, bun test on those four files, then the files restored; local checkout paths replaced with <main checkout>",
+  "content_hash": "sha256:6db48749f93a60033e790fa05f781a5179b93bf21e40d9b95b7bca1351be98af"
+}

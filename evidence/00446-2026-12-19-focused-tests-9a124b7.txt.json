@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "evidence/00446-2026-12-19-focused-tests.sh <the installed checkout at 9a124b7 the CI-steps run left>: bun test on the four touched test files, with test names",
+  "content_hash": "sha256:a4a626503b14cc8b137bbe9833cc454034ffead330d26363a06ab526de8a2734"
+}

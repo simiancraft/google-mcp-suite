@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "stub-client"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/get_thread/handler.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/tools/forward/handler.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "the script that produced body-selection-stubs-5652fb5-f2504ad-9a124b7.json and the three mutation runs: body-selection-stubs-04c4f3d.ts with twelve payloads added (N1 to N9, K7 to K9), the reason given for J7 reworded, and a checkout with uncommitted changes keyed apart from a clean one with its diff recorded",
+  "content_hash": "sha256:41dd975c514755c4e474ebe51be21c3e0c220998a1e21b3ce05424fcf152540d"
+}

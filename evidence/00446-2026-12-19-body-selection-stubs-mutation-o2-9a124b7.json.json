@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "stub-client",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/get_thread/handler.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/tools/forward/handler.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "bun evidence/00446-2026-12-19-body-selection-stubs-9a124b7.ts out.json <a second checkout at 9a124b7 with mutation O2 applied> <clean checkout at 9a124b7>: mutation O2 of evidence/00446-2026-12-19-mutations-9a124b7.sh applied to src/gmail/lib/message.ts (the two `children.filter` lines swapped); the file records that checkout as modified, with its diff; the edit was reverted afterwards",
+  "content_hash": "sha256:6542e7d7867231eea6951eb4cb4bb789631b781e3b05e85caf970eb6a5f1baa0"
+}

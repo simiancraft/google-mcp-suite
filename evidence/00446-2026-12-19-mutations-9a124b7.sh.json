@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "9a124b7d20d4c50b6f49f881b2d45d4ff6fdb4e3",
+  "capture_method": "the script that produced mutations-9a124b7.txt: mutations-04c4f3d.sh with M11 and M12 re-targeted at the rewritten bodyCandidates and eight mutations (S1 to S8) of the stored-body choice added",
+  "content_hash": "sha256:1ff2a78199f53e586d3313fb10d8fa2e4e4b5959fde375b879211fdde3a824e6"
+}
