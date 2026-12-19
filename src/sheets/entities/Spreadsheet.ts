@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { BandedRange } from './BandedRange.js';
 import { BasicFilterReadout } from './BasicFilter.js';
+import { CommentAnchor, CommentThread } from './CommentThread.js';
 import { ConditionalFormatRuleReadout } from './ConditionalFormatRuleReadout.js';
 import { DimensionGroup } from './DimensionGroup.js';
 import { Drawing } from './Drawing.js';
@@ -112,3 +113,21 @@ export const Spreadsheet = z.object({
 });
 
 export type Spreadsheet = z.infer<typeof Spreadsheet>;
+
+/** Only get_spreadsheet can request comments and their sheet anchors. */
+export const SpreadsheetReadout = Spreadsheet.extend({
+  comments: z.array(CommentThread).optional().describe('Comment threads when requested.'),
+  sheets: z
+    .array(
+      Sheet.extend({
+        commentAnchors: z
+          .array(CommentAnchor)
+          .optional()
+          .describe('Cell ranges linked to threads by anchorId when comments are requested.'),
+      }),
+    )
+    .optional()
+    .describe('Each sheet in tab order with its properties and sheet-level collections.'),
+});
+
+export type SpreadsheetReadout = z.infer<typeof SpreadsheetReadout>;

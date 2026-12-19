@@ -22,11 +22,12 @@ export const instructions =
   'own documented query terms (title, parentId, owner), which this server ' +
   'translates to REST v3 syntax. read_file_content serves text ' +
   'representations (Docs, Sheets, and Slides exports, and text-like blobs); ' +
-  'download_file_content returns base64; both content tools refuse blobs ' +
-  'over 25 MiB. create_file converts text/plain to Google Docs and text/csv ' +
+  'download_file_content returns base64; upload_file_revision replaces blob content. ' +
+  'All three refuse blobs over 25 MiB. create_file converts text/plain to Google Docs and text/csv ' +
   'to Google Sheets unless disableConversionToGoogleType is set. Shared ' +
   'drives have their own methods (list_shared_drives through ' +
-  'delete_shared_drive), distinct from file operations. Use list_permissions for IDs. ' +
+  'delete_shared_drive), distinct from file operations. get_file_permissions returns ' +
+  'all pages with grant IDs. Use list_permissions for pagination and inheritance details. ' +
   'create_permission emails users and groups by default. Anyone access can expose ' +
   'the file publicly. create_permission and update_permission can transfer ownership ' +
   'and demote the current owner. Serialize permission changes on the same file.';

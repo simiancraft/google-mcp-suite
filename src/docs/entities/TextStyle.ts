@@ -6,8 +6,7 @@ import { WeightedFontFamily } from './WeightedFontFamily.js';
  * The character styling an agent can set on a range of text: a curated
  * projection of the REST TextStyle (tab, bookmark, and heading links ride
  * with issue #36's tab work). Setting a boolean to false turns the style
- * off; omitting a field leaves the existing style untouched, because the
- * update's field mask is derived from the keys provided.
+ * off. Docs can also change bold when applying a font weight.
  *
  * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#TextStyle
  */
@@ -35,7 +34,7 @@ export const TextStyle = z.strictObject({
     'The background color of the text: an RGB color when its color field is set, transparent when unset.',
   ),
   weightedFontFamily: WeightedFontFamily.optional().describe(
-    'The font family and rendered weight of the text. When set alongside bold, the weighted font family is applied first, then bold.',
+    'The font family and rendered weight of the text. Docs stores weight 700 as weight 400 with bold set to true. A later update to weight 500 can clear bold even if you omit it. If you supply both fields, Docs applies weightedFontFamily first, then bold.',
   ),
   link: z
     .strictObject({ url: z.string().describe('An external URL.') })

@@ -11,6 +11,9 @@ const ENV = ['GOOGLE_MCP_DIR', 'GOOGLE_MCP_CLIENT_SECRET', 'GOOGLE_MCP_TOKEN'] a
 let dir: string;
 const saved: Record<string, string | undefined> = {};
 let errSpy: ReturnType<typeof spyOn>;
+// The consent reads the granted Gmail address before saving; tests never reach Google.
+let granted = 'me@example.com';
+let profileSpy: ReturnType<typeof spyOn>;
 
 beforeEach(() => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'oauth-flow-'));
@@ -23,6 +26,10 @@ beforeEach(() => {
   process.env['GOOGLE_MCP_CLIENT_SECRET'] = path.join(dir, 'client_secret.json');
   process.env['GOOGLE_MCP_TOKEN'] = path.join(dir, 'token.json');
   errSpy = spyOn(console, 'error').mockImplementation(() => {});
+  granted = 'me@example.com';
+  profileSpy = spyOn(OAuth2Client.prototype, 'request').mockImplementation((async () => ({
+    data: { emailAddress: granted },
+  })) as never);
 });
 
 afterEach(() => {
@@ -32,6 +39,7 @@ afterEach(() => {
   }
   rmSync(dir, { recursive: true, force: true });
   errSpy.mockRestore();
+  profileSpy.mockRestore();
 });
 
 function stateOf(authUrl: string): string {
@@ -105,6 +113,7 @@ describe('runAuthFlow', () => {
     const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
       tokens: { access_token: 'a', refresh_token: 'r' },
     } as never);
+    granted = 'someone@gmail.com';
     const { url, openBrowser } = captureAuthUrl();
     const flow = runAuthFlow('personal', {
       port: 31734,
@@ -115,6 +124,27 @@ describe('runAuthFlow', () => {
     await hitCallback(31734, `?code=fake&state=${stateOf(authUrl)}`);
     await flow;
     expect(authUrl).toContain('login_hint=someone%40gmail.com');
+    spy.mockRestore();
+  });
+
+  it('refuses to save a consent given as another account than the pinned one', async () => {
+    const spy = spyOn(OAuth2Client.prototype, 'getToken').mockResolvedValue({
+      tokens: { access_token: 'a', refresh_token: 'r' },
+    } as never);
+    granted = 'intruder@example.com';
+    const { url, openBrowser } = captureAuthUrl();
+    const rejection = runAuthFlow('me@example.com', { port: 31738, openBrowser }).then<
+      Error | undefined
+    >(
+      () => undefined,
+      (e) => e,
+    );
+    const authUrl = await url;
+    expect(await hitCallback(31738, `?code=fake&state=${stateOf(authUrl)}`)).toBe(500);
+    expect((await rejection)?.message).toBe(
+      'me@example.com is pinned to me@example.com, but consent was given as intruder@example.com; nothing was saved. Authorize again and choose me@example.com.',
+    );
+    expect(existsSync(path.join(dir, 'token.json'))).toBe(false);
     spy.mockRestore();
   });
 
@@ -451,7 +481,7 @@ describe('runAuthFlow', () => {
         (e) => e,
       );
       expect((await second)?.message).toStartWith(
-        `Another authorization is in progress (pid ${process.pid}, since `,
+        `Another authorization is in progress (pid ${process.pid} on ${os.hostname()}, since `,
       );
       expect(secondBrowser).not.toHaveBeenCalled();
       const port = Number(new URL(new URL(authUrl).searchParams.get('redirect_uri') ?? '').port);

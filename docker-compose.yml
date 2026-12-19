@@ -1,0 +1,49 @@
+# google-mcp-host with the setup page, both published on this machine's
+# loopback only. Before the first start, write the bearer token to a file the
+# container's user (uid 1000) can read:
+#
+#   (umask 077; openssl rand -hex 32 > host-token)
+#
+# (chown it to 1000 if your uid differs.) Then `docker compose up -d`, open
+# http://127.0.0.1:8766/, and sign in with the login code from
+# `docker compose logs google-mcp`. MCP clients use
+# http://127.0.0.1:8765/<account>/<service> with the token as a bearer.
+services:
+  google-mcp:
+    # Pull the published image, or `docker compose build` to build locally.
+    image: ghcr.io/simiancraft/google-mcp-suite:latest
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Setup binds every interface inside the container; the ports below
+    # publish it, and MCP, on the host's loopback only.
+    command: ["--host", "0.0.0.0", "--setup-host", "0.0.0.0"]
+    environment:
+      GOOGLE_MCP_HOST_SETUP: "1"
+      GOOGLE_MCP_HOST_TOKEN_FILE: /run/secrets/google_mcp_host_token
+    secrets:
+      - google_mcp_host_token
+    ports:
+      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:8766:8766"
+    volumes:
+      # client_secret.json, tokens/, and accounts.json.
+      - google-mcp-data:/data
+      # Every local file path Gmail reads or writes is refused until a
+      # directory is mounted at /files (owned by uid 1000):
+      # - ./files:/files
+
+secrets:
+  google_mcp_host_token:
+    # A read-only service takes file secrets only; the token never enters the
+    # container's environment or `docker inspect`.
+    file: ./host-token
+
+volumes:
+  google-mcp-data:

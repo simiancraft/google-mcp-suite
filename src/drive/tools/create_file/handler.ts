@@ -16,8 +16,7 @@ export async function handler(
   drive: drive_v3.Drive,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  // The cross-field rules (textContent XOR base64Content; contentMimeType
-  // required with content) are schema refines, rejected before dispatch.
+  // The schema checks content and ID constraints before dispatch.
   const hasContent = args.textContent !== undefined || args.base64Content !== undefined;
 
   // Converting an upload means creating the file as the Google editor type
@@ -27,7 +26,18 @@ export async function handler(
       ? ownLookup(CONVERSIONS, args.contentMimeType)
       : undefined;
 
+  function propertyMap(isPublic: boolean) {
+    const entries = args.addAppProperties
+      ?.filter((property) => (property.isPublic ?? false) === isPublic)
+      .map(({ name, value }) => [name, value ?? ''] as const);
+    return entries?.length ? Object.fromEntries(entries) : undefined;
+  }
+
   const requestBody = forGoogle({
+    id: args.pregeneratedId,
+    inheritedPermissionsDisabled: args.inheritedPermissionsDisabled,
+    appProperties: propertyMap(false),
+    properties: propertyMap(true),
     name: args.title,
     parents: args.parentId ? [args.parentId] : undefined,
     mimeType: converted ?? (hasContent ? undefined : args.contentMimeType),

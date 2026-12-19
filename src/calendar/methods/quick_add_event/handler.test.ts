@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -17,6 +18,15 @@ function fakeCalendar(captured: Captured, created: calendar_v3.Schema$Event): ca
 }
 
 describe('quick_add_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(fakeCalendar(captured, data), { text: 'Sync' });
+      expect(captured).toEqual({ params: { calendarId: 'primary', text: 'Sync' } });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('creates the event on the primary calendar by default', async () => {
     const captured: Captured = {};
     const result = await handler(fakeCalendar(captured, { id: 'E1', summary: 'Lunch with Anna' }), {

@@ -15,6 +15,19 @@ updates:
         patterns:
           - "*"
 
+  # The Dockerfile pins its base images by digest.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker:
+        patterns:
+          - "*"
+
   # SHA-pinned actions need automated bumps.
   - package-ecosystem: github-actions
     directory: /
