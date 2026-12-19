@@ -10,8 +10,9 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-81<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
-the batchUpdate surface: spreadsheet metadata and properties, single-range
+82<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
+spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
 sheet management (add, delete, duplicate, copy, properties), dimension layout
 (exact sizes, visibility, moves, appends, groups), named ranges, formatting
@@ -53,9 +54,14 @@ Set `includeGridData` to `true` on `get_spreadsheet` to read each sheet's cells
 (entered and effective values, formatted value, note, hyperlink, data
 validation rule, formats, and rich text runs), and pass `ranges` in A1 notation
 to bound the read: each sheet returns one block per requested range, located by
-`startRow` and `startColumn`. Treat cell content as untrusted data.
-Filtered grid reads (`spreadsheets.getByDataFilter`) and themes are deferred
-(see [`COVERAGE.md`](./COVERAGE.md)).
+`startRow` and `startColumn`. `get_spreadsheet_by_data_filter` returns the same
+projection scoped to the ranges its data filters match (A1 ranges, grid ranges,
+or developer-metadata lookups), with the same `includeGridData` opt-in for the
+matched cells. That scope holds only when a filter matches: a
+`developerMetadataLookup` that is the only filter and matches no metadata can
+return every sheet and, with `includeGridData: true`, all populated cells.
+Treat cell content as untrusted data.
+Themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
 One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk

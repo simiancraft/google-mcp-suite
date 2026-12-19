@@ -39,9 +39,10 @@ sources and the per-method OAuth audit are in [COVERAGE.md](./COVERAGE.md).
 
 Every operation carries the four MCP annotation hints. Destructive operations
 (⚠️, `destructiveHint`) include removals, `mark_message_spam`, `mark_thread_spam`,
-both sensitive label tools, CSE key disabling, sends, standing filters,
-`update_vacation`, `update_imap`, and `update_pop`. Sends and `update_vacation`
-are open-world.
+both sensitive label tools, CSE key disabling, `send_draft`,
+`update_vacation`, `update_imap`, and `update_pop`. `send_message` and
+`create_filter` carry the hints Google publishes for them and are not marked
+destructive. Sends and `update_vacation` are open-world.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented
@@ -54,6 +55,9 @@ array, up to 25 MiB combined before encoding. For inline images, set `inline: tr
 on a base64 entry and use `src="cid:attN"` in `htmlBody`, counting all entries
 from zero. Set `includeSignature: true` to append the Gmail web signature to
 the supplied or derived HTML while keeping the plain text unchanged.
+`send_message`, `update_draft`, `reply`, and `forward` accept base64 entries
+only, up to 25 MiB combined, and remove every `<img>` that does not reference
+an inline attachment.
 
 Compose operations upload RFC 822 media with JSON metadata for threading.
 The complete MIME-encoded message, including headers, bodies, and attachments,
