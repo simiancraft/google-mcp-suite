@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/methods/export_file/index.ts",
+    "src/drive/methods/export_file/schema.ts",
+    "src/drive/entities/SavedFile.ts",
+    "src/drive/CAPABILITIES.md",
+    "src/auth/config.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "761c104b2c306df22c0a064bcfbe53041835080c",
+  "capture_method": "shell: per-file records from coverage/lcov.info, `git diff origin/main...HEAD` over the paths to leave alone, `bun run capabilities` in a throwaway checkout, and curl of the cited reference pages",
+  "content_hash": "sha256:0f7ad73fb9123a071c403c0a22bddffe704849fdedd8933a000a797084ca4c2d"
+}

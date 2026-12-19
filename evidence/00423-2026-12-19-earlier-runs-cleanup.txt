@@ -1,0 +1,18 @@
+# export_file proof: fixtures of the earlier runs, read back 2026-12-19T12:31:02Z
+Three runs came before the two transcripts stored beside this file. Each made its own fixtures on the same test account; none touched anything else.
+- live pass, run 1: stopped when the MCP client's own 10 MiB read limit closed the server during the download_file_content comparison (the client's limit was raised for the later runs). Its 4 fixtures were deleted with delete_file afterwards: 13IP7WBHye48lw_rLVB2kpPg2L07dtahyF7bKaaU6wMA 1Y2NAWY8_qcYE5GIEr40Co2RMvOz4_MNN 1fwdHUhsQ1kvGnpHZOH60Rt-uAV1iydKtON-vSuHhkwQ 1qOTxGEzmupPjiyoQewZLtcylnYtM3xec
+- live pass, run 2: complete, 70 checks passed, deleted its own 5 fixtures; superseded because the script normalized the ../ path before sending it: 1Igbfc2jjXtZzDM-GSy-3pz9MCAl2B9jhvpDHP0tD8f4 1qJmq81owOZl1hAESNP0qL6ngLejjx5Z-I9zMFLyRiMM 1RcHkqgnAQgT8GKUClq0s0cdcRO2QQdKZ 1CZujMmAqcaNXtqN2Uzhelwsc1YrdhwENBTENE77NUZQ 1Uz87XKd2tcN2KpUsHYHrBzjMm5GjysEy
+- fault injection, run 1: deleted its own 2 fixtures; superseded because the script's kill threshold was never reached, so its SIGKILL case did not run: 1kXuzISHTKZXwzinnTxERwly4GuCwNjJQYAxLD5v_4o0 1UbdYVDscx-5L2RcZf7lBmYv87nfGzpzh
+
+get_file_metadata for each, through the built server:
+get_file_metadata {"fileId":"13IP7WBHye48lw_rLVB2kpPg2L07dtahyF7bKaaU6wMA"} -> isError: Error: File not found: 13IP7WBHye48lw_rLVB2kpPg2L07dtahyF7bKaaU6wMA.
+get_file_metadata {"fileId":"1Y2NAWY8_qcYE5GIEr40Co2RMvOz4_MNN"} -> isError: Error: File not found: 1Y2NAWY8_qcYE5GIEr40Co2RMvOz4_MNN.
+get_file_metadata {"fileId":"1fwdHUhsQ1kvGnpHZOH60Rt-uAV1iydKtON-vSuHhkwQ"} -> isError: Error: File not found: 1fwdHUhsQ1kvGnpHZOH60Rt-uAV1iydKtON-vSuHhkwQ.
+get_file_metadata {"fileId":"1qOTxGEzmupPjiyoQewZLtcylnYtM3xec"} -> isError: Error: File not found: 1qOTxGEzmupPjiyoQewZLtcylnYtM3xec.
+get_file_metadata {"fileId":"1Igbfc2jjXtZzDM-GSy-3pz9MCAl2B9jhvpDHP0tD8f4"} -> isError: Error: File not found: 1Igbfc2jjXtZzDM-GSy-3pz9MCAl2B9jhvpDHP0tD8f4.
+get_file_metadata {"fileId":"1qJmq81owOZl1hAESNP0qL6ngLejjx5Z-I9zMFLyRiMM"} -> isError: Error: File not found: 1qJmq81owOZl1hAESNP0qL6ngLejjx5Z-I9zMFLyRiMM.
+get_file_metadata {"fileId":"1RcHkqgnAQgT8GKUClq0s0cdcRO2QQdKZ"} -> isError: Error: File not found: 1RcHkqgnAQgT8GKUClq0s0cdcRO2QQdKZ.
+get_file_metadata {"fileId":"1CZujMmAqcaNXtqN2Uzhelwsc1YrdhwENBTENE77NUZQ"} -> isError: Error: File not found: 1CZujMmAqcaNXtqN2Uzhelwsc1YrdhwENBTENE77NUZQ.
+get_file_metadata {"fileId":"1Uz87XKd2tcN2KpUsHYHrBzjMm5GjysEy"} -> isError: Error: File not found: 1Uz87XKd2tcN2KpUsHYHrBzjMm5GjysEy.
+get_file_metadata {"fileId":"1kXuzISHTKZXwzinnTxERwly4GuCwNjJQYAxLD5v_4o0"} -> isError: Error: File not found: 1kXuzISHTKZXwzinnTxERwly4GuCwNjJQYAxLD5v_4o0.
+get_file_metadata {"fileId":"1UbdYVDscx-5L2RcZf7lBmYv87nfGzpzh"} -> isError: Error: File not found: 1UbdYVDscx-5L2RcZf7lBmYv87nfGzpzh.

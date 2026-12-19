@@ -1,0 +1,302 @@
+# export_file live pass, 2026-12-19T12:18:05.403Z
+code under test: 761c104b2c306df22c0a064bcfbe53041835080c (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+redacted: email addresses, the account holder display name, the profile photo link, the My Drive root ID, and the home directory (shown as ~)
+
+## Server A: dist/drive/index.js over stdio, GOOGLE_MCP_FILES_DIR unset
+tools/list: 47 tools
+export_file annotations: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+export_file _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export"}
+export_file input: required ["fileId","mimeType","savePath"], properties ["fileId","mimeType","savePath"], additionalProperties false
+export_file output: properties ["path","mimeType","size"]
+  PASS  export_file is listed
+  PASS  47 tools are served  (47)
+  PASS  the inline tools are still listed beside it
+
+### Antecedents: a disposable folder and a native Google Doc inside it
+> create_file {"title":"issue-423-live-2026-12-19T12:18:05.403Z","contentMimeType":"application/vnd.google-apps.folder"}
+< ok in 543 ms: {"id":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","title":"issue-423-live-2026-12-19T12:18:05.403Z","parentId":"<my-drive-root>","mimeType":"application/vnd.google-apps.folder","viewUrl":"https://drive.google.com/drive/folders/1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","createdTime":"2026-12-19T12:18:06.000Z","modifiedTime":"2026-12-19T12:18:06.000Z","owner":"<email>","canAddChildren":true,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":true,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive"... [662 chars]
+> create_file {"title":"issue-423-doc","contentMimeType":"text/plain","textContent":"Issue 423 live pass: the quick brown fox exports a native document.\nSecond line, with non-ASCII: café, 日本語, and an emoji 🦀.\n","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C"}
+< ok in 2199 ms: {"id":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","title":"issue-423-doc","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","mimeType":"application/vnd.google-apps.document","fileSize":"1","viewUrl":"https://docs.google.com/document/d/1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk/edit?usp=drivesdk","createdTime":"2026-12-19T12:18:06.654Z","modifiedTime":"2026-12-19T12:18:06.759Z","viewedByMeTime":"2026-12-19T12:18:07.816Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabi... [749 chars]
+  PASS  the antecedent is a native Google Doc  (application/vnd.google-apps.document)
+
+### 1. Export the Doc as PDF into directories that do not exist yet
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/nested/deeper/report.pdf"}
+< ok in 376 ms: {"path":"/tmp/prove-423/work/files/nested/deeper/report.pdf","mimeType":"application/pdf","size":35004}
+  PASS  the call succeeded
+  PASS  the receipt has exactly path, mimeType, and size  (path,mimeType,size)
+  PASS  receipt.path is the savePath
+  PASS  receipt.mimeType is the format requested
+  PASS  receipt.size equals the file size on disk  (35004 vs 35004)
+  PASS  the file starts with %PDF-  ("%PDF-1.4")
+  PASS  the file ends with %%EOF
+  PASS  pdftotext reads the document's sentence out of the saved PDF  ("🦀\n\nIssue 423 live pass: the quick brown fox exports a native document.\nSecond l")
+  file(1): PDF document, version 1.4, 1 page(s)
+  the text content block of the MCP answer, whole: {
+  "path": "/tmp/prove-423/work/files/nested/deeper/report.pdf",
+  "mimeType": "application/pdf",
+  "size": 35004
+}
+  PASS  the MCP answer carries no content, only the receipt
+  PASS  no .part file remains
+  directory now: ["nested/","nested/deeper/","nested/deeper/report.pdf"]
+
+### 2. Export the Doc as text/plain; compare to the same export through download_file_content
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"text/plain","savePath":"/tmp/prove-423/work/files/doc.txt"}
+< ok in 514 ms: {"path":"/tmp/prove-423/work/files/doc.txt","mimeType":"text/plain","size":137}
+> download_file_content {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","exportMimeType":"text/plain"}
+< ok in 406 ms: {"id":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","title":"issue-423-doc","mimeType":"text/plain","content":"77u/SXNzdWUgNDIzIGxpdmUgcGFzczogdGhlIHF1aWNrIGJyb3duIGZveCBleHBvcnRzIGEgbmF0aXZlIGRvY3VtZW50Lg0KU2Vjb25kIGxpbmUsIHdpdGggbm9uLUFTQ0lJOiBjYWbDqSwg5pel5pys6KqeLCBhbmQgYW4gZW1vamkg8J+mgC4="}
+  PASS  receipt.size equals the file size on disk  (137 vs 137)
+  PASS  the saved bytes equal the inline export byte for byte  (md5 f5f704654f6d22339284c6ded49ed99a vs f5f704654f6d22339284c6ded49ed99a)
+  PASS  the saved text is the text the Doc was created from  ("Issue 423 live pass: the quick brown fox exports a native document.\nSe")
+  observed: Drive's text/plain export starts with a UTF-8 BOM and uses CRLF line endings
+
+### 3. Export the Doc as .docx
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","savePath":"/tmp/prove-423/work/files/doc.docx"}
+< ok in 468 ms: {"path":"/tmp/prove-423/work/files/doc.docx","mimeType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","size":6949}
+  PASS  receipt.size equals the file size on disk  (6949 vs 6949)
+  PASS  receipt.mimeType is the format requested
+  PASS  the file is a complete zip archive (unzip -t)
+  file(1): Microsoft Word 2007+
+
+### 4. A file already at savePath is replaced by the whole export
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"text/plain","savePath":"/tmp/prove-423/work/files/prior.txt"}
+< ok in 431 ms: {"path":"/tmp/prove-423/work/files/prior.txt","mimeType":"text/plain","size":137}
+  PASS  the file now holds exactly the export (shorter than what was there, with no tail left over)  (7800 bytes before, 137 after)
+  PASS  receipt.size equals the file size on disk
+
+### 5. Drive refuses the export: savePath is left as it was, and nothing new appears
+> create_file {"title":"issue-423-blob.txt","contentMimeType":"text/plain","textContent":"a plain blob, not a native document\n","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","disableConversionToGoogleType":true}
+< ok in 779 ms: {"id":"1jLUouM19FTAu946wpslMMwdkTptK2dAa","title":"issue-423-blob.txt","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","mimeType":"text/plain","fileSize":"36","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/1jLUouM19FTAu946wpslMMwdkTptK2dAa/view?usp=drivesdk","createdTime":"2026-12-19T12:18:11.048Z","modifiedTime":"2026-12-19T12:18:11.048Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"can... [682 chars]
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"text/csv","savePath":"/tmp/prove-423/work/files/keep.txt"}
+< isError in 1151 ms: Error: {
+  "error": {
+    "code": 400,
+    "message": "The requested conversion is not supported.",
+    "errors": [
+      {
+        "message": "The requested conversion is not supported.",
+        "domain": "global",
+        "reason": "badRequest",
+        "location": "convertTo",
+        "locationType": "parameter"
+      }
+    ]
+  }
+}
+
+  PASS  a format Drive cannot convert a Doc to (text/csv), onto an existing file: an error, not a receipt
+> export_file {"fileId":"1jLUouM19FTAu946wpslMMwdkTptK2dAa","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/keep.txt"}
+< isError in 143 ms: Error: {
+  "error": {
+    "code": 403,
+    "message": "Export only supports Docs Editors files.",
+    "errors": [
+      {
+        "message": "Export only supports Docs Editors files.",
+        "domain": "global",
+        "reason": "fileNotExportable"
+      }
+    ]
+  }
+}
+
+  PASS  a file that is not a native document (a text/plain blob), onto an existing file: an error, not a receipt
+> export_file {"fileId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/never/made.pdf"}
+< isError in 130 ms: Error: {
+  "error": {
+    "code": 403,
+    "message": "Export only supports Docs Editors files.",
+    "errors": [
+      {
+        "message": "Export only supports Docs Editors files.",
+        "domain": "global",
+        "reason": "fileNotExportable"
+      }
+    ]
+  }
+}
+
+  PASS  a folder, into a directory that does not exist: an error, not a receipt
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/missing.pdf"}
+< isError in 99 ms: Error: {
+  "error": {
+    "code": 404,
+    "message": "File not found: issue-423-no-such-file-id.",
+    "errors": [
+      {
+        "message": "File not found: issue-423-no-such-file-id.",
+        "domain": "global",
+        "reason": "notFound",
+        "location": "fileId",
+        "locationType": "parameter"
+      }
+    ]
+  }
+}
+
+  PASS  a file ID that does not exist: an error, not a receipt
+  PASS  keep.txt holds what it held before
+  PASS  the directory is unchanged: no new file, no new directory, no .part  (["doc.docx","doc.txt","keep.txt","nested/","nested/deeper/","nested/deeper/report.pdf","prior.txt"])
+
+### 6. Destinations refused before Drive is contacted
+Each call names the file ID issue-423-no-such-file-id, which Drive answers "File not found" (see 5), so a refusal that names the path shows the path was checked first.
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"files/report.pdf"}
+< isError in 1 ms: Error: Invalid arguments for export_file:
+✖ must be an absolute path
+  → at savePath
+  PASS  a relative path is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"../report.pdf"}
+< isError in 0 ms: Error: Invalid arguments for export_file:
+✖ must be an absolute path
+  → at savePath
+  PASS  a path with ../ that is not absolute is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"~/.google-mcp/issue-423-probe.pdf"}
+< isError in 1 ms: Error: ~/.google-mcp/issue-423-probe.pdf is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  a new file inside the suite's config directory is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/alias-into-config.pdf"}
+< isError in 1 ms: Error: /tmp/prove-423/work/files/alias-into-config.pdf is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  a dangling symlink that points into the config directory is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/nested"}
+< isError in 1 ms: Error: /tmp/prove-423/work/files/nested is refused: it is a directory, and savePath must name a file.
+  PASS  a directory is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/x.pdf","overwrite":false}
+< isError in 0 ms: Error: Invalid arguments for export_file:
+✖ Unrecognized key: "overwrite"
+  PASS  an unknown input key is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","savePath":"/tmp/prove-423/work/files/x.pdf"}
+< isError in 0 ms: Error: Invalid arguments for export_file:
+✖ Invalid input: expected string, received undefined
+  → at mimeType
+  PASS  no mimeType is refused, and the error is about the input, not Drive's "File not found"
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf"}
+< isError in 0 ms: Error: Invalid arguments for export_file:
+✖ Invalid input: expected string, received undefined
+  → at savePath
+  PASS  no savePath is refused, and the error is about the input, not Drive's "File not found"
+  PASS  nothing was written into the config directory
+  PASS  the working directory is unchanged
+
+### 7. Drive's export limit: Sheets whose CSV export is under and over 10 MB
+
+#### under the limit: 80000 rows, 8400000 bytes of CSV, converted to a Google Sheet
+> create_file {"title":"issue-423-sheet-80000","contentMimeType":"text/csv","textContent":"<8400000 chars>","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C"}
+< ok in 11162 ms: {"id":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw","title":"issue-423-sheet-80000","parentId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C","mimeType":"application/vnd.google-apps.spreadsheet","fileSize":"1","viewUrl":"https://docs.google.com/spreadsheets/d/1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw/edit?usp=drivesdk","createdTime":"2026-12-19T12:18:14.014Z","modifiedTime":"2026-12-19T12:18:14.147Z","viewedByMeTime":"2026-12-19T12:18:23.851Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter"... [764 chars]
+  PASS  the antecedent is a native Google Sheet  (application/vnd.google-apps.spreadsheet)
+> export_file {"fileId":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw","mimeType":"text/csv","savePath":"/tmp/prove-423/work/files/sheet-under.csv"}
+< ok in 1717 ms: {"path":"/tmp/prove-423/work/files/sheet-under.csv","mimeType":"text/csv","size":8479998}
+  PASS  the export succeeded
+  PASS  receipt.size equals the file size on disk  (8479998 vs 8479998)
+  PASS  every row uploaded came back, in order (line endings aside)  (saved md5 a95d3dbe655e5f43b89fa75a0bcabfc0; 80000 lines; CRLF line endings)
+> download_file_content {"fileId":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw","exportMimeType":"text/csv"}
+< ok in 2184 ms
+  PASS  the saved bytes equal the same export through download_file_content  (md5 a95d3dbe655e5f43b89fa75a0bcabfc0 vs a95d3dbe655e5f43b89fa75a0bcabfc0, 8479998 bytes)
+  PASS  no .part file remains
+
+#### over the limit: 120000 rows, 12600000 bytes of CSV, converted to a Google Sheet
+> [adjacent API, outside the served surface] files.create uploadType=multipart, text/csv converted to a Sheet
+< 200 in 14332 ms: {"id":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ","mimeType":"application/vnd.google-apps.spreadsheet"}
+  PASS  the antecedent is a native Google Sheet  (application/vnd.google-apps.spreadsheet)
+> export_file {"fileId":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ","mimeType":"text/csv","savePath":"/tmp/prove-423/work/files/sheet-over.csv"}
+< isError in 985 ms: Error: {
+  "error": {
+    "code": 403,
+    "message": "This file is too large to be exported.",
+    "errors": [
+      {
+        "message": "This file is too large to be exported.",
+        "domain": "global",
+        "reason": "exportSizeLimitExceeded"
+      }
+    ]
+  }
+}
+
+  PASS  Drive refused the export, and the call returned an error, not a receipt
+  PASS  the error is Drive's size refusal  (reason exportSizeLimitExceeded)
+> export_file {"fileId":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ","mimeType":"text/csv","savePath":"/tmp/prove-423/work/files/sheet-over-existing.csv"}
+< isError in 913 ms: Error: {
+  "error": {
+    "code": 403,
+    "message": "This file is too large to be exported.",
+    "errors": [
+      {
+        "message": "This file is too large to be exported.",
+        "domain": "global",
+        "reason": "exportSizeLimitExceeded"
+      }
+    ]
+  }
+}
+
+  PASS  the same refusal onto an existing file leaves that file as it was
+  PASS  nothing was written: no file at savePath, no .part
+
+## Server B: the same build with GOOGLE_MCP_FILES_DIR=/tmp/prove-423/work/files
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/outside/escaped.pdf"}
+< isError in 8 ms: Error: /tmp/prove-423/work/outside/escaped.pdf is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-423/work/files).
+  PASS  a path outside the directory is refused before Drive is contacted
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/../outside/escaped.pdf"}
+< isError in 2 ms: Error: /tmp/prove-423/work/files/../outside/escaped.pdf is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-423/work/files).
+  PASS  a ../ path that leaves the directory, sent with the ../ in it is refused before Drive is contacted
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/link-out/escaped.pdf"}
+< isError in 1 ms: Error: /tmp/prove-423/work/files/link-out/escaped.pdf is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-423/work/files).
+  PASS  a path through a symlink that points out of the directory is refused before Drive is contacted
+  PASS  nothing was written anywhere
+> export_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/inside/report.pdf"}
+< ok in 591 ms: {"path":"/tmp/prove-423/work/files/inside/report.pdf","mimeType":"application/pdf","size":35004}
+  PASS  a path inside the directory is written  (35004 bytes)
+
+## Cleanup: every Drive fixture deleted, then read back
+> delete_file {"fileId":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ"}
+< ok in 1763 ms: {"fileId":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ"}
+  PASS  delete_file 1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ
+> delete_file {"fileId":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw"}
+< ok in 3433 ms: {"fileId":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw"}
+  PASS  delete_file 1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw
+> delete_file {"fileId":"1jLUouM19FTAu946wpslMMwdkTptK2dAa"}
+< ok in 951 ms: {"fileId":"1jLUouM19FTAu946wpslMMwdkTptK2dAa"}
+  PASS  delete_file 1jLUouM19FTAu946wpslMMwdkTptK2dAa
+> delete_file {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk"}
+< ok in 302 ms: {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk"}
+  PASS  delete_file 1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk
+> delete_file {"fileId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C"}
+< ok in 262 ms: {"fileId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C"}
+  PASS  delete_file 1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C
+> get_file_metadata {"fileId":"1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ"}
+< isError in 102 ms: Error: File not found: 1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ.
+  PASS  1RHMl_peNDo5yzFbXd5_3MdEfctpKdJApRUTUe03SqjQ is gone
+> get_file_metadata {"fileId":"1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw"}
+< isError in 105 ms: Error: File not found: 1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw.
+  PASS  1gszvPqPPUp3ab6PdqFm1vb3oOeL8gwUROP2T03kINhw is gone
+> get_file_metadata {"fileId":"1jLUouM19FTAu946wpslMMwdkTptK2dAa"}
+< isError in 115 ms: Error: File not found: 1jLUouM19FTAu946wpslMMwdkTptK2dAa.
+  PASS  1jLUouM19FTAu946wpslMMwdkTptK2dAa is gone
+> get_file_metadata {"fileId":"1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk"}
+< isError in 95 ms: Error: File not found: 1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk.
+  PASS  1_bFzHvK_7EBQ7y0PdfyfV8HOqyaHp7o-GEccuPwaxAk is gone
+> get_file_metadata {"fileId":"1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C"}
+< isError in 100 ms: Error: File not found: 1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C.
+  PASS  1SJwEN_TdXkBjb1S6e4PgbKe5L4WTsN9C is gone
+
+## Server C: the same build with GOOGLE_MCP_DIR pointed at a throwaway config directory
+The credentials in it are fakes, so a call that got past the guard would fail at Google sign-in instead of overwriting a real token.
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/fake-config/tokens/agents.json"}
+< isError in 6 ms: Error: /tmp/prove-423/work/fake-config/tokens/agents.json is refused: file paths may not reach the suite's credentials (/tmp/prove-423/work/fake-config).
+  PASS  the account's token file is refused
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/alias-to-token.pdf"}
+< isError in 2 ms: Error: /tmp/prove-423/work/files/alias-to-token.pdf is refused: file paths may not reach the suite's credentials (/tmp/prove-423/work/fake-config).
+  PASS  a symlink alias to the token file is refused
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/files/cfg/new.pdf"}
+< isError in 1 ms: Error: /tmp/prove-423/work/files/cfg/new.pdf is refused: file paths may not reach the suite's credentials (/tmp/prove-423/work/fake-config).
+  PASS  a new file reached through a symlink to the config directory is refused
+> export_file {"fileId":"issue-423-no-such-file-id","mimeType":"application/pdf","savePath":"/tmp/prove-423/work/fake-config/client_secret.json"}
+< isError in 0 ms: Error: /tmp/prove-423/work/fake-config/client_secret.json is refused: file paths may not reach the suite's credentials (/tmp/prove-423/work/fake-config).
+  PASS  the client secret is refused
+  PASS  the token file is byte for byte what it was
+  PASS  the config directory is unchanged  (["client_secret.json","tokens/","tokens/agents.json"])
+
+## Result
+every check passed
+local files at the end, before the working directory is removed: ["alias-into-config.pdf","alias-to-token.pdf","cfg","doc.docx","doc.txt","inside/","inside/report.pdf","keep.txt","link-out","nested/","nested/deeper/","nested/deeper/report.pdf","prior.txt","sheet-over-existing.csv","sheet-under.csv"]
+working directory removed: true

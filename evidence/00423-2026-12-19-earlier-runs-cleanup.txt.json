@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/methods/export_file/handler.ts"
+  ],
+  "capture_commit": "761c104b2c306df22c0a064bcfbe53041835080c",
+  "capture_method": "get_file_metadata through dist/drive/index.js for every fixture the superseded runs made",
+  "content_hash": "sha256:0fd21bcc67101f8c66844a1f2d6bcc8b098509be00fda4f9ea88627a5f15d5ae"
+}

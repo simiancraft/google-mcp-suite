@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "761c104b2c306df22c0a064bcfbe53041835080c",
+  "capture_method": "each step of the CI check job (.github/workflows/ci.yml) in the pipeline's own form, then `bun test src/drive`; bun 1.4.4, node 22.22.1",
+  "content_hash": "sha256:5d8de5469b8ee07af3188951670c79f6745a0224337177c630e4bb838cea038c"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts",
+    "src/drive/lib/save.test.ts",
+    "src/drive/methods/export_file/handler.test.ts"
+  ],
+  "capture_commit": "761c104b2c306df22c0a064bcfbe53041835080c",
+  "capture_method": "python3 00423-2026-12-19-mutation-probe.py <throwaway checkout of the head>: one mutation at a time, then `bun test src/drive/lib/save.test.ts src/drive/methods/export_file`",
+  "content_hash": "sha256:20b9474808dc06d245427180b9f75a5c6efe439e87642e9ea2ea23bc41101d1b"
+}

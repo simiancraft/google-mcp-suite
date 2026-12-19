@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/methods/export_file/handler.ts"
+  ],
+  "capture_commit": "761c104b2c306df22c0a064bcfbe53041835080c",
+  "capture_method": "the script that produced 00423-2026-12-19-mutation-probe.txt",
+  "content_hash": "sha256:207888be26cb97dd73597fb34e5b7ff47f23eb4518c86ba043a371c80991b4ad"
+}

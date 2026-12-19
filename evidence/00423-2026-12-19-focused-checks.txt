@@ -1,0 +1,63 @@
+head: 761c104b2c306df22c0a064bcfbe53041835080c   base: origin/main at 5f6ef75ee888c248606632a37e3599044e606295
+
+## Coverage of the new source files (coverage/lcov.info from: bun test --coverage --coverage-reporter=lcov)
+src/drive/lib/save.ts                            functions 4/4   lines 40/40
+src/drive/methods/export_file/handler.ts         functions 1/1   lines 10/10
+src/drive/methods/export_file/index.ts           functions 0/0   lines 16/16
+src/drive/methods/export_file/schema.ts          functions 0/0   lines 15/15
+src/drive/entities/SavedFile.ts                  functions 0/0   lines 6/6
+
+## Areas the issue says to leave alone: git diff --stat origin/main...HEAD -- <paths> (empty means untouched)
+src/drive/tools              0 changed line(s)
+src/drive/lib/content.ts     0 changed line(s)
+src/lib                      0 changed line(s)
+src/gmail                    0 changed line(s)
+src/auth/files.test.ts       0 changed line(s)
+package.json                 0 changed line(s)
+bun.lock                     0 changed line(s)
+
+## src/auth: every changed line, in full (comments only)
+--- a/src/auth/config.ts
++++ b/src/auth/config.ts
+- *   GOOGLE_MCP_FILES_DIR      the directory Gmail's file paths are confined to
++ *   GOOGLE_MCP_FILES_DIR      the directory Gmail's and Drive's file paths are
++ *                             confined to
+--- a/src/auth/files.ts
++++ b/src/auth/files.ts
+- * `path` of `insert_message` and `import_message`, and
+- * `download_attachment`'s `savePath`. Two rules:
++ * `path` of `insert_message` and `import_message`,
++ * `download_attachment`'s `savePath`, and the `savePath` of Drive's
++ * `export_file`. Two rules:
+
+## Files the change touches
+ ADOPTING.md                                   |   4 +-
+ PROVISIONING.md                               |   2 +-
+ README.md                                     |  10 +-
+ SECURITY.md                                   |   2 +-
+ src/auth/README.md                            |  10 +-
+ src/auth/config.ts                            |   3 +-
+ src/auth/files.ts                             |   5 +-
+ src/drive/CAPABILITIES.md                     |   3 +-
+ src/drive/COVERAGE.md                         |  43 +++++-
+ src/drive/README.md                           |  50 +++++-
+ src/drive/entities/SavedFile.ts               |  17 ++
+ src/drive/instructions.ts                     |   6 +-
+ src/drive/lib/save.test.ts                    | 213 ++++++++++++++++++++++++++
+ src/drive/lib/save.ts                         |  83 ++++++++++
+ src/drive/methods/export_file/handler.test.ts | 194 +++++++++++++++++++++++
+ src/drive/methods/export_file/handler.ts      |  20 +++
+ src/drive/methods/export_file/index.ts        |  28 ++++
+ src/drive/methods/export_file/schema.ts       |  18 +++
+ src/drive/methods/registry.ts                 |   2 +
+ src/drive/operations.test.ts                  |   3 +-
+ 20 files changed, 684 insertions(+), 32 deletions(-)
+
+## CAPABILITIES.md is what the generator writes: bun run capabilities in a throwaway checkout of the head
+bun run capabilities exit 0; tracked files changed by it: 0
+28:| [`export_file`](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export) | REST Method | Export a Google Workspace document to the requested MIME type and write the exported bytes to a file on this server, by absolute path. Returns the saved path, MIME type, and size; the content never crosses the MCP wire. The file appears at savePath only once the whole export is written, and a failed export leaves savePath as it was. Drive limits exported content to 10 MB. For inline content, use read_file_content or download_file_content. |
+
+## The reference pages the new docs cite answer
+200  https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export
+200  https://developers.google.com/workspace/drive/api/guides/ref-export-formats
+200  https://developers.google.com/workspace/drive/api/guides/manage-downloads
