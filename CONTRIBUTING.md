@@ -40,7 +40,7 @@ One package: `auth`, `lib`, and each service are folders under `src/`, compiled 
 | Run every gate end-to-end | `bun run check` |
 | Build the container image | `docker compose build` |
 
-After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files. The npm package includes the compiled JavaScript and its source maps from `dist/`. TypeScript declarations and their maps stay in the local build.
+After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files.
 
 Set the file count and unpacked byte limits in `scripts/packlist.ts` about 20% to 25% above a clean build. Before raising either limit, run `bun run build` and `npm pack --dry-run --json`. Review the file list for unintended additions, then use `entryCount` and `unpackedSize` to recalibrate the affected limit and update its boundary test in `scripts/packlist.test.ts`.
 

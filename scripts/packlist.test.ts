@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import { checkPacklist } from './packlist.js';
 
 test('accepts a package at both limits and rejects either overage', () => {
-  const files = Array(3400).fill({ path: 'dist/suite/index.d.ts.map' });
-  const result = { 'google-mcp-suite': { files, unpackedSize: 5700000 } };
+  const files = Array(6800).fill({ path: 'dist/suite/index.d.ts.map' });
+  const result = { 'google-mcp-suite': { files, unpackedSize: 11900000 } };
   expect(checkPacklist(result)).toEqual([]);
-  expect(checkPacklist([{ files, unpackedSize: 5700001 }])).toEqual([
-    '5700001 unpacked bytes exceed the limit of 5700000',
+  expect(checkPacklist([{ files, unpackedSize: 11900001 }])).toEqual([
+    '11900001 unpacked bytes exceed the limit of 11900000',
   ]);
   files.push({ path: 'README.md' });
   expect(checkPacklist([{ files, unpackedSize: 1 }])).toEqual([
-    '3401 files exceed the limit of 3400',
+    '6801 files exceed the limit of 6800',
   ]);
 });
 

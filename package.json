@@ -51,8 +51,7 @@
     "google-mcp-host": "./dist/host/index.js"
   },
   "files": [
-    "dist/**/*.js",
-    "dist/**/*.js.map",
+    "dist",
     "README.md",
     "ADOPTING.md",
     "PROVISIONING.md",

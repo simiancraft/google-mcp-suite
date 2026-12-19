@@ -7,8 +7,8 @@ const packResult = z.tuple([
   }),
 ]);
 
-const maxFiles = 3400;
-const maxBytes = 5_700_000;
+const maxFiles = 6800;
+const maxBytes = 11_900_000;
 const prohibitedDirectory =
   /(?:^|\/)(?:src|tests?|testing|__tests__|fixtures?|__fixtures__|coverage|\.github)(?:\/|$)/i;
 const prohibitedFile = /(?:^|\/)tsconfig(?:\.[^/]*)?\.json$|\.(?:test|spec)\./i;
