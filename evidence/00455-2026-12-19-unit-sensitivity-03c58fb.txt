@@ -1,0 +1,318 @@
+# Unit sensitivity for #455: update_event's handler.test.ts from 03c58fb13ce9c216b0ece14ee76d8898487a5144 run against the source of the base 338eff0c94432363d20ff2a1dacfeec995894c5f, then against its own source.
+# Script: 00455-2026-12-19-unit-sensitivity.sh (locker commit db9ffa912bfb386fd7ddb3a58b61cc9329e9a61c). Local checkout paths are replaced with [base checkout] and [head checkout]; nothing else is edited.
+
+# date: 2026-12-19T18:41:28Z; bun 1.4.4
+
+## A. base source 338eff0c94432363d20ff2a1dacfeec995894c5f with the test file from 03c58fb13ce9c216b0ece14ee76d8898487a5144
+M  src/calendar/tools/update_event/handler.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/update_event/handler.test.ts:
+71 |       eventId: 'E1',
+72 |       startTime: '2026-06-15T09:00:00-05:00',
+73 |       endTime: '2026-06-15T10:00:00-05:00',
+74 |     });
+75 |     schema.output.parse(result);
+76 |     expect(captured.patchParams?.requestBody).toEqual({
+                                                   ^
+error: expect(received).toEqual(expected)
+
+  {
+    "end": {
+-     "date": null,
+      "dateTime": "2026-06-15T10:00:00-05:00",
+    },
+    "start": {
+-     "date": null,
+      "dateTime": "2026-06-15T09:00:00-05:00",
+    },
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:76:47)
+(fail) update_event > builds timed start and end forms from the new times [0.27ms]
+335 |       const captured: Captured = {};
+336 |       const result = await handler(
+337 |         fakeCalendar(captured, {}),
+338 |         schema.input.parse({ eventId: 'E1', ...input }),
+339 |       );
+340 |       expect(captured).toStrictEqual({ patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "reminders": {
+-         "overrides": [],
+          "useDefault": true,
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:340:24)
+(fail) update_event > restore defaults and clear the overrides a patch would otherwise keep [0.16ms]
+335 |       const captured: Captured = {};
+336 |       const result = await handler(
+337 |         fakeCalendar(captured, {}),
+338 |         schema.input.parse({ eventId: 'E1', ...input }),
+339 |       );
+340 |       expect(captured).toStrictEqual({ patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "reminders": {
+-         "overrides": [],
+          "useDefault": false,
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:340:24)
+(fail) update_event > disable reminders and clear the overrides a patch would otherwise keep [0.05ms]
+335 |       const captured: Captured = {};
+336 |       const result = await handler(
+337 |         fakeCalendar(captured, {}),
+338 |         schema.input.parse({ eventId: 'E1', ...input }),
+339 |       );
+340 |       expect(captured).toStrictEqual({ patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "end": {
+-         "date": null,
+          "dateTime": "2026-05-01T10:00:00",
+          "timeZone": "America/Chicago",
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:340:24)
+(fail) update_event > change only the end [0.05ms]
+335 |       const captured: Captured = {};
+336 |       const result = await handler(
+337 |         fakeCalendar(captured, {}),
+338 |         schema.input.parse({ eventId: 'E1', ...input }),
+339 |       );
+340 |       expect(captured).toStrictEqual({ patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "end": {
+          "date": "2026-05-03",
+-         "dateTime": null,
+        },
+        "start": {
+          "date": "2026-05-01",
+-         "dateTime": null,
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:340:24)
+(fail) update_event > switch to all-day with exclusive dates, clearing the timed form [0.06ms]
+335 |       const captured: Captured = {};
+336 |       const result = await handler(
+337 |         fakeCalendar(captured, {}),
+338 |         schema.input.parse({ eventId: 'E1', ...input }),
+339 |       );
+340 |       expect(captured).toStrictEqual({ patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "end": {
+-         "date": null,
+          "dateTime": "2026-05-01T11:00:00",
+          "timeZone": "Europe/Paris",
+        },
+        "start": {
+-         "date": null,
+          "dateTime": "2026-05-01T10:00:00",
+          "timeZone": "Europe/Paris",
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:340:24)
+(fail) update_event > switch to timed bounds, clearing the all-day form [0.05ms]
+391 |       const captured: Captured = {};
+392 |       const result = await handler(fakeCalendar(captured, { current }), {
+393 |         eventId: 'E1',
+394 |         ...input,
+395 |       });
+396 |       expect(captured).toStrictEqual({ getParams: ids, patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "getParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+    },
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "end": {
+-         "date": null,
+          "dateTime": "2026-03-08T08:30:00.000Z",
+          "timeZone": "America/Chicago",
+        },
+        "start": {
+-         "date": null,
+          "dateTime": "2026-03-08T01:30:00",
+          "timeZone": "America/Chicago",
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:396:24)
+(fail) update_event > preserves elapsed duration across a clock change [4.44ms]
+391 |       const captured: Captured = {};
+392 |       const result = await handler(fakeCalendar(captured, { current }), {
+393 |         eventId: 'E1',
+394 |         ...input,
+395 |       });
+396 |       expect(captured).toStrictEqual({ getParams: ids, patchParams: { ...patch, requestBody } });
+                             ^
+error: expect(received).toStrictEqual(expected)
+
+  {
+    "getParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+    },
+    "patchParams": {
+      "calendarId": "primary",
+      "eventId": "E1",
+      "requestBody": {
+        "end": {
+          "date": "2026-03-02",
+-         "dateTime": null,
+        },
+        "start": {
+          "date": "2026-02-28",
+-         "dateTime": null,
+        },
+      },
+      "sendUpdates": "none",
+    },
+  }
+
+- Expected  - 2
++ Received  + 0
+
+      at <anonymous> ([base checkout]/src/calendar/tools/update_event/handler.test.ts:396:24)
+(fail) update_event > moves a two-day event [0.07ms]
+
+8 tests failed:
+(fail) update_event > builds timed start and end forms from the new times [0.27ms]
+(fail) update_event > restore defaults and clear the overrides a patch would otherwise keep [0.16ms]
+(fail) update_event > disable reminders and clear the overrides a patch would otherwise keep [0.05ms]
+(fail) update_event > change only the end [0.05ms]
+(fail) update_event > switch to all-day with exclusive dates, clearing the timed form [0.06ms]
+(fail) update_event > switch to timed bounds, clearing the all-day form [0.05ms]
+(fail) update_event > preserves elapsed duration across a clock change [4.44ms]
+(fail) update_event > moves a two-day event [0.07ms]
+
+ 21 pass
+ 8 fail
+ 61 expect() calls
+Ran 29 tests across 1 file. [42.00ms]
+[exit 1]
+# base checkout restored; tracked changes: 0
+
+## B. head source 03c58fb13ce9c216b0ece14ee76d8898487a5144 with its own test file
+# tracked changes: 0
+bun test v1.4.4 (38afee6c8)
+
+src/calendar/tools/update_event/handler.test.ts:
+(pass) update_event > returns the rich event through the output schema [3.94ms]
+(pass) update_event > returns the cancelled event through the output schema [0.09ms]
+(pass) update_event > patches only the given fields, without reading the event [0.15ms]
+(pass) update_event > builds timed start and end forms from the new times [0.11ms]
+(pass) update_event > adds attendees to the current guest list [0.17ms]
+(pass) update_event > removes attendees from the current guest list [0.06ms]
+(pass) update_event > applies adds and removes together against an explicit calendar [0.09ms]
+(pass) update_event > treats a missing guest list as empty when applying deltas [0.06ms]
+(pass) update_event > replaces all reminders when overrideReminders is set [0.05ms]
+(pass) update_event > mints a Google Meet link via a conference create request [0.10ms]
+(pass) update_event > attaches an existing Meet URL, which wins over addGoogleMeetUrl [0.05ms]
+(pass) update_event > passes the remaining documented fields through with the mapped notification level [0.08ms]
+(pass) update_event > merges both lists from one snapshot and preserves the rich response [1.58ms]
+(pass) update_event > restore defaults and clear the overrides a patch would otherwise keep [0.10ms]
+(pass) update_event > disable reminders and clear the overrides a patch would otherwise keep [0.03ms]
+(pass) update_event > clear overrides [0.03ms]
+(pass) update_event > skip empty deltas [0.08ms]
+(pass) update_event > change only the end [0.04ms]
+(pass) update_event > switch to all-day with exclusive dates, clearing the timed form [0.04ms]
+(pass) update_event > switch to timed bounds, clearing the all-day form [0.04ms]
+(pass) update_event > supports removing the last attachment without rewriting attendees [0.10ms]
+(pass) update_event > preserves elapsed duration across a clock change [4.48ms]
+(pass) update_event > moves a two-day event [0.04ms]
+(pass) update_event > changes only the zone [0.03ms]
+(pass) update_event > rejects missing bounds for a zone change before patching [0.09ms]
+(pass) update_event > rejects a move from timed to date-only without an end before patching [0.01ms]
+(pass) update_event > rejects a local move without a zone before patching [0.01ms]
+(pass) update_event > rejects a nonexistent local start during spring forward before patching [0.09ms]
+(pass) update_event > rejects conflicting reminders, incomplete conversions, and truncated guest lists before patching [0.11ms]
+
+ 29 pass
+ 0 fail
+ 61 expect() calls
+Ran 29 tests across 1 file. [38.00ms]
+[exit 0]

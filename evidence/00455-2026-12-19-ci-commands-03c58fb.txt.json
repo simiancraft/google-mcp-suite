@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts",
+    "src/calendar/tools/update_event/handler.test.ts",
+    "src/calendar/methods/patch_event/schema.ts",
+    "src/calendar/README.md",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "03c58fb13ce9c216b0ece14ee76d8898487a5144",
+  "capture_method": "00455-2026-12-19-ci-commands.sh <checkout> (locker commit db9ffa912bfb386fd7ddb3a58b61cc9329e9a61c): the steps of .github/workflows/ci.yml job check, in order; bun 1.4.4 where CI pins 1.4.5",
+  "content_hash": "sha256:51347956b9cd7ab7a8c642fa5b360bec18500779c211f03fa7706ecbf63fe2c9"
+}

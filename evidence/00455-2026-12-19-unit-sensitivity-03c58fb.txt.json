@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts",
+    "src/calendar/tools/update_event/handler.test.ts"
+  ],
+  "capture_commit": "03c58fb13ce9c216b0ece14ee76d8898487a5144",
+  "capture_method": "00455-2026-12-19-unit-sensitivity.sh <checkout at 338eff0> <checkout at 03c58fb> (locker commit db9ffa912bfb386fd7ddb3a58b61cc9329e9a61c); checkout paths replaced after capture",
+  "content_hash": "sha256:cecf6fd85dab728c716e8742d7ec42cc0ffb4b2331cac16615b05ba900b26e4a"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts"
+  ],
+  "capture_commit": "03c58fb13ce9c216b0ece14ee76d8898487a5144",
+  "capture_method": "node 00455-2026-12-19-reminders-probe.mjs <checkout built at the commit> <out> (locker commit db9ffa912bfb386fd7ddb3a58b61cc9329e9a61c): raw Calendar API calls beside update_event over stdio, dedicated test account; checkout path replaced after capture",
+  "content_hash": "sha256:e693af53bdaaf9b0e99051418e1c27214ad14a266fdc6bf12739757290d57bbf"
+}

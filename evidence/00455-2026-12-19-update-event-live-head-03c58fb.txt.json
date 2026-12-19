@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts"
+  ],
+  "capture_commit": "03c58fb13ce9c216b0ece14ee76d8898487a5144",
+  "capture_method": "node 00455-2026-12-19-update-event-live-driver-readbacks.mjs <checkout built at the commit> <out>: MCP over stdio against the dedicated test account; one run",
+  "content_hash": "sha256:c60b6648c68aa7758472630acd18919f7058c512f88c07599e7f293187805b04"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/calendar/lib/event-times.ts",
+    "src/calendar/lib/event-write.ts",
+    "src/calendar/tools/update_event/handler.ts"
+  ],
+  "capture_commit": "03c58fb13ce9c216b0ece14ee76d8898487a5144",
+  "capture_method": "the driver that produced the live transcripts at 03c58fb and 338eff0; the earlier driver plus logged before states, readbacks, and per-event cleanup",
+  "content_hash": "sha256:d3650d1bf1085e3e65e97b0b3e6d70773342a159946974bd2b11892e0f2a18f6"
+}
