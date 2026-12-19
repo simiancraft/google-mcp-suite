@@ -1,0 +1,60 @@
+# Focused Drive tests (the command the issue names) and the surface pins
+# head: ff8cb50eeb5e924a6819c82410ce6f7fcd334694; bun 1.4.4; 2026-12-19T12:12:07Z
+
+$ bun test src/drive/methods/get_start_page_token src/drive/methods/list_changes src/drive/lib/change.test.ts src/drive/operations.test.ts src/suite/counts.test.ts
+bun test v1.4.4 (38afee6c8)
+
+src/drive/operations.test.ts:
+(pass) drive operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) drive operations > every operation has a description, a schema, and a handler [0.05ms]
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [14.16ms]
+(pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.10ms]
+(pass) drive operations > cites the matching reference page on every operation [0.07ms]
+(pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+(pass) drive operations > marks exactly the read-only operations [0.06ms]
+(pass) drive operations > marks exactly the non-idempotent operations [0.04ms]
+(pass) drive operations > marks exactly the destructive operations [0.02ms]
+(pass) drive operations > marks exactly the open-world operations [0.02ms]
+(pass) drive operations > CAPABILITIES.md is the current render of these registries [0.26ms]
+
+src/suite/counts.test.ts:
+(pass) front-door operation counts > README totals match the registries [0.03ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [2.15ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.04ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.06ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.02ms]
+(pass) service README operation counts > drive capabilities match the registry count
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > docs capabilities match the registry count [0.01ms]
+
+src/drive/lib/change.test.ts:
+(pass) projectChange > projects a file change with the updated file state [3.18ms]
+(pass) projectChange > projects a shared drive change with the updated drive state [0.36ms]
+(pass) projectChange > projects a removal as an entry with no file or drive state [0.04ms]
+(pass) projectChange > drops an unknown changeType and cleans nulls to absent fields [0.03ms]
+(pass) CHANGE_FIELDS > requests exactly what the projection consumes [0.01ms]
+
+src/drive/methods/get_start_page_token/handler.test.ts:
+(pass) get_start_page_token > returns the user's starting page token [0.67ms]
+(pass) get_start_page_token > returns a shared drive's starting page token [0.06ms]
+(pass) get_start_page_token > omits a token Drive did not send [0.08ms]
+(pass) get_start_page_token > rejects unknown input keys [0.33ms]
+
+src/drive/methods/list_changes/handler.test.ts:
+(pass) list_changes > reads a continuation page with exact parameters and no new checkpoint [0.92ms]
+(pass) list_changes > reads the terminal page, removals included, with the new checkpoint [0.13ms]
+(pass) list_changes > serves a quiet feed as an empty list with the checkpoint [0.12ms]
+(pass) list_changes > requires the caller-held pageToken and rejects unknown keys [0.15ms]
+
+ 32 pass
+ 0 fail
+ 604 expect() calls
+Ran 32 tests across 5 files. [125.00ms]
+[exit 0]
+
+$ bun test src/drive   (summary lines only; the new tests are listed in the run above)
+ 187 pass
+ 0 fail
+ 1026 expect() calls
+Ran 187 tests across 58 files. [268.00ms]
+[exit 0]

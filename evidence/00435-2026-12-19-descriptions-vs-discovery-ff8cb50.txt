@@ -1,0 +1,39 @@
+# Served descriptions against Google's discovery document; head ff8cb50eeb5e924a6819c82410ce6f7fcd334694; 2026-12-19T12:12:27Z
+discovery: https://www.googleapis.com/discovery/v1/apis/drive/v3/rest revision 20261215
+
+get_start_page_token  <-  changes.getStartPageToken  (GET changes/startPageToken)
+  source https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/getStartPageToken -> HTTP 200
+  required inputs: served []; discovery []
+  input driveId: verbatim
+  discovery parameters not exposed as inputs: supportsAllDrives, teamDriveId (deprecated), supportsTeamDrives (deprecated)
+  output startPageToken: verbatim + added: "This server does not store it; keep it and pass it to list_changes as pageToken."
+
+list_changes  <-  changes.list  (GET changes)
+  source https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/list -> HTTP 200
+  required inputs: served ["pageToken"]; discovery ["pageToken"]
+  input pageToken: DIFFERS
+      served: "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response, to a saved 'newStartPageToken', or to the 'startPageToken' from get_start_page_token."
+      google: "The token for continuing a previous list request on the next page. This should be set to the value of 'nextPageToken' from the previous response or to the response from the getStartPageToken method."
+  input driveId: verbatim
+  input includeCorpusRemovals: verbatim
+  input includeRemoved: verbatim + added: "Defaults to true."
+  input pageSize: verbatim
+  input restrictToMyDrive: verbatim
+  discovery parameters not exposed as inputs: spaces, teamDriveId (deprecated), supportsTeamDrives (deprecated), includeLabels, includePermissionsForView, includeTeamDriveItems (deprecated), supportsAllDrives, includeItemsFromAllDrives
+  output changes: verbatim
+  output nextPageToken: verbatim
+  output newStartPageToken: verbatim + added: "Save it as the next checkpoint only after consuming this final page."
+  Change.removed: verbatim
+  Change.file: verbatim
+  Change.fileId: verbatim
+  Change.time: verbatim
+  Change.driveId: verbatim
+  Change.changeType: verbatim
+  Change.drive: verbatim
+  Change fields in discovery not projected: kind, teamDriveId, type, teamDrive
+  Change.changeType enum served: ["file","drive"]
+  discovery pageSize bounds: minimum 1, maximum 1000, default 100; served pageSize schema: {"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991}
+  discovery includeRemoved default: true
+
+fields whose served text does not begin with Google's text: 1
+[exit 0]

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/entities/Change.ts",
+    "src/drive/methods/get_start_page_token/schema.ts",
+    "src/drive/methods/list_changes/schema.ts",
+    "src/drive/methods/get_start_page_token/index.ts",
+    "src/drive/methods/list_changes/index.ts"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "node 00435-2026-12-19-descriptions-vs-discovery.mjs <checkout>: tools/list from the built Drive server compared field by field with https://www.googleapis.com/discovery/v1/apis/drive/v3/rest (revision 20261215); no account call",
+  "content_hash": "sha256:041704f74aec345fc5f220c4e4d7e081fb68a27c6a2e05ad6ffce80dfcd7c0b0"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/entities/Change.ts",
+    "src/drive/lib/change.ts",
+    "src/drive/methods/get_start_page_token/",
+    "src/drive/methods/list_changes/",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "The driver script that produced 00435-2026-12-19-changes-feed-live-ff8cb50.txt, stored as run",
+  "content_hash": "sha256:8c13447cac72fd8238b46892ef0265d240a7ed7e3a603473b4792073a4311860"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/entities/Change.ts",
+    "src/drive/lib/change.ts",
+    "src/drive/methods/get_start_page_token/",
+    "src/drive/methods/list_changes/",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "bun test on the three new test files plus src/drive/operations.test.ts and src/suite/counts.test.ts with per-test lines, then bun test src/drive (summary lines), at the capture commit",
+  "content_hash": "sha256:2044d2c45e69f121f868233e6ac3096965c10e58544ef134dd2d83d1c286e239"
+}

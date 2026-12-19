@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/get_start_page_token/schema.ts",
+    "src/drive/methods/list_changes/schema.ts"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "The comparison script that produced 00435-2026-12-19-descriptions-vs-discovery-ff8cb50.txt, stored as run",
+  "content_hash": "sha256:a42d964251ed7b31b134c81978776a4d9d374130b07b5bc8d4bcd86490642872"
+}

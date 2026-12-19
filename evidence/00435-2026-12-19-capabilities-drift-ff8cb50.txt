@@ -1,0 +1,34 @@
+# Generated and counted documentation is current
+# head: ff8cb50eeb5e924a6819c82410ce6f7fcd334694; 2026-12-19T12:11:58Z
+
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (8 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (48 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+
+$ git status --porcelain --untracked-files=no
+[tracked changes: 0]
+
+$ git diff --stat origin/main...HEAD -- src/drive/CAPABILITIES.md
+ src/drive/CAPABILITIES.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+$ grep -n "get_start_page_token\|list_changes\|^48 operations" src/drive/CAPABILITIES.md
+5:48 operations across MCP tools and REST methods. ⚠️ marks destructive operations (MCP `destructiveHint`): removals, sends, and standing side effects.
+54:| [`get_start_page_token`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/getStartPageToken) | REST Method | Get the starting pa
+55:| [`list_changes`](https://developers.google.com/workspace/drive/api/reference/rest/v3/changes/list) | REST Method | Read one page of changes for the user or
+
+$ grep -n "#40" src/drive/COVERAGE.md   (the deferral entry now names only the watch methods)
+248:- **#40 watch channels**: `changes.watch`, `files.watch`, `channels.stop`; a
+249-  stdio server has no natural place to receive push notifications.
+--
+273:- `operations.get` / `channels.stop`: ride with #38 and #40 respectively.
+274-

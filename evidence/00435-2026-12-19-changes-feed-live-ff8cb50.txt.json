@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/entities/Change.ts",
+    "src/drive/lib/change.ts",
+    "src/drive/methods/get_start_page_token/",
+    "src/drive/methods/list_changes/",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "node 00435-2026-12-19-changes-feed-live.mjs <checkout>: an MCP client over stdio against the built dist/drive/index.js of the capture commit, bound to the dedicated test account; creates two disposable files, reads the feed from saved tokens, permanently deletes both, and reads them back as not found. Email addresses and the parent folder ID are redacted by the script; entries for files the pass did not create are counted and not printed",
+  "content_hash": "sha256:8713f5838f9508f05c78a1838993b6a6f02fe44be1dec222e749e6272bc88bac"
+}

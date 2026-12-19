@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/drive/CAPABILITIES.md",
+    "src/drive/COVERAGE.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/drive/README.md"
+  ],
+  "capture_commit": "ff8cb50eeb5e924a6819c82410ce6f7fcd334694",
+  "capture_method": "bun run capabilities at the capture commit, then git status --porcelain --untracked-files=no, plus greps of the generated file and the deferral entry",
+  "content_hash": "sha256:8941e753246ab2fdd3befb62806492a377b8dcfdbf749bd63bfe9ad736ba83bd"
+}
