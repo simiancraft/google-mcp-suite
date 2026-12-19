@@ -5,7 +5,7 @@ import { applyAttendeeDeltas } from '../../lib/attendees.js';
 import { projectEvent } from '../../lib/event.js';
 import { applyEventDeltas } from '../../lib/event-deltas.js';
 import { patchTimes } from '../../lib/event-times.js';
-import { buildAttachments, buildAttendees, buildEventWriteFields } from '../../lib/event-write.js';
+import { buildAttachments, buildAttendees, patchEventWriteFields } from '../../lib/event-write.js';
 import { meetConferenceData } from '../../lib/meet.js';
 import { toSendUpdates } from '../../lib/notifications.js';
 import type { schema } from './schema.js';
@@ -15,7 +15,7 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const calendarId = args.calendarId ?? 'primary';
-  const fields = buildEventWriteFields(args);
+  const fields = patchEventWriteFields(args);
   const guests =
     args.addedAttendees?.length ||
     args.addedAttendeeEmails?.length ||
