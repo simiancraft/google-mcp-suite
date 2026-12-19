@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "the script that produced 00422-2026-12-19-special-files-7172af4.txt",
+  "content_hash": "sha256:e54fd841fb245c9b859c97b7f7b4bffd6b3e3d144806dae3c6433842cfa77257"
+}

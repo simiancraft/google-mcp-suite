@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "offline",
+    "built-handler"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "node 00422-2026-12-19-special-files.mjs <checkout> <scratch dir>: the built handler with a counting stub transport against a FIFO, a symlink to it, character devices, a Unix socket, and a directory; no request leaves the machine",
+  "content_hash": "sha256:f7a8ae96e7afc33405ede68ae3506d176a061d0942663ca12444b46222aef04f"
+}

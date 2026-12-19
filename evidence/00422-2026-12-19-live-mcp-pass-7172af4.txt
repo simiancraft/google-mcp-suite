@@ -1,0 +1,160 @@
+# create_file_from_path live pass, 2026-12-19T12:42:53.230Z
+code under test: 7172af48d79f051309251e4fb1b9db905d72ec79 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+redacted: email addresses, the account holder display name, the profile photo link, and the My Drive root ID
+
+## Local fixtures
+blob /tmp/prove-422/live/files/issue-422-blob.bin: 27000000 bytes (inline cap is 25 MiB = 26214400), md5 722445f4cfd84aaaecc1a4ce9904dcdb
+note /tmp/prove-422/live/files/issue-422-note.txt: 20 bytes, md5 6da41e83b4250649f72d1961dfc77889
+empty /tmp/prove-422/live/files/issue-422-empty.bin: 0 bytes
+pipe /tmp/prove-422/live/files/issue-422-pipe: a FIFO with no writer
+
+## Server A: dist/drive/index.js over stdio, GOOGLE_MCP_FILES_DIR unset
+tools/list: 49 tools
+create_file_from_path annotations: {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}
+create_file_from_path _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/files/create"}
+create_file_from_path input: required ["path"], properties ["path","name","mimeType","parents","description"]
+  PASS  create_file_from_path is listed
+  PASS  create_file keeps its own name beside it
+  PASS  tools/list returns 49 tools (13 tools and 36 methods)  (49)
+  PASS  get_start_page_token and list_changes, merged from main, are listed beside it
+  PASS  every tool name is unique
+  PASS  the open-descriptor check sees a file this script holds open
+  PASS  and no longer sees it once closed
+
+### Antecedent: a disposable folder
+> create_file {"title":"issue-422-live-2026-12-19T12:42:53.230Z","contentMimeType":"application/vnd.google-apps.folder"}
+< ok in 465 ms: {"id":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","title":"issue-422-live-2026-12-19T12:42:53.230Z","parentId":"<my-drive-root>","mimeType":"application/vnd.google-apps.folder","viewUrl":"https://drive.google.com/drive/folders/1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","createdTime":"2026-12-19T12:42:53.938Z","modifiedTime":"2026-12-19T12:42:53.938Z","owner":"<email>","canAddChildren":true,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":true,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+
+### 1. A blob above the inline cap, default name, default MIME type, into the folder
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-blob.bin","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"],"description":"issue 422 live pass; disposable"}
+< ok in 1640 ms: {"id":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN","title":"issue-422-blob.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"27000000","description":"issue 422 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN/view?usp=drivesdk","createdTime":"2026-12-19T12:42:55.277Z","modifiedTime":"2026-12-19T12:42:55.277Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  upload succeeded
+  PASS  fileSize equals the local size  (27000000 vs 27000000)
+  PASS  title defaults to the basename  (issue-422-blob.bin)
+  PASS  parentId is the folder
+  PASS  description is set
+  observed: MIME type Drive assigned with mimeType omitted: application/octet-stream
+> list_revisions {"fileId":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN"}
+< ok in 116 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUSE9Sc25zTW8zZlV5ejBNQmR0cE1aQSs1dHZFPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T12:42:55.277Z","keepForever":false,"published":false,"size":"27000000","originalFilename":"issue-422-blob.bin","md5Checksum":"722445f4cfd84aaaecc1a4ce9904dcdb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  head revision md5Checksum equals the local md5  (722445f4cfd84aaaecc1a4ce9904dcdb vs 722445f4cfd84aaaecc1a4ce9904dcdb)
+  PASS  head revision size equals the local size  (27000000)
+> get_file_metadata {"fileId":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN"}
+< ok in 124 ms: {"id":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN","title":"issue-422-blob.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"27000000","description":"issue 422 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN/view?usp=drivesdk","createdTime":"2026-12-19T12:42:55.277Z","modifiedTime":"2026-12-19T12:42:55.277Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  get_file_metadata reads the same file back
+
+### 2. A small file with name and mimeType: stored as uploaded, not converted
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-note.txt","name":"issue-422-named.txt","mimeType":"text/plain","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< ok in 978 ms: {"id":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ","title":"issue-422-named.txt","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"text/plain","fileSize":"20","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ/view?usp=drivesdk","createdTime":"2026-12-19T12:42:56.523Z","modifiedTime":"2026-12-19T12:42:56.523Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  title is the given name
+  PASS  mimeType stays text/plain (no conversion to a Google Doc)  (text/plain)
+  PASS  fileSize is 20  (20)
+> list_revisions {"fileId":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ"}
+< ok in 97 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUT25IWi8vVlJ4S3NZY0hkamVOY3cxZXUyS2tnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T12:42:56.523Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-422-named.txt","md5Checksum":"6da41e83b4250649f72d1961dfc77889","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  md5Checksum equals the local md5
+
+### 3. An empty file
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-empty.bin","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< ok in 845 ms: {"id":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L","title":"issue-422-empty.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"0","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1g1LapQ5B_-byCyGKcu1smQcVkklup03L/view?usp=drivesdk","createdTime":"2026-12-19T12:42:57.602Z","modifiedTime":"2026-12-19T12:42:57.602Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  empty upload succeeded
+  PASS  fileSize is 0  (0)
+
+### 4. Refusals: each must be an error, and none may create a file
+> create_file_from_path {"path":"files/issue-422-note.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 2 ms: Error: Invalid arguments for create_file_from_path:
+✖ must be an absolute path
+  → at path
+  PASS  a relative path is refused
+> create_file_from_path {"path":"~/.google-mcp/tokens/agents.json","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 2 ms: Error: ~/.google-mcp/tokens/agents.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  the account's token file is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/alias-to-token.json","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 1 ms: Error: /tmp/prove-422/live/files/alias-to-token.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  a symlink alias to the token file is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 1 ms: Error: Upload path /tmp/prove-422/live/files is not a regular file.
+  PASS  a directory is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/no-such-file.bin","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 1 ms: Error: ENOENT: no such file or directory, open '/tmp/prove-422/live/files/no-such-file.bin'
+  PASS  a missing file is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-note.txt","mimeType":"application/vnd.google-apps.document","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 0 ms: Error: Invalid arguments for create_file_from_path:
+✖ must not be a Google Workspace type
+  → at mimeType
+  PASS  a Google Workspace mimeType is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-note.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 0 ms: Error: Invalid arguments for create_file_from_path:
+✖ Too big: expected array to have exactly 1 items
+  → at parents
+  PASS  two parents is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-note.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"],"base64Content":"aGk="}
+< isError in 1 ms: Error: Invalid arguments for create_file_from_path:
+✖ Unrecognized key: "base64Content"
+  PASS  an unknown key is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-pipe","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}   (client gives up after 5000 ms; no writer is attached)
+< isError in 1 ms: Error: Upload path /tmp/prove-422/live/files/issue-422-pipe is not a regular file.
+  afterwards: no reader was waiting on the FIFO (ENXIO)
+  PASS  a FIFO with no writer is refused as not a regular file
+  PASS  the refusal came at once, without a writer  (1 ms)
+> search_files {"query":"'1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL' in parents"}
+< ok in 139 ms: {"files":[{"id":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L","title":"issue-422-empty.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"0","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1g1LapQ5B_-byCyGKcu1smQcVkklup03L/view?usp=drivesdk","createdTime":"2026-12-19T12:42:57.602Z","modifiedTime":"2026-12-19T12:42:57.602Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ","title":"issue-422-named.txt","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"text/plain","fileSize":"20","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ/view?usp=drivesdk","createdTime":"2026-12-19T12:42:56.523Z","modifiedTime":"2026-12-19T12:42:56.523Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN","title":"issue-422-blob.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"27000000","description":"issue 422 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN/view?usp=drivesdk","createdTime":"2026-12-19T12:42:55.277Z","modifiedTime":"2026-12-19T12:42:55.277Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}]}
+  PASS  the folder holds exactly the three files that succeeded  (3 children)
+  PASS  the server holds no descriptor open on any file it was given (three uploads, nine refusals)  (server pid 3432861: 0 open under the work directory)
+
+## Server B: same build, GOOGLE_MCP_FILES_DIR=/tmp/prove-422/live/files
+> create_file_from_path {"path":"/tmp/prove-422/live/outside.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 8 ms: Error: /tmp/prove-422/live/outside.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-422/live/files).
+  PASS  a path outside the directory is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/../outside.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 2 ms: Error: /tmp/prove-422/live/files/../outside.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-422/live/files).
+  PASS  a ".." escape is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/link-out.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< isError in 3 ms: Error: /tmp/prove-422/live/files/link-out.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-422/live/files).
+  PASS  a symlink inside that points outside is refused
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-pipe","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}   (client gives up after 5000 ms; no writer is attached)
+< isError in 2 ms: Error: Upload path /tmp/prove-422/live/files/issue-422-pipe is not a regular file.
+  afterwards: no reader was waiting on the FIFO (ENXIO)
+  PASS  a FIFO inside the directory, with no writer, is refused as not a regular file
+  PASS  the refusal came at once, without a writer  (2 ms)
+> create_file_from_path {"path":"/tmp/prove-422/live/files/issue-422-note.txt","name":"issue-422-inside.txt","parents":["1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"]}
+< ok in 1120 ms: {"id":"1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL","title":"issue-422-inside.txt","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"text/plain","fileSize":"20","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL/view?usp=drivesdk","createdTime":"2026-12-19T12:42:59.083Z","modifiedTime":"2026-12-19T12:42:59.083Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  a path inside the directory uploads
+  observed: MIME type Drive assigned to a .txt with mimeType omitted: text/plain
+> search_files {"query":"'1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL' in parents"}
+< ok in 123 ms: {"files":[{"id":"1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL","title":"issue-422-inside.txt","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"text/plain","fileSize":"20","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL/view?usp=drivesdk","createdTime":"2026-12-19T12:42:59.083Z","modifiedTime":"2026-12-19T12:42:59.083Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L","title":"issue-422-empty.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"0","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1g1LapQ5B_-byCyGKcu1smQcVkklup03L/view?usp=drivesdk","createdTime":"2026-12-19T12:42:57.602Z","modifiedTime":"2026-12-19T12:42:57.602Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ","title":"issue-422-named.txt","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"text/plain","fileSize":"20","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ/view?usp=drivesdk","createdTime":"2026-12-19T12:42:56.523Z","modifiedTime":"2026-12-19T12:42:56.523Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN","title":"issue-422-blob.bin","parentId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL","mimeType":"application/octet-stream","fileSize":"27000000","description":"issue 422 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN/view?usp=drivesdk","createdTime":"2026-12-19T12:42:55.277Z","modifiedTime":"2026-12-19T12:42:55.277Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}]}
+  PASS  the folder holds exactly the four files that succeeded  (4 children)
+  PASS  the server holds no descriptor open on any file it was given  (server pid 3434835: 0 open under the work directory)
+
+## Cleanup
+> delete_file {"fileId":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN"}
+< ok in 275 ms: {"fileId":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN"}
+  PASS  delete_file 1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN
+> delete_file {"fileId":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ"}
+< ok in 294 ms: {"fileId":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ"}
+  PASS  delete_file 18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ
+> delete_file {"fileId":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L"}
+< ok in 255 ms: {"fileId":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L"}
+  PASS  delete_file 1g1LapQ5B_-byCyGKcu1smQcVkklup03L
+> delete_file {"fileId":"1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL"}
+< ok in 264 ms: {"fileId":"1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL"}
+  PASS  delete_file 1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL
+> delete_file {"fileId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"}
+< ok in 262 ms: {"fileId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"}
+  PASS  delete_file 1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL
+> get_file_metadata {"fileId":"1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN"}
+< isError in 102 ms: Error: File not found: 1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN.
+  PASS  1URYVDRuRMyFZsS5GpI-qUmS6EiY5RzZN is gone
+> get_file_metadata {"fileId":"18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ"}
+< isError in 106 ms: Error: File not found: 18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ.
+  PASS  18kAJhbfBwecDvGVCVwWCazAClUTN9PZQ is gone
+> get_file_metadata {"fileId":"1g1LapQ5B_-byCyGKcu1smQcVkklup03L"}
+< isError in 98 ms: Error: File not found: 1g1LapQ5B_-byCyGKcu1smQcVkklup03L.
+  PASS  1g1LapQ5B_-byCyGKcu1smQcVkklup03L is gone
+> get_file_metadata {"fileId":"1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL"}
+< isError in 92 ms: Error: File not found: 1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL.
+  PASS  1Pnlb6kKjU00j1fJ4y5TxxU4jxyu6YiHL is gone
+> get_file_metadata {"fileId":"1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL"}
+< isError in 96 ms: Error: File not found: 1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL.
+  PASS  1Pwmrq4fZ-VWd1GmEEwf-2Tplh58yqhxL is gone
+
+## Result: every check passed

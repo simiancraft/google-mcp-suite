@@ -1,0 +1,39 @@
+# create_file_from_path memory bound, 2026-12-19T12:44:03.253Z
+code under test: 7172af48d79f051309251e4fb1b9db905d72ec79 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every fixture below is made and removed by this pass
+redacted: email addresses, the account holder display name, the profile photo link, and the My Drive root ID
+
+## A. 20-byte file (baseline process)
+> create_file_from_path {"path":"/tmp/prove-422/memory/issue-422-small.txt","description":"issue 422 memory pass; disposable"}
+< ok in 923 ms: {"id":"12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT","title":"issue-422-small.txt","parentId":"<my-drive-root>","mimeType":"text/plain","fileSize":"20","description":"issue 422 memory pass; disposable","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT/view?usp=drivesdk","createdTime":"2026-12-19T12:44:04.521Z","modifiedTime":"2026-12-19T12:44:04.521Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  upload succeeded with the local size  (20 vs 20)
+> list_revisions {"fileId":"12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT"}
+< ok in 121 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUYUxEQTlUM1EyUk9KZFJPSEFtb2VMWXEyb01rPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T12:44:04.521Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-422-small.txt","md5Checksum":"6da41e83b4250649f72d1961dfc77889","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  md5Checksum equals the local md5  (6da41e83b4250649f72d1961dfc77889)
+> delete_file {"fileId":"12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT"}
+< ok in 314 ms: {"fileId":"12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT"}
+> get_file_metadata {"fileId":"12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT"}
+< isError in 103 ms: Error: File not found: 12S4l8rUf_5HdWDJY2zdD-8IiMc422EhT.
+  PASS  deleted and gone
+  server pid 3452164: peak resident memory 107656 KiB before the call, 111868 KiB after it
+
+## B. 256 MiB file (32 chunks of 8 MiB)
+> create_file_from_path {"path":"/tmp/prove-422/memory/issue-422-256mib.bin","description":"issue 422 memory pass; disposable"}
+< ok in 7052 ms: {"id":"1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN","title":"issue-422-256mib.bin","parentId":"<my-drive-root>","mimeType":"application/octet-stream","fileSize":"268435456","description":"issue 422 memory pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN/view?usp=drivesdk","createdTime":"2026-12-19T12:44:12.782Z","modifiedTime":"2026-12-19T12:44:12.782Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  upload succeeded with the local size  (268435456 vs 268435456)
+> list_revisions {"fileId":"1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN"}
+< ok in 111 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUWkRDRXl1RWN1OGpSbGROS2k4UXhrVUtpQ2VrPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T12:44:12.782Z","keepForever":false,"published":false,"size":"268435456","originalFilename":"issue-422-256mib.bin","md5Checksum":"111445cfb3747b5641ed990c1aae1a9f","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  md5Checksum equals the local md5  (111445cfb3747b5641ed990c1aae1a9f)
+> delete_file {"fileId":"1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN"}
+< ok in 306 ms: {"fileId":"1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN"}
+> get_file_metadata {"fileId":"1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN"}
+< isError in 90 ms: Error: File not found: 1iUR0ukfIA8D159XGiNm9Wp__UKXTBxdN.
+  PASS  deleted and gone
+  server pid 3452807: peak resident memory 106772 KiB before the call, 136624 KiB after it
+
+## Comparison
+  file size:        20 bytes vs 268435456 bytes (256 MiB)
+  server peak RSS:  109.2 MiB vs 133.4 MiB; the 256 MiB upload cost 24.2 MiB more
+  PASS  the 256 MiB upload raised the peak by less than 64 MiB (a quarter of the file)  (24.2 MiB)
+
+## Result: every check passed

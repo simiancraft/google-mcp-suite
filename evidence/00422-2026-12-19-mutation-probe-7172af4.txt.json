@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/lib/upload.test.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/handler.test.ts"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "python3 00422-2026-12-19-mutation-probe.py <throwaway checkout>: 19 single-fragment mutants, each run through bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path",
+  "content_hash": "sha256:06870e54b43269b9253f7772ad4b47840aaf80db40e9536d3067008661757cf8"
+}

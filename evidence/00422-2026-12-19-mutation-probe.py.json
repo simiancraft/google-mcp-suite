@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "the script that produced 00422-2026-12-19-mutation-probe-7172af4.txt",
+  "content_hash": "sha256:c921c46ae7afc8d919e15091e4aedca7495718dac39f4cb612506d0fa240c2fb"
+}

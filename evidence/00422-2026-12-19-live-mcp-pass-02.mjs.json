@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "src/drive/lib/upload.ts",
+    "src/drive/methods/create_file_from_path/handler.ts",
+    "src/drive/methods/create_file_from_path/schema.ts",
+    "src/drive/methods/create_file_from_path/index.ts",
+    "src/drive/methods/registry.ts"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "the script that produced 00422-2026-12-19-live-mcp-pass-7172af4.txt; extends 00422-2026-12-19-live-mcp-pass.mjs with the writerless FIFO refusal, the open-descriptor check, and the registry checks",
+  "content_hash": "sha256:63b6ef4cd42c26cb892e31914e2c69a21bbd81f97fcfc95c256fd64955d17fd9"
+}

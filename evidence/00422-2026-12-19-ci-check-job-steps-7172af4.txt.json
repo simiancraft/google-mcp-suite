@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "gate",
+    "ci"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "bash 00422-2026-12-19-ci-check-job-steps.sh <checkout>: each step of .github/workflows/ci.yml job check, in order (bun install --frozen-lockfile; bun run lint; bun run build; bun run typecheck; bun test --coverage --coverage-reporter=lcov; bun run check:knip), then bun test src/drive and bun run capabilities, then git status",
+  "content_hash": "sha256:6dfced7f74df317344bec330cd605ef9fa0ac6db2cff257b780c167114fb45f4"
+}

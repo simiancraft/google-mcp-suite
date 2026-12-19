@@ -1,0 +1,58 @@
+# create_file_from_path against special files, offline (stub transport)
+code under test: 7172af48d79f051309251e4fb1b9db905d72ec79 (dist built from it; node v22.22.1, linux)
+
+## A FIFO with no writer: /tmp/prove-422/special/pipe
+  threw in 4.8 ms: Upload path /tmp/prove-422/special/pipe is not a regular file.
+  requests to the transport: 0
+  PASS  a FIFO with no writer: refused without waiting  (4.8 ms)
+  PASS  a FIFO with no writer: the error is /not a regular file/
+  PASS  a FIFO with no writer: no request was sent
+
+## The same FIFO, inside the permitted directory: /tmp/prove-422/special/pipe   (GOOGLE_MCP_FILES_DIR=/tmp/prove-422/special)
+  threw in 0.9 ms: Upload path /tmp/prove-422/special/pipe is not a regular file.
+  requests to the transport: 0
+  PASS  the same FIFO inside GOOGLE_MCP_FILES_DIR: refused without waiting  (0.9 ms)
+  PASS  the same FIFO inside GOOGLE_MCP_FILES_DIR: the error is /not a regular file/
+  PASS  the same FIFO inside GOOGLE_MCP_FILES_DIR: no request was sent
+
+## A symlink to the FIFO: /tmp/prove-422/special/link-to-pipe
+  threw in 0.9 ms: Upload path /tmp/prove-422/special/link-to-pipe is not a regular file.
+  requests to the transport: 0
+  PASS  a symlink to the FIFO: refused without waiting  (0.9 ms)
+  PASS  a symlink to the FIFO: the error is /not a regular file/
+  PASS  a symlink to the FIFO: no request was sent
+
+## A character device: /dev/zero
+  threw in 0.7 ms: Upload path /dev/zero is not a regular file.
+  requests to the transport: 0
+  PASS  a character device: refused without waiting  (0.7 ms)
+  PASS  a character device: the error is /not a regular file/
+  PASS  a character device: no request was sent
+
+## Another character device: /dev/null
+  threw in 0.7 ms: Upload path /dev/null is not a regular file.
+  requests to the transport: 0
+  PASS  another character device: refused without waiting  (0.7 ms)
+  PASS  another character device: the error is /not a regular file/
+  PASS  another character device: no request was sent
+
+## A Unix socket: /tmp/prove-422/special/socket
+  threw in 0.8 ms: ENXIO: no such device or address, open '/tmp/prove-422/special/socket'
+  requests to the transport: 0
+  PASS  a Unix socket: refused without waiting  (0.8 ms)
+  PASS  a Unix socket: the error is /ENXIO|not a regular file/
+  PASS  a Unix socket: no request was sent
+
+## A directory: /tmp/prove-422/special
+  threw in 0.6 ms: Upload path /tmp/prove-422/special is not a regular file.
+  requests to the transport: 0
+  PASS  a directory: refused without waiting  (0.6 ms)
+  PASS  a directory: the error is /not a regular file/
+  PASS  a directory: no request was sent
+
+## Control: a regular 5-byte file still uploads: /tmp/prove-422/special/regular.txt
+  returned in 32.8 ms: {"id":"stub-id","title":"stub"}
+  requests to the transport: 2: POST | PUT bytes 0-4/5
+  PASS  control: the regular file is sent as one session and one chunk  (POST | PUT bytes 0-4/5)
+
+## Result: every check passed

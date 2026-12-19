@@ -1,0 +1,108 @@
+# Focused checks for create_file_from_path
+head: 7172af48d79f051309251e4fb1b9db905d72ec79; merge base with origin/main: 5f6ef75ee888c248606632a37e3599044e606295; origin/main: 5f6ef75ee888c248606632a37e3599044e606295
+bun: 1.4.4
+
+## 1. The cases that cover the change
+$ bun test src/drive/lib/upload.test.ts src/drive/methods/create_file_from_path
+bun test v1.4.4 (38afee6c8)
+
+ 34 pass
+ 0 fail
+ 103 expect() calls
+Ran 34 tests across 2 files. [63.00ms]
+[exit 0]
+
+## 2. Line and function coverage of the changed source files (from coverage/lcov.info of the CI test step)
+src/drive/lib/upload.ts: lines 152/152, functions 10/10
+src/drive/methods/create_file_from_path/handler.ts: lines 20/20, functions 1/1
+src/drive/methods/create_file_from_path/index.ts: lines 16/16, functions 0/0
+src/drive/methods/create_file_from_path/schema.ts: lines 33/33, functions 1/1
+src/drive/methods/registry.ts: lines 74/74, functions 0/0
+src/drive/instructions.ts: lines 9/9, functions 0/0
+src/auth/files.ts: lines 82/82, functions 10/10
+src/auth/config.ts: lines 67/67, functions 6/6
+files in the report: 1345; files below 100% lines or functions: 0
+
+## 3. What the change leaves alone
+$ git diff --stat origin/main...HEAD -- src/drive/tools src/drive/entities src/lib src/gmail src/host src/suite package.json bun.lock tsconfig.json tsconfig.base.json tsconfig.build.json biome.jsonc bunfig.toml knip.json Dockerfile .github
+[0 files]
+
+$ git diff origin/main...HEAD -- src/auth/config.ts src/auth/files.ts   (the only src/auth source changes)
+diff --git a/src/auth/config.ts b/src/auth/config.ts
+index eb32022..3dfac3b 100644
+--- a/src/auth/config.ts
++++ b/src/auth/config.ts
+@@ -23,7 +23,8 @@ import { z } from 'zod';
+  *   GOOGLE_MCP_CLIENT_SECRET  path to the client secret JSON
+  *   GOOGLE_MCP_TOKEN          a specific token file (single-account override)
+  *   GOOGLE_MCP_ACCOUNT        which account this instance is bound to
+- *   GOOGLE_MCP_FILES_DIR      the directory Gmail's file paths are confined to
++ *   GOOGLE_MCP_FILES_DIR      the directory Gmail's and Drive's file paths are
++ *                             confined to
+  *                             (unset: any path outside the credentials; see
+  *                             src/auth/files.ts)
+  */
+diff --git a/src/auth/files.ts b/src/auth/files.ts
+index c86cc1b..87a5055 100644
+--- a/src/auth/files.ts
++++ b/src/auth/files.ts
+@@ -6,8 +6,9 @@ import { type Config, loadConfig } from './config.js';
+ /**
+  * The local file paths an operation may read or write: Gmail's compose
+  * `attachments` (`create_draft`, `update_draft`, and `send_message`), the
+- * `path` of `insert_message` and `import_message`, and
+- * `download_attachment`'s `savePath`. Two rules:
++ * `path` of `insert_message` and `import_message`,
++ * `download_attachment`'s `savePath`, and the `path` Drive's
++ * `create_file_from_path` uploads. Two rules:
+  *
+  * - The suite's credentials are never a target. The config directory (every
+  *   token, the roster, the lock, `host.env`), the client secret, and the
+
+$ git diff --stat origin/main...HEAD   (everything the pull request changes)
+ ADOPTING.md                                        |   4 +-
+ PROVISIONING.md                                    |   2 +-
+ README.md                                          |  10 +-
+ SECURITY.md                                        |   2 +-
+ src/auth/README.md                                 |   6 +-
+ src/auth/config.ts                                 |   3 +-
+ src/auth/files.ts                                  |   5 +-
+ src/drive/CAPABILITIES.md                          |   3 +-
+ src/drive/COVERAGE.md                              |  50 +-
+ src/drive/README.md                                |  57 ++-
+ src/drive/instructions.ts                          |   4 +-
+ src/drive/lib/upload.test.ts                       | 506 +++++++++++++++++++++
+ src/drive/lib/upload.ts                            | 296 ++++++++++++
+ .../methods/create_file_from_path/handler.test.ts  | 257 +++++++++++
+ src/drive/methods/create_file_from_path/handler.ts |  26 ++
+ src/drive/methods/create_file_from_path/index.ts   |  30 ++
+ src/drive/methods/create_file_from_path/schema.ts  |  39 ++
+ src/drive/methods/registry.ts                      |   2 +
+ src/drive/operations.test.ts                       |   3 +-
+ 19 files changed, 1275 insertions(+), 30 deletions(-)
+
+## 4. The operation counts agree
+$ grep -n 'counts:' src/drive/operations.test.ts
+18:    counts: { tools: 13, methods: 36 },
+$ grep -c "^  [a-z_]*,$" src/drive/methods/registry.ts src/drive/tools/registry.ts   (registered names)
+src/drive/methods/registry.ts:36
+src/drive/tools/registry.ts:13
+$ grep -n 'create_file_from_path' src/drive/methods/registry.ts
+5:import { create_file_from_path } from './create_file_from_path/index.js';
+49:  create_file_from_path,
+$ grep -rnoE '\b(300|49|36) (operations|REST methods|methods)\b|\b13 (MCP )?tools\b' README.md ADOPTING.md src/drive/README.md src/drive/COVERAGE.md src/drive/CAPABILITIES.md | sort | uniq
+ADOPTING.md:46:300 operations
+README.md:242:36 operations
+README.md:245:49 operations
+README.md:33:300 operations
+src/drive/CAPABILITIES.md:5:49 operations
+src/drive/COVERAGE.md:5:36 REST methods
+src/drive/COVERAGE.md:5:49 operations
+src/drive/README.md:12:13 MCP tools
+src/drive/README.md:12:49 operations
+src/drive/README.md:20:36 REST methods
+src/drive/README.md:3:13 tools
+$ grep -rnE '\b(29[5-9]) operations\b|Drive[^|]{0,40}\b4[6-8] operations\b|\b3[3-5] REST methods\b' --include='*.md' --include='*.ts' . --exclude=CHANGELOG.md --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage --exclude-dir=.git   (stale figures)
+[1 = grep exit; 1 means no stale figure found]
+$ grep -rnE '^(<<<<<<<|=======|>>>>>>>)( |$)' --include='*.md' --include='*.ts' --include='*.json' . --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage --exclude-dir=.git   (conflict markers)
+[1 = grep exit; 1 means none]

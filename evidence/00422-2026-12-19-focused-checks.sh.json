@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [
+    "**"
+  ],
+  "capture_commit": "7172af48d79f051309251e4fb1b9db905d72ec79",
+  "capture_method": "the script that produced 00422-2026-12-19-focused-checks-7172af4.txt",
+  "content_hash": "sha256:89695b3593116d7cefac968becbeba08452a2f954f9d6c43a2b083b85d319340"
+}
