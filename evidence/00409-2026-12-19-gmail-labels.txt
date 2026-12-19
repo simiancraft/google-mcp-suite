@@ -1,0 +1,92 @@
+1ed2df4970ea6bf37329181ae1c066ac623615a9
+Sat Dec 19 07:55:42 UTC 2026
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.4 (38afee6c8)
+
+ 2002 pass
+ 0 fail
+ 26108 expect() calls
+Ran 2002 tests across 407 files. [4.35s]
+exit 0
+$ bun test src/gmail (selected lines and summary)
+(pass) gmail operations > advertises a single unpaginated label catalog [2.11ms]
+(pass) get_label > projects the label with counts [0.56ms]
+(pass) update_label > patches the label and projects it [0.16ms]
+(pass) create_label > maps a preset and visibility settings in both directions [0.60ms]
+(pass) create_label > prefers a specific preset over legacy colors and defaults unspecified label visibility [0.07ms]
+(pass) create_label > uses visible defaults and leaves the color unset by default [0.05ms]
+(pass) create_label > preserves a custom pair with unspecified preset and visibility [0.07ms]
+(pass) create_label > rejects unknown tiles and REST visibility spellings [0.06ms]
+(pass) list_labels > projects REST labels onto the documented shape (id -> labelId) [0.31ms]
+
+ 420 pass
+ 0 fail
+ 13373 expect() calls
+Ran 420 tests across 97 files. [1.54s]
+exit 0
+Live MCP stdio, test account, redacted. Only the matching label is shown. [A] denotes the same ID throughout.
+list_labels {"type":"object","properties":{},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false} {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+list output keys [ 'labels' ]
+create_label {"type":"object","properties":{"displayName":{"type":"string","description":"Label name. Use / for nested labels."},"color":{"description":"Deprecated hex pair. A specific colorPreset takes precedence.","type":"object","properties":{"textColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$","description":"The text color of the label, as a hex string."},"backgroundColor":{"type":"string","pattern":"^#[0-9a-fA-F]{6}$","description":"The background color of the label, as a hex string."}},"required":["textColor","backgroundColor"],"additionalProperties":false},"colorPreset":{"description":"Gmail color tile, or unspecified for custom colors.","type":"string","enum":["LABEL_COLOR_PRESET_BLACK","LABEL_COLOR_PRESET_DARK_GRAY","LABEL_COLOR_PRESET_GRAY","LABEL_COLOR_PRESET_LIGHT_GRAY","LABEL_COLOR_PRESET_WHITE","LABEL_COLOR_PRESET_RED","LABEL_COLOR_PRESET_ORANGE","LABEL_COLOR_PRESET_YELLOW","LABEL_COLOR_PRESET_GREEN","LABEL_COLOR_PRESET_MINT","LABEL_COLOR_PRESET_TEAL","LABEL_COLOR_PRESET_BLUE","LABEL_COLOR_PRESET_PURPLE","LABEL_COLOR_PRESET_PINK","LABEL_COLOR_PRESET_DARK_RED","LABEL_COLOR_PRESET_DARK_ORANGE","LABEL_COLOR_PRESET_DARK_GREEN","LABEL_COLOR_PRESET_DARK_BLUE","LABEL_COLOR_PRESET_DARK_PURPLE","LABEL_COLOR_PRESET_DARK_PINK","LABEL_COLOR_PRESET_BROWN","LABEL_COLOR_PRESET_UNSPECIFIED"]},"messageListVisibility":{"description":"Visibility in the message list. Defaults to SHOW.","type":"string","enum":["MESSAGE_LIST_VISIBILITY_UNSPECIFIED","SHOW","HIDE"]},"labelListVisibility":{"description":"Visibility in the label list. Defaults to LABEL_SHOW.","type":"string","enum":["LABEL_LIST_VISIBILITY_UNSPECIFIED","LABEL_SHOW","LABEL_SHOW_IF_UNREAD","LABEL_HIDE"]}},"required":["displayName"],"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false} {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":false}
+{"pageSize":1} rejected [{"type":"text","text":"Error: Invalid arguments for list_labels:\n✖ Unrecognized key: \"pageSize\""}]
+{"pageToken":"old"} rejected [{"type":"text","text":"Error: Invalid arguments for list_labels:\n✖ Unrecognized key: \"pageToken\""}]
+Preflight: no prior proof202 labels
+create_label {"labelId":"[A]","name":"[disposable]","color":{"textColor":"#ffffff","backgroundColor":"#4a86e8"},"colorPreset":"LABEL_COLOR_PRESET_BLUE","messageListVisibility":"HIDE","labelListVisibility":"LABEL_SHOW_IF_UNREAD"}
+list_labels {} (one match, no nextPageToken) {"labelId":"[A]","name":"[disposable]","color":{"textColor":"#ffffff","backgroundColor":"#4a86e8"},"colorPreset":"LABEL_COLOR_PRESET_BLUE","labelType":"USER","messageListVisibility":"HIDE","labelListVisibility":"LABEL_SHOW_IF_UNREAD"}
+get_label {"labelId":"[A]","name":"[disposable]","color":{"textColor":"#ffffff","backgroundColor":"#4a86e8"},"colorPreset":"LABEL_COLOR_PRESET_BLUE","labelType":"USER","messageListVisibility":"HIDE","labelListVisibility":"LABEL_SHOW_IF_UNREAD","messagesTotal":0,"messagesUnread":0,"threadsTotal":0,"threadsUnread":0}
+update_label (rename) {"labelId":"[A]","name":"[disposable]","color":{"textColor":"#ffffff","backgroundColor":"#4a86e8"},"colorPreset":"LABEL_COLOR_PRESET_BLUE","labelType":"USER","messageListVisibility":"HIDE","labelListVisibility":"LABEL_SHOW_IF_UNREAD","messagesTotal":0,"messagesUnread":0,"threadsTotal":0,"threadsUnread":0}
+delete_label [A], then list_labels {}: zero matches, no nextPageToken
+exit 0
+Reproduction script, run from the repository root after bun run build with the authorized agents test account only.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+const c=new Client({name:'label-proof',version:'1'})
+const name='proof202-'+randomUUID()
+async function call(tool,args){
+ const r=await c.callTool({name:tool,arguments:args})
+ if(r.isError)throw Error(tool+' failed')
+ return r.structuredContent
+}
+let id,list
+try {
+ await c.connect(new StdioClientTransport({command:'node',args:['dist/gmail/index.js'],env:{...process.env,GOOGLE_MCP_ACCOUNT:'agents'},stderr:'ignore'}))
+ const {tools}=await c.listTools()
+ for(const t of tools.filter(t=>['list_labels','create_label'].includes(t.name))){
+ console.log(t.name,JSON.stringify(t.inputSchema),JSON.stringify(t.annotations))
+ if(t.name==='list_labels'){
+ assert.deepEqual(t.inputSchema.properties,{})
+ assert(!JSON.stringify(t.outputSchema).includes('nextPageToken'))
+ console.log('list output keys',Object.keys(t.outputSchema.properties))
+ }}
+ for(const args of [{pageSize:1},{pageToken:'old'}]){
+ const r=await c.callTool({name:'list_labels',arguments:args})
+ assert(r.isError && JSON.stringify(r.content).includes(Object.keys(args)[0]))
+ console.log(JSON.stringify(args),'rejected',JSON.stringify(r.content).slice(0,350))
+ }
+ list=async()=>{const r=await call('list_labels',{});assert(!('nextPageToken'in r));return r.labels}
+ const before=await list()
+ assert(!before.some(l=>l.name.startsWith("proof202-")));console.log("Preflight: no prior proof202 labels")
+ const args={colorPreset:'LABEL_COLOR_PRESET_BLUE',messageListVisibility:'HIDE',labelListVisibility:'LABEL_SHOW_IF_UNREAD'}
+ const created=await call('create_label',{displayName:name,...args})
+ assert(created.name===name&&created.labelId&&!before.some(l=>l.labelId===created.labelId))
+ id=created.labelId
+ const show=(op,l)=>console.log(op,JSON.stringify({...l,labelId:'[A]',name:'[disposable]'}))
+ show('create_label',created)
+ const found=(await list()).filter(l=>l.labelId===id)
+ assert(found.length===1&&found[0].name===name)
+ show('list_labels {} (one match, no nextPageToken)',found[0])
+ const detail=await call('get_label',{labelId:id})
+ show('get_label',detail)
+ for(const [k,v] of Object.entries({...args,labelType:'USER',color:{backgroundColor:'#4a86e8',textColor:'#ffffff'},messagesTotal:0,messagesUnread:0}))assert.deepEqual(detail[k],v)
+ const updated=await call('update_label',{labelId:id,name:name+'-renamed'})
+ assert(updated.labelId===id&&updated.name===name+'-renamed')
+ show('update_label (rename)',updated)
+}finally{
+ try{if(id){
+ await call('delete_label',{labelId:id})
+ assert(!(await list()).some(l=>l.labelId===id))
+ console.log('delete_label [A], then list_labels {}: zero matches, no nextPageToken')
+ }}finally{await c.close()}
+}

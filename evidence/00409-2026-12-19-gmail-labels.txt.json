@@ -1,0 +1,29 @@
+{
+  "scope_tags": [
+    "gmail",
+    "mcp",
+    "live",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/CAPABILITIES.md",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/entities/Label.ts",
+    "src/gmail/entities/LabelColor.ts",
+    "src/gmail/entities/ToolLabel.ts",
+    "src/gmail/lib/label.ts",
+    "src/gmail/methods/get_label/handler.test.ts",
+    "src/gmail/methods/update_label/handler.test.ts",
+    "src/gmail/operations.test.ts",
+    "src/gmail/tools/create_label/handler.test.ts",
+    "src/gmail/tools/create_label/handler.ts",
+    "src/gmail/tools/create_label/index.ts",
+    "src/gmail/tools/create_label/schema.ts",
+    "src/gmail/tools/list_labels/handler.test.ts",
+    "src/gmail/tools/list_labels/index.ts",
+    "src/gmail/tools/list_labels/schema.ts"
+  ],
+  "capture_commit": "1ed2df4970ea6bf37329181ae1c066ac623615a9",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov, bun test src/gmail, and MCP stdio against Gmail with the included Node script",
+  "content_hash": "sha256:648fe7771298f554c7838033c079616dbf822f93ee56405ecbebc9b1c59c4601"
+}
