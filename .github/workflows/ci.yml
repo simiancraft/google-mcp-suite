@@ -64,6 +64,79 @@ jobs:
       - name: Dead code (knip)
         run: bun run check:knip
 
+  docker:
+    name: Docker image (build and smoke test)
+    # Pull requests only, never pushed; the release publishes the image.
+    # Draft pull requests skip it, as they skip `check`.
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the image (amd64)
+        run: docker build --platform linux/amd64 --tag google-mcp-host:ci .
+
+      - name: Smoke-test the image
+        run: |
+          set -euo pipefail
+          image=google-mcp-host:ci
+          harden=(--read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges)
+          ports=(-p 127.0.0.1:8765:8765 -p 127.0.0.1:8766:8766)
+          code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
+          healthy() {
+            for _ in $(seq 45); do
+              status=$(docker inspect --format '{{.State.Health.Status}}' "$1")
+              [ "$status" = starting ] || break
+              sleep 2
+            done
+            echo "$1: $status"
+            [ "$status" = healthy ]
+          }
+          init='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}'
+          mcp=(-X POST -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' --data "$init")
+
+          test "$(docker image inspect --format '{{.Config.User}}' "$image")" = 1000:1000
+
+          # The default command with one fake account: MCP behind the bearer
+          # token, setup off, a read-only root, and a non-root user.
+          data=$(mktemp -d)
+          mkdir "$data/tokens"
+          echo '{"installed":{"client_id":"ci","client_secret":"ci"}}' > "$data/client_secret.json"
+          echo '{"refresh_token":"ci","access_token":"ci"}' > "$data/tokens/ci.json"
+          sudo chown -R 1000:1000 "$data"
+          docker run -d --name serve "${harden[@]}" -e GOOGLE_MCP_HOST_TOKEN=ci-token \
+            -v "$data:/data" "${ports[@]}" "$image"
+          healthy serve
+          test "$(code "${mcp[@]}" http://127.0.0.1:8765/ci/gmail)" = 401
+          test "$(code "${mcp[@]}" -H 'authorization: Bearer ci-token' http://127.0.0.1:8765/ci/gmail)" = 200
+          test "$(code http://127.0.0.1:8766/)" = 000
+          test "$(docker exec serve id -u)" = 1000
+          if docker exec serve touch /app/probe; then exit 1; fi
+          docker rm -f serve
+
+          # Setup on with no accounts: the login page, its headers, and the
+          # Host check.
+          empty=$(mktemp -d)
+          sudo chown 1000:1000 "$empty"
+          docker run -d --name setup "${harden[@]}" -e GOOGLE_MCP_HOST_TOKEN=ci-token \
+            -e GOOGLE_MCP_HOST_SETUP=1 -v "$empty:/data" "${ports[@]}" "$image" \
+            --host 0.0.0.0 --setup-host 0.0.0.0
+          healthy setup
+          test "$(code http://127.0.0.1:8766/)" = 200
+          headers=$(curl -sI http://127.0.0.1:8766/)
+          grep -qi "^content-security-policy: default-src 'none'" <<< "$headers"
+          test "$(code -H 'Host: attacker.example' http://127.0.0.1:8766/)" = 403
+          grep -q 'login code' <<< "$(docker logs setup 2>&1)"
+          docker rm -f setup
+
+      - name: Container logs
+        if: failure()
+        run: |
+          docker logs serve || true
+          docker logs setup || true
+
   release:
     name: Release
     needs: check
