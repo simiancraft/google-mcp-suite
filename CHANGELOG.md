@@ -1,3 +1,18 @@
+## [1.120.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.119.0...v1.120.0) (2026-12-19)
+
+### Features
+
+* **chat:** add create_conversation ([3d11167](https://github.com/simiancraft/google-mcp-suite/commit/3d111678d7b9d26f326b56065e1a5948aefd780d))
+
+### Bug Fixes
+
+* **chat:** compare create_conversation members without Gmail dots ([4e8bacc](https://github.com/simiancraft/google-mcp-suite/commit/4e8bacc35b94385141136b077e4d12935a1d39c3))
+* **chat:** never write direct message history in create_conversation ([3ed5376](https://github.com/simiancraft/google-mcp-suite/commit/3ed53762003db6b05061de51aafdc1ba1dfe13b0))
+
+### Documentation
+
+* **chat:** record the create_conversation partial mapping in COVERAGE.md ([f174c55](https://github.com/simiancraft/google-mcp-suite/commit/f174c559650dd512175f6c8391672a055f484e85))
+
 ## [1.119.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.118.0...v1.119.0) (2026-12-19)
 
 ### Features
