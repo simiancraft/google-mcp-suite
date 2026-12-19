@@ -1,0 +1,13 @@
+9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e
+create_draft with includeSignature, local text, and inline PNG. Gmail drafts.get raw MIME decoded with Python email, delete, and GET.
+2026-12-19T08:41:35.645Z {"body":"Plain 138","htmlBody":"<p>HTML 138</p><img src=\"cid:att1\">","includeSignature":true,"signature":"Simian Agents"}
+create_draft {"id":"r-6997326119031848616","threadId":"1a28d76b74f44946","viewUrl":"https://mail.google.com/mail/#drafts/1a28d76b74f44946"}
+GET raw r-6997326119031848616 200
+text/plain 9 bytes body   'Plain 138'
+text/html 52 bytes body   '<p>HTML 138</p><img src="cid:att1"><br>Simian Agents'
+image/png 68 bytes pixel.png inline <att1> iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=
+text/plain 18 bytes proof.txt attachment  'Download proof 138'
+PASS both bodies and both files match byte for byte
+
+DELETE r-6997326119031848616 204
+GET r-6997326119031848616 404

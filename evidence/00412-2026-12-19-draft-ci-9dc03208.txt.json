@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "gmail",
+    "test"
+  ],
+  "covered_paths": [
+    "src/gmail/entities/AttachmentFile.ts",
+    "src/gmail/instructions.ts",
+    "src/gmail/lib/attachment.test.ts",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/tools/create_draft/handler.test.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/tools/create_draft/index.ts",
+    "src/gmail/tools/create_draft/schema.ts"
+  ],
+  "capture_commit": "9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e",
+  "capture_method": "bun test --coverage --coverage-reporter=lcov",
+  "content_hash": "sha256:afbf2f137e37c3f47cc25bd0838f31cbfa32aef86675b9843142c24dc0e00ef1"
+}

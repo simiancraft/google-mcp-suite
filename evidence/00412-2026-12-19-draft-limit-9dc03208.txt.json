@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gmail",
+    "boundary"
+  ],
+  "covered_paths": [
+    "src/gmail/entities/AttachmentFile.ts",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/tools/create_draft/index.ts",
+    "src/gmail/tools/create_draft/schema.ts"
+  ],
+  "capture_commit": "9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e",
+  "capture_method": "create_draft with stub Gmail and zero-filled local file plus optional YQ==",
+  "content_hash": "sha256:4239b6e4e8ceb45683540de338a38e329036e58f90c9e478066f248c2b7aeff3"
+}

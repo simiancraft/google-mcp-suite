@@ -1,0 +1,10 @@
+9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e
+create_draft with stub Gmail and zero-filled local file plus optional YQ==
+Local bytes 26214399 base64 decoded bytes 1
+MIME bytes 35873238
+Accepted {"id":"stub","threadId":"stub","viewUrl":"https://mail.google.com/mail/#drafts/stub"}
+Local bytes 26214400 base64 decoded bytes 1
+Rejected The decoded attachment total is 26214401 bytes; this server caps draft attachments at 26214400 bytes (25 MiB).
+Local bytes 26214401 base64 decoded bytes 0
+Rejected The decoded attachment total is 26214401 bytes; this server caps draft attachments at 26214400 bytes (25 MiB).
+Draft create calls 1

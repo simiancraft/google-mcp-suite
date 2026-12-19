@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gmail",
+    "api"
+  ],
+  "covered_paths": [
+    "src/gmail/entities/AttachmentFile.ts",
+    "src/gmail/lib/attachment.ts",
+    "src/gmail/tools/create_draft/handler.ts",
+    "src/gmail/tools/create_draft/index.ts",
+    "src/gmail/tools/create_draft/schema.ts"
+  ],
+  "capture_commit": "9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e",
+  "capture_method": "create_draft with includeSignature, local text, and inline PNG. Gmail drafts.get raw MIME decoded with Python email, delete, and GET.",
+  "content_hash": "sha256:c31449d351239ecc3ca55f36fc17ec88860007b7bc72432eceffa5b293790a33"
+}
