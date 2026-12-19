@@ -138,9 +138,10 @@ and Chat reached [general availability](https://developers.google.com/workspace/
 on 2026-11-24. People remains in Developer Preview.
 
 Docs combines the MCP tool `read_doc` with REST methods. Sheets uses
-`mergeOperations(tools, methods)` and pins both counts. Its `tools/` registry
-is empty, so `capabilities.ts` lists only REST methods. See the
-[planned GA mapping](./src/sheets/COVERAGE.md).
+`mergeOperations(tools, methods)` and pins both counts. Its `capabilities.ts`
+leaves a group out of the table while that group's registry is empty. The
+current split and the planned GA mapping are in
+[its COVERAGE.md](./src/sheets/COVERAGE.md).
 
 **Method names.** A method's wire name is a snake_case verb and noun built
 from its REST method (`labels.get` is `get_label`), and its parameters keep

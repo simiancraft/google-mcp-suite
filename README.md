@@ -189,7 +189,7 @@ src/
   doctor/    # google-mcp-doctor: provisioning + auth-health CLI
   gmail/     # the Gmail server (reference/canary); new services mirror its shape
   calendar/  # the Calendar server; same shape
-  sheets/    # the Sheets server; empty MCP tool registry + REST methods
+  sheets/    # the Sheets server; MCP tool and REST method registries
   docs/      # the Docs server with read_doc and REST methods
   drive/     # the Drive server; same shape (MCP toolset + REST methods)
 ```

@@ -1,7 +1,7 @@
 # Sheets server
 
-The Sheets server merges the `tools/` and `methods/` registries. The tool
-registry is empty, so every shipped operation comes from the REST reference.
+The Sheets server merges the `tools/` and `methods/` registries: operations
+transcribed from Google's MCP toolset (0<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -78,7 +78,7 @@ surface, with input and output JSON Schema, from the server's `tools/list`.
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
-tools/          # empty registry for planned GA tools
+tools/          # MCP-sourced ops; registry.ts + one folder per tool
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
