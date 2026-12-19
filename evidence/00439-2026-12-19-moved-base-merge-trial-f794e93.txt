@@ -1,0 +1,114 @@
+# Trial merge of the moved base into the head (scratch checkout; nothing committed, nothing pushed)
+# head: f794e930b97c04796e6a07853ca63bf0c8923040
+# base when the head was cut (merge base): 0de7724514a70c3627aeb39ecf4d85e73c277f16
+# base now: 3cb2a5d8e324ec226715740b18fd6454b0c0d64b
+# bun: 1.4.5
+# date: 2026-12-19T20:44:31Z
+# tree at start: 0 changed files at f794e930b97c04796e6a07853ca63bf0c8923040
+# what the base gained: 15 commits; first-parent subjects:
+#   3cb2a5d chore(release): 2.1.0 [skip ci]
+#   5a64cf5 Merge pull request #451 from simiancraft/fix/drive-update-file-from-path-425
+# files the base changed that this branch also changed: ADOPTING.md README.md package.json src/drive/COVERAGE.md src/drive/README.md 
+
+## 1. A plain merge
+  git merge: exit 1
+  ADOPTING.md: 1 conflict hunk(s)
+    hunk 1: 6 line(s) on this branch, 4 on the base; markers on this branch's side: 6; the two sides differ only in numbers and markers: NO
+  README.md: 4 conflict hunk(s)
+    hunk 1: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 1; the two sides differ only in numbers and markers: yes
+    hunk 2: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 6; the two sides differ only in numbers and markers: yes
+    hunk 3: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 15; the two sides differ only in numbers and markers: NO
+    hunk 4: 5 line(s) on this branch, 5 on the base; markers on this branch's side: 5; the two sides differ only in numbers and markers: yes
+  src/drive/COVERAGE.md: 2 conflict hunk(s)
+    hunk 1: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 3; the two sides differ only in numbers and markers: yes
+    hunk 2: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 1; the two sides differ only in numbers and markers: yes
+  src/drive/README.md: 2 conflict hunk(s)
+    hunk 1: 1 line(s) on this branch, 1 on the base; markers on this branch's side: 2; the two sides differ only in numbers and markers: yes
+    hunk 2: 2 line(s) on this branch, 3 on the base; markers on this branch's side: 1; the two sides differ only in numbers and markers: NO
+  aborted: 0 changed files
+
+## 2. Taking this branch's side of every conflicting hunk (git merge -X ours), no hand edit
+  git merge -X ours: exit 0; unmerged files: 0
+  markers in the 12 documents: 68 (the head has 68)
+  counts the documents mark now:   drive.tools=13 drive.methods=40 drive.operations=53 suite.operations=308 
+  counts the registries hold:      drive.tools=13 drive.methods=41 drive.operations=54 suite.operations=309
+  bun test src/suite/counts.test.ts before the command:  36 pass; 8 fail;
+      src/suite/counts.test.ts :: marked operation counts > README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > src/drive/README.md matches the registries
+      src/suite/counts.test.ts :: marked operation counts > src/drive/COVERAGE.md matches the registries
+      src/suite/counts.test.ts :: front-door operation counts > README totals match the registries
+      src/suite/counts.test.ts :: front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+      src/suite/counts.test.ts :: front-door operation counts > ADOPTING totals and per-service counts match the registries
+      src/suite/counts.test.ts :: service README operation counts > drive capabilities match the registry count
+  bun run capabilities: exit 0; Wrote operation counts (4 of 12 documents changed)
+  counts the documents mark now:   drive.tools=13 drive.methods=41 drive.operations=54 suite.operations=309 
+  bun test src/suite/counts.test.ts after the command:  44 pass; 0 fail;
+  lines of the base's four conflicted documents that the result does not hold (markers stripped, numbers as N; after the command),
+  each tagged by whether the base added the line after the merge base (so the merge dropped the base's own edit) or the line predates it (so this branch reworded it on purpose):
+    README.md [reworded by this branch]: - **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [N operations](./sr
+    README.md [reworded by this branch]: The split is Google's own (its MCP reference and its REST reference are separate trees); we keep it on disk on purpose and unify it operationally (one
+    README.md [reworded by this branch]:   sheets/    # the Sheets server; empty MCP tool registry + REST methods
+    ADOPTING.md [reworded by this branch]: - **MCP and then some.** Gmail, Calendar, Drive, and Docs combine
+    ADOPTING.md [reworded by this branch]:   Google MCP tools with REST methods. Sheets uses REST methods throughout.
+    src/drive/README.md [ADDED BY THE BASE, DROPPED]: upload (`create_file_from_path`), replacing a blob's content from one
+    src/drive/README.md [ADDED BY THE BASE, DROPPED]: (`update_file_from_path`), copying open comments with a file
+  the seven run steps of the CI check job on this merged tree:
+    bun install --frozen-lockfile: exit 0
+    bun run lint: exit 0
+    bun run build: exit 0
+    bun run check:pack: exit 0
+    bun run typecheck: exit 0
+    bun test --coverage --coverage-reporter=lcov: exit 0;  2564 pass; 0 fail;
+    bun run check:knip: exit 0
+  files changed against the head by the merge and the command: 21
+  restored: 0 changed files at f794e930b97c04796e6a07853ca63bf0c8923040
+
+## 3. Taking the base's side of every conflicting hunk (git merge -X theirs), no hand edit
+  git merge -X theirs: exit 0; unmerged files: 0
+  markers in the 12 documents: 28 (the head has 68)
+  counts the documents mark now:   drive.tools=13 drive.methods= drive.operations= suite.operations= 
+  counts the registries hold:      drive.tools=13 drive.methods=41 drive.operations=54 suite.operations=309
+  bun test src/suite/counts.test.ts before the command:  33 pass; 11 fail;
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  bun run capabilities: exit 0; Wrote operation counts (0 of 12 documents changed)
+  counts the documents mark now:   drive.tools=13 drive.methods= drive.operations= suite.operations= 
+  bun test src/suite/counts.test.ts after the command:  33 pass; 11 fail;
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  reworded sentences of this branch that the base's side put back (fixed phrases, in the four documents):
+    'Gmail, Calendar, Drive, and Docs combine': README.md:51 ADOPTING.md:44 
+    'REST only': README.md:51 
+    'Sheets uses REST methods throughout': ADOPTING.md:45 
+  bun test (whole suite) after the command:  2553 pass; 11 fail;
+      src/suite/counts.test.ts :: marked operation counts > ADOPTING.md matches the registries
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right
+      src/suite/counts.test.ts :: counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right
+  restored: 0 changed files at f794e930b97c04796e6a07853ca63bf0c8923040
