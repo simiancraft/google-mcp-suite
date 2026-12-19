@@ -275,6 +275,8 @@ Gmail drafts link built from it. The suite still requires a primary recipient
 for compose consistency and threads replies without quoting the original
 body, so callers control the exact text. It accepts base64 attachments and
 `includeSignature` alongside the suite's local file support.
+The suite keeps every `<img>` in `htmlBody`. Google's page says that with inline
+attachments, "Other images in htmlBody are removed."
 
 [list_drafts](https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/list_drafts)
 requests metadata by default and for the unspecified view. Only draft and

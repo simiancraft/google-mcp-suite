@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MessageAttachment } from '../../entities/Attachment.js';
+import { Attachment } from '../../entities/Attachment.js';
 import { Message } from '../../entities/Message.js';
 import { headerSafe } from '../../lib/headers.js';
 
@@ -24,7 +24,7 @@ export const schema = {
         .optional()
         .describe('Rich HTML content. Only images referencing inline attachments are retained.'),
       attachments: z
-        .array(MessageAttachment)
+        .array(Attachment)
         .optional()
         .describe('Files for a new message, up to 25 MiB combined.'),
       includeSignature: z

@@ -116,7 +116,10 @@ describe('loadAttachments', () => {
   it('counts file and base64 bytes together against the decoded draft limit', async () => {
     const path = join(await tempDir(), 'file');
     await writeFile(path, 'ab');
-    const specs = [{ path }, { content: 'Yw==' }];
+    const specs = [
+      { path },
+      { content: 'Yw==', mimeType: 'application/octet-stream', inline: false },
+    ];
     expect(await loadAttachments(specs, 3)).toHaveLength(2);
     await expect(loadAttachments(specs, 2)).rejects.toThrow(
       'The decoded attachment total is 3 bytes',

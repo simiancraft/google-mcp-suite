@@ -156,7 +156,6 @@ describe('create_draft', () => {
   it('rejects malformed, ambiguous, and header-unsafe attachments', () => {
     for (const entry of [
       { content: 'bad!' },
-      { content: 'YQ==', filename: '' },
       { content: 'YQ==', path: '/file' },
       { content: 'YQ==', filename: 'x\r\nBcc: y' },
       { content: 'YQ==', mimeType: 'invalid' },

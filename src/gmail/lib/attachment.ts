@@ -3,7 +3,7 @@ import { basename, extname } from 'node:path';
 import { permittedFilePath } from '../../auth/files.js';
 import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
-import type { Attachment, MessageAttachment } from '../entities/Attachment.js';
+import type { Attachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
 import { headerParamSafe } from './headers.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
@@ -80,7 +80,7 @@ export function foldBase64(base64: string): string {
   return base64.match(/.{1,76}/g)?.join('\r\n') ?? '';
 }
 
-export function mimeAttachments(files: MessageAttachment[] = []): MimeAttachment[] {
+export function mimeAttachments(files: Attachment[] = []): MimeAttachment[] {
   assertWithinCap(
     files.reduce((sum, file) => sum + Buffer.byteLength(file.content, 'base64'), 0),
     {
@@ -158,9 +158,9 @@ export async function loadAttachments(
       total += encodedSize(size);
       out.push({
         filename: headerParamSafe(spec.filename ?? '') || 'attachment',
-        contentType: spec.mimeType ?? FALLBACK_MIME_TYPE,
+        contentType: spec.mimeType,
         data: foldBase64(spec.content),
-        inline: spec.inline ?? false,
+        inline: spec.inline,
       });
       continue;
     }

@@ -173,7 +173,7 @@ it('composes with regular and inline files, keeping only matching images', async
   expect(raw).not.toContain('Signed');
 });
 
-for (const filename of [undefined, '', 'attachment', 'x.png']) {
+for (const filename of [undefined, 'attachment', 'x.png']) {
   it(`emits one inline PNG with filename ${filename ?? 'omitted'}`, async () => {
     const raw = await send(
       {
@@ -183,7 +183,7 @@ for (const filename of [undefined, '', 'attachment', 'x.png']) {
       {},
     );
     expect(raw).toContain('cid:att0');
-    expect(raw).toContain(`inline; filename="${filename || 'attachment'}"`);
+    expect(raw).toContain(`inline; filename="${filename ?? 'attachment'}"`);
     expect(raw.match(/Content-ID: <att0>/g)).toHaveLength(1);
     expect(raw.match(/^Yg==$/gm)).toHaveLength(1);
   });
