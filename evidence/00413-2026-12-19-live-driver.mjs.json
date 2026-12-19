@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "source of the capture; wrote 00413-2026-12-19-live-head-f0baea1.txt and 00413-2026-12-19-live-base-5b30714.txt",
+  "content_hash": "sha256:e7c6c58adae585654cdd01728af8c0eb1bb665708c9e1db575b8c4ad1c80becc"
+}

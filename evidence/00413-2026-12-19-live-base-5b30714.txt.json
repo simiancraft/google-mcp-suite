@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/lib/rules.ts",
+    "src/sheets/methods/set_data_validation/",
+    "src/sheets/lib/grid.ts",
+    "src/sheets/methods/clear_data_validation/"
+  ],
+  "capture_commit": "5b307144ca9bbe5d8f891078785f9e789af58647",
+  "capture_method": "node 00413-2026-12-19-live-driver.mjs <base-checkout> <out>, built with bun run build, over stdio, on the dedicated test account",
+  "content_hash": "sha256:cd0f2d10541543ba31fafb5ceaf320f22dbdb602966c95cd462e6d8904a8d579"
+}

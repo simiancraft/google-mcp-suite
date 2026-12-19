@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u AGENT 00413-2026-12-19-ci-steps.sh, run in a clean checkout of the capture commit; bun 1.4.4",
+  "content_hash": "sha256:ca146a5ccb0ca6cf7d07e0d3fed19e723958b7aeb4022535de6a208f9abababd"
+}

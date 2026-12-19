@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "source of the capture; wrote 00413-2026-12-19-ci-steps-f0baea1.log",
+  "content_hash": "sha256:d1351fe90144702ab2dc70d99756a7aaeaf2148a1b40c4c1e2d875969b0a9231"
+}

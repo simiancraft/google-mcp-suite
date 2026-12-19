@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "reference",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/DataValidationRule.ts",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "node 00413-2026-12-19-reference-check.mjs <head-checkout>; reads the public Sheets discovery document and two public reference pages on 2026-12-19",
+  "content_hash": "sha256:557f022b76ab751daa2da21b34f7459061f9956d6fc8ad7c1a9fe3f2aa9260fb"
+}

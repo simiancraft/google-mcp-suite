@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/entities/",
+    "src/sheets/methods/",
+    "src/sheets/tools/"
+  ],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "node 00413-2026-12-19-tools-list-diff.mjs <base-checkout> <head-checkout>, each built with bun run build; base is 5b307144ca9bbe5d8f891078785f9e789af58647",
+  "content_hash": "sha256:e08ef1fa93360e5946c201dca98f3bef0ea9ab3aa2b6102f4e8ea96ee10d9558"
+}

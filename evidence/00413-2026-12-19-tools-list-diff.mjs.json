@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "source of the capture; wrote 00413-2026-12-19-tools-list-diff-f0baea1.txt",
+  "content_hash": "sha256:216e862dd854a34fa8fcda2d2c6a73bcd6e3a3a98c0dd3fca0b385ade2447103"
+}

@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "capture-script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "f0baea1fe261836551121ff01addc40e7c9b6720",
+  "capture_method": "source of the capture; wrote 00413-2026-12-19-reference-check-f0baea1.txt",
+  "content_hash": "sha256:251343bc55c4cb48fa75e6eda598b697d22778443aa627b8a48010b1a50c6c9f"
+}
