@@ -3,7 +3,9 @@ import {
   failedReadStates,
   LATEST_INSTANT,
   newestThreadMessage,
+  precedesReadState,
   READ_STATE_MASK,
+  requestedInstant,
   spaceReadStateName,
   threadReadStateName,
 } from './read-state.js';
@@ -58,6 +60,141 @@ describe('newestThreadMessage', () => {
       orderBy: 'create_time DESC',
       pageSize: 1,
     });
+  });
+});
+
+describe('requestedInstant', () => {
+  it('reads seconds and nanoseconds from every documented RFC 3339 form', () => {
+    const cases: [string, number, number][] = [
+      ['1970-01-01T00:00:00Z', 0, 0],
+      ['2014-10-02T15:01:23Z', 1412262083, 0],
+      ['2014-10-02T15:01:23.045123456Z', 1412262083, 45123456],
+      ['2014-10-02T15:01:23.5Z', 1412262083, 500000000],
+      ['2014-10-02T15:01:23.045Z', 1412262083, 45000000],
+      ['2014-10-02T15:01:23.045123Z', 1412262083, 45123000],
+      ['2014-10-02T15:01:23.000000001Z', 1412262083, 1],
+      ['2014-10-02T15:01:23+05:30', 1412262083 - 19800, 0],
+      ['2014-10-02T15:01:23-08:00', 1412262083 + 28800, 0],
+      ['2014-10-02T15:01:23.25+00:00', 1412262083, 250000000],
+      ['2014-10-02T15:01:23-00:00', 1412262083, 0],
+      ['2014-10-02T00:00:00+23:59', 1412208000 - 86340, 0],
+      ['2024-02-29T12:00:00Z', 1709208000, 0],
+      // Before the epoch the fraction still counts forward from the whole second below it.
+      ['1969-12-31T23:59:59.5Z', -1, 500000000],
+      ['1969-12-31T23:59:59Z', -1, 0],
+      ['1970-01-01T00:00:00+00:01', -60, 0],
+      ['0001-01-01T00:00:00Z', -62135596800, 0],
+      [LATEST_INSTANT, 253402300799, 0],
+    ];
+    for (const [timestamp, seconds, nanos] of cases) {
+      expect(requestedInstant(timestamp)).toEqual({ seconds, nanos });
+    }
+  });
+
+  it('refuses anything that is not an RFC 3339 timestamp', () => {
+    for (const timestamp of [
+      '',
+      'now',
+      '2014-10-02',
+      '2014-10-02T15:01:23',
+      '2014-10-02 15:01:23Z',
+      '2014-10-02t15:01:23z',
+      '2014-10-02T15:01Z',
+      '2014-10-02T15:01:23.Z',
+      '2014-10-02T15:01:23.0451234567Z',
+      '2014-10-02T15:01:23+0530',
+      '2014-10-02T15:01:23+05',
+      '2014-10-02T15:01:23+24:00',
+      '2014-10-02T15:01:23+05:60',
+      '2014-10-02T15:01:23Z+05:30',
+      '2014-13-02T15:01:23Z',
+      '2014-00-02T15:01:23Z',
+      '2023-02-29T00:00:00Z',
+      '2014-02-30T15:01:23Z',
+      '2014-04-31T15:01:23Z',
+      '2014-10-02T24:00:00Z',
+      '2014-10-02T15:60:00Z',
+      '2016-12-31T23:59:60Z',
+      '14-10-02T15:01:23Z',
+      '12014-10-02T15:01:23Z',
+      ' 2014-10-02T15:01:23Z',
+      '2014-10-02T15:01:23Z\n',
+      '1412262083',
+    ]) {
+      expect(() => requestedInstant(timestamp)).toThrow(
+        'lastReadTime must be an RFC 3339 timestamp.',
+      );
+    }
+  });
+});
+
+describe('precedesReadState', () => {
+  const precedes = (requested: string, lastReadTime: string) =>
+    precedesReadState(requestedInstant(requested), { lastReadTime });
+
+  it('is true only for a strictly earlier instant, down to one nanosecond', () => {
+    expect(precedes('2026-01-01T00:00:00Z', '2026-01-01T00:00:01Z')).toBe(true);
+    expect(precedes('2026-01-01T00:00:00.999999999Z', '2026-01-01T00:00:01Z')).toBe(true);
+    expect(precedes('2026-01-01T00:00:00.000000001Z', '2026-01-01T00:00:00.000000002Z')).toBe(true);
+    expect(precedes('2026-01-01T00:00:00.000000002Z', '2026-01-01T00:00:00.000000001Z')).toBe(
+      false,
+    );
+    expect(precedes('2026-01-01T00:00:01Z', '2026-01-01T00:00:00.999999999Z')).toBe(false);
+    expect(precedes('2026-01-01T00:00:01Z', '2026-01-01T00:00:00Z')).toBe(false);
+  });
+
+  it('lets whole seconds outrank the fraction in either direction', () => {
+    expect(precedes('2026-01-01T00:00:00.9Z', '2026-01-01T00:00:01.1Z')).toBe(true);
+    expect(precedes('2026-01-01T00:00:01.1Z', '2026-01-01T00:00:00.9Z')).toBe(false);
+    expect(precedes('1969-12-31T23:59:59.9Z', '1970-01-01T00:00:00Z')).toBe(true);
+    expect(precedes('1970-01-01T00:00:00Z', '1969-12-31T23:59:59.9Z')).toBe(false);
+  });
+
+  it('treats the same instant as a tie whatever its spelling', () => {
+    const same = [
+      '2026-01-01T12:00:00Z',
+      '2026-01-01T12:00:00.000Z',
+      '2026-01-01T12:00:00.000000000Z',
+      '2026-01-01T17:30:00+05:30',
+      '2026-01-01T04:00:00.000000-08:00',
+      '2026-01-02T11:59:00+23:59',
+    ];
+    for (const requested of same) {
+      for (const current of same) {
+        expect(precedes(requested, current)).toBe(false);
+      }
+    }
+  });
+
+  it('compares instants, not offsets or clock digits', () => {
+    // 12:00 at +05:30 is 06:30Z, before 07:00Z although its digits read later.
+    expect(precedes('2026-01-01T12:00:00+05:30', '2026-01-01T07:00:00Z')).toBe(true);
+    expect(precedes('2026-01-01T07:00:00Z', '2026-01-01T12:00:00+05:30')).toBe(false);
+    expect(precedes('2026-01-01T12:00:00.000000001+05:30', '2026-01-01T06:30:00Z')).toBe(false);
+    expect(precedes('2026-01-01T06:30:00Z', '2026-01-01T12:00:00.000000001+05:30')).toBe(true);
+  });
+
+  it('reads only lastReadTime from the current state', () => {
+    const requested = requestedInstant('2026-01-01T00:00:00Z');
+    const name = 'users/1/spaces/ABC/spaceReadState';
+    expect(precedesReadState(requested, { name, lastReadTime: '2026-01-02T00:00:00Z' })).toBe(true);
+    expect(precedesReadState(requested, { name, lastReadTime: '2025-12-31T00:00:00Z' })).toBe(
+      false,
+    );
+  });
+
+  it('refuses a current state without a usable timestamp instead of assuming one', () => {
+    const requested = requestedInstant('2026-01-01T00:00:00Z');
+    for (const current of [
+      {},
+      { name: 'users/1/spaces/ABC/spaceReadState' },
+      { lastReadTime: null },
+      { lastReadTime: '' },
+      { lastReadTime: 'never' },
+      { lastReadTime: '2026-01-01' },
+    ]) {
+      expect(() => precedesReadState(requested, current)).toThrow('nothing was changed');
+    }
   });
 });
 

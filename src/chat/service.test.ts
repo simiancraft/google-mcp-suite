@@ -15,6 +15,7 @@ it('registers Chat with shared OAuth', () => {
     'list_memberships',
     'list_messages',
     'mark_as_read',
+    'mark_as_unread',
     'remove_membership',
     'search_messages',
     'send_message',

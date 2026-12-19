@@ -5,6 +5,7 @@ import { add_reaction } from './add_reaction/index.js';
 import { list_memberships } from './list_memberships/index.js';
 import { list_messages } from './list_messages/index.js';
 import { mark_as_read } from './mark_as_read/index.js';
+import { mark_as_unread } from './mark_as_unread/index.js';
 import { remove_membership } from './remove_membership/index.js';
 import { search_messages } from './search_messages/index.js';
 import { send_message } from './send_message/index.js';
@@ -20,4 +21,5 @@ export const tools = {
   update_membership,
   remove_membership,
   mark_as_read,
+  mark_as_unread,
 } satisfies Record<string, AnyOperation<chat_v1.Chat>>;

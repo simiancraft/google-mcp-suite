@@ -45,6 +45,56 @@ export function newestThreadMessage(
   };
 }
 
+/** A point in time as protobuf counts it: whole seconds since the epoch, then nanoseconds forward. */
+type Instant = { seconds: number; nanos: number };
+
+const RFC_3339 =
+  /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?(?:Z|([+-])([01]\d|2[0-3]):([0-5]\d))$/;
+
+/**
+ * Read an RFC 3339 timestamp without losing its offset or its nanoseconds; a
+ * Date keeps only milliseconds. Returns undefined for anything else, including
+ * a calendar date or clock time that does not exist.
+ */
+function instant(timestamp: string): Instant | undefined {
+  const match = RFC_3339.exec(timestamp);
+  if (!match) return undefined;
+  const [, local = '', fraction = '', sign, hours, minutes] = match;
+  const millis = Date.parse(`${local}Z`);
+  // Date.parse rolls 02-30 and 24:00:00 over instead of refusing them.
+  if (Number.isNaN(millis) || !new Date(millis).toISOString().startsWith(local)) return undefined;
+  const offset = (Number(hours ?? 0) * 60 + Number(minutes ?? 0)) * 60;
+  return {
+    seconds: millis / 1000 - (sign === '-' ? -offset : offset),
+    nanos: Number(fraction.padEnd(9, '0')),
+  };
+}
+
+/** The instant mark_as_unread was asked for, refused unless it is an RFC 3339 timestamp. */
+export function requestedInstant(lastReadTime: string): Instant {
+  const requested = instant(lastReadTime);
+  if (!requested) throw new Error('lastReadTime must be an RFC 3339 timestamp.');
+  return requested;
+}
+
+/**
+ * True when the requested instant is before the current read boundary, the
+ * one case mark_as_unread writes. Google documents no default for a read state
+ * without a timestamp, so that case is refused rather than guessed.
+ */
+export function precedesReadState(
+  requested: Instant,
+  current: chat_v1.Schema$SpaceReadState | chat_v1.Schema$ThreadReadState,
+): boolean {
+  const boundary = instant(current.lastReadTime ?? '');
+  if (!boundary) {
+    throw new Error(
+      'Google returned no usable lastReadTime for the current read state, so the request cannot be compared with it; nothing was changed.',
+    );
+  }
+  return (requested.seconds - boundary.seconds || requested.nanos - boundary.nanos) < 0;
+}
+
 /**
  * Run `mark` over each ID in order and collect the failures, keyed by the
  * ID's zero-based position in the request list. One item failing does not
