@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","live","script"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "Driver script for the live transcript (final form, with SETTLE_MS and GAP_MS; run 1 used the same script before those two parameters and the project-number redaction were added)",
+  "content_hash": "sha256:d23199c8d056b4cded6c6e1aaec5b982a0a462a00702c1986ab4553dc8c78c6a"
+}

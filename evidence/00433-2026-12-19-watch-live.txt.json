@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","live"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<test account> [SETTLE_MS=..] [GAP_MS=..] node 00433-2026-12-19-watch-live.mjs <repo> <public https address>/hook-429 <receiver log>, three runs against the dedicated test account; receiver 00433-2026-12-19-watch-receiver.mjs behind a temporary HTTPS tunnel; correlation token, emails, and project number redacted",
+  "content_hash": "sha256:e08adb02b5f9b6886bf5d1340e694a3ff91e6fecd8ebb6b286fc0dbc82f050d6"
+}

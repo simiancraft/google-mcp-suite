@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","live","script"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "Webhook receiver used for the live transcript: logs each request's method, path, body size, and X-Goog-* headers; answers 200 on the hook path",
+  "content_hash": "sha256:1b7efa731f184594a15d98a34ab02137747098819c9c21d3eddbdd2e9c98b27c"
+}

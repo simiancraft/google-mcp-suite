@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs","counts"],
+  "covered_paths": ["src/calendar/CAPABILITIES.md","README.md","ADOPTING.md","src/calendar/README.md","src/calendar/operations.test.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "bun run capabilities, then git status --porcelain (no tracked change means the committed CAPABILITIES.md files equal the regenerated ones); bun test src/suite/counts.test.ts src/calendar/operations.test.ts",
+  "content_hash": "sha256:f3963874b572319c9405810a1f007122978a1085ea42554c818fd0b9d7c78355"
+}

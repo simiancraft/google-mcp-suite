@@ -1,0 +1,23 @@
+# CAPABILITIES.md and count drift at 0baeadf02b15c85c908f4c3db7c645ceb07b6025, 2026-12-19T11:24:42Z
+$ bun run capabilities
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (8 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (46 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+$ git status --porcelain --untracked-files=no   (empty means the committed files equal the regenerated ones)
+[tracked changes: 0]
+$ grep -c "^| `" src/calendar/CAPABILITIES.md; grep -n "watch_events\|stop_channel" src/calendar/CAPABILITIES.md | cut -c1-160
+23:| [`watch_events`](https://developers.google.com/workspace/calendar/api/v3/reference/events/watch) ⚠️ | REST Method | Open a notification channel that makes 
+44:| [`stop_channel`](https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop) ⚠️ | REST Method | Stop a notification channel so Google 
+$ bun test src/suite/counts.test.ts src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+ 19 pass
+ 0 fail
+ 438 expect() calls
+Ran 19 tests across 2 files. [129.00ms]

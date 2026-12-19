@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","wire","offline","script"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "Driver script for the offline rejection transcript",
+  "content_hash": "sha256:0931ad981b9347df2c27a71de179d8d5b2bfe8078a2b4185d443a827fb97dc6a"
+}

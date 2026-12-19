@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","wire","offline"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts"],
+  "capture_commit": "0baeadf02b15c85c908f4c3db7c645ceb07b6025",
+  "capture_method": "docker run --rm --network none node:26-trixie-slim node 00433-2026-12-19-watch-offline-rejection.mjs <repo>, with GOOGLE_MCP_DIR pointing at placeholder credentials; drives the built dist/calendar/index.js over stdio",
+  "content_hash": "sha256:a7966fd95355aaa6c4f8ada228241ff4f56387a012eafa764cfbf56f9f799884"
+}
