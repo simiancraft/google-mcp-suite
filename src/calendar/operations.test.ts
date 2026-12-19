@@ -16,7 +16,7 @@ describe('calendar operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/calendar/api/v3/reference/',
-    counts: { tools: 8, methods: 26 },
+    counts: { tools: 8, methods: 28 },
     readOnly: [
       'get_acl_rule',
       'get_calendar',
@@ -42,9 +42,11 @@ describe('calendar operations', () => {
       'delete_event',
       'patch_acl_rule',
       'remove_calendar_entry',
+      'stop_channel',
       'update_acl_rule',
+      'watch_events',
     ],
-    openWorld: ['add_acl_rule', 'patch_acl_rule', 'update_acl_rule'],
+    openWorld: ['add_acl_rule', 'patch_acl_rule', 'update_acl_rule', 'watch_events'],
     nonIdempotent: [
       'add_acl_rule',
       'create_calendar',
@@ -53,6 +55,7 @@ describe('calendar operations', () => {
       'patch_acl_rule',
       'quick_add_event',
       'update_acl_rule',
+      'watch_events',
     ],
   });
 });

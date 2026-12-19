@@ -8,22 +8,34 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-34 operations across events, calendars, the user's calendar list, sharing,
-availability, and settings: read (`list_events`, `get_event`,
+36 operations across events, calendars, the user's calendar list, sharing,
+availability, settings, and notification channels: read (`list_events`, `get_event`,
 `list_event_changes`, `list_event_instances`), write (`create_event`,
 `update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,
 `respond_to_event`), scheduling (`suggest_time`, `query_free_busy`), calendar
 management (`list_calendars`, `list_calendar_entries`, the calendars and
 calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
-`delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
-`get_setting`).
+`delete_acl_rule`), account lookups (`get_colors`, `list_settings`,
+`get_setting`), and change notifications (`watch_events`, `stop_channel`).
 
 Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
 `pageToken`, keeping the other parameters unchanged. Save the final page's
 `nextSyncToken` and pass it as `syncToken` on the next read. A cancelled event
 may have only an ID and status. If the token expires (HTTP 410), start a new
 full read. For a timestamp filter, use `updatedMin` without `syncToken`.
+
+`watch_events` asks Google to POST to a public HTTPS `address` whenever events
+on a calendar change. You operate that receiver; this server opens and stops
+channels and never receives or relays a notification. Choose a new `channelId`
+for each channel and, optionally, a `token`. The address must be HTTPS; the
+tool refuses any other URL before sending anything. Each POST has no body:
+match its `X-Goog-Channel-ID` and `X-Goog-Channel-Token` headers to the
+channel, then read what changed with `list_event_changes`, keeping the sync
+token as your own checkpoint. Channels are not renewed automatically; before
+the returned `expiration`, open a replacement with a new `channelId`. Keep the
+returned `id` and `resourceId`, and pass them to `stop_channel` as `channelId`
+and `resourceId` to end delivery.
 
 For `create_event`, use `attendees` with an `email` per guest. Set
 `notificationLevel` to `ALL` to send invitations. The default is `NONE`.
@@ -67,15 +79,19 @@ and omit `availableTimes` or pass `[]`.
 
 Every operation carries the four MCP annotation hints. Marked destructive
 (`destructiveHint`) are the removals (`delete_event`, `delete_calendar`,
-`clear_calendar`, `remove_calendar_entry`, `delete_acl_rule`) and the three
-remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
-`patch_acl_rule`), which are not removals but standing grants of access.
+`clear_calendar`, `remove_calendar_entry`, `delete_acl_rule`, `stop_channel`),
+the three remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
+`patch_acl_rule`), which are not removals but standing grants of access, and
+`watch_events`, whose channel keeps notifying its address until it expires or
+is stopped.
 
-Those same three sharing writes are the surface's only open-world operations
-(`openWorldHint`), and are also non-idempotent, alongside the creates
-(`create_event`, `create_calendar`, `quick_add_event`, `import_event`). The reason is
-`sendNotifications`: Google enables sharing notifications by default, so a
-write may notify and a replay may notify again. Access removal never notifies.
+Those same three sharing writes and `watch_events` are the surface's only
+open-world operations (`openWorldHint`), and are also non-idempotent, alongside
+the creates (`create_event`, `create_calendar`, `quick_add_event`,
+`import_event`). For the sharing writes the reason is `sendNotifications`:
+Google enables sharing notifications by default, so a write may notify and a
+replay may notify again. Access removal never notifies. `watch_events` is
+open-world because Google delivers to an external address the caller names.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented
