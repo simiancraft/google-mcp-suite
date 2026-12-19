@@ -28,6 +28,8 @@ export const instructions =
   'checkpoint. Channels expire and are not renewed, so open a replacement ' +
   'with a new channelId before the returned expiration, and end a channel ' +
   'with stop_channel using the returned id and resourceId. ' +
+  "watch_acl_rules opens the same kind of channel on a calendar's sharing; " +
+  'after its notification, read the rules again with list_acl_rules. ' +
   'Event start and end take exactly one of date (all-day) or dateTime ' +
   '(timed). Recurring events require timeZone. Use import_event to save a ' +
   'private copy of a default-type event. Supply its original iCalUID, start, ' +
