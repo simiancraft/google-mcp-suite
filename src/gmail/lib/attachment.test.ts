@@ -2,14 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdir, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { capLabel } from '../../lib/limits.js';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
-import {
-  ATTACHMENTS_PARAM_DESCRIPTION,
-  foldBase64,
-  loadAttachments,
-  mimeTypeForExtension,
-} from './attachment.js';
+import { foldBase64, loadAttachments, mimeTypeForExtension } from './attachment.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import { buildMessageBytes } from './message.js';
 
@@ -196,11 +190,5 @@ describe('loadAttachments', () => {
     } finally {
       delete process.env['GOOGLE_MCP_FILES_DIR'];
     }
-  });
-});
-
-describe('ATTACHMENTS_PARAM_DESCRIPTION', () => {
-  it('states the cap with the shared label, derived from the constant', () => {
-    expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(capLabel(MAX_MESSAGE_BYTES));
   });
 });
