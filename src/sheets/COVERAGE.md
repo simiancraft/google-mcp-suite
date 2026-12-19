@@ -211,6 +211,22 @@ Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
 `COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
 holds threads with their head posts, replies, IDs, and authors. Each sheet's
 `commentAnchors` links threads by `anchorId` to a zero-based grid range.
+Only `get_spreadsheet` accepts `ranges` and `includeGridData`, and the two
+opt-ins are independent of `commentsViewMode`. `ranges` (A1 notation) is
+forwarded as given and limits the read to the portions of the spreadsheet that
+intersect it, so sheets outside every range are not returned. With
+`includeGridData: true`, each sheet carries `data`: one block per requested
+range, in request order, or one block for the whole sheet when no range is
+requested. A block is located by `startRow` and `startColumn` and holds
+`rowData[].values[]`, a bounded `CellData` readout per cell (entered and
+effective values, formatted value, note, hyperlink, data validation rule with
+its dropdown chip fields, entered and effective formats bounded to the
+`CellFormat` subset, and rich text runs); an empty cell is an empty object and a
+blank row keeps its entry, so positions always hold. `get_spreadsheet` always
+sends a `fields` mask built from this projection's allowlist. A `fields`
+selection overrides the REST `includeGridData` flag, so the mask selects the
+cell paths only when grid data is requested, and omitted or `false` never
+returns cells.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
@@ -224,9 +240,9 @@ backing detail is omitted. Connected Sheets sort and filter carrier details
 remain outside the write surface. Plain `spreadsheets.get` returns these
 filters, banded ranges, dimension groups, slicers, drawings, and embedded images
 directly on each Sheet resource;
-no grid-data flag is required. Grid data
-(per-cell formatting, validation, notes), themes, and the default
-cell format are not carried; cell values flow through the values operations
+no grid-data flag is required. Themes and the default
+cell format are not carried, and grid data (per-cell formatting, validation,
+notes) only on the `get_spreadsheet` opt-in above; cell values flow through the values operations
 as plain `CellValue` (`string | number | boolean | null`) 2D arrays, and
 `update_cells` writes structured cell content. The API
 omits `values` entirely for an empty range, and rows may be ragged; the
@@ -253,8 +269,8 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   runs are excluded by decision, and the data-source fields are not carried;
   per-cell `dataValidation` travels
   through `set_data_validation` instead; and the read-only fields
-  (effective value and format, formatted value, hyperlink) are grid data
-  (issue #28).
+  (effective value and format, formatted value, hyperlink) are grid data,
+  read through `get_spreadsheet` with `includeGridData`.
 - **Data-source condition variants**: `BooleanCondition` now carries
   `FILTER_EXPRESSION` for filter criteria, but still omits
   `TEXT_NOT_EQ` and `DATE_NOT_EQ`, which apply only to filters on data
@@ -272,18 +288,22 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   `dimensionIndex` and `sortOrder`; deprecated raw colors and modern
   foreground/background color-style sorting are deferred rather than adding
   another mutually exclusive sort mode in this section.
-- **`spreadsheets.getByDataFilter`** and the `includeGridData` /
-  `excludeTablesInBandedRanges` parameters of `spreadsheets.get`: these exist
-  to scope **grid data**, which the Spreadsheet projection excludes; without
-  grid data they are `get_spreadsheet` with extra steps. Exposing grid data
-  (a bounded `CellData` projection) is issue #28.
+- **`spreadsheets.getByDataFilter`** and the `excludeTablesInBandedRanges`
+  parameter of `spreadsheets.get`: `get_spreadsheet` reads grid data through
+  `ranges` and `includeGridData`; the filtered read is the remaining part of
+  issue #28, and the tables parameter is not carried (tables are not part of
+  this surface).
+- **Grid data beyond the bounded cell readout**: a grid read carries no row or
+  column metadata, pivot tables, chip runs, data-source fields, borders,
+  padding, rotation, text direction, hyperlink display type, or color alpha.
 
 ## Deferred
 
 Tracked as issues, not missing by accident:
 
-- **Grid data reads** (`includeGridData`, `getByDataFilter`, `CellData`
-  projection): issue #28.
+- **Filtered grid data reads** (`spreadsheets.getByDataFilter`): issue #28.
+  `get_spreadsheet` already reads grid data through `ranges` and
+  `includeGridData`.
 
 ## Planned Sheets MCP integration (#76)
 
