@@ -1,0 +1,7 @@
+{
+ "scope_tags":["backend","tests","docs"],
+ "covered_paths":["src/docs/**","src/lib/**","README.md","ADOPTING.md",".github/workflows/ci.yml","src/**/*.test.ts"],
+ "capture_commit":"5163799506125fd1e5b90a3a83c0e0b171c24c14",
+ "capture_method":"Run embedded registry probe with bun -e, bun test src/docs, and bun test --coverage --coverage-reporter=lcov. Test output excerpted.",
+ "content_hash":"sha256:200f67a4f22fd0bf5e7661ff9501dfc3b596a812b14eb2056dd9ffa4f614bc29"
+}
