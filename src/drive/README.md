@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-51 operations in total. The 13 MCP tools cover search and listing
+52 operations in total. The 13 MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,7 +17,8 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 38 REST methods cover copying open comments with a file
+The 39 REST methods cover creating a file from a local path by resumable
+upload (`create_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,
 `trash_file`, `untrash_file`, `delete_file`, `empty_trash`), sharing
 (`list_permissions`, `get_permission`, `create_permission`, `update_permission`, and
@@ -30,7 +31,8 @@ The trash is the reversible lane: `trash_file`/`untrash_file` round-trip, and
 Drive purges trash after about 30 days; `delete_file` and `empty_trash`
 bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary.
-The changes feed is read with page tokens the caller keeps: start from
+`create_file_from_path` goes past it for new files by reading a path on the
+server ([below](#upload-from-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
 `get_start_page_token`, read pages with `list_changes`, and save
 `newStartPageToken` only after consuming the final page. The server stores no
 tokens and runs no poller.
@@ -49,7 +51,7 @@ open a replacement with a new `channelId`. Keep the returned `id` and
 `resourceId`, and pass them to `stop_channel` as `channelId` and `resourceId`
 to end delivery.
 
-Larger media is deferred. See [`COVERAGE.md`](./COVERAGE.md).
+Other larger media is deferred. See [`COVERAGE.md`](./COVERAGE.md).
 
 The full, always-current operation list is
 [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the registries with
@@ -66,10 +68,51 @@ methods/        # REST-sourced ops the toolset omits; same construction
 entities/       # PascalCase zod domain objects (File, Comment, SharedDrive, ...)
 lib/            # projections (file, comment, revision, shared-drive, change, channel) +
                 # the search-query translator (query) + the content boundary (content)
+                # + the resumable upload from a local path (upload)
 ```
 
 Scopes are not declared here; every account is authorized once for the
 front-loaded union in [`auth`](../auth) (`config.ts` `SCOPES`).
+
+## Upload from a local path
+
+`create_file_from_path` creates a Drive file from a file on the machine this
+server runs on. It is a suite extension
+([#38](https://github.com/simiancraft/google-mcp-suite/issues/38)): Drive's
+REST surface takes file data as request media, which the JSON-only MCP wire
+cannot carry, so the caller passes `path` and the server reads the bytes.
+
+- **The path** is absolute, as this server process sees it. A client on
+  another machine needs its own way to put the file on that filesystem. The
+  path goes through the shared guard (`permittedFilePath()`,
+  [src/auth's README](../auth/README.md#file-paths)): the suite's credentials
+  are always refused, and with `GOOGLE_MCP_FILES_DIR` set the path must
+  resolve inside that directory. The server opens only the resolved path, and
+  it must be a regular file. All of that is checked before Drive is contacted.
+- **The transfer** is a
+  [resumable upload](https://developers.google.com/workspace/drive/api/guides/manage-uploads#resumable)
+  in 8 MiB chunks, read from disk one at a time. No file data crosses the MCP
+  wire, so the 25 MiB inline cap does not apply, and the server holds one
+  chunk in memory whatever the file's size. The call returns the new file's
+  metadata once Drive reports the upload complete, and lasts as long as the
+  transfer.
+- **Interruptions.** After every request, the next chunk starts at the byte
+  Drive acknowledged, not at the byte sent. When a request is cut off or
+  answered 5xx, the server asks Drive how much it holds and continues from
+  there. It waits 1, 2, 4, 8, and 16 seconds between consecutive attempts
+  that get no new byte acknowledged; the sixth such attempt fails the call.
+  Any 4xx from Drive ends the session and fails the call.
+- **How long a session can resume.** Only within the call that started it.
+  Drive keeps an upload session for one week, but the server neither returns
+  nor stores the session URI, so a failed call cannot be continued: the next
+  call starts a new upload from the first byte.
+- **Failures** report no file. One of them leaves the outcome open: if the
+  request carrying the end of the file got no answer, and no later status
+  check did either, Drive may have finished the file. The error says so;
+  look for the file before uploading again.
+
+The file is stored as uploaded. Conversion to a Google Workspace type stays
+with `create_file`.
 
 ## Run
 

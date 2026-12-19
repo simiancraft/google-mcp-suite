@@ -2,6 +2,7 @@ import type { drive_v3 } from '@googleapis/drive';
 import type { AnyOperation } from '../../lib/operation.js';
 import { copy_file_with_comments } from './copy_file_with_comments/index.js';
 import { create_comment } from './create_comment/index.js';
+import { create_file_from_path } from './create_file_from_path/index.js';
 import { create_permission } from './create_permission/index.js';
 import { create_reply } from './create_reply/index.js';
 import { create_shared_drive } from './create_shared_drive/index.js';
@@ -52,6 +53,7 @@ import { watch_file } from './watch_file/index.js';
  */
 export const methods = {
   // files
+  create_file_from_path,
   copy_file_with_comments,
   update_file,
   trash_file,
