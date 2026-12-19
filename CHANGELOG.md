@@ -1,3 +1,35 @@
+## [1.113.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.112.0...v1.113.0) (2026-12-19)
+
+### Features
+
+* **calendar:** resume list_calendar_entries with syncToken ([20daf94](https://github.com/simiancraft/google-mcp-suite/commit/20daf94fc0c7d5cdaf4a78633f3104bbfcecf23c))
+
+## [1.112.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.111.0...v1.112.0) (2026-12-19)
+
+### Features
+
+* **chat:** get and update space notification settings ([c6e4591](https://github.com/simiancraft/google-mcp-suite/commit/c6e4591dd7eed1f54ca34244c49b732098613bf3))
+
+## [1.111.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.110.0...v1.111.0) (2026-12-19)
+
+### Features
+
+* **drive:** export a native file to a guarded local path ([761c104](https://github.com/simiancraft/google-mcp-suite/commit/761c104b2c306df22c0a064bcfbe53041835080c)), references [#423](https://github.com/simiancraft/google-mcp-suite/issues/423) [#38](https://github.com/simiancraft/google-mcp-suite/issues/38)
+
+### Bug Fixes
+
+* **drive:** reject saveContent when the source fails before the pipeline starts ([6cf265a](https://github.com/simiancraft/google-mcp-suite/commit/6cf265ab16906fcec43d1add39542b7e9e882570))
+
+## [1.110.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.109.0...v1.110.0) (2026-12-19)
+
+### Features
+
+* **chat:** add search_conversations ([8932c6d](https://github.com/simiancraft/google-mcp-suite/commit/8932c6deee7ae0633e64fbe89a55f17a6a3fc441))
+
+### Bug Fixes
+
+* **chat:** match group membership before the search_conversations name filter ([6d10d62](https://github.com/simiancraft/google-mcp-suite/commit/6d10d621f93d5fc80d0523bd9a6fbbb0947c1c44))
+
 ## [1.109.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.108.0...v1.109.0) (2026-12-19)
 
 ### Features

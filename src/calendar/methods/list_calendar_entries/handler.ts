@@ -15,5 +15,6 @@ export async function handler(
       deleted: entry.deleted ?? undefined,
     })),
     nextPageToken: data.nextPageToken ?? undefined,
+    nextSyncToken: data.nextSyncToken ?? undefined,
   };
 }

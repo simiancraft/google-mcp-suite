@@ -12,14 +12,17 @@ it('registers Chat with shared OAuth', () => {
   expect(Object.keys(service.operations).sort()).toEqual([
     'add_membership',
     'add_reaction',
+    'get_notification_settings',
     'list_memberships',
     'list_messages',
     'mark_as_read',
     'mark_as_unread',
     'remove_membership',
+    'search_conversations',
     'search_messages',
     'send_message',
     'update_membership',
+    'update_notification_settings',
   ]);
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);

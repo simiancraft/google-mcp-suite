@@ -9,7 +9,7 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 
 ## Capabilities
 
-52 operations in total. The 13 MCP tools cover search and listing
+53 operations in total. The 13 MCP tools cover search and listing
 (`search_files`, `list_recent_files`), metadata and permissions
 (`get_file_metadata`, `get_file_permissions`), text and base64 content
 (`read_file_content`, `download_file_content`), creation, copying, and sharing
@@ -17,10 +17,11 @@ all zod, each an `operation()` from the shared [`lib`](../lib) and served by
 (`upload_file_revision`, `list_file_revisions`), and comment threads
 (`add_comment_reply`, `resolve_comment_thread`).
 
-The 39 REST methods cover creating a file from a local path by resumable
+The 40 REST methods cover creating a file from a local path by resumable
 upload (`create_file_from_path`), copying open comments with a file
 (`copy_file_with_comments`), file metadata and trash (`update_file`,
-`trash_file`, `untrash_file`, `delete_file`, `empty_trash`), sharing
+`trash_file`, `untrash_file`, `delete_file`, `empty_trash`), exporting a
+Google Workspace document to a local file (`export_file`), sharing
 (`list_permissions`, `get_permission`, `create_permission`, `update_permission`, and
 `delete_permission`), comments and replies (full CRUD), revisions,
 shared drives, the changes feed (`get_start_page_token`, `list_changes`),
@@ -32,7 +33,8 @@ Drive purges trash after about 30 days; `delete_file` and `empty_trash`
 bypass it permanently (the MCP `destructiveHint` marks every removal).
 Content crosses the wire as text or base64 within a 25 MiB boundary.
 `create_file_from_path` goes past it for new files by reading a path on the
-server ([below](#upload-from-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
+server ([below](#upload-from-a-local-path)), and `export_file` keeps an export
+off the wire by writing it to one ([below](#export-to-a-local-path)). The changes feed is read with page tokens the caller keeps: start from
 `get_start_page_token`, read pages with `list_changes`, and save
 `newStartPageToken` only after consuming the final page. The server stores no
 tokens and runs no poller.
@@ -68,7 +70,8 @@ methods/        # REST-sourced ops the toolset omits; same construction
 entities/       # PascalCase zod domain objects (File, Comment, SharedDrive, ...)
 lib/            # projections (file, comment, revision, shared-drive, change, channel) +
                 # the search-query translator (query) + the content boundary (content)
-                # + the resumable upload from a local path (upload)
+                # + the resumable upload from a local path (upload) + the streaming
+                # write to a local destination (save)
 ```
 
 Scopes are not declared here; every account is authorized once for the
@@ -113,6 +116,43 @@ cannot carry, so the caller passes `path` and the server reads the bytes.
 
 The file is stored as uploaded. Conversion to a Google Workspace type stays
 with `create_file`.
+
+## Export to a local path
+
+`export_file` exports a Google Workspace document (Docs, Sheets, Slides, and
+the other types Drive can convert) to the format the caller names and writes
+it to a file on the machine this server runs on. It is a suite extension
+([#38](https://github.com/simiancraft/google-mcp-suite/issues/38)): Drive's
+REST surface returns the exported bytes as the response body, which the
+JSON-only MCP wire cannot carry, so the caller passes `savePath` and gets a
+receipt back.
+
+- **The path** is absolute, as this server process sees it. A client on
+  another machine needs its own way to read that filesystem. The path goes
+  through the shared guard (`permittedFilePath()`,
+  [src/auth's README](../auth/README.md#file-paths)): the suite's credentials
+  are always refused, and with `GOOGLE_MCP_FILES_DIR` set the path must
+  resolve inside that directory. A directory is refused. All of that is
+  checked before Drive is contacted. Missing parent directories are created.
+- **The receipt** is JSON: `path` (the destination with symlinks resolved, the
+  one the server wrote), `mimeType` (the format requested), and `size` (the
+  bytes written). No content is returned.
+- **The format** is any export MIME type Drive supports for the document's
+  type ([Export MIME types](https://developers.google.com/workspace/drive/api/guides/ref-export-formats)),
+  for example `application/pdf` or
+  `application/vnd.openxmlformats-officedocument.wordprocessingml.document`.
+- **The limit** is Drive's: exported content is at most 10 MB, and Drive
+  refuses a larger export. The suite's 25 MiB inline cap does not apply,
+  because the bytes stream to disk.
+- **Completion.** The server writes to a new file beside the destination
+  (`.google-mcp-<uuid>.part`) and renames it over `savePath` once the whole
+  export has arrived. A file already at `savePath` is replaced only then.
+  If the export fails or is interrupted, the new file is removed, `savePath`
+  is left as it was, and the call returns an error, not a receipt. If the
+  server process is killed mid-transfer, the `.part` file can remain.
+
+For content inline in the response, use `read_file_content` (text) or
+`download_file_content` (base64).
 
 ## Run
 

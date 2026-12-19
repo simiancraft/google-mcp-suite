@@ -161,7 +161,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 |----------|-------------|
 | events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event`, `watch_events` ⚠️🌐 |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
-| calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
+| calendarList | `list_calendar_entries` (including incremental sync), `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
@@ -233,7 +233,14 @@ the contract is under [Watch channels](#watch-channels) below.
 **Calendar list views.** `list_calendars` returns the four MCP fields (id,
 summary, description, and timeZone). `list_calendar_entries` returns the
 per-user view, including access roles, primary status, visibility, colors,
-and default reminders.
+and default reminders. It also resumes: follow each `nextPageToken`, save the
+final page's `nextSyncToken`, and pass it as `syncToken` to read only the
+entries changed since then. That read always includes entries hidden or
+removed since the checkpoint (removed ones carry `deleted: true`), and skips
+entries where only read-only calendar properties or ACLs changed. A request
+with `syncToken` rejects `minAccessRole`, `showOwnOrganizationOnly` (true or
+false), `showDeleted: false`, and `showHidden: false`. An expired token
+answers HTTP 410; start a new full read.
 
 **Also not exposed.** [`calendars.transferOwnership`](https://developers.google.com/workspace/calendar/api/v3/reference/calendars/transferOwnership)
 requires `useAdminAccess=true` and a Google Workspace administrator with the
