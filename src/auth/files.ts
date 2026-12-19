@@ -1,11 +1,13 @@
 import type { BigIntStats } from 'node:fs';
-import { lstat, readdir, readlink, realpath } from 'node:fs/promises';
+import { lstat, readdir, readlink } from 'node:fs/promises';
 import path from 'node:path';
 import { type Config, loadConfig } from './config.js';
 
 /**
  * The local file paths an operation may read or write: Gmail's compose
- * `attachments` and `download_attachment`'s `savePath`. Two rules:
+ * `attachments` (`create_draft`, `update_draft`, and `send_message`), the
+ * `path` of `insert_message` and `import_message`, and
+ * `download_attachment`'s `savePath`. Two rules:
  *
  * - The suite's credentials are never a target. The config directory (every
  *   token, the roster, the lock, `host.env`), the client secret, and the
@@ -14,7 +16,10 @@ import { type Config, loadConfig } from './config.js';
  *   same file or directory reached under another name (a hard link, a
  *   second mount) is matched by device and inode.
  * - With `GOOGLE_MCP_FILES_DIR` set, a path must resolve inside that
- *   directory, which must exist.
+ *   directory, which must exist and be a directory.
+ *
+ * Errors other than a missing path (EACCES, ENOTDIR, ELOOP) propagate as
+ * they are, and nothing is permitted.
  *
  * Returns the resolved path; callers read or write that path, not the one
  * they were given, so the file checked is the file touched.
@@ -36,14 +41,19 @@ export async function permittedFilePath(
     }
   }
   if (config.filesDir !== undefined) {
-    const root = await realpath(config.filesDir).catch(() => undefined);
-    if (root === undefined) {
+    const root = await resolveReal(config.filesDir);
+    const stats = await lstatIfExists(root);
+    if (stats === undefined) {
       throw new Error(
         `${requested} is refused: GOOGLE_MCP_FILES_DIR (${config.filesDir}) does not exist.`,
       );
     }
-    const rootId = await identityOf(root);
-    if (!reaches(target, targetIds, root, new Set(rootId === undefined ? [] : [rootId]))) {
+    if (!stats.isDirectory()) {
+      throw new Error(
+        `${requested} is refused: GOOGLE_MCP_FILES_DIR (${config.filesDir}) is not a directory.`,
+      );
+    }
+    if (!reaches(target, targetIds, root, new Set([identity(stats)]))) {
       throw new Error(
         `${requested} is refused: it is outside GOOGLE_MCP_FILES_DIR (${config.filesDir}).`,
       );

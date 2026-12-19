@@ -257,6 +257,43 @@ describe('permittedFilePath', () => {
       expect(await permittedFilePath(report, files)).toBe(report);
     });
 
+    it('resolves the directory through a symlink', async () => {
+      await symlink(path.join(root, 'work'), path.join(root, 'work-link'));
+      const files = confined(path.join(root, 'work-link'));
+      const report = path.join(root, 'work', 'report.pdf');
+      expect(await permittedFilePath(report, files)).toBe(report);
+    });
+
+    it('refuses every path while the directory is a file', async () => {
+      const report = path.join(root, 'work', 'report.pdf');
+      const files = confined(report);
+      await expect(permittedFilePath(report, files)).rejects.toThrow(
+        `${report} is refused: GOOGLE_MCP_FILES_DIR (${report}) is not a directory.`,
+      );
+    });
+
+    it('reports an error other than a missing directory as that error', async () => {
+      const report = path.join(root, 'work', 'report.pdf');
+      const files = confined(path.join(report, 'files'));
+      await expect(permittedFilePath(report, files)).rejects.toThrow(/ENOTDIR/);
+    });
+
+    it.skipIf(process.getuid?.() === 0)(
+      'reports a directory it may not search as EACCES, not as missing',
+      async () => {
+        const locked = path.join(root, 'locked');
+        await mkdir(locked);
+        await chmod(locked, 0o000);
+        try {
+          const report = path.join(root, 'work', 'report.pdf');
+          const files = confined(path.join(locked, 'files'));
+          await expect(permittedFilePath(report, files)).rejects.toThrow(/EACCES/);
+        } finally {
+          await chmod(locked, 0o700);
+        }
+      },
+    );
+
     it('refuses every path while the directory does not exist', async () => {
       const missing = path.join(root, 'not-mounted');
       const files = confined(missing);
