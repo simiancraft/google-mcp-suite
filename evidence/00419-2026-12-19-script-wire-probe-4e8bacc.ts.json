@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/service.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "the wire probe source; derived from 00419-2026-12-19-script-wire-probe-3ed5376.ts by adding the section 'One person in several spellings', one stand-in direct message, and two run-wide checks that use a comparison rule written in the probe, apart from the suite's own",
+  "content_hash": "sha256:9815708b62094bb2b919278234d315e0f37840b5be8a7ff188d3c1d0c81eefc3"
+}

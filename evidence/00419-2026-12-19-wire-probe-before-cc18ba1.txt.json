@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts"
+  ],
+  "capture_commit": "cc18ba15e474d7ef97e7f75a735afd6fcbfe63c4",
+  "capture_method": "the same probe, 00419-2026-12-19-script-wire-probe-4e8bacc.ts, byte for byte, run in a checkout of the previous head cc18ba1: the before state, where it exits 1 with 24 failed checks; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:0466bd064fa43ed5cd0b496263f505e07d04a37d51f4962931cccae9d745d776"
+}

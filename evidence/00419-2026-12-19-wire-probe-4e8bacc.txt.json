@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/service.ts",
+    "src/chat/operation.ts",
+    "src/auth/identity.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "bun run proof/wire-probe.ts <definition-output.json>, with 00419-2026-12-19-script-wire-probe-4e8bacc.ts saved as proof/wire-probe.ts in a checkout of the commit: an MCP client calls the tool through the suite's createServer with the unmodified Chat definition; the real @googleapis/chat and google-auth-library clients send to a loopback stand-in on 127.0.0.1:44419; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:89b77d49c9ca164a2382443c371c631bca8ff056f116bd104ddb709a6b1f1ef5"
+}

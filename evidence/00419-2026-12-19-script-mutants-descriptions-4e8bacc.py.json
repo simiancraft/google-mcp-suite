@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "the served-wording mutation check source; the 3ed5376 script plus two edits of the sentence added to the members description",
+  "content_hash": "sha256:31d3d91699dd387a85ea774d06b31cb9652d14dc7efca1789608ed49c02fd6f0"
+}

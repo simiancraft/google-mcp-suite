@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "python3 -I 00419-2026-12-19-script-served-text-check-4e8bacc.py 00419-2026-12-19-served-tool-definition-4e8bacc.json",
+  "content_hash": "sha256:a60cfb275e1d81dffbf39bd0a68b336ba64c59f6a6a7ef1def70c2e7106d6587"
+}

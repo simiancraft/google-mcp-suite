@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "the served-text check source; the 3ed5376 script plus the one sentence added to the members description",
+  "content_hash": "sha256:9d71183dd42463d8e10d601c4c0b2b710f279e2b2cd5b23e3985a1805a94d970"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "written by the wire probe from the tools/list reply of the suite's server for the Chat definition",
+  "content_hash": "sha256:378e0bc6ba7d02dcf32227fc93acc9b650d54e504cd0087bd19fbdd1555f59ce"
+}

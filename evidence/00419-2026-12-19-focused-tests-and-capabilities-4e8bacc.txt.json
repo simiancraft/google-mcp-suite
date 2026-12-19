@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/lib/",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "00419-2026-12-19-script-focused-3ed5376.sh <checkout> (the script is unchanged): the focused bun test invocation with every test listed by name, then bun run capabilities and git diff --exit-code; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:2a9c88880ba63c953cb2f23f4d0a74b55bd6d2b52d58f5b28ab878363974cc95"
+}

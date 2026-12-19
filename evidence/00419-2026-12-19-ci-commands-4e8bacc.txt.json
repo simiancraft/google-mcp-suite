@@ -1,0 +1,32 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/operation.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/lib/conversation.test.ts",
+    "src/chat/lib/account.test.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/lib/",
+    "src/auth/",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "biome.jsonc",
+    "tsconfig.json",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "00419-2026-12-19-script-ci-steps-3ed5376.sh <checkout> (the script is unchanged): the six commands of .github/workflows/ci.yml job check, in order and verbatim, on a clean detached checkout of the commit, run with CLAUDECODE and AGENT unset so bun lists every test by name; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:3951c211ef48d398622713cba185899a5c6d26ca2fdd626bec145f826fd1f45d"
+}

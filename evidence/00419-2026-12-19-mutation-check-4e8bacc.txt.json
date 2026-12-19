@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/service.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "python3 -I proof/mutants.py <checkout>, with 00419-2026-12-19-script-mutants-4e8bacc.py and 00419-2026-12-19-script-no-network-3ed5376.ts (unchanged) saved as proof/mutants.py and proof/no-network.ts in a throwaway built checkout of the commit: one source edit at a time, the whole bun test suite after each, outbound requests refused; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:8b62a13a9defa07970628932275fb90cf1b4f1404a688c9858b56df8273326d3"
+}

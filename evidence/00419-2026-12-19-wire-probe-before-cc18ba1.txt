@@ -1,0 +1,841 @@
+# head: cc18ba15e474d7ef97e7f75a735afd6fcbfe63c4
+# stand-in for chat.googleapis.com, gmail.googleapis.com, and oauth2.googleapis.com on 127.0.0.1:44419
+# the Chat definition is served unmodified; its client is built by service.client from fake credentials in a temporary directory
+# no Google host is contacted and no real credential is loaded
+
+## tools/list
+  ok   create_conversation is served
+  ok   tool count served by the Chat definition
+  ok   all four hints false
+  ok   input wire names, in the hosted order
+  ok   no request was made to list the tools
+
+## named space with description, external access, and members named twice in mixed case
+  account reported by the Gmail stand-in: "Me@Example.org"
+  arguments: {"displayName":"Launch","description":"Q4 plans","externalUserAllowed":true,"members":["sam@example.org","Kim@Example.org","SAM@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","externalUserAllowed":true,"spaceDetails":{"description":"Q4 plans"},"spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   the account read, then one spaces.setup and no lookup; members unique and lowercased as users/{email} HUMAN
+  ok   projection under the hosted names; createTime, history, and external access not leaked
+
+## named space with an empty description and externalUserAllowed false
+  arguments: {"displayName":"Launch","description":"","externalUserAllowed":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   accepted; externalUserAllowed, spaceDetails, and memberships are all absent from the body
+
+## the same named space asked for again
+  arguments: {"displayName":"Launch","externalUserAllowed":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   a second spaces.setup and still no lookup (a named space is always new)
+
+## named space with historyOn true
+  arguments: {"displayName":"Launch","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  http: PATCH chat.googleapis.com/v1/spaces/NEW {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_ON"}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   setup, then one PATCH whose mask is space_history_state and whose body is only HISTORY_ON
+  ok   the conversation setup returned
+
+## named space with historyOn false
+  arguments: {"displayName":"Launch","historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  http: PATCH chat.googleapis.com/v1/spaces/NEW {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_OFF"}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   setup, then one PATCH whose mask is space_history_state and whose body is only HISTORY_OFF
+  ok   the conversation setup returned
+
+## named space at the limits: 128-character name, 4096-character description, 20 members
+  arguments: {"displayName":"'n' x 128","description":"'d' x 4096","members":"p0..p19@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/p0@example.org","type":"HUMAN"}},{"member":{"name":"users/p1@example.org","type":"HUMAN"}},{"member":{"name":"users/p2@example.org","type":"HUMAN"}},{"member":{"name":"users/p3@example.org","type":"HUMAN"}},{"member":{"name":"users/p4@example.org","type":"HUMAN"}},{"member":{"name":"users/p5@example.org","type":"HUMAN"}},{"member":{"name":"users/p6@example.org","type":"HUMAN"}},{"member":{"name":"users/p7@example.org","type":"HUMAN"}},{"member":{"name":"users/p8@example.org","type":"HUMAN"}},{"member":{"name":"users/p9@example.org","type":"HUMAN"}},{"member":{"name":"users/p10@example.org","type":"HUMAN"}},{"member":{"name":"users/p11@example.org","type":"HUMAN"}},{"member":{"name":"users/p12@example.org","type":"HUMAN"}},{"member":{"name":"users/p13@example.org","type":"HUMAN"}},{"member":{"name":"users/p14@example.org","type":"HUMAN"}},{"member":{"name":"users/p15@example.org","type":"HUMAN"}},{"member":{"name":"users/p16@example.org","type":"HUMAN"}},{"member":{"name":"users/p17@example.org","type":"HUMAN"}},{"member":{"name":"users/p18@example.org","type":"HUMAN"}},{"member":{"name":"users/p19@example.org","type":"HUMAN"}}],"space":{"displayName":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","spaceDetails":{"description":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"},"spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   accepted: the account read and one setup
+  ok   20 memberships sent
+  ok   not an error
+
+## direct message without historyOn
+  arguments: {"members":["Sam@Example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-EXISTING","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   one spaces.setup and no lookup; singleUserBotDm false
+  ok   the direct message setup returned (an existing one, here)
+
+## direct message with historyOn true; the lookup finds one that reports HISTORY_ON
+  arguments: {"members":["sam@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/sam@example.org"}
+  result: {"conversationId":"spaces/DM-EXISTING","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   one spaces.findDirectMessage and nothing written
+  ok   the existing direct message is returned
+
+## direct message with historyOn false; the lookup finds one that reports HISTORY_ON
+  arguments: {"members":["sam@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/sam@example.org"}
+  error: Error: FAILED_PRECONDITION: the existing conversation spaces/DM-EXISTING reports HISTORY_ON, not the requested HISTORY_OFF. It was not changed; omit historyOn to use it as it is.
+  ok   one lookup, no setup, no patch
+  ok   an error
+  ok   FAILED_PRECONDITION naming the conversation and both states
+
+## direct message with historyOn true; the lookup finds one that reports HISTORY_OFF
+  arguments: {"members":["off@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/off@example.org"}
+  error: Error: FAILED_PRECONDITION: the existing conversation spaces/DM-EXISTING reports HISTORY_OFF, not the requested HISTORY_ON. It was not changed; omit historyOn to use it as it is.
+  ok   one lookup, no setup, no patch
+  ok   FAILED_PRECONDITION
+
+## direct message with historyOn true; the lookup finds one that reports no history state
+  arguments: {"members":["nostate@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/nostate@example.org"}
+  error: Error: FAILED_PRECONDITION: the existing conversation spaces/DM-EXISTING reports no message history state, not the requested HISTORY_ON. It was not changed; omit historyOn to use it as it is.
+  ok   one lookup, no setup, no patch
+  ok   FAILED_PRECONDITION, since it cannot be shown to match
+
+## direct message with historyOn true; the lookup misses and setup returns one that reports HISTORY_ON
+  arguments: {"members":["new-on@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-on@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-on@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW-ON","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   not an error
+  ok   the direct message setup returned, as it already reports the state asked for
+
+## direct message with historyOn false; the lookup misses and setup returns one that reports HISTORY_ON
+  arguments: {"members":["new-on@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-on@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-on@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-ON reports HISTORY_ON, not the requested HISTORY_OFF. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn true; the lookup misses and setup returns one that reports HISTORY_OFF
+  arguments: {"members":["new-off@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-off@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-off@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-OFF reports HISTORY_OFF, not the requested HISTORY_ON. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn false; the lookup misses and setup returns one that reports HISTORY_OFF
+  arguments: {"members":["new-off@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-off@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-off@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW-OFF","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   not an error
+  ok   the direct message setup returned, as it already reports the state asked for
+
+## direct message with historyOn true; the lookup misses and setup returns one that reports no history state
+  arguments: {"members":["new-none@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-none@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-none@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-NONE reports no message history state, not the requested HISTORY_ON. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn false; the lookup misses and setup returns one that reports no history state
+  arguments: {"members":["new-none@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-none@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-none@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-NONE reports no message history state, not the requested HISTORY_OFF. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn true; the lookup misses and setup returns one that reports HISTORY_STATE_UNSPECIFIED
+  arguments: {"members":["new-unspec@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-unspec@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-unspec@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-UNSPEC reports HISTORY_STATE_UNSPECIFIED, not the requested HISTORY_ON. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn false; the lookup misses and setup returns one that reports HISTORY_STATE_UNSPECIFIED
+  arguments: {"members":["new-unspec@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/new-unspec@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/new-unspec@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-NEW-UNSPEC reports HISTORY_STATE_UNSPECIFIED, not the requested HISTORY_OFF. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the account read, the lookup (HTTP 404), one setup, and no PATCH
+  ok   an error
+  ok   FAILED_PRECONDITION naming the direct message and both states, and saying it exists
+
+## direct message with historyOn false; the lookup misses, and setup returns one somebody made in between, reporting HISTORY_ON
+  arguments: {"members":["raced@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/raced@example.org"}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/raced@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  error: Error: FAILED_PRECONDITION: the direct message spaces/DM-RACED reports HISTORY_ON, not the requested HISTORY_OFF. Google does not say whether a direct message it sets up is new, so this one was not changed. It exists; do not create it again, and omit historyOn to use it as it is.
+  ok   the lookup (HTTP 404), one setup, and no PATCH on the conversation the call did not make
+  ok   FAILED_PRECONDITION naming it
+
+## direct message with historyOn true; the lookup is refused with HTTP 403
+  arguments: {"members":["denied@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/denied@example.org"}
+  error: Error: Permission denied (stand-in).
+  ok   exactly one Chat request; nothing created
+  ok   an error carrying Google's message
+
+## group chat; a chat with exactly these people exists
+  arguments: {"members":["sam@example.org","KIM@example.org","sam@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org"]}
+  result: {"conversationId":"spaces/G-EXACT","conversationType":"GROUP_CHAT","lastActiveTimestamp":"2026-12-01T10:00:00Z"}
+  ok   one spaces.findGroupChats: users repeated, expanded view, page size 30; nothing written
+  ok   the existing group chat is returned
+
+## group chat of three others; page one holds only a chat missing a person, page two the exact one
+  arguments: {"members":["sam@example.org","kim@example.org","paged@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/paged@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-2","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/paged@example.org"]}
+  result: {"conversationId":"spaces/G-PAGE2","conversationType":"GROUP_CHAT","lastActiveTimestamp":"2026-12-01T10:00:00Z"}
+  ok   two lookups; page three is never requested; nothing written
+  ok   the chat with caller plus three (count 4), not the one with count 3
+
+## group chat of three others; every page holds only chats missing people, or nothing
+  arguments: {"members":["sam@example.org","kim@example.org","miss@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-2","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-3","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}},{"member":{"name":"users/miss@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   every page read, then one spaces.setup for GROUP_CHAT; no patch
+  ok   the new group chat
+
+## the same miss with historyOn false
+  arguments: {"members":["sam@example.org","kim@example.org","miss@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-2","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-3","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}},{"member":{"name":"users/miss@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  http: PATCH chat.googleapis.com/v1/spaces/G-NEW {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_OFF"}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   lookups, setup, then the patch on the new chat; the chats missing people are never patched
+
+## group chat with historyOn true; the exact chat reports HISTORY_ON
+  arguments: {"members":["sam@example.org","kim@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org"]}
+  result: {"conversationId":"spaces/G-EXACT","conversationType":"GROUP_CHAT","lastActiveTimestamp":"2026-12-01T10:00:00Z"}
+  ok   one lookup and nothing written
+  ok   the existing group chat is returned
+
+## group chat with historyOn false; the exact chat reports HISTORY_ON
+  arguments: {"members":["sam@example.org","kim@example.org"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org"]}
+  error: Error: FAILED_PRECONDITION: the existing conversation spaces/G-EXACT reports HISTORY_ON, not the requested HISTORY_OFF. It was not changed; omit historyOn to use it as it is.
+  ok   one lookup, no setup, no patch
+  ok   FAILED_PRECONDITION naming the conversation and both states
+
+## group chat with historyOn true; the exact chat reports no history state
+  arguments: {"members":["sam@example.org","kim@example.org","nostate@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/nostate@example.org"]}
+  error: Error: FAILED_PRECONDITION: the existing conversation spaces/G-NOSTATE reports no message history state, not the requested HISTORY_ON. It was not changed; omit historyOn to use it as it is.
+  ok   one lookup, no setup, no patch
+  ok   FAILED_PRECONDITION
+
+## group chat; Google returns a chat without its member count
+  arguments: {"members":["sam@example.org","kim@example.org","nocount@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/nocount@example.org"]}
+  error: Error: Google returned a group chat without its member count, so it cannot be told apart from one that is missing blocked people; nothing was created.
+  ok   one lookup; nothing created
+  ok   an error saying the chat cannot be judged
+
+## group chat; the lookup is refused with HTTP 403
+  arguments: {"members":["sam@example.org","denied@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/denied@example.org"]}
+  error: Error: Membership scope missing (stand-in).
+  ok   one lookup; nothing created
+  ok   an error carrying Google's message
+
+## group chat of 20 others, none existing
+  arguments: {"members":"p0..p19@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/p0@example.org","users/p1@example.org","users/p2@example.org","users/p3@example.org","users/p4@example.org","users/p5@example.org","users/p6@example.org","users/p7@example.org","users/p8@example.org","users/p9@example.org","users/p10@example.org","users/p11@example.org","users/p12@example.org","users/p13@example.org","users/p14@example.org","users/p15@example.org","users/p16@example.org","users/p17@example.org","users/p18@example.org","users/p19@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/p0@example.org","type":"HUMAN"}},{"member":{"name":"users/p1@example.org","type":"HUMAN"}},{"member":{"name":"users/p2@example.org","type":"HUMAN"}},{"member":{"name":"users/p3@example.org","type":"HUMAN"}},{"member":{"name":"users/p4@example.org","type":"HUMAN"}},{"member":{"name":"users/p5@example.org","type":"HUMAN"}},{"member":{"name":"users/p6@example.org","type":"HUMAN"}},{"member":{"name":"users/p7@example.org","type":"HUMAN"}},{"member":{"name":"users/p8@example.org","type":"HUMAN"}},{"member":{"name":"users/p9@example.org","type":"HUMAN"}},{"member":{"name":"users/p10@example.org","type":"HUMAN"}},{"member":{"name":"users/p11@example.org","type":"HUMAN"}},{"member":{"name":"users/p12@example.org","type":"HUMAN"}},{"member":{"name":"users/p13@example.org","type":"HUMAN"}},{"member":{"name":"users/p14@example.org","type":"HUMAN"}},{"member":{"name":"users/p15@example.org","type":"HUMAN"}},{"member":{"name":"users/p16@example.org","type":"HUMAN"}},{"member":{"name":"users/p17@example.org","type":"HUMAN"}},{"member":{"name":"users/p18@example.org","type":"HUMAN"}},{"member":{"name":"users/p19@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   one lookup with 20 repeated users, then one setup
+  ok   20 users on the lookup
+  ok   20 memberships on the setup
+
+## named space with historyOn true; the patch is refused with HTTP 403 after setup
+  arguments: {"displayName":"Policy locked","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Policy locked","spaceType":"SPACE"}}
+  http: PATCH chat.googleapis.com/v1/spaces/POLICY {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_ON"}
+  error: Error: Setting message history to HISTORY_ON failed after the conversation spaces/POLICY was set up. It exists with its default history; do not create it again. Google said: History is fixed by the organization (stand-in).
+  ok   setup, then one patch, and no second attempt at either
+  ok   an error
+  ok   the error names the conversation that now exists and says not to create it again
+
+## named space with historyOn true; the patch answers HTTP 503 after setup
+  arguments: {"displayName":"Patch flaky","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Patch flaky","spaceType":"SPACE"}}
+  http: PATCH chat.googleapis.com/v1/spaces/PATCHFLAKY {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_ON"}
+  error: Error: Setting message history to HISTORY_ON failed after the conversation spaces/PATCHFLAKY was set up. It exists with its default history; do not create it again. Google said: Backend unavailable (stand-in).
+  ok   one POST and one PATCH: neither the client nor the server repeats the write
+  ok   an error naming the conversation
+
+## named space; setup answers HTTP 503
+  arguments: {"displayName":"Flaky","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Flaky","spaceType":"SPACE"}}
+  error: Error: Backend unavailable (stand-in).
+  ok   exactly one POST: the setup is not replayed, and history is not touched
+  ok   an error
+
+## named space; setup answers HTTP 409 ALREADY_EXISTS
+  arguments: {"displayName":"Taken","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Taken","spaceType":"SPACE"}}
+  error: Error: ALREADY_EXISTS (stand-in).
+  ok   exactly one POST and no patch
+  ok   an error carrying Google's message
+
+## the account and one other person, without a display name
+  arguments: {"members":["ME@example.org","sam@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-EXISTING","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   a DIRECT_MESSAGE with the other person alone: the account is not a member and is not counted
+
+## the account and one other person, with historyOn true
+  arguments: {"members":["sam@example.org","me@example.org"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findDirectMessage {"name":"users/sam@example.org"}
+  result: {"conversationId":"spaces/DM-EXISTING","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   the direct message lookup names the other person
+  ok   the existing direct message is returned
+
+## the account and two other people, without a display name
+  arguments: {"members":["me@example.org","sam@example.org","Me@Example.org","kim@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org"]}
+  result: {"conversationId":"spaces/G-EXACT","conversationType":"GROUP_CHAT","lastActiveTimestamp":"2026-12-01T10:00:00Z"}
+  ok   a group chat lookup for the two others alone
+  ok   the chat of caller plus two (count 3) is reused, so the account was not counted twice
+
+## the account and three other people, none of whose chats is exact
+  arguments: {"members":["sam@example.org","kim@example.org","miss@example.org","me@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-2","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","pageToken":"page-3","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org","users/miss@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}},{"member":{"name":"users/miss@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   the GROUP_CHAT setup carries the three others and not the account
+
+## named space whose members include the account
+  arguments: {"displayName":"Launch","members":["me@example.org","sam@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   the account is not among the memberships
+
+## named space whose only member is the account
+  arguments: {"displayName":"Launch","members":["me@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   memberships is absent from the body
+
+## the account and 20 other people, with a display name
+  arguments: {"displayName":"Launch","members":"me@example.org, p0..p19@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/p0@example.org","type":"HUMAN"}},{"member":{"name":"users/p1@example.org","type":"HUMAN"}},{"member":{"name":"users/p2@example.org","type":"HUMAN"}},{"member":{"name":"users/p3@example.org","type":"HUMAN"}},{"member":{"name":"users/p4@example.org","type":"HUMAN"}},{"member":{"name":"users/p5@example.org","type":"HUMAN"}},{"member":{"name":"users/p6@example.org","type":"HUMAN"}},{"member":{"name":"users/p7@example.org","type":"HUMAN"}},{"member":{"name":"users/p8@example.org","type":"HUMAN"}},{"member":{"name":"users/p9@example.org","type":"HUMAN"}},{"member":{"name":"users/p10@example.org","type":"HUMAN"}},{"member":{"name":"users/p11@example.org","type":"HUMAN"}},{"member":{"name":"users/p12@example.org","type":"HUMAN"}},{"member":{"name":"users/p13@example.org","type":"HUMAN"}},{"member":{"name":"users/p14@example.org","type":"HUMAN"}},{"member":{"name":"users/p15@example.org","type":"HUMAN"}},{"member":{"name":"users/p16@example.org","type":"HUMAN"}},{"member":{"name":"users/p17@example.org","type":"HUMAN"}},{"member":{"name":"users/p18@example.org","type":"HUMAN"}},{"member":{"name":"users/p19@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   accepted: the limit of 20 counts the people who remain
+  ok   20 memberships sent
+
+## 21 entries that name 20 people (one repeated in another case) with a display name
+  arguments: {"displayName":"Launch","members":"p0..p19@example.org, P0@EXAMPLE.ORG"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/p0@example.org","type":"HUMAN"}},{"member":{"name":"users/p1@example.org","type":"HUMAN"}},{"member":{"name":"users/p2@example.org","type":"HUMAN"}},{"member":{"name":"users/p3@example.org","type":"HUMAN"}},{"member":{"name":"users/p4@example.org","type":"HUMAN"}},{"member":{"name":"users/p5@example.org","type":"HUMAN"}},{"member":{"name":"users/p6@example.org","type":"HUMAN"}},{"member":{"name":"users/p7@example.org","type":"HUMAN"}},{"member":{"name":"users/p8@example.org","type":"HUMAN"}},{"member":{"name":"users/p9@example.org","type":"HUMAN"}},{"member":{"name":"users/p10@example.org","type":"HUMAN"}},{"member":{"name":"users/p11@example.org","type":"HUMAN"}},{"member":{"name":"users/p12@example.org","type":"HUMAN"}},{"member":{"name":"users/p13@example.org","type":"HUMAN"}},{"member":{"name":"users/p14@example.org","type":"HUMAN"}},{"member":{"name":"users/p15@example.org","type":"HUMAN"}},{"member":{"name":"users/p16@example.org","type":"HUMAN"}},{"member":{"name":"users/p17@example.org","type":"HUMAN"}},{"member":{"name":"users/p18@example.org","type":"HUMAN"}},{"member":{"name":"users/p19@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   accepted: the limit counts unique people
+  ok   20 memberships sent
+
+## refusal after the account read: members that name only the account's own address
+  arguments: {"members":["Me@Example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: members names only the account's own address; name at least one other person, or set displayName to create a named space.
+  ok   refused
+  ok   message names the reason ("members names only the account's own address")
+  ok   the account read is the only request; nothing reached the Chat stand-in
+
+## refusal after the account read: 21 other people without a display name
+  arguments: {"members":"p0..p20@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: members allows at most 20 unique email addresses besides the account's own; add more afterwards with add_membership.
+  ok   refused
+  ok   message names the reason ("members allows at most 20 unique email addresses")
+  ok   the account read is the only request; nothing reached the Chat stand-in
+
+## refusal after the account read: 21 other people with a display name
+  arguments: {"displayName":"Launch","members":"p0..p20@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: members allows at most 20 unique email addresses besides the account's own; add more afterwards with add_membership.
+  ok   refused
+  ok   message names the reason ("members allows at most 20 unique email addresses")
+  ok   the account read is the only request; nothing reached the Chat stand-in
+
+## consumer account Me@Gmail.com: named space with externalUserAllowed true
+  account reported by the Gmail stand-in: "Me@Gmail.com"
+  arguments: {"displayName":"Launch","externalUserAllowed":true,"members":["sam@example.org","ME@GMAIL.COM"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   externalUserAllowed is absent from the body, and the account is not a member
+
+## consumer account me@googlemail.com: named space with externalUserAllowed true
+  account reported by the Gmail stand-in: "me@googlemail.com"
+  arguments: {"displayName":"Launch","externalUserAllowed":true,"members":["sam@example.org","ME@GOOGLEMAIL.COM"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   externalUserAllowed is absent from the body, and the account is not a member
+
+## an account on a domain that only begins with gmail.com: named space with externalUserAllowed true
+  account reported by the Gmail stand-in: "me@gmail.com.example.org"
+  arguments: {"displayName":"Launch","externalUserAllowed":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"space":{"displayName":"Launch","externalUserAllowed":true,"spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  ok   externalUserAllowed true is sent, as for any Workspace account
+
+## Gmail account first.last@gmail.com named as firstlast@gmail.com, and one other person
+  account reported by the Gmail stand-in: "First.Last@gmail.com"
+  arguments: {"members":["firstlast@gmail.com","peer@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/peer@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL a DIRECT_MESSAGE with the other person alone, and no group chat lookup
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/peer@example.org"]}},{"body":{"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+  FAIL a direct message is returned
+       expected "DIRECT_MESSAGE"
+       actual   "GROUP_CHAT"
+
+## Gmail account first.last@gmail.com named as FIRST.LAST@gmail.com, and one other person
+  arguments: {"members":["FIRST.LAST@gmail.com","peer@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   a DIRECT_MESSAGE with the other person alone, and no group chat lookup
+  ok   a direct message is returned
+
+## Gmail account first.last@gmail.com named as f.i.r.s.t.l.a.s.t@googlemail.com, and one other person
+  arguments: {"members":["f.i.r.s.t.l.a.s.t@googlemail.com","peer@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/f.i.r.s.t.l.a.s.t@googlemail.com","users/peer@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/f.i.r.s.t.l.a.s.t@googlemail.com","type":"HUMAN"}},{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL a DIRECT_MESSAGE with the other person alone, and no group chat lookup
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/f.i.r.s.t.l.a.s.t@googlemail.com","users/peer@example.org"]}},{"body":{"memberships":[{"member":{"name":"users/f.i.r.s.t.l.a.s.t@googlemail.com","type":"HUMAN"}},{"member":{"name":"users/peer@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+  FAIL a direct message is returned
+       expected "DIRECT_MESSAGE"
+       actual   "GROUP_CHAT"
+
+## Gmail account first.last@gmail.com named as firstlast@googlemail.com, and one other person, with historyOn true
+  arguments: {"members":["sam@example.org","firstlast@googlemail.com"],"historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/firstlast@googlemail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/firstlast@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  http: PATCH chat.googleapis.com/v1/spaces/G-NEW {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_ON"}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL the direct message lookup names the other person alone
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findDirectMessage","query":{"name":"users/sam@example.org"}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/firstlast@googlemail.com"]}},{"body":{"memberships":[{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/firstlast@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}},{"body":{"spaceHistoryState":"HISTORY_ON"},"host":"chat.googleapis.com","method":"PATCH","path":"/v1/spaces/G-NEW","query":{"updateMask":"space_history_state"}}]
+  FAIL the existing direct message is returned
+       expected "spaces/DM-EXISTING"
+       actual   "spaces/G-NEW"
+
+## Gmail account first.last@gmail.com named as f.irstlast@gmail.com, and two other people
+  arguments: {"members":["f.irstlast@gmail.com","sam@example.org","kim@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/f.irstlast@gmail.com","users/sam@example.org","users/kim@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/f.irstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL a group chat lookup for the two others alone
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam@example.org","users/kim@example.org"]}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/f.irstlast@gmail.com","users/sam@example.org","users/kim@example.org"]}},{"body":{"memberships":[{"member":{"name":"users/f.irstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/sam@example.org","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+  FAIL the chat of caller plus two (count 3) is reused, so the account was not counted
+       expected "spaces/G-EXACT"
+       actual   "spaces/G-NEW"
+
+## refusal after the account read: members that name only the Gmail account, in two other spellings
+  arguments: {"members":["firstlast@gmail.com","first.last@googlemail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/first.last@googlemail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/first.last@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL refused
+       expected true
+       actual   false
+  FAIL message names the reason ("members names only the account's own address")
+       expected true
+       actual   false
+  FAIL the account read is the only request; nothing reached the Chat stand-in
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/first.last@googlemail.com"]}},{"body":{"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/first.last@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+
+## named space whose only member is the Gmail account in another spelling, with externalUserAllowed true
+  arguments: {"displayName":"Launch","externalUserAllowed":true,"members":["firstlast@gmail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  FAIL memberships and externalUserAllowed are both absent from the body
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"space":{"displayName":"Launch","spaceType":"SPACE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+
+## Gmail account first.last@gmail.com and another Gmail username, first.lost@gmail.com
+  arguments: {"members":["firstlast@gmail.com","first.lost@gmail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/first.lost@gmail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/first.lost@gmail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL another username is another person: a direct message with it
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/first.lost@gmail.com","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/firstlast@gmail.com","users/first.lost@gmail.com"]}},{"body":{"memberships":[{"member":{"name":"users/firstlast@gmail.com","type":"HUMAN"}},{"member":{"name":"users/first.lost@gmail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+
+## Gmail account first.last@gmail.com named with a +tag suffix, which is not folded
+  arguments: {"members":["firstlast+chat@gmail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast+chat@gmail.com","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   the +tag address is sent as another person: a direct message with it
+
+## one Gmail peer named in three spellings
+  account reported by the Gmail stand-in: "Me@Example.org"
+  arguments: {"members":["Sam.Lee@gmail.com","samlee@gmail.com","s.a.m.lee@googlemail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/samlee@gmail.com","users/s.a.m.lee@googlemail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/s.a.m.lee@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL a DIRECT_MESSAGE with one membership, in the first spelling given, lowercased, with its dots; no group chat lookup
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/samlee@gmail.com","users/s.a.m.lee@googlemail.com"]}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/s.a.m.lee@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+  FAIL a direct message is returned
+       expected "DIRECT_MESSAGE"
+       actual   "GROUP_CHAT"
+
+## one Gmail peer named in two spellings, the undotted one first, with historyOn false
+  arguments: {"members":["samlee@gmail.com","sam.lee@gmail.com"],"historyOn":false}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/samlee@gmail.com","users/sam.lee@gmail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  http: PATCH chat.googleapis.com/v1/spaces/G-NEW {"updateMask":"space_history_state"} body {"spaceHistoryState":"HISTORY_OFF"}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL one direct message lookup under the first spelling given; nothing written
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findDirectMessage","query":{"name":"users/samlee@gmail.com"}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/samlee@gmail.com","users/sam.lee@gmail.com"]}},{"body":{"memberships":[{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}},{"body":{"spaceHistoryState":"HISTORY_OFF"},"host":"chat.googleapis.com","method":"PATCH","path":"/v1/spaces/G-NEW","query":{"updateMask":"space_history_state"}}]
+  FAIL the existing direct message is returned
+       expected "spaces/DM-EXISTING"
+       actual   "spaces/G-NEW"
+
+## one Gmail peer in two spellings and one Workspace peer
+  arguments: {"members":["sam.lee@gmail.com","kim@example.org","samlee@googlemail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/kim@example.org","users/samlee@googlemail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}},{"member":{"name":"users/samlee@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  FAIL a group chat of two: the lookup and the setup each name two people
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/kim@example.org"]}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"host":"chat.googleapis.com","method":"GET","path":"/v1/spaces:findGroupChats","query":{"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/kim@example.org","users/samlee@googlemail.com"]}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}},{"member":{"name":"users/samlee@googlemail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+
+## named space whose members name one Gmail peer twice
+  arguments: {"displayName":"Launch","members":["sam.lee@gmail.com","SamLee@Gmail.com","kim@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}}
+  result: {"conversationId":"spaces/NEW","displayName":"Launch","conversationType":"NAMED_SPACE","lastActiveTimestamp":"2026-12-19T16:00:00Z"}
+  FAIL two memberships
+       expected [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+       actual   [{"host":"gmail.googleapis.com","method":"GET","path":"/gmail/v1/users/me/profile","query":{}},{"body":{"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/samlee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/kim@example.org","type":"HUMAN"}}],"space":{"displayName":"Launch","spaceType":"SPACE"}},"host":"chat.googleapis.com","method":"POST","path":"/v1/spaces:setup","query":{}}]
+
+## one Gmail peer and the same username with a +tag suffix, which is not folded
+  arguments: {"members":["sam.lee@gmail.com","samlee+chat@gmail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@gmail.com","users/samlee+chat@gmail.com"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam.lee@gmail.com","type":"HUMAN"}},{"member":{"name":"users/samlee+chat@gmail.com","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   counted as two people: a group chat lookup and setup naming both
+
+## 21 entries that name 20 people (one Gmail peer in two spellings) with a display name
+  arguments: {"displayName":"Launch","members":"p0..p18@example.org, dot.ted@gmail.com, dotted@googlemail.com"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: members allows at most 20 unique email addresses besides the account's own; add more afterwards with add_membership.
+  FAIL accepted: the limit counts people, not spellings
+       expected false
+       actual   true
+  FAIL 20 memberships sent
+       expected 20
+       actual   undefined
+  FAIL the Gmail peer is sent once, in the first spelling given
+       expected "users/dot.ted@gmail.com"
+       actual   undefined
+
+## two Workspace addresses that differ only by dots
+  arguments: {"members":["sam.lee@example.org","samlee@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: GET chat.googleapis.com/v1/spaces:findGroupChats {"pageSize":"30","spaceView":"SPACE_VIEW_EXPANDED","users":["users/sam.lee@example.org","users/samlee@example.org"]}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/sam.lee@example.org","type":"HUMAN"}},{"member":{"name":"users/samlee@example.org","type":"HUMAN"}}],"space":{"spaceType":"GROUP_CHAT"}}
+  result: {"conversationId":"spaces/G-NEW","conversationType":"GROUP_CHAT"}
+  ok   two people: a group chat lookup and a GROUP_CHAT setup naming both
+
+## refusal after the account read: 21 Workspace addresses, two of which differ only by dots, with a display name
+  arguments: {"displayName":"Launch","members":"p0..p18@example.org, dot.ted@example.org, dotted@example.org"}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: members allows at most 20 unique email addresses besides the account's own; add more afterwards with add_membership.
+  ok   refused: they are 21 people
+  ok   the account read is the only request; nothing reached the Chat stand-in
+
+## Workspace account sam.lee@example.org, itself, and samlee@example.org
+  account reported by the Gmail stand-in: "Sam.Lee@Example.org"
+  arguments: {"members":["samlee@example.org","sam.lee@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/samlee@example.org","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   the undotted address is another person and is kept: a direct message with it
+
+## an account on a subdomain of gmail.com, and its undotted spelling
+  account reported by the Gmail stand-in: "first.last@mail.gmail.com"
+  arguments: {"members":["firstlast@mail.gmail.com"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  http: POST chat.googleapis.com/v1/spaces:setup {} body {"memberships":[{"member":{"name":"users/firstlast@mail.gmail.com","type":"HUMAN"}}],"space":{"singleUserBotDm":false,"spaceType":"DIRECT_MESSAGE"}}
+  result: {"conversationId":"spaces/DM-NEW","conversationType":"DIRECT_MESSAGE","lastActiveTimestamp":"2026-12-03T08:00:00Z"}
+  ok   not Gmail: the undotted address is another person
+
+## the Gmail profile read is refused with HTTP 403
+  account reported by the Gmail stand-in: HTTP 403
+  arguments: {"displayName":"Launch","historyOn":true}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: Mail service not enabled (stand-in).
+  ok   the account read is the only request; nothing is looked up or set up
+  ok   an error carrying Google's message
+
+## the Gmail profile reply carries no address
+  account reported by the Gmail stand-in: null
+  arguments: {"members":["sam@example.org"]}
+  http: GET gmail.googleapis.com/gmail/v1/users/me/profile {}
+  error: Error: Invalid output from create_conversation:
+✖ Invalid input: expected string, received undefined
+  → at emailAddress
+  ok   the account read is the only request; nothing is looked up or set up
+  ok   an error
+
+## the stored token has expired and Google refuses the refresh with invalid_grant
+  account reported by the Gmail stand-in: "Me@Example.org"
+  arguments: {"displayName":"Launch","historyOn":true}
+  http: POST oauth2.googleapis.com/token {} body {"form":["client_id","client_secret","grant_type","refresh_token"]}
+  error: Error: invalid_grant (stale credentials, now reloaded from disk; retry create_conversation). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth stale-account itself; the person only approves the consent screen.
+  ok   one refused token request; no account read, no Chat request, and no replay after the server reloads the client
+  ok   the server recognizes stale credentials through the unwrapped error and hands the retry back
+
+## refusal: no displayName and no members
+  arguments: {}
+  http: (no request)
+  error: Error: Provide displayName, members, or both.
+  ok   refused
+  ok   message names the reason ("Provide displayName, members, or both.")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: historyOn alone
+  arguments: {"historyOn":true}
+  http: (no request)
+  error: Error: Provide displayName, members, or both.
+  ok   refused
+  ok   message names the reason ("Provide displayName, members, or both.")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty members list
+  arguments: {"members":[]}
+  http: (no request)
+  error: Error: Provide displayName, members, or both.
+  ok   refused
+  ok   message names the reason ("Provide displayName, members, or both.")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: a member that is not one email address
+  arguments: {"members":["users/123"]}
+  http: (no request)
+  error: Error: Each members entry must be a single email address.
+  ok   refused
+  ok   message names the reason ("Each members entry must be a single email address.")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty displayName
+  arguments: {"displayName":""}
+  http: (no request)
+  error: Error: displayName must hold 1 to 128 characters; leave it out to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("displayName must hold 1 to 128 characters")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty displayName with one member
+  arguments: {"displayName":"","members":["sam@example.org"]}
+  http: (no request)
+  error: Error: displayName must hold 1 to 128 characters; leave it out to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("displayName must hold 1 to 128 characters")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty displayName with two members
+  arguments: {"displayName":"","members":["sam@example.org","kim@example.org"]}
+  http: (no request)
+  error: Error: displayName must hold 1 to 128 characters; leave it out to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("displayName must hold 1 to 128 characters")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: description on a direct message
+  arguments: {"members":["sam@example.org"],"description":"Q4 plans"}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: description on a group chat
+  arguments: {"members":["sam@example.org","kim@example.org"],"description":"Q4 plans"}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty description on a direct message
+  arguments: {"members":["sam@example.org"],"description":""}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an empty description on a group chat
+  arguments: {"members":["sam@example.org","kim@example.org"],"description":""}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: externalUserAllowed true on a direct message
+  arguments: {"members":["sam@example.org"],"externalUserAllowed":true}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: externalUserAllowed true on a group chat
+  arguments: {"members":["sam@example.org","kim@example.org"],"externalUserAllowed":true}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: externalUserAllowed false on a direct message
+  arguments: {"members":["sam@example.org"],"externalUserAllowed":false}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: externalUserAllowed false on a group chat
+  arguments: {"members":["sam@example.org","kim@example.org"],"externalUserAllowed":false}
+  http: (no request)
+  error: Error: description and externalUserAllowed apply only to a named space: set displayName as well, or leave them out, whatever their value, to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("apply only to a named space")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: a 129-character displayName
+  arguments: {"displayName":"'n' x 129"}
+  http: (no request)
+  error: Error: displayName must hold 1 to 128 characters; leave it out to create a direct message or group chat.
+  ok   refused
+  ok   message names the reason ("displayName must hold 1 to 128 characters")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: a 4097-character description
+  arguments: {"displayName":"Launch","description":"'d' x 4097"}
+  http: (no request)
+  error: Error: description allows at most 4096 characters.
+  ok   refused
+  ok   message names the reason ("description allows at most 4096 characters.")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: an unknown input key (requestId)
+  arguments: {"displayName":"Launch","requestId":"r1"}
+  http: (no request)
+  error: Error: Invalid arguments for create_conversation:
+✖ Unrecognized key: "requestId"
+  ok   refused
+  ok   message names the reason ("Invalid arguments for create_conversation")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## refusal: a wrongly typed field
+  arguments: {"members":"sam@example.org"}
+  http: (no request)
+  error: Error: Invalid arguments for create_conversation:
+✖ Invalid input: expected array, received string
+  → at members
+  ok   refused
+  ok   message names the reason ("Invalid arguments for create_conversation")
+  ok   no request at all: neither the account read nor anything to Chat
+
+## across every request in this run
+  ok   only these five Google methods, and the one refused token refresh, were requested
+  ok   no request was addressed to any other host
+  ok   every call that reached Chat read the account exactly once, before its first Chat request
+  ok   no call read the account more than once
+  ok   the account read and every Chat request carried the same stored access token
+  ok   Chat query keys ever sent (no requestId, no useAdminAccess)
+  ok   every PATCH carried updateMask=space_history_state and a body with spaceHistoryState alone
+  ok   every PATCH targeted a named space or group chat that the same call had just set up
+  ok   no PATCH in any of the 21 calls that looked up or set up a direct message
+  ok   every member in every setup body is a HUMAN named users/{lowercased email}
+  FAIL no setup body and no lookup ever named the account the call was made as, in any spelling of it
+       expected []
+       actual   ["Gmail account first.last@gmail.com named as firstlast@gmail.com, and one other person","Gmail account first.last@gmail.com named as f.i.r.s.t.l.a.s.t@googlemail.com, and one other person","Gmail account first.last@gmail.com named as firstlast@googlemail.com, and one other person, with historyOn true","Gmail account first.last@gmail.com named as f.irstlast@gmail.com, and two other people","refusal after the account read: members that name only the Gmail account, in two other spellings","named space whose only member is the Gmail account in another spelling, with externalUserAllowed true","Gmail account first.last@gmail.com and another Gmail username, first.lost@gmail.com"]
+  FAIL no setup body and no lookup ever named one person twice
+       expected []
+       actual   ["refusal after the account read: members that name only the Gmail account, in two other spellings","one Gmail peer named in three spellings","one Gmail peer named in two spellings, the undotted one first, with historyOn false","one Gmail peer in two spellings and one Workspace peer","named space whose members name one Gmail peer twice"]
+  ok   no setup body carried a requestId
+  calls made: 90; requests observed: 172 (70 account reads, 7 PATCH, 49 setup)
+
+# 24 CHECK(S) FAILED

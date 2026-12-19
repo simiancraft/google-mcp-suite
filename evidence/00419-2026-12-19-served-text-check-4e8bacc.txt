@@ -1,0 +1,21 @@
+# served tool: create_conversation
+ok   inputSchema.properties.externalUserAllowed.description
+       contains: Setting this to true always requires the user's confirmation first.
+ok   inputSchema.properties.historyOn.description
+       contains: Setting either value always requires the user's confirmation first.
+ok   inputSchema.properties.members.description
+       contains: Email addresses of the people to add, excluding the caller,
+ok   description
+       contains: Confirm with the user before setting externalUserAllowed to true or giving historyOn.
+ok   inputSchema.properties.members.description
+       contains: The account's own address is left out if it is listed, before the members are counted.
+ok   inputSchema.properties.members.description
+       contains: Case never sets two addresses apart, and neither do the dots in a gmail.com address; on any other domain dots do.
+ok   inputSchema.properties.externalUserAllowed.description
+       contains: It is not sent for a consumer (gmail.com) account
+ok   inputSchema.properties.historyOn.description
+       contains: A direct message is never changed
+ok   description
+       contains: The history of a direct message is never written
+
+# ALL 9 SENTENCES ARE SERVED

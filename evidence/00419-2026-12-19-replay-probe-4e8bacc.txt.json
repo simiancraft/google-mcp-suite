@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/lib/server.ts",
+    "src/chat/tools/create_conversation/handler.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "bun run proof/replay-probe.ts, with 00419-2026-12-19-script-replay-probe-3ed5376.ts (unchanged) saved as proof/replay-probe.ts in a checkout of the commit; no network, no credential",
+  "content_hash": "sha256:622c78f928261f2d297fbc51fd80498199dc86828c28457f1104d7ebceebce4b"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/service.ts"
+  ],
+  "capture_commit": "4e8bacc35b94385141136b077e4d12935a1d39c3",
+  "capture_method": "the mutation check source; the 93 edits of the 3ed5376 script re-anchored to the current code, plus 14 edits of the comparison key",
+  "content_hash": "sha256:6a208587ecde8423cfc0266d2a50d17d833f346874eac2d6be24ead6a7921dc7"
+}
