@@ -1,0 +1,64 @@
+16965e9465a9a45912be6de66f3abb67910bcfba
+npm 9.2.0, Bun 1.4.4. Output excerpts.
+bun run check
+$ bun run lint:fix && bun run build && bun run typecheck && bun test --coverage && bun run check:knip
+$ biome check --write
+Checked 1862 files in 184ms. No fixes applied.
+Found 2 infos.
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+ 2463 pass
+ 0 fail
+Ran 2463 tests across 440 files. [4.71s]
+$ knip
+exit 0
+npm run prepublishOnly
+
+> google-mcp-suite@2.0.1 prepublishOnly
+> bun run build && bun run typecheck && bun test
+
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+$ tsc --noEmit
+bun test v1.4.4 (38afee6c8)
+
+ 2463 pass
+ 0 fail
+ 28545 expect() calls
+Ran 2463 tests across 440 files. [4.56s]
+exit 0
+bun test --coverage --coverage-reporter=lcov
+
+ 2463 pass
+ 0 fail
+ 28532 expect() calls
+Ran 2463 tests across 440 files. [4.35s]
+exit 0
+Failure simulation. Put the following executable named bun first on PATH for these three commands only.
+#!/bin/sh
+echo "bun $*"
+if [ "$*" = "$FAIL" ]; then exit 37; fi
+exit 0
+FAIL='run build' npm run prepublishOnly
+
+> google-mcp-suite@2.0.1 prepublishOnly
+> bun run build && bun run typecheck && bun test
+
+bun run build
+exit 37
+FAIL='run typecheck' npm run prepublishOnly
+
+> google-mcp-suite@2.0.1 prepublishOnly
+> bun run build && bun run typecheck && bun test
+
+bun run build
+bun run typecheck
+exit 37
+FAIL='test' npm run prepublishOnly
+
+> google-mcp-suite@2.0.1 prepublishOnly
+> bun run build && bun run typecheck && bun test
+
+bun run build
+bun run typecheck
+bun test
+exit 37
