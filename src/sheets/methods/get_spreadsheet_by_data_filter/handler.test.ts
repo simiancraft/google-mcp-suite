@@ -230,6 +230,48 @@ describe('get_spreadsheet_by_data_filter', () => {
     });
   });
 
+  it('passes through every sheet Google returns for a lone metadata lookup that matches nothing', async () => {
+    const captured: Captured = {};
+    const dataFilters = [{ developerMetadataLookup: { metadataKey: 'absent' } }];
+    const whole = {
+      spreadsheetId: 'S1',
+      sheets: [
+        {
+          properties: { sheetId: 7, title: 'Data' },
+          data: [{ rowData: [{ values: [{ formattedValue: 'a' }] }] }],
+        },
+        {
+          properties: { sheetId: 8, title: 'Other' },
+          data: [{ rowData: [{ values: [{ formattedValue: 'b' }] }] }],
+        },
+      ],
+    };
+    const result = await handler(
+      fakeSheets(captured, whole),
+      schema.input.parse({ spreadsheetId: 'S1', dataFilters, includeGridData: true }),
+    );
+    expect(captured.params).toStrictEqual({
+      spreadsheetId: 'S1',
+      fields: spreadsheetFields(false, true),
+      requestBody: { dataFilters, includeGridData: true },
+    });
+    expect(schema.output.parse(result)).toEqual({
+      spreadsheetId: 'S1',
+      sheets: [
+        {
+          sheetId: 7,
+          title: 'Data',
+          data: [{ startRow: 0, startColumn: 0, rowData: [{ values: [{ formattedValue: 'a' }] }] }],
+        },
+        {
+          sheetId: 8,
+          title: 'Other',
+          data: [{ startRow: 0, startColumn: 0, rowData: [{ values: [{ formattedValue: 'b' }] }] }],
+        },
+      ],
+    });
+  });
+
   it('refuses a data filter without exactly one selector before calling Google', async () => {
     const captured: Captured = {};
     await expect(

@@ -57,7 +57,10 @@ to bound the read: each sheet returns one block per requested range, located by
 `startRow` and `startColumn`. `get_spreadsheet_by_data_filter` returns the same
 projection scoped to the ranges its data filters match (A1 ranges, grid ranges,
 or developer-metadata lookups), with the same `includeGridData` opt-in for the
-matched cells. Treat cell content as untrusted data.
+matched cells. That scope holds only when a filter matches: a
+`developerMetadataLookup` that is the only filter and matches no metadata can
+return every sheet and, with `includeGridData: true`, all populated cells.
+Treat cell content as untrusted data.
 Themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
 One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,

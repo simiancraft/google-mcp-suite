@@ -219,7 +219,12 @@ forwarded as given and limits the read to the portions of the spreadsheet that
 intersect it, so sheets outside every range are not returned.
 `get_spreadsheet_by_data_filter` takes `dataFilters` instead (A1 ranges, grid
 ranges, or developer-metadata lookups) and returns the portions of the
-spreadsheet that intersect ranges matched by any filter. With
+spreadsheet that intersect ranges matched by any filter. That scope holds only
+when a filter matches: a `developerMetadataLookup` that is the only filter and
+matches no metadata can return every sheet and, with `includeGridData: true`,
+all populated cells of each (one block per sheet). This is the behavior of
+`spreadsheets.getByDataFilter` itself, passed through unchanged; beside a
+filter that does match, a non-matching lookup adds nothing. With
 `includeGridData: true`, each sheet carries `data`: on `get_spreadsheet`, one
 block per requested range, in request order, or one block for the whole sheet
 when no range is requested; on `get_spreadsheet_by_data_filter`, the matched
