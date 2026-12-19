@@ -60,15 +60,31 @@ has every click, and the traps):
    publishing status at **Testing** and add every Google account that will be
    authorized as a test user. Do not publish the app; publishing starts
    Google's verification of the restricted Gmail and Drive scopes.
-6. **OAuth client.** Under *APIs & Services > Credentials* (new: *Google Auth
-   Platform > Clients*), choose **Create credentials > OAuth client ID** with
-   application type **Desktop app**, then **Download JSON** and install it:
+6. **OAuth client.** Every account on the machine shares one client, saved at
+   `~/.google-mcp/client_secret.json`, and each saved token works only with
+   the client it was issued against. Check for an installed one first:
+
+   ```sh
+   ls -l ~/.google-mcp/client_secret.json
+   ```
+
+   If the file exists, reuse it and skip this step; steps 1 to 5 then belong
+   in that client's project, which its `project_id` field names. Otherwise,
+   under *APIs & Services > Credentials* (new: *Google Auth Platform >
+   Clients*), choose **Create credentials > OAuth client ID** with application
+   type **Desktop app**, then **Download JSON** and install it without
+   overwriting anything:
 
    ```sh
    mkdir -p ~/.google-mcp
-   mv ~/Downloads/client_secret_*.json ~/.google-mcp/client_secret.json
+   mv -n ~/Downloads/client_secret_*.json ~/.google-mcp/client_secret.json
    chmod 600 ~/.google-mcp/client_secret.json
    ```
+
+   Replace an installed client only on purpose, such as when its project is
+   gone. Every saved token stops working once its client is replaced, so
+   after moving the new file over the old one, run `google-mcp-doctor auth`
+   for every account again.
 
 Then authorize each account and check the result:
 
