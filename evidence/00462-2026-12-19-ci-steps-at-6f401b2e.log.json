@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "ci"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md",
+    "add-tasks-service.md",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "6f401b2e184ec6de2a22df832789c279b6dbac21",
+  "capture_method": "each step of the check job in .github/workflows/ci.yml, in order, on a clean detached checkout of the capture commit (bun 1.5.0, the version the workflow pins)",
+  "content_hash": "sha256:bab91b39ad800b848bcefff07c33205878f5f29fc2516ca66661c7932bad2c73"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/tasks/COVERAGE.md"
+  ],
+  "capture_commit": "6f401b2e184ec6de2a22df832789c279b6dbac21",
+  "capture_method": "curl of the three cited Google pages and the Tasks discovery document on 2026-12-19T23:09Z; article text extracted and searched for the quoted passages",
+  "content_hash": "sha256:479bb1cd6a5c6b2834a64b01f11a6b42dbab9003aa4fafbedd59a26213dc254a"
+}
