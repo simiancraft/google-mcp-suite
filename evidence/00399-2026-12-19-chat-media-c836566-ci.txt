@@ -1,0 +1,178 @@
+# The steps of the `check` job in .github/workflows/ci.yml, in order, on Bun 1.4.5 (the version the workflow pins)
+# commit: c836566f082456085bf00b5a891fa80f8aa9a0a6
+
+commit: c836566f082456085bf00b5a891fa80f8aa9a0a6
+bun: 1.4.5   node: v22.22.1   Linux x86_64
+tracked tree before: 0 changed files
+
+$ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [6.00ms]
+[exit 0]
+
+$ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1728 files in 161ms. No fixes applied.
+Found 2 infos.
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2005 pass
+ 0 fail
+ 26035 expect() calls
+Ran 2005 tests across 407 files. [4.86s]
+[exit 0]
+
+$ bun run check:knip
+$ knip
+[exit 0]
+
+## coverage/lcov.info
+all files:  lines 28797/28797  functions 1116/1116  (1267 files, 0 below 100%)
+src/chat rows (file, lines hit/found, functions hit/found):
+  src/chat/entities/AttachmentDataRef.ts               15/15  0/0
+  src/chat/entities/ChatAttachmentMetadata.ts          8/8  0/0
+  src/chat/entities/ChatMessage.ts                     60/60  0/0
+  src/chat/entities/SearchParameters.ts                23/23  0/0
+  src/chat/entities/User.ts                            7/7  0/0
+  src/chat/instructions.ts                             9/9  0/0
+  src/chat/lib/limits.ts                               1/1  0/0
+  src/chat/lib/message.ts                              56/56  5/5
+  src/chat/lib/search.ts                               30/30  7/7
+  src/chat/methods/download_media/handler.ts           49/49  4/4
+  src/chat/methods/download_media/index.ts             19/19  0/0
+  src/chat/methods/download_media/schema.ts            39/39  0/0
+  src/chat/methods/registry.ts                         3/3  0/0
+  src/chat/methods/upload_media/handler.ts             48/48  2/2
+  src/chat/methods/upload_media/index.ts               19/19  0/0
+  src/chat/methods/upload_media/schema.ts              47/47  1/1
+  src/chat/operation.ts                                4/4  1/1
+  src/chat/service.ts                                  16/16  1/1
+  src/chat/tools/list_messages/handler.ts              29/29  2/2
+  src/chat/tools/list_messages/index.ts                15/15  0/0
+  src/chat/tools/list_messages/schema.ts               13/13  0/0
+  src/chat/tools/registry.ts                           3/3  0/0
+  src/chat/tools/search_messages/handler.ts            23/23  1/1
+  src/chat/tools/search_messages/index.ts              17/17  0/0
+  src/chat/tools/search_messages/schema.ts             11/11  0/0
+
+tracked tree after: 0 changed files
+overall: 0
+
+################ ci-steps.sh ################
+#!/usr/bin/env bash
+# The steps of the `check` job in .github/workflows/ci.yml, in order, on the
+# Bun version the workflow pins. Usage: ci-steps.sh <repo-root> <bun-bin-dir>
+set -u
+cd "$1"
+export PATH="$2:$PATH"
+echo "commit: $(git rev-parse HEAD)"
+echo "bun: $(bun --version)   node: $(node --version)   $(uname -sm)"
+echo "tracked tree before: $(git status --porcelain --untracked-files=no | wc -l) changed files"
+overall=0
+step() {
+  echo
+  echo "\$ $*"
+  "$@" 2>&1
+  local code=$?
+  echo "[exit $code]"
+  [ "$code" -eq 0 ] || overall=1
+}
+step bun install --frozen-lockfile
+step bun run lint
+step bun run build
+step bun run typecheck
+step bun test --coverage --coverage-reporter=lcov
+step bun run check:knip
+echo
+echo "## coverage/lcov.info"
+awk -F: '
+  /^SF:/ { file=$2; files++ }
+  /^LF:/ { lf+=$2; flf=$2 }
+  /^LH:/ { lh+=$2; if ($2 != flf) below[file]=1 }
+  /^FNF:/ { fnf+=$2; ffnf=$2 }
+  /^FNH:/ { fnh+=$2; if ($2 != ffnf) below[file]=1 }
+  /^LF:/ && file ~ /^src\/chat\// { chat[file]=1 }
+  END {
+    n=0; for (f in below) n++;
+    printf "all files:  lines %d/%d  functions %d/%d  (%d files, %d below 100%%)\n", lh, lf, fnh, fnf, files, n
+    for (f in below) print "  below 100%: " f
+  }' coverage/lcov.info
+echo "src/chat rows (file, lines hit/found, functions hit/found):"
+awk -F: '
+  /^SF:/ { file=$2 }
+  /^FNF:/ { fnf=$2 } /^FNH:/ { fnh=$2 }
+  /^LF:/ { lf=$2 } /^LH:/ { lh=$2 }
+  /^end_of_record/ { if (file ~ /^src\/chat\//) printf "  %-52s %s/%s  %s/%s\n", file, lh, lf, fnh, fnf }' coverage/lcov.info | sort
+echo
+echo "tracked tree after: $(git status --porcelain --untracked-files=no | wc -l) changed files"
+echo "overall: $overall"
+exit $overall

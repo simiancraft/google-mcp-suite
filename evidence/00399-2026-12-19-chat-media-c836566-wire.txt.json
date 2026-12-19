@@ -1,0 +1,35 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract",
+    "file-safety",
+    "limits"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/methods/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/operation.ts",
+    "src/chat/service.ts",
+    "src/auth/files.ts",
+    "src/auth/config.ts",
+    "src/auth/oauth.ts",
+    "src/lib/limits.ts",
+    "src/lib/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/instructions.ts",
+    "src/lib/capabilities.ts",
+    "src/lib/testing/",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "c836566f082456085bf00b5a891fa80f8aa9a0a6",
+  "capture_method": "bun run build; node wire-probe.mjs <repo-root>; node contract-check.mjs <repo-root> <discovery.json> (both scripts printed in the capture); loopback HTTP only",
+  "content_hash": "sha256:5137ec9c7ee123792e34764f725cc6c6f29bd134b85b6e9bcce20c3ddb78dd75"
+}

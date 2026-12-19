@@ -1,0 +1,123 @@
+# Live call: download_media and upload_media against Google, through the built stdio server
+# commit: c836566f082456085bf00b5a891fa80f8aa9a0a6
+# node dist/chat/index.js over stdio (MCP SDK StdioClientTransport), GOOGLE_MCP_ACCOUNT=agents, at 2026-12-19T05:03:43Z
+# The space and media names do not exist; nothing was created, changed, or deleted in the account.
+#
+# What this shows: both calls reach chat.googleapis.com and Google refuses them with HTTP 403
+# PERMISSION_DENIED, reason ACCESS_TOKEN_SCOPE_INSUFFICIENT. The stored grant for this account carries
+# 9 scopes and none of them is a chat.* scope (it was granted before the Chat scopes joined the shared
+# union), so Google stops at the scope check.
+# What this does not show: how Google answers a consumer account that holds the chat.messages scope.
+# Run: bun run build && node live-probe.mjs <repo-root> agents   [exit 0]
+
+## serverInfo
+{
+  "name": "chat",
+  "title": "Google Chat (google-mcp-suite)",
+  "version": "1.94.0",
+  "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+  "description": "Per-account Google Chat MCP server for spaces, messages, and memberships."
+}
+
+## tools/list names
+[
+  "list_messages",
+  "search_messages",
+  "download_media",
+  "upload_media"
+]
+
+## tools/call download_media arguments
+{
+  "resourceName": "spaces/AAAAprobe358/attachments/probe358"
+}
+
+## tools/call download_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: [{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"ACCESS_TOKEN_SCOPE_INSUFFICIENT\",\n        \"domain\": \"googleapis.com\",\n        \"metadata\": {\n          \"service\": \"chat.googleapis.com\",\n          \"method\": \"google.bytestream.ByteStream.Read\"\n        }\n      }\n    ]\n  }\n}\n]"
+    }
+  ],
+  "isError": true
+}
+
+## tools/call upload_media arguments
+{
+  "parent": "spaces/AAAAprobe358",
+  "filename": "probe-358.txt",
+  "mimeType": "text/plain",
+  "base64Content": "aXNzdWUgMzU4IHJlamVjdGlvbiBwcm9iZQ=="
+}
+
+## tools/call upload_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: Request had insufficient authentication scopes."
+    }
+  ],
+  "isError": true
+}
+
+## server stderr
+""
+
+
+################ live-probe.mjs ################
+// Live rejection probe: drive the built Chat stdio server bound to one account
+// and record what Google answers to download_media and upload_media.
+// Usage: node live-probe.mjs <repo-root> <account>
+// Nothing is created: the space and media names below do not exist.
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const [root, account] = process.argv.slice(2);
+const require = createRequire(join(root, 'package.json'));
+const load = (spec) => import(pathToFileURL(require.resolve(spec)).href);
+const { Client } = await load('@modelcontextprotocol/sdk/client/index.js');
+const { StdioClientTransport } = await load('@modelcontextprotocol/sdk/client/stdio.js');
+
+const transport = new StdioClientTransport({
+  command: process.execPath,
+  args: [join(root, 'dist/chat/index.js')],
+  env: { ...process.env, GOOGLE_MCP_ACCOUNT: account },
+  stderr: 'pipe',
+});
+let stderr = '';
+transport.stderr?.on('data', (chunk) => {
+  stderr += chunk;
+});
+const client = new Client({ name: 'live-probe', version: '0' });
+await client.connect(transport);
+
+const show = (label, value) => console.log(`## ${label}\n${JSON.stringify(value, null, 2)}\n`);
+show('serverInfo', client.getServerVersion());
+const { tools } = await client.listTools();
+show('tools/list names', tools.map((tool) => tool.name));
+
+const calls = [
+  ['download_media', { resourceName: 'spaces/AAAAprobe358/attachments/probe358' }],
+  [
+    'upload_media',
+    {
+      parent: 'spaces/AAAAprobe358',
+      filename: 'probe-358.txt',
+      mimeType: 'text/plain',
+      base64Content: Buffer.from('issue 358 rejection probe').toString('base64'),
+    },
+  ],
+];
+for (const [name, args] of calls) {
+  show(`tools/call ${name} arguments`, args);
+  try {
+    show(`tools/call ${name} result`, await client.callTool({ name, arguments: args }));
+  } catch (error) {
+    show(`tools/call ${name} threw`, { message: String(error?.message ?? error) });
+  }
+}
+await client.close();
+show('server stderr', stderr);

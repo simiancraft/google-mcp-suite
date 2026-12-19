@@ -1,0 +1,321 @@
+# Tests, negative control, and capabilities regeneration
+# commit: c836566f082456085bf00b5a891fa80f8aa9a0a6 (Bun 1.4.5)
+
+################ $ bun test src/chat ################
+bun test v1.4.5 (a7733435c)
+
+ 41 pass
+ 0 fail
+ 157 expect() calls
+Ran 41 tests across 6 files. [250.00ms]
+[exit 0]
+
+################ negative control: one mutation at a time, then `bun test src/chat` ################
+# Run in a throwaway checkout of the commit: python3 mutate.py <checkout>
+commit: c836566f082456085bf00b5a891fa80f8aa9a0a6
+bun: 1.4.4
+baseline before: exit 0, 41 pass, 0 fail
+
+--- M01 KILLED: download: inline path bounded by the 200 MiB file cap instead of 25 MiB
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -  for await (const chunk of bounded(body, MAX_DOWNLOAD_BYTES, 'base64 downloads')) {
+    +  for await (const chunk of bounded(body, MAX_MEDIA_BYTES, 'base64 downloads')) {
+    failing: download_media > refuses inline media at the first chunk past the 25 MiB ceiling and stops reading
+
+--- M02 KILLED: download: saved path bounded by nothing (cap check removed from the stream)
+    src/chat/methods/download_media/handler.ts: exit 1, 39 pass, 2 fail
+    -    assertWithinCap(size, { limit, subject: 'Media', action });
+    failing: download_media > refuses inline media at the first chunk past the 25 MiB ceiling and stops reading
+    failing: download_media > removes the partial file when a saved download passes the 200 MiB ceiling
+
+--- M03 KILLED: download: O_NOFOLLOW dropped from the open flags
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -  constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW;
+    +  constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC;
+    failing: download_media > fails rather than write through a symlink placed at the checked path after the check
+
+--- M04 KILLED: download: partial file not removed after a failed or oversized download
+    src/chat/methods/download_media/handler.ts: exit 1, 39 pass, 2 fail
+    -      await rm(target, { force: true });
+    failing: download_media > removes the partial file when a saved download passes the 200 MiB ceiling
+    failing: download_media > removes the partial file when the response fails mid-stream
+
+--- M05 KILLED: download: savePath written as given, skipping permittedFilePath
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -  const target = args.savePath === undefined ? undefined : await permittedFilePath(args.savePath);
+    +  const target = args.savePath === undefined ? undefined : args.savePath;
+    failing: download_media > refuses a savePath inside the config directory without calling Chat
+
+--- M06 KILLED: download: response not released when the destination cannot be opened
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -      body.destroy();
+    failing: download_media > fails rather than write through a symlink placed at the checked path after the check
+
+--- M07 KILLED: download: alt=media omitted
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    { resourceName: args.resourceName, alt: 'media' },
+    +    { resourceName: args.resourceName },
+    failing: download_media > requests the media as a stream and returns its size and base64 bytes
+
+--- M08 KILLED: download: response not requested as a stream
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    { responseType: 'stream' },
+    +    {},
+    failing: download_media > requests the media as a stream and returns its size and base64 bytes
+
+--- M09 KILLED: download: destination opened before Chat answers
+    src/chat/methods/download_media/handler.ts: exit 1, 38 pass, 3 fail
+    +  if (target !== undefined) await openSink(target);
+    failing: download_media > fails rather than write through a symlink placed at the checked path after the check
+    failing: download_media > leaves the disk untouched when Chat rejects the request
+    failing: upload_media > enforces the decoded base64 cap before calling Chat, allowing the boundary
+
+--- M10 KILLED: download: size reported as 0 for a saved file
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    return { resourceName: args.resourceName, size: sink.bytesWritten, path: target };
+    +    return { resourceName: args.resourceName, size: 0, path: target };
+    failing: download_media > streams bytes to savePath, creates parent dirs, replaces a file, and omits data
+
+--- M11 KILLED: download: data returned as base64url
+    src/chat/methods/download_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    data: bytes.toString('base64'),
+    +    data: bytes.toString('base64url'),
+    failing: download_media > requests the media as a stream and returns its size and base64 bytes
+
+--- M12 KILLED: download: readOnlyHint flipped to false
+    src/chat/methods/download_media/index.ts: exit 1, 40 pass, 1 fail
+    -    readOnlyHint: true,
+    +    readOnlyHint: false,
+    failing: chat operations > marks exactly the read-only operations
+
+--- M13 KILLED: download: relative savePath accepted
+    src/chat/methods/download_media/schema.ts: exit 1, 40 pass, 1 fail
+    -      .refine(isAbsolute, 'must be an absolute path')
+    failing: download_media > requires a resource name and an absolute savePath
+
+--- M14 KILLED: upload: base64Content bounded by the 200 MiB file cap instead of 25 MiB
+    src/chat/methods/upload_media/handler.ts: exit 1, 40 pass, 1 fail
+    -      limit: MAX_DOWNLOAD_BYTES,
+    +      limit: MAX_MEDIA_BYTES,
+    failing: upload_media > enforces the decoded base64 cap before calling Chat, allowing the boundary
+
+--- M15 SURVIVED: upload: file size check before the read removed
+    src/chat/methods/upload_media/handler.ts: exit 0, 41 pass, 0 fail
+    -    assertWithinCap(stats.size, fileCap);
+
+--- M16 SURVIVED: upload: file size re-check after the read removed
+    src/chat/methods/upload_media/handler.ts: exit 0, 41 pass, 0 fail
+    -    assertWithinCap(bytes.byteLength, fileCap);
+
+--- M17 KILLED: upload: both file size checks removed
+    src/chat/methods/upload_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    assertWithinCap(stats.size, fileCap);
+    -    assertWithinCap(bytes.byteLength, fileCap);
+    failing: upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+
+--- M18 KILLED: upload: regular-file requirement removed
+    src/chat/methods/upload_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    if (!stats.isFile()) throw new Error(`Attachment path ${path} is not a regular file.`);
+    failing: upload_media > refuses a directory, a credential path, and a path outside GOOGLE_MCP_FILES_DIR before calling Chat
+
+--- M19 KILLED: upload: path opened as given, skipping permittedFilePath
+    src/chat/methods/upload_media/handler.ts: exit 1, 40 pass, 1 fail
+    -  const file = await open(await permittedFilePath(path), 'r');
+    +  const file = await open(path, 'r');
+    failing: upload_media > refuses a directory, a credential path, and a path outside GOOGLE_MCP_FILES_DIR before calling Chat
+
+--- M20 KILLED: upload: default MIME type changed
+    src/chat/methods/upload_media/handler.ts: exit 1, 40 pass, 1 fail
+    -    media: { mimeType: args.mimeType ?? 'application/octet-stream', body: Readable.from([bytes]) },
+    +    media: { mimeType: args.mimeType ?? 'text/plain', body: Readable.from([bytes]) },
+    failing: upload_media > defaults the media type and normalizes absent or null reference fields
+
+--- M21 KILLED: upload: filename dropped from the request body
+    src/chat/methods/upload_media/handler.ts: exit 1, 39 pass, 2 fail
+    -    requestBody: { filename: args.filename },
+    +    requestBody: {},
+    failing: upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+    failing: upload_media > uploads base64 bytes with exact parameters and projects the reference
+
+--- M22 KILLED: upload: parent not sent
+    src/chat/methods/upload_media/handler.ts: exit 1, 39 pass, 2 fail
+    -    parent: args.parent,
+    +    parent: 'spaces/x',
+    failing: upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+    failing: upload_media > uploads base64 bytes with exact parameters and projects the reference
+
+--- M23 KILLED: upload: attachmentUploadToken dropped from the result
+    src/chat/methods/upload_media/handler.ts: exit 1, 39 pass, 2 fail
+    -          attachmentUploadToken: ref.attachmentUploadToken ?? undefined,
+    failing: upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+    failing: upload_media > uploads base64 bytes with exact parameters and projects the reference
+
+--- M24 KILLED: upload: idempotentHint flipped to true
+    src/chat/methods/upload_media/index.ts: exit 1, 40 pass, 1 fail
+    -    idempotentHint: false,
+    +    idempotentHint: true,
+    failing: chat operations > marks exactly the non-idempotent operations
+
+--- M25 KILLED: upload: parent pattern removed
+    src/chat/methods/upload_media/schema.ts: exit 1, 40 pass, 1 fail
+    -        .regex(/^spaces\/[^/]+$/, 'must be spaces/{space}')
+    failing: upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+
+--- M26 KILLED: upload: exactly-one-source rule removed
+    src/chat/methods/upload_media/schema.ts: exit 1, 40 pass, 1 fail
+    -    .refine(({ base64Content, path }) => (base64Content === undefined) !== (path === undefined), {
+    +    .refine(({ base64Content, path }) => true, {
+    failing: upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+
+--- M27 KILLED: upload: MIME type pattern removed
+    src/chat/methods/upload_media/schema.ts: exit 1, 40 pass, 1 fail
+    -        .regex(/^[\w.+-]+\/[\w.+-]+$/, 'must be a type/subtype MIME type, without parameters')
+    failing: upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+
+--- M28 KILLED: limits: MAX_MEDIA_BYTES doubled
+    src/chat/lib/limits.ts: exit 1, 38 pass, 3 fail
+    -export const MAX_MEDIA_BYTES = 200 * 1024 * 1024;
+    +export const MAX_MEDIA_BYTES = 400 * 1024 * 1024;
+    failing: chat operations > CAPABILITIES.md is the current render of these registries
+    failing: download_media > removes the partial file when a saved download passes the 200 MiB ceiling
+    failing: upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+
+--- M29 KILLED: registry: download_media not registered
+    src/chat/methods/registry.ts: exit 1, 36 pass, 5 fail
+    -export const methods = { download_media, upload_media } satisfies Record<
+    +export const methods = { upload_media } satisfies Record<
+    failing: chat operations > CAPABILITIES.md is the current render of these registries
+    failing: chat operations > exposes the full surface (pinned counts)
+    failing: chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+    failing: chat operations > marks exactly the read-only operations
+    failing: registers Chat with shared OAuth
+
+baseline after: exit 0, 41 pass, 0 fail
+
+27 killed, 2 survived, of 29
+
+################ $ bun run capabilities && git diff --exit-code ################
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done
+Wrote CAPABILITIES.md (33 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (40 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (2 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+[git diff --exit-code: exit 0]
+
+################ mutate.py ################
+#!/usr/bin/env python3
+"""Negative control: apply one small mutation at a time to a throwaway checkout
+and run `bun test src/chat`. A mutation is "killed" when the run exits non-zero.
+Usage: mutate.py <throwaway-checkout>"""
+import re, subprocess, sys
+root = sys.argv[1]
+D = 'src/chat/methods/download_media/'
+U = 'src/chat/methods/upload_media/'
+M = [
+ ('download: inline path bounded by the 200 MiB file cap instead of 25 MiB', D+'handler.ts',
+  "bounded(body, MAX_DOWNLOAD_BYTES, 'base64 downloads')", "bounded(body, MAX_MEDIA_BYTES, 'base64 downloads')"),
+ ('download: saved path bounded by nothing (cap check removed from the stream)', D+'handler.ts',
+  "    assertWithinCap(size, { limit, subject: 'Media', action });\n", ""),
+ ('download: O_NOFOLLOW dropped from the open flags', D+'handler.ts',
+  "constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW", "constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC"),
+ ('download: partial file not removed after a failed or oversized download', D+'handler.ts',
+  "      await rm(target, { force: true });\n", ""),
+ ('download: savePath written as given, skipping permittedFilePath', D+'handler.ts',
+  "await permittedFilePath(args.savePath)", "args.savePath"),
+ ('download: response not released when the destination cannot be opened', D+'handler.ts',
+  "      body.destroy();\n", ""),
+ ('download: alt=media omitted', D+'handler.ts',
+  "{ resourceName: args.resourceName, alt: 'media' }", "{ resourceName: args.resourceName }"),
+ ('download: response not requested as a stream', D+'handler.ts',
+  "{ responseType: 'stream' }", "{}"),
+ ('download: destination opened before Chat answers', D+'handler.ts',
+  "  const { data: body } = await chat.media.download(", "  if (target !== undefined) await openSink(target);\n  const { data: body } = await chat.media.download("),
+ ('download: size reported as 0 for a saved file', D+'handler.ts',
+  "size: sink.bytesWritten, path: target", "size: 0, path: target"),
+ ('download: data returned as base64url', D+'handler.ts',
+  "data: bytes.toString('base64'),", "data: bytes.toString('base64url'),"),
+ ('download: readOnlyHint flipped to false', D+'index.ts',
+  "readOnlyHint: true,", "readOnlyHint: false,"),
+ ('download: relative savePath accepted', D+'schema.ts',
+  "      .refine(isAbsolute, 'must be an absolute path')\n", ""),
+ ('upload: base64Content bounded by the 200 MiB file cap instead of 25 MiB', U+'handler.ts',
+  "      limit: MAX_DOWNLOAD_BYTES,", "      limit: MAX_MEDIA_BYTES,"),
+ ('upload: file size check before the read removed', U+'handler.ts',
+  "    assertWithinCap(stats.size, fileCap);\n", ""),
+ ('upload: file size re-check after the read removed', U+'handler.ts',
+  "    assertWithinCap(bytes.byteLength, fileCap);\n", ""),
+ ('upload: both file size checks removed', U+'handler.ts',
+  "    assertWithinCap(stats.size, fileCap);\n", "", "    assertWithinCap(bytes.byteLength, fileCap);\n", ""),
+ ('upload: regular-file requirement removed', U+'handler.ts',
+  "    if (!stats.isFile()) throw new Error(`Attachment path ${path} is not a regular file.`);\n", ""),
+ ('upload: path opened as given, skipping permittedFilePath', U+'handler.ts',
+  "open(await permittedFilePath(path), 'r')", "open(path, 'r')"),
+ ('upload: default MIME type changed', U+'handler.ts',
+  "args.mimeType ?? 'application/octet-stream'", "args.mimeType ?? 'text/plain'"),
+ ('upload: filename dropped from the request body', U+'handler.ts',
+  "requestBody: { filename: args.filename },", "requestBody: {},"),
+ ('upload: parent not sent', U+'handler.ts',
+  "    parent: args.parent,\n", "    parent: 'spaces/x',\n"),
+ ('upload: attachmentUploadToken dropped from the result', U+'handler.ts',
+  "          attachmentUploadToken: ref.attachmentUploadToken ?? undefined,\n", ""),
+ ('upload: idempotentHint flipped to true', U+'index.ts',
+  "idempotentHint: false,", "idempotentHint: true,"),
+ ('upload: parent pattern removed', U+'schema.ts',
+  "        .regex(/^spaces\\/[^/]+$/, 'must be spaces/{space}')\n", ""),
+ ('upload: exactly-one-source rule removed', U+'schema.ts',
+  "(base64Content === undefined) !== (path === undefined)", "true"),
+ ('upload: MIME type pattern removed', U+'schema.ts',
+  "        .regex(/^[\\w.+-]+\\/[\\w.+-]+$/, 'must be a type/subtype MIME type, without parameters')\n", ""),
+ ('limits: MAX_MEDIA_BYTES doubled', 'src/chat/lib/limits.ts',
+  "200 * 1024 * 1024", "400 * 1024 * 1024"),
+ ('registry: download_media not registered', 'src/chat/methods/registry.ts',
+  "{ download_media, upload_media }", "{ upload_media }"),
+]
+def sh(*cmd):
+    return subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+def run():
+    r = sh('bun', 'test', 'src/chat')
+    out = r.stdout + r.stderr
+    p = re.search(r'^\s*(\d+) pass', out, re.M); f = re.search(r'^\s*(\d+) fail', out, re.M)
+    failing = sorted(set(re.findall(r'^\(fail\) (.+?)(?: \[[\d.]+ms\])?$', out, re.M)))
+    return r.returncode, (p.group(1) if p else '?'), (f.group(1) if f else '?'), failing, out
+print('commit:', sh('git', 'rev-parse', 'HEAD').stdout.strip())
+print('bun:', sh('bun', '--version').stdout.strip())
+code, p, f, _, _ = run()
+print(f'baseline before: exit {code}, {p} pass, {f} fail\n')
+killed = survived = 0
+for i, m in enumerate(M, 1):
+    label, path, pairs = m[0], m[1], m[2:]
+    full = f'{root}/{path}'
+    src = open(full).read()
+    new = src
+    for old, rep in zip(pairs[0::2], pairs[1::2]):
+        assert new.count(old) == 1, (label, old, new.count(old))
+        new = new.replace(old, rep)
+    open(full, 'w').write(new)
+    diff = sh('git', 'diff', '--unified=0', '--', path).stdout
+    code, p, f, failing, out = run()
+    sh('git', 'checkout', '--', path)
+    verdict = 'KILLED' if code != 0 else 'SURVIVED'
+    killed += code != 0; survived += code == 0
+    print(f'--- M{i:02d} {verdict}: {label}')
+    print(f'    {path}: exit {code}, {p} pass, {f} fail')
+    for line in diff.splitlines():
+        if line.startswith(('+', '-')) and not line.startswith(('+++', '---')):
+            print('    ' + line)
+    for name in failing:
+        print('    failing: ' + name)
+    if code != 0 and not failing:
+        tail = [l for l in out.splitlines() if 'error' in l.lower()][:3]
+        for l in tail: print('    ' + l.strip())
+    print()
+assert sh('git', 'status', '--porcelain', '--untracked-files=no').stdout == ''
+code, p, f, _, _ = run()
+print(f'baseline after: exit {code}, {p} pass, {f} fail')
+print(f'\n{killed} killed, {survived} survived, of {len(M)}')

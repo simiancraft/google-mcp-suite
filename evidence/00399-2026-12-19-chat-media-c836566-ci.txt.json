@@ -1,0 +1,40 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/instructions.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/methods/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/operation.ts",
+    "src/chat/service.ts",
+    "src/auth/files.ts",
+    "src/auth/config.ts",
+    "src/auth/oauth.ts",
+    "src/lib/limits.ts",
+    "src/lib/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/instructions.ts",
+    "src/lib/capabilities.ts",
+    "src/lib/testing/",
+    "package.json",
+    "bun.lock",
+    ".github/workflows/ci.yml",
+    "biome.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "bunfig.toml",
+    "knip.json"
+  ],
+  "capture_commit": "c836566f082456085bf00b5a891fa80f8aa9a0a6",
+  "capture_method": "ci-steps.sh (printed in the capture): the steps of the check job in .github/workflows/ci.yml on Bun 1.4.5",
+  "content_hash": "sha256:a36549a1c78ca58acab8663cb7a5b3c9967fabb7c590e21f283577f2d84835bc"
+}
