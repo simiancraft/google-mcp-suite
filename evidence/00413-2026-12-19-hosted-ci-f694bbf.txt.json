@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "test"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "Dockerfile",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "f694bbf12485177fd237964fd5e33a2c067f3c6e",
+  "capture_method": "bash 00413-2026-12-19-hosted-ci-facts.sh 50554198719 f694bbf12485177fd237964fd5e33a2c067f3c6e; reads the GitHub API, runs nothing",
+  "content_hash": "sha256:0523ba21dd6fb46b81652781a2738492fdf4f71fd44e9cf02cacfbe09f8aa175"
+}
