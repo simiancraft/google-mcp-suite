@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/operation.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/entities/Conversation.ts",
+    "src/auth/identity.ts",
+    "src/auth/oauth.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "3ed53762003db6b05061de51aafdc1ba1dfe13b0",
+  "capture_method": "00419-2026-12-19-script-wire-probe-3ed5376.ts saved as proof/wire-probe.ts in a checkout of the commit, run with bun: an MCP client over the in-memory transport, the suite createServer with the Chat service definition unmodified (so service.client builds the client from fake stored credentials in a temporary GOOGLE_MCP_DIR), the real @googleapis/chat 51.7.0 and google-auth-library 11.4.1 clients, and a loopback stand-in on 127.0.0.1:44419 for chat.googleapis.com, gmail.googleapis.com, and oauth2.googleapis.com; the process fetch is wrapped so any other host is refused and counted; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:09d3c0036c0e0824624ab82d6ec2bc3285883af43a240adbd1b6a982f5cec148"
+}

@@ -1,0 +1,40 @@
+# description and hint mutation check at 3ed53762003db6b05061de51aafdc1ba1dfe13b0
+# test command per mutant: bun test --preload ./proof/no-network.ts
+# baseline (no mutation): exit 0
+ 1. killed   schema.ts  externalUserAllowed loses its confirmation sentence  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 2. killed   schema.ts  historyOn loses its confirmation sentence  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 3. killed   schema.ts  members no longer says to leave the caller out  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 4. killed   index.ts   the tool description loses its confirmation sentence (CAPABILITIES.md not regenerated)  [2 distinct failing test(s)]
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 5. killed   index.ts   the tool description loses its confirmation sentence (CAPABILITIES.md regenerated)  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 6. killed   schema.ts  members no longer says the account's own address is left out  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 7. killed   schema.ts  externalUserAllowed no longer says it is not sent for a consumer account  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 8. killed   schema.ts  historyOn no longer says a direct message is never changed  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+ 9. killed   index.ts   the tool description no longer says direct message history is never written (CAPABILITIES.md not regenerated)  [2 distinct failing test(s)]
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+10. killed   index.ts   the tool description no longer says direct message history is never written (CAPABILITIES.md regenerated)  [1 distinct failing test(s)]
+      (fail) serves the confirmation requirements the server cannot enforce, and what it does to the inputs
+11. killed   index.ts   idempotentHint flipped to true (which would let the server replay the call)  [1 distinct failing test(s)]
+      (fail) chat operations > marks exactly the non-idempotent operations
+12. killed   index.ts   readOnlyHint flipped to true (which would let the server replay the call)  [1 distinct failing test(s)]
+      (fail) chat operations > marks exactly the read-only operations
+13. killed   index.ts   destructiveHint flipped to true  [2 distinct failing test(s)]
+      (fail) chat operations > marks exactly the destructive operations
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries
+14. killed   index.ts   openWorldHint flipped to true  [1 distinct failing test(s)]
+      (fail) chat operations > marks exactly the open-world operations
+15. killed   index.ts   source cites another tool's page  [2 distinct failing test(s)]
+      (fail) chat operations > cites the matching reference page on every operation
+      (fail) chat operations > CAPABILITIES.md is the current render of these registries
+
+# 15 killed, 0 survived, 0 invalid, of 15
+# source restored: yes

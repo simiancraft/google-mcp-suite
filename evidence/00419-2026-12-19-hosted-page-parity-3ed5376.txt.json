@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "wire",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts",
+    "src/chat/entities/Conversation.ts"
+  ],
+  "capture_commit": "3ed53762003db6b05061de51aafdc1ba1dfe13b0",
+  "capture_method": "python3 -I 00419-2026-12-19-script-page-parity.py (locker commit 15b705cb38ce6042f6f61e68458d7000ee50838c, unmodified) <00419-2026-12-19-hosted-page-create-conversation.txt, the page as fetched 2026-12-19T16:07Z> <00419-2026-12-19-served-tool-definition-3ed5376.json>; the page was fetched again at 2026-12-19T17:08Z and its article text equals the stored copy when whitespace is ignored",
+  "content_hash": "sha256:f881796357449e582304ed8023afdb0b7142f2f7c25454b2a4d456ba58bfa3de"
+}

@@ -1,0 +1,339 @@
+# mutation check at 3ed53762003db6b05061de51aafdc1ba1dfe13b0
+# test command per mutant: bun test --preload ./proof/no-network.ts
+# baseline (no mutation): exit 0
+ 1. killed   handler.ts       HTTP 404 on the direct message lookup propagates as an error  [2 distinct failing test(s)]
+      (fail) returns a direct message set up after a lookup miss when it reports the history asked for, writing nothing
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+ 2. killed   handler.ts       every direct message lookup error is taken as a miss, so setup runs  [1 distinct failing test(s)]
+      (fail) creates nothing when the direct message lookup is refused
+ 3. killed   handler.ts       group chat lookup without the expanded view  [8 distinct failing test(s)]
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+      (fail) returns an existing group chat that already has the history asked for, writing nothing
+ 4. killed   handler.ts       group chat lookup page size changed  [8 distinct failing test(s)]
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+      (fail) returns an existing group chat that already has the history asked for, writing nothing
+ 5. killed   handler.ts       only the first group chat page is read  [2 distinct failing test(s)]
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+ 6. killed   handler.ts       group chat page token never sent  [2 distinct failing test(s)]
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+ 7. killed   handler.ts       group chat head count does not include the caller  [7 distinct failing test(s)]
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+      (fail) returns an existing group chat that already has the history asked for, writing nothing
+ 8. killed   handler.ts       an exact group chat is never reused  [5 distinct failing test(s)]
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) returns an existing group chat that already has the history asked for, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing group chat with another history, writing nothing
+ 9. killed   handler.ts       an existing conversation is returned whatever history was asked for  [2 distinct failing test(s)]
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing group chat with another history, writing nothing
+10. killed   handler.ts       an existing conversation is ignored and setup always runs  [8 distinct failing test(s)]
+      (fail) returns an existing direct message that already has the history asked for, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+11. killed   handler.ts       an existing conversation with another history is patched instead of refused  [5 distinct failing test(s)]
+      (fail) returns an existing direct message that already has the history asked for, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+      (fail) returns an existing group chat that already has the history asked for, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing group chat with another history, writing nothing
+12. killed   handler.ts       a direct message set up by this call has its history written (the guard is removed)  [2 distinct failing test(s)]
+      (fail) returns a direct message set up after a lookup miss when it reports the history asked for, writing nothing
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+13. killed   handler.ts       a direct message set up by this call has its history written unless it already matches  [1 distinct failing test(s)]
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+14. killed   handler.ts       a direct message set up by this call is returned whatever history was asked for  [1 distinct failing test(s)]
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+15. killed   handler.ts       a direct message set up by this call is refused as if a lookup had found it  [1 distinct failing test(s)]
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+16. killed   handler.ts       history is never written  [4 distinct failing test(s)]
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) sets the history of a group chat it had to set up, never of a chat missing members
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+      (fail) leaves history alone when setup returns no resource name to patch
+17. killed   handler.ts       history is written even when historyOn is omitted  [7 distinct failing test(s)]
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) sets up a named space from a display name alone, omitting external access unless true
+      (fail) never looks for an existing named space, so each call sets one up
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+18. killed   handler.ts       update mask widened to a second field  [2 distinct failing test(s)]
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) sets the history of a group chat it had to set up, never of a chat missing members
+19. killed   handler.ts       update mask is the wildcard  [2 distinct failing test(s)]
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) sets the history of a group chat it had to set up, never of a chat missing members
+20. killed   handler.ts       patch body carries a second field  [1 distinct failing test(s)]
+      (fail) sets the history of a new named space with a history-only patch, after setup
+21. killed   handler.ts       a history failure after setup is swallowed and the call succeeds  [1 distinct failing test(s)]
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+22. killed   handler.ts       a history failure after setup is retried once  [1 distinct failing test(s)]
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+23. killed   handler.ts       a history failure drops the original error as cause  [1 distinct failing test(s)]
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+24. killed   handler.ts       a history failure no longer names the created conversation  [1 distinct failing test(s)]
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+25. killed   handler.ts       a setup reply with no name is patched anyway  [1 distinct failing test(s)]
+      (fail) leaves history alone when setup returns no resource name to patch
+26. killed   handler.ts       setup carries a requestId  [12 distinct failing test(s)]
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) sets up a named space from a display name alone, omitting external access unless true
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) sets up a direct message without looking first, since setup returns an existing one
+27. killed   handler.ts       setup is repeated when it fails  [1 distinct failing test(s)]
+      (fail) surfaces a setup failure without touching history
+28. killed   handler.ts       the raw Space is returned instead of the Conversation projection  [4 distinct failing test(s)]
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) sets up a named space from a display name alone, omitting external access unless true
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+29. killed   handler.ts       the account is read before the options are checked  [1 distinct failing test(s)]
+      (fail) refuses invalid input before any request, the account read included
+30. killed   handler.ts       the account is read twice per call  [1 distinct failing test(s)]
+      (fail) refuses members that leave nobody or too many once the account is known, before any Chat request
+31. killed   handler.ts       the account is never read: a fixed address stands in for it  [27 distinct failing test(s)]
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) sets up a named space from a display name alone, omitting external access unless true
+      (fail) never looks for an existing named space, so each call sets one up
+      (fail) sets the history of a new named space with a history-only patch, after setup
+32. killed   conversation.ts  member limit raised to 21  [2 distinct failing test(s)]
+      (fail) conversationCreation > refuses more than 20 unique members besides the account, for every kind of conversation
+      (fail) refuses members that leave nobody or too many once the account is known, before any Chat request
+33. killed   conversation.ts  member limit lowered to 19  [3 distinct failing test(s)]
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+      (fail) conversationCreation > refuses more than 20 unique members besides the account, for every kind of conversation
+      (fail) refuses members that leave nobody or too many once the account is known, before any Chat request
+34. killed   conversation.ts  display name limit raised to 129  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses an empty display name, with or without members, and one past its limit
+      (fail) refuses invalid input before any request, the account read included
+35. killed   conversation.ts  display name limit lowered to 127  [3 distinct failing test(s)]
+      (fail) conversationOptions > accepts a display name of 1 or 128 characters and a description of 4096, counted by code point
+      (fail) conversationOptions > refuses an empty display name, with or without members, and one past its limit
+      (fail) refuses invalid input before any request, the account read included
+36. killed   conversation.ts  description limit raised to 4097  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description past its limit
+      (fail) refuses invalid input before any request, the account read included
+37. killed   conversation.ts  description limit lowered to 4095  [3 distinct failing test(s)]
+      (fail) conversationOptions > accepts a display name of 1 or 128 characters and a description of 4096, counted by code point
+      (fail) conversationOptions > refuses a description past its limit
+      (fail) refuses invalid input before any request, the account read included
+38. killed   conversation.ts  description limit never checked  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description past its limit
+      (fail) refuses invalid input before any request, the account read included
+39. killed   conversation.ts  display name counted in UTF-16 units instead of code points  [1 distinct failing test(s)]
+      (fail) conversationOptions > accepts a display name of 1 or 128 characters and a description of 4096, counted by code point
+40. killed   conversation.ts  description counted in UTF-16 units instead of code points  [1 distinct failing test(s)]
+      (fail) conversationOptions > accepts a display name of 1 or 128 characters and a description of 4096, counted by code point
+41. killed   conversation.ts  member emails not lowercased  [12 distinct failing test(s)]
+      (fail) conversationOptions > carries the description, external access, members, and history of a named space
+      (fail) conversationOptions > describes a direct message or group chat from members alone
+      (fail) conversationOptions > counts one person named twice as one member
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+42. killed   conversation.ts  member emails not validated  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a member that is not one email address
+      (fail) refuses invalid input before any request, the account read included
+43. killed   conversation.ts  members not deduplicated  [4 distinct failing test(s)]
+      (fail) conversationOptions > counts one person named twice as one member
+      (fail) conversationCreation > refuses more than 20 unique members besides the account, for every kind of conversation
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) returns the existing group chat that holds exactly the members
+44. killed   conversation.ts  members named by bare email, without users/  [24 distinct failing test(s)]
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+      (fail) conversationCreation > looks up the direct message first when a history state is asked for, and never calls it new
+45. killed   conversation.ts  members sent as BOT  [15 distinct failing test(s)]
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+46. killed   conversation.ts  an empty displayName is accepted as a named space  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses an empty display name, with or without members, and one past its limit
+      (fail) refuses invalid input before any request, the account read included
+47. killed   conversation.ts  an empty displayName counts as absent (truthiness, not presence)  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses an empty display name, with or without members, and one past its limit
+      (fail) refuses invalid input before any request, the account read included
+48. killed   conversation.ts  description and externalUserAllowed judged by truthiness without a display name  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description or external access of any value without a display name
+      (fail) refuses invalid input before any request, the account read included
+49. killed   conversation.ts  an empty description allowed without a display name  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description or external access of any value without a display name
+      (fail) refuses invalid input before any request, the account read included
+50. killed   conversation.ts  externalUserAllowed false allowed without a display name  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description or external access of any value without a display name
+      (fail) refuses invalid input before any request, the account read included
+51. killed   conversation.ts  any description allowed without a display name  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description or external access of any value without a display name
+      (fail) refuses invalid input before any request, the account read included
+52. killed   conversation.ts  any externalUserAllowed allowed without a display name  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a description or external access of any value without a display name
+      (fail) refuses invalid input before any request, the account read included
+53. killed   conversation.ts  no display name and no members is not refused by the options check  [2 distinct failing test(s)]
+      (fail) conversationOptions > refuses a call with neither a display name nor members
+      (fail) refuses invalid input before any request, the account read included
+54. killed   conversation.ts  the account's own address is not taken out of the members  [7 distinct failing test(s)]
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) conversationCreation > refuses members that name only the account, without a display name
+      (fail) conversationCreation > refuses more than 20 unique members besides the account, for every kind of conversation
+      (fail) refuses members that leave nobody or too many once the account is known, before any Chat request
+55. killed   conversation.ts  the member limit counts the account's own address  [1 distinct failing test(s)]
+      (fail) conversationCreation > refuses more than 20 unique members besides the account, for every kind of conversation
+56. killed   conversation.ts  members that name only the account are not refused  [2 distinct failing test(s)]
+      (fail) conversationCreation > refuses members that name only the account, without a display name
+      (fail) refuses members that leave nobody or too many once the account is known, before any Chat request
+57. killed   conversation.ts  externalUserAllowed false is sent  [8 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > omits external access unless it is true, and an empty description or member list
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+58. killed   conversation.ts  externalUserAllowed is always sent as true  [8 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > omits external access unless it is true, and an empty description or member list
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+59. killed   conversation.ts  externalUserAllowed true is sent for a consumer account (the guard is removed)  [2 distinct failing test(s)]
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) sends external access for a Workspace account and omits it for a consumer account
+60. killed   conversation.ts  externalUserAllowed true is sent only for a consumer account (the guard is inverted)  [4 distinct failing test(s)]
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) sets up a named space with its description, external access, and unique members
+      (fail) sends external access for a Workspace account and omits it for a consumer account
+61. killed   conversation.ts  description dropped from the named space  [2 distinct failing test(s)]
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) sets up a named space with its description, external access, and unique members
+62. killed   conversation.ts  an empty description is sent  [8 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > omits external access unless it is true, and an empty description or member list
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+63. killed   conversation.ts  an empty memberships list is sent  [5 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > omits external access unless it is true, and an empty description or member list
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) sets up a named space from a display name alone, omitting external access unless true
+64. killed   conversation.ts  named space sent as GROUP_CHAT  [10 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > omits external access unless it is true, and an empty description or member list
+      (fail) conversationCreation > omits external access for a consumer account, even when true is asked for
+65. killed   conversation.ts  a direct message is always looked up first  [3 distinct failing test(s)]
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+      (fail) sets up a direct message without looking first, since setup returns an existing one
+      (fail) leaves the account out of the members, so the account and one other person are a direct message
+66. killed   conversation.ts  a direct message is never looked up, even with history  [8 distinct failing test(s)]
+      (fail) conversationCreation > looks up the direct message first when a history state is asked for, and never calls it new
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) returns an existing direct message that already has the history asked for, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+67. killed   conversation.ts  direct message set up as an app DM (singleUserBotDm true)  [6 distinct failing test(s)]
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) sets up a direct message without looking first, since setup returns an existing one
+      (fail) returns a direct message set up after a lookup miss when it reports the history asked for, writing nothing
+68. killed   conversation.ts  two members make a direct message  [10 distinct failing test(s)]
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+69. killed   conversation.ts  a group chat is never looked up  [10 distinct failing test(s)]
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) returns the existing group chat that holds exactly the members
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+70. killed   conversation.ts  group chat sent as SPACE  [4 distinct failing test(s)]
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+      (fail) sets the history of a group chat it had to set up, never of a chat missing members
+      (fail) leaves the account out of a group chat lookup, head count, and setup
+71. killed   conversation.ts  a direct message counts as provably new, so its history is written  [5 distinct failing test(s)]
+      (fail) conversationCreation > sets up a direct message with one member, relying on setup to return an existing one
+      (fail) conversationCreation > looks up the direct message first when a history state is asked for, and never calls it new
+      (fail) conversationCreation > takes the account out of the members before choosing the kind of conversation
+      (fail) returns a direct message set up after a lookup miss when it reports the history asked for, writing nothing
+72. killed   conversation.ts  a group chat this call set up does not count as new, so its history is not written  [2 distinct failing test(s)]
+      (fail) conversationCreation > sets up a group chat with 2 to 20 members and always looks for an existing one
+      (fail) sets the history of a group chat it had to set up, never of a chat missing members
+73. killed   conversation.ts  a named space this call set up does not count as new, so its history is not written  [5 distinct failing test(s)]
+      (fail) conversationCreation > sets up a named space from a display name alone
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) sets the history of a new named space with a history-only patch, after setup
+      (fail) surfaces a history failure after setup, naming the conversation, without a second attempt
+74. killed   conversation.ts  history states swapped  [15 distinct failing test(s)]
+      (fail) conversationOptions > carries the description, external access, members, and history of a named space
+      (fail) conversationOptions > maps historyOn to the two history states and its absence to none
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > looks up the direct message first when a history state is asked for, and never calls it new
+75. killed   conversation.ts  historyOn false treated as omitted  [10 distinct failing test(s)]
+      (fail) conversationOptions > carries the description, external access, members, and history of a named space
+      (fail) conversationOptions > maps historyOn to the two history states and its absence to none
+      (fail) conversationCreation > carries the description, external access, members, and history of a named space
+      (fail) conversationCreation > looks up the direct message first when a history state is asked for, and never calls it new
+76. killed   conversation.ts  a group chat with no member count is skipped instead of refused  [2 distinct failing test(s)]
+      (fail) exactGroupChat > refuses a chat that reports no head count
+      (fail) creates nothing when the group chat lookup is refused or cannot be judged
+77. killed   conversation.ts  a group chat missing people is accepted  [6 distinct failing test(s)]
+      (fail) exactGroupChat > returns the first chat whose head count is the caller plus the others
+      (fail) exactGroupChat > passes over chats that are missing people, or hold more
+      (fail) pages past chats that are missing blocked members until an exact one, then stops
+      (fail) sets up a group chat when every page holds only chats missing members, or none
+78. killed   conversation.ts  a group chat with extra people is accepted  [2 distinct failing test(s)]
+      (fail) exactGroupChat > passes over chats that are missing people, or hold more
+      (fail) leaves the account out of a group chat lookup, head count, and setup
+79. killed   conversation.ts  the caller is not counted in the head count  [10 distinct failing test(s)]
+      (fail) exactGroupChat > returns the first chat whose head count is the caller plus the others
+      (fail) exactGroupChat > passes over chats that are missing people, or hold more
+      (fail) exactGroupChat > returns an exact chat even when it carries no name
+      (fail) returns the existing group chat that holds exactly the members
+80. killed   conversation.ts  a history conflict is ignored  [6 distinct failing test(s)]
+      (fail) reusableConversation > refuses a found conversation that reports the other history state
+      (fail) reusableConversation > refuses a direct message from setup that reports the other history state
+      (fail) reusableConversation > refuses a conversation whose history state is unspecified, null, or missing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+81. killed   conversation.ts  a conversation with no history state is taken as matching  [3 distinct failing test(s)]
+      (fail) reusableConversation > refuses a conversation whose history state is unspecified, null, or missing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+82. killed   conversation.ts  a conversation with HISTORY_STATE_UNSPECIFIED is taken as matching  [2 distinct failing test(s)]
+      (fail) reusableConversation > refuses a conversation whose history state is unspecified, null, or missing
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+83. killed   conversation.ts  the conflict error for an existing conversation loses its FAILED_PRECONDITION prefix  [4 distinct failing test(s)]
+      (fail) reusableConversation > refuses a found conversation that reports the other history state
+      (fail) reusableConversation > refuses a conversation whose history state is unspecified, null, or missing
+      (fail) fails with FAILED_PRECONDITION on an existing direct message with another history, writing nothing
+      (fail) fails with FAILED_PRECONDITION on an existing group chat with another history, writing nothing
+84. killed   conversation.ts  the conflict error for a direct message that was set up loses its FAILED_PRECONDITION prefix  [2 distinct failing test(s)]
+      (fail) reusableConversation > refuses a direct message from setup that reports the other history state
+      (fail) never writes the history of a direct message set up after a lookup miss, since setup may have returned an older one
+85. killed   account.ts       the account's address is not lowercased  [3 distinct failing test(s)]
+      (fail) builds the Chat client from the bound account’s stored credentials
+      (fail) chatAccount > lowercases the address
+      (fail) chatAccount > recognizes a consumer account by its Gmail domain, in any case
+86. killed   account.ts       the consumer rule matches any domain that begins with gmail.com  [1 distinct failing test(s)]
+      (fail) chatAccount > takes every other domain as a Workspace organization
+87. killed   account.ts       the consumer rule matches any domain that ends with gmail.com  [1 distinct failing test(s)]
+      (fail) chatAccount > takes every other domain as a Workspace organization
+88. killed   account.ts       googlemail.com is not a consumer domain  [1 distinct failing test(s)]
+      (fail) chatAccount > recognizes a consumer account by its Gmail domain, in any case
+89. killed   account.ts       no account is a consumer account  [1 distinct failing test(s)]
+      (fail) chatAccount > recognizes a consumer account by its Gmail domain, in any case
+90. killed   account.ts       every account is a consumer account  [3 distinct failing test(s)]
+      (fail) builds the Chat client from the bound account’s stored credentials
+      (fail) chatAccount > lowercases the address
+      (fail) chatAccount > takes every other domain as a Workspace organization
+91. killed   service.ts       the account is a constant instead of a Gmail profile read  [1 distinct failing test(s)]
+      (fail) builds the Chat client from the bound account’s stored credentials
+92. killed   service.ts       the account is read once when the client is built, not per call  [1 distinct failing test(s)]
+      (fail) builds the Chat client from the bound account’s stored credentials
+93. killed   service.ts       the client is built without the account reader  [1 distinct failing test(s)]
+      (fail) builds the Chat client from the bound account’s stored credentials
+
+# 93 killed, 0 survived, 0 invalid, of 93
+# source restored: yes

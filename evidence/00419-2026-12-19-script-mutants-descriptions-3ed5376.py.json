@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/schema.ts",
+    "src/chat/tools/create_conversation/index.ts"
+  ],
+  "capture_commit": "3ed53762003db6b05061de51aafdc1ba1dfe13b0",
+  "capture_method": "capture script, stored as run",
+  "content_hash": "sha256:e871abb3e98d40011bf8d1a19a0ad6b8ce9cc20ecce0d3592a62f32d7be5b403"
+}

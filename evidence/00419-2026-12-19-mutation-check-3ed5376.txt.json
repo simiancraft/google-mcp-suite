@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/tools/create_conversation/",
+    "src/chat/lib/conversation.ts",
+    "src/chat/lib/account.ts",
+    "src/chat/operation.ts",
+    "src/chat/service.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/lib/conversation.test.ts",
+    "src/chat/lib/account.test.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/tools/create_conversation/handler.test.ts"
+  ],
+  "capture_commit": "3ed53762003db6b05061de51aafdc1ba1dfe13b0",
+  "capture_method": "python3 -I 00419-2026-12-19-script-mutants-3ed5376.py <throwaway built checkout of the commit>, with 00419-2026-12-19-script-no-network-3ed5376.ts saved beside it as proof/no-network.ts: 93 single edits, the whole bun test suite after each, CLAUDECODE and AGENT unset; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:906e65fd21247e544ee05f0c447828e24255ad5d7f35c3161f0df70158c21841"
+}

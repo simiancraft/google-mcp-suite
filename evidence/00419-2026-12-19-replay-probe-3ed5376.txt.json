@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "api"
+  ],
+  "covered_paths": [
+    "src/lib/server.ts",
+    "src/chat/tools/create_conversation/handler.ts",
+    "src/chat/service.ts",
+    "src/auth/oauth.ts"
+  ],
+  "capture_commit": "3ed53762003db6b05061de51aafdc1ba1dfe13b0",
+  "capture_method": "00419-2026-12-19-script-replay-probe-3ed5376.ts saved as proof/replay-probe.ts in a checkout of the commit, run with bun: an MCP client, the suite createServer, and scripted clients that raise the invalid_grant shape; no network; bun 1.4.4 (CI pins 1.4.5); no Google host contacted, no real credential loaded",
+  "content_hash": "sha256:eeb5f5e3efc94598c89810aabce191621abfdfa2a616cd5ce70f0d77ee35a51f"
+}
