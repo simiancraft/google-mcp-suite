@@ -41,7 +41,7 @@ export function isTextLike(mimeType: string): boolean {
   );
 }
 
-/** The Drive media deferral every cap refusal in this wing cites. */
+/** The Drive media deferral the read tools' cap refusals cite. */
 export const MEDIA_DEFERRAL = 'https://github.com/simiancraft/google-mcp-suite/issues/38';
 
 /**

@@ -2,7 +2,7 @@ import { Readable } from 'node:stream';
 import type { drive_v3 } from '@googleapis/drive';
 import type { z } from 'zod';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
-import { isGoogleNative, MEDIA_DEFERRAL } from '../../lib/content.js';
+import { isGoogleNative } from '../../lib/content.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -21,7 +21,7 @@ export async function handler(
     limit: MAX_DOWNLOAD_BYTES,
     subject: 'Revision content',
     action: 'revision uploads',
-    deferral: MEDIA_DEFERRAL,
+    alternative: 'update_file_from_path',
   });
 
   const { data: file } = await drive.files.get({

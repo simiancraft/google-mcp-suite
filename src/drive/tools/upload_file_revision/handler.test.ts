@@ -4,7 +4,6 @@ import type { Readable } from 'node:stream';
 import { buffer } from 'node:stream/consumers';
 import type { drive_v3 } from '@googleapis/drive';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
-import { MEDIA_DEFERRAL } from '../../lib/content.js';
 import { upload_file_revision } from './index.js';
 
 const { handler, schema } = upload_file_revision;
@@ -133,7 +132,10 @@ describe('upload_file_revision', () => {
       { textContent: `${'é'.repeat(MAX_DOWNLOAD_BYTES / 2)}a` },
       { base64Content: Buffer.alloc(MAX_DOWNLOAD_BYTES + 1).toString('base64') },
     ]) {
-      await expect(handler(drive, { ...base, ...content })).rejects.toThrow(MEDIA_DEFERRAL);
+      await expect(handler(drive, { ...base, ...content })).rejects.toThrow(
+        'this server caps revision uploads at 26214400 bytes (25 MiB). ' +
+          'For larger transfers, use update_file_from_path.',
+      );
     }
     expect(get).not.toHaveBeenCalled();
   });
