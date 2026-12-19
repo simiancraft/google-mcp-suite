@@ -9,8 +9,7 @@ import { headerSafe } from '../lib/headers.js';
  * while each entry here names a file this server reads. The compose
  * operations (`create_draft`, `update_draft`, `send_message`) accept this
  * shape, and the server assembles the MIME message and uploads it as
- * `message/rfc822` media (issue #101 is the provenance). Transcribing the
- * page's inline entries and its `includeSignature` flag is issue #138.
+ * `message/rfc822` media (issue #101).
  * @see https://developers.google.com/workspace/gmail/api/guides/uploads
  */
 export const AttachmentFile = z.strictObject({

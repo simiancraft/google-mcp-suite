@@ -1,3 +1,61 @@
+## [1.101.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.100.0...v1.101.0) (2026-12-19)
+
+### Features
+
+* **slides:** add update_presentation batch tool ([90398d1](https://github.com/simiancraft/google-mcp-suite/commit/90398d1ed4841745c6cbc544e46c09c91cc5f30b))
+
+### Documentation
+
+* **slides:** explain the batchUpdate overlap in COVERAGE.md ([a0b4f41](https://github.com/simiancraft/google-mcp-suite/commit/a0b4f41664a2edbfb0cfe0e758ea9298231a2f55))
+
+## [1.100.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.99.0...v1.100.0) (2026-12-19)
+
+### Features
+
+* **chat:** add add_reaction ([166c6aa](https://github.com/simiancraft/google-mcp-suite/commit/166c6aa042bb1ff698ac6d08fd326b213df71e24))
+* **chat:** add send_message ([441b796](https://github.com/simiancraft/google-mcp-suite/commit/441b796a6d1050a3771439ae813a823d2f14c527))
+
+### Bug Fixes
+
+* **chat:** bound the send_message everyone-mention guard ([b7f14cb](https://github.com/simiancraft/google-mcp-suite/commit/b7f14cb79053fc5716bf834e02e90540941cbf37))
+* **chat:** bound the send_message mention guard on unclosed tags ([27abe72](https://github.com/simiancraft/google-mcp-suite/commit/27abe72549a0dd584f84aacf31cb8efbf27dd23f))
+
+## [1.99.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.98.0...v1.99.0) (2026-12-19)
+
+### Features
+
+* **gmail:** support inline attachments and web signatures in create_draft ([16a8457](https://github.com/simiancraft/google-mcp-suite/commit/16a84577824476b7c2da1ff7f33ce6f042266735))
+
+### Bug Fixes
+
+* **gmail:** reuse the shared attachment schema for create_draft ([9dc0320](https://github.com/simiancraft/google-mcp-suite/commit/9dc03208bf00fe4cd26c7c67a999dc1e91fb5d8e))
+
+## [1.98.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.97.0...v1.98.0) (2026-12-19)
+
+### Features
+
+* **drive:** add share_file for email and public link grants ([70e7c00](https://github.com/simiancraft/google-mcp-suite/commit/70e7c00731c7d08e42832664a7dc6b39379497df))
+
+### Bug Fixes
+
+* **drive:** preserve the existing role on share_file expiration updates ([32a1083](https://github.com/simiancraft/google-mcp-suite/commit/32a1083b5675c14f8cce7640a488e1df927f941d))
+
+### Documentation
+
+* **drive:** explain why share_file cannot target Chat spaces ([f00910a](https://github.com/simiancraft/google-mcp-suite/commit/f00910a1639a2c5d48fc2bc09a42e5c6976e4c2e))
+
+## [1.97.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.1...v1.97.0) (2026-12-19)
+
+### Features
+
+* **drive:** add permission reads and sharing writes ([b39be01](https://github.com/simiancraft/google-mcp-suite/commit/b39be01a7bc686a06fbcc3bb4029aec3c3676ed7))
+
+## [1.96.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.0...v1.96.1) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** align label creation and remove catalog pagination ([cd54b88](https://github.com/simiancraft/google-mcp-suite/commit/cd54b8823aaeb5c286124c3ad4c2283b0f432715))
+
 ## [1.96.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.95.0...v1.96.0) (2026-12-19)
 
 ### Features

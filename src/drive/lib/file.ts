@@ -1,7 +1,7 @@
 import type { drive_v3 } from '@googleapis/drive';
 import { narrow } from '../../lib/utils/narrow.js';
 import type { File } from '../entities/File.js';
-import { Permission } from '../entities/Permission.js';
+import { Permission, type RestPermission } from '../entities/Permission.js';
 
 const baseFields =
   'id,name,parents,mimeType,size,description,fileExtension,webViewLink,' +
@@ -101,5 +101,26 @@ export function projectPermission(data: drive_v3.Schema$Permission): Permission 
     expirationTime: data.expirationTime ?? undefined,
     pendingOwner: data.pendingOwner === true ? true : undefined,
     view: narrow(data.view, Permission.shape.view.unwrap().options),
+  };
+}
+
+export const PERMISSION_FIELDS =
+  'id,role,displayName,type,emailAddress,view,domain,allowFileDiscovery,pendingOwner,' +
+  'expirationTime,deleted,inheritedPermissionsDisabled,permissionDetails(permissionType,inherited,inheritedFrom,role)';
+
+export function projectRestPermission(data: drive_v3.Schema$Permission): RestPermission {
+  return {
+    ...projectPermission(data),
+    domain: data.domain ?? undefined,
+    allowFileDiscovery: data.allowFileDiscovery ?? undefined,
+    pendingOwner: data.pendingOwner ?? undefined,
+    deleted: data.deleted ?? undefined,
+    inheritedPermissionsDisabled: data.inheritedPermissionsDisabled ?? undefined,
+    permissionDetails: data.permissionDetails?.map((detail) => ({
+      permissionType: detail.permissionType ?? undefined,
+      inherited: detail.inherited ?? undefined,
+      inheritedFrom: detail.inheritedFrom ?? undefined,
+      role: narrow(detail.role, Permission.shape.role.unwrap().options),
+    })),
   };
 }
