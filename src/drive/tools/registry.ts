@@ -11,6 +11,7 @@ import { list_recent_files } from './list_recent_files/index.js';
 import { read_file_content } from './read_file_content/index.js';
 import { resolve_comment_thread } from './resolve_comment_thread/index.js';
 import { search_files } from './search_files/index.js';
+import { share_file } from './share_file/index.js';
 import { upload_file_revision } from './upload_file_revision/index.js';
 
 /**
@@ -27,6 +28,7 @@ export const tools = {
   download_file_content,
   create_file,
   copy_file,
+  share_file,
   upload_file_revision,
   list_file_revisions,
   add_comment_reply,

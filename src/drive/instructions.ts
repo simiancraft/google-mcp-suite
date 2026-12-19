@@ -28,6 +28,8 @@ export const instructions =
   'drives have their own methods (list_shared_drives through ' +
   'delete_shared_drive), distinct from file operations. get_file_permissions returns ' +
   'all pages with grant IDs. Use list_permissions for pagination and inheritance details. ' +
+  'share_file notifies new email recipients and preserves stronger roles. ' +
+  'Setting permissionId to anyoneWithLink grants public link access. Chat spaces are unsupported. ' +
   'create_permission emails users and groups by default. Anyone access can expose ' +
   'the file publicly. create_permission and update_permission can transfer ownership ' +
   'and demote the current owner. Serialize permission changes on the same file.';

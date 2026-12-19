@@ -2,13 +2,13 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 45 operations across 12 Drive MCP tools and 33 REST methods.
+This server exposes 46 operations across 13 Drive MCP tools and 33 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
 - Discovery: `https://www.googleapis.com/discovery/v1/apis/drive/v3/rest`
 
-## Tools: the MCP toolset (`tools/`, 12 of 18)
+## Tools: the MCP toolset (`tools/`, 13 of 18)
 
 | Tool | REST under it |
 |------|---------------|
@@ -20,20 +20,27 @@ This server exposes 45 operations across 12 Drive MCP tools and 33 REST methods.
 | `download_file_content` | `files.export` / `files.get alt=media` (latest), `revisions.get alt=media` (selected blob), base64 |
 | `create_file` | `files.create` (multipart media) |
 | `copy_file` | `files.copy` |
+| `share_file` | `permissions.list`, `permissions.create`, `permissions.update`, and `files.get` for the link |
 | `upload_file_revision` | `files.get` (blob check), `files.update` (media), and `revisions.get` (returned head ID) |
 | `list_file_revisions` | `files.get` (download capability, head ID, and any ETag) and `revisions.list` (all pages) |
 | `add_comment_reply` | `replies.create` with `replyContent` as `content`, returning a Post |
 | `resolve_comment_thread` | `replies.create` with only a `resolve` or `reopen` action, returning an empty object |
 
-The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
-`add_comment_reply`, and `resolve_comment_thread` as open-world. Revision uploads
-are also destructive and non-idempotent.
+The MCP pages mark `create_file`, `copy_file`, `share_file`,
+`upload_file_revision`, `add_comment_reply`, and `resolve_comment_thread` as
+open-world. Revision uploads are also destructive and non-idempotent.
 
 ### Divergences from the hosted toolset, by necessity
 
 The hosted toolset runs on Google's internal backends; this server reproduces
 its contracts through REST v3, which cannot do everything those backends do:
 
+- **`share_file` refuses Chat spaces.** The [GA tool](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/share_file)
+  accepts `chatSpaceId`, but Drive REST v3 [Permission](https://developers.google.com/workspace/drive/api/reference/rest/v3/permissions)
+  has no Chat space grantee. New email grants request notification and use
+  `group` for `@googlegroups.com` and `user` otherwise. Custom-domain groups
+  cannot be distinguished from users by address alone. New public link grants
+  use `anyone` with discovery disabled.
 - **[`request_access`](https://developers.google.com/workspace/drive/api/reference/mcp/tools_list/request_access) is omitted.**
   The caller requests a role on a file and can include a message for the owner.
   Drive v3 [`accessproposals`](https://developers.google.com/workspace/drive/api/reference/rest/v3/accessproposals)
@@ -143,6 +150,11 @@ expiration times. The tool walks every page and reports `pendingOwner` only
 when true. The REST method returns one page at a time, preserves explicit
 false values, and includes inheritance details. Use `get_permission` to
 inspect a single grant by ID.
+
+`share_file` grants access by email or returns a public link for
+`permissionId: "anyoneWithLink"`. It preserves stronger roles and can update
+expiration for email grants. Use `update_permission` to lower a role and
+`delete_permission` to revoke access.
 
 Following the Calendar ACL precedent, `create_permission` and
 `update_permission` are destructive and open-world. Either operation can
