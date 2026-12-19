@@ -27,6 +27,8 @@ it('serves the Photos session methods with shared auth recovery', async () => {
       create_picker_session:
         'https://developers.google.com/photos/picker/reference/rest/v1/sessions/create',
       get_session: 'https://developers.google.com/photos/picker/reference/rest/v1/sessions/get',
+      list_picked_media_items:
+        'https://developers.google.com/photos/picker/reference/rest/v1/mediaItems/list',
     });
   } finally {
     restore();

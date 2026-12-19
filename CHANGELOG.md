@@ -1,3 +1,9 @@
+## [1.96.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.95.0...v1.96.0) (2026-12-19)
+
+### Features
+
+* **photos:** list picked media items with metadata ([287c3fa](https://github.com/simiancraft/google-mcp-suite/commit/287c3fadc08d6a58a70bcfbc7dea9b50c7491085))
+
 ## [1.95.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.94.0...v1.95.0) (2026-12-19)
 
 ### Features
