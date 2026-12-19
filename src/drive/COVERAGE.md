@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-This server exposes 40 operations across 12 Drive MCP tools and 28 REST methods.
+This server exposes 45 operations across 12 Drive MCP tools and 33 REST methods.
 
 - MCP toolset reference: `https://developers.google.com/workspace/drive/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/drive/api/reference/rest`
@@ -26,7 +26,8 @@ This server exposes 40 operations across 12 Drive MCP tools and 28 REST methods.
 | `resolve_comment_thread` | `replies.create` with only a `resolve` or `reopen` action, returning an empty object |
 
 The MCP pages mark `create_file`, `copy_file`, `upload_file_revision`,
-`add_comment_reply`, and `resolve_comment_thread` as open-world. Revision uploads are also destructive and non-idempotent.
+`add_comment_reply`, and `resolve_comment_thread` as open-world. Revision uploads
+are also destructive and non-idempotent.
 
 ### Divergences from the hosted toolset, by necessity
 
@@ -116,11 +117,12 @@ its contracts through REST v3, which cannot do everything those backends do:
   superseded on the page itself by `contentMimeType` and
   `textContent`/`base64Content`) are not transcribed.
 
-## Methods: REST reference (`methods/`, 28)
+## Methods: REST reference (`methods/`, 33)
 
 | Resource | Implemented |
 |----------|-------------|
 | files | `copy_file_with_comments`, `update_file`, `trash_file` ⚠️, `untrash_file`, `delete_file` ⚠️, `empty_trash` ⚠️ |
+| permissions | `list_permissions`, `get_permission`, `create_permission` ⚠️, `update_permission` ⚠️, `delete_permission` ⚠️ |
 | comments | `list_comments`, `get_comment`, `create_comment`, `update_comment`, `delete_comment` ⚠️ |
 | replies | `list_replies`, `get_reply`, `create_reply`, `update_reply`, `delete_reply` ⚠️ |
 | revisions | `list_revisions`, `get_revision`, `update_revision`, `delete_revision` ⚠️ |
@@ -134,7 +136,26 @@ count, Gmail's `trash_message` precedent), while `delete_file`,
 `hide_shared_drive`/`unhide_shared_drive` toggle a view flag and are
 classified as updates (Calendar's `hidden` precedent).
 
-Naming notes:
+### Sharing permissions
+
+Both `get_file_permissions` and `list_permissions` return grant IDs and
+expiration times. The tool walks every page and reports `pendingOwner` only
+when true. The REST method returns one page at a time, preserves explicit
+false values, and includes inheritance details. Use `get_permission` to
+inspect a single grant by ID.
+
+Following the Calendar ACL precedent, `create_permission` and
+`update_permission` are destructive and open-world. Either operation can
+expose data to others or transfer ownership. Neither is retried automatically
+after credential refresh because a notification or ownership change can have
+external effects. Revocation with `delete_permission` is an idempotent removal.
+
+For live verification, grant a controlled test user reader access to a fresh
+test file with `sendNotificationEmail: false`, list and get the grant, update
+it to commenter, revoke it, confirm its absence, and remove the test file.
+Keep public access, email delivery, and ownership transfer out of this pass.
+
+### Naming notes
 
 - `copy_file_with_comments` calls `files.copy` with `copyComments: true` to
   carry over open comments. Google's `copy_file` tool omits this option.
@@ -185,10 +206,6 @@ as follows.
   beyond `upload_file_revision`, `files.download` + `operations.get` (long-running
   downloads for video and large blobs), resumable uploads, direct
   `files.export`.
-- **#39 sharing writes**: `permissions.create/update/delete/get/list`; the
-  toolset's `get_file_permissions` ships the read path. Sharing writes reach
-  external parties (notification emails, anyone-with-link) and carry
-  ownership transfer, so the cluster gets its own treatment.
 - **#40 changes feed and watch channels**: `changes.*`, `files.watch`,
   `channels.stop`; a stdio server has no natural place to receive push
   notifications.

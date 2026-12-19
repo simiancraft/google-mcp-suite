@@ -46,3 +46,46 @@ export const Permission = z.object({
 });
 
 export type Permission = z.infer<typeof Permission>;
+
+/** REST exposes inheritance and discovery details but has no Chat space ID. */
+export const RestPermission = Permission.omit({ chatSpaceId: true }).extend({
+  domain: z.string().optional().describe('The domain receiving access.'),
+  allowFileDiscovery: z
+    .boolean()
+    .optional()
+    .describe('Whether domain or anyone access makes the file searchable.'),
+  pendingOwner: z
+    .boolean()
+    .optional()
+    .describe('Whether this user is awaiting ownership outside a shared drive.'),
+  expirationTime: z
+    .string()
+    .optional()
+    .describe(
+      'When user or group access expires, in RFC 3339 format. Must be in the future and within one year.',
+    ),
+  deleted: z.boolean().optional().describe('Whether the user or group account was deleted.'),
+  inheritedPermissionsDisabled: z
+    .boolean()
+    .optional()
+    .describe('Whether access is limited to organizers, owners, and direct grantees.'),
+  permissionDetails: z
+    .array(
+      z.object({
+        permissionType: z
+          .string()
+          .optional()
+          .describe('The source of access, such as file or member.'),
+        inherited: z.boolean().optional().describe('Whether this grant is inherited.'),
+        inheritedFrom: z
+          .string()
+          .optional()
+          .describe('The shared drive item ID from which access was inherited.'),
+        role: Permission.shape.role,
+      }),
+    )
+    .optional()
+    .describe('Direct and inherited grants on this item.'),
+});
+
+export type RestPermission = z.infer<typeof RestPermission>;
