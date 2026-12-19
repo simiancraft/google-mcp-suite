@@ -16,8 +16,8 @@ describe('slides operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/slides/api/reference/rest/v1/',
-    counts: { tools: 2, methods: 0 },
-    readOnly: ['read_presentation', 'read_slide_page'],
+    counts: { tools: 3, methods: 0 },
+    readOnly: ['read_presentation', 'read_slide_page', 'read_slide_page_thumbnail'],
     destructive: [],
     openWorld: [],
     nonIdempotent: [],
