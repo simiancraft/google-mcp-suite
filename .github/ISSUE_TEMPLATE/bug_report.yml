@@ -8,10 +8,15 @@ body:
       label: Area
       description: Which part is affected?
       options:
-        - gmail (server)
-        - auth (OAuth)
-        - harness (server factory)
-        - tooling / repo-wide
+        - Gmail
+        - Calendar
+        - Sheets
+        - Docs
+        - Drive
+        - auth
+        - lib/server
+        - doctor/suite
+        - repo-wide
         - not sure
     validations:
       required: true
@@ -27,7 +32,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Bun version, OS, MCP client (Claude Desktop, Cursor, etc.).
+      description: Package version, Node.js version (or Bun version when running from source), OS, and MCP client (Claude Desktop, Cursor, etc.).
     validations:
       required: false
   - type: textarea

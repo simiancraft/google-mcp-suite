@@ -47,6 +47,8 @@ The `Dockerfile` needs BuildKit (`docker compose build`, or `docker build` with 
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): imperative subject`. Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `ci`, `perf`, `build`, `style`. Scope is the area (e.g. `feat(drive):`, `fix(auth):`). This keeps history clean and drives semantic-release: the merged commit types determine the published version.
 
+Automatically generated merge commit subjects (such as `Merge pull request #123 from owner/branch`) are exempt from this format.
+
 Commits are authored by humans. **Do not** attribute AI co-authorship.
 
 ## Pull requests

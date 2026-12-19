@@ -36,6 +36,17 @@ describe('get_calendar', () => {
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
+  it('returns working hours on a Workspace primary calendar', async () => {
+    const captured: Captured = {};
+    const workingHours = {
+      workingHoursEnabled: true,
+      availableTimes: [{ dayOfWeek: 'monday' as const, periodStart: 540, periodEnd: 1020 }],
+    };
+    const result = await handler(fakeCalendar(captured, { id: 'C1', workingHours }), {});
+    expect(captured.params).toEqual({ calendarId: 'primary' });
+    expect(schema.output.parse(result).workingHours).toEqual(workingHours);
+  });
+
   it('gets an explicit calendar', async () => {
     const captured: Captured = {};
     const result = await handler(

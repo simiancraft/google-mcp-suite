@@ -7,7 +7,8 @@ import { schema } from './schema.js';
  * visibility, access role), see get_calendar_entry.
  */
 export const get_calendar = calendarOperation({
-  description: 'Get a calendar (its title, description, location, and time zone) by id.',
+  description:
+    'Get a calendar (its title, description, location, time zone, and event labels) by id. Working hours are available only on primary Google Workspace calendars.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

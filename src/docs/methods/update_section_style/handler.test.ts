@@ -86,6 +86,88 @@ describe('update_section_style', () => {
     });
   });
 
+  const target = { documentId: 'D5', range: { tabId: 't.1', startIndex: 12, endIndex: 13 } };
+  for (const [field, value] of [
+    ['pageNumberStart', 17],
+    ['flipPageOrientation', true],
+    ['useFirstPageHeaderFooter', true],
+  ] as const) {
+    it(`sets only ${field} on the supplied range`, async () => {
+      const captured: Captured = {};
+      const sectionStyle = { [field]: value };
+      const result = await handler(
+        fakeDocs(captured, {}),
+        schema.input.parse({ ...target, sectionStyle }),
+      );
+      expect(captured.params).toStrictEqual({
+        documentId: target.documentId,
+        requestBody: {
+          requests: [{ updateSectionStyle: { range: target.range, sectionStyle, fields: field } }],
+        },
+      });
+      schema.output.parse(result);
+    });
+
+    it(`rejects invalid values and resets for ${field}`, () => {
+      for (const invalid of [
+        null,
+        undefined,
+        String(value),
+        field === 'pageNumberStart' ? true : 1,
+      ]) {
+        expect(
+          schema.input.safeParse({ ...target, sectionStyle: { [field]: invalid } }).success,
+        ).toBe(false);
+      }
+      expect(
+        schema.input.safeParse({
+          ...target,
+          sectionStyle: { marginTop: 12 },
+          resetFields: [field],
+        }).success,
+      ).toBe(false);
+    });
+  }
+
+  it('rejects fractional and out-of-range page numbers', () => {
+    for (const pageNumberStart of [1.5, -2147483649, 2147483648]) {
+      expect(SectionStyle.safeParse({ pageNumberStart }).success).toBe(false);
+    }
+  });
+
+  it('preserves false, point conversions, and revision control in a combined edit', async () => {
+    const captured: Captured = {};
+    const writeControl = { requiredRevisionId: 'rev-8' };
+    const settings = {
+      pageNumberStart: 17,
+      flipPageOrientation: false,
+      useFirstPageHeaderFooter: false,
+    };
+    const result = await handler(
+      fakeDocs(captured, { writeControl: { requiredRevisionId: 'rev-9' } }),
+      schema.input.parse({ ...target, writeControl, sectionStyle: { ...settings, marginTop: 36 } }),
+    );
+    expect(captured.params).toStrictEqual({
+      documentId: target.documentId,
+      requestBody: {
+        writeControl,
+        requests: [
+          {
+            updateSectionStyle: {
+              range: target.range,
+              sectionStyle: { ...settings, marginTop: { magnitude: 36, unit: 'PT' } },
+              fields: 'pageNumberStart,flipPageOrientation,useFirstPageHeaderFooter,marginTop',
+            },
+          },
+        ],
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({
+      documentId: target.documentId,
+      revisionId: 'rev-9',
+    });
+  });
+
   it('rejects an empty style object at the schema', () => {
     const parsed = schema.input.safeParse({
       documentId: 'D3',

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { Event } from '../../entities/Event.js';
+import { Event, EventLabelVersion } from '../../entities/Event.js';
+import { AttachmentInput, AttendeeInput, eventWriteFields } from '../../entities/EventWrite.js';
 import { NotificationLevel } from '../../entities/NotificationLevel.js';
-import { Reminder } from '../../entities/Reminder.js';
 
 export const schema = {
   input: z.strictObject({
@@ -21,26 +21,46 @@ export const schema = {
     startTime: z
       .string()
       .optional()
-      .describe('The new start time of the event, formatted as per ISO 8601.'),
+      .describe(
+        'The new start time of the event, formatted as per ISO 8601. A start alone preserves duration.',
+      ),
     endTime: z
       .string()
       .optional()
       .describe('The new end time of the event, formatted as per ISO 8601.'),
+    allDay: z
+      .boolean()
+      .optional()
+      .describe(
+        'Supply both times when setting allDay. For whole days the end date is exclusive. Use timed bounds for focus time and out of office.',
+      ),
+    timeZone: z
+      .string()
+      .optional()
+      .describe(
+        'IANA time zone for the updated times. Supply it for local timestamps without an offset.',
+      ),
+    addedAttendees: z.array(AttendeeInput).optional().describe('Guests and resources to add.'),
+    addedAttachments: z.array(AttachmentInput).optional().describe('Files to add by URL.'),
+    removedAttachmentFileUrls: z
+      .array(z.string())
+      .optional()
+      .describe('Exact URLs of attachments to remove.'),
     addedAttendeeEmails: z
       .array(z.string())
       .optional()
-      .describe('Additional attendees of the event, as email addresses.'),
+      .meta({ deprecated: true })
+      .describe('Deprecated. Use addedAttendees. Only missing addresses are added.'),
     removedAttendeeEmails: z
       .array(z.string())
       .optional()
       .describe('Attendees to remove from the event, as email addresses.'),
-    overrideReminders: z
-      .array(Reminder)
+    ...eventWriteFields,
+    notificationLevel: NotificationLevel.or(z.literal('NOTIFICATION_LEVEL_UNSPECIFIED'))
       .optional()
-      .describe('Reminders defined for this event; if set, they replace all existing reminders.'),
-    notificationLevel: NotificationLevel.optional().describe(
-      'Which email notification should be sent for this event update: NONE (the default, no notifications), EXTERNAL_ONLY (attendees outside Google Calendar only), or ALL (all attendees).',
-    ),
+      .describe(
+        'Send email to NONE (also the default when unspecified), EXTERNAL_ONLY, or ALL attendees.',
+      ),
     addGoogleMeetUrl: z
       .boolean()
       .optional()
@@ -49,12 +69,14 @@ export const schema = {
       .string()
       .optional()
       .describe(
-        'An existing Google Meet URL or meeting ID to attach to the event. Wins over addGoogleMeetUrl when both are given.',
+        'An existing full Google Meet URL to attach to the event. Wins over addGoogleMeetUrl when both are given.',
       ),
     visibility: z
       .enum(['default', 'public', 'private'])
       .optional()
       .describe('Visibility of the event: default, public, or private.'),
+    eventLabelId: Event.shape.eventLabelId,
+    eventLabelVersion: EventLabelVersion,
     colorId: z
       .string()
       .optional()

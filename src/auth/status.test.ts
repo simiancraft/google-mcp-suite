@@ -57,7 +57,7 @@ describe('statusFor', () => {
   });
 
   it('is fresh well before expiry', () => {
-    token('a', { ageMs: DAY });
+    token('a', { refreshExpiresIn: 604799, ageMs: DAY });
     const s = statusFor({ label: 'a' }, Date.now());
     expect(s.state).toBe('fresh');
     expect(s.authorizedAt).toBeInstanceOf(Date);
@@ -65,12 +65,12 @@ describe('statusFor', () => {
   });
 
   it('is due-soon within 48h of expiry', () => {
-    token('b', { ageMs: 6.5 * DAY });
+    token('b', { refreshExpiresIn: 604799, ageMs: 6.5 * DAY });
     expect(statusFor({ label: 'b' }, Date.now()).state).toBe('due-soon');
   });
 
   it('is expired past 7 days', () => {
-    token('c', { ageMs: 8 * DAY });
+    token('c', { refreshExpiresIn: 604799, ageMs: 8 * DAY });
     expect(statusFor({ label: 'c' }, Date.now()).state).toBe('expired');
   });
 
@@ -79,9 +79,18 @@ describe('statusFor', () => {
     expect(statusFor({ label: 'd' }, Date.now()).state).toBe('due-soon');
   });
 
-  it('falls back to 7 days when the token JSON is unreadable', () => {
+  it('has no countdown without a fixed lifetime, even after seven days', () => {
+    token('old', { ageMs: 50 * DAY });
+    expect(statusFor({ label: 'old' }, Date.now())).toEqual({
+      account: { label: 'old' },
+      authorizedAt: expect.any(Date),
+      state: 'fresh',
+    });
+  });
+
+  it('treats unreadable token JSON as missing', () => {
     token('e', { raw: 'not json', ageMs: DAY });
-    expect(statusFor({ label: 'e' }, Date.now()).state).toBe('fresh');
+    expect(statusFor({ label: 'e' }, Date.now()).state).toBe('missing');
   });
 });
 

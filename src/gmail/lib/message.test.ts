@@ -386,7 +386,7 @@ describe('projectMessage body extraction', () => {
     const result = projectMessage({ id: 'M1' });
     expect(result.attachmentIds).toBeUndefined();
     expect(result.plaintextBody).toBeUndefined();
-    expect(result.toRecipients).toEqual([]);
+    expect(result.toRecipients).toBeUndefined();
     expect(result.sender).toBeUndefined();
   });
 });
@@ -444,22 +444,23 @@ describe('projectMessage address parsing', () => {
     expect(result.ccRecipients).toEqual([{ address: 'a@x.com' }, { address: 'b@y.com' }]);
   });
 
-  it('yields empty recipient lists for absent headers', () => {
+  it('omits recipient lists for absent headers', () => {
     const result = projectMessage(withHeaders([]));
-    expect(result.toRecipients).toEqual([]);
-    expect(result.ccRecipients).toEqual([]);
+    expect(result.toRecipients).toBeUndefined();
+    expect(result.ccRecipients).toBeUndefined();
     expect(result.sender).toBeUndefined();
   });
 });
 
 describe('projectDraft', () => {
   it('handles a missing message gracefully', () => {
-    expect(projectDraft({ id: 'D1' })).toMatchObject({
-      id: 'D1',
-      toRecipients: [],
-      ccRecipients: [],
-      bccRecipients: [],
-    });
+    expect(JSON.stringify(projectDraft({ id: 'D1' }))).toBe('{"id":"D1"}');
+  });
+
+  it('only exposes raw MIME for RAW responses', () => {
+    const draft = { id: 'D1', message: { raw: 'YWJj' } };
+    expect(projectDraft(draft).raw).toBeUndefined();
+    expect(projectDraft(draft, 'raw').raw).toBe('YWJj');
   });
 });
 

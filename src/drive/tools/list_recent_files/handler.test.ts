@@ -45,4 +45,24 @@ describe('list_recent_files', () => {
     });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('falls back to recency for unsupported strings and returns the next token', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeDrive(captured, { nextPageToken: 'P3' }),
+      schema.input.parse({
+        orderBy: 'constructor',
+        pageToken: 'P2',
+        snippetVerbosity: 'MEDIUM',
+        includeExternalityState: true,
+      }),
+    );
+    expect(captured.params).toMatchObject({
+      orderBy: 'recency desc',
+      pageSize: 10,
+      pageToken: 'P2',
+    });
+    expect(schema.output.parse(result)).toEqual({ files: [], nextPageToken: 'P3' });
+    expect(schema.input.safeParse({ includeRichMetadata: true }).success).toBe(false);
+  });
 });

@@ -1,5 +1,6 @@
 import type { docs_v1 } from '@googleapis/docs';
 import type { z } from 'zod';
+import { forGoogle } from '../../../lib/optionality.js';
 import { applyUpdate } from '../../lib/batch.js';
 import type { schema } from './schema.js';
 
@@ -7,8 +8,8 @@ export async function handler(
   docs: docs_v1.Docs,
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
-  const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
-    deletePositionedObject: { objectId: args.objectId },
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
+    deletePositionedObject: forGoogle({ tabId: args.tabId, objectId: args.objectId }),
   });
-  return { documentId, revisionId };
+  return receipt;
 }

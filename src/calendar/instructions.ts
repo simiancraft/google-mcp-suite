@@ -17,7 +17,9 @@ export const instructions =
   }) +
   untrustedContentInstructions() +
   'Event start and end take exactly one of date (all-day) or dateTime ' +
-  '(timed); timeZone is required for recurring events. Writes that touch ' +
+  '(timed). Recurring events require timeZone. Use import_event to save a ' +
+  'private copy of a default-type event. Supply its original iCalUID, start, ' +
+  'and end. Use the returned Google event ID for later edits. Writes that touch ' +
   'attendees can email guests, controlled by notificationLevel on tools and ' +
   'sendUpdates on methods. suggest_time refuses to answer, rather than ' +
   "proposing slots that may conflict, when any requested calendar's " +

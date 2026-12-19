@@ -18,9 +18,8 @@ progress` while the first holds the consent lock. Rerun `google-mcp-doctor`
 afterward to confirm.
 
 The same command recovers an expired or revoked token (`invalid_grant`). Name
-the account, as the servers' error messages do: a revoked token can still look
-fresh by age, and `google-mcp-doctor auth` with no arguments renews only what
-is due.
+the account to renew it directly. With no arguments, `google-mcp-doctor auth`
+also checks apparently fresh grants by requesting an access token from Google.
 
 ## Why it is a peer, not part of a service
 
@@ -45,7 +44,7 @@ against silent drift.
 |---|---|
 | `google-mcp-doctor` (alias `check`) | Full diagnostic: provisioning, per-account scope coverage + token expiry, live service probes, and one `Next:` action. |
 | `google-mcp-doctor status` | Refresh-token countdown table (authorized-at, expires, time-left, state). |
-| `google-mcp-doctor auth [<acct>…]` | Browser consent. No args: re-auth what is expired/due. `--all`: every roster account. `<acct>`: an email (works with no config) or a roster label. |
+| `google-mcp-doctor auth [<acct>…]` | Browser consent. No args: re-auth missing, expired, due, or rejected grants. `--all`: every roster account. `<acct>`: an email (works with no config) or a roster label. |
 | `google-mcp-doctor scopes` | The exact Cloud APIs and OAuth scopes to enable, read from `SCOPES` so they are always version-accurate. |
 | `google-mcp-doctor help` | Usage. |
 
@@ -97,13 +96,15 @@ so the host serves a newly authorized email label without a hand edit.
 
 ## How the expiry countdown works
 
-In an External + Testing OAuth app, refresh tokens expire 7 days after issuance.
-Google returns no issuance timestamp, so the token file's mtime (written at the
-end of the consent flow) is the "authorized at" signal; consumer tokens that carry
-`refresh_token_expires_in` use that instead. `status` and `check` surface the
-countdown so re-auth is a scheduled chore, not a surprise mid-task. The
-countdown itself lives in `src/auth/status.ts`, so any surface over the same
-config directory reports the same states.
+Google reports a fixed refresh-token lifetime in `refresh_token_expires_in`
+(seconds). The countdown in `src/auth/status.ts` adds it to the token file's
+modification time, which approximates when consent completed. The last 48 hours
+count as due soon. Without that field, there is no fixed expiry and age alone
+never triggers renewal. The host's setup page reads the same countdown, so both
+report the same states.
+
+`status` and `check --no-probe` use local files only. A live `check` flags an
+account if a service probe receives `invalid_grant`, even with no fixed expiry.
 
 ## Adding a service to doctor's knowledge
 

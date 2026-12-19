@@ -22,10 +22,13 @@ afterAll(() => restoreCredentials());
 
 import { schema } from './schema.js';
 
-function fakeGmail(captured: {
-  id?: string | undefined;
-  bytes?: Buffer | undefined;
-}): gmail_v1.Gmail {
+function fakeGmail(
+  captured: {
+    id?: string | undefined;
+    bytes?: Buffer | undefined;
+  },
+  updatedSubject = 'New',
+): gmail_v1.Gmail {
   return {
     users: {
       getProfile: async () => ({ data: { emailAddress: 'me@example.com' } }),
@@ -40,17 +43,29 @@ function fakeGmail(captured: {
           expect(params).toEqual({
             userId: 'me',
             id: 'D1',
-            requestBody: { message: {} },
+            requestBody: { message: { threadId: 'T1' } },
             media: { mimeType: 'message/rfc822', body: params.media?.body },
           });
           return { data: { id: 'D1' } };
         },
-        get: async () => ({
-          data: {
+        get: async (params: gmail_v1.Params$Resource$Users$Drafts$Get) => {
+          expect(params).toEqual({
+            userId: 'me',
             id: 'D1',
-            message: { payload: { headers: [{ name: 'Subject', value: 'New' }] } },
-          },
-        }),
+            format: 'full',
+            ...(captured.id ? {} : { fields: 'message(threadId,payload/headers)' }),
+          });
+          const headers = captured.id
+            ? [{ name: 'Subject', value: updatedSubject }]
+            : [
+                { name: 'Subject', value: 'Re: Original' },
+                { name: 'in-reply-to', value: '<parent@example.com>' },
+                { name: 'References', value: '<root@example.com> <parent@example.com>' },
+              ];
+          return {
+            data: { id: 'D1', message: { id: 'M1', threadId: 'T1', payload: { headers } } },
+          };
+        },
       },
     },
   } as unknown as gmail_v1.Gmail;
@@ -66,8 +81,27 @@ describe('update_draft', () => {
     });
     expect(captured.id).toBe('D1');
     expect(captured.bytes?.toString('utf8')).toContain('x@example.com');
-    expect(result).toMatchObject({ id: 'D1', subject: 'New' });
+    expect(captured.bytes?.toString('utf8')).toContain(
+      `Subject: =?utf-8?B?${Buffer.from('New').toString('base64')}?=`,
+    );
+    expect(result).toMatchObject({ id: 'D1', messageId: 'M1', subject: 'New' });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it('keeps the thread, subject, and full reply chain on a body edit', async () => {
+    const captured: { bytes?: Buffer | undefined } = {};
+    const result = await handler(fakeGmail(captured, 'Re: Original'), {
+      draftId: 'D1',
+      to: ['x@example.com'],
+      body: 'Revised',
+    });
+    const mime = captured.bytes?.toString('utf8');
+    expect(mime).toContain(
+      `Subject: =?utf-8?B?${Buffer.from('Re: Original').toString('base64')}?=`,
+    );
+    expect(mime).toContain('In-Reply-To: <parent@example.com>');
+    expect(mime).toContain('References: <root@example.com> <parent@example.com>');
+    expect(schema.output.parse(result).threadId).toBe('T1');
   });
 
   it('reads attachments from disk into the MIME media', async () => {

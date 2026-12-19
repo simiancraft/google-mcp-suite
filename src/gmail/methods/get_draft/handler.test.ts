@@ -10,7 +10,11 @@ function fakeGmail(): gmail_v1.Gmail {
         get: async () => ({
           data: {
             id: 'D1',
-            message: { threadId: 'T1', payload: { headers: [{ name: 'Subject', value: 'Hi' }] } },
+            message: {
+              id: 'M1',
+              threadId: 'T1',
+              payload: { headers: [{ name: 'Subject', value: 'Hi' }] },
+            },
           },
         }),
       },
@@ -21,7 +25,7 @@ function fakeGmail(): gmail_v1.Gmail {
 describe('get_draft', () => {
   it('projects the draft', async () => {
     const result = await handler(fakeGmail(), { draftId: 'D1' });
-    expect(result).toMatchObject({ id: 'D1', threadId: 'T1', subject: 'Hi' });
+    expect(result).toMatchObject({ id: 'D1', messageId: 'M1', threadId: 'T1', subject: 'Hi' });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 });

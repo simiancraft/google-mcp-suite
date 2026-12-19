@@ -19,12 +19,12 @@ Read Google's documentation for the candidate service and write down:
 1. **Is there an MCP toolset reference?** Calendar's lives at
    `developers.google.com/workspace/calendar/api/v3/reference/mcp` (note: the
    path shape varies per service and some 404 on the "obvious" URL; find the
-   real one). If Google publishes no MCP page (Sheets and Docs; the MCP-supported
-   products are Gmail, Drive, Calendar, Chat, and People), the service is
-   **methods-only**: no `tools/` folder at all, `index.ts` serves
+   real one). Check the [current toolset status](./EXTENDING.md).
+   If the service is **methods-only**, it has no `tools/` folder, `service.ts` uses
    `mergeOperations(methods)`, `capabilities.ts` renders a single
    `REST Method` section, the surface-count test pins methods only, and
-   COVERAGE.md leads with why. Sheets and Docs are the worked examples.
+   COVERAGE.md leads with why. Sheets remains methods-only. Docs combines
+   `read_doc` with its REST methods.
 2. **The REST surface size**, from the discovery document
    (`googleapis.com/discovery/v1/apis/<svc>/<version>/rest`). The discovery
    doc is machine-readable and is the precise source for parameter names,

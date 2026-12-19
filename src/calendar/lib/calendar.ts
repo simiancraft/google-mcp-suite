@@ -1,5 +1,5 @@
 import type { calendar_v3 } from '@googleapis/calendar';
-import type { Calendar } from '../entities/Calendar.js';
+import { type Calendar, WorkingHours } from '../entities/Calendar.js';
 import type { CalendarListEntry } from '../entities/CalendarListEntry.js';
 import { projectReminder } from './event.js';
 
@@ -7,6 +7,16 @@ import { projectReminder } from './event.js';
 export function projectCalendar(data: calendar_v3.Schema$Calendar): Calendar {
   return {
     id: data.id ?? '',
+    labelProperties: data.labelProperties
+      ? {
+          eventLabels: (data.labelProperties.eventLabels ?? []).map((label) => ({
+            id: label.id ?? undefined,
+            name: label.name ?? undefined,
+            backgroundColor: label.backgroundColor ?? '',
+          })),
+        }
+      : undefined,
+    workingHours: data.workingHours ? WorkingHours.parse(data.workingHours) : undefined,
     summary: data.summary ?? undefined,
     description: data.description ?? undefined,
     location: data.location ?? undefined,

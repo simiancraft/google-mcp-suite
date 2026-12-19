@@ -1,10 +1,13 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
+import { Location } from '../../entities/Location.js';
 
 export const schema = {
   input: z
     .strictObject({
-      documentId: z.string().describe('The ID of the document to update.'),
+      ...BatchUpdateInput.shape,
+      tabId: Location.shape.tabId,
       text: z
         .string()
         .min(1)

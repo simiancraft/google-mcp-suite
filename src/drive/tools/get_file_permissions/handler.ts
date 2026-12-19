@@ -16,7 +16,8 @@ export async function handler(
     const { data } = await drive.permissions.list(
       forGoogle({
         fileId: args.fileId,
-        fields: 'nextPageToken,permissions(role,displayName,type,emailAddress,view)',
+        fields:
+          'nextPageToken,permissions(role,displayName,type,emailAddress,view,expirationTime,pendingOwner,id)',
         pageToken,
         supportsAllDrives: true,
       }),

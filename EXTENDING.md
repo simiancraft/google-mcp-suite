@@ -123,10 +123,12 @@ segment and the version before `reference`: `…/calendar/api/v3/reference/`):
 that page URL becomes the definition's `source`, and the annotations follow the rubric below, since REST pages publish no Tool
 Annotations section.
 
-Where Google publishes no MCP toolset at all (Sheets and Docs; the
-MCP-supported products are Gmail, Drive, Calendar, Chat, and People), the
-service is
-**methods-only**: no `tools/` folder, `service.ts` defines
+Google's MCP toolsets for Gmail, Calendar, Drive, Docs, Sheets, Slides, Tasks,
+and Chat reached [general availability](https://developers.google.com/workspace/release-notes)
+on 2026-11-24. People remains in Developer Preview.
+
+Docs combines the MCP tool `read_doc` with REST methods. Sheets remains
+**methods-only** in this suite. It has no `tools/` folder, `service.ts` defines
 `mergeOperations(methods)`, and `capabilities.ts` renders a single
 `REST Method` section. The service's COVERAGE.md leads with why.
 

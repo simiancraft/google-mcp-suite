@@ -8,15 +8,51 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-31 operations across events, calendars, the user's calendar list, sharing,
+33 operations across events, calendars, the user's calendar list, sharing,
 availability, and settings: read (`list_events`, `get_event`,
 `list_event_instances`), write (`create_event`, `update_event`, `patch_event`,
-`quick_add_event`, `move_event`, `respond_to_event`), scheduling
-(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, the
+`quick_add_event`, `import_event`, `move_event`, `respond_to_event`), scheduling
+(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, `list_calendar_entries`, the
 calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
+
+For `create_event`, use `attendees` with an `email` per guest. Set
+`notificationLevel` to `ALL` to send invitations. The default is `NONE`.
+Pass files as `attachments` with a `fileUrl` and optional `title`.
+Use `guestPermissions` to control guest access and `AVAILABILITY_FREE`
+for `availability` to leave time unblocked. For a working location, set
+`eventType` to `WORKING_LOCATION` and specify `workingLocationProperties`
+for an office or custom location. Omit reminder fields for calendar defaults,
+supply `overrideReminders` with a method and minutes per entry to replace
+them, or set `useDefaultReminders` to false alone to disable reminders.
+
+For `update_event`, use `addedAttendees` and `removedAttendeeEmails` for guests,
+and `addedAttachments` and `removedAttachmentFileUrls` for files. Omit reminder
+fields to keep existing reminders or set `useDefaultReminders` to true alone
+to restore calendar defaults. Notifications default to `NONE`. A new start
+alone preserves duration. Supply both bounds when setting `allDay`, with an
+exclusive end date for whole days. Include `timeZone` for local timestamps.
+
+For `suggest_time`, give the window bounds with a UTC offset or `Z`. Set
+`timeZone` to apply working hours and weekends in a zone other than UTC.
+If any requested calendar is missing or reports an error, the tool names
+the affected calendars and returns no suggestions. Their availability is
+unknown. Check IDs and sharing before retrying. Use `query_free_busy` to
+inspect individual calendars if you need the partial results.
+
+Use `import_event` to save a private copy of a default-type event. Supply
+the original `iCalUID`, `start`, and `end`. The returned `id` is the Google
+event ID for subsequent reads and edits.
+
+On primary Google Workspace calendars, `get_calendar` returns `workingHours`
+when available. With `update_calendar`, omit the field to keep the schedule,
+or send the entire schedule with `workingHoursEnabled: true` and a nonempty
+`availableTimes` list. Each period uses a lowercase weekday (`dayOfWeek`) and
+minutes from midnight (`periodStart` inclusive, `periodEnd` exclusive).
+To clear the schedule, send `workingHoursEnabled: false` inside `workingHours`
+and omit `availableTimes` or pass `[]`.
 
 Every operation carries the four MCP annotation hints. Marked destructive
 (`destructiveHint`) are the removals (`delete_event`, `delete_calendar`,
@@ -26,7 +62,7 @@ remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
 
 Those same three sharing writes are the surface's only open-world operations
 (`openWorldHint`), and are also non-idempotent, alongside the creates
-(`create_event`, `create_calendar`, `quick_add_event`). The reason is
+(`create_event`, `create_calendar`, `quick_add_event`, `import_event`). The reason is
 `sendNotifications`: Google enables sharing notifications by default, so a
 write may notify and a replay may notify again. Access removal never notifies.
 
@@ -52,7 +88,7 @@ front-loaded union in [`auth`](../auth) (`config.ts` `SCOPES`).
 
 Tool vocabulary is lifted from Google's MCP reference pages
 (`https://developers.google.com/workspace/calendar/api/v3/reference/mcp`,
-Developer Preview), used for discovery only; the handlers reimplement over the
+GA), used for discovery only; the handlers reimplement over the
 Calendar REST API.
 
 ## Run

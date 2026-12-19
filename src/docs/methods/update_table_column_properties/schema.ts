@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { BatchUpdateInput } from '../../entities/BatchUpdateInput.js';
 import { BatchUpdateReceipt } from '../../entities/BatchUpdateReceipt.js';
 import { Location } from '../../entities/Location.js';
 import { TableColumnProperties } from '../../entities/TableColumnProperties.js';
 
 export const schema = {
   input: z.strictObject({
-    documentId: z.string().describe('The ID of the document to update.'),
+    ...BatchUpdateInput.shape,
     tableStartLocation: Location.describe('The location where the table starts in the document.'),
     columnIndices: z
       .array(z.number().int().min(0))
@@ -22,7 +23,7 @@ export const schema = {
         { message: 'A widthType of FIXED_WIDTH requires the width field.' },
       )
       .describe(
-        'The table column properties to update. At least one field must be provided; the update mask is derived from the provided keys, so only those fields change.',
+        'The table column properties to update. Provide at least one field. The supplied keys determine the update mask.',
       ),
   }),
   output: BatchUpdateReceipt,

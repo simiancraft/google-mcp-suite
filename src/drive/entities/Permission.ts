@@ -33,6 +33,16 @@ export const Permission = z.object({
     .describe(
       'Specifies the view to which this permission applies, if any. Supported values include: published, metadata.',
     ),
+  chatSpaceId: z.string().optional().describe('Google Chat space resource name (spaces/{space}).'),
+  expirationTime: z.string().optional().describe('When this grant expires (RFC 3339 date-time).'),
+  pendingOwner: z
+    .boolean()
+    .optional()
+    .describe('True when the user has a pending ownership transfer.'),
+  id: z
+    .string()
+    .optional()
+    .describe('Opaque grantee ID. anyoneWithLink indicates public link sharing.'),
 });
 
 export type Permission = z.infer<typeof Permission>;

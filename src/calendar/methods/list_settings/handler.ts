@@ -11,6 +11,7 @@ export async function handler(
     forGoogle({
       maxResults: args.maxResults,
       pageToken: args.pageToken,
+      syncToken: args.syncToken,
     }),
   );
   return {
@@ -19,5 +20,6 @@ export async function handler(
       value: setting.value ?? '',
     })),
     nextPageToken: data.nextPageToken ?? undefined,
+    nextSyncToken: data.nextSyncToken ?? undefined,
   };
 }

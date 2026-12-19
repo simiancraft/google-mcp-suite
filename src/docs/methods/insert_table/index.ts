@@ -9,7 +9,7 @@ import { schema } from './schema.js';
  */
 export const insert_table = docsOperation({
   description:
-    'Insert an empty table with the given number of rows and columns; a newline character is inserted before the table, so the table starts one index past the insertion point. Re-read the document afterwards to target the new cells.',
+    'Insert an empty table in the body, a header, or a footer. A leading newline puts the table one index past the insertion point. Re-read the document afterwards to target the new cells. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,
