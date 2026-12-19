@@ -1,0 +1,1151 @@
+{
+  "about": "MCP tools/list and tools/call for the Chat membership tools, served from src/chat/service.ts with the generated @googleapis/chat client sending to a scripted loopback responder. No request left the machine.",
+  "requestHostsNamedByTheClient": [
+    "chat.googleapis.com"
+  ],
+  "loopbackPort": 44174,
+  "toolsListTotal": 8,
+  "tools": [
+    {
+      "name": "list_memberships",
+      "description": "List memberships in one conversation. People come first and Chat apps on the final pages, so follow nextPageToken until it is absent to find apps. Names and emails appear only where Google shows them to the caller.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation resource name spaces/{space}."
+          },
+          "pageSize": {
+            "description": "Maximum memberships, default 20 (also for non-positive values), capped at 50.",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pageToken": {
+            "description": "Token from the previous list_memberships page.",
+            "type": "string"
+          },
+          "membershipFilter": {
+            "description": "Subset to return; only JOINED memberships when omitted.",
+            "type": "string",
+            "enum": [
+              "JOINED_ONLY",
+              "JOINED_AND_INVITED"
+            ]
+          },
+          "includeGroups": {
+            "description": "Field in development; do not set unless explicitly instructed. When true, Google Group memberships are returned in groupMemberships.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "memberships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "member": {
+                  "description": "The user or Chat app that is a member.",
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "description": "Resource name users/{user}.",
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "description": "Visible sender name.",
+                      "type": "string"
+                    },
+                    "email": {
+                      "description": "Human email address when visible.",
+                      "type": "string"
+                    },
+                    "userType": {
+                      "description": "Kind of Chat participant.",
+                      "type": "string",
+                      "enum": [
+                        "HUMAN",
+                        "APP"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "state": {
+                  "description": "JOINED members belong to the space; INVITED members have not joined yet.",
+                  "type": "string",
+                  "enum": [
+                    "JOINED",
+                    "INVITED"
+                  ]
+                },
+                "role": {
+                  "description": "MANAGER is the Space Owner in the Chat UI, ASSISTANT_MANAGER is the Space Manager, and MEMBER is a Member.",
+                  "type": "string",
+                  "enum": [
+                    "MEMBER",
+                    "MANAGER",
+                    "ASSISTANT_MANAGER"
+                  ]
+                },
+                "groupId": {
+                  "description": "Resource name groups/{group} when the membership is a Google Group.",
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Human memberships first; Chat app memberships arrive on the final pages."
+          },
+          "nextPageToken": {
+            "description": "Pass as pageToken to continue, even after an empty page; absent on the last page.",
+            "type": "string"
+          },
+          "groupMemberships": {
+            "description": "Google Group memberships; present only when includeGroups is true.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "groupId": {
+                  "description": "Resource name groups/{group}.",
+                  "type": "string"
+                },
+                "state": {
+                  "description": "JOINED members belong to the space; INVITED members have not joined yet.",
+                  "type": "string",
+                  "enum": [
+                    "JOINED",
+                    "INVITED"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "memberships"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/list_memberships"
+      }
+    },
+    {
+      "name": "add_membership",
+      "description": "Add a person to a conversation by email. A person who does not accept additions automatically is invited instead (state INVITED) and must accept before joining. Adding a Google Group by groupEmail is refused.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation resource name spaces/{space}."
+          },
+          "memberEmail": {
+            "description": "Email address of the person to add. Set exactly one of memberEmail or groupEmail.",
+            "type": "string"
+          },
+          "groupEmail": {
+            "description": "Email address of a Google Group to add to a named space. Always refused here: the group cannot be resolved from its email.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "description": "The user or Chat app that is a member.",
+            "type": "object",
+            "properties": {
+              "userId": {
+                "description": "Resource name users/{user}.",
+                "type": "string"
+              },
+              "displayName": {
+                "description": "Visible sender name.",
+                "type": "string"
+              },
+              "email": {
+                "description": "Human email address when visible.",
+                "type": "string"
+              },
+              "userType": {
+                "description": "Kind of Chat participant.",
+                "type": "string",
+                "enum": [
+                  "HUMAN",
+                  "APP"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "state": {
+            "description": "JOINED members belong to the space; INVITED members have not joined yet.",
+            "type": "string",
+            "enum": [
+              "JOINED",
+              "INVITED"
+            ]
+          },
+          "role": {
+            "description": "MANAGER is the Space Owner in the Chat UI, ASSISTANT_MANAGER is the Space Manager, and MEMBER is a Member.",
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "MANAGER",
+              "ASSISTANT_MANAGER"
+            ]
+          },
+          "groupId": {
+            "description": "Resource name groups/{group} when the membership is a Google Group.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/add_membership"
+      }
+    },
+    {
+      "name": "update_membership",
+      "description": "Change one member's role in a conversation, addressed by email. MANAGER is the Space Owner in the Chat UI, ASSISTANT_MANAGER is the Space Manager, and MEMBER is a Member.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation resource name spaces/{space}."
+          },
+          "memberEmail": {
+            "type": "string",
+            "description": "Email address of the member whose role changes."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "MANAGER",
+              "ASSISTANT_MANAGER"
+            ],
+            "description": "New role. MANAGER is the Space Owner, with full administrative permissions; use ASSISTANT_MANAGER when asked to make someone a \"manager\" or \"space manager\"."
+          }
+        },
+        "required": [
+          "conversationId",
+          "memberEmail",
+          "role"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "member": {
+            "description": "The user or Chat app that is a member.",
+            "type": "object",
+            "properties": {
+              "userId": {
+                "description": "Resource name users/{user}.",
+                "type": "string"
+              },
+              "displayName": {
+                "description": "Visible sender name.",
+                "type": "string"
+              },
+              "email": {
+                "description": "Human email address when visible.",
+                "type": "string"
+              },
+              "userType": {
+                "description": "Kind of Chat participant.",
+                "type": "string",
+                "enum": [
+                  "HUMAN",
+                  "APP"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "state": {
+            "description": "JOINED members belong to the space; INVITED members have not joined yet.",
+            "type": "string",
+            "enum": [
+              "JOINED",
+              "INVITED"
+            ]
+          },
+          "role": {
+            "description": "MANAGER is the Space Owner in the Chat UI, ASSISTANT_MANAGER is the Space Manager, and MEMBER is a Member.",
+            "type": "string",
+            "enum": [
+              "MEMBER",
+              "MANAGER",
+              "ASSISTANT_MANAGER"
+            ]
+          },
+          "groupId": {
+            "description": "Resource name groups/{group} when the membership is a Google Group.",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/update_membership"
+      }
+    },
+    {
+      "name": "remove_membership",
+      "description": "Remove a member from a conversation, by email or by the users/{user} name from list_memberships. To leave a conversation, identify yourself the same way; the users/me alias is refused. Removing a Chat app is not promised: Google documents it only for the calling app.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation resource name spaces/{space}."
+          },
+          "memberEmail": {
+            "description": "Email address of the person to remove. Set exactly one of memberEmail or memberId.",
+            "type": "string"
+          },
+          "memberId": {
+            "description": "Member resource name users/{user} from list_memberships, for members without a visible email. users/me, users/app, and groups/{group} are refused.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId"
+        ],
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/remove_membership"
+      }
+    }
+  ],
+  "transcript": [
+    {
+      "note": "list: defaults except pageSize 2, followed to the end, page 1",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 2
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "2"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/101",
+              "displayName": "Sam",
+              "email": "sam@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MANAGER"
+          },
+          {
+            "member": {
+              "userId": "users/102",
+              "displayName": "Ada",
+              "email": "ada@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "people:2"
+      }
+    },
+    {
+      "note": "list: defaults except pageSize 2, followed to the end, page 2",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 2,
+        "pageToken": "people:2"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "2",
+            "pageToken": "2"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/104",
+              "displayName": "Kit",
+              "email": "kit@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "apps:"
+      }
+    },
+    {
+      "note": "list: defaults except pageSize 2, followed to the end, page 3",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 2,
+        "pageToken": "apps:"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "2",
+            "filter": "member.type = \"BOT\""
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/900",
+              "displayName": "Helper",
+              "userType": "APP"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ]
+      }
+    },
+    {
+      "note": "list: JOINED_AND_INVITED with includeGroups, pageSize 3, page 1",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 3,
+        "membershipFilter": "JOINED_AND_INVITED",
+        "includeGroups": true
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "3",
+            "showInvited": "true",
+            "showGroups": "true"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/101",
+              "displayName": "Sam",
+              "email": "sam@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MANAGER"
+          },
+          {
+            "member": {
+              "userId": "users/102",
+              "displayName": "Ada",
+              "email": "ada@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "people:3",
+        "groupMemberships": []
+      }
+    },
+    {
+      "note": "list: JOINED_AND_INVITED with includeGroups, pageSize 3, page 2",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 3,
+        "membershipFilter": "JOINED_AND_INVITED",
+        "includeGroups": true,
+        "pageToken": "people:3"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "3",
+            "pageToken": "3",
+            "showInvited": "true",
+            "showGroups": "true"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/103",
+              "displayName": "Lin",
+              "email": "lin@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "INVITED",
+            "role": "MEMBER"
+          },
+          {
+            "member": {
+              "userId": "users/104",
+              "displayName": "Kit",
+              "email": "kit@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "apps:",
+        "groupMemberships": [
+          {
+            "groupId": "groups/G1",
+            "state": "JOINED"
+          }
+        ]
+      }
+    },
+    {
+      "note": "list: JOINED_AND_INVITED with includeGroups, pageSize 3, page 3",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 3,
+        "membershipFilter": "JOINED_AND_INVITED",
+        "includeGroups": true,
+        "pageToken": "apps:"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "3",
+            "filter": "member.type = \"BOT\"",
+            "showInvited": "true"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/900",
+              "displayName": "Helper",
+              "userType": "APP"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "groupMemberships": []
+      }
+    },
+    {
+      "note": "list: pageSize 500 is capped",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 500
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "50"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/101",
+              "displayName": "Sam",
+              "email": "sam@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MANAGER"
+          },
+          {
+            "member": {
+              "userId": "users/102",
+              "displayName": "Ada",
+              "email": "ada@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          },
+          {
+            "member": {
+              "userId": "users/104",
+              "displayName": "Kit",
+              "email": "kit@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "apps:"
+      }
+    },
+    {
+      "note": "list: a token this tool did not issue",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageToken": "opaque"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: pageToken must come from the previous list_memberships page."
+      }
+    },
+    {
+      "note": "list: unspecified filter value is not accepted",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "membershipFilter": "MEMBERSHIP_FILTER_UNSPECIFIED"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for list_memberships:\n✖ Invalid option: expected one of \"JOINED_ONLY\"|\"JOINED_AND_INVITED\"\n  → at membershipFilter"
+      }
+    },
+    {
+      "note": "add: a person by email",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "new@example.org"
+      },
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {},
+          "body": {
+            "member": {
+              "name": "users/new@example.org",
+              "type": "HUMAN"
+            }
+          }
+        }
+      ],
+      "result": {
+        "member": {
+          "userId": "users/200",
+          "displayName": "new",
+          "email": "new@example.org",
+          "userType": "HUMAN"
+        },
+        "state": "INVITED",
+        "role": "MEMBER"
+      }
+    },
+    {
+      "note": "add: a Google Group by email",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "groupEmail": "team@example.org"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: groupEmail is not supported: the Chat REST API adds a Google Group only by its groups/{group} name, and resolving a group email needs Cloud Identity access this server does not hold."
+      }
+    },
+    {
+      "note": "add: both identities",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "a@example.org",
+        "groupEmail": "team@example.org"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Provide exactly one of memberEmail or groupEmail."
+      }
+    },
+    {
+      "note": "add: neither identity",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Provide exactly one of memberEmail or groupEmail."
+      }
+    },
+    {
+      "note": "add: email that would change the path",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "a/b@example.org"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: memberEmail must be a single email address."
+      }
+    },
+    {
+      "note": "update: promote Ada to ASSISTANT_MANAGER",
+      "tool": "update_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ada@example.org",
+        "role": "ASSISTANT_MANAGER"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members/ada%40example.org",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/spaces/AAAA/members/102",
+          "query": {
+            "updateMask": "role"
+          },
+          "body": {
+            "role": "ROLE_ASSISTANT_MANAGER"
+          }
+        }
+      ],
+      "result": {
+        "member": {
+          "userId": "users/102",
+          "displayName": "Ada",
+          "email": "ada@example.org",
+          "userType": "HUMAN"
+        },
+        "state": "JOINED",
+        "role": "ASSISTANT_MANAGER"
+      }
+    },
+    {
+      "note": "update: demote Ada back to MEMBER",
+      "tool": "update_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ada@example.org",
+        "role": "MEMBER"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members/ada%40example.org",
+          "query": {}
+        },
+        {
+          "method": "PATCH",
+          "path": "/v1/spaces/AAAA/members/102",
+          "query": {
+            "updateMask": "role"
+          },
+          "body": {
+            "role": "ROLE_MEMBER"
+          }
+        }
+      ],
+      "result": {
+        "member": {
+          "userId": "users/102",
+          "displayName": "Ada",
+          "email": "ada@example.org",
+          "userType": "HUMAN"
+        },
+        "state": "JOINED",
+        "role": "MEMBER"
+      }
+    },
+    {
+      "note": "update: someone who is not a member",
+      "tool": "update_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ghost@example.org",
+        "role": "MANAGER"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members/ghost%40example.org",
+          "query": {}
+        }
+      ],
+      "result": {
+        "isError": true,
+        "text": "Error: Membership not found."
+      }
+    },
+    {
+      "note": "update: unspecified role is not accepted",
+      "tool": "update_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ada@example.org",
+        "role": "ROLE_UNSPECIFIED"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Invalid arguments for update_membership:\n✖ Invalid option: expected one of \"MEMBER\"|\"MANAGER\"|\"ASSISTANT_MANAGER\"\n  → at role"
+      }
+    },
+    {
+      "note": "remove: Ada by email",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ada@example.org"
+      },
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/v1/spaces/AAAA/members/ada%40example.org",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "note": "remove: Lin by users/{user} name",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberId": "users/103"
+      },
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/v1/spaces/AAAA/members/103",
+          "query": {}
+        }
+      ],
+      "result": {}
+    },
+    {
+      "note": "remove: Ada again (already gone)",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "ada@example.org"
+      },
+      "requests": [
+        {
+          "method": "DELETE",
+          "path": "/v1/spaces/AAAA/members/ada%40example.org",
+          "query": {}
+        }
+      ],
+      "result": {
+        "isError": true,
+        "text": "Error: Membership not found."
+      }
+    },
+    {
+      "note": "remove: users/me",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberId": "users/me"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: memberId users/me is not supported: the Chat REST API documents no alias for the caller's own membership. To leave, identify yourself by memberEmail or by your users/{user} name from list_memberships."
+      }
+    },
+    {
+      "note": "remove: users/app",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberId": "users/app"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: memberId must be a users/{user} name from list_memberships; users/app and groups/{group} are not supported."
+      }
+    },
+    {
+      "note": "remove: groups/{group}",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberId": "groups/G1"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: memberId must be a users/{user} name from list_memberships; users/app and groups/{group} are not supported."
+      }
+    },
+    {
+      "note": "remove: both identities",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "memberEmail": "sam@example.org",
+        "memberId": "users/101"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Provide exactly one of memberEmail or memberId."
+      }
+    },
+    {
+      "note": "remove: neither identity",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: Provide exactly one of memberEmail or memberId."
+      }
+    },
+    {
+      "note": "conversationId that is not exactly spaces/{space}",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA/members/101"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: conversationId must be a conversation resource name, spaces/{space}."
+      }
+    },
+    {
+      "note": "conversationId that is not exactly spaces/{space}",
+      "tool": "add_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA/members/101",
+        "memberEmail": "a@example.org"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: conversationId must be a conversation resource name, spaces/{space}."
+      }
+    },
+    {
+      "note": "conversationId that is not exactly spaces/{space}",
+      "tool": "update_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA/members/101",
+        "memberEmail": "a@example.org",
+        "role": "MEMBER"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: conversationId must be a conversation resource name, spaces/{space}."
+      }
+    },
+    {
+      "note": "conversationId that is not exactly spaces/{space}",
+      "tool": "remove_membership",
+      "arguments": {
+        "conversationId": "spaces/AAAA/members/101",
+        "memberEmail": "a@example.org"
+      },
+      "requests": [],
+      "result": {
+        "isError": true,
+        "text": "Error: conversationId must be a conversation resource name, spaces/{space}."
+      }
+    },
+    {
+      "note": "list: after the mutations, JOINED_AND_INVITED, pageSize 50, page 1",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 50,
+        "membershipFilter": "JOINED_AND_INVITED"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "50",
+            "showInvited": "true"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/101",
+              "displayName": "Sam",
+              "email": "sam@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MANAGER"
+          },
+          {
+            "member": {
+              "userId": "users/104",
+              "displayName": "Kit",
+              "email": "kit@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          },
+          {
+            "member": {
+              "userId": "users/200",
+              "displayName": "new",
+              "email": "new@example.org",
+              "userType": "HUMAN"
+            },
+            "state": "INVITED",
+            "role": "MEMBER"
+          }
+        ],
+        "nextPageToken": "apps:"
+      }
+    },
+    {
+      "note": "list: after the mutations, JOINED_AND_INVITED, pageSize 50, page 2",
+      "tool": "list_memberships",
+      "arguments": {
+        "conversationId": "spaces/AAAA",
+        "pageSize": 50,
+        "membershipFilter": "JOINED_AND_INVITED",
+        "pageToken": "apps:"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/v1/spaces/AAAA/members",
+          "query": {
+            "pageSize": "50",
+            "filter": "member.type = \"BOT\"",
+            "showInvited": "true"
+          }
+        }
+      ],
+      "result": {
+        "memberships": [
+          {
+            "member": {
+              "userId": "users/900",
+              "displayName": "Helper",
+              "userType": "APP"
+            },
+            "state": "JOINED",
+            "role": "MEMBER"
+          }
+        ]
+      }
+    }
+  ]
+}

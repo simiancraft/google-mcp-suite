@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs",
+    "mapping",
+    "script"
+  ],
+  "covered_paths": [],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "the script that produced the -rest-reference-check.md artifact",
+  "content_hash": "sha256:a8dee7d2feab7c3853a96397ea605244223c63e6193ff19b23ba8e360354a796"
+}

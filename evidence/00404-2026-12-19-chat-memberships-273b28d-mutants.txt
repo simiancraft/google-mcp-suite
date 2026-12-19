@@ -1,0 +1,40 @@
+# Hand-written mutants of the membership code against the membership tests, clean sibling checkout of the head
+# commit: 273b28d5e83b07ef5351c465993cdbdac1fa7ba4
+# bun: 1.4.5   date (UTC): 2026-12-19T09:41:28Z
+# A mutant is 'killed' only when the membership tests exit non-zero AND report at least one failing test with it applied.
+
+baseline (no mutant): exit 0; 44 pass; 0 fail;
+
+killed       list: page size cap 50 -> 100  (1 failing tests)
+killed       list: default page size 20 -> 100  (4 failing tests)
+killed       list: non-positive page size passed through  (1 failing tests)
+killed       list: apps phase lists unfiltered  (2 failing tests)
+killed       list: people phase filters to humans  (4 failing tests)
+killed       list: showInvited sent for JOINED_ONLY too  (1 failing tests)
+killed       list: showGroups also sent in the apps phase  (1 failing tests)
+killed       list: apps kept in the people phase  (1 failing tests)
+killed       list: groupMemberships returned when not asked for  (4 failing tests)
+killed       list: Google cursor dropped  (2 failing tests)
+killed       token: people phase ends without an apps token  (3 failing tests)
+killed       token: apps phase never ends  (2 failing tests)
+killed       token: foreign token accepted as people  (2 failing tests)
+killed       projection: ROLE_ prefix kept  (6 failing tests)
+killed       projection: group name not surfaced  (2 failing tests)
+killed       spaceName: nested resource accepted  (6 failing tests)
+killed       emailAlias: slash accepted  (1 failing tests)
+killed       memberSegment: users\/me accepted  (2 failing tests)
+killed       memberSegment: users\/app accepted  (2 failing tests)
+killed       add: groupEmail not refused  (1 failing tests)
+killed       add: both identities accepted  (1 failing tests)
+killed       add: member type HUMAN dropped  (1 failing tests)
+killed       add: users\/ prefix dropped  (1 failing tests)
+killed       update: mask role -> *  (2 failing tests)
+killed       update: role sent without ROLE_ prefix  (2 failing tests)
+killed       update: patch by email alias, not canonical name  (2 failing tests)
+killed       update: lookup result not checked  (1 failing tests)
+killed       remove: both identities accepted (email wins)  (1 failing tests)
+killed       remove: memberId passed whole  (3 failing tests)
+killed       remove: email not validated  (1 failing tests)
+
+mutants: 30  killed: 30  survived or not applied: 0
+tree entries after: 0

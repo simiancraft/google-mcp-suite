@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "mapping"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "curl -sL each of https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.members/{list,get,create,patch,delete}, .../rest/v1/spaces.members, and .../rest/v1/User to rest/<name>.html (2026-12-19); python3 -I <evidence/00404-2026-12-19-chat-memberships-49bd492-page-extract.py> rest/<name>.html > rest/<name>.txt; python3 -I <the -rest-reference-check.py artifact> rest. Documentation only: it shows what Google documents, not how Google answers",
+  "content_hash": "sha256:a7d0c2297353ee8e86e39cc63dd34c9bb50761120b28d841adf4ff16d64fe0b0"
+}

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "projection"
+  ],
+  "covered_paths": [
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/lib/message.ts",
+    "src/lib/utils/narrow.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; the -partial-data-probe.ts artifact copied to the repository root and run as: bun run partial-data-probe.ts; then removed",
+  "content_hash": "sha256:769a2523dce02af3d47b0e38556982379e1307acf91cc06d7e1a3a32033a2f70"
+}

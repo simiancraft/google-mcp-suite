@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/entities/User.ts",
+    "src/chat/lib/message.ts",
+    "src/chat/service.ts",
+    "src/chat/operation.ts",
+    "src/lib/server.ts",
+    "src/lib/operation.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; evidence/00404-2026-12-19-chat-memberships-49bd492-wire-capture.ts (byte-identical earlier artifact, sha256 3425b1ce...) copied to the repository root and run as: bun run wire-capture.ts <output.json>; then removed. The responder is a scripted loopback stand-in on 127.0.0.1:44174; no request left the machine",
+  "content_hash": "sha256:249c19327f5147de12056b8a39dc54e659b1c16a7e41c58951ac251602214c46"
+}

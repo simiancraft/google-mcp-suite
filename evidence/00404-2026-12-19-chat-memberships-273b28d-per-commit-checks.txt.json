@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "capabilities"
+  ],
+  "covered_paths": [
+    "src/chat/"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; for each of the four feature commits: git checkout --detach <commit>; bash <the -ci-steps.sh artifact>; bun run capabilities; git diff --exit-code --stat; git status --porcelain. Lint info detail lines and the install package list are filtered out of this log; every command line, exit code, and test total is kept",
+  "content_hash": "sha256:26ab4005537cc9c4a37bad72efafbe3077253d94fa1364e7da074fefbacc3a42"
+}

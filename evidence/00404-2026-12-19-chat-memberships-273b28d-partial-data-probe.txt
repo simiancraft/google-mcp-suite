@@ -1,0 +1,10 @@
+# Exhaustive partial-data probe of projectMembership, clean sibling checkout of the head
+# commit: 273b28d5e83b07ef5351c465993cdbdac1fa7ba4
+# bun: 1.4.5   date (UTC): 2026-12-19T09:43:50Z
+
+$ bun run partial-data-probe.ts
+inputs projected: 45920
+member shapes: 164; states: 7; roles: 8; group shapes: 5
+output values seen: state INVITED,JOINED; role ASSISTANT_MANAGER,MANAGER,MEMBER; userType APP,HUMAN
+failures: 0
+[exit 0]

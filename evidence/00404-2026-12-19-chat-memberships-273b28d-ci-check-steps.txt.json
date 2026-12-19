@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; bash <the -ci-steps.sh artifact>: the six step commands of job check in .github/workflows/ci.yml, in order; unfiltered output",
+  "content_hash": "sha256:7f5916f078ef2c2e62be51e2422e721659714f14cbc37a5d7f02b5bd540b1727"
+}

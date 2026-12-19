@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; bash <the -mutants.sh artifact> from the repository root",
+  "content_hash": "sha256:414f49a64b37ee72518dc0707706178e12b498aaa384f11c89974a3834538152"
+}

@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "merge",
+    "diff"
+  ],
+  "covered_paths": [
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "git log, git merge-base --is-ancestor, git diff, and grep at the capture commit; the commands are printed in the file",
+  "content_hash": "sha256:89fe254e03c033824168622909c33caf403de82bcadc0236d9a753f4159f3068"
+}

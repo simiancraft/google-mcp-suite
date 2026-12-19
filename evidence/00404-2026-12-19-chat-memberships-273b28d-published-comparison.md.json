@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/entities/Membership.ts",
+    "src/chat/entities/User.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "curl -sL each https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/<tool> to pages/<tool>.html (2026-12-19); python3 -I <evidence/00404-2026-12-19-chat-memberships-49bd492-page-extract.py> pages/<tool>.html > pages/<tool>.txt; the page's \"last updated YYYY-MM-DD UTC\" line saved lowercased as pages/<tool>.updated; python3 -I <evidence/00404-2026-12-19-chat-memberships-49bd492-page-compare.py> pages <the -wire.json artifact> <capture commit>. Both scripts are the earlier artifacts, byte-identical (sha256 da6cdfbd... and e99d41c4...)",
+  "content_hash": "sha256:1c9e6a78097d9928a558db1e4a419b415fe1a5ff4c5f1f6341f87b8137316094"
+}

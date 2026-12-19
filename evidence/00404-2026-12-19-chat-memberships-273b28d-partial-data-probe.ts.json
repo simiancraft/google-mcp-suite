@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests",
+    "projection",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "the script that produced the -partial-data-probe.txt artifact",
+  "content_hash": "sha256:df14a952ac9c08a78cbf720783011e75a5fc1ab418f1461f8ab2167b2ca73e49"
+}

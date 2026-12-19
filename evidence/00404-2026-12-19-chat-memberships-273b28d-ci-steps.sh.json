@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "script"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "the script that produced the -ci-check-steps.txt artifact and the per-commit runs",
+  "content_hash": "sha256:b3e392d272db2f3020cec8dad6f009d18dcca666f762b3d13668d8e7ff4e3640"
+}

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "the script that produced the -mutants.txt artifact; derived from evidence/00404-2026-12-19-chat-memberships-49bd492-mutants.sh with two changes: the unmutated baseline must pass first, and a mutant counts as killed only when the run reports at least one failing test",
+  "content_hash": "sha256:2517725f17f29ce5346a9454401dc1257692375e18aa6ae79e99a6a21b61e872"
+}

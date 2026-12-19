@@ -1,0 +1,23 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage",
+    "capabilities"
+  ],
+  "covered_paths": [
+    "src/chat/tools/list_memberships/",
+    "src/chat/tools/add_membership/",
+    "src/chat/tools/update_membership/",
+    "src/chat/tools/remove_membership/",
+    "src/chat/lib/membership.ts",
+    "src/chat/entities/Membership.ts",
+    "src/chat/tools/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts",
+    "src/chat/CAPABILITIES.md",
+    "src/chat/lib/membership.test.ts"
+  ],
+  "capture_commit": "273b28d5e83b07ef5351c465993cdbdac1fa7ba4",
+  "capture_method": "clean sibling checkout (git worktree add --detach) of the capture commit, Bun 1.4.5 (the version .github/workflows/ci.yml pins) first on PATH, NO_COLOR=1; the commands are printed in the file; the coverage summary is summed from coverage/lcov.info of a bun test --coverage --coverage-reporter=lcov run at the capture commit",
+  "content_hash": "sha256:04ae4ffc4ef1c5def901bb51b6140e00e301754dabecba73c3113861dfc0e130"
+}
