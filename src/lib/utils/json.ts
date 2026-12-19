@@ -15,9 +15,19 @@ import type { z } from 'zod';
  * Read a JSON file and validate it in one step: the suite's one boundary for
  * trusting on-disk JSON (the client secret, token files, the roster). Filesystem errors (ENOENT
  * included) and zod issues both throw; callers own the fallback policy.
+ * Malformed JSON throws a `SyntaxError` that names only the file: the
+ * runtime's own message can quote the text around the fault, and these files
+ * hold credentials.
  */
 export function readJsonFile<S extends z.ZodType>(path: string, schema: S): z.infer<S> {
-  return schema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  const text = readFileSync(path, 'utf8');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new SyntaxError(`${path} is not valid JSON.`);
+  }
+  return schema.parse(parsed);
 }
 
 /**

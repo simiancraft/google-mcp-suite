@@ -38,6 +38,20 @@ describe('readJsonFile', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('names only the file when it is not JSON, never quoting its text', () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'json-util-'));
+    try {
+      const file = path.join(dir, 'token.json');
+      // Node's message for this quotes the text around the fault.
+      writeFileSync(file, 'x{"refresh_token":"1//0g-secret"}');
+      expect(() => readJsonFile(file, Shape)).toThrow(
+        new SyntaxError(`${file} is not valid JSON.`),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('writeJsonFile', () => {

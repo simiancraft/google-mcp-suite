@@ -352,6 +352,10 @@ describe('setup listener', () => {
       const page = await call(s.port, { headers: { cookie } });
       expect(page.status).toBe(200);
       expect(page.body).toContain('Invalid OAuth client secret');
+      writeFileSync(secretPath, 'x{"installed":{"client_secret":"do-not-show"}}');
+      const broken = await call(s.port, { headers: { cookie } });
+      expect(broken.body).toContain('client_secret.json is not valid JSON.');
+      expect(broken.body).not.toContain('do-not-show');
     } finally {
       writeFileSync(
         secretPath,
