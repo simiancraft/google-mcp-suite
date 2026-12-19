@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "b253efa9c766bd6f4cecaff2f6d4677e8b666ee9",
+  "capture_method": "the same script-wire-probe.ts run in a checkout of the base commit b253efa (before state)",
+  "content_hash": "sha256:dfb079cfc70ab295bf4f885a856fa274ff5e1c9a83434f910af025038abcc5af"
+}

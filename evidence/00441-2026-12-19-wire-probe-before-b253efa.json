@@ -1,0 +1,184 @@
+{
+  "tools/list: total tools served by the chat definition": 9,
+  "tools/list: the two entries under proof": [],
+  "tools/call": [
+    {
+      "case": "get: space mode",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: thread mode (threadId alone)",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "threadId": "spaces/AAAA/threads/T1"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: thread mode (threadId with conversationId)",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "threadId": "spaces/AAAA/threads/T1"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: no conversationId",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {}
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: malformed conversationId",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "AAAA"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "get: unknown input key",
+      "tools/call": {
+        "name": "get_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: get_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: frequency only",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "OFF"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: mute only",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "muteSetting": "MUTED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: both settings",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "FOR_YOU",
+          "muteSetting": "UNMUTED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: nothing to set",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: thread mode (threadId with followState)",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "threadId": "spaces/AAAA/threads/T1",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: mixed modes",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "muteSetting": "MUTED",
+          "threadId": "spaces/AAAA/threads/T1",
+          "followState": "FOLLOWED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: no conversationId",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "muteSetting": "MUTED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    },
+    {
+      "case": "update: unspecified enum value",
+      "tools/call": {
+        "name": "update_notification_settings",
+        "arguments": {
+          "conversationId": "spaces/AAAA",
+          "notificationSetting": "NOTIFICATION_SETTING_UNSPECIFIED"
+        }
+      },
+      "isError": true,
+      "errorText": "Error: Unknown tool: update_notification_settings",
+      "httpRequestsSent": []
+    }
+  ],
+  "http requests in total": 0
+}

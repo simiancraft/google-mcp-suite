@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "wire",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/entities/SpaceNotificationSetting.ts",
+    "src/chat/lib/notification.ts",
+    "src/chat/tools/get_notification_settings/",
+    "src/chat/tools/update_notification_settings/",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "c6e4591dd7eed1f54ca34244c49b732098613bf3",
+  "capture_method": "capture script for both wire-probe transcripts",
+  "content_hash": "sha256:d83e39328df8e2c15a064c4e8c3c94006cf16b73d6ab031f5c159ea2337e6433"
+}

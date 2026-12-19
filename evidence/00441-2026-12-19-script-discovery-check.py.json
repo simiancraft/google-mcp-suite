@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "api"
+  ],
+  "covered_paths": [
+    "src/chat/lib/notification.ts"
+  ],
+  "capture_commit": "c6e4591dd7eed1f54ca34244c49b732098613bf3",
+  "capture_method": "capture script for discovery-check.json",
+  "content_hash": "sha256:1423f6103856c04b4de0a34846914aa0db01c0f05b3ced74adbd0dd50b558228"
+}

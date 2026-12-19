@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/tools/get_notification_settings/",
+    "src/chat/tools/update_notification_settings/"
+  ],
+  "capture_commit": "c6e4591dd7eed1f54ca34244c49b732098613bf3",
+  "capture_method": "capture script for hosted-vs-served-c6e4591.json",
+  "content_hash": "sha256:70932de3661449b3ed7b7323891caf6c9cd7b1bb25f27777c88f591033247f64"
+}

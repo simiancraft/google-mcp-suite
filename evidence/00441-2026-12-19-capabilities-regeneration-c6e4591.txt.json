@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/chat/CAPABILITIES.md",
+    "src/chat/capabilities.ts",
+    "src/chat/tools/registry.ts"
+  ],
+  "capture_commit": "c6e4591dd7eed1f54ca34244c49b732098613bf3",
+  "capture_method": "bun run capabilities at the head, then git status --porcelain --untracked-files=no and git diff --exit-code",
+  "content_hash": "sha256:6a5cecf06c9937afd1e41c8266540ab3d3efd3150108025058d97177e506ded8"
+}
