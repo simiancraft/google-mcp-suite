@@ -1,0 +1,249 @@
+# watch_events and stop_channel: live pairwise pass, 2026-12-19 UTC
+# code under proof: 7716599063f1b05bb762a9af8766752b9e76ec5f (clean checkout, built dist/calendar/index.js, driven over stdio as an MCP client)
+# account: the dedicated test account (label `agents`); no other account was touched
+# receiver: 00433-2026-12-19-watch-receiver.mjs (unchanged from the earlier capture) on 127.0.0.1:44429, published for the duration of the pass
+#           through a temporary HTTPS tunnel (certificate issued by Google Trust Services, CN=trycloudflare.com)
+# driver:   00433-2026-12-19-watch-live-7716599.mjs
+# redactions: the correlation token (the receiver compares it and reports "matches the token sent"),
+#             email addresses, and the Google Cloud project number in one error message; applied by the driver
+#
+# Each run creates a temporary secondary calendar, opens channel A (token, ttl 1800) and channel B
+# (eventTypes filter, no token, no ttl) on it, changes an event, stops both channels, and deletes the calendar.
+#
+# Three runs, all kept, nothing edited. All three ran with SETTLE_MS=20000 GAP_MS=20000. The driver's
+# verdict line is FAIL in all three, on checks that are not the operations under proof:
+#   run 1: create_event, made 20 s after channel A's sync callback, produced no POST within 90 s;
+#          the update_event that followed did. Every other check passed (23 ok).
+#   run 2: every delivery and stop check passed (25 ok). The cleanup read-back failed: get_calendar still
+#          returned the deleted calendar for the 30 s the driver then polled. A read 48 s after the delete
+#          still returned it; a read 128 s after returned Not Found (leftovers scan below).
+#   run 3: same miss as run 1 (create_event 20 s after the sync callback, no POST within 90 s; the
+#          following update_event was delivered). Run with READBACK_POLLS=60, the one driver change made
+#          after run 2; the calendar read Not Found on the second poll. Every other check passed (23 ok).
+# So the first change after a channel's sync callback was delivered in 1 of 3 runs here, at the same
+# 20 s spacing each time. The tunnel connector counted 16 requests and 0 errors and the receiver logged
+# 16, so nothing was lost between the tunnel and the receiver; from here it cannot be told whether
+# Google did not send those two notifications or they were lost before the tunnel.
+#
+# In every run: the watch result's id equals the channelId sent; the sync POST carries that channel ID,
+# the token sent, and the returned resourceId; an event change produced an exists POST with the same three
+# values; after stop_channel(A) a further change reached channel B (still open, same calendar) and not
+# channel A; after stop_channel(B) a further change reached neither within 60 s; a second stop_channel(A)
+# is refused by Google as "Channel ... not found"; and the calendar is deleted.
+
+===== run 1: SETTLE_MS=20000 GAP_MS=20000; exit code 1 =====
+["2026-12-19T11:33:34.268Z","tools/list watch_events",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/events/watch"},"required":["channelId","address"],"properties":["channelId","address","token","ttl","calendarId","eventTypes"],"addressSchema":{"type":"string","pattern":"^https:\\/\\/"}}]
+["2026-12-19T11:33:34.269Z","tools/list stop_channel",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop"},"required":["channelId","resourceId"],"properties":["channelId","resourceId"]}]
+["2026-12-19T11:33:34.269Z","tools/list count",36]
+["2026-12-19T11:33:36.250Z","call create_calendar",{"input":{"summary":"proof-429 watch channels 2026-12-19T11:33:34.269Z"},"result":{"id":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"01acedd7-d58b-40d1-9acd-5b1c57028952","backgroundColor":"#4285f4"},{"id":"020b1d2b-eb41-4597-b5ab-0592fb3a6ddb","backgroundColor":"#039be5"},{"id":"14cdb193-1a5e-4227-a60a-66f35a5c99b2","backgroundColor":"#f6bf26"},{"id":"52a98a56-2395-4a33-bbf1-78896a75450a","backgroundColor":"#7986cb"},{"id":"5a64a9ba-5c99-41cd-8b31-373cb3000328","backgroundColor":"#33b679"},{"id":"6077e747-f569-4c6a-a86c-20b5876019cb","backgroundColor":"#ad1457"},{"id":"61216356-1632-494e-9399-30e7f957c090","backgroundColor":"#0b8043"},{"id":"73ee6505-4221-4762-a359-41c87ff0d9fd","backgroundColor":"#d50000"},{"id":"74c09097-fbb4-4a61-aaf7-8ca310f5df77","backgroundColor":"#7cb342"},{"id":"8ef658fa-3c03-45af-9370-2b1658d73dde","backgroundColor":"#ef6c00"},{"id":"906c8638-2416-4c99-892a-246b000222cb","backgroundColor":"#009688"},{"id":"94a22f8c-2d8b-4de0-9420-2850c72f44c8","backgroundColor":"#e4c441"},{"id":"9bf34270-9398-425b-98c7-4d4f3a154e01","backgroundColor":"#a79b8e"},{"id":"a5433788-31fb-4f5a-9e2c-554d96771cd2","backgroundColor":"#3f51b5"},{"id":"a76feff0-fbf9-46f1-94a0-1f5a75435db5","backgroundColor":"#b39ddb"},{"id":"aef038f8-04dd-422e-937d-75f57f1e1774","backgroundColor":"#c0ca33"},{"id":"af0cd4fe-21ee-48d2-8154-bef448382a8c","backgroundColor":"#795548"},{"id":"ba395a69-7a6b-4aa1-81be-2e18c30dded4","backgroundColor":"#8e24aa"},{"id":"c61c7eeb-3f7e-4894-ae96-057157c1b650","backgroundColor":"#9e69af"},{"id":"d5437888-f489-48d7-99ab-1e05f9989ed5","backgroundColor":"#e67c73"},{"id":"e096b2a3-53d7-4de3-9aa3-787e631b7079","backgroundColor":"#f4511e"},{"id":"f8ccff8b-d63a-4fa8-894b-073f6c13cdd6","backgroundColor":"#d81b60"},{"id":"fd510af2-76e2-4559-a02d-1cc498762c83","backgroundColor":"#f09300"},{"id":"fe97ecc8-3f31-4005-a5e7-18ce372520bd","backgroundColor":"#616161"}]},"summary":"proof-429 watch channels 2026-12-19T11:33:34.269Z","timeZone":"UTC"}}]
+["2026-12-19T11:33:36.566Z","call watch_events",{"input":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","channelId":"755d6381-3a7d-4d84-bee2-059141311f55","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"id":"755d6381-3a7d-4d84-bee2-059141311f55","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json","token":"[correlation token redacted]","expiration":"1797681816000"}}]
+["2026-12-19T11:33:36.566Z","check ok","A: returned id is the channelId sent"]
+["2026-12-19T11:33:36.566Z","check ok","A: resourceId returned, non-empty"]
+["2026-12-19T11:33:36.566Z","check ok",{"name":"A: resourceUri names the watched calendar","detail":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json"}]
+["2026-12-19T11:33:36.566Z","check ok","A: token echoed in the response"]
+["2026-12-19T11:33:36.566Z","check ok",{"name":"A: expiration honors ttl 1800s (within 60s)","detail":{"expiration":"1797681816000","secondsFromRequest":1800}}]
+["2026-12-19T11:33:37.068Z","callback A sync",{"waitedMs":502,"receivedAt":"2026-12-19T11:33:37.021Z","method":"POST","bodyBytes":0,"channelId":"755d6381-3a7d-4d84-bee2-059141311f55","tokenHeader":"matches the token sent","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json","messageNumber":"1","channelExpiration":"Sat, 19 Dec 2026 12:03:36 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:33:37.068Z","check ok","A: sync callback received"]
+["2026-12-19T11:33:37.068Z","check ok","A: sync carries the token sent"]
+["2026-12-19T11:33:37.068Z","check ok","A: sync carries the returned resourceId"]
+["2026-12-19T11:33:37.068Z","check ok","A: sync is a POST with no body"]
+["2026-12-19T11:33:37.068Z","settle before the first change (ms)",20000]
+["2026-12-19T11:33:57.633Z","call create_event",{"input":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","summary":"proof-429 event","startTime":"2026-12-20T11:33:57.083Z","endTime":"2026-12-20T12:03:57.083Z"},"result":{"id":"crc9oeief0f7j2mk1lqlrt6qkk","status":"confirmed","htmlLink":"https://www.google.com/calendar/event?eid=Y3JjOW9laWVmMGY3ajJtazFscWxydDZxa2sgMjY5NzY4ZjlhNzMyMGU1MGMzNTViYzg5ZmQ5NGMzYjFiOThjNGNkYmJmNjIxZTU3MDQyODRhMDgxMDc2MGMwMUBn","created":"2026-12-19T11:33:57.000Z","updated":"2026-12-19T11:33:57.541Z","summary":"proof-429 event","creator":{"email":"[email redacted]"},"organizer":{"email":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","displayName":"proof-429 watch channels 2026-12-19T11:33:34.269Z","self":true},"start":{"dateTime":"2026-12-20T11:33:57Z","timeZone":"UTC"},"end":{"dateTime":"2026-12-20T12:03:57Z","timeZone":"UTC"},"eventType":"default","useDefaultReminders":true}}]
+["2026-12-19T11:35:27.763Z","callback A exists (after create_event)",{"waitedMs":90000,"received":false}]
+["2026-12-19T11:35:27.763Z","CHECK FAILED","A: exists callback after create_event"]
+["2026-12-19T11:35:27.763Z","CHECK FAILED","A: exists carries the token sent"]
+["2026-12-19T11:35:27.763Z","CHECK FAILED","A: exists carries the returned resourceId"]
+["2026-12-19T11:35:27.763Z","gap between a callback and the next change (ms)",20000]
+["2026-12-19T11:35:48.565Z","change","update_event #1 (channel A live)"]
+["2026-12-19T11:35:49.066Z","callback A exists (after update_event #1)",{"waitedMs":501,"receivedAt":"2026-12-19T11:35:48.829Z","method":"POST","bodyBytes":0,"channelId":"755d6381-3a7d-4d84-bee2-059141311f55","tokenHeader":"matches the token sent","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json","messageNumber":"131869","channelExpiration":"Sat, 19 Dec 2026 12:03:36 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:35:49.066Z","check ok","A: exists callback after update_event #1"]
+["2026-12-19T11:35:49.205Z","call watch_events",{"input":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","channelId":"755d6381-3a7d-4d84-bee2-059141311f55","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"isError":true,"text":"Error: Channel id 755d6381-3a7d-4d84-bee2-059141311f55 not unique"}}]
+["2026-12-19T11:35:49.205Z","probe: repeated channelId on a live channel","refused"]
+["2026-12-19T11:35:49.507Z","call watch_events",{"input":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","channelId":"2a1e0007-be79-4524-870b-701c001201d4","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","eventTypes":["default","focusTime"]},"result":{"id":"2a1e0007-be79-4524-870b-701c001201d4","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","expiration":"1798284949000"}}]
+["2026-12-19T11:35:49.507Z","check ok","B: returned id is the channelId sent"]
+["2026-12-19T11:35:49.507Z","check ok","B: no token in the response"]
+["2026-12-19T11:35:49.507Z","check ok",{"name":"B: resourceUri carries the eventTypes filter","detail":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime"}]
+["2026-12-19T11:35:49.507Z","check ok",{"name":"B: default lifetime is 604800s (within 60s)","detail":{"expiration":"1798284949000","secondsFromRequest":604800}}]
+["2026-12-19T11:35:50.008Z","callback B sync",{"waitedMs":501,"receivedAt":"2026-12-19T11:35:49.815Z","method":"POST","bodyBytes":0,"channelId":"2a1e0007-be79-4524-870b-701c001201d4","tokenHeader":"absent","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"1","channelExpiration":"Sat, 26 Dec 2026 11:35:49 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:35:50.008Z","check ok","B: sync callback received"]
+["2026-12-19T11:35:50.008Z","check ok","B: token header absent when no token was sent"]
+["2026-12-19T11:36:10.272Z","call stop_channel",{"input":{"channelId":"755d6381-3a7d-4d84-bee2-059141311f55","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM"},"result":{"channelId":"755d6381-3a7d-4d84-bee2-059141311f55","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM"}}]
+["2026-12-19T11:36:10.272Z","check ok","stop_channel (A) succeeded and confirms both IDs"]
+["2026-12-19T11:36:13.997Z","change","update_event #2 (channel A stopped, channel B live)"]
+["2026-12-19T11:36:14.497Z","callback B exists (after update_event #2)",{"waitedMs":500,"receivedAt":"2026-12-19T11:36:14.128Z","method":"POST","bodyBytes":0,"channelId":"2a1e0007-be79-4524-870b-701c001201d4","tokenHeader":"absent","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"24299","channelExpiration":"Sat, 26 Dec 2026 11:35:49 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:36:14.498Z","check ok","B: exists callback after update_event #2 (the change did notify)"]
+["2026-12-19T11:36:59.542Z","callbacks for A since its stop",{"since":"2026-12-19T11:36:10.272Z","count":0,"hits":[]}]
+["2026-12-19T11:36:59.543Z","check ok","A: no callback after stop_channel, 45s past the control delivery"]
+["2026-12-19T11:36:59.796Z","call stop_channel",{"input":{"channelId":"2a1e0007-be79-4524-870b-701c001201d4","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM"},"result":{"channelId":"2a1e0007-be79-4524-870b-701c001201d4","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM"}}]
+["2026-12-19T11:36:59.797Z","check ok","stop_channel (B) succeeded and confirms both IDs"]
+["2026-12-19T11:37:03.519Z","change","delete_event (both channels stopped): deleted"]
+["2026-12-19T11:38:03.520Z","callbacks for A or B since their stops",{"count":0,"hits":[]}]
+["2026-12-19T11:38:03.520Z","check ok","no callback on either stopped channel 60s after a further change"]
+["2026-12-19T11:38:03.638Z","call stop_channel",{"input":{"channelId":"755d6381-3a7d-4d84-bee2-059141311f55","resourceId":"nOBDcyW6wvWuBP-cO4G_Q8niCbM"},"result":{"isError":true,"text":"Error: Channel '755d6381-3a7d-4d84-bee2-059141311f55' not found for project '[project number redacted]'"}}]
+["2026-12-19T11:38:03.638Z","probe: second stop_channel on a stopped channel","refused"]
+["2026-12-19T11:38:04.694Z","call delete_calendar",{"input":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com"},"result":{"calendarId":"269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com"}}]
+["2026-12-19T11:38:04.694Z","check ok","delete_calendar removed the temporary calendar"]
+["2026-12-19T11:38:07.807Z","get_calendar after delete","still readable"]
+["2026-12-19T11:38:10.882Z","get_calendar after delete","Error: Not Found"]
+["2026-12-19T11:38:10.882Z","check ok","temporary calendar reads as not found"]
+["2026-12-19T11:38:10.882Z","receiver totals",{"A":["1:sync","131869:exists"],"B":["1:sync","24299:exists"]}]
+["2026-12-19T11:38:10.883Z","verdict",{"FAIL":["A: exists callback after create_event","A: exists carries the token sent","A: exists carries the returned resourceId"]}]
+
+===== run 2: SETTLE_MS=20000 GAP_MS=20000; exit code 1 =====
+["2026-12-19T11:38:28.936Z","tools/list watch_events",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/events/watch"},"required":["channelId","address"],"properties":["channelId","address","token","ttl","calendarId","eventTypes"],"addressSchema":{"type":"string","pattern":"^https:\\/\\/"}}]
+["2026-12-19T11:38:28.937Z","tools/list stop_channel",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop"},"required":["channelId","resourceId"],"properties":["channelId","resourceId"]}]
+["2026-12-19T11:38:28.937Z","tools/list count",36]
+["2026-12-19T11:38:31.312Z","call create_calendar",{"input":{"summary":"proof-429 watch channels 2026-12-19T11:38:28.937Z"},"result":{"id":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"10693fcb-3506-474c-88a9-8dcd4d8fc712","backgroundColor":"#4285f4"},{"id":"13070342-0339-44c2-ace4-e0d5928a1430","backgroundColor":"#009688"},{"id":"187594a1-30a4-4b4f-8cad-1a603f14b9ef","backgroundColor":"#b39ddb"},{"id":"1da9d465-6c56-44ae-a498-8d851dfd0940","backgroundColor":"#f6bf26"},{"id":"1dd9d860-862e-4b28-bbc0-36921b669ce4","backgroundColor":"#7986cb"},{"id":"2189be48-d65f-4d3b-8bbc-3c7688625115","backgroundColor":"#d81b60"},{"id":"30d1cb4e-920e-4da0-ac5b-96d863cb78d7","backgroundColor":"#ad1457"},{"id":"3a4772c1-c6b1-4598-9a06-27c29753cbcc","backgroundColor":"#795548"},{"id":"40c05106-9325-478f-9f1f-13845380d30c","backgroundColor":"#7cb342"},{"id":"417f9268-d45a-47b7-8fe4-65913146ea0d","backgroundColor":"#33b679"},{"id":"492ad62d-809f-4e92-b8e9-f2d948a48cd0","backgroundColor":"#039be5"},{"id":"5ccb3b59-8622-4cd4-ab0b-3a5ef5437765","backgroundColor":"#3f51b5"},{"id":"7acec7b3-d4f7-4106-9bf2-63d8fa8ac76b","backgroundColor":"#f09300"},{"id":"85d9ff5c-0ec2-48a9-acc1-9910f93faa13","backgroundColor":"#8e24aa"},{"id":"8fcd3a73-031a-4d0f-817b-550ff6d228bd","backgroundColor":"#e67c73"},{"id":"9f82e80d-55d0-47d5-95a7-79061798eafc","backgroundColor":"#0b8043"},{"id":"a4da90dd-6c99-483a-8392-634e851145ef","backgroundColor":"#9e69af"},{"id":"b07d8429-9a1c-43a1-880d-41c0c367c8d5","backgroundColor":"#a79b8e"},{"id":"b99591d5-6686-4e0f-9d9e-a7954fda1d49","backgroundColor":"#f4511e"},{"id":"bde89d4d-5110-4ea8-8198-1fbe75a4d889","backgroundColor":"#e4c441"},{"id":"c54294b9-3d10-4e46-82f3-1af3e2630f42","backgroundColor":"#ef6c00"},{"id":"ccc09050-a430-4d2e-9d06-3d1a0bc5ae58","backgroundColor":"#616161"},{"id":"f7efa0bd-002a-4014-ad83-915ffdc80797","backgroundColor":"#c0ca33"},{"id":"fbb80ce4-f669-45cd-b009-0773294edba0","backgroundColor":"#d50000"}]},"summary":"proof-429 watch channels 2026-12-19T11:38:28.937Z","timeZone":"UTC"}}]
+["2026-12-19T11:38:31.561Z","call watch_events",{"input":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"id":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json","token":"[correlation token redacted]","expiration":"1797682111000"}}]
+["2026-12-19T11:38:31.562Z","check ok","A: returned id is the channelId sent"]
+["2026-12-19T11:38:31.562Z","check ok","A: resourceId returned, non-empty"]
+["2026-12-19T11:38:31.562Z","check ok",{"name":"A: resourceUri names the watched calendar","detail":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json"}]
+["2026-12-19T11:38:31.562Z","check ok","A: token echoed in the response"]
+["2026-12-19T11:38:31.562Z","check ok",{"name":"A: expiration honors ttl 1800s (within 60s)","detail":{"expiration":"1797682111000","secondsFromRequest":1800}}]
+["2026-12-19T11:38:32.564Z","callback A sync",{"waitedMs":1002,"receivedAt":"2026-12-19T11:38:32.067Z","method":"POST","bodyBytes":0,"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","tokenHeader":"matches the token sent","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json","messageNumber":"1","channelExpiration":"Sat, 19 Dec 2026 12:08:31 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:38:32.565Z","check ok","A: sync callback received"]
+["2026-12-19T11:38:32.565Z","check ok","A: sync carries the token sent"]
+["2026-12-19T11:38:32.565Z","check ok","A: sync carries the returned resourceId"]
+["2026-12-19T11:38:32.565Z","check ok","A: sync is a POST with no body"]
+["2026-12-19T11:38:32.565Z","settle before the first change (ms)",20000]
+["2026-12-19T11:38:53.014Z","call create_event",{"input":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","summary":"proof-429 event","startTime":"2026-12-20T11:38:52.579Z","endTime":"2026-12-20T12:08:52.579Z"},"result":{"id":"m2nutue9c54eud29ci2rtctdq0","status":"confirmed","htmlLink":"https://www.google.com/calendar/event?eid=bTJudXR1ZTljNTRldWQyOWNpMnJ0Y3RkcTAgZmZlODUxYzNlN2Y5ZWQ4ODkzMmZlYmQyMTA5YzEwMGNlMTA0NzlhZDczY2I4OTEyZDg0NTFjODQwMGFjNTY2NkBn","created":"2026-12-19T11:38:52.000Z","updated":"2026-12-19T11:38:52.906Z","summary":"proof-429 event","creator":{"email":"[email redacted]"},"organizer":{"email":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","displayName":"proof-429 watch channels 2026-12-19T11:38:28.937Z","self":true},"start":{"dateTime":"2026-12-20T11:38:52Z","timeZone":"UTC"},"end":{"dateTime":"2026-12-20T12:08:52Z","timeZone":"UTC"},"eventType":"default","useDefaultReminders":true}}]
+["2026-12-19T11:38:53.516Z","callback A exists (after create_event)",{"waitedMs":502,"receivedAt":"2026-12-19T11:38:53.108Z","method":"POST","bodyBytes":0,"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","tokenHeader":"matches the token sent","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json","messageNumber":"21409","channelExpiration":"Sat, 19 Dec 2026 12:08:31 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:38:53.516Z","check ok","A: exists callback after create_event"]
+["2026-12-19T11:38:53.516Z","check ok","A: exists carries the token sent"]
+["2026-12-19T11:38:53.516Z","check ok","A: exists carries the returned resourceId"]
+["2026-12-19T11:38:53.516Z","gap between a callback and the next change (ms)",20000]
+["2026-12-19T11:39:14.145Z","change","update_event #1 (channel A live)"]
+["2026-12-19T11:39:14.646Z","callback A exists (after update_event #1)",{"waitedMs":501,"receivedAt":"2026-12-19T11:39:14.322Z","method":"POST","bodyBytes":0,"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","tokenHeader":"matches the token sent","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json","messageNumber":"42501","channelExpiration":"Sat, 19 Dec 2026 12:08:31 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:39:14.646Z","check ok","A: exists callback after update_event #1"]
+["2026-12-19T11:39:14.778Z","call watch_events",{"input":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"isError":true,"text":"Error: Channel id 99dec93a-3da5-42a4-bc2e-f588fa4dfd99 not unique"}}]
+["2026-12-19T11:39:14.778Z","probe: repeated channelId on a live channel","refused"]
+["2026-12-19T11:39:15.002Z","call watch_events",{"input":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","channelId":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","eventTypes":["default","focusTime"]},"result":{"id":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","expiration":"1798285154000"}}]
+["2026-12-19T11:39:15.002Z","check ok","B: returned id is the channelId sent"]
+["2026-12-19T11:39:15.002Z","check ok","B: no token in the response"]
+["2026-12-19T11:39:15.002Z","check ok",{"name":"B: resourceUri carries the eventTypes filter","detail":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime"}]
+["2026-12-19T11:39:15.002Z","check ok",{"name":"B: default lifetime is 604800s (within 60s)","detail":{"expiration":"1798285154000","secondsFromRequest":604799}}]
+["2026-12-19T11:39:15.503Z","callback B sync",{"waitedMs":501,"receivedAt":"2026-12-19T11:39:15.369Z","method":"POST","bodyBytes":0,"channelId":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","tokenHeader":"absent","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"1","channelExpiration":"Sat, 26 Dec 2026 11:39:14 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:39:15.503Z","check ok","B: sync callback received"]
+["2026-12-19T11:39:15.503Z","check ok","B: token header absent when no token was sent"]
+["2026-12-19T11:39:35.717Z","call stop_channel",{"input":{"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ"},"result":{"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ"}}]
+["2026-12-19T11:39:35.717Z","check ok","stop_channel (A) succeeded and confirms both IDs"]
+["2026-12-19T11:39:39.429Z","change","update_event #2 (channel A stopped, channel B live)"]
+["2026-12-19T11:39:39.930Z","callback B exists (after update_event #2)",{"waitedMs":501,"receivedAt":"2026-12-19T11:39:39.680Z","method":"POST","bodyBytes":0,"channelId":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","tokenHeader":"absent","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"24329","channelExpiration":"Sat, 26 Dec 2026 11:39:14 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:39:39.930Z","check ok","B: exists callback after update_event #2 (the change did notify)"]
+["2026-12-19T11:40:24.934Z","callbacks for A since its stop",{"since":"2026-12-19T11:39:35.717Z","count":0,"hits":[]}]
+["2026-12-19T11:40:24.934Z","check ok","A: no callback after stop_channel, 45s past the control delivery"]
+["2026-12-19T11:40:25.075Z","call stop_channel",{"input":{"channelId":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ"},"result":{"channelId":"f9d6c0b2-e84e-4ade-bb38-0562551bf3a5","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ"}}]
+["2026-12-19T11:40:25.075Z","check ok","stop_channel (B) succeeded and confirms both IDs"]
+["2026-12-19T11:40:28.510Z","change","delete_event (both channels stopped): deleted"]
+["2026-12-19T11:41:28.511Z","callbacks for A or B since their stops",{"count":0,"hits":[]}]
+["2026-12-19T11:41:28.512Z","check ok","no callback on either stopped channel 60s after a further change"]
+["2026-12-19T11:41:28.620Z","call stop_channel",{"input":{"channelId":"99dec93a-3da5-42a4-bc2e-f588fa4dfd99","resourceId":"hEJ9fLCfkpU32dAILhWogfwz0AQ"},"result":{"isError":true,"text":"Error: Channel '99dec93a-3da5-42a4-bc2e-f588fa4dfd99' not found for project '[project number redacted]'"}}]
+["2026-12-19T11:41:28.620Z","probe: second stop_channel on a stopped channel","refused"]
+["2026-12-19T11:41:29.200Z","call delete_calendar",{"input":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com"},"result":{"calendarId":"ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com"}}]
+["2026-12-19T11:41:29.200Z","check ok","delete_calendar removed the temporary calendar"]
+["2026-12-19T11:41:32.336Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:35.458Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:38.602Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:41.723Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:44.862Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:47.979Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:51.239Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:54.375Z","get_calendar after delete","still readable"]
+["2026-12-19T11:41:57.516Z","get_calendar after delete","still readable"]
+["2026-12-19T11:42:00.646Z","get_calendar after delete","still readable"]
+["2026-12-19T11:42:00.646Z","CHECK FAILED","temporary calendar reads as not found"]
+["2026-12-19T11:42:00.646Z","receiver totals",{"A":["1:sync","21409:exists","42501:exists"],"B":["1:sync","24329:exists"]}]
+["2026-12-19T11:42:00.646Z","verdict",{"FAIL":["temporary calendar reads as not found"]}]
+
+===== run 3: SETTLE_MS=20000 GAP_MS=20000 READBACK_POLLS=60; exit code 1 =====
+["2026-12-19T11:43:53.028Z","tools/list watch_events",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/events/watch"},"required":["channelId","address"],"properties":["channelId","address","token","ttl","calendarId","eventTypes"],"addressSchema":{"type":"string","pattern":"^https:\\/\\/"}}]
+["2026-12-19T11:43:53.029Z","tools/list stop_channel",{"annotations":{"readOnlyHint":false,"destructiveHint":true,"idempotentHint":true,"openWorldHint":false},"_meta":{"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop"},"required":["channelId","resourceId"],"properties":["channelId","resourceId"]}]
+["2026-12-19T11:43:53.029Z","tools/list count",36]
+["2026-12-19T11:43:55.761Z","call create_calendar",{"input":{"summary":"proof-429 watch channels 2026-12-19T11:43:53.029Z"},"result":{"id":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","labelProperties":{"eventLabels":[{"id":"0041f575-6663-413e-b54e-83c41b38accd","backgroundColor":"#039be5"},{"id":"02a2d729-5e7e-4d11-823a-bc4b9d1f637d","backgroundColor":"#e4c441"},{"id":"0573f475-7f18-4be1-97ab-92617cf29a5c","backgroundColor":"#795548"},{"id":"0d9e1227-cc9c-4d0f-9798-dabb5a532593","backgroundColor":"#7cb342"},{"id":"0f4a8ef1-96ae-4e20-832d-05869e38590f","backgroundColor":"#8e24aa"},{"id":"1a297f58-0b55-48d6-aea5-41b9c532663f","backgroundColor":"#b39ddb"},{"id":"1ba1eaab-7cf8-42cc-840f-715df25e93fe","backgroundColor":"#f09300"},{"id":"1dbf3843-5443-4dcf-bb17-0c9fa3f76073","backgroundColor":"#7986cb"},{"id":"3e96f035-fb29-4d09-9f13-6b6514efa76a","backgroundColor":"#e67c73"},{"id":"5ce40943-d757-4d3b-b20a-cce2410be4cc","backgroundColor":"#4285f4"},{"id":"6dff8963-b22b-4ff8-ba65-3e16cc715551","backgroundColor":"#a79b8e"},{"id":"705dd60e-cbf5-4dad-983f-a850dde11b57","backgroundColor":"#f6bf26"},{"id":"75796381-8b1f-4f14-9bf3-a5259dd11558","backgroundColor":"#ef6c00"},{"id":"8a797b78-c316-4164-b7af-cfd5c9a137a5","backgroundColor":"#f4511e"},{"id":"90745e9b-91cb-42af-a94d-d5045333ef6a","backgroundColor":"#9e69af"},{"id":"96730417-5f97-469d-b2f6-085e7014534a","backgroundColor":"#d50000"},{"id":"ad470d34-a60d-4aab-8a9f-2c00f4ec5ac7","backgroundColor":"#c0ca33"},{"id":"c069eff7-824e-46f3-801b-8a79c0c9176c","backgroundColor":"#ad1457"},{"id":"c77f160d-52b7-4d42-890b-1e34690df1c3","backgroundColor":"#616161"},{"id":"cdb9e4ee-41d8-4fac-af19-07c2c17f05f5","backgroundColor":"#0b8043"},{"id":"d128a585-de39-44d2-9ca9-84274669de9b","backgroundColor":"#3f51b5"},{"id":"d1637ced-9b7f-4aff-91eb-a358d03c8dfa","backgroundColor":"#009688"},{"id":"e9e3050e-0f62-4f3c-8409-e1f7c88de5c9","backgroundColor":"#33b679"},{"id":"ec28c814-dc5d-4403-b172-ff9a4743f8ee","backgroundColor":"#d81b60"}]},"summary":"proof-429 watch channels 2026-12-19T11:43:53.029Z","timeZone":"UTC"}}]
+["2026-12-19T11:43:56.159Z","call watch_events",{"input":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"id":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json","token":"[correlation token redacted]","expiration":"1797682435000"}}]
+["2026-12-19T11:43:56.160Z","check ok","A: returned id is the channelId sent"]
+["2026-12-19T11:43:56.160Z","check ok","A: resourceId returned, non-empty"]
+["2026-12-19T11:43:56.160Z","check ok",{"name":"A: resourceUri names the watched calendar","detail":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json"}]
+["2026-12-19T11:43:56.160Z","check ok","A: token echoed in the response"]
+["2026-12-19T11:43:56.160Z","check ok",{"name":"A: expiration honors ttl 1800s (within 60s)","detail":{"expiration":"1797682435000","secondsFromRequest":1799}}]
+["2026-12-19T11:43:56.662Z","callback A sync",{"waitedMs":502,"receivedAt":"2026-12-19T11:43:56.652Z","method":"POST","bodyBytes":0,"channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","tokenHeader":"matches the token sent","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json","messageNumber":"1","channelExpiration":"Sat, 19 Dec 2026 12:13:55 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:43:56.662Z","check ok","A: sync callback received"]
+["2026-12-19T11:43:56.662Z","check ok","A: sync carries the token sent"]
+["2026-12-19T11:43:56.662Z","check ok","A: sync carries the returned resourceId"]
+["2026-12-19T11:43:56.662Z","check ok","A: sync is a POST with no body"]
+["2026-12-19T11:43:56.662Z","settle before the first change (ms)",20000]
+["2026-12-19T11:44:17.222Z","call create_event",{"input":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","summary":"proof-429 event","startTime":"2026-12-20T11:44:16.675Z","endTime":"2026-12-20T12:14:16.675Z"},"result":{"id":"m1glj4fk5bcja2n0d3274kec0c","status":"confirmed","htmlLink":"https://www.google.com/calendar/event?eid=bTFnbGo0Zms1YmNqYTJuMGQzMjc0a2VjMGMgNDFmZGJmZTQ4YzFhZGViODcyOWFiYTA1MzUxY2M3N2U5YzBkNTRiN2NhZmM0YWQ2MDhmNGY0MGJjY2Y1NGQ5OUBn","created":"2026-12-19T11:44:16.000Z","updated":"2026-12-19T11:44:17.123Z","summary":"proof-429 event","creator":{"email":"[email redacted]"},"organizer":{"email":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","displayName":"proof-429 watch channels 2026-12-19T11:43:53.029Z","self":true},"start":{"dateTime":"2026-12-20T11:44:16Z","timeZone":"UTC"},"end":{"dateTime":"2026-12-20T12:14:16Z","timeZone":"UTC"},"eventType":"default","useDefaultReminders":true}}]
+["2026-12-19T11:45:47.364Z","callback A exists (after create_event)",{"waitedMs":90000,"received":false}]
+["2026-12-19T11:45:47.365Z","CHECK FAILED","A: exists callback after create_event"]
+["2026-12-19T11:45:47.365Z","CHECK FAILED","A: exists carries the token sent"]
+["2026-12-19T11:45:47.365Z","CHECK FAILED","A: exists carries the returned resourceId"]
+["2026-12-19T11:45:47.365Z","gap between a callback and the next change (ms)",20000]
+["2026-12-19T11:46:08.205Z","change","update_event #1 (channel A live)"]
+["2026-12-19T11:46:08.706Z","callback A exists (after update_event #1)",{"waitedMs":501,"receivedAt":"2026-12-19T11:46:08.376Z","method":"POST","bodyBytes":0,"channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","tokenHeader":"matches the token sent","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json","messageNumber":"131983","channelExpiration":"Sat, 19 Dec 2026 12:13:55 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:46:08.706Z","check ok","A: exists callback after update_event #1"]
+["2026-12-19T11:46:08.942Z","call watch_events",{"input":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","token":"[correlation token redacted]","ttl":1800},"result":{"isError":true,"text":"Error: Channel id 27b2c0e9-b05e-4266-a7c9-75659ca3eebe not unique"}}]
+["2026-12-19T11:46:08.942Z","probe: repeated channelId on a live channel","refused"]
+["2026-12-19T11:46:09.530Z","call watch_events",{"input":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","channelId":"f2216326-77c4-43f2-93ca-65bf227fb36f","address":"https://experimental-class-promise-riverside.trycloudflare.com/hook-429","eventTypes":["default","focusTime"]},"result":{"id":"f2216326-77c4-43f2-93ca-65bf227fb36f","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","expiration":"1798285569000"}}]
+["2026-12-19T11:46:09.530Z","check ok","B: returned id is the channelId sent"]
+["2026-12-19T11:46:09.530Z","check ok","B: no token in the response"]
+["2026-12-19T11:46:09.530Z","check ok",{"name":"B: resourceUri carries the eventTypes filter","detail":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime"}]
+["2026-12-19T11:46:09.530Z","check ok",{"name":"B: default lifetime is 604800s (within 60s)","detail":{"expiration":"1798285569000","secondsFromRequest":604800}}]
+["2026-12-19T11:46:10.031Z","callback B sync",{"waitedMs":501,"receivedAt":"2026-12-19T11:46:10.010Z","method":"POST","bodyBytes":0,"channelId":"f2216326-77c4-43f2-93ca-65bf227fb36f","tokenHeader":"absent","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceState":"sync","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"1","channelExpiration":"Sat, 26 Dec 2026 11:46:09 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:46:10.031Z","check ok","B: sync callback received"]
+["2026-12-19T11:46:10.031Z","check ok","B: token header absent when no token was sent"]
+["2026-12-19T11:46:30.317Z","call stop_channel",{"input":{"channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M"},"result":{"channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M"}}]
+["2026-12-19T11:46:30.317Z","check ok","stop_channel (A) succeeded and confirms both IDs"]
+["2026-12-19T11:46:34.084Z","change","update_event #2 (channel A stopped, channel B live)"]
+["2026-12-19T11:46:34.585Z","callback B exists (after update_event #2)",{"waitedMs":501,"receivedAt":"2026-12-19T11:46:34.187Z","method":"POST","bodyBytes":0,"channelId":"f2216326-77c4-43f2-93ca-65bf227fb36f","tokenHeader":"absent","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M","resourceState":"exists","resourceUri":"https://www.googleapis.com/calendar/v3/calendars/41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99%40group.calendar.google.com/events?alt=json&eventTypes=default&eventTypes=focusTime","messageNumber":"24465","channelExpiration":"Sat, 26 Dec 2026 11:46:09 GMT","userAgent":"APIs-Google; (+https://developers.google.com/webmasters/APIs-Google.html)"}]
+["2026-12-19T11:46:34.585Z","check ok","B: exists callback after update_event #2 (the change did notify)"]
+["2026-12-19T11:47:19.630Z","callbacks for A since its stop",{"since":"2026-12-19T11:46:30.317Z","count":0,"hits":[]}]
+["2026-12-19T11:47:19.631Z","check ok","A: no callback after stop_channel, 45s past the control delivery"]
+["2026-12-19T11:47:19.924Z","call stop_channel",{"input":{"channelId":"f2216326-77c4-43f2-93ca-65bf227fb36f","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M"},"result":{"channelId":"f2216326-77c4-43f2-93ca-65bf227fb36f","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M"}}]
+["2026-12-19T11:47:19.925Z","check ok","stop_channel (B) succeeded and confirms both IDs"]
+["2026-12-19T11:47:23.427Z","change","delete_event (both channels stopped): deleted"]
+["2026-12-19T11:48:23.427Z","callbacks for A or B since their stops",{"count":0,"hits":[]}]
+["2026-12-19T11:48:23.427Z","check ok","no callback on either stopped channel 60s after a further change"]
+["2026-12-19T11:48:23.565Z","call stop_channel",{"input":{"channelId":"27b2c0e9-b05e-4266-a7c9-75659ca3eebe","resourceId":"VAsH3mw3UIVixqUg-9ngoNpr75M"},"result":{"isError":true,"text":"Error: Channel '27b2c0e9-b05e-4266-a7c9-75659ca3eebe' not found for project '[project number redacted]'"}}]
+["2026-12-19T11:48:23.565Z","probe: second stop_channel on a stopped channel","refused"]
+["2026-12-19T11:48:24.422Z","call delete_calendar",{"input":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com"},"result":{"calendarId":"41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com"}}]
+["2026-12-19T11:48:24.422Z","check ok","delete_calendar removed the temporary calendar"]
+["2026-12-19T11:48:27.547Z","get_calendar after delete","still readable"]
+["2026-12-19T11:48:30.664Z","get_calendar after delete","Error: Not Found"]
+["2026-12-19T11:48:30.664Z","check ok","temporary calendar reads as not found"]
+["2026-12-19T11:48:30.664Z","receiver totals",{"A":["1:sync","131983:exists"],"B":["1:sync","24465:exists"]}]
+["2026-12-19T11:48:30.664Z","verdict",{"FAIL":["A: exists callback after create_event","A: exists carries the token sent","A: exists carries the returned resourceId"]}]
+
+===== every request the receiver logged, by channel (time UTC, X-Goog-Resource-State); captured 2026-12-19T11:49:22Z, before teardown =====
+["(self-test, no channel header: curl/8.18.0 POST)",["11:33:26.377 "]]
+["(self-test, no channel header: curl/8.18.0 GET)",["11:33:26.519 ","11:33:26.770 "]]
+["755d6381-3a7d-4d84-bee2-059141311f55",["11:33:37.021 sync","11:35:48.829 exists"]]
+["2a1e0007-be79-4524-870b-701c001201d4",["11:35:49.815 sync","11:36:14.128 exists"]]
+["99dec93a-3da5-42a4-bc2e-f588fa4dfd99",["11:38:32.067 sync","11:38:53.108 exists","11:39:14.322 exists"]]
+["f9d6c0b2-e84e-4ade-bb38-0562551bf3a5",["11:39:15.369 sync","11:39:39.680 exists"]]
+["27b2c0e9-b05e-4266-a7c9-75659ca3eebe",["11:43:56.652 sync","11:46:08.376 exists"]]
+["f2216326-77c4-43f2-93ca-65bf227fb36f",["11:46:10.010 sync","11:46:34.187 exists"]]
+["total requests",16]
+
+===== tunnel connector counters at the same moment (cloudflared metrics endpoint) =====
+cloudflared_tunnel_request_errors 0
+cloudflared_tunnel_response_by_code{status_code="200"} 14
+cloudflared_tunnel_response_by_code{status_code="404"} 2
+cloudflared_tunnel_total_requests 16
+
+===== leftovers scan (get_calendar per temporary calendar, then list_calendar_entries, over the same server) =====
+# 48 s after run 2's delete_calendar:
+["2026-12-19T11:42:17.138Z","get_calendar","269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","Error: Not Found"]
+["2026-12-19T11:42:17.282Z","get_calendar","ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","still readable: proof-429 watch channels 2026-12-19T11:38:28.937Z"]
+["2026-12-19T11:42:17.386Z","calendar list entries scanned",1,"entries whose summary contains proof-429",[]]
+# 128 s after run 2's delete_calendar:
+["2026-12-19T11:43:37.546Z","get_calendar","ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","Error: Not Found"]
+["2026-12-19T11:43:37.642Z","calendar list entries scanned",1,"entries whose summary contains proof-429",[]]
+# after run 3:
+["2026-12-19T11:49:21.843Z","get_calendar","269768f9a7320e50c355bc89fd94c3b1b98c4cdbbf621e5704284a0810760c01@group.calendar.google.com","Error: Not Found"]
+["2026-12-19T11:49:21.931Z","get_calendar","ffe851c3e7f9ed88932febd2109c100ce10479ad73cb8912d8451c8400ac5666@group.calendar.google.com","Error: Not Found"]
+["2026-12-19T11:49:22.014Z","get_calendar","41fdbfe48c1adeb8729aba05351cc77e9c0d54b7cafc4ad608f4f40bccf54d99@group.calendar.google.com","Error: Not Found"]
+["2026-12-19T11:49:22.108Z","calendar list entries scanned",1,"entries whose summary contains proof-429",[]]
+
+===== teardown =====
+tunnel container removed, tunnel image removed, receiver process stopped, ports 44429 and 44430 closed (2026-12-19T11:49Z)
+channels opened: 6; channels stopped with stop_channel: 6; calendars created: 3; calendars deleted and read back as Not Found: 3

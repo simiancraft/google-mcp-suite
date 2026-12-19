@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","live","script"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts","src/calendar/service.ts","src/lib/","src/auth/"],
+  "capture_commit": "7716599063f1b05bb762a9af8766752b9e76ec5f",
+  "capture_method": "Leftovers scan used after the live runs: get_calendar per temporary calendar, then list_calendar_entries filtered on the proof-429 summary prefix",
+  "content_hash": "sha256:5653f93e11d930f0b729222bbd8cd7bb606dad2e1000235580f1987d4b68dab1"
+}

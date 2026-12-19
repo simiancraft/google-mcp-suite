@@ -1,0 +1,32 @@
+# CAPABILITIES.md and count drift at 7716599063f1b05bb762a9af8766752b9e76ec5f, 2026-12-19T11:32:06Z
+$ bun run capabilities
+Wrote CAPABILITIES.md (36 operations)
+Wrote CAPABILITIES.md (8 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (46 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote CAPABILITIES.md (81 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+[exit 0]
+$ git status --porcelain --untracked-files=no   (empty means the committed files equal the regenerated ones)
+[tracked changes: 0]
+$ grep -n "watch_events\|stop_channel" src/calendar/CAPABILITIES.md | cut -c1-160
+23:| [`watch_events`](https://developers.google.com/workspace/calendar/api/v3/reference/events/watch) ⚠️ | REST Method | Open a notification channel that makes 
+44:| [`stop_channel`](https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop) ⚠️ | REST Method | Stop a notification channel so Google 
+$ grep -n "36\|297" README.md ADOPTING.md | grep -i "calendar\|operations" | cut -c1-200
+README.md:17:  The curated <a href="https://modelcontextprotocol.io/">MCP</a> toolset plus the broader REST surface for Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets, one server
+README.md:33:  <sub><strong>297 operations</strong> ship today: <strong>Gmail</strong> (<a href="./src/gmail/CAPABILITIES.md">76</a>), <strong>Calendar</strong> (<a href="./src/calendar/CAPABILITIES.m
+README.md:51:- **REST plus MCP in one surface.** Gmail, Calendar, Drive, and Docs combine curated MCP tools with REST methods. Gmail ships with [76 operations](./src/gmail/CAPABILITIES.md) (19 curated
+README.md:242:| **Calendar** | ✅ Implemented | [36 operations](./src/calendar/CAPABILITIES.md): events, resumable event reads, event change notifications, calendars, sharing, free/busy, meeting-time s
+ADOPTING.md:46:  The suite exposes [297 operations](./README.md#services)
+ADOPTING.md:47:  across Gmail (76), Calendar (36), Drive (46), Sheets (81), and Docs (58). Each
+$ bun test src/suite/counts.test.ts src/calendar/operations.test.ts
+bun test v1.4.4 (38afee6c8)
+
+ 19 pass
+ 0 fail
+ 438 expect() calls
+Ran 19 tests across 2 files. [126.00ms]
+[exit 0]

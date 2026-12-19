@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["calendar","live","script"],
+  "covered_paths": ["src/calendar/entities/Channel.ts","src/calendar/lib/channel.ts","src/calendar/methods/watch_events/","src/calendar/methods/stop_channel/","src/calendar/methods/registry.ts","src/calendar/service.ts","src/lib/","src/auth/"],
+  "capture_commit": "7716599063f1b05bb762a9af8766752b9e76ec5f",
+  "capture_method": "Driver script for the live transcript. Runs 1 and 2 used it before the READBACK_POLLS parameter was added (default 10 polls, the same behavior); run 3 used this file with READBACK_POLLS=60. Otherwise identical to the driver stored with the earlier capture",
+  "content_hash": "sha256:1372ac3a3cd2f49cf4dbb789ae80afcf6f2dd02bcf3b41bc16661567366b9e64"
+}
