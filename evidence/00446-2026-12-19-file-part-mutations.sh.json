@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts"
+  ],
+  "capture_commit": "ef5096bbd9fa0830223d709ff8d8b933b60768c9",
+  "capture_method": "the script that produced file-part-mutations-ef5096b.txt",
+  "content_hash": "sha256:5918d724213812efbdf9e49615e783145130a77a9dfc18447f26bd8325a122d2"
+}

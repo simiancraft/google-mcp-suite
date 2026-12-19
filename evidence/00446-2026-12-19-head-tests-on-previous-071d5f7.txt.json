@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-state"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts"
+  ],
+  "capture_commit": "ef5096bbd9fa0830223d709ff8d8b933b60768c9",
+  "capture_method": "checkout of 071d5f7 (the lane before ef5096b), its test files replaced by the ones at ef5096b, bun test on the seven touched test files; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:9a9864aced2115126e64323548aa62cb3428812980c3e1655d49c0a972a077ce"
+}

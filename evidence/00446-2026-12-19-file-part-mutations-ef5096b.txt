@@ -1,0 +1,108 @@
+head: ef5096bbd9fa0830223d709ff8d8b933b60768c9
+tracked changes before: 0
+bun: 1.4.4
+tests per mutation: bun test src/gmail
+
+### M1 a filename no longer makes a part a file
+-  if (part.filename) {
+-    return true;
+-  }
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it [0.19ms]
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it [0.13ms]
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.39ms]
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one [0.23ms]
+(fail) stored bodies > leaves stored files alone, whatever their type [0.20ms]
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it [0.16ms]
+ 443 pass
+ 6 fail
+result: caught (exit 1)
+
+### M2 the disposition alone makes a part a file (the rule at 071d5f7)
+-  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
++  return /^\s*attachment/i.test(disposition);
+(fail) get_message > returns text that is a file only by its disposition as the body [0.13ms]
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body [0.16ms]
+(fail) projectMessage body extraction > takes such text ahead of a later text part of the same type [0.08ms]
+(fail) stored bodies > leaves a stored part unread behind text that is a file only by its disposition [0.16ms]
+ 445 pass
+ 4 fail
+result: caught (exit 1)
+
+### M3 an attachmentId alone makes a part a file
+-  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
++  return !!part.body?.attachmentId;
+(fail) get_draft > reads a body Gmail stores behind attachmentId [0.20ms]
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it [0.11ms]
+(fail) get_message > reads a body Gmail stores behind attachmentId and does not list it as an attachment [0.16ms]
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it [0.13ms]
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.32ms]
+(fail) reads bodies Gmail stores behind attachmentId for FULL_CONTENT [0.06ms]
+(fail) reads bodies Gmail stores behind attachmentId for PLAIN_TEXT [0.21ms]
+(fail) reads bodies Gmail stores behind attachmentId, never stored files [0.29ms]
+(fail) stored bodies > bounds the walk and the rebuild on a pathologically deep tree [0.23ms]
+(fail) stored bodies > fails when Gmail returns no content for a stored body [0.06ms]
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it [0.09ms]
+(fail) stored bodies > reads a draft's stored bodies through its message id [0.14ms]
+(fail) stored bodies > reads a stored HTML body and stops listing it as an attachment [0.78ms]
+(fail) stored bodies > reads both stored bodies, and a single-part stored body [0.20ms]
+(fail) stored bodies > reads only the part that is the body [0.13ms]
+(fail) stored bodies > refuses a stored body over the transfer ceiling, before and after the read [0.13ms]
+(fail) update_draft > reads back a replaced body that Gmail stores behind attachmentId [0.46ms]
+ 432 pass
+ 17 fail
+result: caught (exit 1)
+
+### M4 only a filename makes a part a file
+-  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
++  return false;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one [0.25ms]
+(fail) stored bodies > leaves stored files alone, whatever their type [0.18ms]
+ 447 pass
+ 2 fail
+result: caught (exit 1)
+
+### M5 the disposition counts only without an attachmentId
+-  return !!part.body?.attachmentId && /^\s*attachment/i.test(disposition);
++  return !part.body?.attachmentId && /^\s*attachment/i.test(disposition);
+(fail) get_message > returns text that is a file only by its disposition as the body [0.13ms]
+(fail) projectMessage body extraction > keeps text that is a file only by its disposition as the body [0.14ms]
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one [0.22ms]
+(fail) projectMessage body extraction > takes such text ahead of a later text part of the same type [0.10ms]
+(fail) stored bodies > leaves a stored part unread behind text that is a file only by its disposition [0.07ms]
+(fail) stored bodies > leaves stored files alone, whatever their type [0.19ms]
+ 443 pass
+ 6 fail
+result: caught (exit 1)
+
+### M6 the body walk no longer skips file parts
+-  if (!part || depth > MAX_DEPTH || isFilePart(part)) {
++  if (!part || depth > MAX_DEPTH) {
+(fail) get_draft > returns the stored body, not a text file with inline data that precedes it [0.16ms]
+(fail) get_message > returns the stored body, not a text file with inline data that precedes it [0.13ms]
+(fail) keeps bodies Gmail stores behind attachmentId when both body fields are omitted [0.37ms]
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one [0.21ms]
+(fail) stored bodies > leaves stored files alone, whatever their type [0.21ms]
+(fail) stored bodies > puts the stored body ahead of a text file with inline data that precedes it [0.15ms]
+ 443 pass
+ 6 fail
+result: caught (exit 1)
+
+### M7 the body walk enters a non-text part held behind an attachmentId
+-  } else if (part.body?.attachmentId) {
+-    return;
+(fail) projectMessage body extraction > never takes a body from a file part or from inside one [0.21ms]
+(fail) stored bodies > leaves stored files alone, whatever their type [0.19ms]
+ 447 pass
+ 2 fail
+result: caught (exit 1)
+
+### M8 a stored part is read even behind an earlier part of its type with data in place
+-    if (settled.has(mimeType) || !(body?.data || body?.attachmentId)) {
++    if (settled.has(mimeType) || !body?.attachmentId) {
+(fail) stored bodies > leaves a stored part unread behind text that is a file only by its disposition [0.07ms]
+(fail) stored bodies > reads only the part that is the body [0.19ms]
+ 447 pass
+ 2 fail
+result: caught (exit 1)
+
+tracked changes after: 0

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests",
+    "before-state"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "ef5096bbd9fa0830223d709ff8d8b933b60768c9",
+  "capture_method": "checkout of aa7d643 (merge base with main), its seven test files replaced by the ones at ef5096b, bun test on those files; local checkout paths replaced with <head checkout>, <base checkout>, or <previous checkout>",
+  "content_hash": "sha256:880704b37149971f42f55d6705eaebbf956e234c8f9c0379622bd859c517333c"
+}

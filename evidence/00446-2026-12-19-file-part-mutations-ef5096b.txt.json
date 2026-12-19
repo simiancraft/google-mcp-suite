@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts"
+  ],
+  "capture_commit": "ef5096bbd9fa0830223d709ff8d8b933b60768c9",
+  "capture_method": "evidence/00446-2026-12-19-file-part-mutations.sh <clean checkout at ef5096b>: eight source mutations, bun test src/gmail after each, file restored after each",
+  "content_hash": "sha256:2e49da86a67b7d8a4850c6ff7793fc0f8794bc6056b76bea540f252439a22ce2"
+}

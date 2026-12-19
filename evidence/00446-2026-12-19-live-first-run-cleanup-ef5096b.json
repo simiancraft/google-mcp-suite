@@ -1,0 +1,196 @@
+{
+  "issue": 446,
+  "runId": "mxuoeao8",
+  "capturedAt": "2026-12-19T17:15:04.571Z",
+  "note": "An earlier run of stored-bodies-live-ef5096b.ts at the same head. Its transcript is not used as proof: its equality flag compared whole results, and Gmail issues a different attachment id on each read. This is its cleanup step, unedited.",
+  "cleanup": {
+    "step": "cleanup: everything this pass created, deleted and confirmed gone",
+    "cleanup": [
+      {
+        "created": "S0 control",
+        "draftId": "r-6153519932292374402",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b17517e514": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S0b threshold 500000",
+        "draftId": "r8369483051456982828",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b21acc157f": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S0b threshold 1000000",
+        "draftId": "r-8762334043194541627",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b2bae856d1": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S1 stored html",
+        "draftId": "r410558165317941358",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b362a98684": "gone (HTTP 404)",
+          "1a28f4b5335f1122": "gone (HTTP 404)",
+          "1a28f4b63a9f2ae1": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S3 stored html beside files",
+        "draftId": "r-2061055501535241911",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b73e631ca2": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S5 base keep",
+        "draftId": "r8544448447388814080",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4b903010d85": "gone (HTTP 404)",
+          "1a28f4b9777d201b": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S5 head keep",
+        "draftId": "r-6205793179475266549",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4ba2159a7e2": "gone (HTTP 404)",
+          "1a28f4baee2f4b08": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S6 both stored",
+        "draftId": "r8790404630214623069",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4bbf1e6fe29": "gone (HTTP 404)",
+          "1a28f4bdeb72f20d": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S7 base small",
+        "draftId": "r-5031415433590924478",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4beb9f9a7d8": "gone (HTTP 404)",
+          "1a28f4bf1d1c81b8": "gone (HTTP 404)",
+          "1a28f4bf6e576af6": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S7 head small",
+        "draftId": "r-2377575441450711188",
+        "delete_draft": "ok",
+        "draft": "gone (HTTP 404)",
+        "every message id the draft had": {
+          "1a28f4bfb2140ec7": "gone (HTTP 404)",
+          "1a28f4c03d06a570": "gone (HTTP 404)",
+          "1a28f4c08d4da4db": "gone (HTTP 404)"
+        }
+      },
+      {
+        "created": "S4 inserted message",
+        "messageId": "1a28f4b843feddf2",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 a named file then stored body",
+        "messageId": "1a28f4c0ee1af883",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 b named file then small body",
+        "messageId": "1a28f4c1bab8b7f7",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 c disposition only then small body",
+        "messageId": "1a28f4c233af4585",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 d disposition only alone",
+        "messageId": "1a28f4c2856bdf45",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 e inline named file then small body",
+        "messageId": "1a28f4c31b7d0191",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 f name parameter only then small body",
+        "messageId": "1a28f4c381ff57c6",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 g rfc822 then small body",
+        "messageId": "1a28f4c3e299ac83",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 h rfc822 attachment then small body",
+        "messageId": "1a28f4c4654a4daf",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 i disposition only then stored body",
+        "messageId": "1a28f4c4ef7045fa",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 j large disposition only alone",
+        "messageId": "1a28f4c5c9141f0c",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 k large disposition only then small body",
+        "messageId": "1a28f4c67ba1bbaa",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 l rfc822 disposition only then small body",
+        "messageId": "1a28f4c724d19115",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      },
+      {
+        "created": "S8 m html disposition only then small plain body",
+        "messageId": "1a28f4c78f6871d6",
+        "delete_message": "ok",
+        "message": "gone (HTTP 404)"
+      }
+    ],
+    "drafts still matching subject:\"issue-446-proof mxuoeao8\"": 0,
+    "messages still matching subject:\"issue-446-proof mxuoeao8\" (spam and trash included)": 0
+  }
+}
