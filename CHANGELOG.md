@@ -1,3 +1,9 @@
+## [1.89.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.2...v1.89.0) (2026-12-19)
+
+### Features
+
+* **sheets:** merge tool and method registries and pin both counts ([3b57d85](https://github.com/simiancraft/google-mcp-suite/commit/3b57d85f99cfaedaab8b966d6aceb6a65a4d7163))
+
 ## [1.88.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.1...v1.88.2) (2026-12-18)
 
 ### Bug Fixes
