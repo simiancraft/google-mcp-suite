@@ -10,3 +10,6 @@ coverage/
 *credentials*.json
 gcp-oauth.keys.json
 accounts.json
+
+# The bearer token docker-compose.yml mounts as a file secret.
+host-token

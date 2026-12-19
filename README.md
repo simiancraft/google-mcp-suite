@@ -158,6 +158,21 @@ Same operations, same instructions, same instance names; only the process
 count changes. Loopback-only by default, with an optional bearer token and idle
 session reaping; supervisor templates, the liveness probe, per-client tokens,
 and session semantics are in [src/host/README.md](./src/host/README.md).
+`google-mcp-host --setup` adds a browser page, on its own loopback port, that
+installs the OAuth client and authorizes accounts
+([Browser setup](./src/host/README.md#browser-setup)).
+
+In Docker, the repository's `docker-compose.yml` runs the host from
+`ghcr.io/simiancraft/google-mcp-suite` with both ports on `127.0.0.1` and the
+setup page on:
+
+```sh
+(umask 077; openssl rand -hex 32 > host-token)
+docker compose up -d     # then open http://127.0.0.1:8766/; the login code is in `docker compose logs`
+```
+
+The image, its volume, and remote boxes are covered in
+[Run in Docker](./src/host/README.md#run-in-docker).
 
 Then ask your agent for something no single-account tool can do:
 
