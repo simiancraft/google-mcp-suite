@@ -7,7 +7,7 @@
 # Runs on the build machine's platform: TypeScript 7, Biome, and knip ship
 # per-platform native binaries as dev dependencies. The output is plain
 # JavaScript, so it copies into the runtime image of any target platform.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
@@ -24,13 +24,13 @@ RUN mkdir -p /out/bin /data && bun -e ' \
 # --- production dependencies ---------------------------------------------------
 # Every runtime dependency is pure JavaScript, so the build platform's install
 # serves every target platform.
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS prod-deps
+FROM --platform=$BUILDPLATFORM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS prod-deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production
 
 # --- runtime -------------------------------------------------------------------
-FROM node:26-trixie-slim@sha256:733cc443cf6497f7bbaa3e522c0367f36a806b53713eae68cbc28bfbc5e8849b
+FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 # GOOGLE_MCP_DIR is the config volume. GOOGLE_MCP_FILES_DIR confines every
 # local file path Gmail reads or writes to /files, which the image does not
 # create: those paths are refused until a directory is mounted there.

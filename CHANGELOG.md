@@ -1,3 +1,20 @@
+## [2.3.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.2...v2.3.0) (2026-12-19)
+
+### Features
+
+* **suite:** declare the MCP registry entry ([04392e2](https://github.com/simiancraft/google-mcp-suite/commit/04392e2bfd5783d15abac9d6afb0f01e1d680b27))
+
+### Documentation
+
+* **install:** name host among the names the front door dispatches ([18d58e8](https://github.com/simiancraft/google-mcp-suite/commit/18d58e85a7c15c36aaed3ea37ad95b0f44ebfb83))
+* **install:** reuse an installed OAuth client in llms-install.md ([b9be1c5](https://github.com/simiancraft/google-mcp-suite/commit/b9be1c54ea478ac244d0d4c108b3dafe773a6ea4))
+* **install:** walk the OAuth client setup in llms-install.md ([9ccc707](https://github.com/simiancraft/google-mcp-suite/commit/9ccc707b73c8568e7f416da3ad9f6a6c155e819c))
+* **provisioning:** keep an installed OAuth client when saving a new one ([ca5b78d](https://github.com/simiancraft/google-mcp-suite/commit/ca5b78d73f0f16dd4c1d3e074c12de3ac99836be))
+* **readme:** add VS Code and Cursor install links ([759f928](https://github.com/simiancraft/google-mcp-suite/commit/759f928d682a13aee86410b716b82148dd0d7a8d))
+* **readme:** give each VS Code install link its own account input ([d7a9efd](https://github.com/simiancraft/google-mcp-suite/commit/d7a9efd48fd09237073f6e3d2e884020b4aa7dc2))
+
+## [2.2.2](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.1...v2.2.2) (2026-12-19)
+
 ## [2.2.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.0...v2.2.1) (2026-12-19)
 
 ### Documentation
