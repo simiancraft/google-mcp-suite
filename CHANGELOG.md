@@ -1,3 +1,15 @@
+## [1.100.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.99.0...v1.100.0) (2026-12-19)
+
+### Features
+
+* **chat:** add add_reaction ([166c6aa](https://github.com/simiancraft/google-mcp-suite/commit/166c6aa042bb1ff698ac6d08fd326b213df71e24))
+* **chat:** add send_message ([441b796](https://github.com/simiancraft/google-mcp-suite/commit/441b796a6d1050a3771439ae813a823d2f14c527))
+
+### Bug Fixes
+
+* **chat:** bound the send_message everyone-mention guard ([b7f14cb](https://github.com/simiancraft/google-mcp-suite/commit/b7f14cb79053fc5716bf834e02e90540941cbf37))
+* **chat:** bound the send_message mention guard on unclosed tags ([27abe72](https://github.com/simiancraft/google-mcp-suite/commit/27abe72549a0dd584f84aacf31cb8efbf27dd23f))
+
 ## [1.99.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.98.0...v1.99.0) (2026-12-19)
 
 ### Features
