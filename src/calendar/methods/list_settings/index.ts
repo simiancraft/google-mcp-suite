@@ -7,7 +7,8 @@ import { schema } from './schema.js';
  * format24HourTime.
  */
 export const list_settings = calendarOperation({
-  description: "List the user's Calendar settings, paginated.",
+  description:
+    "List the user's Calendar settings by page, optionally limited to changes since a syncToken.",
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

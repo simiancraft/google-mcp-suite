@@ -1,16 +1,19 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdir, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { capLabel } from '../../lib/limits.js';
-import {
-  ATTACHMENTS_PARAM_DESCRIPTION,
-  foldBase64,
-  loadAttachments,
-  mimeTypeForExtension,
-} from './attachment.js';
+import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
+import { foldBase64, loadAttachments, mimeTypeForExtension } from './attachment.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import { buildMessageBytes } from './message.js';
+
+// Attachment paths are checked against the config directory; point it at a
+// throwaway one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
 
 async function tempDir(): Promise<string> {
   const dir = join(tmpdir(), `attach-${process.pid}-${Math.random().toString(36).slice(2)}`);
@@ -104,6 +107,22 @@ describe('loadAttachments', () => {
     });
   });
 
+  it('counts file and base64 bytes together against the decoded draft limit', async () => {
+    const path = join(await tempDir(), 'file');
+    await writeFile(path, 'ab');
+    const specs = [
+      { path },
+      { content: 'Yw==', mimeType: 'application/octet-stream', inline: false },
+    ];
+    expect(await loadAttachments(specs, 3)).toHaveLength(2);
+    await expect(loadAttachments(specs, 2)).rejects.toThrow(
+      'The decoded attachment total is 3 bytes',
+    );
+    await expect(loadAttachments(specs.reverse(), 2)).rejects.toThrow(
+      'The decoded attachment total is 3 bytes',
+    );
+  });
+
   it('refuses combined encoded attachments over the Gmail message limit', async () => {
     const dir = await tempDir();
     const big = join(dir, 'big.bin');
@@ -147,10 +166,29 @@ describe('loadAttachments', () => {
     const dir = await tempDir();
     await expect(loadAttachments([{ path: join(dir, 'absent.pdf') }])).rejects.toThrow();
   });
-});
 
-describe('ATTACHMENTS_PARAM_DESCRIPTION', () => {
-  it('states the cap with the shared label, derived from the constant', () => {
-    expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(capLabel(MAX_MESSAGE_BYTES));
+  it('refuses a path inside the config directory before reading it', async () => {
+    const token = join(process.env['GOOGLE_MCP_DIR'] ?? '', 'tokens', 'me.json');
+    await expect(loadAttachments([{ path: token }])).rejects.toThrow(
+      /is refused: file paths may not reach the suite's credentials/,
+    );
+  });
+
+  it('refuses a path outside GOOGLE_MCP_FILES_DIR when it is set', async () => {
+    const allowed = await tempDir();
+    const elsewhere = await tempDir();
+    const inside = join(allowed, 'in.txt');
+    const outside = join(elsewhere, 'out.txt');
+    await writeFile(inside, 'in');
+    await writeFile(outside, 'out');
+    process.env['GOOGLE_MCP_FILES_DIR'] = allowed;
+    try {
+      expect(await loadAttachments([{ path: inside }])).toHaveLength(1);
+      await expect(loadAttachments([{ path: outside }])).rejects.toThrow(
+        /is refused: it is outside GOOGLE_MCP_FILES_DIR/,
+      );
+    } finally {
+      delete process.env['GOOGLE_MCP_FILES_DIR'];
+    }
   });
 });

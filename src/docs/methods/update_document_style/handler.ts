@@ -11,8 +11,9 @@ export async function handler(
   args: z.infer<typeof schema.input>,
 ): Promise<z.infer<typeof schema.output>> {
   const { documentStyle } = args;
-  const { documentId, revisionId } = await applyUpdate(docs, args.documentId, {
-    updateDocumentStyle: {
+  const { reply: _reply, ...receipt } = await applyUpdate(docs, args, {
+    updateDocumentStyle: forGoogle({
+      tabId: args.tabId,
       // One source object feeds both mask and values: the spread carries
       // every entity field through, and only the point-valued fields (to PT
       // Dimensions, pageSize nesting two) are overridden, so mask and values
@@ -40,7 +41,7 @@ export async function handler(
       // Derived from the provided keys (the REST JSON field names), so mask
       // and values cannot desync.
       fields: Object.keys(documentStyle).join(','),
-    },
+    }),
   });
-  return { documentId, revisionId };
+  return receipt;
 }

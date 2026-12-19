@@ -11,7 +11,7 @@ import { schema } from './schema.js';
  */
 export const replace_all_text = docsOperation({
   description:
-    'Replace every occurrence of a substring in the document, irreversibly; returns how many occurrences changed.',
+    'Irreversibly replace all matches of a literal substring or regular expression and return the number of occurrences changed. Use tabsCriteria.tabIds to limit the request to specific tabs. The default is all tabs.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

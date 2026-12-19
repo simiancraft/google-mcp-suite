@@ -1,31 +1,26 @@
-import { describe, expect, it } from 'bun:test';
+import { expect, it, mock } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-function fakeGmail(captured: { add?: string[] | undefined }): gmail_v1.Gmail {
-  return {
-    users: {
-      messages: {
-        modify: async (params: gmail_v1.Params$Resource$Users$Messages$Modify) => {
-          captured.add = params.requestBody?.addLabelIds ?? undefined;
-          return { data: { id: 'M1', labelIds: ['INBOX', 'UNREAD', 'IMPORTANT'] } };
-        },
-      },
-    },
-  } as unknown as gmail_v1.Gmail;
-}
+it('label_message modifies the message and returns an empty response', async () => {
+  const modify = mock(async (_params: gmail_v1.Params$Resource$Users$Messages$Modify) => ({
+    data: { id: 'M1', labelIds: ['INBOX', 'UNREAD', 'IMPORTANT'] },
+  }));
+  const gmail = { users: { messages: { modify } } } as unknown as gmail_v1.Gmail;
+  const result = await handler(gmail, { messageId: 'M1', labelIds: ['IMPORTANT'] });
+  expect(modify.mock.calls).toEqual([
+    [{ userId: 'me', id: 'M1', requestBody: { addLabelIds: ['IMPORTANT'] } }],
+  ]);
+  expect(result).toStrictEqual({});
+  expect(schema.output.parse(result)).toStrictEqual({});
+});
 
-describe('label_message', () => {
-  it('adds labels and confirms the applied labels', async () => {
-    const captured: { add?: string[] | undefined } = {};
-    const result = await handler(fakeGmail(captured), {
-      messageId: 'M1',
-      labelIds: ['IMPORTANT'],
-    });
-    expect(captured.add).toEqual(['IMPORTANT']);
-    // Confirms the labels acted on, not the message's full resulting label set.
-    expect(result).toEqual({ messageId: 'M1', labelIds: ['IMPORTANT'] });
-    expect(() => schema.output.parse(result)).not.toThrow();
-  });
+it('propagates a failed messages.modify request', async () => {
+  const error = new Error('modify failed');
+  const modify = async () => {
+    throw error;
+  };
+  const gmail = { users: { messages: { modify } } } as unknown as gmail_v1.Gmail;
+  await expect(handler(gmail, { messageId: 'M1', labelIds: ['IMPORTANT'] })).rejects.toBe(error);
 });

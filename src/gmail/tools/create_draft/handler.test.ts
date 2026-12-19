@@ -1,4 +1,4 @@
-import { describe, expect, it, setSystemTime, spyOn } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,9 +7,19 @@ import { buffer } from 'node:stream/consumers';
 // mock.module for the whole test process, so a root import gets the mock in some file orders.
 import { gmail_v1 } from '@googleapis/gmail/build/v1.js';
 import { OAuth2Client } from 'google-auth-library';
+import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
 import { type StubRequest, stubServer } from '../../../lib/testing/stub-server.js';
 import { buildMessageBytes } from '../../lib/message.js';
 import { handler } from './handler.js';
+
+// Attachment paths are checked against the config directory; point it at a
+// throwaway one so the check never stats a real ~/.google-mcp.
+let restoreCredentials: () => void;
+beforeAll(() => {
+  restoreCredentials = fakeCredentials('me');
+});
+afterAll(() => restoreCredentials());
+
 import { schema } from './schema.js';
 
 function fakeGmail(captured: { bytes?: Buffer | undefined }): gmail_v1.Gmail {
@@ -27,17 +37,8 @@ function fakeGmail(captured: { bytes?: Buffer | undefined }): gmail_v1.Gmail {
             requestBody: { message: {} },
             media: { mimeType: 'message/rfc822', body: params.media?.body },
           });
-          return { data: { id: 'D1' } };
+          return { data: { id: 'D1', message: { id: 'M1', threadId: 'T1', snippet: 'Hi there' } } };
         },
-        get: async () => ({
-          data: {
-            id: 'D1',
-            message: {
-              threadId: 'T1',
-              payload: { headers: [{ name: 'Subject', value: 'Hello' }] },
-            },
-          },
-        }),
       },
     },
   } as unknown as gmail_v1.Gmail;
@@ -57,7 +58,11 @@ describe('create_draft', () => {
     expect(decoded).toContain('x@example.com');
     expect(decoded).toContain('Hi there');
 
-    expect(result).toMatchObject({ id: 'D1', threadId: 'T1', subject: 'Hello' });
+    expect(result).toStrictEqual({
+      id: 'D1',
+      threadId: 'T1',
+      viewUrl: 'https://mail.google.com/mail/#drafts/T1',
+    });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
@@ -75,7 +80,11 @@ describe('create_draft', () => {
     await handler(fakeGmail(captured), {
       to: ['x@example.com'],
       body: 'see attached',
-      attachments: [{ path }],
+      htmlBody: '<img src="cid:att1">',
+      attachments: [
+        { path },
+        { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
+      ],
     });
 
     const decoded = captured.bytes?.toString('utf8');
@@ -83,6 +92,78 @@ describe('create_draft', () => {
     expect(decoded).toContain('Content-Disposition: attachment; filename="packet.pdf"');
     expect(decoded).toContain('Content-Type: application/pdf; name="packet.pdf"');
     expect(decoded).toContain(bytes.toString('base64'));
+    expect(decoded).toContain('Content-Type: multipart/related');
+    expect(decoded).toContain('Content-Type: multipart/alternative');
+    expect(decoded).toContain('see attached');
+    expect(decoded).toContain('cid:att1');
+    expect(decoded).toContain('Content-ID: <att1>');
+    expect(decoded).toContain('Content-Disposition: inline; filename="dot.png"');
+    expect(decoded).toContain('YWJj');
+  });
+
+  it('appends the configured HTML signature to supplied or derived HTML only on request', async () => {
+    for (const htmlBody of [undefined, '<p>Custom</p>']) {
+      const captured: { bytes?: Buffer } = {};
+      const gmail = fakeGmail(captured);
+      let calls = 0;
+      Object.assign(gmail.users, {
+        settings: {
+          sendAs: {
+            get: async (params: unknown) => {
+              calls++;
+              expect(params).toEqual({ userId: 'me', sendAsEmail: 'me@example.com' });
+              return { data: { signature: '<b>Jane</b>' } };
+            },
+          },
+        },
+      });
+      const args = schema.input.parse({
+        to: ['x@example.com'],
+        body: 'A & B',
+        htmlBody,
+        includeSignature: true,
+        attachments: [{ content: 'YQ==' }],
+      });
+      schema.output.parse(await handler(gmail, args));
+      expect(calls).toBe(1);
+      const mime = captured.bytes?.toString();
+      expect(mime).toContain(`${htmlBody ?? '<div>A &amp; B</div>'}<br><b>Jane</b>`);
+      expect(mime).toContain('Content-Disposition: attachment; filename="attachment"');
+      expect(mime).toContain('Content-Type: application/octet-stream');
+    }
+  });
+
+  it('keeps inline images and both bodies when Gmail has no signature', async () => {
+    const captured: { bytes?: Buffer } = {};
+    const gmail = fakeGmail(captured);
+    Object.assign(gmail.users, {
+      settings: { sendAs: { get: async () => ({ data: {} }) } },
+    });
+    const args = schema.input.parse({
+      to: ['x@example.com'],
+      body: 'Plain',
+      htmlBody: '<p>Custom</p><img src="cid:att0">',
+      includeSignature: true,
+      attachments: [{ mimeType: 'image/png', content: 'YQ==', inline: true }],
+    });
+    schema.output.parse(await handler(gmail, args));
+    const mime = captured.bytes?.toString();
+    expect(mime).toContain('Plain');
+    expect(mime).toContain('<p>Custom</p><img src=3D"cid:att0">\r\n');
+    expect(mime).toContain('Content-ID: <att0>');
+  });
+
+  it('rejects malformed, ambiguous, and header-unsafe attachments', () => {
+    for (const entry of [
+      { content: 'bad!' },
+      { content: 'YQ==', path: '/file' },
+      { content: 'YQ==', filename: 'x\r\nBcc: y' },
+      { content: 'YQ==', mimeType: 'invalid' },
+    ]) {
+      expect(schema.input.safeParse({ to: ['x@example.com'], attachments: [entry] }).success).toBe(
+        false,
+      );
+    }
   });
 
   it('threads a reply: fetches the original for thread + In-Reply-To', async () => {
@@ -112,12 +193,16 @@ describe('create_draft', () => {
             captured.threadId = params.requestBody?.message?.threadId ?? undefined;
             return { data: { id: 'D2' } };
           },
-          get: async () => ({ data: { id: 'D2', message: { threadId: 'T9' } } }),
+          get: async (params: unknown) => {
+            expect(params).toEqual({ userId: 'me', id: 'D2', format: 'metadata' });
+            return { data: { id: 'D2', message: { threadId: 'T9' } } };
+          },
         },
       },
     } as unknown as gmail_v1.Gmail;
 
-    await handler(gmail, { to: ['x@example.com'], replyToMessageId: 'M1' });
+    const result = await handler(gmail, { to: ['x@example.com'], replyToMessageId: 'M1' });
+    expect(result.viewUrl).toBe('https://mail.google.com/mail/#drafts/T9');
     expect(captured.threadId).toBe('T9');
     expect(captured.bytes?.toString('utf8')).toContain('In-Reply-To: <orig@x>');
   });

@@ -26,7 +26,7 @@ describe('delete_footer', () => {
       documentId: 'D1',
       footerId: 'kix.f1',
     });
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: { requests: [{ deleteFooter: { footerId: 'kix.f1' } }] },
     });
@@ -36,5 +36,26 @@ describe('delete_footer', () => {
 
   it('rejects an empty footerId at the schema', () => {
     expect(schema.input.safeParse({ documentId: 'D2', footerId: '' }).success).toBe(false);
+  });
+
+  it('targets a specific tab at the request level', async () => {
+    const captured: Captured = {};
+    const tabId = 't.1';
+    const request = { footerId: 'f1', tabId };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ deleteFooter: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabId', () => {
+    for (const tabId of ['', 1]) {
+      expect(schema.input.safeParse({ documentId: 'D1', footerId: 'f1', tabId }).success).toBe(
+        false,
+      );
+    }
   });
 });

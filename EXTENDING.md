@@ -127,17 +127,17 @@ Google's MCP toolsets for Gmail, Calendar, Drive, Docs, Sheets, Slides, Tasks,
 and Chat reached [general availability](https://developers.google.com/workspace/release-notes)
 on 2026-11-24. People remains in Developer Preview.
 
-Sheets and Docs shipped before their MCP toolsets were available. Both remain
-**methods-only** in this suite. They have no `tools/` folder, `service.ts` defines
-`mergeOperations(methods)`, and `capabilities.ts` renders a single
-`REST Method` section. The service's COVERAGE.md leads with why.
+Docs combines the MCP tool `read_doc` with REST methods. Sheets uses
+`mergeOperations(tools, methods)` and pins both counts. Its `tools/` registry
+is empty, so `capabilities.ts` lists only REST methods. See the
+[planned GA mapping](./src/sheets/COVERAGE.md).
 
 **Method names.** A method's wire name is a snake_case verb and noun built
 from its REST method (`labels.get` is `get_label`), and its parameters keep
 REST's names. Four rules keep that regular across services:
 
 - **REST `patch`:** methods take `update_*` (`update_calendar`,
-  `update_calendar_entry`, Gmail's `update_label`) unless an MCP tool already
+  `update_calendar_entry`, Gmail's `update_send_as`) unless an MCP tool already
   holds that name or a full replacement also ships, in which case `patch_*`
   disambiguates; `events.patch` is `patch_event` because the toolset owns
   `update_event`. Calendar's `acl` resource is the one place both names
@@ -148,8 +148,8 @@ REST's names. Four rules keep that regular across services:
   would clobber unprojected fields); a PUT ships beside its patch only with a
   definition-site argument that it cannot, as `update_acl_rule` makes, and
   the service's COVERAGE.md lists each skipped PUT as intentionally not
-  exposed. A PUT with no patch twin (Gmail's `update_draft` and settings
-  updates) keeps its `update_*` name.
+  exposed. A PUT with no patch twin (Gmail's settings updates) keeps its
+  `update_*` name.
 - **REST `insert`:** maps to `create_*` or `add_*` (`calendars.insert` is
   `create_calendar`; `calendarList.insert` and `acl.insert` are
   `add_calendar_entry` and `add_acl_rule`) unless the verb carries a meaning
@@ -191,13 +191,14 @@ pages establish:
   removals still count)
 - sends → destructive true, idempotent false, and open-world true because they
   reach arbitrary external parties
-- standing side effects → destructive true (a filter, a vacation responder,
-  and the deleting expunge behavior or POP disposition that `update_imap` and
-  `update_pop` install, which keeps removing mail as clients act);
-  `create_filter` is not idempotent because repeating creates another rule,
-  while the three settings updates are idempotent because repeating sets the
-  same configuration; `update_vacation` is also open-world because the enabled
-  responder emails incoming senders
+- standing side effects → destructive true (a vacation responder, and the
+  deleting expunge behavior or POP disposition that `update_imap` and
+  `update_pop` install, which keeps removing mail as clients act); the three
+  settings updates are idempotent because repeating sets the same
+  configuration; `update_vacation` is also open-world because the enabled
+  responder emails incoming senders. Gmail's `create_filter` set this
+  precedent while it was a REST method; it is now a toolset transcription and
+  carries its page's hints instead
 
 Everything else under the rubric is closed-world (`openWorldHint: false`).
 Toolset transcriptions keep their page's hints verbatim either way; Drive's

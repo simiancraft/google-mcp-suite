@@ -2,14 +2,11 @@ import { z } from 'zod';
 import { SectionColumnProperties } from './SectionColumnProperties.js';
 
 /**
- * The section styling an agent can set: a curated projection of the REST
- * SectionStyle restricted to its unambiguously updatable core (columns,
- * content direction, margins). The header and footer ids are read-only, and
- * sectionType is set at insertion (insert_section_break), not by update;
- * the remaining section fields (page number start, orientation, first-page
- * header toggle) stay with issue #35. Dimension fields ride the fontSize
- * precedent: plain numbers of points here, built into PT Dimensions at the
- * request boundary.
+ * Writable section styles. Header and footer IDs are read-only, and
+ * insert_section_break sets sectionType. Dimensions are supplied in points
+ * and converted to PT at the request boundary.
+ * The mask uses every supplied key, so the three page settings require
+ * concrete values whenever present.
  *
  * @see https://developers.google.com/workspace/docs/api/reference/rest/v1/documents#SectionStyle
  */
@@ -19,7 +16,7 @@ export const SectionStyle = z.strictObject({
     .max(3)
     .optional()
     .describe(
-      'The columns the section contains, one entry per column (an empty object per column lets Docs compute equal widths). Sections can have at most three columns; when updating, providing an empty list restores the single-column layout, and omitting the field leaves the columns unchanged (the update mask is derived from the provided keys).',
+      'Provide up to three columns. Docs requires paddingEnd on each column. For equal widths, set paddingEnd on every entry and omit width. An empty list restores the single-column layout. Omit columnProperties to leave the columns unchanged.',
     ),
   columnSeparatorStyle: z
     .enum(['NONE', 'BETWEEN_EACH_COLUMN'])
@@ -32,6 +29,22 @@ export const SectionStyle = z.strictObject({
     .optional()
     .describe(
       'The content direction of the section. Updating it also flips the start and end margins.',
+    ),
+  pageNumberStart: z
+    .int32()
+    .exactOptional()
+    .describe('The page number to start this section with. No visible effect in pageless mode.'),
+  flipPageOrientation: z
+    .boolean()
+    .exactOptional()
+    .describe(
+      'Whether to swap the document page width and height for this section. No visible effect in pageless mode.',
+    ),
+  useFirstPageHeaderFooter: z
+    .boolean()
+    .exactOptional()
+    .describe(
+      'Whether to use a distinct header and footer on the first page of this section. No visible effect in pageless mode.',
     ),
   marginTop: z
     .number()

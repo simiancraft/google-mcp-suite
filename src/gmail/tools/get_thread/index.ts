@@ -2,13 +2,9 @@ import { gmailOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-/**
- * MINIMAL maps to the REST `metadata` format (headers + snippet); FULL_CONTENT
- * (the default) maps to `full`, which carries the MIME tree projected to
- * plaintext bodies and attachment ids.
- */
 export const get_thread = gmailOperation({
-  description: 'Get a thread and its messages by id.',
+  description:
+    'Get a thread by ID with plain text and attachment details by default. Use FULL_CONTENT for HTML.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

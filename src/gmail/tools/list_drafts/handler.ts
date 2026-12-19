@@ -12,18 +12,19 @@ export async function handler(
     forGoogle({
       userId: 'me',
       q: args.query,
-      maxResults: args.pageSize ?? 10,
+      maxResults: args.pageSize ?? 20,
       pageToken: args.pageToken,
     }),
   );
 
+  const format = args.view === 'DRAFT_VIEW_FULL' ? 'full' : 'metadata';
   const stubs = list.data.drafts ?? [];
   const drafts = await Promise.all(
     stubs.map(async (stub) => {
       const { data } = await gmail.users.drafts.get(
-        forGoogle({ userId: 'me', id: stub.id ?? undefined, format: 'full' }),
+        forGoogle({ userId: 'me', id: stub.id ?? undefined, format }),
       );
-      return projectDraft(data);
+      return projectDraft(data, format);
     }),
   );
 

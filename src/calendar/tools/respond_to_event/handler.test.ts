@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../../lib/testing/calendar-event.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
@@ -27,6 +28,31 @@ function fakeCalendar(
 }
 
 describe('respond_to_event', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`returns the ${name} event through the output schema`, async () => {
+      const captured: Captured = {};
+      const result = await handler(
+        fakeCalendar(captured, {
+          current: { attendees: [{ email: 'me@example.com', self: true }] },
+          patched: data,
+        }),
+        { eventId: 'E1', responseStatus: 'accepted' },
+      );
+      expect(captured).toEqual({
+        getParams: { calendarId: 'primary', eventId: 'E1' },
+        patchParams: {
+          calendarId: 'primary',
+          eventId: 'E1',
+          sendUpdates: 'none',
+          requestBody: {
+            attendees: [{ email: 'me@example.com', self: true, responseStatus: 'accepted' }],
+          },
+        },
+      });
+      expect(schema.output.parse(result)).toEqual(expected);
+    });
+  }
+
   it('accepts the invitation by rewriting the self attendee on the primary calendar', async () => {
     const captured: Captured = {};
     const result = await handler(
@@ -88,6 +114,38 @@ describe('respond_to_event', () => {
       },
     });
     expect(() => schema.output.parse(result)).not.toThrow();
+  });
+
+  it('sends no notifications for the unspecified notification level', async () => {
+    const captured: Captured = {};
+    const result = await handler(
+      fakeCalendar(captured, {
+        current: { attendees: [{ email: 'me@example.com', self: true }] },
+      }),
+      schema.input.parse({
+        eventId: 'E5',
+        responseStatus: 'tentative',
+        notificationLevel: 'NOTIFICATION_LEVEL_UNSPECIFIED',
+      }),
+    );
+    expect(captured).toEqual({
+      getParams: { calendarId: 'primary', eventId: 'E5' },
+      patchParams: {
+        calendarId: 'primary',
+        eventId: 'E5',
+        sendUpdates: 'none',
+        requestBody: {
+          attendees: [{ email: 'me@example.com', self: true, responseStatus: 'tentative' }],
+        },
+      },
+    });
+    expect(schema.output.parse(result)).toEqual({ id: 'E1' });
+  });
+
+  it('rejects a response status or notification level the page does not list', () => {
+    const input = { eventId: 'E6', responseStatus: 'accepted' };
+    expect(schema.input.safeParse({ ...input, responseStatus: 'needsAction' }).success).toBe(false);
+    expect(schema.input.safeParse({ ...input, notificationLevel: 'SOME' }).success).toBe(false);
   });
 
   it('rejects when the user is not on the guest list', async () => {

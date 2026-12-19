@@ -18,6 +18,9 @@ export async function handler(
   let bytes: Buffer;
   let contentMime = mimeType;
   if (isGoogleNative(mimeType)) {
+    if (args.revisionId !== undefined) {
+      throw new Error('Drive files.export cannot select a revision of a Google native file.');
+    }
     // Native exports stay uncapped on purpose: Google's own export limit
     // (about 10 MB) sits under the suite ceiling (src/lib/limits.ts).
     contentMime = args.exportMimeType ?? 'text/plain';
@@ -27,16 +30,26 @@ export async function handler(
     );
     bytes = mediaBuffer(res);
   } else {
-    assertWithinCap(meta.size, {
+    const revision =
+      args.revisionId === undefined
+        ? undefined
+        : { fileId: args.fileId, revisionId: args.revisionId };
+    const selected = revision
+      ? (await drive.revisions.get({ ...revision, fields: 'mimeType,size' })).data
+      : meta;
+    contentMime = selected.mimeType ?? mimeType;
+    assertWithinCap(selected.size, {
       limit: MAX_DOWNLOAD_BYTES,
       subject: 'File',
       action: 'base64 downloads',
       deferral: MEDIA_DEFERRAL,
     });
-    const res = await drive.files.get(
-      { fileId: args.fileId, alt: 'media', supportsAllDrives: true },
-      { responseType: 'arraybuffer' },
-    );
+    const res = revision
+      ? await drive.revisions.get({ ...revision, alt: 'media' }, { responseType: 'arraybuffer' })
+      : await drive.files.get(
+          { fileId: args.fileId, alt: 'media', supportsAllDrives: true },
+          { responseType: 'arraybuffer' },
+        );
     bytes = mediaBuffer(res);
     // Re-check what actually arrived: the metadata size is a separate earlier
     // call, absent on some blobs, and content can change between the two.

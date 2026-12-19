@@ -85,7 +85,9 @@ takes effect **February 1, 2027**. This suite calls REST directly.
    - Google Docs API
    - Google Calendar API
    - Google Meet REST API
-   - (optional, see appendix) Tasks, Slides, People, Drive Activity, Forms, Chat
+   - Google Tasks API (before live Tasks use)
+   - Photos Picker API (search the full API Library for this one)
+   - (optional, see appendix) Slides, People, Drive Activity, Forms, Chat
 5. Verify the full set under **APIs & Services > Enabled APIs & services**
    (<https://console.cloud.google.com/apis/dashboard>).
 
@@ -99,6 +101,7 @@ gcloud services enable \
   sheets.googleapis.com \
   docs.googleapis.com \
   calendar-json.googleapis.com \
+  photospicker.googleapis.com \
   meet.googleapis.com
 # verify:
 gcloud services list --enabled
@@ -128,6 +131,15 @@ with `gcloud services list --available | grep -i <word>` before relying on it.
    Either the `installed` or `web` JSON shape is accepted. All accounts share this
    one client.
 
+   The host's [setup page](./src/host/README.md#browser-setup) can install this
+   JSON instead of the file copy above, into an install with no client yet (or
+   as a rotated secret for the same `client_id`). A Desktop client works for
+   setup reached on a loopback address. A `web` client needs its redirect URI
+   registered exactly: `<setup-origin>/oauth2callback` for setup behind HTTPS
+   (`--setup-origin`), or the loopback address the page is opened on, such as
+   `http://127.0.0.1:8766/oauth2callback`. Google accepts plain `http` redirect
+   URIs only for localhost and loopback addresses.
+
 > There is **no public API** to create a Desktop OAuth client or download its
 > secret; this step is manual by design (see the agent appendix).
 
@@ -156,7 +168,10 @@ Then:
    https://www.googleapis.com/auth/drive
    https://www.googleapis.com/auth/spreadsheets
    https://www.googleapis.com/auth/documents
+   https://www.googleapis.com/auth/presentations
+   https://www.googleapis.com/auth/photospicker.mediaitems.readonly
    https://www.googleapis.com/auth/calendar
+   https://www.googleapis.com/auth/tasks
    https://www.googleapis.com/auth/meetings.space.created
    https://www.googleapis.com/auth/meetings.space.readonly
    https://www.googleapis.com/auth/meetings.space.settings
@@ -228,6 +243,9 @@ GOOGLE_MCP_ACCOUNT=<account> node ./dist/gmail/index.js auth
 
 - The account label becomes the token filename. Use the same label in the MCP
   registration (Phase 6).
+- With `google-mcp-host --setup` (or the Docker image's compose file), the
+  setup page authorizes accounts from a browser instead
+  ([Browser setup](./src/host/README.md#browser-setup)).
 - On WSL2 the browser may not auto-open; the URL is printed to stderr. Copy it
   into your browser. The callback uses `http://127.0.0.1:<port>/oauth2callback`,
   preferring port 3000; with the Desktop client created above, a busy 3000
@@ -259,6 +277,7 @@ Default layout (all overridable by env, read lazily):
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's and Drive's file paths may read or write | unset: any path outside the credentials |
 
 ---
 
@@ -301,6 +320,17 @@ location. Restart the host (or reconnect the server) after editing.
 4. Re-run `auth` for every account (Phase 5); a new scope is only granted on a
    fresh consent.
 
+Tasks is in the shared grant ahead of publication. Before live use, enable
+`tasks.googleapis.com`, add `https://www.googleapis.com/auth/tasks` to the
+consent screen, and run `google-mcp-doctor auth <account>` for fresh consent
+on every account. Doctor marks Tasks unimplemented until the probe ships.
+
+Photos is staged ahead of publication. Enable the Photos Picker API
+(`photospicker.googleapis.com`) in the OAuth client's project, add
+`https://www.googleapis.com/auth/photospicker.mediaitems.readonly` to Data
+Access, and run `google-mcp-doctor auth <account>` for fresh consent on every
+account. This grants access only to media the user selects in Picker.
+
 Candidate scopes for planned/likely services (not all are in `SCOPES` yet; check
 the file for the authoritative list):
 
@@ -312,6 +342,7 @@ the file for the authoritative list):
 | Docs | `docs.googleapis.com` | `.../auth/documents` |
 | Calendar | `calendar-json.googleapis.com` | `.../auth/calendar` |
 | Meet (REST) | `meet.googleapis.com` | `.../auth/meetings.space.created`, `.../auth/meetings.space.readonly`, `.../auth/meetings.space.settings` |
+| Photos Picker | `photospicker.googleapis.com` | `.../auth/photospicker.mediaitems.readonly` |
 | Tasks | `tasks.googleapis.com` | `.../auth/tasks` |
 | Slides | `slides.googleapis.com` | `.../auth/presentations` |
 | People | `people.googleapis.com` | `.../auth/contacts` |

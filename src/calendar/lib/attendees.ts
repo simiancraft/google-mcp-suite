@@ -1,28 +1,21 @@
 import type { calendar_v3 } from '@googleapis/calendar';
 import { forGoogle, type Optional } from '../../lib/optionality.js';
+import { applyEventDeltas } from './event-deltas.js';
 
-/**
- * Apply attendee email deltas to a REST attendee array: drop the removed
- * addresses, then append the added ones as bare attendees. Addresses compare
- * case-insensitively, and an added address that is already on the list is
- * skipped rather than duplicated.
- */
+/** Remove guests first, then add missing addresses case-insensitively. */
 export function applyAttendeeDeltas(
   attendees: calendar_v3.Schema$EventAttendee[],
-  deltas: { added?: Optional<string[]>; removed?: Optional<string[]> },
+  deltas: {
+    added?: Optional<(string | calendar_v3.Schema$EventAttendee)[]>;
+    removed?: Optional<string[]>;
+  },
 ): calendar_v3.Schema$EventAttendee[] {
-  const removed = new Set((deltas.removed ?? []).map((email) => email.toLowerCase()));
-  const kept = attendees.filter((attendee) => !removed.has((attendee.email ?? '').toLowerCase()));
-  const present = new Set(kept.map((attendee) => (attendee.email ?? '').toLowerCase()));
-  const result = [...kept];
-  for (const email of deltas.added ?? []) {
-    if (present.has(email.toLowerCase())) {
-      continue;
-    }
-    present.add(email.toLowerCase());
-    result.push({ email });
-  }
-  return result;
+  return applyEventDeltas(
+    attendees,
+    deltas.added?.map((entry) => (typeof entry === 'string' ? { email: entry } : entry)),
+    deltas.removed?.map((email) => email.toLowerCase()),
+    (attendee) => attendee.email?.toLowerCase(),
+  );
 }
 
 /**

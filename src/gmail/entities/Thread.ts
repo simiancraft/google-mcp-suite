@@ -19,12 +19,12 @@ export const Thread = z.object({
     .describe(
       'The ID of the last history record modifying this thread; use as startHistoryId for list_history.',
     ),
-  snippet: z
-    .string()
+  viewUrl: z.string().optional().describe('Thread URL in Gmail.'),
+  messageCount: z
+    .int()
+    .nonnegative()
     .optional()
-    .describe(
-      'A short preview of the thread (present on search results; use get_thread for messages).',
-    ),
+    .describe('Total number of messages in the thread.'),
   messages: z.array(Message).describe('The messages in the thread, chronologically ordered.'),
 });
 

@@ -1,15 +1,63 @@
 import { z } from 'zod';
 import { Attendee } from './Attendee.js';
+import { EventConferenceData } from './EventConferenceData.js';
 import { EventDateTime } from './EventDateTime.js';
 import { Principal } from './Principal.js';
 import { Reminder } from './Reminder.js';
+
+export const Attachment = z.object({
+  fileUrl: z.string().describe('URL of the attached file.'),
+  title: z.string().optional().describe('Attachment title.'),
+});
+
+export const GuestPermissions = z.object({
+  guestsCanInviteOthers: z.boolean().optional().describe('Guests can invite others.'),
+  guestsCanModify: z.boolean().optional().describe('Guests can edit the event.'),
+  guestsCanSeeGuests: z.boolean().optional().describe('Guests can see other guests.'),
+});
+
+export const WorkingLocationProperties = z.object({
+  type: z
+    .enum([
+      'WORKING_LOCATION_TYPE_UNSPECIFIED',
+      'HOME_OFFICE',
+      'CUSTOM_LOCATION',
+      'OFFICE_LOCATION',
+    ])
+    .optional()
+    .describe('Kind of working location.'),
+  customLocationLabel: z.string().optional().describe('Name of a custom location.'),
+  officeLocation: z
+    .object({
+      buildingId: z.string().optional().describe('Building ID.'),
+      floorId: z.string().optional().describe('Floor ID.'),
+      floorSectionId: z.string().optional().describe('Floor section ID.'),
+      deskId: z.string().optional().describe('Desk ID.'),
+      label: z.string().optional().describe('Office name.'),
+    })
+    .optional()
+    .describe('Office location details.'),
+  timeZone: z.string().optional().describe('Working location IANA time zone.'),
+});
+
+export const Availability = z.enum([
+  'AVAILABILITY_UNSPECIFIED',
+  'AVAILABILITY_BUSY',
+  'AVAILABILITY_FREE',
+]);
+
+const Label = z.object({
+  id: z.string().describe('Calendar label ID.'),
+  displayName: z.string().max(50).optional().describe('Label name.'),
+  backgroundColor: z.string().optional().describe('Hex background color.'),
+});
 
 /**
  * An event on a calendar: a single appointment or a recurring series, with a
  * title, start and end times, attendees, and conference details.
  *
  * Fields here are the MCP-projected shape of the REST `events` resource:
- * `conferenceData` collapses to the `conferenceUrl` string, attendee `optional`
+ * `conferenceData` also supplies the `conferenceUrl` string, attendee `optional`
  * is renamed `optionalAttendee`, and `reminders.overrides` surfaces as
  * `overrideReminders`. Field docs use `.describe()` so they reach the wire JSON
  * Schema an MCP client reads.
@@ -74,6 +122,16 @@ export const Event = z.object({
     .describe(
       'Specific type of the event. One of: birthday, default, focusTime, fromGmail, outOfOffice, workingLocation.',
     ),
+  conferenceData: EventConferenceData.optional().describe('Conference joining details.'),
+  attachments: z.array(Attachment).optional().describe('Files attached to the event.'),
+  guestPermissions: GuestPermissions.optional().describe('Actions allowed for guests.'),
+  workingLocationProperties: WorkingLocationProperties.optional().describe(
+    'Working location details.',
+  ),
+  availability: Availability.optional().describe('Whether the event blocks time.'),
+  label: Label.optional().describe('Label assigned to this event.'),
+  taskId: z.string().optional().describe('Google Task linked to this focus time block.'),
+  useDefaultReminders: z.boolean().optional().describe('Use the calendar default reminders.'),
   conferenceUrl: z.string().optional().describe('The Google Meet link for the event.'),
   eventLabelId: z
     .string()

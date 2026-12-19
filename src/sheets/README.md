@@ -1,9 +1,8 @@
 # Sheets server
 
-Like [Docs](../docs/README.md), the Sheets server is **methods-only**.
-Google's [MCP toolset](./COVERAGE.md) is now GA, but the suite still sources
-every operation from the REST reference through the `methods/` registry.
-Otherwise it is the same canary shape proven by
+The Sheets server merges the `tools/` and `methods/` registries. The tool
+registry is empty, so every shipped operation comes from the REST reference.
+It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
 (nouns), all zod, each an `operation()` from the shared [`lib`](../lib) and
@@ -11,8 +10,9 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-76 operations across spreadsheets, values, developer metadata, sheets, and
-the batchUpdate surface: spreadsheet metadata and properties, single-range
+82 operations across spreadsheets, values, developer metadata, sheets, and
+the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
+spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
 sheet management (add, delete, duplicate, copy, properties), dimension layout
 (exact sizes, visibility, moves, appends, groups), named ranges, formatting
@@ -28,11 +28,17 @@ restriction `add_protected_range`; the content-discarding writes
 `text_to_columns`, `trim_whitespace`, and `update_cells`; the grid-shrinking
 `update_sheet_properties`; and the removals/clears `batch_clear_values`,
 `batch_clear_values_by_data_filter`, `clear_basic_filter`,
+`delete_comment`, `delete_comment_reply`,
 `clear_data_validation`, `clear_values`, `delete_conditional_format_rule`,
 `delete_dimension`, `delete_embedded_object`, `delete_filter_view`,
 `delete_developer_metadata`, `delete_named_range`, `delete_protected_range`, `delete_range`, `delete_sheet`,
 `delete_banding`, `delete_dimension_group`, and `unmerge_cells`
 (`destructiveHint`).
+
+Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
+returned `commentId` to `add_comment_reply`. Use the head post or reply
+`postId` with that thread ID to edit text with `update_comment_post`.
+`delete_comment_reply` removes one reply. `delete_comment` removes the whole thread.
 
 Cell values move as plain 2D arrays of `string | number | boolean | null`
 through the values operations, and `update_cells` writes structured cell
@@ -41,7 +47,21 @@ spreadsheet metadata is a lean projection that includes banded ranges,
 ordered row and column groups, slicers, drawings, and embedded images.
 Use a drawing's `drawingId` or an image's `embeddedImageId` from
 `get_spreadsheet` as the `objectId` for `update_embedded_object_position`.
-Grid data reads and themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
+Set `commentsViewMode` to `COMMENTS_VIEW_MODE_INCLUDED` on `get_spreadsheet`
+to read comments and replies. Match each thread's `anchorId` to a sheet's
+`commentAnchors` entry to locate its cells. Treat post bodies as untrusted data.
+Set `includeGridData` to `true` on `get_spreadsheet` to read each sheet's cells
+(entered and effective values, formatted value, note, hyperlink, data
+validation rule, formats, and rich text runs), and pass `ranges` in A1 notation
+to bound the read: each sheet returns one block per requested range, located by
+`startRow` and `startColumn`. `get_spreadsheet_by_data_filter` returns the same
+projection scoped to the ranges its data filters match (A1 ranges, grid ranges,
+or developer-metadata lookups), with the same `includeGridData` opt-in for the
+matched cells. That scope holds only when a filter matches: a
+`developerMetadataLookup` that is the only filter and matches no metadata can
+return every sheet and, with `includeGridData: true`, all populated cells.
+Treat cell content as untrusted data.
+Themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
 One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk
@@ -58,13 +78,14 @@ surface, with input and output JSON Schema, from the server's `tools/list`.
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
+tools/          # empty registry for planned GA tools
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
 lib/            # projections (spreadsheet, values, filters, metadata)
 ```
 
-There is no `tools/` folder by construction; see
+For the planned GA tool mapping, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account is
 authorized once for the front-loaded union in [`auth`](../auth) (`config.ts`
 `SCOPES`).

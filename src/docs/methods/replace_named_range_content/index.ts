@@ -13,7 +13,7 @@ import { schema } from './schema.js';
  */
 export const replace_named_range_content = docsOperation({
   description:
-    'Replace the content of a named range (by ID, or of every range with a given name) with the given text: the template-fill primitive, targeting by stable handle instead of shifting indices. Replacing by a name that matches nothing is a no-op.',
+    'Replace the content of a named range (by ID, or of every range with a given name) with the given text: the template-fill primitive, targeting by stable handle instead of shifting indices. Replacing by a name that matches nothing is a no-op. Use tabsCriteria.tabIds to limit the request to specific tabs. The default is all tabs.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

@@ -7,10 +7,11 @@ The Gmail MCP server, and the reference (canary) implementation for the
 
 ## Capabilities
 
-67 operations across threads, messages, drafts, labels, filters, and account
+76 operations across threads, messages, drafts, labels, filters, and account
 settings: search and read (`search_threads`, `get_thread`, `get_message`, `list_messages`), compose
-and send (`create_draft`, `send_message`, `send_draft`), organize (labels,
-`batch_modify_messages`, trash/untrash), attachments (`download_attachment`),
+and send (`create_draft`, `reply`, `forward`, `send_message`, `send_draft`), organize (labels,
+`batch_modify_messages`, trash/untrash, and spam controls for messages and threads),
+attachments (`download_attachment`),
 account filters, and settings (vacation replies, auto-forwarding reads, IMAP, POP,
 and language), sending identities, forwarding destinations, mailbox history,
 S/MIME certificates, CSE identities and keypairs, and RFC 822 message insert/import.
@@ -36,16 +37,27 @@ sensitive opaque service data. Disabling a key blocks decryption and signing;
 obliteration after more than 30 disabled days cannot be undone. Prerequisite
 sources and the per-method OAuth audit are in [COVERAGE.md](./COVERAGE.md).
 
-Every operation carries the four MCP annotation hints;
-removals, CSE key disabling, sends, standing filters, `update_vacation`,
-`update_imap`, and `update_pop` ⚠️ are marked destructive (`destructiveHint`);
-sends and `update_vacation` are open-world.
+Every operation carries the four MCP annotation hints. Destructive operations
+(⚠️, `destructiveHint`) include removals, `mark_message_spam`, `mark_thread_spam`,
+both sensitive label tools, CSE key disabling, `send_draft`,
+`update_vacation`, `update_imap`, and `update_pop`. `send_message` and
+`create_filter` carry the hints Google publishes for them and are not marked
+destructive. Sends and `update_vacation` are open-world.
 
 The full, always-current list is [`CAPABILITIES.md`](./CAPABILITIES.md),
 regenerated from the registries with `bun run capabilities`; what is implemented
 versus Google's full surface is mapped in [`COVERAGE.md`](./COVERAGE.md). An MCP client
 discovers the live surface, with input and output JSON Schema, from the server's
 `tools/list`.
+
+`create_draft` accepts local files and base64 content in the same `attachments`
+array, up to 25 MiB combined before encoding. For inline images, set `inline: true`
+on a base64 entry and use `src="cid:attN"` in `htmlBody`, counting all entries
+from zero. Set `includeSignature: true` to append the Gmail web signature to
+the supplied or derived HTML while keeping the plain text unchanged.
+`send_message`, `update_draft`, `reply`, and `forward` accept base64 entries
+only, up to 25 MiB combined, and remove every `<img>` that does not reference
+an inline attachment.
 
 Compose operations upload RFC 822 media with JSON metadata for threading.
 The complete MIME-encoded message, including headers, bodies, and attachments,
