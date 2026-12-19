@@ -25,6 +25,10 @@ Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
 may have only an ID and status. If the token expires (HTTP 410), start a new
 full read. For a timestamp filter, use `updatedMin` without `syncToken`.
 
+`list_acl_rules` resumes the same way: save the final page's `nextSyncToken`
+and pass it as `syncToken` to read only the sharing rules changed since. A
+revoked rule arrives with the role `none`; leave `showDeleted` unset or true.
+
 `watch_events` asks Google to POST to a public HTTPS `address` whenever events
 on a calendar change. You operate that receiver; this server opens and stops
 channels and never receives or relays a notification. Choose a new `channelId`

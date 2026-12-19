@@ -14,10 +14,12 @@ export async function handler(
       maxResults: args.maxResults,
       pageToken: args.pageToken,
       showDeleted: args.showDeleted,
+      syncToken: args.syncToken,
     }),
   );
   return {
     rules: (data.items ?? []).map(projectAclRule),
     nextPageToken: data.nextPageToken ?? undefined,
+    nextSyncToken: data.nextSyncToken ?? undefined,
   };
 }
