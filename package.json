@@ -1,6 +1,6 @@
 {
   "name": "google-mcp-suite",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "type": "module",
   "description": "Google Workspace MCP servers for AI agents, one per service per account: Gmail, Google Calendar, Google Drive, Google Docs, and Google Sheets. Identity is bound to the running instance, so an agent (Claude, Cursor, or any MCP client) can never act on the wrong account; each server exposes Google's curated MCP toolset (where one exists) plus the broader REST surface.",
   "keywords": [
@@ -101,13 +101,13 @@
     "@biomejs/biome": "^2.6.11",
     "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/git": "^12.0.0",
-    "@semantic-release/npm": "^14.0.0",
+    "@semantic-release/npm": "^14.0.1",
     "@types/addressparser": "^1.0.3",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "fast-check": "^5.0.1",
     "knip": "^6.56.2",
-    "semantic-release": "^26.0.2",
+    "semantic-release": "^26.0.3",
     "typescript": "^7.1.2"
   }
 }
