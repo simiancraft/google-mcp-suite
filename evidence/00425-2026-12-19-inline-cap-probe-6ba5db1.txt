@@ -1,0 +1,48 @@
+# upload_file_revision: where content over the inline cap is refused, 2026-12-19T20:21:21.911Z
+code under test: 6ba5db1dc92029c7566ac6cbfad291b5a89e37fd (dist built from it; node v22.22.1)
+
+## A. The built handler, called directly with a stub Drive client
+> handler(base64Content of 26214401 bytes)
+< Revision content is 26214401 bytes; this server caps revision uploads at 26214400 bytes (25 MiB). For larger transfers, use update_file_from_path.
+  PASS  refused with exactly the sentence naming update_file_from_path
+  PASS  no mention of the retired #38 pointer
+  PASS  before any Drive call  (0 calls)
+> handler(textContent of 26214401 UTF-8 bytes (13107200 two-byte characters and one more byte))
+< Revision content is 26214401 bytes; this server caps revision uploads at 26214400 bytes (25 MiB). For larger transfers, use update_file_from_path.
+  PASS  refused with exactly the sentence naming update_file_from_path
+  PASS  no mention of the retired #38 pointer
+  PASS  before any Drive call  (0 calls)
+> handler(base64Content of exactly 26214400 bytes)
+< {"id":"R2","mimeType":"application/octet-stream","canDownload":true}   calls: files.get, files.update, revisions.get
+  PASS  content of exactly 25 MiB is accepted: the cap is where it was
+
+## B. The built server over stdio (dist/drive/index.js), bound to the test account
+the MCP SDK's stdio reader holds at most STDIO_DEFAULT_MAX_BUFFER_SIZE = 10485760 bytes (10 MiB); src/lib/server.ts passes it no other limit
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 7340032 bytes decoded, 9786811 characters of JSON arguments}
+< answered in 502 ms, isError true: Error: File not found: issue-425-no-such-file.
+  server process afterwards: still running; its stderr: (empty)
+  PASS  7 MiB inline reaches the handler: Drive is asked for the file
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 8388608 bytes decoded, 11184911 characters of JSON arguments}
+< NO TOOL ANSWER in 314 ms: MCP error -32000: Connection closed
+  server process afterwards: exited (code 0, signal null); its stderr: (empty)
+  PASS  8 MiB inline (over 10 MiB of JSON) gets no tool answer: the connection closes
+  PASS  and the server process has exited
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 26214401 bytes decoded, 34952635 characters of JSON arguments}
+< NO TOOL ANSWER in 387 ms: MCP error -32000: Connection closed
+  server process afterwards: exited (code 0, signal null); its stderr: (empty)
+  PASS  26214401 bytes inline gets no tool answer either: the cap refusal is not what the caller sees
+
+## C. The built google-mcp-host (dist/host/index.js --account agents --port 44425), a process of this probe's own
+src/host/host.ts defaults maxBodyBytes to 16 * 1024 * 1024
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 11534336 bytes decoded, 15379215 characters of JSON arguments}
+< answered in 309 ms, isError true: Error: File not found: issue-425-no-such-file.
+  PASS  11 MiB inline reaches the handler: Drive is asked for the file
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 12582912 bytes decoded, 16777315 characters of JSON arguments}
+< NO TOOL ANSWER in 58 ms: Streamable HTTP error: Error POSTing to endpoint: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Request body exceeds 16777216 bytes"},"id":null}
+  PASS  12 MiB inline (over 16 MiB of JSON) is refused by the listener with HTTP 413, not by the handler
+> upload_file_revision {fileId: "issue-425-no-such-file", base64Content: 26214401 bytes decoded, 34952635 characters of JSON arguments}
+< NO TOOL ANSWER in 141 ms: Streamable HTTP error: Error POSTing to endpoint: {"jsonrpc":"2.0","error":{"code":-32000,"message":"Request body exceeds 16777216 bytes"},"id":null}
+  PASS  26214401 bytes inline is refused by the listener too: the cap refusal is not what the caller sees
+  the probe's host process is stopped; port 44425 is released
+
+## verdict PASS

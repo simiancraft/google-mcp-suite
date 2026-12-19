@@ -1,0 +1,263 @@
+# update_file_from_path live pass, 2026-12-19T20:21:31.102Z
+code under test: 6ba5db1dc92029c7566ac6cbfad291b5a89e37fd (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every Drive fixture below is made and removed by this pass
+redacted: email addresses, the account holder display name, the profile photo link, permission IDs, and the My Drive root ID
+
+## Local fixtures
+big <workdir>/files/issue-425-big.bin: 26214401 bytes (the inline cap is 25 MiB = 26214400; this is one byte over), md5 a8c69f37dbf8c64185b11bf4cb0014f3
+note <workdir>/files/issue-425-note.csv: 20 bytes, md5 773fc55cc8e4b44992a00cfb9f24a5fb
+second <workdir>/files/issue-425-second.bin: 300000 bytes, md5 e1117d167e173fa871882782103003af
+empty <workdir>/files/issue-425-empty.bin: 0 bytes, md5 d41d8cd98f00b204e9800998ecf8427e
+pipe <workdir>/files/issue-425-pipe: a FIFO with no writer
+
+## Server A: dist/drive/index.js over stdio, GOOGLE_MCP_FILES_DIR unset
+tools/list: 54 tools
+update_file_from_path annotations: {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":false}
+update_file_from_path _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/files/update"}
+update_file_from_path input: required ["fileId","path"], properties ["fileId","path","mimeType"], additionalProperties false
+update_file_from_path description: Replace the content of an existing Drive blob with a file on this server, by absolute path, with a resumable upload: the way to replace content too large for upload_file_revision, whose content travels inline. The server streams the bytes from disk, so they never cross the MCP wire and the 25 MiB inline cap does not apply. The file keeps its ID, name, and location, and gains a new revision; Google Workspace files are refused, and nothing is converted. A given mimeType is sent as the content type of the new data, and Drive sets the file's MIME type from it: a different type such as text/csv replaces the file's type. With mimeType omitted, or given as application/octet-stream, a file of any other type keeps the type it has now, while a file whose type is application/octet-stream gets the type Drive detects from the new bytes when it recognizes them (seen for PNG, PDF, GIF, and HTML content) and stays application/octet-stream when it does not. The returned mimeType is the type the file has afterwards. The call returns when the whole file is uploaded and lasts as long as the transfer. An interrupted transfer continues from the last byte Drive acknowledged; if it cannot, or Drive ends the upload session, the call fails, and a new call starts a new upload from the first byte. Other metadata changes are update_file.
+upload_file_revision annotations: {"readOnlyHint":false,"destructiveHint":true,"idempotentHint":false,"openWorldHint":true}
+upload_file_revision input: required ["fileId","contentMimeType"], properties ["fileId","base64Content","textContent","contentMimeType","etag"]
+upload_file_revision description: Replace the content of an existing Drive blob with a new revision (up to 25 MiB decoded). Use textContent for UTF-8 or base64Content for binary data. If the file is missing, try search_files.
+  PASS  update_file_from_path is listed
+  PASS  tools/list returns 54 tools (13 tools and 41 methods)  (54)
+  PASS  every tool name is unique
+  PASS  update_file, upload_file_revision, and create_file_from_path keep their names beside it
+  PASS  annotations are readOnly false, destructive true, idempotent false, openWorld false
+  PASS  its source is the files.update reference page
+  PASS  its input is fileId, path, and optional mimeType, with no other key allowed
+  PASS  the served instructions name update_file_from_path
+  PASS  the open-descriptor check sees a file this script holds open
+
+### Antecedents: a disposable folder, a blob, and a Google Doc, all made here
+> [20:21:31.624Z] create_file {"title":"issue-425-live-2026-12-19T20:21:31.102Z","contentMimeType":"application/vnd.google-apps.folder"}
+< ok in 452 ms: {"id":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","title":"issue-425-live-2026-12-19T20:21:31.102Z","parentId":"<my-drive-root>","mimeType":"application/vnd.google-apps.folder","viewUrl":"https://drive.google.com/drive/folders/1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","createdTime":"2026-12-19T20:21:31.821Z","modifiedTime":"2026-12-19T20:21:31.821Z","owner":"<email>","canAddChildren":true,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":true,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+> [20:21:32.077Z] create_file {"title":"issue-425-blob.bin","contentMimeType":"application/octet-stream","base64Content":"aXNzdWUgNDI1IGxpdmUgcGFzcywgb3JpZ2luYWwgY29udGVudCwgMjAyNi0xMi0xOVQyMDoyMTozMS4xMDJaCg==","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","disableConversionToGoogleType":true}
+< ok in 842 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/octet-stream","fileSize":"64","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:32.400Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+> [20:21:32.919Z] create_file {"title":"issue-425-doc","contentMimeType":"text/plain","textContent":"issue 425 live pass; a Google Doc\n","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq"}
+< ok in 1970 ms: {"id":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA","title":"issue-425-doc","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/vnd.google-apps.document","fileSize":"1","viewUrl":"https://docs.google.com/document/d/1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA/edit?usp=drivesdk","createdTime":"2026-12-19T20:21:33.202Z","modifiedTime":"2026-12-19T20:21:33.337Z","viewedByMeTime":"2026-12-19T20:21:34.350Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  the blob is a blob (application/octet-stream) in the folder  (application/octet-stream)
+  PASS  the Doc is a Google Workspace file  (application/vnd.google-apps.document)
+> [20:21:34.890Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 124 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+> [20:21:35.015Z] get_file_metadata {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 139 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/octet-stream","fileSize":"64","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:32.400Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  the Doc is read until its metadata holds still for 6 s; only then is its state before the refusals taken:
+  [20:21:35.154Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:36.270Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:37.400Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:38.535Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:39.659Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:40.781Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  [20:21:41.895Z] get_file_metadata 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA: modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024
+  observed: the Doc's metadata moved 0 time(s) after create_file answered, before any update_file_from_path call
+  PASS  the Doc's modifiedTime and fileSize held still for 6 s before the refusals  (modifiedTime 2026-12-19T20:21:34.647Z, fileSize 1024)
+> [20:21:41.990Z] get_file_metadata {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA"}
+< ok in 119 ms: {"id":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA","title":"issue-425-doc","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/vnd.google-apps.document","fileSize":"1024","viewUrl":"https://docs.google.com/document/d/1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA/edit?usp=drivesdk","createdTime":"2026-12-19T20:21:33.202Z","modifiedTime":"2026-12-19T20:21:34.647Z","viewedByMeTime":"2026-12-19T20:21:34.647Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  the blob starts with one revision whose md5 is the original content  (1 revision(s), md5 7054bae51bb27eb4e33584a312bc8128)
+  before: id 1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq, title issue-425-blob.bin, parentId 1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq, mimeType application/octet-stream, fileSize 64, head revision 0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ, md5 7054bae51bb27eb4e33584a312bc8128, modifiedTime 2026-12-19T20:21:32.400Z
+
+### 1. Refusals: each must be an error, and none may change the blob or the Doc
+> [20:21:42.109Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"files/issue-425-note.csv"}
+< isError in 2 ms: Error: Invalid arguments for update_file_from_path:
+✖ must be an absolute path
+  → at path
+  PASS  a relative path is refused
+> [20:21:42.111Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"~/.google-mcp/tokens/agents.json"}
+< isError in 104 ms: Error: ~/.google-mcp/tokens/agents.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  the account's token file is refused
+> [20:21:42.216Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/alias-to-token.json"}
+< isError in 110 ms: Error: <workdir>/files/alias-to-token.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  a symlink alias to the token file is refused
+> [20:21:42.326Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"~/.google-mcp/client_secret.json"}
+< isError in 155 ms: Error: ~/.google-mcp/client_secret.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  the client secret is refused
+> [20:21:42.481Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files"}
+< isError in 106 ms: Error: Upload path <workdir>/files is not a regular file.
+  PASS  a directory is refused
+> [20:21:42.587Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/no-such-file.bin"}
+< isError in 94 ms: Error: ENOENT: no such file or directory, open '<workdir>/files/no-such-file.bin'
+  PASS  a missing file is refused
+> [20:21:42.681Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv","mimeType":"application/vnd.google-apps.document"}
+< isError in 1 ms: Error: Invalid arguments for update_file_from_path:
+✖ must not be a Google Workspace type
+  → at mimeType
+  PASS  a Google Workspace mimeType is refused
+> [20:21:42.682Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv","mimeType":"text/plain; charset=utf-8"}
+< isError in 0 ms: Error: Invalid arguments for update_file_from_path:
+✖ must be a type/subtype MIME type, without parameters
+  → at mimeType
+  PASS  a mimeType with parameters is refused
+> [20:21:42.682Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv","name":"renamed.bin"}
+< isError in 0 ms: Error: Invalid arguments for update_file_from_path:
+✖ Unrecognized key: "name"
+  PASS  a metadata key (name) is refused
+> [20:21:42.682Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv","base64Content":"aGk="}
+< isError in 1 ms: Error: Invalid arguments for update_file_from_path:
+✖ Unrecognized key: "base64Content"
+  PASS  inline content (base64Content) is refused
+> [20:21:42.683Z] update_file_from_path {"path":"<workdir>/files/issue-425-note.csv"}
+< isError in 0 ms: Error: Invalid arguments for update_file_from_path:
+✖ Invalid input: expected string, received undefined
+  → at fileId
+  PASS  a missing fileId is refused
+> [20:21:42.683Z] update_file_from_path {"fileId":"","path":"<workdir>/files/issue-425-note.csv"}
+< isError in 0 ms: Error: Invalid arguments for update_file_from_path:
+✖ Too small: expected string to have >=1 characters
+  → at fileId
+  PASS  an empty fileId is refused
+> [20:21:42.683Z] update_file_from_path {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA","path":"<workdir>/files/issue-425-note.csv"}
+< isError in 105 ms: Error: update_file_from_path requires an existing blob file.
+  PASS  a Google Doc as the target is refused
+> [20:21:42.788Z] update_file_from_path {"fileId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","path":"<workdir>/files/issue-425-note.csv"}
+< isError in 102 ms: Error: update_file_from_path requires an existing blob file.
+  PASS  a folder as the target is refused
+> [20:21:42.890Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fZZZZ","path":"<workdir>/files/issue-425-note.csv"}
+< isError in 67 ms: Error: File not found: 1YYQmC6gY1ZICuBJwjLhjL_rx9O6fZZZZ.
+  PASS  a file ID that does not exist is refused
+> [20:21:42.957Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-pipe"}
+< isError in 101 ms: Error: Upload path <workdir>/files/issue-425-pipe is not a regular file.
+  afterwards: no reader was waiting on the FIFO (ENXIO)
+  PASS  a FIFO with no writer is refused as not a regular file, at once  (101 ms)
+> [20:21:43.058Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 131 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+> [20:21:43.189Z] get_file_metadata {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 135 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/octet-stream","fileSize":"64","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:32.400Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+> [20:21:43.324Z] get_file_metadata {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA"}
+< ok in 122 ms: {"id":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA","title":"issue-425-doc","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/vnd.google-apps.document","fileSize":"1024","viewUrl":"https://docs.google.com/document/d/1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA/edit?usp=drivesdk","createdTime":"2026-12-19T20:21:33.202Z","modifiedTime":"2026-12-19T20:21:34.647Z","viewedByMeTime":"2026-12-19T20:21:34.647Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  after the 16 refusals above the blob has the same single revision  (1 revision(s))
+  PASS  and the same modifiedTime, size, title, and parent  (2026-12-19T20:21:32.400Z)
+  PASS  the Doc has the same modifiedTime and fileSize as before the refusals  (2026-12-19T20:21:34.647Z, fileSize 1024)
+
+### 2. The replacement: 26214401 bytes, one byte over the inline cap, mimeType omitted
+> [20:21:43.447Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-big.bin"}
+< ok in 1971 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/octet-stream","fileSize":"26214401","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:44.878Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the call succeeded  (1971 ms)
+  PASS  same file ID  (1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq)
+  PASS  fileSize is the local size  (26214401 vs 26214401)
+  PASS  title unchanged  (issue-425-blob.bin)
+  PASS  parent unchanged
+  PASS  mimeType unchanged (the type the file had)  (application/octet-stream)
+> [20:21:45.418Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 127 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  the file has two revisions: the original, then a new head  (0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ, 0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ)
+  PASS  the head revision md5Checksum equals the local md5 (byte identity)  (a8c69f37dbf8c64185b11bf4cb0014f3 vs a8c69f37dbf8c64185b11bf4cb0014f3)
+  PASS  the checksum changed from the original
+  PASS  the head revision size equals the local size  (26214401)
+> [20:21:45.545Z] get_file_metadata {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 119 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/octet-stream","fileSize":"26214401","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:44.878Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  get_file_metadata reads the same file back: same ID, new size, same title and parent, later modifiedTime  (2026-12-19T20:21:44.878Z)
+  PASS  the request and the answer carry no file data: both are small JSON  (request 172 characters, answer 567 characters, for 26214401 bytes replaced)
+
+### 3. upload_file_revision still uploads an inline revision under its cap
+  (the over-cap refusal cannot be reached through MCP: see the inline-cap probe, a separate transcript)
+> [20:21:45.664Z] upload_file_revision {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","contentMimeType":"text/plain","textContent":"issue 425 live pass, inline revision, 2026-12-19T20:21:31.102Z\n"}
+< ok in 1037 ms: {"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","lastModifyingUserName":"<redacted>","pinned":false,"canDownload":true}
+  PASS  an inline revision under the cap still uploads
+> [20:21:46.701Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 111 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  it is the new head, with the md5 of the inline text  (299105b1e69860bb7228f9dfc76dd591)
+> [20:21:46.813Z] get_file_metadata {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 115 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/plain","fileSize":"63","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:46.060Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  observed: after an inline text/plain revision the file's mimeType is text/plain
+
+### 4. A second replacement by path with a mimeType that differs from the file's
+> [20:21:46.928Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv","mimeType":"text/csv"}
+< ok in 981 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"20","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:47.418Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the call succeeded on the same ID
+  PASS  fileSize is the note's size  (20)
+  PASS  it stays a blob: nothing is converted to a Google Sheet  (text/csv)
+  observed: with mimeType text/csv given, the file's mimeType afterwards is text/csv (it was text/plain)
+> [20:21:47.909Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 115 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  a fourth revision, with the note's md5  (773fc55cc8e4b44992a00cfb9f24a5fb)
+  observed: the new revision's mimeType is text/csv
+
+### 5. A replacement with mimeType omitted keeps the type the file has now
+> [20:21:48.024Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-second.bin"}
+< ok in 3122 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"300000","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:48.505Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the call succeeded on the same ID
+  PASS  the mimeType is the one the file had before the call  (text/csv (before: text/csv))
+> [20:21:51.146Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 135 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  a fifth revision, with the second file's md5  (e1117d167e173fa871882782103003af)
+
+### 6. An empty file replaces the content with zero bytes
+> [20:21:51.281Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-empty.bin"}
+< ok in 1459 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-blob.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"0","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:51.770Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the call succeeded on the same ID
+  PASS  fileSize is 0  (0)
+> [20:21:52.740Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 116 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUc2t3WXphRXJ4a054Zlorbk1JREhpZlVjNUdNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:51.770Z","keepForever":false,"published":false,"size":"0","originalFilename":"issue-425-blob.bin","md5Checksum":"d41d8cd98f00b204e9800998ecf8427e","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  a sixth revision, with the md5 of no bytes  (d41d8cd98f00b204e9800998ecf8427e)
+
+### 7. A metadata-only update_file still works and writes no revision
+> [20:21:52.856Z] update_file {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","name":"issue-425-renamed.bin","description":"issue 425 live pass; disposable"}
+< ok in 944 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-renamed.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"0","description":"issue 425 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:52.897Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  update_file renamed and described the file  (issue-425-renamed.bin)
+  PASS  same ID, same size, same parent
+> [20:21:53.800Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 95 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUc2t3WXphRXJ4a054Zlorbk1JREhpZlVjNUdNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:51.770Z","keepForever":false,"published":false,"size":"0","originalFilename":"issue-425-blob.bin","md5Checksum":"d41d8cd98f00b204e9800998ecf8427e","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  the revisions are unchanged by the metadata update  (6 revisions)
+> [20:21:53.895Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-note.csv"}
+< ok in 1218 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-renamed.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"20","description":"issue 425 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:54.560Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  a replacement after the rename keeps the new name and description  (issue-425-renamed.bin)
+
+### 8. Nothing else was made, and no file was left open
+> [20:21:55.113Z] search_files {"query":"parentId = '1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq'"}
+< ok in 160 ms: {"files":[{"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-renamed.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"20","description":"issue 425 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:54.560Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA","title":"issue-425-doc","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"application/vnd.google-apps.document","fileSize":"1024","viewUrl":"https://docs.google.com/document/d/1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA/edit?usp=drivesdk","createdTime":"2026-12-19T20:21:33.202Z","modifiedTime":"2026-12-19T20:21:34.647Z","viewedByMeTime":"2026-12-19T20:21:34.647Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}]}
+  PASS  the folder holds exactly the blob and the Doc: no replacement made a second file  (2 children)
+  PASS  the server holds no descriptor open on any file it was given  (server pid 1633680: 0 open under the work directory)
+
+## Server B: same build, GOOGLE_MCP_FILES_DIR=<workdir>/files
+> [20:21:55.545Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 259 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUc2t3WXphRXJ4a054Zlorbk1JREhpZlVjNUdNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:51.770Z","keepForever":false,"published":false,"size":"0","originalFilename":"issue-425-blob.bin","md5Checksum":"d41d8cd98f00b204e9800998ecf8427e","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUMHF6bU9ZRWY0cXFYQm5HT0gvY1NZc0RuT1NNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:54.560Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-renamed.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+> [20:21:55.823Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/outside.txt"}
+< isError in 95 ms: Error: <workdir>/outside.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (<workdir>/files).
+  PASS  a path outside the directory is refused
+> [20:21:55.918Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/../outside.txt"}
+< isError in 103 ms: Error: <workdir>/files/../outside.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (<workdir>/files).
+  PASS  a ".." escape is refused
+> [20:21:56.021Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/link-out.txt"}
+< isError in 120 ms: Error: <workdir>/files/link-out.txt is refused: it is outside GOOGLE_MCP_FILES_DIR (<workdir>/files).
+  PASS  a symlink inside that points outside is refused
+> [20:21:56.141Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/alias-to-token.json"}
+< isError in 102 ms: Error: <workdir>/files/alias-to-token.json is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  the token alias inside the directory is still refused as a credential
+> [20:21:56.243Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 114 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUc2t3WXphRXJ4a054Zlorbk1JREhpZlVjNUdNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:51.770Z","keepForever":false,"published":false,"size":"0","originalFilename":"issue-425-blob.bin","md5Checksum":"d41d8cd98f00b204e9800998ecf8427e","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUMHF6bU9ZRWY0cXFYQm5HT0gvY1NZc0RuT1NNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:54.560Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-renamed.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  the four refusals wrote no revision  (7 revisions)
+> [20:21:56.357Z] update_file_from_path {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","path":"<workdir>/files/issue-425-second.bin"}
+< ok in 1179 ms: {"id":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq","title":"issue-425-renamed.bin","parentId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq","mimeType":"text/csv","fileSize":"300000","description":"issue 425 live pass; disposable","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq/view?usp=drivesdk","createdTime":"2026-12-19T20:21:32.400Z","modifiedTime":"2026-12-19T20:21:57.039Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  a file inside the directory replaces the content  (300000)
+> [20:21:57.537Z] list_revisions {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 102 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUNGlMN3VHZUYxbThyUnJ5ak5KWHpNMkt0NlhZPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:32.400Z","keepForever":false,"published":false,"size":"64","originalFilename":"issue-425-blob.bin","md5Checksum":"7054bae51bb27eb4e33584a312bc8128","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYmNSd0hzT1VHTXpDY3lPU292Ny85NGV3U1lvPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:21:44.878Z","keepForever":false,"published":false,"size":"26214401","originalFilename":"issue-425-blob.bin","md5Checksum":"a8c69f37dbf8c64185b11bf4cb0014f3","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUK0YwTFovTGlKaHJhYWFCbWgyZ0I4Z1pWQThnPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:21:46.060Z","keepForever":false,"published":false,"size":"63","originalFilename":"issue-425-blob.bin","md5Checksum":"299105b1e69860bb7228f9dfc76dd591","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUYkVqSTVoYm00M1JsblV1OThXeHpUc2craE5BPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:47.418Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-blob.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUZHVGVHdmeTdBbHMzNjhQVlN1R1dPKzliRXM4PQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:48.505Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-blob.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUc2t3WXphRXJ4a054Zlorbk1JREhpZlVjNUdNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:51.770Z","keepForever":false,"published":false,"size":"0","originalFilename":"issue-425-blob.bin","md5Checksum":"d41d8cd98f00b204e9800998ecf8427e","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUMHF6bU9ZRWY0cXFYQm5HT0gvY1NZc0RuT1NNPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:54.560Z","keepForever":false,"published":false,"size":"20","originalFilename":"issue-425-renamed.bin","md5Checksum":"773fc55cc8e4b44992a00cfb9f24a5fb","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUUTk4NFlwVENnWnZNR3FkRlMxYlVtY3dCdmlJPQ","mimeType":"text/csv","modifiedTime":"2026-12-19T20:21:57.039Z","keepForever":false,"published":false,"size":"300000","originalFilename":"issue-425-renamed.bin","md5Checksum":"e1117d167e173fa871882782103003af","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  one more revision, with the second file's md5  (8 revisions)
+
+### Cleanup: permanently delete the blob, the Doc, and the folder, then read each back
+> [20:21:57.639Z] delete_file {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< ok in 280 ms: {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+  PASS  delete_file 1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq
+> [20:21:57.919Z] delete_file {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA"}
+< ok in 287 ms: {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA"}
+  PASS  delete_file 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA
+> [20:21:58.206Z] delete_file {"fileId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq"}
+< ok in 272 ms: {"fileId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq"}
+  PASS  delete_file 1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq
+> [20:21:58.478Z] get_file_metadata {"fileId":"1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq"}
+< isError in 121 ms: Error: File not found: 1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq.
+  PASS  1YYQmC6gY1ZICuBJwjLhjL_rx9O6fPLOq is not found
+> [20:21:58.600Z] get_file_metadata {"fileId":"1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA"}
+< isError in 99 ms: Error: File not found: 1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA.
+  PASS  1Vx6ik245QEBrix62kfV2m6Qs6U2QF61gDiOkpyr-8uA is not found
+> [20:21:58.699Z] get_file_metadata {"fileId":"1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq"}
+< isError in 132 ms: Error: File not found: 1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq.
+  PASS  1v583dlYcPJ-rY5ylbq-JHQ9h4YqVtUgq is not found
+> [20:21:58.831Z] search_files {"query":"title contains 'issue-425'"}
+< ok in 242 ms: {"files":[]}
+  PASS  no file titled issue-425 remains in the account  (0 found)
+> [20:21:59.073Z] search_files {"query":"title contains 'issue-425' and trashed = true"}
+< ok in 282 ms: {"files":[]}
+  PASS  and none in the trash  (0 found)
+
+## verdict PASS

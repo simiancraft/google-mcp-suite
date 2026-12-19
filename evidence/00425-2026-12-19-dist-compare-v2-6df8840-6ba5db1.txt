@@ -1,0 +1,60 @@
+# dist of the previous proved head against dist of the current head
+previous: 6df884069d231ce4f58cb9062f02d16db3290bbf
+current:  6ba5db1dc92029c7566ac6cbfad291b5a89e37fd
+bun: 1.4.4   node: v22.22.1   date: 2026-12-19T20:21:08Z
+
+## Files that differ between the two commits (git diff --stat)
+ CHANGELOG.md                                 |  16 +
+ package.json                                 |   2 +-
+ src/gmail/COVERAGE.md                        |  48 +++
+ src/gmail/README.md                          |   5 +
+ src/gmail/lib/message.test.ts                | 562 +++++++++++++++++++++++++++
+ src/gmail/lib/message.ts                     | 187 ++++++++-
+ src/gmail/tools/get_draft/handler.test.ts    | 201 ++++++++++
+ src/gmail/tools/get_draft/handler.ts         |  23 +-
+ src/gmail/tools/get_message/handler.test.ts  | 210 ++++++++++
+ src/gmail/tools/get_message/handler.ts       |  25 +-
+ src/gmail/tools/update_draft/handler.test.ts | 128 +++++-
+ src/gmail/tools/update_draft/handler.ts      |  37 +-
+ 12 files changed, 1405 insertions(+), 39 deletions(-)
+
+bun run build at 6df8840: exit 0
+bun run build at 6ba5db1: exit 0
+
+files in dist: previous 5556, current 5556
+
+## diff -rq previous/dist current/dist
+Files previous/dist/gmail/lib/message.d.ts and current/dist/gmail/lib/message.d.ts differ
+Files previous/dist/gmail/lib/message.d.ts.map and current/dist/gmail/lib/message.d.ts.map differ
+Files previous/dist/gmail/lib/message.js and current/dist/gmail/lib/message.js differ
+Files previous/dist/gmail/lib/message.js.map and current/dist/gmail/lib/message.js.map differ
+Files previous/dist/gmail/tools/get_draft/handler.d.ts.map and current/dist/gmail/tools/get_draft/handler.d.ts.map differ
+Files previous/dist/gmail/tools/get_draft/handler.js and current/dist/gmail/tools/get_draft/handler.js differ
+Files previous/dist/gmail/tools/get_draft/handler.js.map and current/dist/gmail/tools/get_draft/handler.js.map differ
+Files previous/dist/gmail/tools/get_message/handler.d.ts.map and current/dist/gmail/tools/get_message/handler.d.ts.map differ
+Files previous/dist/gmail/tools/get_message/handler.js and current/dist/gmail/tools/get_message/handler.js differ
+Files previous/dist/gmail/tools/get_message/handler.js.map and current/dist/gmail/tools/get_message/handler.js.map differ
+Files previous/dist/gmail/tools/update_draft/handler.d.ts.map and current/dist/gmail/tools/update_draft/handler.d.ts.map differ
+Files previous/dist/gmail/tools/update_draft/handler.js and current/dist/gmail/tools/update_draft/handler.js differ
+Files previous/dist/gmail/tools/update_draft/handler.js.map and current/dist/gmail/tools/update_draft/handler.js.map differ
+(end of diff; 13 lines)
+
+## The differing files, counted by top-level directory of dist
+     26 gmail
+
+## The files the Drive server loads
+previous: 207 files, by top-level directory {"auth":8,"drive":190,"lib":9}
+current:  207 files, by top-level directory {"auth":8,"drive":190,"lib":9}
+sha256 over every loaded file's sha256 and path: previous 83f27185a088e45d134f739d640616b4984d48ddf7e01d1b39cb56aad6320716
+                                                 current  83f27185a088e45d134f739d640616b4984d48ddf7e01d1b39cb56aad6320716
+differing files that are among them: 0
+
+## Loaded from outside dist
+previous: package.json sha256:06e4254080dcc76c5999d20caebdd67ae8add1094ccf99dfdc0c4f4e18322397
+current:  package.json sha256:04bc78d8273d7cebf28af9a695d5730a4ae38ddec0e8161ea6ad5916fce0c746
+git diff of package.json between the two commits:
+-  "version": "2.0.1",
++  "version": "2.0.2",
+
+## verdict: every build output the Drive server loads is identical in the two builds, byte for byte
+## the files it loads from outside dist DIFFER, as shown above

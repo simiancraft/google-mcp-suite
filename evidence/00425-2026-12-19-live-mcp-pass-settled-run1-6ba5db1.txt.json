@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/update_file",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "capture_commit": "6ba5db1dc92029c7566ac6cbfad291b5a89e37fd",
+  "capture_method": "bun run build on the capture commit, then node 00425-2026-12-19-live-mcp-pass-settled.mjs <checkout> <workdir>, against the dedicated test account over stdio MCP (the driver is unchanged from the earlier captures; the first of two runs at this commit). Edited after capture: the 37 occurrences of the work directory's path are replaced with <workdir>; nothing else is changed",
+  "content_hash": "sha256:ca940ef44f2b4d202b4320010028a79c2545ad71535402c338475f3ec44be91e"
+}

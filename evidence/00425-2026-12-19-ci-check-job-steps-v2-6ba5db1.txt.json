@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "biome.jsonc",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "knip.json",
+    "scripts",
+    "src"
+  ],
+  "capture_commit": "6ba5db1dc92029c7566ac6cbfad291b5a89e37fd",
+  "capture_method": "bash 00425-2026-12-19-ci-check-job-steps-v2.sh <clean detached checkout of the capture commit> (bun 1.4.4; CI pins 1.4.5; npm 9.2.0 for the pack numbers; the script is unchanged from the capture at 6df8840)",
+  "content_hash": "sha256:75d6ee166268ef92b5899417b2f908789210e91e4640f8d3d8b84695b74ef616"
+}

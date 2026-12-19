@@ -1,0 +1,93 @@
+# Mutation probe for update_file_from_path at 6ba5db1dc92029c7566ac6cbfad291b5a89e37fd
+tests: bun test src/drive/methods/update_file_from_path src/drive/tools/upload_file_revision src/drive/operations.test.ts src/lib/limits.test.ts src/suite/counts.test.ts
+unmutated: exit 0; 48 pass; 0 fail
+
+ 1. KILLED    the session request is POST, not PATCH  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces from a file inside GOOGLE_MCP_FILES_DIR
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+        fails: update_file_from_path > reports no file when the transfer fails > because Drive does not start the session
+        and 3 more
+ 2. KILLED    the file ID is not encoded as one path segment  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > sends the given MIME type, and the file ID as one path segment
+ 3. KILLED    the upload URL drops the file ID (a create, not an update)  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+        fails: update_file_from_path > sends the given MIME type, and the file ID as one path segment
+ 4. KILLED    a Google Workspace target is not refused  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > refuses the target before starting an upload > when it is a Google Workspace file
+ 5. KILLED    a target with no MIME type is not refused  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > refuses the target before starting an upload > when Drive reports no MIME type for it
+ 6. KILLED    the caller's mimeType is ignored  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > sends the given MIME type, and the file ID as one path segment
+ 7. KILLED    the file's current MIME type is not the default  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+ 8. KILLED    the session body carries a metadata change  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+        fails: update_file_from_path > sends the given MIME type, and the file ID as one path segment
+ 9. KILLED    the metadata read drops supportsAllDrives  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+        fails: update_file_from_path > sends the given MIME type, and the file ID as one path segment
+10. KILLED    the upload drops supportsAllDrives  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+11. KILLED    the upload selects other fields  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > replaces the file's content with one resumable session on its ID
+12. KILLED    the metadata read is skipped for a fixed type  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink
+        and 5 more
+13. KILLED    the path is another file's  [src/drive/methods/update_file_from_path/handler.ts]
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it escapes GOOGLE_MCP_FILES_DIR
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it is a directory
+        fails: update_file_from_path > refuses the path before Drive is asked to change anything > when it names a credential, directly or through a symlink
+        and 6 more
+14. KILLED    annotated not destructive  [src/drive/methods/update_file_from_path/index.ts]
+        fails: drive operations > CAPABILITIES.md is the current render of these registries
+        fails: drive operations > marks exactly the destructive operations
+15. KILLED    annotated idempotent  [src/drive/methods/update_file_from_path/index.ts]
+        fails: drive operations > marks exactly the non-idempotent operations
+16. KILLED    annotated open-world  [src/drive/methods/update_file_from_path/index.ts]
+        fails: drive operations > marks exactly the open-world operations
+17. KILLED    another source page  [src/drive/methods/update_file_from_path/index.ts]
+        fails: drive operations > CAPABILITIES.md is the current render of these registries
+18. KILLED    a relative path is accepted  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+19. KILLED    a Google Workspace mimeType is accepted  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+20. KILLED    the Workspace prefix is matched in the case the caller gave (the gap the review named)  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+21. KILLED    the Workspace prefix is matched in upper case  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+22. KILLED    only a mimeType that is already lower case is checked  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+23. KILLED    the Workspace refusal is worded otherwise  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+24. SURVIVED  the caller's mimeType is lower-cased before it is sent  [src/drive/methods/update_file_from_path/handler.ts]
+25. KILLED    a mimeType with parameters is accepted  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+26. KILLED    an empty fileId is accepted  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: update_file_from_path > rejects malformed input before the handler runs
+27. KILLED    unknown keys are accepted  [src/drive/methods/update_file_from_path/schema.ts]
+        fails: drive operations > declares strict inputs on the wire (additionalProperties: false, recursively)
+        fails: update_file_from_path > rejects malformed input before the handler runs
+28. KILLED    not registered  [src/drive/methods/registry.ts]
+        fails: drive operations > CAPABILITIES.md is the current render of these registries
+        fails: drive operations > exposes the full surface (pinned counts)
+        fails: drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+        and 6 more
+29. KILLED    the inline cap refusal names another operation  [src/drive/tools/upload_file_revision/handler.ts]
+        fails: upload_file_revision > checks decoded bytes before contacting Drive
+30. KILLED    the inline cap refusal names nothing  [src/drive/tools/upload_file_revision/handler.ts]
+        fails: upload_file_revision > checks decoded bytes before contacting Drive
+31. KILLED    the inline cap moves up one byte  [src/drive/tools/upload_file_revision/handler.ts]
+        fails: upload_file_revision > checks decoded bytes before contacting Drive
+32. KILLED    assertWithinCap drops the alternative sentence  [src/lib/limits.ts]
+        fails: assertWithinCap > names the operation that takes larger transfers
+        fails: upload_file_revision > checks decoded bytes before contacting Drive
+33. KILLED    assertWithinCap words the alternative sentence otherwise  [src/lib/limits.ts]
+        fails: assertWithinCap > names the operation that takes larger transfers
+        fails: upload_file_revision > checks decoded bytes before contacting Drive
+
+checkout restored: 0 tracked changes
+unmutated again: exit 0
+
+## 32 of 33 mutants killed; SURVIVED: the caller's mimeType is lower-cased before it is sent

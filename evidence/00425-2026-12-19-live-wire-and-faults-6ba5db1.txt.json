@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json"
+  ],
+  "capture_commit": "6ba5db1dc92029c7566ac6cbfad291b5a89e37fd",
+  "capture_method": "bun run build on the capture commit, then node 00425-2026-12-19-live-wire-and-faults.mjs <checkout> <workdir in a temporary directory>, against the dedicated test account (the driver is unchanged from the earlier captures; one run at this commit)",
+  "content_hash": "sha256:046677ce6bf3ed3528b45c5b8fb2905e28102645a1801c2dbf063d2440f0c035"
+}

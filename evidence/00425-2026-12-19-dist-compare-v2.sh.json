@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "build"
+  ],
+  "covered_paths": [
+    "package.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "src"
+  ],
+  "capture_commit": "6ba5db1dc92029c7566ac6cbfad291b5a89e37fd",
+  "capture_method": "the script that produced 00425-2026-12-19-dist-compare-v2-6df8840-6ba5db1.txt; 00425-2026-12-19-dist-compare.sh with the differing files counted by directory and the files the Drive server loads compared on their own",
+  "content_hash": "sha256:df2ed9807ef9705affcdfe3c1758602dd4bd9f3c59b0f0f237b36308a5093557"
+}

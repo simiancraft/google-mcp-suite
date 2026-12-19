@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/lib/upload.ts",
+    "src/lib/limits.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/methods/update_file_from_path/handler.test.ts",
+    "src/drive/tools/upload_file_revision/handler.test.ts",
+    "src/drive/operations.test.ts",
+    "src/lib/limits.test.ts",
+    "tsconfig.json"
+  ],
+  "capture_commit": "6ba5db1dc92029c7566ac6cbfad291b5a89e37fd",
+  "capture_method": "python3 00425-2026-12-19-mutation-probe-v2.py <scratch checkout of the capture commit> (the script is unchanged from the earlier captures; it exits 1 because one mutant survives)",
+  "content_hash": "sha256:dffb7a0d6c78d9770f0b84260ec839bcc74995c093af5b8d3b44b89ae33c27ec"
+}
