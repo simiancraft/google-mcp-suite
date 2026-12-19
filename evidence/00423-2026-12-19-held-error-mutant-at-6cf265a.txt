@@ -1,0 +1,11 @@
+# The held-error mutant beside the unmodified writer, under Node
+head: 6cf265ab16906fcec43d1add39542b7e9e882570   node: v22.22.1   date: 2026-12-19T13:34:24.189Z
+each build: 300 runs of a PassThrough destroyed with an error on the next tick, onto a destination holding "old"
+
+## unmodified dist/drive/lib/save.js
+300 of 300: rejected: Saving to <dir>/out.txt failed, and that path is as it was: socket hang up | the destination holds "old" | the directory holds ["out.txt"]
+
+## the same file without "if (early) throw early.error"
+300 of 300: rejected: Saving to <dir>/out.txt failed, and that path is as it was: socket hang up | the destination holds "old" | the directory holds ["out.txt"]
+
+the extra file was removed from dist: true

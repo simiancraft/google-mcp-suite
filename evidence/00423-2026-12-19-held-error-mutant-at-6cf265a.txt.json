@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/lib/save.test.ts"
+  ],
+  "capture_commit": "6cf265ab16906fcec43d1add39542b7e9e882570",
+  "capture_method": "bun run build on a clean checkout of this head, then node (v22.22.1) evidence/00423-2026-12-19-held-error-mutant-at-6cf265a.mjs <checkout>: 300 runs each of the built writer and of a copy without the line that throws the held error",
+  "content_hash": "sha256:1c694431df38e456d7e6c6d4d9148b2ff8bc1a616421c01b7f9d1c0bdf7b73a3"
+}

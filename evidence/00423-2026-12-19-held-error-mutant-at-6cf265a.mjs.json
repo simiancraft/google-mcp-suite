@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/lib/save.ts",
+    "src/drive/lib/save.test.ts"
+  ],
+  "capture_commit": "6cf265ab16906fcec43d1add39542b7e9e882570",
+  "capture_method": "the script that produced 00423-2026-12-19-held-error-mutant-at-6cf265a.txt",
+  "content_hash": "sha256:7fda3e87ebce7c2c43bc3f4b03933b2c451356d185b566b972643d0666dc78fe"
+}
