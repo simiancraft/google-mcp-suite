@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { lstat, mkdtemp, readFile, realpath, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { OAuth2Client } from 'google-auth-library';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
@@ -78,6 +79,30 @@ const redirect = (location: string, status = 302) =>
   new Response(null, { status, headers: { location } });
 const download = (client: OAuth2Client, input: unknown) =>
   handler(client, schema.input.parse(input));
+
+/**
+ * A response as node-fetch returns it. The client the suite builds sets no
+ * fetch, so gaxios uses node-fetch, whose body is a Node stream on every
+ * status: it has destroy() and no cancel().
+ */
+const nodeResponse = (body: Readable, init?: ResponseInit): Response =>
+  Object.defineProperty(new Response(null, init), 'body', { value: body });
+/**
+ * A Node stream body of 40 chunks, counting the chunks read from it. It ends,
+ * so a handler that stopped counting bytes would return instead of hanging.
+ */
+function flood(chunk: Uint8Array) {
+  const body = Object.assign(
+    new Readable({
+      read() {
+        body.reads += 1;
+        this.push(body.reads > 40 ? null : chunk);
+      },
+    }),
+    { reads: 0 },
+  );
+  return body;
+}
 
 describe('download_media_item', () => {
   it('fetches the original photo with =d and returns its bytes base64url-encoded', async () => {
@@ -355,5 +380,72 @@ describe('download_media_item', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  describe('over a Node stream body, as the default transport returns it', () => {
+    it('follows a redirect that stays on the media host', async () => {
+      const first = Readable.from([]);
+      const { client, calls } = photos((_, count) =>
+        count === 1
+          ? nodeResponse(first, { status: 302, headers: { location: '/p/moved=d' } })
+          : nodeResponse(Readable.from([BYTES.subarray(0, 3), BYTES.subarray(3)])),
+      );
+      const result = schema.output.parse(await download(client, { mediaItem: plate }));
+      expect(calls).toStrictEqual([
+        get(`${BASE}=d`),
+        get('https://lh3.googleusercontent.com/p/moved=d'),
+      ]);
+      expect(result).toStrictEqual({ id: 'plate-1', size: BYTES.byteLength, data: '_9j_4AAB-_8' });
+      expect(first.destroyed).toBe(true);
+    });
+
+    it('refuses a redirect that leaves the media host without forwarding credentials', async () => {
+      const body = Readable.from([]);
+      const { client, calls } = photos(() =>
+        nodeResponse(body, { status: 302, headers: { location: 'https://evil.example/p/moved' } }),
+      );
+      await expect(download(client, { mediaItem: plate })).rejects.toThrow(
+        'Media URL is refused (host "evil.example")',
+      );
+      expect(calls).toStrictEqual([get(`${BASE}=d`)]);
+      expect(body.destroyed).toBe(true);
+    });
+
+    it('reports an expired base URL and closes the unread body', async () => {
+      const body = flood(BYTES);
+      const { client, calls } = photos(() => nodeResponse(body, { status: 403 }));
+      const failure = await download(client, { mediaItem: plate }).catch(
+        (error: Error) => error.message,
+      );
+      expect(failure).toContain('HTTP 403');
+      expect(failure).toContain('60 minutes');
+      expect(failure).not.toContain('fixture');
+      expect(calls).toHaveLength(1);
+      expect(body.destroyed).toBe(true);
+      expect(body.reads).toBe(0);
+    });
+
+    it('refuses a declared size over the ceiling and closes the unread body', async () => {
+      const body = flood(BYTES);
+      const { client } = photos(() =>
+        nodeResponse(body, { headers: { 'content-length': String(MAX_DOWNLOAD_BYTES + 1) } }),
+      );
+      await expect(download(client, { mediaItem: plate })).rejects.toThrow(
+        'Media item is 26214401 bytes; this server caps downloads at 26214400 bytes (25 MiB).',
+      );
+      expect(body.destroyed).toBe(true);
+      expect(body.reads).toBe(0);
+    });
+
+    it('stops an undeclared transfer at the ceiling and closes the body', async () => {
+      const body = flood(new Uint8Array(1024 * 1024));
+      const { client } = photos(() => nodeResponse(body));
+      await expect(download(client, { mediaItem: plate })).rejects.toThrow(
+        'caps downloads at 26214400 bytes (25 MiB)',
+      );
+      expect(body.destroyed).toBe(true);
+      // 26 chunks cross the ceiling; the stream's own buffer reads a few ahead.
+      expect(body.reads).toBeLessThan(40);
+    });
   });
 });

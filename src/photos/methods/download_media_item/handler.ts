@@ -1,6 +1,7 @@
 import { constants } from 'node:fs';
 import { mkdir, open } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import type { Readable } from 'node:stream';
 import type { z } from 'zod';
 import { permittedFilePath } from '../../../auth/files.js';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
@@ -47,6 +48,20 @@ function mediaDestination(raw: string, base?: URL): URL {
   return url;
 }
 
+/**
+ * What `responseType: 'stream'` yields. The client the suite builds sets no
+ * fetch, so gaxios uses node-fetch, whose body is a Node stream; a client over
+ * a web fetch yields a web stream, or null for an empty body.
+ */
+type MediaBody = Readable | ReadableStream<Uint8Array> | null;
+
+/** Close a body that will not be read, releasing its connection. */
+async function discard(body: MediaBody): Promise<void> {
+  if (body === null) return;
+  if ('destroy' in body) body.destroy();
+  else await body.cancel();
+}
+
 /** The media guide's base URL parameter for this request, built from typed inputs only. */
 function downloadParameter({ mediaItem, width, height }: z.infer<typeof schema.input>): string {
   if (mediaItem.type === undefined) {
@@ -73,7 +88,7 @@ function downloadParameter({ mediaItem, width, height }: z.infer<typeof schema.i
 async function fetchMedia(client: PhotosClient, start: URL): Promise<Buffer> {
   let url = start;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    const res = await client.request<ReadableStream<Uint8Array> | null>({
+    const res = await client.request<MediaBody>({
       method: 'GET',
       url: url.href,
       responseType: 'stream',
@@ -85,20 +100,21 @@ async function fetchMedia(client: PhotosClient, start: URL): Promise<Buffer> {
       try {
         assertWithinCap(res.headers.get('content-length'), CAP);
       } catch (error) {
-        await res.data?.cancel();
+        await discard(res.data);
         throw error;
       }
+      const body: AsyncIterable<Uint8Array> | Uint8Array[] = res.data ?? [];
       const chunks: Uint8Array[] = [];
       let size = 0;
-      // Leaving the loop by a throw cancels the stream.
-      for await (const chunk of res.data ?? []) {
+      // Leaving the loop by a throw closes the stream, of either kind.
+      for await (const chunk of body) {
         size += chunk.byteLength;
         assertWithinCap(size, CAP);
         chunks.push(chunk);
       }
       return Buffer.concat(chunks, size);
     }
-    await res.data?.cancel();
+    await discard(res.data);
     if (!REDIRECT_STATUSES.has(res.status)) {
       throw new Error(
         `Google answered the media request with HTTP ${res.status}. A base URL lasts about ` +
