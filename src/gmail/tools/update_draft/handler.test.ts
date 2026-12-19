@@ -90,11 +90,20 @@ function fixture(parts: gmail_v1.Schema$MessagePart[] = original, fail = false) 
   const gmail = {
     users: {
       getProfile: async () => ({ data: { emailAddress: 'me@example.com' } }),
+      messages: {
+        attachments: {
+          get: async (params: { userId: string; messageId: string; id: string }) => {
+            expect(params.userId).toBe('me');
+            calls.push(`read ${params.messageId} ${params.id}`);
+            return { data: { data: Buffer.from(`stored ${params.id}`).toString('base64url') } };
+          },
+        },
+      },
       drafts: {
         get: async (params: unknown) => {
           expect(params).toEqual({ userId: 'me', id: 'D', format: 'full' });
           calls.push('get');
-          const refreshed = calls.length > 1;
+          const refreshed = calls.includes('put');
           const headers = Object.entries({
             To: 'Alice <a@example.com>',
             Cc: 'b@example.com',
@@ -194,6 +203,34 @@ it('keeps a plain-only draft plain when all fields are omitted', async () => {
   await handler(f.gmail, target);
   expect(f.decoded()).toEndWith(`\r\n\r\n${drive}`);
   expect(f.decoded()).not.toContain('text/html');
+});
+
+const storedBody = (mimeType: string, attachmentId: string) => ({
+  mimeType,
+  filename: '',
+  body: { attachmentId, size: 1_060_393 },
+});
+
+it('keeps bodies Gmail stores behind attachmentId when both body fields are omitted', async () => {
+  const f = fixture([
+    ...original.slice(0, 1),
+    storedBody('text/plain', 'P'),
+    storedBody('text/html', 'H'),
+  ]);
+  await handler(f.gmail, target);
+  expect(f.calls).toEqual(['get', 'read M1 P', 'read M1 H', 'put', 'get']);
+  expect(f.decoded()).toMatch(
+    /multipart\/alternative[\s\S]*text\/plain[\s\S]*stored P[\s\S]*text\/html[\s\S]*stored H/,
+  );
+  expect(f.decoded()).not.toContain('private file');
+});
+
+it('does not read a stored body that the update replaces', async () => {
+  const f = fixture([storedBody('text/plain', 'P'), storedBody('text/html', 'H')]);
+  await handler(f.gmail, { ...target, body: 'replacement' });
+  expect(f.calls).toEqual(['get', 'put', 'get']);
+  expect(f.decoded()).toEndWith('\r\n\r\nreplacement');
+  expect(f.decoded()).not.toContain('stored');
 });
 
 it('replaces with plain text alone and leaves quoted Drive links in history only', async () => {

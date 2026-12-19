@@ -39,4 +39,42 @@ describe('get_message', () => {
     });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('reads a body Gmail stores behind attachmentId and does not list it as an attachment', async () => {
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        messages: {
+          get: async (params: unknown) => {
+            expect(params).toEqual({ userId: 'me', id: 'M1', format: 'full' });
+            return {
+              data: {
+                id: 'M1',
+                payload: {
+                  mimeType: 'multipart/mixed',
+                  parts: [
+                    { mimeType: 'text/plain', body: { data: b64('Plain body') } },
+                    { mimeType: 'text/html', filename: '', body: { attachmentId: 'BODY' } },
+                    { mimeType: 'image/png', filename: 'a.png', body: { attachmentId: 'FILE' } },
+                  ],
+                },
+              },
+            };
+          },
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: b64('<p>Large HTML body</p>') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { messageId: 'M1' }));
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result.plaintextBody).toBe('Plain body');
+    expect(result.htmlBody).toBe('<p>Large HTML body</p>');
+    expect(result.attachments).toEqual([{ id: 'FILE', filename: 'a.png', mimeType: 'image/png' }]);
+    expect(result.attachmentIds).toEqual(['FILE']);
+  });
 });

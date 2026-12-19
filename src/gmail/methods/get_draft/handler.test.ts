@@ -28,4 +28,48 @@ describe('get_draft', () => {
     expect(result).toMatchObject({ id: 'D1', messageId: 'M1', threadId: 'T1', subject: 'Hi' });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
+
+  it('reads a body Gmail stores behind attachmentId', async () => {
+    const b64 = (text: string) => Buffer.from(text).toString('base64url');
+    const reads: unknown[] = [];
+    const gmail = {
+      users: {
+        drafts: {
+          get: async (params: unknown) => {
+            expect(params).toEqual({ userId: 'me', id: 'D1', format: 'full' });
+            return {
+              data: {
+                id: 'D1',
+                message: {
+                  id: 'M1',
+                  payload: {
+                    mimeType: 'multipart/alternative',
+                    parts: [
+                      { mimeType: 'text/plain', body: { data: b64('Plain body') } },
+                      { mimeType: 'text/html', filename: '', body: { attachmentId: 'BODY' } },
+                    ],
+                  },
+                },
+              },
+            };
+          },
+        },
+        messages: {
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: b64('<p>Large HTML body</p>') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = schema.output.parse(await handler(gmail, { draftId: 'D1' }));
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result).toMatchObject({
+      id: 'D1',
+      plaintextBody: 'Plain body',
+      htmlBody: '<p>Large HTML body</p>',
+    });
+  });
 });

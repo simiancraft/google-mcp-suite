@@ -184,3 +184,45 @@ it('skips entire attached MIME subtrees when selecting bodies', async () => {
   const draft = { message: { payload: { mimeType: 'multipart/mixed', parts } } };
   expect(await read(draft, 'FULL_CONTENT', 'full')).toStrictEqual({ id: 'D' });
 });
+
+it('reads bodies Gmail stores behind attachmentId, never stored files', async () => {
+  const stored = (mimeType: string, attachmentId: string) => ({
+    mimeType,
+    filename: '',
+    body: { attachmentId, size: 1_060_393 },
+  });
+  const parts = [
+    stored('text/plain', 'P'),
+    stored('text/html', 'H'),
+    { ...stored('text/plain', 'F'), filename: 'notes.txt' },
+  ];
+  const draft = { id: 'D', message: { id: 'M', payload: { mimeType: 'multipart/mixed', parts } } };
+  const content: Record<string, string> = { P: 'Large text', H: '<p>Large HTML</p>' };
+  const get = mock(async (_params: unknown) => ({ data: draft }));
+  const stores = mock(async (params: { userId: string; messageId: string; id: string }) => ({
+    data: { data: encode(content[params.id] ?? '') },
+  }));
+  const gmail = {
+    users: { drafts: { get }, messages: { attachments: { get: stores } } },
+  } as unknown as gmail_v1.Gmail;
+  const read = async (messageFormat: string) =>
+    schema.output.parse(await handler(gmail, schema.input.parse({ draftId: 'D', messageFormat })));
+
+  const identity = { id: 'D', messageId: 'M', viewUrl: ids.viewUrl };
+  expect(await read('FULL_CONTENT')).toStrictEqual({
+    ...identity,
+    plaintextBody: 'Large text',
+    htmlBody: '<p>Large HTML</p>',
+  });
+  expect(await read('PLAIN_TEXT')).toStrictEqual({ ...identity, plaintextBody: 'Large text' });
+  expect(stores.mock.calls).toEqual([
+    [{ userId: 'me', messageId: 'M', id: 'P' }],
+    [{ userId: 'me', messageId: 'M', id: 'H' }],
+    [{ userId: 'me', messageId: 'M', id: 'P' }],
+    [{ userId: 'me', messageId: 'M', id: 'H' }],
+  ]);
+
+  // The metadata views read no body, so they read no stored body either.
+  await read('MINIMAL');
+  expect(stores.mock.calls).toHaveLength(4);
+});

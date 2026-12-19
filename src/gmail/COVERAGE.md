@@ -304,6 +304,19 @@ and nonstandard dates. No current Message read requests RAW, so `raw` stays
 absent. REST provides no forwarded Gmail `originalMessageId`, which cannot
 be inferred from an Internet Message-ID or reply headers.
 
+Gmail holds a large text body apart from the message: its `text/plain` or
+`text/html` part carries an `attachmentId` and no data (seen live from about
+1 MB; a 0.5 MB body was still in place). `get_message`, `get_draft`, and the
+draft `update_draft` returns read such a body with
+[`users.messages.attachments.get`](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages.attachments/get)
+and return it as `plaintextBody` or `htmlBody`; it is not listed under
+`attachments` or `attachmentIds`. Only the part that is the body is read: the
+first of each type with no filename and no `attachment` disposition, so a
+message costs at most two extra requests. A stored body over 25 MiB is refused
+with an error. `get_thread`, `list_drafts`, and `forward` do not read stored
+bodies; there the part remains an attachment, readable with
+`download_attachment`.
+
 `sender` and the `to`/`cc`/`bcc` recipient fields are structured `EmailAddress`
 objects (`{ name?, address }`), not bare strings, so callers can act on the
 display name rather than infer it from the address. Address headers are parsed

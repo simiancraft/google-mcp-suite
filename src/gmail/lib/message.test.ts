@@ -1,10 +1,13 @@
 import { describe, expect, it, spyOn } from 'bun:test';
 import type { gmail_v1 } from '@googleapis/gmail';
 import * as fc from 'fast-check';
+import { MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { Message } from '../entities/Message.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import {
   buildMessageBytes,
+  draftWithStoredBodies,
+  messageWithStoredBodies,
   plainTextToHtml,
   projectDraft,
   projectMessage,
@@ -461,6 +464,233 @@ describe('projectDraft', () => {
     const draft = { id: 'D1', message: { raw: 'YWJj' } };
     expect(projectDraft(draft).raw).toBeUndefined();
     expect(projectDraft(draft, 'raw').raw).toBe('YWJj');
+  });
+});
+
+describe('stored bodies', () => {
+  /** A client whose only operation is the attachment read, serving `content` by id. */
+  function storedGmail(content: Record<string, string | undefined>) {
+    const calls: gmail_v1.Params$Resource$Users$Messages$Attachments$Get[] = [];
+    const gmail = {
+      users: {
+        messages: {
+          attachments: {
+            get: async (params: gmail_v1.Params$Resource$Users$Messages$Attachments$Get) => {
+              calls.push(params);
+              return { data: { data: content[params.id ?? ''] } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    return { gmail, calls };
+  }
+  const stored = (mimeType: string, attachmentId: string, size = 1_060_393) => ({
+    mimeType,
+    filename: '',
+    body: { attachmentId, size },
+  });
+  const pdf = { mimeType: 'application/pdf', filename: 'a.pdf', body: { attachmentId: 'ATT1' } };
+
+  it('reads a stored HTML body and stops listing it as an attachment', async () => {
+    const message: gmail_v1.Schema$Message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          {
+            mimeType: 'multipart/alternative',
+            parts: [
+              { mimeType: 'text/plain', body: { data: b64('plain') } },
+              stored('text/html', 'BODY'),
+            ],
+          },
+          pdf,
+        ],
+      },
+    };
+    const before = structuredClone(message);
+    expect(projectMessage(message)).toMatchObject({ attachmentIds: ['BODY', 'ATT1'] });
+    expect(projectMessage(message).htmlBody).toBeUndefined();
+
+    const { gmail, calls } = storedGmail({ BODY: b64('<p>large</p>') });
+    const result = projectMessage(await messageWithStoredBodies(gmail, message));
+    expect(calls).toEqual([{ userId: 'me', messageId: 'M1', id: 'BODY' }]);
+    expect(result.plaintextBody).toBe('plain');
+    expect(result.htmlBody).toBe('<p>large</p>');
+    expect(result.attachments).toEqual([{ id: 'ATT1', filename: 'a.pdf', mimeType: pdf.mimeType }]);
+    expect(result.attachmentIds).toEqual(['ATT1']);
+    expect(message).toEqual(before);
+    expect(() => Message.parse(result)).not.toThrow();
+  });
+
+  it('reads both stored bodies, and a single-part stored body', async () => {
+    const both = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/alternative',
+        parts: [stored('text/plain', 'P'), stored('text/html', 'H')],
+      },
+    };
+    const first = storedGmail({ P: b64('plain'), H: b64('<p>html</p>') });
+    const result = projectMessage(await messageWithStoredBodies(first.gmail, both));
+    expect(first.calls.map(({ id }) => id)).toEqual(['P', 'H']);
+    expect(result).toMatchObject({ plaintextBody: 'plain', htmlBody: '<p>html</p>' });
+    expect(result.attachments).toBeUndefined();
+    expect(result.attachmentIds).toBeUndefined();
+
+    const single = storedGmail({ P: b64('only') });
+    const message = { id: 'M2', payload: stored('text/plain', 'P') };
+    const read = await messageWithStoredBodies(single.gmail, message);
+    expect(single.calls).toEqual([{ userId: 'me', messageId: 'M2', id: 'P' }]);
+    expect(read.payload?.body).toEqual({ attachmentId: null, size: 1_060_393, data: b64('only') });
+    expect(projectMessage(read).plaintextBody).toBe('only');
+  });
+
+  it('returns a message with no stored body as is, with no request', async () => {
+    const gmail = {} as gmail_v1.Gmail;
+    for (const message of [
+      { id: 'M1' },
+      { id: 'M1', payload: { mimeType: 'text/plain', body: { data: b64('inline') } } },
+      { id: 'M1', payload: { mimeType: 'text/plain', body: { size: 0 } } },
+      { id: 'M1', payload: { mimeType: 'multipart/mixed', parts: [pdf] } },
+    ]) {
+      expect(await messageWithStoredBodies(gmail, message)).toBe(message);
+    }
+  });
+
+  it('leaves stored files alone, whatever their type', async () => {
+    const disposition = [{ name: 'Content-Disposition', value: ' Attachment; filename=x' }];
+    const message = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          { ...stored('text/plain', 'NAMED'), filename: 'notes.txt' },
+          { ...stored('text/html', 'DISPOSED'), headers: disposition },
+          // A whole message held apart: the text parts inside are not this message's body.
+          {
+            mimeType: 'message/rfc822',
+            body: { attachmentId: 'WHOLE' },
+            parts: [stored('text/plain', 'INNER')],
+          },
+          { mimeType: 'multipart/mixed', filename: 'x.eml', parts: [stored('text/html', 'IN')] },
+        ],
+      },
+    };
+    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, message)).toBe(message);
+    expect(projectMessage(message).attachmentIds).toEqual([
+      'NAMED',
+      'DISPOSED',
+      'WHOLE',
+      'INNER',
+      'IN',
+    ]);
+  });
+
+  it('reads only the part that is the body', async () => {
+    const inlineFirst = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [
+          { mimeType: 'text/html', body: { data: b64('<p>body</p>') } },
+          stored('text/html', 'LATER'),
+        ],
+      },
+    };
+    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, inlineFirst)).toBe(inlineFirst);
+
+    const storedFirst = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [stored('text/html', 'FIRST'), stored('text/html', 'SECOND')],
+      },
+    };
+    const { gmail, calls } = storedGmail({ FIRST: b64('<p>first</p>') });
+    const result = projectMessage(await messageWithStoredBodies(gmail, storedFirst));
+    expect(calls.map(({ id }) => id)).toEqual(['FIRST']);
+    expect(result.htmlBody).toBe('<p>first</p>');
+    expect(result.attachmentIds).toEqual(['SECOND']);
+  });
+
+  it('bounds the walk and the rebuild on a pathologically deep tree', async () => {
+    const chain = (leaf: gmail_v1.Schema$MessagePart) => {
+      let node = leaf;
+      for (let i = 0; i < 150; i++) {
+        node = { mimeType: 'multipart/mixed', parts: [node] };
+      }
+      return node;
+    };
+    const deepOnly = { id: 'M1', payload: chain(stored('text/plain', 'DEEP')) };
+    expect(await messageWithStoredBodies({} as gmail_v1.Gmail, deepOnly)).toBe(deepOnly);
+
+    const deepLeaf = { mimeType: 'text/html', body: { data: b64('<p>deep</p>') } };
+    const mixed = {
+      id: 'M1',
+      payload: {
+        mimeType: 'multipart/mixed',
+        parts: [stored('text/plain', 'P'), chain(deepLeaf)],
+      },
+    };
+    const { gmail } = storedGmail({ P: b64('shallow') });
+    const read = await messageWithStoredBodies(gmail, mixed);
+    expect(projectMessage(read).plaintextBody).toBe('shallow');
+    let node = read.payload?.parts?.[1];
+    while (node?.parts?.[0]) {
+      node = node.parts[0];
+    }
+    expect(node).toBe(deepLeaf);
+  });
+
+  it('refuses a stored body over the transfer ceiling, before and after the read', async () => {
+    const message = (size?: number) => ({
+      id: 'M1',
+      payload: { mimeType: 'text/html', body: { attachmentId: 'BIG', ...(size ? { size } : {}) } },
+    });
+    const refusal = `Message body is ${MAX_DOWNLOAD_BYTES + 1} bytes; this server caps body reads at`;
+    const unread = storedGmail({});
+    await expect(
+      messageWithStoredBodies(unread.gmail, message(MAX_DOWNLOAD_BYTES + 1)),
+    ).rejects.toThrow(refusal);
+    expect(unread.calls).toEqual([]);
+
+    const oversize = Buffer.alloc(MAX_DOWNLOAD_BYTES + 1).toString('base64url');
+    const arrived = storedGmail({ BIG: oversize });
+    await expect(messageWithStoredBodies(arrived.gmail, message())).rejects.toThrow(refusal);
+    expect(arrived.calls).toHaveLength(1);
+  });
+
+  it('fails when Gmail returns no content for a stored body', async () => {
+    const { gmail } = storedGmail({});
+    const message = { id: 'M1', payload: stored('text/plain', 'GONE') };
+    await expect(messageWithStoredBodies(gmail, message)).rejects.toThrow(
+      'Missing stored message body content.',
+    );
+  });
+
+  it("reads a draft's stored bodies through its message id", async () => {
+    const draft = {
+      id: 'D1',
+      message: {
+        id: 'M9',
+        payload: {
+          mimeType: 'multipart/alternative',
+          parts: [stored('text/plain', 'P'), stored('text/html', 'H')],
+        },
+      },
+    };
+    const { gmail, calls } = storedGmail({ P: b64('plain'), H: b64('<p>html</p>') });
+    const result = projectDraft(await draftWithStoredBodies(gmail, draft));
+    expect(calls).toEqual([
+      { userId: 'me', messageId: 'M9', id: 'P' },
+      { userId: 'me', messageId: 'M9', id: 'H' },
+    ]);
+    expect(result).toMatchObject({ id: 'D1', plaintextBody: 'plain', htmlBody: '<p>html</p>' });
+
+    const bare = { id: 'D2' };
+    expect(await draftWithStoredBodies({} as gmail_v1.Gmail, bare)).toBe(bare);
   });
 });
 

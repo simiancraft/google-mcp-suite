@@ -72,6 +72,48 @@ function fakeGmail(
 }
 
 describe('update_draft', () => {
+  it('reads back a replaced body that Gmail stores behind attachmentId', async () => {
+    const reads: unknown[] = [];
+    let updated = false;
+    const gmail = {
+      users: {
+        getProfile: async () => ({ data: { emailAddress: 'me@example.com' } }),
+        drafts: {
+          update: async () => {
+            updated = true;
+            return { data: { id: 'D1' } };
+          },
+          get: async () => ({
+            data: {
+              id: 'D1',
+              message: {
+                id: updated ? 'M2' : 'M1',
+                payload: updated
+                  ? { mimeType: 'text/plain', filename: '', body: { attachmentId: 'BODY' } }
+                  : { headers: [] },
+              },
+            },
+          }),
+        },
+        messages: {
+          attachments: {
+            get: async (params: unknown) => {
+              reads.push(params);
+              return { data: { data: Buffer.from('Large body').toString('base64url') } };
+            },
+          },
+        },
+      },
+    } as unknown as gmail_v1.Gmail;
+    const result = await handler(gmail, { draftId: 'D1', to: ['x@example.com'], body: 'Large' });
+    expect(reads).toEqual([{ userId: 'me', messageId: 'M2', id: 'BODY' }]);
+    expect(schema.output.parse(result)).toMatchObject({
+      id: 'D1',
+      messageId: 'M2',
+      plaintextBody: 'Large body',
+    });
+  });
+
   it('replaces the draft content and projects it', async () => {
     const captured: { id?: string | undefined; bytes?: Buffer | undefined } = {};
     const result = await handler(fakeGmail(captured), {

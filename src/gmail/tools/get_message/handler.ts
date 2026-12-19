@@ -1,6 +1,11 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { headerMap, projectMessage, projectMessageMetadata } from '../../lib/message.js';
+import {
+  headerMap,
+  messageWithStoredBodies,
+  projectMessage,
+  projectMessageMetadata,
+} from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 const systemLabels = new Set([
@@ -100,10 +105,11 @@ export async function handler(
     return { id: data.id ?? '', raw: data.raw };
   }
 
+  const full = metadata ? data : await messageWithStoredBodies(gmail, data);
   const message = metadata
     ? projectMessageMetadata(data)
     : projectMessage(
-        data.payload ? { ...data, payload: withoutAttachmentData(data.payload) } : data,
+        full.payload ? { ...full, payload: withoutAttachmentData(full.payload) } : full,
       );
   const timestamp = Date.parse(message.date ?? '');
   const result: z.infer<typeof schema.output> = {

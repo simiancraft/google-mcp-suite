@@ -222,3 +222,49 @@ it('checks for remote text bodies throughout the follow-up full read for RAW', a
   await expect(read(raw, 'RAW', 'raw', remote)).rejects.toThrow('body-only');
   await expect(read(raw, 'RAW', 'raw', nested)).rejects.toThrow('body-only');
 });
+
+for (const view of ['PLAIN_TEXT', 'FULL_CONTENT'] as const) {
+  it(`reads bodies Gmail stores behind attachmentId for ${view}`, async () => {
+    const stored = (mimeType: string, attachmentId: string) => ({
+      mimeType,
+      filename: '',
+      body: { attachmentId, size: 1_060_393 },
+    });
+    const payload = {
+      mimeType: 'multipart/mixed',
+      parts: [
+        stored('text/plain', 'P'),
+        stored('text/html', 'H'),
+        { ...attachment, body: { attachmentId: 'A' } },
+        { ...stored('text/plain', 'F'), filename: 'notes.txt' },
+      ],
+    };
+    const content: Record<string, string> = { P: 'Large text', H: '<p>Large HTML</p>' };
+    const get = mock(async (_params: unknown) => ({ data: { id: 'M', payload } }));
+    const stores = mock(async (params: { userId: string; messageId: string; id: string }) => ({
+      data: { data: Buffer.from(content[params.id] ?? '').toString('base64url') },
+    }));
+    const gmail = {
+      users: { messages: { get, attachments: { get: stores } } },
+    } as unknown as gmail_v1.Gmail;
+    const result = await handler(
+      gmail,
+      schema.input.parse({ messageId: 'M', messageFormat: view }),
+    );
+    expect(get.mock.calls).toEqual([[{ userId: 'me', id: 'M', format: 'full' }]]);
+    expect(stores.mock.calls).toEqual([
+      [{ userId: 'me', messageId: 'M', id: 'P' }],
+      [{ userId: 'me', messageId: 'M', id: 'H' }],
+    ]);
+    expect(schema.output.parse(result)).toEqual({
+      ...sparse,
+      plaintextBody: 'Large text',
+      ...(view === 'FULL_CONTENT' ? { htmlBody: '<p>Large HTML</p>' } : {}),
+      attachments: [
+        { ...attachment, id: 'A' },
+        { id: 'F', filename: 'notes.txt', mimeType: 'text/plain' },
+      ],
+      attachmentIds: ['A', 'F'],
+    });
+  });
+}

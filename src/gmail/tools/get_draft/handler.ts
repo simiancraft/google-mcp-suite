@@ -1,7 +1,12 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
-import { headerMap, projectDraft, projectMessageMetadata } from '../../lib/message.js';
+import {
+  headerMap,
+  messageWithStoredBodies,
+  projectDraft,
+  projectMessageMetadata,
+} from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 function isAttachment(part: gmail_v1.Schema$MessagePart): boolean {
@@ -104,8 +109,10 @@ export async function handler(
   if (reduced) return result;
 
   if (!message?.payload) return result;
+  // Read stored bodies first: their attachmentId would otherwise mark them as files.
+  const { payload = message.payload } = await messageWithStoredBodies(gmail, message);
   const { plaintextBody, htmlBody } = projectDraft({
-    message: { payload: withoutAttachments(message.payload) },
+    message: { payload: withoutAttachments(payload) },
   });
   if (messageFormat === 'FULL_CONTENT') return forGoogle({ ...result, plaintextBody, htmlBody });
   return forGoogle({ ...result, plaintextBody: plaintextBody ?? (htmlBody && htmlText(htmlBody)) });

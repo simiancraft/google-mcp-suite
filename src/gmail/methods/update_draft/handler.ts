@@ -3,7 +3,12 @@ import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
 import { forGoogle } from '../../../lib/optionality.js';
 import { loadAttachments } from '../../lib/attachment.js';
-import { buildMessageBytes, headerMap, projectDraft } from '../../lib/message.js';
+import {
+  buildMessageBytes,
+  draftWithStoredBodies,
+  headerMap,
+  projectDraft,
+} from '../../lib/message.js';
 import { senderAddress } from '../../lib/profile.js';
 import type { schema } from './schema.js';
 
@@ -48,5 +53,5 @@ export async function handler(
     id: args.draftId,
     format: 'full',
   });
-  return projectDraft(data);
+  return projectDraft(await draftWithStoredBodies(gmail, data));
 }

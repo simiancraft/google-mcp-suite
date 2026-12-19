@@ -1,7 +1,7 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import addressparser from 'addressparser';
 import { createMimeMessage } from 'mail-mime-builder';
-import { assertWithinCap } from '../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import type { Optional } from '../../lib/optionality.js';
 import type { Draft } from '../entities/Draft.js';
 import type { EmailAddress } from '../entities/EmailAddress.js';
@@ -106,6 +106,99 @@ function collectBodies(
   for (const child of part.parts ?? []) {
     collectBodies(child, acc, depth + 1);
   }
+}
+
+/** A MIME part that is a file: it has a filename or an `attachment` disposition. */
+function isFilePart(part: gmail_v1.Schema$MessagePart): boolean {
+  return !!part.filename || /^\s*attachment/i.test(headerMap(part)['content-disposition'] ?? '');
+}
+
+/**
+ * Collect the stored bodies: Gmail holds a large text body (about 1 MB and up,
+ * observed live on 2026-12-19) apart from the payload, so its part carries an
+ * `attachmentId` and no `data`. Only a part that would be the body counts: the
+ * first text/plain and the first text/html outside any file part, and only
+ * when no earlier part of that type has its data in place.
+ */
+function collectStoredBodies(
+  part: gmail_v1.Schema$MessagePart | undefined,
+  stored: gmail_v1.Schema$MessagePart[],
+  settled: Set<string>,
+  depth = 0,
+): void {
+  if (!part || depth > MAX_DEPTH || isFilePart(part)) {
+    return;
+  }
+  const type = part.mimeType;
+  if (type === 'text/plain' || type === 'text/html') {
+    if (!settled.has(type) && part.body?.data) {
+      settled.add(type);
+    } else if (!settled.has(type) && part.body?.attachmentId) {
+      settled.add(type);
+      stored.push(part);
+    }
+  } else if (part.body?.attachmentId) {
+    // Any other part held apart from the payload is a file; its subtree holds no body.
+    return;
+  }
+  for (const child of part.parts ?? []) {
+    collectStoredBodies(child, stored, settled, depth + 1);
+  }
+}
+
+/**
+ * A full-format message with its stored bodies read through
+ * `users.messages.attachments.get` and put in place as `body.data`, without
+ * the `attachmentId`, so the projections read them as bodies and no longer
+ * list them as attachments. At most two reads per message; a message with no
+ * stored body is returned as is, with no request. A stored body over the
+ * suite's 25 MiB transfer ceiling is refused, never dropped.
+ */
+export async function messageWithStoredBodies(
+  gmail: gmail_v1.Gmail,
+  message: gmail_v1.Schema$Message,
+): Promise<gmail_v1.Schema$Message> {
+  const stored: gmail_v1.Schema$MessagePart[] = [];
+  collectStoredBodies(message.payload, stored, new Set());
+  if (!message.payload || !stored.length) {
+    return message;
+  }
+  const cap = { limit: MAX_DOWNLOAD_BYTES, subject: 'Message body', action: 'body reads' };
+  const inPlace = new Map<gmail_v1.Schema$MessagePart, gmail_v1.Schema$MessagePart>();
+  for (const part of stored) {
+    assertWithinCap(part.body?.size, cap);
+    const { data } = await gmail.users.messages.attachments.get({
+      userId: 'me',
+      messageId: message.id ?? '',
+      id: part.body?.attachmentId ?? '',
+    });
+    if (data.data == null) {
+      throw new Error('Missing stored message body content.');
+    }
+    assertWithinCap(Buffer.byteLength(data.data, 'base64url'), cap);
+    inPlace.set(part, { ...part, body: { ...part.body, attachmentId: null, data: data.data } });
+  }
+  const withBodies = (
+    part: gmail_v1.Schema$MessagePart,
+    depth: number,
+  ): gmail_v1.Schema$MessagePart => {
+    const body = inPlace.get(part);
+    if (body || !part.parts || depth >= MAX_DEPTH) {
+      return body ?? part;
+    }
+    return { ...part, parts: part.parts.map((child) => withBodies(child, depth + 1)) };
+  };
+  return { ...message, payload: withBodies(message.payload, 0) };
+}
+
+/** A full-format draft whose message has its stored bodies in place. */
+export async function draftWithStoredBodies(
+  gmail: gmail_v1.Gmail,
+  draft: gmail_v1.Schema$Draft,
+): Promise<gmail_v1.Schema$Draft> {
+  return draft.message
+    ? { ...draft, message: await messageWithStoredBodies(gmail, draft.message) }
+    : draft;
 }
 
 type Attachments = NonNullable<Message['attachments']>;

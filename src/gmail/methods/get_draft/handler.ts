@@ -1,6 +1,6 @@
 import type { gmail_v1 } from '@googleapis/gmail';
 import type { z } from 'zod';
-import { projectDraft } from '../../lib/message.js';
+import { draftWithStoredBodies, projectDraft } from '../../lib/message.js';
 import type { schema } from './schema.js';
 
 export async function handler(
@@ -12,5 +12,5 @@ export async function handler(
     id: args.draftId,
     format: 'full',
   });
-  return projectDraft(data);
+  return projectDraft(await draftWithStoredBodies(gmail, data));
 }
