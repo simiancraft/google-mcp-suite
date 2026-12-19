@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/methods/update_file",
+    "src/drive/tools/upload_file_revision/handler.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "after bun run build at the head: node 00425-2026-12-19-live-mcp-pass-settled.mjs <checkout> <workdir>; the built dist/drive/index.js over stdio MCP, bound to the dedicated test account; 77 checks, all passed; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:ddf48fcab41088751fd9b61291b10041099af1ebf98a78a73e0bef580ed1abfb"
+}

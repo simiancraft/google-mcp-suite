@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/drive/lib/file.ts",
+    "src/auth/files.ts",
+    "src/auth/oauth.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "after bun run build at the head: node 00425-2026-12-19-live-wire-and-faults.mjs <checkout> <workdir>; the built handler against real upload sessions with a wrapper on the request transport; 44 checks, all passed; every fixture made and permanently deleted by the run",
+  "content_hash": "sha256:65a41b4f23cf5bd64980a1fed91201e1faab292f2c9f65a3dfb1570af4f812ba"
+}

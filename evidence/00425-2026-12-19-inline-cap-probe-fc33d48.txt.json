@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "wire",
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/host/host.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "after bun run build at the head: node 00425-2026-12-19-inline-cap-probe.mjs <checkout> 44425; the built handler with a stub client, then the built stdio server and a host process of the probe's own, with reads of a missing file only",
+  "content_hash": "sha256:477fe9b6d3d043ebc6641970b9f4b4e43b46187bfc41392b439089e396db987a"
+}

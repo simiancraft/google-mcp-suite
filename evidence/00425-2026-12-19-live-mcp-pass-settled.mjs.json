@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/methods/update_file",
+    "src/drive/tools/upload_file_revision/handler.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "the driver that produced 00425-2026-12-19-live-mcp-pass-settled-fc33d48.txt; live-mcp-pass.mjs plus wall-clock times on every call and a wait for the Google Doc's metadata to hold still before the refusals",
+  "content_hash": "sha256:6245a18abdf92d45b26956627f6e8eeba82c12fba56b0798dffcaea2ed16b4dc"
+}

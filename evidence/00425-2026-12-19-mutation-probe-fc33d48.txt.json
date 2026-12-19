@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/methods/update_file_from_path/handler.test.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/tools/upload_file_revision/handler.ts",
+    "src/drive/tools/upload_file_revision/handler.test.ts",
+    "src/lib/limits.ts",
+    "src/lib/limits.test.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "python3 00425-2026-12-19-mutation-probe.py <scratch checkout of the head>; 28 single-edit mutants, each run against the tests the change owns; 28 killed",
+  "content_hash": "sha256:1f51f6a08bccd7ba6a718dc56d4bdc70d421ec3a0cc0bf4ab6d2dc602c279679"
+}

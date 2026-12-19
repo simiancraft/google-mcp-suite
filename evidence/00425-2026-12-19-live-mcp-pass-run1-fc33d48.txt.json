@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/methods/update_file_from_path/handler.ts",
+    "src/drive/methods/update_file_from_path/index.ts",
+    "src/drive/methods/update_file_from_path/schema.ts",
+    "src/drive/lib/upload.ts",
+    "src/auth/files.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/instructions.ts",
+    "src/drive/lib/file.ts",
+    "src/drive/methods/update_file",
+    "src/drive/tools/upload_file_revision/handler.ts"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "after bun run build at the head: node 00425-2026-12-19-live-mcp-pass.mjs <checkout> <workdir>; first run at this head, 75 checks passed and 1 failed (the Google Doc's modifiedTime moved between the driver's two reads); superseded by the settled run; its fixtures were deleted by the run itself",
+  "content_hash": "sha256:6844341128672f338d97dfad50b80dd9362feef1ea6b5cb2c0c474813aed379e"
+}

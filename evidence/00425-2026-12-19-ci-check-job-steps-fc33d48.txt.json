@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "gate",
+    "test"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bun.lock",
+    "bunfig.toml",
+    "src"
+  ],
+  "capture_commit": "fc33d48d39a162cf08df5f0f2934974c73785e26",
+  "capture_method": "on a clean detached checkout of the head: bash 00425-2026-12-19-ci-check-job-steps.sh <checkout>; the run steps of the CI check job in order, then bun test src/drive, the files the change owns, and bun run capabilities; bun 1.4.4 (CI pins 1.4.5)",
+  "content_hash": "sha256:c0e437a69a0d790e209ba768d93cd6f47138756ebdf406d3cdc1dad42907aeb8"
+}
