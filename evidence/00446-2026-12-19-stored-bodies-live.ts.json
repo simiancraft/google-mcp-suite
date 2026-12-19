@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "the script that produced stored-bodies-live.json",
+  "content_hash": "sha256:230136c48cc2bd451a579044da3052d2444fba627c95eadeb05a691c6125747d"
+}

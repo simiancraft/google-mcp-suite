@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/methods/get_draft/handler.test.ts",
+    "src/gmail/methods/get_message/handler.test.ts",
+    "src/gmail/methods/update_draft/handler.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "bun test on the seven test files the change touches, at the head, with per-test names; absolute paths replaced with placeholders",
+  "content_hash": "sha256:099d15c1ab6cce360759ffbc92d1f7572319dfe25ccd88986f841afb1cdc6580"
+}

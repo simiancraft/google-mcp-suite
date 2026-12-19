@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/COVERAGE.md",
+    "src/gmail/README.md"
+  ],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=agents bun stored-bodies-live.ts <head checkout> <base checkout> out.json; served operations over MCP stdio against node dist/gmail/index.js built at the head and at the base (be4ec3262f4ad35325e4418e3fdb298eecada7c4); staged handlers imported from each checkout's src/; pairwise against self-made drafts and one inserted message on the agents account, all deleted and confirmed gone",
+  "content_hash": "sha256:2473b98c28a94ccb60bcb0bd5627f338b96aaac327f7ac21abefa76d7bb6c092"
+}

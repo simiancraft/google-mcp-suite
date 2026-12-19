@@ -1,0 +1,1094 @@
+{
+  "issue": 446,
+  "runId": "mxun6pd9",
+  "capturedAt": "2026-12-19T16:40:31.256Z",
+  "steps": [
+    {
+      "step": "servers under test (MCP stdio, node dist/gmail/index.js)",
+      "account": "the \"agents\" label",
+      "base": {
+        "checkout": "be4ec3262f4ad35325e4418e3fdb298eecada7c4",
+        "server": {
+          "name": "gmail",
+          "title": "Gmail (google-mcp-suite)",
+          "version": "1.118.0",
+          "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+          "description": "Per-account Gmail MCP server: threads, messages, drafts, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import."
+        },
+        "toolCount": 76,
+        "servesTheseOperations": true,
+        "sha256(dist/gmail/lib/message.js)": "280abf16aa27472182388bd05dfab5d8b2643a522b95a7758630eab433479ab9"
+      },
+      "head": {
+        "checkout": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+        "server": {
+          "name": "gmail",
+          "title": "Gmail (google-mcp-suite)",
+          "version": "1.118.0",
+          "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+          "description": "Per-account Gmail MCP server: threads, messages, drafts, labels, filters, attachments, account settings, sending identities, forwarding destinations, history, S/MIME, CSE, and message import."
+        },
+        "toolCount": 76,
+        "servesTheseOperations": true,
+        "sha256(dist/gmail/lib/message.js)": "014bbda895fed7b4e67288b942a35cb2186a3e08f0a80275fe4db8db6ea99ee5"
+      }
+    },
+    {
+      "step": "S0 control: a 0.2 MB HTML body, which Gmail keeps in place",
+      "draftId": "r8982221315042079995",
+      "messageId": "1a28f2c0bdac6a58",
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 202948,
+          "data": "270600 base64url characters",
+          "attachmentId": "none"
+        }
+      ],
+      "get_draft (head)": {
+        "subject": "issue-446-proof mxun6pd9 S0 control",
+        "plaintextBody": {
+          "characters": 21,
+          "sha256": "4bc9a5f3dec0eb96d329c9498783769d0d0ba3a3417693816b28e7a05a30dae5"
+        },
+        "htmlBody": {
+          "characters": 174368,
+          "sha256": "4b94dd0d15fe521ec9b0b9409aa110cd385929d630031cbe0cc73341a0dbfdf9",
+          "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+        },
+        "attachments": "absent",
+        "attachmentIds": "absent"
+      },
+      "get_draft result is deep-equal between base and head": true,
+      "get_message result is deep-equal between base and head": true
+    },
+    {
+      "step": "S0b threshold: 0.5 MB and 1.0 MB HTML bodies, Gmail users.drafts.get format=full",
+      "rows": [
+        {
+          "htmlBytesBeforeCrlf": 500000,
+          "text/html part": {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 507126,
+            "data": "676168 base64url characters",
+            "attachmentId": "none"
+          }
+        },
+        {
+          "htmlBytesBeforeCrlf": 1000000,
+          "text/html part": {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 1014150,
+            "data": "1352200 base64url characters",
+            "attachmentId": "none"
+          }
+        }
+      ]
+    },
+    {
+      "step": "S1 probe: a 1.25 MB HTML body, read from Gmail directly",
+      "draftId": "r610388022862310629",
+      "messageId": "1a28f2c2daaea909",
+      "sent": {
+        "htmlBody": {
+          "characters": 1071507,
+          "sha256": "96102156a2ab4cd8eb90b9af97e81360ff8cc33e893fe1d315f309cfb43bb45f"
+        },
+        "body": {
+          "characters": 19,
+          "sha256": "ed4001e34b88d924379f9407c91d79691f86e587002cb56f681bdf903911670c"
+        }
+      },
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "Gmail users.messages.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "Gmail users.messages.attachments.get on the text/html part": {
+        "characters": 1089368,
+        "sha256": "713852cc2a6b39ffb76ff7c9b01b2ec457780fd317f0119766af712cd856c643",
+        "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+      }
+    },
+    {
+      "step": "S1 served get_draft and get_message, same tools/call to each server",
+      "request": {
+        "get_draft": {
+          "draftId": "r610388022862310629"
+        },
+        "get_message": {
+          "messageId": "1a28f2c2daaea909"
+        }
+      },
+      "base": {
+        "get_draft": {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "",
+              "mimeType": "text/html",
+              "partId": "1",
+              "idCharacters": 383
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        }
+      },
+      "head": {
+        "get_draft": {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "713852cc2a6b39ffb76ff7c9b01b2ec457780fd317f0119766af712cd856c643",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "713852cc2a6b39ffb76ff7c9b01b2ec457780fd317f0119766af712cd856c643",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message MINIMAL (no body is read)": {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      }
+    },
+    {
+      "step": "S1b unchanged at head: get_thread and list_drafts do not read the stored body",
+      "get_thread FULL_CONTENT, the S1 message": {
+        "subject": "issue-446-proof mxun6pd9 S1 stored html",
+        "plaintextBody": {
+          "characters": 21,
+          "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4"
+        },
+        "htmlBody": "absent",
+        "attachments": [
+          {
+            "filename": "",
+            "mimeType": "text/html",
+            "partId": "1",
+            "idCharacters": 383
+          }
+        ],
+        "attachmentIds": "1 id(s)"
+      },
+      "list_drafts DRAFT_VIEW_FULL, the S1 draft": [
+        {
+          "subject": "issue-446-proof mxun6pd9 S1 stored html",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7e0bbc3a3dd4a4b6743f616dcad873c30177b5ddde0ddb32b55d9d922941f3a4"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      ],
+      "download_attachment with the id get_thread lists": {
+        "size": 1267948,
+        "decoded": {
+          "characters": 1089368,
+          "sha256": "713852cc2a6b39ffb76ff7c9b01b2ec457780fd317f0119766af712cd856c643",
+          "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+        }
+      }
+    },
+    {
+      "step": "S2 served update_draft with a 1.25 MB plain body (HTML alternative derived)",
+      "request": {
+        "draftId": "r610388022862310629",
+        "to": [
+          "proof-446@example.com"
+        ],
+        "subject": "issue-446-proof mxun6pd9 S2 updated",
+        "body": {
+          "characters": 1051625,
+          "sha256": "b9a5dfbd06d03e866cddfa27298856a984850db17c076dd28180ab29436584d6"
+        }
+      },
+      "base": {
+        "update_draft": {
+          "subject": "issue-446-proof mxun6pd9 S2 updated",
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      },
+      "head": {
+        "update_draft": {
+          "subject": "issue-446-proof mxun6pd9 S2 updated",
+          "plaintextBody": {
+            "characters": 1071468,
+            "sha256": "a3313e819e70c2a5eb338adbf2319168e17c4b3653e721aa0e1ea33f795b5515",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1150843,
+            "sha256": "8762c5eb1bea715fa58eb04dd7b65d8566f6c3ee79bc9ed8206aa6219f4aea29"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      },
+      "Gmail users.drafts.get format=full after the head call, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1269888,
+          "data": "none",
+          "attachmentId": "383 characters"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1349263,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ]
+    },
+    {
+      "step": "S3 a stored HTML body beside a 1.1 MB text/plain file and a text/html file",
+      "draftId": "r3860540009031615091",
+      "messageId": "1a28f2c67f9d8a18",
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/mixed",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0.0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 21,
+          "data": "28 base64url characters",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0.1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/plain",
+          "filename": "notes.txt",
+          "contentDisposition": "attachment",
+          "bodySize": 1100033,
+          "data": "none",
+          "attachmentId": "426 characters"
+        },
+        {
+          "partId": "2",
+          "mimeType": "text/html",
+          "filename": "page.html",
+          "contentDisposition": "attachment",
+          "bodySize": 36,
+          "data": "none",
+          "attachmentId": "404 characters"
+        }
+      ],
+      "base": {
+        "get_draft": {
+          "subject": "issue-446-proof mxun6pd9 S3 stored html beside files",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7f6bf4d9c087f093733656cc8eb99f78ead593495c0e80c3d96ae600289fffb4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S3 stored html beside files",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7f6bf4d9c087f093733656cc8eb99f78ead593495c0e80c3d96ae600289fffb4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "",
+              "mimeType": "text/html",
+              "partId": "0.1",
+              "idCharacters": 383
+            },
+            {
+              "filename": "notes.txt",
+              "mimeType": "text/plain",
+              "partId": "1",
+              "idCharacters": 426
+            },
+            {
+              "filename": "page.html",
+              "mimeType": "text/html",
+              "partId": "2",
+              "idCharacters": 404
+            }
+          ],
+          "attachmentIds": "3 id(s)"
+        }
+      },
+      "head": {
+        "get_draft": {
+          "subject": "issue-446-proof mxun6pd9 S3 stored html beside files",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7f6bf4d9c087f093733656cc8eb99f78ead593495c0e80c3d96ae600289fffb4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "280c30b2c8ec03eb9a053314f4035596d093c5da3379a4e40ea05a585744e02f",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S3 stored html beside files",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "7f6bf4d9c087f093733656cc8eb99f78ead593495c0e80c3d96ae600289fffb4",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "280c30b2c8ec03eb9a053314f4035596d093c5da3379a4e40ea05a585744e02f",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": [
+            {
+              "filename": "notes.txt",
+              "mimeType": "text/plain",
+              "partId": "1",
+              "idCharacters": 426
+            },
+            {
+              "filename": "page.html",
+              "mimeType": "text/html",
+              "partId": "2",
+              "idCharacters": 404
+            }
+          ],
+          "attachmentIds": "2 id(s)"
+        }
+      }
+    },
+    {
+      "step": "S4 a non-draft message: single-part 1.25 MB text/html stored with insert_message",
+      "messageId": "1a28f2c73b80f9dc",
+      "labelIds": [],
+      "Gmail users.messages.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267946,
+          "data": "none",
+          "attachmentId": "404 characters"
+        }
+      ],
+      "base": {
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S4 inserted message",
+          "plaintextBody": "absent",
+          "htmlBody": "absent",
+          "attachments": [
+            {
+              "filename": "",
+              "mimeType": "text/html",
+              "partId": "",
+              "idCharacters": 404
+            }
+          ],
+          "attachmentIds": "1 id(s)"
+        }
+      },
+      "head": {
+        "get_message": {
+          "subject": "issue-446-proof mxun6pd9 S4 inserted message",
+          "plaintextBody": "absent",
+          "htmlBody": {
+            "characters": 1089366,
+            "sha256": "f415b09cc18e03f03125f46e8511974c6e29b8993a96996707f75918ec9ce3e8",
+            "comparedToSent": "identical to the text sent"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      }
+    },
+    {
+      "step": "S5 staged update_draft with only `subject`: draft has a stored 1.25 MB HTML body",
+      "base": {
+        "request": {
+          "draftId": "r-241366113144122068",
+          "subject": "issue-446-proof mxun6pd9 S5 base renamed"
+        },
+        "draftId": "r-241366113144122068",
+        "messageIdBefore": "1a28f2c819b75689",
+        "messageIdAfter": "1a28f2c86669afeb",
+        "staged update_draft result": {
+          "subject": "issue-446-proof mxun6pd9 S5 base renamed",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "b305cd317759c09dc1fc6fd6e1a6bb6aebcb9e3ae9ae09ebc5e64ef121873fe2",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "Gmail users.drafts.get format=full afterwards, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 21,
+            "data": "28 base64url characters",
+            "attachmentId": "none"
+          }
+        ],
+        "text/html in the draft afterwards": "no text/html part"
+      },
+      "head": {
+        "request": {
+          "draftId": "r4645074810475990311",
+          "subject": "issue-446-proof mxun6pd9 S5 head renamed"
+        },
+        "draftId": "r4645074810475990311",
+        "messageIdBefore": "1a28f2c900632e47",
+        "messageIdAfter": "1a28f2c9fd374350",
+        "staged update_draft result": {
+          "subject": "issue-446-proof mxun6pd9 S5 head renamed",
+          "plaintextBody": {
+            "characters": 23,
+            "sha256": "95c20ff5b002da2c9f6bcbae0cac13b1721d8d2fb7394c23913707ec0b27d14a",
+            "comparedToSent": "the text sent, plus 2 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089370,
+            "sha256": "3df226d50cd19ffb0decdcc0c53de02f1bb45a952628410269a56b353d00c5ef",
+            "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "Gmail users.drafts.get format=full afterwards, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "multipart/alternative",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 0,
+            "data": "none",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "0",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 23,
+            "data": "32 base64url characters",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 1267950,
+            "data": "none",
+            "attachmentId": "383 characters"
+          }
+        ],
+        "text/html in the draft afterwards": {
+          "characters": 1089370,
+          "sha256": "3df226d50cd19ffb0decdcc0c53de02f1bb45a952628410269a56b353d00c5ef",
+          "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+        }
+      }
+    },
+    {
+      "step": "S6 staged tools at head: both bodies stored (1.25 MB plain and 1.25 MB HTML)",
+      "draftId": "r5939083482330722804",
+      "messageId": "1a28f2caee9992e6",
+      "Gmail users.drafts.get format=full, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1269888,
+          "data": "none",
+          "attachmentId": "383 characters"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267948,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "staged reads (head)": {
+        "get_draft FULL_CONTENT": {
+          "subject": "issue-446-proof mxun6pd9 S6 both stored",
+          "plaintextBody": {
+            "characters": 1071468,
+            "sha256": "4c87db7c3358f411f577275a8ca45047eac0b9a8a9fdf3f4eca37c1757c8208c",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "4809be1ebe55369a1c614ddd2d8bcb3958cc3302a997dee8237136aea97b89b9",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_draft PLAIN_TEXT": {
+          "subject": "issue-446-proof mxun6pd9 S6 both stored",
+          "plaintextBody": {
+            "characters": 1071468,
+            "sha256": "4c87db7c3358f411f577275a8ca45047eac0b9a8a9fdf3f4eca37c1757c8208c",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message FULL_CONTENT": {
+          "subject": "issue-446-proof mxun6pd9 S6 both stored",
+          "plaintextBody": {
+            "characters": 1071468,
+            "sha256": "4c87db7c3358f411f577275a8ca45047eac0b9a8a9fdf3f4eca37c1757c8208c",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089368,
+            "sha256": "4809be1ebe55369a1c614ddd2d8bcb3958cc3302a997dee8237136aea97b89b9",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_message PLAIN_TEXT": {
+          "subject": "issue-446-proof mxun6pd9 S6 both stored",
+          "plaintextBody": {
+            "characters": 1071468,
+            "sha256": "4c87db7c3358f411f577275a8ca45047eac0b9a8a9fdf3f4eca37c1757c8208c",
+            "comparedToSent": "the text sent with LF as CRLF, plus 1 trailing CRLF"
+          },
+          "htmlBody": "absent",
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "get_draft RAW (unchanged: refused)": "INVALID_ARGUMENT: RAW requires a simple body-only draft. Use PLAIN_TEXT or FULL_CONTENT.",
+        "get_message RAW (unchanged: refused)": "RAW requires a body-only message. Use PLAIN_TEXT or FULL_CONTENT instead."
+      },
+      "staged update_draft with only `subject` (head)": {
+        "request": {
+          "draftId": "r5939083482330722804",
+          "subject": "issue-446-proof mxun6pd9 S6 renamed"
+        },
+        "result": {
+          "subject": "issue-446-proof mxun6pd9 S6 renamed",
+          "plaintextBody": {
+            "characters": 1071470,
+            "sha256": "ee9580cac1a1796ffa1dd84716e30d7ee04655665b7123bcfdbfe9f988857049",
+            "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 1089370,
+            "sha256": "bf6bbbe8feca8283d834bc7c075c401f110b4d2e75947602341f273b1ee6f576",
+            "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      },
+      "Gmail users.drafts.get format=full afterwards, MIME parts": [
+        {
+          "partId": "",
+          "mimeType": "multipart/alternative",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 0,
+          "data": "none",
+          "attachmentId": "none"
+        },
+        {
+          "partId": "0",
+          "mimeType": "text/plain",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1269890,
+          "data": "none",
+          "attachmentId": "383 characters"
+        },
+        {
+          "partId": "1",
+          "mimeType": "text/html",
+          "filename": "",
+          "contentDisposition": "none",
+          "bodySize": 1267950,
+          "data": "none",
+          "attachmentId": "383 characters"
+        }
+      ],
+      "served get_draft (head) afterwards": {
+        "subject": "issue-446-proof mxun6pd9 S6 renamed",
+        "plaintextBody": {
+          "characters": 1071470,
+          "sha256": "ee9580cac1a1796ffa1dd84716e30d7ee04655665b7123bcfdbfe9f988857049",
+          "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+        },
+        "htmlBody": {
+          "characters": 1089370,
+          "sha256": "bf6bbbe8feca8283d834bc7c075c401f110b4d2e75947602341f273b1ee6f576",
+          "comparedToSent": "the text sent with LF as CRLF, plus 2 trailing CRLF"
+        },
+        "attachments": "absent",
+        "attachmentIds": "absent"
+      }
+    },
+    {
+      "step": "S7 staged update_draft keep path on small in-place bodies (no stored body involved)",
+      "base": {
+        "draftId": "r7833759265806470322",
+        "Gmail users.drafts.get format=full, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "multipart/alternative",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 0,
+            "data": "none",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "0",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 21,
+            "data": "28 base64url characters",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 27,
+            "data": "36 base64url characters",
+            "attachmentId": "none"
+          }
+        ],
+        "as created": {
+          "subject": "issue-446-proof mxun6pd9 S7 base small",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "f529141e6413d7bd1d21c818a247d6a961913ba31e5b48d9ae01c1ff9b885b98",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 27,
+            "sha256": "36a4e694d3d8b110b6c894bd8b783b2720e8dfe2c44cc2d4083e79325be82ac0",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "after staged update_draft with only `subject`, pass 1": {
+          "subject": "issue-446-proof mxun6pd9 S7 base pass 1",
+          "plaintextBody": {
+            "characters": 23,
+            "sha256": "644ed117f3eddcf677b7da413bcad0d5b58340f8c424626b101704fd58a91db9",
+            "comparedToSent": "the text sent, plus 2 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 29,
+            "sha256": "51faa71be290ad05693841f4205862204eaafa62c8fff20ede44215259e29133",
+            "comparedToSent": "the text sent, plus 2 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "after staged update_draft with only `subject`, pass 2": {
+          "subject": "issue-446-proof mxun6pd9 S7 base pass 2",
+          "plaintextBody": {
+            "characters": 25,
+            "sha256": "9baea8af38eeeb75e79d9cfb1a1e1751a4e29580e355775495ab54e0c44ac68b",
+            "comparedToSent": "the text sent, plus 3 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 31,
+            "sha256": "285a194bebbf11424af87b95061579a97fe7a0d992f102d4be2b2178f1602ab7",
+            "comparedToSent": "the text sent, plus 3 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      },
+      "head": {
+        "draftId": "r4655612893694617316",
+        "Gmail users.drafts.get format=full, MIME parts": [
+          {
+            "partId": "",
+            "mimeType": "multipart/alternative",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 0,
+            "data": "none",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "0",
+            "mimeType": "text/plain",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 21,
+            "data": "28 base64url characters",
+            "attachmentId": "none"
+          },
+          {
+            "partId": "1",
+            "mimeType": "text/html",
+            "filename": "",
+            "contentDisposition": "none",
+            "bodySize": 27,
+            "data": "36 base64url characters",
+            "attachmentId": "none"
+          }
+        ],
+        "as created": {
+          "subject": "issue-446-proof mxun6pd9 S7 head small",
+          "plaintextBody": {
+            "characters": 21,
+            "sha256": "f529141e6413d7bd1d21c818a247d6a961913ba31e5b48d9ae01c1ff9b885b98",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 27,
+            "sha256": "36a4e694d3d8b110b6c894bd8b783b2720e8dfe2c44cc2d4083e79325be82ac0",
+            "comparedToSent": "the text sent, plus 1 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "after staged update_draft with only `subject`, pass 1": {
+          "subject": "issue-446-proof mxun6pd9 S7 head pass 1",
+          "plaintextBody": {
+            "characters": 23,
+            "sha256": "644ed117f3eddcf677b7da413bcad0d5b58340f8c424626b101704fd58a91db9",
+            "comparedToSent": "the text sent, plus 2 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 29,
+            "sha256": "51faa71be290ad05693841f4205862204eaafa62c8fff20ede44215259e29133",
+            "comparedToSent": "the text sent, plus 2 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        },
+        "after staged update_draft with only `subject`, pass 2": {
+          "subject": "issue-446-proof mxun6pd9 S7 head pass 2",
+          "plaintextBody": {
+            "characters": 25,
+            "sha256": "9baea8af38eeeb75e79d9cfb1a1e1751a4e29580e355775495ab54e0c44ac68b",
+            "comparedToSent": "the text sent, plus 3 trailing CRLF"
+          },
+          "htmlBody": {
+            "characters": 31,
+            "sha256": "285a194bebbf11424af87b95061579a97fe7a0d992f102d4be2b2178f1602ab7",
+            "comparedToSent": "the text sent, plus 3 trailing CRLF"
+          },
+          "attachments": "absent",
+          "attachmentIds": "absent"
+        }
+      }
+    },
+    {
+      "step": "cleanup: everything this pass created, deleted and confirmed gone",
+      "cleanup": [
+        {
+          "created": "S0 control",
+          "draftId": "r8982221315042079995",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c0bdac6a58": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S0b threshold 500000",
+          "draftId": "r2162653362731066529",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c16e4a7cb5": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S0b threshold 1000000",
+          "draftId": "r-824510080515423317",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c202eab3b6": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S1 stored html",
+          "draftId": "r610388022862310629",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c2daaea909": "gone (HTTP 404)",
+            "1a28f2c476916427": "gone (HTTP 404)",
+            "1a28f2c5671102dc": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S3 stored html beside files",
+          "draftId": "r3860540009031615091",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c67f9d8a18": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S5 base keep",
+          "draftId": "r-241366113144122068",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c819b75689": "gone (HTTP 404)",
+            "1a28f2c86669afeb": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S5 head keep",
+          "draftId": "r4645074810475990311",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2c900632e47": "gone (HTTP 404)",
+            "1a28f2c9fd374350": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S6 both stored",
+          "draftId": "r5939083482330722804",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2caee9992e6": "gone (HTTP 404)",
+            "1a28f2cce2ed4e06": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S7 base small",
+          "draftId": "r7833759265806470322",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2cdba2c9615": "gone (HTTP 404)",
+            "1a28f2ce0bbfd436": "gone (HTTP 404)",
+            "1a28f2ce63398cbb": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S7 head small",
+          "draftId": "r4655612893694617316",
+          "delete_draft": "ok",
+          "draft": "gone (HTTP 404)",
+          "every message id the draft had": {
+            "1a28f2ced4b45c5e": "gone (HTTP 404)",
+            "1a28f2cf3cdc04b2": "gone (HTTP 404)",
+            "1a28f2cf855b4894": "gone (HTTP 404)"
+          }
+        },
+        {
+          "created": "S4 inserted message",
+          "messageId": "1a28f2c73b80f9dc",
+          "delete_message": "ok",
+          "message": "gone (HTTP 404)"
+        }
+      ],
+      "drafts still matching subject:\"issue-446-proof mxun6pd9\"": 0,
+      "messages still matching subject:\"issue-446-proof mxun6pd9\" (spam and trash included)": 0
+    }
+  ]
+}

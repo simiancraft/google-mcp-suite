@@ -1,0 +1,55 @@
+swept at 2026-12-19T16:41:35.336Z
+first pass draft r644372553189115546: gone (HTTP 404)
+first pass draft r-3524248303063445567: gone (HTTP 404)
+first pass draft r-2839418353457495382: gone (HTTP 404)
+first pass draft r-3759374292602698377: gone (HTTP 404)
+first pass draft r-6423065766398755130: gone (HTTP 404)
+first pass draft r-4362054679610159930: gone (HTTP 404)
+first pass inserted message 1a28f2a6784f3479: gone (HTTP 404)
+subject:"issue-446-proof": 0 drafts, 0 messages (spam and trash included)
+"issue-446-proof": 0 drafts, 0 messages (spam and trash included)
+from:sender-446@example.com: 0 drafts, 0 messages (spam and trash included)
+to:proof-446@example.com: 0 drafts, 0 messages (spam and trash included)
+
+--- script (sweep.ts) ---
+// Read-only sweep after the live passes for issue #446: nothing the passes created remains.
+// Usage: GOOGLE_MCP_ACCOUNT=<account label> bun sweep.ts <head checkout>
+import { resolve } from 'node:path';
+
+const head = resolve(process.argv[2] ?? '');
+const { gmail: gmailApi } = await import(Bun.resolveSync('@googleapis/gmail', head));
+const { authorizedClient } = await import(`${head}/src/auth/oauth.ts`);
+const gmail = gmailApi({ version: 'v1', auth: await authorizedClient(process.env['GOOGLE_MCP_ACCOUNT']) });
+
+const status = async (kind: 'drafts' | 'messages', id: string) => {
+  try {
+    await gmail.users[kind].get({ userId: 'me', id, format: 'minimal' });
+    return 'STILL PRESENT';
+  } catch (error) {
+    // biome-ignore lint/suspicious/noExplicitAny: gaxios error shape
+    return `gone (HTTP ${(error as any).code ?? (error as any).status})`;
+  }
+};
+
+console.log(`swept at ${new Date().toISOString()}`);
+// The first pass (run mxun3zli) ran before the script gained steps S0b, S1b, and S7; its
+// transcript was overwritten by the second pass (run mxun6pd9), so its ids are re-checked here.
+const firstPass = {
+  drafts: [
+    'r644372553189115546',
+    'r-3524248303063445567',
+    'r-2839418353457495382',
+    'r-3759374292602698377',
+    'r-6423065766398755130',
+    'r-4362054679610159930',
+  ],
+  messages: ['1a28f2a6784f3479'],
+};
+for (const id of firstPass.drafts) console.log(`first pass draft ${id}: ${await status('drafts', id)}`);
+for (const id of firstPass.messages) console.log(`first pass inserted message ${id}: ${await status('messages', id)}`);
+
+for (const q of ['subject:"issue-446-proof"', '"issue-446-proof"', 'from:sender-446@example.com', 'to:proof-446@example.com']) {
+  const drafts = await gmail.users.drafts.list({ userId: 'me', q });
+  const messages = await gmail.users.messages.list({ userId: 'me', q, includeSpamTrash: true });
+  console.log(`${q}: ${drafts.data.drafts?.length ?? 0} drafts, ${messages.data.messages?.length ?? 0} messages (spam and trash included)`);
+}

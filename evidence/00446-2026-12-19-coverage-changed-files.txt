@@ -1,0 +1,15 @@
+head: 7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc
+source: coverage/lcov.info written by `bun test --coverage --coverage-reporter=lcov` (the CI test step; see 00446-2026-12-19-ci-steps.txt)
+
+changed source files:
+  src/gmail/lib/message.ts lines 321/321 functions 32/32
+  src/gmail/methods/get_draft/handler.ts lines 10/10 functions 1/1
+  src/gmail/methods/get_message/handler.ts lines 7/7 functions 1/1
+  src/gmail/methods/update_draft/handler.ts lines 42/42 functions 1/1
+  src/gmail/tools/get_draft/handler.ts lines 89/89 functions 11/11
+  src/gmail/tools/get_message/handler.ts lines 115/115 functions 12/12
+  src/gmail/tools/update_draft/handler.ts lines 54/54 functions 6/6
+
+all 1387 source files: lines 32197/32197
+
+sha256(coverage/lcov.info): d58aa432c707e37c7700edf634f9e9a5532b8593df5da5c31566f3ba174a4b04

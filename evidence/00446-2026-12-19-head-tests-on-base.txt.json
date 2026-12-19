@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/methods/get_draft/handler.ts",
+    "src/gmail/methods/get_message/handler.ts",
+    "src/gmail/methods/update_draft/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/methods/get_draft/handler.test.ts",
+    "src/gmail/methods/get_message/handler.test.ts",
+    "src/gmail/methods/update_draft/handler.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "in a checkout of the base be4ec3262f4ad35325e4418e3fdb298eecada7c4, the seven test files taken from the head, then bun test on them; shows which tests fail without the source change; absolute paths replaced with placeholders",
+  "content_hash": "sha256:14d0f14a640b8d479fcf938fb0159a7eca7b1ab8fe2a8aa7f40ee7fd3bff7677"
+}

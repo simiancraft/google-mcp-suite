@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "live-api"
+  ],
+  "covered_paths": [],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=agents bun sweep.ts <head checkout>: read-only users.drafts.get, users.messages.get, users.drafts.list, and users.messages.list after both live passes; script appended to the output",
+  "content_hash": "sha256:96c0040b1f61482aa31e10ad299bd529c07e6a90176207124a85b6a800f43c90"
+}

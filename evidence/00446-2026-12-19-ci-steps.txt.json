@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bunfig.toml",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "7847786d37e6d4e775c5f22a7aaa0b8546f8e0dc",
+  "capture_method": "ci-steps.sh <head checkout>: the six run steps of job check in .github/workflows/ci.yml, in order, with each exit code; local bun 1.4.4 (the workflow pins 1.4.5); absolute paths replaced with placeholders",
+  "content_hash": "sha256:02645cca6adba7abaf2f8c1b5236716318850260b60c9795def0cbf1b02855d3"
+}
