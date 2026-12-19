@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "the script that produced mutations-04c4f3d.txt",
+  "content_hash": "sha256:984a01da057988567e5a8833facc4644dfb6c1ece9542db906492f231ed9be6b"
+}

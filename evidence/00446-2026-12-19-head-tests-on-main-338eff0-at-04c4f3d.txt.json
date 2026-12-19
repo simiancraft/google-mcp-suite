@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "the four touched test files copied from 04c4f3d into a clean checkout of main at 338eff0, bun test on those four files, then the files restored; local checkout paths replaced",
+  "content_hash": "sha256:9590bd4376955681d7c390a69e0dd7bb492c8889e502c5cb5448924be7e1fadb"
+}

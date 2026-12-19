@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "the script that produced metadata-format-live-04c4f3d.json",
+  "content_hash": "sha256:28c44ec1eb893a9bc5be79f8d7f13e444422af4dc57d2f170cc3a1ce4135bace"
+}

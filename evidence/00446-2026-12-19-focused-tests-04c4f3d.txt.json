@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/lib/message.test.ts",
+    "src/gmail/tools/get_draft/handler.test.ts",
+    "src/gmail/tools/get_message/handler.test.ts",
+    "src/gmail/tools/update_draft/handler.test.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "bun test on the four touched test files in a clean checkout at 04c4f3d, test names printed (CLAUDECODE, CLAUDE_CODE_ENTRYPOINT, and AGENT unset so bun prints pass lines); per-test timings removed",
+  "content_hash": "sha256:ff61179f6b7186337abfa9e56f7e470fbbf9068571b88d2c331216d088d55729"
+}

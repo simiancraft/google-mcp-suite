@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "extract of coverage/lcov.info as written by the test step of the CI-steps run at 04c4f3d: the four changed source files and the all-files totals",
+  "content_hash": "sha256:9319b17fa5c87992a0054df948560f453b02e884ba07c1cc336d8a3c1d6fcd40"
+}

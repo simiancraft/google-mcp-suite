@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "live-api"
+  ],
+  "covered_paths": [
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/get_draft/handler.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<a test account> bun evidence/00446-2026-12-19-metadata-format-live-04c4f3d.ts <checkout at 04c4f3d> out.json; one draft created with users.drafts.create, read at format=full and format=metadata, deleted, and confirmed gone",
+  "content_hash": "sha256:115a0b77bfca82e76e20ab6918e0b13eeb6aa9c5f70c25f57071071af46cc845"
+}

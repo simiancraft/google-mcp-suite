@@ -1,0 +1,12 @@
+coverage/lcov.info written by `bun test --coverage --coverage-reporter=lcov` at 04c4f3d808151d33aa5a141fe94d6ed9a36a974b (the test step of the CI-steps run)
+sha256(lcov.info) = 13533399ea3379cb15dbf08b73b711f77dde83b83878ffe4c9a958f9afc55516
+
+source files changed against main (git diff --name-only 338eff0 04c4f3d -- src, tests and docs excluded):
+
+file                                                  lines hit/found  functions hit/found  uncovered lines
+src/gmail/lib/message.ts                                      335/335                37/37  none
+src/gmail/tools/get_draft/handler.ts                            95/95                11/11  none
+src/gmail/tools/get_message/handler.ts                        117/117                12/12  none
+src/gmail/tools/update_draft/handler.ts                         60/60                  6/6  none
+
+all 1367 files: 32269/32269 lines, 1251/1251 functions

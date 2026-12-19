@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "stub-client"
+  ],
+  "covered_paths": [
+    "src/gmail/lib/message.ts",
+    "src/gmail/tools/get_draft/handler.ts",
+    "src/gmail/tools/get_message/handler.ts",
+    "src/gmail/tools/update_draft/handler.ts",
+    "src/gmail/tools/get_thread/handler.ts",
+    "src/gmail/tools/list_drafts/handler.ts",
+    "src/gmail/tools/forward/handler.ts"
+  ],
+  "capture_commit": "04c4f3d808151d33aa5a141fe94d6ed9a36a974b",
+  "capture_method": "bun evidence/00446-2026-12-19-body-selection-stubs-04c4f3d.ts out.json <checkout at 338eff0> <checkout at 04c4f3d>, both installed; hand-built Gmail payloads through a recording client that never touches the network",
+  "content_hash": "sha256:d0e7ec79c1cb539cca047195aba568b48cca969267d7b7dfd88042bb14b0dcea"
+}
