@@ -1,3 +1,29 @@
+## [1.98.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.97.0...v1.98.0) (2026-12-19)
+
+### Features
+
+* **drive:** add share_file for email and public link grants ([70e7c00](https://github.com/simiancraft/google-mcp-suite/commit/70e7c00731c7d08e42832664a7dc6b39379497df))
+
+### Bug Fixes
+
+* **drive:** preserve the existing role on share_file expiration updates ([32a1083](https://github.com/simiancraft/google-mcp-suite/commit/32a1083b5675c14f8cce7640a488e1df927f941d))
+
+### Documentation
+
+* **drive:** explain why share_file cannot target Chat spaces ([f00910a](https://github.com/simiancraft/google-mcp-suite/commit/f00910a1639a2c5d48fc2bc09a42e5c6976e4c2e))
+
+## [1.97.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.1...v1.97.0) (2026-12-19)
+
+### Features
+
+* **drive:** add permission reads and sharing writes ([b39be01](https://github.com/simiancraft/google-mcp-suite/commit/b39be01a7bc686a06fbcc3bb4029aec3c3676ed7))
+
+## [1.96.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.96.0...v1.96.1) (2026-12-19)
+
+### Bug Fixes
+
+* **gmail:** align label creation and remove catalog pagination ([cd54b88](https://github.com/simiancraft/google-mcp-suite/commit/cd54b8823aaeb5c286124c3ad4c2283b0f432715))
+
 ## [1.96.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.95.0...v1.96.0) (2026-12-19)
 
 ### Features
