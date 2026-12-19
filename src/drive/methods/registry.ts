@@ -13,6 +13,7 @@ import { delete_reply } from './delete_reply/index.js';
 import { delete_revision } from './delete_revision/index.js';
 import { delete_shared_drive } from './delete_shared_drive/index.js';
 import { empty_trash } from './empty_trash/index.js';
+import { export_file } from './export_file/index.js';
 import { get_about } from './get_about/index.js';
 import { get_comment } from './get_comment/index.js';
 import { get_permission } from './get_permission/index.js';
@@ -60,6 +61,7 @@ export const methods = {
   untrash_file,
   delete_file,
   empty_trash,
+  export_file,
   watch_file,
   // permissions
   list_permissions,

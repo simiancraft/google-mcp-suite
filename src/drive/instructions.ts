@@ -35,6 +35,10 @@ export const instructions =
   'create_permission emails users and groups by default. Anyone access can expose ' +
   'the file publicly. create_permission and update_permission can transfer ownership ' +
   'and demote the current owner. Serialize permission changes on the same file. ' +
+  'export_file writes a Google Workspace document, exported to the MIME type ' +
+  'requested, to an absolute savePath on this server and returns the path, MIME ' +
+  "type, and size instead of content. The savePath never reaches the suite's " +
+  'config directory; when GOOGLE_MCP_FILES_DIR is set, it must be inside it. ' +
   'The changes feed keeps no state here: get_start_page_token returns a page token ' +
   'for the caller to hold, and list_changes reads one page after a token. Follow ' +
   'nextPageToken, and save newStartPageToken only after consuming the final page. ' +
