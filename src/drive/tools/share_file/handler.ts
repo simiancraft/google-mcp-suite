@@ -62,7 +62,7 @@ export async function handler(
       await drive.permissions.update({
         ...params,
         permissionId: grant.id,
-        requestBody: forGoogle({ role: upgrade ? role : undefined, expirationTime }),
+        requestBody: forGoogle({ role: upgrade ? role : grant.role, expirationTime }),
       });
     }
   } else {

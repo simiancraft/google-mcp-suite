@@ -138,21 +138,24 @@ describe('share_file', () => {
       ],
     ]);
   });
-  it('preserves stronger roles even when updating expiration', async () => {
-    const { drive, calls } = fakeDrive({
-      emailAddress: email.emailAddress.toUpperCase(),
-      role: 'writer',
-      id: 'P',
+  for (const role of ['reader', 'writer']) {
+    it(`preserves the existing ${role} grant when a reader request sets expiration`, async () => {
+      const { drive, calls } = fakeDrive({
+        emailAddress: email.emailAddress.toUpperCase(),
+        role,
+        id: 'P',
+      });
+      await handler(drive, email);
+      expect(calls).toHaveLength(2);
+      const result = await handler(drive, { ...email, expirationTime });
+      expect(schema.output.parse(result)).toEqual({});
+      expect(calls).toHaveLength(5);
+      expect(calls.at(-1)).toStrictEqual([
+        'update',
+        { ...params, permissionId: 'P', requestBody: { role, expirationTime } },
+      ]);
     });
-    await handler(drive, email);
-    expect(calls).toHaveLength(2);
-    await handler(drive, { ...email, expirationTime });
-    expect(calls).toHaveLength(5);
-    expect(calls.at(-1)).toStrictEqual([
-      'update',
-      { ...params, permissionId: 'P', requestBody: { expirationTime } },
-    ]);
-  });
+  }
   it('rejects invalid recipients and expiring public links before calling Drive', async () => {
     const { drive, calls } = fakeDrive();
     await expect(
