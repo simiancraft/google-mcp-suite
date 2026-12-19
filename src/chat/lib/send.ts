@@ -8,11 +8,14 @@ const MAX_MENTIONS = 10;
 const MAX_CITATIONS = 20;
 const MAX_CITED_SOURCES = 50;
 
-// The published send contract prohibits mentioning everyone and caps mentions at 10.
-// REST accepts both mention spellings, so refuse here, before anything is sent.
+// The published send contract prohibits mentioning everyone, "using @all or an HTML tag with
+// users/all", and caps mentions at 10. REST accepts both tag spellings, so refuse here, before
+// anything is sent. The lookaheads keep a longer name (users/allison@example.com, @all-hands,
+// me@all.example) from reading as everyone.
+const EVERYONE = /<users\/all>|<chat-user\b[^>]*users\/all(?![\w.@+-])|(?<![\w@])@all(?![\w-])/i;
+
 export function assertMentions(messageText: string) {
-  if (/<users\/all>|<chat-user\b[^>]*users\/all/i.test(messageText))
-    throw new Error('messageText must not mention all users');
+  if (EVERYONE.test(messageText)) throw new Error('messageText must not mention all users');
   const mentions = messageText.match(/<chat-user\b|<users\/[^>\s]+>/gi) ?? [];
   if (mentions.length > MAX_MENTIONS)
     throw new Error(`messageText allows at most ${MAX_MENTIONS} mentions`);

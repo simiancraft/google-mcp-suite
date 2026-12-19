@@ -16,7 +16,7 @@ export const schema = {
       .string()
       .min(1)
       .describe(
-        'Message body in Markdown. Mention a user with a chat-user tag carrying data-user="users/{user}" or data-email, at most 10 per message and never all users. Cite text with a chat-citation tag whose data-id matches an inlineCitations id.',
+        'Message body in Markdown. Mention a user with a chat-user tag carrying data-user="users/{user}" or data-email, at most 10 per message and never all users (@all or users/all). Cite text with a chat-citation tag whose data-id matches an inlineCitations id.',
       ),
     cards: z
       .array(z.record(z.string(), z.unknown()))

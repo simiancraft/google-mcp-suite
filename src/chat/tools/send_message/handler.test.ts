@@ -113,18 +113,39 @@ it('refuses cards before sending and treats an empty list as none', async () => 
   ]);
 });
 
-it('refuses a mention of all users in either spelling before sending', async () => {
+it('refuses a mention of all users in every spelling before sending', async () => {
   const { chat, calls } = echo();
   for (const text of [
     'Heads up <users/all>',
     'Heads up <chat-user data-user="users/all">',
     'Heads up <CHAT-USER data-user="users/all" />',
+    "Heads up <chat-user data-user='users/all'/>",
+    'Heads up <chat-user data-user=users/all>',
+    'Heads up @all',
+    '@All: the build passed.',
+    'Thanks (@all)',
   ]) {
     await expect(handler(chat, { conversationId, messageText: text })).rejects.toThrow(
       'must not mention all users',
     );
   }
   expect(calls).toEqual([]);
+});
+
+it('sends a longer name that only begins with all', async () => {
+  const { chat, calls } = echo();
+  const texts = [
+    'Ask <chat-user data-user="users/allison@example.com">',
+    'Ask <chat-user data-user="users/all.hands@example.com" />',
+    'Ask <chat-user data-user="users/all-staff@example.com" />',
+    'Ask <users/allison@example.com>',
+    'Ask @allison or @all-hands',
+    'Write to me@all.example',
+  ];
+  for (const text of texts) await handler(chat, { conversationId, messageText: text });
+  expect(calls).toEqual(
+    texts.map((text) => ({ parent: conversationId, requestBody: { text, markupSyntax } })),
+  );
 });
 
 it('allows ten mentions and refuses an eleventh before sending', async () => {
