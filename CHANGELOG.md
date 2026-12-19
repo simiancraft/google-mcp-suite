@@ -1,3 +1,9 @@
+## [1.90.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.89.0...v1.90.0) (2026-12-19)
+
+### Features
+
+* **slides:** add presentation and page content reads ([310eaad](https://github.com/simiancraft/google-mcp-suite/commit/310eaad9ec9f440d675be66ae83a056a2dbd7a63))
+
 ## [1.89.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.2...v1.89.0) (2026-12-19)
 
 ### Features
