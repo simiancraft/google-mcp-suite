@@ -1,3 +1,9 @@
+## [1.94.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.93.0...v1.94.0) (2026-12-19)
+
+### Features
+
+* **docs:** delete a whole comment thread by ID ([3da18d8](https://github.com/simiancraft/google-mcp-suite/commit/3da18d87326b7f7a6660c5664fa25cf5e296a092))
+
 ## [1.93.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.92.0...v1.93.0) (2026-12-19)
 
 ### Features
