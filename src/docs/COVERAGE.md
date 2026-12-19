@@ -2,7 +2,7 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
-## MCP tools (`tools/`, 1)
+## MCP tools (`tools/`, <!-- count:docs.tools -->1<!-- /count -->)
 
 [read_doc](https://developers.google.com/workspace/docs/api/reference/mcp/tools_list/read_doc)
 returns a `content` Struct. Google leaves its keys open. We preserve the
@@ -25,7 +25,7 @@ use the suite rubric for reads bound to the account's data.
 - REST reference: `https://developers.google.com/workspace/docs/api/reference/rest`
 - Discovery: `https://docs.googleapis.com/$discovery/rest?version=v1`
 
-## Methods: REST reference (`methods/`, 57)
+## Methods: REST reference (`methods/`, <!-- count:docs.methods -->57<!-- /count -->)
 
 Three methods use `documents.get` to read document content, comments, or suggestion threads.
 One uses `documents.create` to create a document. The other 53 methods each send
@@ -36,7 +36,7 @@ types. All 53 ship, each as exactly one method named for its request in
 snake_case (`insertComment` is `insert_comment`), and none remain. That count
 includes the five comment requests (`insertComment`, `addCommentReply`,
 `updateCommentPost`, `deleteCommentReply`, and `deleteComment`), each once.
-The 57 methods are those 53 plus the four that never call
+The <!-- count:docs.methods -->57<!-- /count --> methods are those 53 plus the four that never call
 `documents.batchUpdate`.
 
 Each edit accepts an optional `writeControl` with a write mode, a revision ID,

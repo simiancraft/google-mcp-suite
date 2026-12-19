@@ -72,7 +72,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
-    "capabilities": "for f in src/*/capabilities.ts; do bun run \"$f\" || exit 1; done",
+    "capabilities": "for f in src/*/capabilities.ts; do bun run \"$f\" || exit 1; done && bun run src/suite/write-counts.ts",
     "doctor": "bun run src/doctor/index.ts",
     "tokens": "bun run src/doctor/index.ts status",
     "reauth": "bun run src/doctor/index.ts auth",

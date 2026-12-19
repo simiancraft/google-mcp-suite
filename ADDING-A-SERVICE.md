@@ -134,6 +134,10 @@ one of them is the kind of drift reviewers catch later:
   block (the thing users actually copy), then the bare CLI form, mirroring
   `src/calendar/README.md`.
 - `src/<svc>/CAPABILITIES.md`: regenerated, never hand-edited.
+- Operation counts in prose: add the service's registries to
+  `src/suite/counts.ts`, then write each count as a marker
+  (`<!-- count:<svc>.operations -->0<!-- /count -->`) and let
+  `bun run capabilities` fill in the digits.
 - Root `README.md`: services table row flips to Implemented with the operation
   count linked; the hero caption; the icon row (see below); the quickstart
   `mcpServers` block gains the new service; any "as those services land"

@@ -1,32 +1,67 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { methods as calendarMethods } from '../calendar/methods/registry.js';
-import { tools as calendarTools } from '../calendar/tools/registry.js';
-import { methods as docsMethods } from '../docs/methods/registry.js';
-import { tools as docsTools } from '../docs/tools/registry.js';
-import { methods as driveMethods } from '../drive/methods/registry.js';
-import { tools as driveTools } from '../drive/tools/registry.js';
-import { methods as gmailMethods } from '../gmail/methods/registry.js';
-import { tools as gmailTools } from '../gmail/tools/registry.js';
-import { methods as sheetsMethods } from '../sheets/methods/registry.js';
-import { tools as sheetsTools } from '../sheets/tools/registry.js';
-
-// The root and service READMEs and ADOPTING.md mirror registry counts by hand.
-const counts = {
-  gmail: Object.keys(gmailTools).length + Object.keys(gmailMethods).length,
-  calendar: Object.keys(calendarTools).length + Object.keys(calendarMethods).length,
-  drive: Object.keys(driveTools).length + Object.keys(driveMethods).length,
-  sheets: Object.keys(sheetsTools).length + Object.keys(sheetsMethods).length,
-  docs: Object.keys(docsTools).length + Object.keys(docsMethods).length,
-};
-const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+import { renderCounts } from '../lib/capabilities.js';
+import { counts, documents, operationCounts } from './counts.js';
+import { services } from './dispatch.js';
 
 const root = join(import.meta.dir, '../..');
-const readme = readFileSync(join(root, 'README.md'), 'utf8');
-const adopting = readFileSync(join(root, 'ADOPTING.md'), 'utf8');
+const read = (document: string) => readFileSync(join(root, document), 'utf8');
+/** The document as a reader sees it: the count markers are HTML comments, so they do not render. */
+const visible = (document: string) => read(document).replace(/<!-- \/?count[^>]*-->/g, '');
+
+const operations = (service: string) => counts[`${service}.operations`];
+const total = counts['suite.operations'];
+
+describe('operationCounts', () => {
+  it('counts tools, methods, and their sum per service, and every operation for the suite', () => {
+    const one = {};
+    expect(
+      operationCounts({
+        alpha: { tools: { a: one }, methods: { b: one, c: one } },
+        beta: { tools: {}, methods: { d: one } },
+      }),
+    ).toEqual({
+      'alpha.tools': 1,
+      'alpha.methods': 2,
+      'alpha.operations': 3,
+      'beta.tools': 0,
+      'beta.methods': 1,
+      'beta.operations': 1,
+      'suite.operations': 4,
+    });
+  });
+
+  it('counts every dispatchable service', () => {
+    expect(Object.keys(counts).sort()).toEqual(
+      [
+        'suite.operations',
+        ...services.flatMap((service) => [
+          `${service}.tools`,
+          `${service}.methods`,
+          `${service}.operations`,
+        ]),
+      ].sort(),
+    );
+  });
+});
+
+// `bun run capabilities` writes these; a failure here means it was not rerun
+// after a registry changed.
+describe('marked operation counts', () => {
+  for (const document of documents) {
+    it(`${document} matches the registries`, () => {
+      const markdown = read(document);
+      expect(markdown).toContain('<!-- count:');
+      expect(renderCounts(markdown, counts)).toBe(markdown);
+    });
+  }
+});
 
 describe('front-door operation counts', () => {
+  const readme = visible('README.md');
+  const adopting = visible('ADOPTING.md');
+
   it('README totals match the registries', () => {
     expect(readme).toContain(`${total} self-describing operations`);
     expect(readme).toContain(`<strong>${total} operations</strong> ship today`);
@@ -43,27 +78,25 @@ describe('front-door operation counts', () => {
       const [service, count] = /^\d+$/.test(first as string)
         ? [second as string, Number(first)]
         : [first as string, Number(second)];
-      expect({ service, count }).toEqual({
-        service,
-        count: counts[service as keyof typeof counts],
-      });
+      expect({ service, count }).toEqual({ service, count: operations(service) as number });
     }
   });
 
   it('ADOPTING totals and per-service counts match the registries', () => {
     expect(adopting).toContain(`[${total} operations]`);
     expect(adopting).toContain(
-      `Gmail (${counts.gmail}), Calendar (${counts.calendar}), Drive (${counts.drive}), Sheets (${counts.sheets}), and Docs (${counts.docs})`,
+      `Gmail (${operations('gmail')}), Calendar (${operations('calendar')}), Drive (${operations('drive')}), Sheets (${operations('sheets')}), and Docs (${operations('docs')})`,
     );
   });
 });
 
 describe('service README operation counts', () => {
-  for (const [service, count] of Object.entries(counts)) {
+  for (const service of services) {
     it(`${service} capabilities match the registry count`, () => {
-      const markdown = readFileSync(join(root, 'src', service, 'README.md'), 'utf8');
-      const summary = markdown.match(/^## Capabilities\s+(\d+) operations\b/m);
-      expect(summary?.[1]).toBe(String(count));
+      const summary = visible(`src/${service}/README.md`).match(
+        /^## Capabilities\s+(\d+) operations\b/m,
+      );
+      expect(summary?.[1]).toBe(String(operations(service)));
     });
   }
 });

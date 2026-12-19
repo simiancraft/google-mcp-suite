@@ -1,6 +1,8 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AnyOperation } from './operation.js';
+import { ownLookup } from './utils/lookup.js';
 
 /** A labeled set of operations for the capability table: its provenance + the ops. */
 export type CapabilityGroup<Client> = {
@@ -70,4 +72,57 @@ export function writeCapabilities<Client>(
   writeFileSync(out, renderCapabilities(title, groups));
   const count = groups.reduce((n, group) => n + Object.keys(group.operations).length, 0);
   console.error(`Wrote CAPABILITIES.md (${count} operations)`);
+}
+
+/** Where a marked count begins; every opening must be closed by `<!-- /count -->`. */
+const COUNT_OPENING = /<!-- count:/g;
+
+/** A marked count: the key in the opening comment, and whatever text the pair encloses. */
+const COUNT_MARKER = /<!-- count:([\w.]+) -->[^<]*<!-- \/count -->/g;
+
+/**
+ * Rewrite every marked count in a prose document from `counts`. A marked count
+ * is the text between `<!-- count:<key> -->` and `<!-- /count -->`; HTML
+ * comments do not render, so a marked sentence reads as it would unmarked.
+ * Prose that restates a registry size carries the marker instead of a
+ * hand-typed number, and `bun run capabilities` owns the digits. Pure. Throws
+ * on a key `counts` does not hold and on an opening that is never closed,
+ * because either would leave a count nobody regenerates.
+ */
+export function renderCounts(markdown: string, counts: Record<string, number>): string {
+  let closed = 0;
+  const rendered = markdown.replace(COUNT_MARKER, (_marker, key: string) => {
+    closed += 1;
+    const count = ownLookup(counts, key);
+    if (count === undefined) throw new Error(`Unknown count key "${key}"`);
+    return `<!-- count:${key} -->${count}<!-- /count -->`;
+  });
+  const opened = markdown.match(COUNT_OPENING)?.length ?? 0;
+  if (opened !== closed) {
+    throw new Error(`${opened - closed} count marker(s) are malformed or never closed`);
+  }
+  return rendered;
+}
+
+/**
+ * Rewrite the marked counts in each of `documents` (paths relative to `root`),
+ * touching only the files whose counts were stale. Returns the paths rewritten.
+ */
+export function writeCounts(
+  root: string,
+  documents: readonly string[],
+  counts: Record<string, number>,
+): string[] {
+  const stale = documents.filter((document) => {
+    const file = path.join(root, document);
+    const markdown = readFileSync(file, 'utf8');
+    const rendered = renderCounts(markdown, counts);
+    if (rendered === markdown) return false;
+    writeFileSync(file, rendered);
+    return true;
+  });
+  console.error(
+    `Wrote operation counts (${stale.length} of ${documents.length} documents changed)`,
+  );
+  return stale;
 }
