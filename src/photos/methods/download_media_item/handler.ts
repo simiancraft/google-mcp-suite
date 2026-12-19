@@ -122,7 +122,8 @@ export async function handler(
   if (baseUrl === undefined) throw new Error('mediaItem.mediaFile.baseUrl is required.');
   const base = mediaDestination(baseUrl);
   // The parameter is appended to the path; behind a query or fragment it would not apply.
-  if (base.search !== '' || base.hash !== '') {
+  // Compare the serialized URL: a bare trailing "?" or "#" leaves search and hash empty.
+  if (base.href !== `${base.origin}${base.pathname}`) {
     throw new Error('Media URL is refused: a base URL carries no query or fragment.');
   }
   // Check the destination before calling Google: a refused path fails without

@@ -149,6 +149,8 @@ describe('download_media_item', () => {
       'https://photos.google.com/photo/fixture',
       'https://lh3.googleusercontent.com/p/fixture?next=1',
       'https://lh3.googleusercontent.com/p/fixture#frag',
+      'https://lh3.googleusercontent.com/p/fixture?',
+      'https://lh3.googleusercontent.com/p/fixture#',
     ];
     for (const baseUrl of refused) {
       const failure = await download(client, { mediaItem: withBaseUrl(baseUrl) }).catch(
