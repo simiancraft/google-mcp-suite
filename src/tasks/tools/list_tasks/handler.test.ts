@@ -161,7 +161,7 @@ it('includes both boundary days of a scheduled window', async () => {
     {
       ...openFlags,
       tasklist: 'list-a',
-      dueMin: '2026-12-04T10:00:00.000Z',
+      dueMin: '2026-12-04T09:00:00.000Z',
       dueMax: '2026-12-07T12:00:00.000Z',
     },
   ]);
@@ -183,7 +183,7 @@ it('places completions on local days and defaults that window to COMPLETED', asy
     {
       ...everyFlag,
       tasklist: 'list-a',
-      completedMin: '2026-11-30T10:00:00.000Z',
+      completedMin: '2026-11-30T09:00:00.000Z',
       completedMax: '2026-12-02T12:00:00.000Z',
     },
   ]);

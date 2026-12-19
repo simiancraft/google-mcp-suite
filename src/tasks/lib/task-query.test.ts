@@ -58,7 +58,7 @@ it('keeps a SCHEDULED_TIME window UNCOMPLETED by default and ignores its time zo
 
 it('sends date bounds as a widened superset on the windowed property only', () => {
   const window = { startDate: '2026-12-05', endDate: '2026-12-06' };
-  const from = '2026-12-04T10:00:00.000Z';
+  const from = '2026-12-04T09:00:00.000Z';
   const to = '2026-12-07T12:00:00.000Z';
   expect(
     taskPageParams(taskQuery({ timeFilter: { property: 'SCHEDULED_TIME', ...window } })),
@@ -183,7 +183,7 @@ it('follows a daylight-saving change inside the window', () => {
   ).toEqual([false, true, true, false]);
 });
 
-it('keeps every local day inside the candidate bounds it sends', () => {
+it('keeps every local day strictly inside the candidate bounds it sends', () => {
   for (const timeZone of ['Pacific/Kiritimati', 'Etc/GMT+12', 'America/New_York', 'UTC']) {
     const query = taskQuery({
       timeFilter: {
@@ -194,11 +194,45 @@ it('keeps every local day inside the candidate bounds it sends', () => {
       },
     });
     const { completedMin, completedMax }: Record<string, unknown> = taskPageParams(query);
+    let matched = 0;
+    // Each hour, the millisecond before it, and half past it: these zones sit a
+    // whole number of hours from UTC, so the samples hit both ends of the day.
     for (let hour = -30; hour <= 60; hour += 1) {
-      const completed = new Date(Date.UTC(2026, 11, 1, hour, 30)).toISOString();
-      if (matchesTaskQuery(query, { status: 'completed', completed })) {
-        expect(completed > String(completedMin) && completed < String(completedMax)).toBe(true);
+      const onTheHour = Date.UTC(2026, 11, 1, hour);
+      for (const at of [onTheHour - 1, onTheHour, onTheHour + 30 * 60_000]) {
+        const completed = new Date(at).toISOString();
+        if (matchesTaskQuery(query, { status: 'completed', completed })) {
+          matched += 1;
+          expect(at).toBeGreaterThan(Date.parse(String(completedMin)));
+          expect(at).toBeLessThan(Date.parse(String(completedMax)));
+        }
       }
+    }
+    // A 24-hour day holds 24 of each kind of sample.
+    expect(matched).toBe(72);
+  }
+});
+
+it('keeps the first and last millisecond of the earliest and latest days on Earth inside the bounds', () => {
+  // Kiritimati is UTC+14 and Etc/GMT+12 is UTC-12: no day starts earlier or ends later.
+  const edges = [
+    ['Pacific/Kiritimati', '2026-12-10T10:00:00.000Z', '2026-12-11T09:59:59.999Z'],
+    ['Etc/GMT+12', '2026-12-11T12:00:00.000Z', '2026-12-12T11:59:59.999Z'],
+  ] as const;
+  for (const [timeZone, first, last] of edges) {
+    const query = taskQuery({
+      timeFilter: {
+        property: 'COMPLETED_TIME',
+        startDate: '2026-12-11',
+        endDate: '2026-12-11',
+        timeZone,
+      },
+    });
+    const { completedMin, completedMax }: Record<string, unknown> = taskPageParams(query);
+    for (const completed of [first, last]) {
+      expect(matchesTaskQuery(query, { status: 'completed', completed })).toBe(true);
+      expect(Date.parse(completed)).toBeGreaterThan(Date.parse(String(completedMin)));
+      expect(Date.parse(completed)).toBeLessThan(Date.parse(String(completedMax)));
     }
   }
 });

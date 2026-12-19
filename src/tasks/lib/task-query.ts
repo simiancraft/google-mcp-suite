@@ -81,14 +81,15 @@ export function taskQuery(filter: z.infer<typeof TaskFilter> = {}, pageSize = 10
  * first-party clients hide what they complete. The date bounds are a superset,
  * not the filter: the reference does not say whether REST bounds are
  * inclusive, and a local day can start up to 14 hours before and end up to 12
- * hours after its UTC day, so the window is widened by those offsets and
- * `matchesTaskQuery` decides exactly.
+ * hours after its UTC day, so the window opens 15 hours before the first UTC
+ * day and closes 12 hours after the last one. Every matching instant is then
+ * strictly inside both bounds, and `matchesTaskQuery` decides exactly.
  * https://developers.google.com/workspace/tasks/reference/rest/v1/tasks/list
  */
 export function taskPageParams(query: TaskQuery) {
   const closed = query.state !== 'UNCOMPLETED';
   const { property, startDate, endDate } = query.window ?? {};
-  const from = startDate ? new Date(Date.parse(startDate) - 14 * HOUR).toISOString() : undefined;
+  const from = startDate ? new Date(Date.parse(startDate) - 15 * HOUR).toISOString() : undefined;
   const to = endDate ? new Date(Date.parse(endDate) + 36 * HOUR).toISOString() : undefined;
   return forGoogle({
     maxResults: 100,
