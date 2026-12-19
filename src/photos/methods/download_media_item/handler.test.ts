@@ -181,12 +181,19 @@ describe('download_media_item', () => {
       'https://video-downloads.googleusercontent.com/moved',
       'http://lh3.googleusercontent.com/p/moved',
       'https://lh3.googleusercontent.com:8443/p/moved',
+      'https://user:secret@lh3.googleusercontent.com/p/moved',
+      'https://user@lh3.googleusercontent.com/p/moved',
       '//evil.example/p/moved',
       'https://[not-a-host/p/moved',
     ];
     for (const target of targets) {
       const { client, calls } = photos(() => redirect(target));
-      await expect(download(client, { mediaItem: plate })).rejects.toThrow('Media URL is refused');
+      const failure = await download(client, { mediaItem: plate }).catch(
+        (error: Error) => error.message,
+      );
+      expect(failure).toStartWith('Media URL is refused');
+      expect(failure).not.toContain('moved');
+      expect(failure).not.toContain('secret');
       expect(calls).toStrictEqual([get(`${BASE}=d`)]);
     }
   });
@@ -267,11 +274,13 @@ describe('download_media_item', () => {
     const mib = new Uint8Array(1024 * 1024);
     let pulled = 0;
     let cancelled = false;
+    // 40 MiB, then the end: a handler that stopped counting would return, not hang.
     const body = () =>
       new ReadableStream<Uint8Array>({
         pull(controller) {
           pulled += 1;
-          controller.enqueue(mib);
+          if (pulled > 40) controller.close();
+          else controller.enqueue(mib);
         },
         cancel() {
           cancelled = true;
