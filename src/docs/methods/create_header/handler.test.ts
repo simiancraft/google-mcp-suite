@@ -20,11 +20,27 @@ function fakeDocs(
 }
 
 describe('create_header', () => {
+  it('requires a section break to target another tab', async () => {
+    const args = { documentId: 'D1', type: 'DEFAULT', tabId: 't.2' };
+    expect(schema.input.safeParse(args).success).toBe(false);
+    const captured: Captured = {};
+    const result = await handler(
+      fakeDocs(captured, {}),
+      schema.input.parse({ ...args, sectionBreakIndex: 40 }),
+    );
+    expect(captured.params?.requestBody?.requests).toEqual([
+      { createHeader: { type: 'DEFAULT', sectionBreakLocation: { index: 40, tabId: 't.2' } } },
+    ]);
+    schema.output.parse(result);
+  });
+
   it('creates a document-wide header and projects the created headerId', async () => {
     const captured: Captured = {};
+    const suggestionResponse = { createdSuggestionIds: ['s1'], deletedSuggestionIds: [] };
     const result = await handler(
       fakeDocs(captured, {
         documentId: 'D1',
+        suggestionResponses: [suggestionResponse],
         replies: [{ createHeader: { headerId: 'kix.h1' } }],
         writeControl: { requiredRevisionId: 'rev-2' },
       }),
@@ -34,8 +50,12 @@ describe('create_header', () => {
       documentId: 'D1',
       requestBody: { requests: [{ createHeader: { type: 'DEFAULT' } }] },
     });
-    expect(result).toEqual({ documentId: 'D1', revisionId: 'rev-2', headerId: 'kix.h1' });
-    expect(() => schema.output.parse(result)).not.toThrow();
+    expect(schema.output.parse(result)).toEqual({
+      documentId: 'D1',
+      revisionId: 'rev-2',
+      suggestionResponse,
+      headerId: 'kix.h1',
+    });
   });
 
   it('sends the section break location when sectionBreakIndex is given', async () => {

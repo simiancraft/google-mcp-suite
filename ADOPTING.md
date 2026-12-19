@@ -11,16 +11,40 @@ and a browser consent). If you are an agent: follow the playbook top to bottom,
 verify each gate before moving on, and stop for the human where the playbook
 says to.
 
+## Check who runs the agent
+
+The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools/)
+takes effect **February 1, 2027**. It requires Google-provided MCP access for
+AI-driven tools. This suite speaks MCP to your agent but calls Google’s REST
+APIs with your OAuth client. Even operations modeled on Google’s MCP tools
+take that REST path.
+
+Google’s [usage tier guide](https://developers.google.com/workspace/guides/quota-usage-tiers)
+distinguishes two cases:
+
+- **Internal use.** If your organization runs its own agent solely for its
+  own users, the guide allows continued REST access. For higher quotas,
+  check the [internal-use exception](./PROVISIONING.md#choose-a-workspace-quota-tier).
+- **External use.** If you serve outside customers or a third party runs
+  the agent or its orchestration software, plan to use Google Workspace MCP
+  servers or `gwscli` by that date. Direct REST calls remain capped at Standard
+  Tier quotas even on the Scaled Tier. Staying below the cap does not satisfy
+  the MCP requirement.
+
+Running the suite locally with your own credentials alone does not establish
+internal use. If the distinction is unclear, confirm eligibility with Google
+before replacing a connector.
+
 ## Why adopt this instead of a built-in connector
 
 Most agent clients ship, or will ship, some built-in Google integration. This
 suite exists because a thin slice is not enough to actually run an account, and
 the differences are concrete:
 
-- **MCP and then some.** The Gmail, Calendar, and Drive servers expose
-  Google's curated MCP toolset *plus* the broader REST method surface;
-  Sheets and Docs are REST-sourced throughout: [244 operations](./README.md#services)
-  across Gmail (67), Calendar (31), Drive (35), Sheets (76), and Docs (35). Each
+- **MCP and then some.** Gmail, Calendar, Drive, and Docs combine
+  Google MCP tools with REST methods. Sheets uses REST methods throughout.
+  The suite exposes [284 operations](./README.md#services)
+  across Gmail (76), Calendar (33), Drive (40), Sheets (81), and Docs (54). Each
   service's `CAPABILITIES.md` enumerates its operations with provenance.
   Built-in connectors document a narrower surface; as of this writing,
   Anthropic documents its claude.ai Gmail connector as searching, reading,

@@ -12,6 +12,7 @@ export async function handler(
     forGoogle({
       fileId: args.fileId,
       requestBody: forGoogle({
+        id: args.pregeneratedId,
         name: args.title,
         parents: args.parentId ? [args.parentId] : undefined,
       }),

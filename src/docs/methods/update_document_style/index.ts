@@ -10,7 +10,7 @@ import { schema } from './schema.js';
  */
 export const update_document_style = docsOperation({
   description:
-    'Set document-wide styling (page margins, header and footer margins, page size and orientation, page number start, first- and even-page header toggles, background color); only the provided fields change.',
+    'Set document styling (page margins, header and footer margins, page size and orientation, page number start, first- and even-page header toggles, background color); only the provided fields change. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

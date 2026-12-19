@@ -2,16 +2,9 @@ import { gmailOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-/**
- * `users.drafts.list` returns id + message stubs; each draft is fetched `full`
- * so the projection can populate subject, recipients, and the body.
- */
 export const list_drafts = gmailOperation({
-  description: 'List draft messages, with optional Gmail query filtering.',
-  // Deviation: Google's page marks all four hints false, contradicting its
-  // sibling list operations (list_labels, search_threads are read-only); a
-  // list cannot modify the account, so this transcribes the corrected values.
-  // See COVERAGE.md.
+  description:
+    'List draft metadata with optional Gmail query filtering. Request DRAFT_VIEW_FULL for subjects and bodies.',
   annotations: {
     readOnlyHint: true,
     destructiveHint: false,

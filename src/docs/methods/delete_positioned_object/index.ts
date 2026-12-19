@@ -12,7 +12,7 @@ import { schema } from './schema.js';
  */
 export const delete_positioned_object = docsOperation({
   description:
-    'Delete a positioned object (an image anchored to a paragraph with text wrapping, created in the Docs editor) by its objectId.',
+    'Delete a positioned object (an image anchored to a paragraph with text wrapping, created in the Docs editor) by its objectId. Use tabId to target a tab. The default is the first tab.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,

@@ -31,7 +31,7 @@ describe('replace_image', () => {
         imageReplaceMethod: 'CENTER_CROP',
       },
     );
-    expect(captured.params).toEqual({
+    expect(captured.params).toStrictEqual({
       documentId: 'D1',
       requestBody: {
         requests: [
@@ -66,5 +66,28 @@ describe('replace_image', () => {
       schema.input.safeParse({ documentId: 'D3', imageObjectId: '', uri: 'https://e.test/i.png' })
         .success,
     ).toBe(false);
+  });
+
+  it('targets a specific tab at the request level', async () => {
+    const captured: Captured = {};
+    const tabId = 't.1';
+    const request = {
+      imageObjectId: 'img1',
+      uri: 'https://example.test/new.png',
+      tabId,
+    };
+    const args = schema.input.parse({ documentId: 'D1', ...request });
+    const result = await handler(fakeDocs(captured, { documentId: 'D1' }), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: { requests: [{ replaceImage: request }] },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects malformed tabId', () => {
+    for (const tabId of ['', 1]) {
+      expect(schema.input.shape.tabId.safeParse(tabId).success).toBe(false);
+    }
   });
 });

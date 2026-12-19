@@ -132,4 +132,44 @@ describe('update_table_cell_style', () => {
       }).success,
     ).toBe(false);
   });
+
+  it('includes paddingTop only in the mask to reset it', async () => {
+    const captured: Captured = {};
+    const args = schema.input.parse({
+      documentId: 'D1',
+      tableStartLocation: { index: 5 },
+      tableCellStyle: { paddingLeft: 0 },
+      resetFields: ['paddingTop'],
+    });
+    const result = await handler(fakeDocs(captured, {}), args);
+    expect(captured.params).toStrictEqual({
+      documentId: 'D1',
+      requestBody: {
+        requests: [
+          {
+            updateTableCellStyle: {
+              tableStartLocation: { index: 5 },
+              tableCellStyle: { paddingLeft: { magnitude: 0, unit: 'PT' } },
+              fields: 'paddingLeft,paddingTop',
+            },
+          },
+        ],
+      },
+    });
+    schema.output.parse(result);
+  });
+
+  it('rejects invalid reset fields and conflicting edits', () => {
+    const target = { documentId: 'D1', tableStartLocation: { index: 5 } };
+    for (const resetFields of [[], ['rowSpan'], ['paddingTop', 'paddingTop']]) {
+      expect(schema.input.safeParse({ ...target, resetFields }).success).toBe(false);
+    }
+    expect(
+      schema.input.safeParse({
+        ...target,
+        tableCellStyle: { paddingLeft: 0 },
+        resetFields: ['paddingLeft'],
+      }).success,
+    ).toBe(false);
+  });
 });

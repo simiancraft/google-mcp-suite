@@ -4,25 +4,20 @@ import { join } from 'node:path';
 import { methods as calendarMethods } from '../calendar/methods/registry.js';
 import { tools as calendarTools } from '../calendar/tools/registry.js';
 import { methods as docsMethods } from '../docs/methods/registry.js';
+import { tools as docsTools } from '../docs/tools/registry.js';
 import { methods as driveMethods } from '../drive/methods/registry.js';
 import { tools as driveTools } from '../drive/tools/registry.js';
 import { methods as gmailMethods } from '../gmail/methods/registry.js';
 import { tools as gmailTools } from '../gmail/tools/registry.js';
 import { methods as sheetsMethods } from '../sheets/methods/registry.js';
 
-/**
- * The surface pins stop at each service's CAPABILITIES.md; README.md and
- * ADOPTING.md hand-mirror the operation counts at the repo's front door, so
- * they staled silently on every surface change until this pin. Every number
- * that sits next to a CAPABILITIES.md link, and every total, must equal the
- * live registries.
- */
+// The root and service READMEs and ADOPTING.md mirror registry counts by hand.
 const counts = {
   gmail: Object.keys(gmailTools).length + Object.keys(gmailMethods).length,
   calendar: Object.keys(calendarTools).length + Object.keys(calendarMethods).length,
   drive: Object.keys(driveTools).length + Object.keys(driveMethods).length,
   sheets: Object.keys(sheetsMethods).length,
-  docs: Object.keys(docsMethods).length,
+  docs: Object.keys(docsTools).length + Object.keys(docsMethods).length,
 };
 const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
 
@@ -60,4 +55,14 @@ describe('front-door operation counts', () => {
       `Gmail (${counts.gmail}), Calendar (${counts.calendar}), Drive (${counts.drive}), Sheets (${counts.sheets}), and Docs (${counts.docs})`,
     );
   });
+});
+
+describe('service README operation counts', () => {
+  for (const [service, count] of Object.entries(counts)) {
+    it(`${service} capabilities match the registry count`, () => {
+      const markdown = readFileSync(join(root, 'src', service, 'README.md'), 'utf8');
+      const summary = markdown.match(/^## Capabilities\s+(\d+) operations\b/m);
+      expect(summary?.[1]).toBe(String(count));
+    });
+  }
 });

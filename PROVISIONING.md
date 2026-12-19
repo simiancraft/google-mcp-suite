@@ -32,6 +32,26 @@ before the first authorization.
 
 ---
 
+## Choose a Workspace quota tier
+
+Before creating the OAuth client, [check who runs the agent](./ADOPTING.md#check-who-runs-the-agent).
+The [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools/)
+takes effect **February 1, 2027**. This suite calls REST directly.
+
+- **An in-house agent serving only your Workspace organization** can keep
+  using REST under Google’s [usage tier guide](https://developers.google.com/workspace/guides/quota-usage-tiers).
+  Stay on the default Standard Tier if its limits suffice. For higher project
+  quotas without billing, have a Workspace super administrator attest to the
+  **internal-use exception**, then request an increase. For this suite, use
+  an Internal OAuth audience with no external consent screen or external
+  clients. The project must not share API access directly with third-party
+  services. The External setup in Phase 4 is ineligible.
+- **A customer-facing or third-party-operated agent** must switch to Google
+  Workspace MCP servers or `gwscli` by that date. External agents calling REST
+  directly face Standard Tier limits regardless of enrollment. For higher
+  quotas on Google’s MCP servers, link a Cloud Billing account, enroll in the
+  **Scaled Tier**, and request an increase.
+
 ## Phase 1: project (one time)
 
 1. Sign in to <https://console.cloud.google.com> as the account that will **own**
@@ -65,7 +85,9 @@ before the first authorization.
    - Google Docs API
    - Google Calendar API
    - Google Meet REST API
-   - (optional, see appendix) Tasks, Slides, People, Drive Activity, Forms, Chat
+   - Google Tasks API (before live Tasks use)
+   - Photos Picker API (search the full API Library for this one)
+   - (optional, see appendix) Slides, People, Drive Activity, Forms, Chat
 5. Verify the full set under **APIs & Services > Enabled APIs & services**
    (<https://console.cloud.google.com/apis/dashboard>).
 
@@ -79,6 +101,7 @@ gcloud services enable \
   sheets.googleapis.com \
   docs.googleapis.com \
   calendar-json.googleapis.com \
+  photospicker.googleapis.com \
   meet.googleapis.com
 # verify:
 gcloud services list --enabled
@@ -116,7 +139,8 @@ with `gcloud services list --available | grep -i <word>` before relying on it.
 ## Phase 4: configure the consent screen
 
 If this is a brand-new project you will first be prompted to configure the consent
-screen (set **User type: External**, app name, support email, developer email).
+screen. Set the app name, support email, and developer email. Choose **Internal**
+for the internal-use exception or **External** for the personal/dev setup below.
 Then:
 
 ### Declare the scopes
@@ -135,7 +159,10 @@ Then:
    https://www.googleapis.com/auth/drive
    https://www.googleapis.com/auth/spreadsheets
    https://www.googleapis.com/auth/documents
+   https://www.googleapis.com/auth/presentations
+   https://www.googleapis.com/auth/photospicker.mediaitems.readonly
    https://www.googleapis.com/auth/calendar
+   https://www.googleapis.com/auth/tasks
    https://www.googleapis.com/auth/meetings.space.created
    https://www.googleapis.com/auth/meetings.space.readonly
    https://www.googleapis.com/auth/meetings.space.settings
@@ -169,6 +196,8 @@ The list in code is the source of truth. When you change `SCOPES`, mirror it her
 (Add or remove scopes, Update, **Save**) and re-authorize every account (Phase 5).
 
 ### Add test users, and stay in Testing
+
+Skip this subsection for an Internal audience.
 
 1. **Google Auth Platform > Audience** (old: *OAuth consent screen > Test users*),
    <https://console.cloud.google.com/auth/audience>.
@@ -236,6 +265,7 @@ Default layout (all overridable by env, read lazily):
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
 
 ---
 
@@ -278,6 +308,17 @@ location. Restart the host (or reconnect the server) after editing.
 4. Re-run `auth` for every account (Phase 5); a new scope is only granted on a
    fresh consent.
 
+Tasks is in the shared grant ahead of publication. Before live use, enable
+`tasks.googleapis.com`, add `https://www.googleapis.com/auth/tasks` to the
+consent screen, and run `google-mcp-doctor auth <account>` for fresh consent
+on every account. Doctor marks Tasks unimplemented until the probe ships.
+
+Photos is staged ahead of publication. Enable the Photos Picker API
+(`photospicker.googleapis.com`) in the OAuth client's project, add
+`https://www.googleapis.com/auth/photospicker.mediaitems.readonly` to Data
+Access, and run `google-mcp-doctor auth <account>` for fresh consent on every
+account. This grants access only to media the user selects in Picker.
+
 Candidate scopes for planned/likely services (not all are in `SCOPES` yet; check
 the file for the authoritative list):
 
@@ -289,6 +330,7 @@ the file for the authoritative list):
 | Docs | `docs.googleapis.com` | `.../auth/documents` |
 | Calendar | `calendar-json.googleapis.com` | `.../auth/calendar` |
 | Meet (REST) | `meet.googleapis.com` | `.../auth/meetings.space.created`, `.../auth/meetings.space.readonly`, `.../auth/meetings.space.settings` |
+| Photos Picker | `photospicker.googleapis.com` | `.../auth/photospicker.mediaitems.readonly` |
 | Tasks | `tasks.googleapis.com` | `.../auth/tasks` |
 | Slides | `slides.googleapis.com` | `.../auth/presentations` |
 | People | `people.googleapis.com` | `.../auth/contacts` |

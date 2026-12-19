@@ -8,15 +8,21 @@
 
 import { parseArgs } from 'node:util';
 import { type Account, loadAccounts, toAccount } from '../auth/accounts.js';
-import { AUTH_TIMEOUT_MS, runAuthFlow } from '../auth/oauth.js';
+import { AUTH_TIMEOUT_MS, authorizedClient, isInvalidGrant, runAuthFlow } from '../auth/oauth.js';
 import { openInBrowser } from './browser.js';
 import { statusFor } from './status.js';
 
-export function selectTargets(
+async function refreshToken(label: string): Promise<void> {
+  const client = await authorizedClient(label);
+  await client.refreshAccessToken();
+}
+
+export async function selectTargets(
   args: string[],
   roster: Account[] = loadAccounts(),
   now: number = Date.now(),
-): Account[] {
+  refresh = refreshToken,
+): Promise<Account[]> {
   const flags = new Set(args.filter((a) => a.startsWith('--')));
   const names = args.filter((a) => !a.startsWith('--'));
   if (names.length > 0) return names.map((n) => toAccount(n, roster));
@@ -28,7 +34,20 @@ export function selectTargets(
     }
     return roster;
   }
-  return roster.filter((a) => statusFor(a, now).state !== 'fresh');
+  const targets: Account[] = [];
+  for (const account of roster) {
+    if (statusFor(account, now).state !== 'fresh') {
+      targets.push(account);
+      continue;
+    }
+    try {
+      await refresh(account.label);
+    } catch (err) {
+      // A transient failure does not establish that consent is needed.
+      if (isInvalidGrant(err)) targets.push(account);
+    }
+  }
+  return targets;
 }
 
 /**
@@ -65,7 +84,7 @@ export async function runAuth(args: string[], deps: RunAuthDeps = {}): Promise<v
     allowPositionals: true,
   });
   const port = values.port === undefined ? undefined : parsePort(values.port);
-  const targets = selectTargets([...positionals, ...(values.all ? ['--all'] : [])]);
+  const targets = await selectTargets([...positionals, ...(values.all ? ['--all'] : [])]);
   if (targets.length === 0) {
     console.log('Nothing due; all tokens are fresh. Pass an email/label, or --all to force.');
     return;

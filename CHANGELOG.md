@@ -1,3 +1,586 @@
+## [1.88.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.1...v1.88.2) (2026-12-18)
+
+### Bug Fixes
+
+* **calendar:** preserve untouched event data in GA updates ([e817eb0](https://github.com/simiancraft/google-mcp-suite/commit/e817eb022ef87096fa4ff2ff6cf529bce1889db4))
+
+## [1.88.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.88.0...v1.88.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** hydrate search_threads views and retire thread snippets ([10465e0](https://github.com/simiancraft/google-mcp-suite/commit/10465e0d4a60704b5db7de4855e06bf2281031c0))
+
+## [1.88.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.87.0...v1.88.0) (2026-12-18)
+
+### Features
+
+* **tasks:** create and rename task lists ([55a5e51](https://github.com/simiancraft/google-mcp-suite/commit/55a5e5123423483c4fdc9a0b1f0ebbbe96d13458))
+* **tasks:** list task lists with REST IDs and pagination ([5f563ed](https://github.com/simiancraft/google-mcp-suite/commit/5f563ed1372280c90d75417d821eefc375959ea9))
+
+## [1.87.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.1...v1.87.0) (2026-12-18)
+
+### Features
+
+* **photos:** create Picker sessions and check selection readiness ([4992f88](https://github.com/simiancraft/google-mcp-suite/commit/4992f88fa52586e5381f14f845c0deca2b4533e3))
+
+## [1.86.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.86.0...v1.86.1) (2026-12-18)
+
+### Documentation
+
+* **tasks:** document full replacement risks and PATCH alternatives ([d779182](https://github.com/simiancraft/google-mcp-suite/commit/d7791821a6f0487ca8c02f4962f61ec64971cd08))
+
+## [1.86.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.85.0...v1.86.0) (2026-12-18)
+
+### Features
+
+* **gmail:** replace draft attachments and filter inline images ([c04ec4c](https://github.com/simiancraft/google-mcp-suite/commit/c04ec4c78f20a512400d1c4cfe80ee44def7bb1b))
+
+### Bug Fixes
+
+* **drive:** align file discovery and metadata selection with GA ([f7562c3](https://github.com/simiancraft/google-mcp-suite/commit/f7562c34c639967fa7a060fc2bd7122fa40993d4))
+
+## [1.85.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.84.0...v1.85.0) (2026-12-18)
+
+### Features
+
+* **chat:** bootstrap the Chat client and declare user OAuth scopes ([77b5892](https://github.com/simiancraft/google-mcp-suite/commit/77b5892ba615deeba5856a681f8eb30b70c2eaea))
+
+## [1.84.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.83.0...v1.84.0) (2026-12-18)
+
+### Features
+
+* **drive:** support pregenerated IDs and file creation options ([7f7084c](https://github.com/simiancraft/google-mcp-suite/commit/7f7084c7f26192656dd831ec30b07efc96319f92))
+
+## [1.83.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.1...v1.83.0) (2026-12-18)
+
+### Features
+
+* **calendar:** support GA event creation inputs ([3e6b94c](https://github.com/simiancraft/google-mcp-suite/commit/3e6b94cf45ae2ae9839bd06f69e62e9ddf273b92))
+
+### Bug Fixes
+
+* **calendar:** default birthday events to private and free ([b737007](https://github.com/simiancraft/google-mcp-suite/commit/b7370075c2c8b83971c80c51c595b2dd40742b8e))
+
+## [1.82.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.82.0...v1.82.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** align get_thread formats and thread responses ([20d883f](https://github.com/simiancraft/google-mcp-suite/commit/20d883fb4b7dcfc90050b7c58cc5d3ebc9e5659c))
+
+## [1.82.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.81.0...v1.82.0) (2026-12-18)
+
+### Features
+
+* **docs:** read, insert, and update dropdown chips ([8712e0d](https://github.com/simiancraft/google-mcp-suite/commit/8712e0d1efe166e347d961cc86ff3b949bbeb08c))
+
+### Documentation
+
+* **docs:** correct the README REST method count ([1cc1910](https://github.com/simiancraft/google-mcp-suite/commit/1cc1910b0ca12789294efd638475749bd853eae6))
+
+## [1.81.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.80.0...v1.81.0) (2026-12-18)
+
+### Features
+
+* **photos:** bootstrap the account-bound Picker service ([dc64f3c](https://github.com/simiancraft/google-mcp-suite/commit/dc64f3c10de755e559ef96adf7ecb49f45aa0535))
+
+## [1.80.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.79.0...v1.80.0) (2026-12-18)
+
+### Features
+
+* **docs:** read comment threads and anchor ranges across tabs ([402e3e5](https://github.com/simiancraft/google-mcp-suite/commit/402e3e55112d63a40705d68192c438dce83bc2a2))
+
+## [1.79.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.78.0...v1.79.0) (2026-12-18)
+
+### Features
+
+* **docs:** reply to threads, edit posts, and delete individual replies ([ae3aa46](https://github.com/simiancraft/google-mcp-suite/commit/ae3aa46fb76c9a591b7ef1be9c32f7c3d175d8dd))
+
+## [1.78.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.77.0...v1.78.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose inline and positioned objects with paragraph references ([01d7f23](https://github.com/simiancraft/google-mcp-suite/commit/01d7f23144cf883714296b5deb68367350ef6b7b))
+
+## [1.77.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.1...v1.77.0) (2026-12-18)
+
+### Features
+
+* **tasks:** scaffold the tasks service skeleton ([2876139](https://github.com/simiancraft/google-mcp-suite/commit/28761392bfd53d8683ef6b7172639cc2c8ab62c3))
+
+### Documentation
+
+* **tasks:** add the tasks service plan ([dd69562](https://github.com/simiancraft/google-mcp-suite/commit/dd6956206f0cffa19058be984d934a9651a7abed))
+
+## [1.76.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.76.0...v1.76.1) (2026-12-18)
+
+### Documentation
+
+* **docs:** correct section padding guidance and explain style updates ([fdd588c](https://github.com/simiancraft/google-mcp-suite/commit/fdd588c7cf6e42f4e4ce3bffd5f4b2f231a9ae0c))
+
+## [1.76.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.75.0...v1.76.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA update_draft for plain text and HTML replacements ([245e55e](https://github.com/simiancraft/google-mcp-suite/commit/245e55e986ae6b40f3d45a29f12e4c64c8a6c3c8))
+
+## [1.75.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.74.0...v1.75.0) (2026-12-18)
+
+### Features
+
+* **docs:** support section numbering, orientation, and first-page headers and footers ([dbd601b](https://github.com/simiancraft/google-mcp-suite/commit/dbd601b166c6944ab78744b2f7bb3556a3604b01))
+
+## [1.74.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.73.0...v1.74.0) (2026-12-18)
+
+### Features
+
+* **drive:** support blob revision selection in download_file_content ([e9ac66a](https://github.com/simiancraft/google-mcp-suite/commit/e9ac66a0be5b35eec23e215282bd58ef5478f9c0))
+
+## [1.73.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.1...v1.73.0) (2026-12-18)
+
+### Features
+
+* **drive:** add GA list_file_revisions ([a212e4d](https://github.com/simiancraft/google-mcp-suite/commit/a212e4d65475ed206509fef56c9bb53853b58ec9))
+
+## [1.72.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.72.0...v1.72.1) (2026-12-18)
+
+### Documentation
+
+* **drive:** explain why request_access is omitted ([230b35a](https://github.com/simiancraft/google-mcp-suite/commit/230b35accb88525a9602601ad24ffdf0cb563190))
+* **drive:** keep request_access rationale separate from tool counts ([476cff5](https://github.com/simiancraft/google-mcp-suite/commit/476cff5e2e2fefe1f69e7276e8b51f99e84efc93))
+
+## [1.72.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.71.0...v1.72.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add tools to mark and unmark individual messages as spam ([50e8918](https://github.com/simiancraft/google-mcp-suite/commit/50e89185b310195077ca8fe9884249b26160080f))
+
+## [1.71.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.70.0...v1.71.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add sensitive label tools for messages and threads ([807ee4c](https://github.com/simiancraft/google-mcp-suite/commit/807ee4c7f00266675908388c07c4c068b1add6df))
+
+### Documentation
+
+* **gmail:** point coverage at the MCP tool index ([ab0e61c](https://github.com/simiancraft/google-mcp-suite/commit/ab0e61c5ff554d4f9dee5dc0520f0c460ccb6adf))
+
+## [1.70.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.1...v1.70.0) (2026-12-18)
+
+### Features
+
+* **calendar:** support GA event type filters in list_events ([5fd6777](https://github.com/simiancraft/google-mcp-suite/commit/5fd677747993a9eb786d9781e4502c5dcd8970d0))
+
+## [1.69.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.69.0...v1.69.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** align draft output and listing views with GA ([1007bfd](https://github.com/simiancraft/google-mcp-suite/commit/1007bfdd75b7bb8ad9041a2fc0921556a1832194))
+
+## [1.69.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.68.0...v1.69.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert anchored comments and report comment update state ([33b8e2f](https://github.com/simiancraft/google-mcp-suite/commit/33b8e2f6b417e14ee84bedb6187d3d7688eef68a))
+
+### Bug Fixes
+
+* **docs:** use the shared tab-aware range for anchored comments ([ebc0178](https://github.com/simiancraft/google-mcp-suite/commit/ebc017816999644748fbf3c89ee5a1fc2eb17f9a))
+
+## [1.68.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.67.0...v1.68.0) (2026-12-18)
+
+### Features
+
+* **docs:** target ranges and insertion locations by tab ([45275a4](https://github.com/simiancraft/google-mcp-suite/commit/45275a402185fb637e3814ddc0461d4474a5af68))
+
+## [1.67.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.66.0...v1.67.0) (2026-12-18)
+
+### Features
+
+* **docs:** read document, named, paragraph, and text run styles ([ee65d84](https://github.com/simiancraft/google-mcp-suite/commit/ee65d842fbc706e56fd65ad086a7d78d42b7dcac))
+
+## [1.66.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.1...v1.66.0) (2026-12-18)
+
+### Features
+
+* **gmail:** implement and register the forward MCP tool ([2cdf8e6](https://github.com/simiancraft/google-mcp-suite/commit/2cdf8e62f0fc8f1b4e2d75c2233eb8f40fdeeb4d))
+
+## [1.65.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.65.0...v1.65.1) (2026-12-18)
+
+### Documentation
+
+* **chat:** add the chat service plan ([0cc598d](https://github.com/simiancraft/google-mcp-suite/commit/0cc598d429e09855e18c4814bea4b032c8c1b674))
+* **chat:** fix the Chat API configuration link ([8181081](https://github.com/simiancraft/google-mcp-suite/commit/81810812288eab0577eaa6353c4330c6ed0b3a39))
+
+## [1.65.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.64.0...v1.65.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA get_message with messageFormat ([4c2b41a](https://github.com/simiancraft/google-mcp-suite/commit/4c2b41a5731b0afe541cf29190f11de01ee17667))
+
+### Bug Fixes
+
+* **gmail:** exclude attachment contents from get_message bodies ([8735761](https://github.com/simiancraft/google-mcp-suite/commit/8735761812fb2df02b7b0fec787d182ed99192a4))
+* **gmail:** reject remotely stored MIME parts in RAW get_message ([a8a53ec](https://github.com/simiancraft/google-mcp-suite/commit/a8a53ec4125676a5f01bfc73739b39a290962728))
+
+## [1.64.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.63.0...v1.64.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA get_draft with message format selection ([09aa240](https://github.com/simiancraft/google-mcp-suite/commit/09aa24068de1069768cd49824d9889b38a815e43))
+
+### Bug Fixes
+
+* **gmail:** exclude attachment subtrees from get_draft bodies ([2a1e646](https://github.com/simiancraft/google-mcp-suite/commit/2a1e6461068c4d9ff670a48a4896e443e381037f))
+
+## [1.63.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.62.0...v1.63.0) (2026-12-18)
+
+### Features
+
+* **drive:** add copy_file_with_comments for unresolved comments ([ab32e8a](https://github.com/simiancraft/google-mcp-suite/commit/ab32e8a75127f8cc44d00878be7bbc15a7a88be5))
+
+## [1.62.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.3...v1.62.0) (2026-12-18)
+
+### Features
+
+* **slides:** scaffold the authenticated Slides service ([282fff6](https://github.com/simiancraft/google-mcp-suite/commit/282fff676ebf576e7b07431175b63e1e889897f9))
+
+### Documentation
+
+* **slides:** add the slides service plan ([bc41909](https://github.com/simiancraft/google-mcp-suite/commit/bc419097af2c6a18c7c40b39af3ea1f01e29b44a))
+
+## [1.61.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.2...v1.61.3) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align get_file_permissions with GA permission fields ([7a14a37](https://github.com/simiancraft/google-mcp-suite/commit/7a14a37861bc609a7662c3bd403dae6ffec84bbb))
+
+## [1.61.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.1...v1.61.2) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align read_file_content with GA comments and metadata ([1f87ed9](https://github.com/simiancraft/google-mcp-suite/commit/1f87ed9bdd2483ca6064b2f6ee458c0410c31b0e))
+* **drive:** treat comments with an omitted resolved flag as open ([3f2624f](https://github.com/simiancraft/google-mcp-suite/commit/3f2624fe609f50e2610d6d34cfe1ec81780bc075))
+
+## [1.61.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.61.0...v1.61.1) (2026-12-18)
+
+### Bug Fixes
+
+* **drive:** align File field descriptions with the GA reference ([f94de27](https://github.com/simiancraft/google-mcp-suite/commit/f94de2746e84bd18d3b753893cb25095cc6b6950))
+* **drive:** align the shared File projection with GA ([50afa8b](https://github.com/simiancraft/google-mcp-suite/commit/50afa8b1ebab2c84d0e730ce5531261ec58df820))
+
+## [1.61.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.60.0...v1.61.0) (2026-12-18)
+
+### Features
+
+* **drive:** add comment replies and thread resolution tools ([2760248](https://github.com/simiancraft/google-mcp-suite/commit/27602486570acf55cddd9a88bd35235222170b27))
+
+## [1.60.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.59.0...v1.60.0) (2026-12-18)
+
+### Features
+
+* **drive:** add upload_file_revision for existing blobs ([356a57a](https://github.com/simiancraft/google-mcp-suite/commit/356a57a21a54751f3e472c6bb8f8584e12c04aac))
+
+### Bug Fixes
+
+* **drive:** refuse unenforceable etag preconditions on revision uploads ([e134fd1](https://github.com/simiancraft/google-mcp-suite/commit/e134fd139f9b54a7071562248839cf1abffcd07e))
+
+## [1.59.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.58.0...v1.59.0) (2026-12-18)
+
+### Features
+
+* **drive:** stage the GA update_file contract ([eb449af](https://github.com/simiancraft/google-mcp-suite/commit/eb449afe79f3198f51c228b4126c39af1563f476))
+
+## [1.58.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.57.0...v1.58.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add update_message_labels for atomic label changes ([b2e6b08](https://github.com/simiancraft/google-mcp-suite/commit/b2e6b08e8689a08fa8ee46d74a68d9d8f6489ecf))
+
+## [1.57.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.56.0...v1.57.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add tools to mark and unmark threads as spam ([be3455a](https://github.com/simiancraft/google-mcp-suite/commit/be3455a22f586d8458b8b34ffa25afc20df4f0f3))
+
+## [1.56.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.1...v1.56.0) (2026-12-18)
+
+### Features
+
+* **gmail:** add the reply tool for threaded messages ([bb1bad7](https://github.com/simiancraft/google-mcp-suite/commit/bb1bad7e38331e30ecd3c5abe662c235cd93f75a))
+
+## [1.55.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.55.0...v1.55.1) (2026-12-18)
+
+### Documentation
+
+* **calendar:** define and test suggest_time refusal on partial availability ([30b7565](https://github.com/simiancraft/google-mcp-suite/commit/30b75650881409178592348448f0a0ce68d55f6e))
+
+## [1.55.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.1...v1.55.0) (2026-12-18)
+
+### Features
+
+* **calendar:** project GA event fields across all ten consumers ([cfbb3ef](https://github.com/simiancraft/google-mcp-suite/commit/cfbb3ef8e3578ab2ee8c66032e1dbcd6944bcc6e))
+
+## [1.54.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.54.0...v1.54.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** return empty results for label and unlabel operations ([681d150](https://github.com/simiancraft/google-mcp-suite/commit/681d150cde4312fbdf4a8b480a180c14512e49ea))
+
+## [1.54.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.53.0...v1.54.0) (2026-12-18)
+
+### Features
+
+* **gmail:** project GA message metadata and attachment details ([c82ed91](https://github.com/simiancraft/google-mcp-suite/commit/c82ed91da2d80920c71845e885798efe771725a7))
+
+## [1.53.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.52.0...v1.53.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose dropdown definitions and manage option sets ([a2dcd1c](https://github.com/simiancraft/google-mcp-suite/commit/a2dcd1c87903b3be212ebb49989ea0a68ac277b9))
+
+## [1.52.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.51.0...v1.52.0) (2026-12-18)
+
+### Features
+
+* **docs:** support suggestion mode on curated edits ([d04ed88](https://github.com/simiancraft/google-mcp-suite/commit/d04ed884f4c846f37d25de38a296bdc4fa4dbde8))
+
+## [1.51.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.50.0...v1.51.0) (2026-12-18)
+
+### Features
+
+* **docs:** read suggestion threads and posts by document ID ([e2811b9](https://github.com/simiancraft/google-mcp-suite/commit/e2811b9264540ba84460f66c60f28859a905c69b))
+
+## [1.50.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.49.0...v1.50.0) (2026-12-18)
+
+### Features
+
+* **docs:** report per-request suggestion outcomes in batch receipts ([7996e17](https://github.com/simiancraft/google-mcp-suite/commit/7996e17bd4654fa06ba789b58064488fb927a0f2))
+
+## [1.49.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.48.0...v1.49.0) (2026-12-18)
+
+### Features
+
+* **sheets:** add comment and reply mutations ([e75d3c3](https://github.com/simiancraft/google-mcp-suite/commit/e75d3c314c4bc57446b7e4467f0c43d3a7a615ca))
+
+## [1.48.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.1...v1.48.0) (2026-12-18)
+
+### Features
+
+* **sheets:** read comment threads and cell anchors on request ([5866787](https://github.com/simiancraft/google-mcp-suite/commit/5866787bc7c0be98fabc4148d8c4521d405c93d2))
+
+## [1.47.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.47.0...v1.47.1) (2026-12-18)
+
+### Documentation
+
+* **photos:** add the Photos service plan ([68ba074](https://github.com/simiancraft/google-mcp-suite/commit/68ba0742aa0e8c1ce0b835adce45ee439b80bfc6))
+
+## [1.47.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.1...v1.47.0) (2026-12-18)
+
+### Features
+
+* **docs:** expose read_doc with optional Drive comments ([e821994](https://github.com/simiancraft/google-mcp-suite/commit/e8219944bfc65782670bde78cf89c62b68920a35))
+
+## [1.46.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.46.0...v1.46.1) (2026-12-18)
+
+### Documentation
+
+* **sheets:** define GA wire migration and compare tool annotations ([c8d96fd](https://github.com/simiancraft/google-mcp-suite/commit/c8d96fde1e49250ff79c4fa87c0255b04caa5a4b))
+
+## [1.46.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.45.0...v1.46.0) (2026-12-18)
+
+### Features
+
+* **docs:** read indexed content across the document tab hierarchy ([0583b48](https://github.com/simiancraft/google-mcp-suite/commit/0583b4820b5102bda740eb2bc8842bb9fc1d32e5))
+
+## [1.45.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.44.1...v1.45.0) (2026-12-18)
+
+### Features
+
+* **gmail:** compose forwarded messages with optional plain and HTML comments ([81338b1](https://github.com/simiancraft/google-mcp-suite/commit/81338b1ab53257a2f8574583f58275210a4015db))
+
+### Bug Fixes
+
+* **gmail:** preserve plain forward comments when HTML is empty ([bf5fb6f](https://github.com/simiancraft/google-mcp-suite/commit/bf5fb6f3f8c9b1ab232a8d4ebe2e163b9d2d71e1))
+
+## [1.44.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.44.0...v1.44.1) (2026-12-18)
+
+### Refactoring
+
+* **gmail:** stage GA trash and restore tools for messages and threads ([f5ccaa0](https://github.com/simiancraft/google-mcp-suite/commit/f5ccaa0f6591eef10e2ac18db178a9e39dda6c14))
+
+## [1.44.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.1...v1.44.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA update_label display and visibility settings ([3b6404b](https://github.com/simiancraft/google-mcp-suite/commit/3b6404bccf9a21948f3f1e05c3e1cdb0e547fb2a))
+
+## [1.43.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.43.0...v1.43.1) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** classify MIME parts by disposition to prevent duplicate files ([61d23cb](https://github.com/simiancraft/google-mcp-suite/commit/61d23cbaa5d68de76b1daa510b003978f99b9f88))
+* **gmail:** skip profile reads for unsigned thread replies and check image sources ([499cb8e](https://github.com/simiancraft/google-mcp-suite/commit/499cb8ee5e1fec94bdba5723bf9e97ee8a0c8497))
+
+### Refactoring
+
+* **gmail:** stage GA send_message for the joint tool switch ([bf79546](https://github.com/simiancraft/google-mcp-suite/commit/bf7954656921fbe7464a8ddad73ec1d490f7a713)), references [#303](https://github.com/simiancraft/google-mcp-suite/issues/303)
+
+## [1.43.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.42.0...v1.43.0) (2026-12-18)
+
+### Features
+
+* **gmail:** stage GA filter creation and paged listing ([1b162eb](https://github.com/simiancraft/google-mcp-suite/commit/1b162eb9928a3f7c26e3859c4bd28aceaecd4af3))
+
+## [1.42.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.41.0...v1.42.0) (2026-12-18)
+
+### Features
+
+* **docs:** honor revision preconditions on curated edits ([a5fca5b](https://github.com/simiancraft/google-mcp-suite/commit/a5fca5b2ad3c8119b0f33adc7bfae3b944bfdf5b))
+
+### Documentation
+
+* **docs:** keep merged edit guidance scoped to revision controls ([7bb8f58](https://github.com/simiancraft/google-mcp-suite/commit/7bb8f58fa9b3c5cc34112f44909a329c6d1f0ead))
+
+## [1.41.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.40.0...v1.41.0) (2026-12-18)
+
+### Features
+
+* **docs:** support request-level tab selectors on eight writes ([005286e](https://github.com/simiancraft/google-mcp-suite/commit/005286eb70da5347595c701d9f6abf40201120bc))
+
+### Documentation
+
+* **docs:** limit write guidance to request-level tab selectors ([27d3baa](https://github.com/simiancraft/google-mcp-suite/commit/27d3baaa91f958329a30df8ad7e47d4be10602d0))
+* **docs:** restore original table instruction wrapping ([031b44f](https://github.com/simiancraft/google-mcp-suite/commit/031b44f8cc312a5f5a3ddb68b17c834595c6d42f))
+
+## [1.40.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.39.0...v1.40.0) (2026-12-18)
+
+### Features
+
+* **docs:** add insert_date for indexed and appended date elements ([fcad47e](https://github.com/simiancraft/google-mcp-suite/commit/fcad47ed197495be99d1f9927948094a3a5eab93))
+
+## [1.39.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.38.0...v1.39.0) (2026-12-18)
+
+### Features
+
+* **calendar:** import a private event copy by iCalUID ([211df38](https://github.com/simiancraft/google-mcp-suite/commit/211df3828322fd74615a3022c887d4a162172c5d))
+
+### Documentation
+
+* **calendar:** limit merged guidance to event import ([b3d4694](https://github.com/simiancraft/google-mcp-suite/commit/b3d46948a6a3cc59ca36d2218084244e30525936))
+
+## [1.38.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.37.0...v1.38.0) (2026-12-18)
+
+### Features
+
+* **docs:** support suggestionsViewMode in get_document ([8469a2d](https://github.com/simiancraft/google-mcp-suite/commit/8469a2d5ca7ef7022f7b51abc75085b44f758db8))
+
+## [1.37.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.36.0...v1.37.0) (2026-12-18)
+
+### Features
+
+* **docs:** add methods to create, update, and delete tabs ([5a5cfa4](https://github.com/simiancraft/google-mcp-suite/commit/5a5cfa459cf8bf75c3be578dab5f2d64bceb7c81))
+
+## [1.36.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.35.0...v1.36.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert tables in header and footer segments ([c3cc6d7](https://github.com/simiancraft/google-mcp-suite/commit/c3cc6d7926a1ee7494de30950df09c2c2dfca62a))
+
+## [1.35.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.34.0...v1.35.0) (2026-12-18)
+
+### Features
+
+* **docs:** allow regex matching in replace_all_text ([50fd8f7](https://github.com/simiancraft/google-mcp-suite/commit/50fd8f792a7661916a935288692e5c52b78e4564))
+
+## [1.34.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.33.0...v1.34.0) (2026-12-18)
+
+### Features
+
+* **docs:** insert person and rich-link smart chips ([97093eb](https://github.com/simiancraft/google-mcp-suite/commit/97093eb113f65109c0a7e14ef51fd76c062705e2))
+
+## [1.33.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.32.0...v1.33.0) (2026-12-18)
+
+### Features
+
+* **docs:** reset selected text, paragraph, and table cell styles ([57af71b](https://github.com/simiancraft/google-mcp-suite/commit/57af71b285936a18a1eed2c7af5ee2199fa48cb8))
+
+## [1.32.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.31.0...v1.32.0) (2026-12-18)
+
+### Features
+
+* **docs:** update named styles with a derived field mask ([443c89d](https://github.com/simiancraft/google-mcp-suite/commit/443c89d0d76b631002d38fbc21a7544043c868a7))
+
+## [1.31.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.30.0...v1.31.0) (2026-12-18)
+
+### Features
+
+* **calendar:** resume settings reads with syncToken ([cab8a22](https://github.com/simiancraft/google-mcp-suite/commit/cab8a22b8ca85d68f09f8f9929eeeb8b17070bd8))
+
+## [1.30.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.1...v1.30.0) (2026-12-18)
+
+### Features
+
+* **calendar:** add list_calendar_entries for the per-user calendar view ([9eff951](https://github.com/simiancraft/google-mcp-suite/commit/9eff951708e2ecaeda57006dc4c5a2407fbb6423))
+
+## [1.29.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.29.0...v1.29.1) (2026-12-18)
+
+### Documentation
+
+* exempt generated merge subjects from Conventional Commits ([ec3de2a](https://github.com/simiancraft/google-mcp-suite/commit/ec3de2a24519787930f38c22f9f159b8a6585503))
+
+## [1.29.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.28.0...v1.29.0) (2026-12-18)
+
+### Features
+
+* **calendar:** expose working hours on primary Workspace calendars ([3092ccd](https://github.com/simiancraft/google-mcp-suite/commit/3092ccd143afb31dc3c25c155fcfd50187a429a7))
+
+## [1.28.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.27.0...v1.28.0) (2026-12-18)
+
+### Features
+
+* **gmail:** upload local RFC 822 files for insert and import ([21db6e3](https://github.com/simiancraft/google-mcp-suite/commit/21db6e39c92db2f3fee9b2bf478c347fb0c8b368))
+
+## [1.27.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.26.0...v1.27.0) (2026-12-18)
+
+### Features
+
+* **sheets:** project drawings and embedded images in spreadsheet reads ([9eb5dc9](https://github.com/simiancraft/google-mcp-suite/commit/9eb5dc9c5c59210c26d94a094609c52fddfcd961))
+
+### Documentation
+
+* **sheets:** explain how to discover drawing and embedded image IDs ([a709e43](https://github.com/simiancraft/google-mcp-suite/commit/a709e4391681ba1be515f361cb16f50978489e1c))
+
+## [1.26.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.5...v1.26.0) (2026-12-18)
+
+### Features
+
+* **calendar:** add custom event labels ([1470bf0](https://github.com/simiancraft/google-mcp-suite/commit/1470bf011b1124cd3b6e0c5d4901e0865dc6a4d7))
+
+## [1.25.5](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.4...v1.25.5) (2026-12-18)
+
+### Documentation
+
+* correct Docs and Sheets toolset comments and restore the suite goal ([ba7058e](https://github.com/simiancraft/google-mcp-suite/commit/ba7058e20a176c3b0b35c61d8d573b9650ebb0a4))
+* record GA toolsets and explain Gmail and Calendar REST omissions ([c5917b6](https://github.com/simiancraft/google-mcp-suite/commit/c5917b6ad40a28d198f28f1effe2d94bb46c8f60))
+
+## [1.25.4](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.3...v1.25.4) (2026-12-18)
+
+### Documentation
+
+* explain the Workspace MCP requirement and REST quota limits ([2ea3d8c](https://github.com/simiancraft/google-mcp-suite/commit/2ea3d8c31d9d030b8b46fcd5a75b4279f562d3a0))
+
+## [1.25.3](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.2...v1.25.3) (2026-12-18)
+
+### Bug Fixes
+
+* **doctor:** use reported refresh lifetimes and detect rejected grants ([b73d670](https://github.com/simiancraft/google-mcp-suite/commit/b73d670a7ac84fbf9ef9707eb0e1bbd951489e55))
+
+## [1.25.2](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.1...v1.25.2) (2026-12-18)
+
+### Bug Fixes
+
+* **gmail:** preserve thread and reply headers when updating drafts ([1f0b162](https://github.com/simiancraft/google-mcp-suite/commit/1f0b162518c91f61421fd4b01d0dc3e3b78ac49c))
+
 ## [1.25.1](https://github.com/simiancraft/google-mcp-suite/compare/v1.25.0...v1.25.1) (2026-12-18)
 
 ## [1.25.0](https://github.com/simiancraft/google-mcp-suite/compare/v1.24.0...v1.25.0) (2026-12-18)

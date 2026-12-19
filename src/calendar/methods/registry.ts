@@ -11,7 +11,9 @@ import { get_calendar } from './get_calendar/index.js';
 import { get_calendar_entry } from './get_calendar_entry/index.js';
 import { get_colors } from './get_colors/index.js';
 import { get_setting } from './get_setting/index.js';
+import { import_event } from './import_event/index.js';
 import { list_acl_rules } from './list_acl_rules/index.js';
+import { list_calendar_entries } from './list_calendar_entries/index.js';
 import { list_event_instances } from './list_event_instances/index.js';
 import { list_settings } from './list_settings/index.js';
 import { move_event } from './move_event/index.js';
@@ -43,6 +45,7 @@ export const methods = {
   list_event_instances,
   move_event,
   quick_add_event,
+  import_event,
   patch_event,
   // calendars
   get_calendar,
@@ -51,6 +54,7 @@ export const methods = {
   delete_calendar,
   clear_calendar,
   // calendar list entries
+  list_calendar_entries,
   get_calendar_entry,
   add_calendar_entry,
   update_calendar_entry,

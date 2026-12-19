@@ -1,9 +1,42 @@
 import { describe, expect, it } from 'bun:test';
 import type { calendar_v3 } from '@googleapis/calendar';
+import { eventCases } from '../../lib/testing/calendar-event.js';
 import { Event } from '../entities/Event.js';
 import { projectEvent, projectReminder } from './event.js';
 
 describe('projectEvent', () => {
+  for (const { name, data, expected } of eventCases) {
+    it(`projects the ${name} event without inventing missing fields`, () => {
+      const result = projectEvent(data);
+      expect(result).toEqual(expected);
+      expect(Event.parse(result)).toEqual(expected);
+    });
+  }
+
+  it('maps home office and leaves unknown location types unset', () => {
+    const home = projectEvent({ workingLocationProperties: { type: 'homeOffice' } });
+    expect(home.workingLocationProperties).toEqual({ type: 'HOME_OFFICE' });
+    const other = projectEvent({ workingLocationProperties: { type: 'unknown' } });
+    expect(other.workingLocationProperties?.type).toBeUndefined();
+  });
+
+  it('preserves partial permissions, defaults, and custom locations', () => {
+    expect(
+      projectEvent({
+        id: 'E1',
+        guestsCanModify: false,
+        guestsCanInviteOthers: null,
+        reminders: { useDefault: true },
+        workingLocationProperties: { type: 'customLocation', customLocation: { label: 'Cafe' } },
+      }),
+    ).toEqual({
+      id: 'E1',
+      guestPermissions: { guestsCanModify: false },
+      useDefaultReminders: true,
+      workingLocationProperties: { type: 'CUSTOM_LOCATION', customLocationLabel: 'Cafe' },
+    });
+  });
+
   it('projects the full documented surface, applying the MCP renames', () => {
     const data: calendar_v3.Schema$Event = {
       id: 'E1',
@@ -45,6 +78,7 @@ describe('projectEvent', () => {
         ],
       },
       hangoutLink: 'https://meet.google.com/legacy-link',
+      eventLabelId: 'L1',
       colorId: '5',
       reminders: { useDefault: false, overrides: [{ method: 'email', minutes: 30 }] },
     };
@@ -85,6 +119,14 @@ describe('projectEvent', () => {
       ],
       eventType: 'default',
       conferenceUrl: 'https://meet.google.com/abc-defg-hij',
+      conferenceData: {
+        videoEntryPoint: { uri: 'https://meet.google.com/abc-defg-hij' },
+        phoneEntryPoints: [{ phoneNumber: '+15551234567' }],
+      },
+      label: { id: 'L1' },
+      availability: 'AVAILABILITY_BUSY',
+      useDefaultReminders: false,
+      eventLabelId: 'L1',
       colorId: '5',
       overrideReminders: [{ method: 'email', minutes: 30 }],
     });

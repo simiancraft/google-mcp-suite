@@ -37,17 +37,8 @@ function fakeGmail(captured: { bytes?: Buffer | undefined }): gmail_v1.Gmail {
             requestBody: { message: {} },
             media: { mimeType: 'message/rfc822', body: params.media?.body },
           });
-          return { data: { id: 'D1' } };
+          return { data: { id: 'D1', message: { id: 'M1', threadId: 'T1', snippet: 'Hi there' } } };
         },
-        get: async () => ({
-          data: {
-            id: 'D1',
-            message: {
-              threadId: 'T1',
-              payload: { headers: [{ name: 'Subject', value: 'Hello' }] },
-            },
-          },
-        }),
       },
     },
   } as unknown as gmail_v1.Gmail;
@@ -67,7 +58,11 @@ describe('create_draft', () => {
     expect(decoded).toContain('x@example.com');
     expect(decoded).toContain('Hi there');
 
-    expect(result).toMatchObject({ id: 'D1', threadId: 'T1', subject: 'Hello' });
+    expect(result).toStrictEqual({
+      id: 'D1',
+      threadId: 'T1',
+      viewUrl: 'https://mail.google.com/mail/#drafts/T1',
+    });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 
@@ -122,12 +117,16 @@ describe('create_draft', () => {
             captured.threadId = params.requestBody?.message?.threadId ?? undefined;
             return { data: { id: 'D2' } };
           },
-          get: async () => ({ data: { id: 'D2', message: { threadId: 'T9' } } }),
+          get: async (params: unknown) => {
+            expect(params).toEqual({ userId: 'me', id: 'D2', format: 'metadata' });
+            return { data: { id: 'D2', message: { threadId: 'T9' } } };
+          },
         },
       },
     } as unknown as gmail_v1.Gmail;
 
-    await handler(gmail, { to: ['x@example.com'], replyToMessageId: 'M1' });
+    const result = await handler(gmail, { to: ['x@example.com'], replyToMessageId: 'M1' });
+    expect(result.viewUrl).toBe('https://mail.google.com/mail/#drafts/T9');
     expect(captured.threadId).toBe('T9');
     expect(captured.bytes?.toString('utf8')).toContain('In-Reply-To: <orig@x>');
   });

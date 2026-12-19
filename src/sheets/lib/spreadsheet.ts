@@ -3,8 +3,9 @@ import { narrow } from '../../lib/utils/narrow.js';
 import type { ConditionalFormatRuleReadout } from '../entities/ConditionalFormatRuleReadout.js';
 import type { NamedRange } from '../entities/NamedRange.js';
 import { SheetProperties } from '../entities/SheetProperties.js';
-import type { Spreadsheet } from '../entities/Spreadsheet.js';
+import type { SpreadsheetReadout } from '../entities/Spreadsheet.js';
 import { SpreadsheetProperties } from '../entities/SpreadsheetProperties.js';
+import { projectEmbeddedObjectPosition } from './charts.js';
 import { projectBasicFilter, projectFilterView } from './filtering.js';
 import { projectColorStyle } from './formats.js';
 import { projectBandedRange, projectDimensionGroup } from './layout.js';
@@ -146,15 +147,44 @@ export function projectConditionalFormatRule(
   };
 }
 
+function projectPost(post: sheets_v4.Schema$Post) {
+  return {
+    postId: post.postId ?? undefined,
+    content: post.content ?? undefined,
+    deleted: post.deleted ?? undefined,
+    author: post.author
+      ? {
+          user: post.author.user ?? undefined,
+          displayName: post.author.displayName ?? undefined,
+          anonymous: post.author.anonymous ?? undefined,
+          me: post.author.me ?? undefined,
+        }
+      : undefined,
+  };
+}
+
 /**
  * Project a REST spreadsheet onto the Spreadsheet shape: each `Sheet`
  * flattens to its properties plus its sheet-level collections (filters,
  * protected ranges, conditional format rules, banded ranges, ordered dimension
- * groups, slicers, merged ranges), grid data is never carried, and nulls clean
+ * groups, slicers, drawings, embedded images, and merged ranges).
+ * Grid data is never carried, and nulls clean
  * to undefined.
  */
-export function projectSpreadsheet(data: sheets_v4.Schema$Spreadsheet): Spreadsheet {
+export function projectSpreadsheet(
+  data: sheets_v4.Schema$Spreadsheet,
+  includeComments = false,
+): SpreadsheetReadout {
   return {
+    ...(includeComments && {
+      comments: (data.comments ?? []).map((thread) => ({
+        commentId: thread.commentId ?? undefined,
+        anchorId: thread.anchorId ?? undefined,
+        status: thread.status ?? undefined,
+        headPost: thread.headPost ? projectPost(thread.headPost) : undefined,
+        replies: thread.replies?.map(projectPost),
+      })),
+    }),
     spreadsheetId: data.spreadsheetId ?? '',
     spreadsheetUrl: data.spreadsheetUrl ?? undefined,
     properties: data.properties
@@ -174,6 +204,12 @@ export function projectSpreadsheet(data: sheets_v4.Schema$Spreadsheet): Spreadsh
             ? [
                 {
                   ...projectSheetProperties(sheet.properties),
+                  ...(includeComments && {
+                    commentAnchors: (sheet.commentAnchors ?? []).map((anchor) => ({
+                      anchorId: anchor.anchorId ?? undefined,
+                      range: anchor.range ? projectGridRange(anchor.range) : undefined,
+                    })),
+                  }),
                   basicFilter: sheet.basicFilter
                     ? projectBasicFilter(sheet.basicFilter)
                     : undefined,
@@ -196,6 +232,18 @@ export function projectSpreadsheet(data: sheets_v4.Schema$Spreadsheet): Spreadsh
                     ? sheet.columnGroups.map(projectDimensionGroup)
                     : undefined,
                   slicers: sheet.slicers ? sheet.slicers.map(projectSlicer) : undefined,
+                  drawings: sheet.drawings?.map((item) => ({
+                    drawingId: item.drawingId ?? 0,
+                    position: item.position
+                      ? projectEmbeddedObjectPosition(item.position)
+                      : undefined,
+                  })),
+                  embeddedImages: sheet.embeddedImages?.map((item) => ({
+                    embeddedImageId: item.embeddedImageId ?? 0,
+                    position: item.position
+                      ? projectEmbeddedObjectPosition(item.position)
+                      : undefined,
+                  })),
                   merges: sheet.merges ? sheet.merges.map(projectGridRange) : undefined,
                 },
               ]

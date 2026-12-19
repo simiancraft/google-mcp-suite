@@ -2,13 +2,8 @@ import { gmailOperation } from '../../operation.js';
 import { handler } from './handler.js';
 import { schema } from './schema.js';
 
-/**
- * Removes labels via `users.messages.modify` (removeLabelIds); confirms the
- * removed labels. (Matches `unlabel_thread`, whose thread response carries no
- * single label set, so both tools report the labels acted on.)
- */
 export const unlabel_message = gmailOperation({
-  description: 'Remove labels from a message.',
+  description: 'Remove labels from a message. Returns an empty object on success.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,
