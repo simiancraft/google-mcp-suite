@@ -133,6 +133,26 @@ describe('create_draft', () => {
     }
   });
 
+  it('keeps inline images and both bodies when Gmail has no signature', async () => {
+    const captured: { bytes?: Buffer } = {};
+    const gmail = fakeGmail(captured);
+    Object.assign(gmail.users, {
+      settings: { sendAs: { get: async () => ({ data: {} }) } },
+    });
+    const args = schema.input.parse({
+      to: ['x@example.com'],
+      body: 'Plain',
+      htmlBody: '<p>Custom</p><img src="cid:att0">',
+      includeSignature: true,
+      attachments: [{ mimeType: 'image/png', content: 'YQ==', inline: true }],
+    });
+    schema.output.parse(await handler(gmail, args));
+    const mime = captured.bytes?.toString();
+    expect(mime).toContain('Plain');
+    expect(mime).toContain('<p>Custom</p><img src=3D"cid:att0">\r\n');
+    expect(mime).toContain('Content-ID: <att0>');
+  });
+
   it('rejects malformed, ambiguous, and header-unsafe attachments', () => {
     for (const entry of [
       { content: 'bad!' },
