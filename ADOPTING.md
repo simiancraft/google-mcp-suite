@@ -45,8 +45,8 @@ the differences are concrete:
   transcribed from Google's MCP toolset, and methods transcribed from the REST
   reference. How many of each a service ships is
   [counted in the README](./README.md#what-it-does).
-  The suite exposes [308<!-- count:suite.operations --> operations](./README.md#services)
-  across Gmail (76<!-- count:gmail.operations -->), Calendar (39<!-- count:calendar.operations -->), Drive (53<!-- count:drive.operations -->), Sheets (82<!-- count:sheets.operations -->), and Docs (58<!-- count:docs.operations -->). Each
+  The suite exposes [311<!-- count:suite.operations --> operations](./README.md#services)
+  across Gmail (76<!-- count:gmail.operations -->), Calendar (39<!-- count:calendar.operations -->), Drive (56<!-- count:drive.operations -->), Sheets (82<!-- count:sheets.operations -->), and Docs (58<!-- count:docs.operations -->). Each
   service's `CAPABILITIES.md` enumerates its operations with provenance.
   Built-in connectors document a narrower surface; as of this writing,
   Anthropic documents its claude.ai Gmail connector as searching, reading,
