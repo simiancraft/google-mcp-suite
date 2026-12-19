@@ -8,7 +8,7 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-38 operations across events, calendars, the user's calendar list, sharing,
+39 operations across events, calendars, the user's calendar list, sharing,
 availability, settings, and notification channels: read (`list_events`, `get_event`,
 `list_event_changes`, `list_event_instances`), write (`create_event`,
 `update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,
@@ -18,7 +18,7 @@ calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), account lookups (`get_colors`, `list_settings`,
 `get_setting`), and change notifications (`watch_events`, `watch_calendar_entries`,
-`watch_settings`, `stop_channel`).
+`watch_acl_rules`, `watch_settings`, `stop_channel`).
 
 Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
 `pageToken`, keeping the other parameters unchanged. Save the final page's
@@ -31,6 +31,10 @@ the entries changed since the checkpoint, always including hidden and removed
 ones (`deleted: true`). Omit `minAccessRole` and `showOwnOrganizationOnly`,
 and leave `showDeleted` and `showHidden` unset or true.
 
+`list_acl_rules` resumes the same way: save the final page's `nextSyncToken`
+and pass it as `syncToken` to read only the sharing rules changed since. A
+revoked rule arrives with the role `none`; leave `showDeleted` unset or true.
+
 `watch_events` asks Google to POST to a public HTTPS `address` whenever events
 on a calendar change. You operate that receiver; this server opens and stops
 channels and never receives or relays a notification. Choose a new `channelId`
@@ -42,6 +46,11 @@ token as your own checkpoint. Channels are not renewed automatically; before
 the returned `expiration`, open a replacement with a new `channelId`. Keep the
 returned `id` and `resourceId`, and pass them to `stop_channel` as `channelId`
 and `resourceId` to end delivery.
+
+`watch_acl_rules` opens the same kind of channel on a calendar's sharing: its
+access control rules. It takes the calendar and the same channel fields, and
+the same receiver, renewal, and `stop_channel` rules apply. After a
+notification, read the rules again with `list_acl_rules`.
 
 `watch_calendar_entries` and `watch_settings` open the same kind of channel on
 the user's calendar list and Calendar settings. Both belong to the account, so
@@ -96,11 +105,11 @@ Every operation carries the four MCP annotation hints. Marked destructive
 `clear_calendar`, `remove_calendar_entry`, `delete_acl_rule`, `stop_channel`),
 the three remaining sharing writes (`add_acl_rule`, `update_acl_rule`,
 `patch_acl_rule`), which are not removals but standing grants of access, and
-the three watches (`watch_events`, `watch_calendar_entries`, and
-`watch_settings`), whose channels keep notifying their address until they
+the four watches (`watch_events`, `watch_calendar_entries`, `watch_acl_rules`,
+and `watch_settings`), whose channels keep notifying their address until they
 expire or are stopped.
 
-Those same three sharing writes and the three watches are the surface's only
+Those same three sharing writes and the four watches are the surface's only
 open-world operations (`openWorldHint`), and are also non-idempotent, alongside
 the creates (`create_event`, `create_calendar`, `quick_add_event`,
 `import_event`). For the sharing writes the reason is `sendNotifications`:

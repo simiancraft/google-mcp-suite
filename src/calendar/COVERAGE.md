@@ -153,7 +153,7 @@ hints match GA. The local computation has these constraints.
   keep one representation of each bound instead of duplicating it in GA's
   nested `start` and `end` objects.
 
-## Methods: REST reference (`methods/`, 30)
+## Methods: REST reference (`methods/`, 31)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
@@ -162,7 +162,7 @@ Operations beyond the MCP toolset, sourced from the REST reference.
 | events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event`, `watch_events` ⚠️🌐 |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries` (including incremental sync), `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️, `watch_calendar_entries` ⚠️🌐 |
-| acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
+| acl | `list_acl_rules` (including incremental sync), `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️, `watch_acl_rules` ⚠️🌐 |
 | freebusy | `query_free_busy` |
 | colors | `get_colors` |
 | settings | `list_settings` (including incremental sync), `get_setting`, `watch_settings` ⚠️🌐 |
@@ -177,17 +177,18 @@ same ground: it ends a channel's delivery. The three ACL writes that are not
 removals are destructive as standing side effects instead, the `create_filter`
 and `sheets/add_protected_range` cluster: a grant keeps conferring access until
 something revokes it, and `owner` additionally confers control over the
-calendar's own sharing. The three watches (`watch_events` ⚠️,
-`watch_calendar_entries` ⚠️, and `watch_settings` ⚠️) join that cluster: they
-remove nothing, but a channel keeps reporting the watched resource's activity
-to an address until the channel expires or is stopped.
+calendar's own sharing. The four watches (`watch_events` ⚠️,
+`watch_calendar_entries` ⚠️, `watch_acl_rules` ⚠️, and `watch_settings` ⚠️)
+join that cluster: they remove nothing, but a channel keeps reporting the
+watched resource's activity to an address until the channel expires or is
+stopped.
 
 🌐 = open-world (`openWorldHint`), and, on this surface, non-idempotent too.
 The three ACL writes take `sendNotifications`, which Google defaults to
 true, so these writes can send sharing notifications, potentially outside the
 organization, and a replay can send another round. That puts them in the sends cluster rather
 than its updates cluster. `delete_acl_rule` takes no such parameter, because
-Google never notifies on access removal. The three watches are open-world
+Google never notifies on access removal. The four watches are open-world
 because Google delivers their notifications to an external HTTPS address the
 caller names, and non-idempotent on the creates precedent: each call opens a
 channel.
@@ -228,7 +229,8 @@ to page through events and resume with the final page's `nextSyncToken`.
 A request with `syncToken` includes cancellations and rejects `updatedMin`
 and `showDeleted: false`.
 
-**Event watch channels.** `watch_events` uses [`events.watch`](https://developers.google.com/workspace/calendar/api/v3/reference/events/watch)
+**Watch channels.** `watch_events` uses [`events.watch`](https://developers.google.com/workspace/calendar/api/v3/reference/events/watch),
+`watch_acl_rules` uses [`acl.watch`](https://developers.google.com/workspace/calendar/api/v3/reference/acl/watch),
 and `stop_channel` uses [`channels.stop`](https://developers.google.com/workspace/calendar/api/v3/reference/channels/stop);
 the contract is under [Watch channels](#watch-channels) below.
 
@@ -305,11 +307,14 @@ include `eventLabelId` when assigned.
 
 ## ACL sharing
 
-Every `acl` method is implemented except `acl.watch`, which belongs to the
-watch-channels issue below: `list_acl_rules`, `get_acl_rule`, `add_acl_rule`,
-`update_acl_rule`, `patch_acl_rule`, and `delete_acl_rule`. The `syncToken` and
-`nextSyncToken` fields on `acl.list` are deferred to issue #21. Each sharing
-rule pairs an `AclRole` with an `AclScope`.
+Every `acl` method is implemented: `list_acl_rules`, `get_acl_rule`,
+`add_acl_rule`, `update_acl_rule`, `patch_acl_rule`, `delete_acl_rule`, and
+`watch_acl_rules` (its contract is under [Watch channels](#watch-channels)
+below). Each sharing rule pairs an `AclRole` with an `AclScope`.
+
+`list_acl_rules` resumes with the final page's `nextSyncToken`, passed back as
+`syncToken`. A request with `syncToken` returns only the rules changed since,
+includes revoked rules with the role `none`, and rejects `showDeleted: false`.
 
 Four details are worth knowing before calling them, each checked against the
 live API rather than inferred from the reference:
@@ -351,6 +356,13 @@ as the request body apart from `calendarId` and the filter; the result is the
 shared `Channel` entity. `stop_channel` ends any channel, whichever resource it
 watches.
 
+`watch_acl_rules` opens a channel on one calendar's access control rules, with
+the same `ChannelInput` body and `Channel` result. `calendarId` is its only
+other parameter, as on the `acl.watch` reference page; the discovery document
+also lists the `acl.list` paging and sync parameters on this method, and they
+are not exposed. After a notification, read the rules with `list_acl_rules`,
+passing the saved `syncToken` to read only the rules changed since.
+
 `watch_calendar_entries` opens a channel on the user's calendar list, and
 `watch_settings` on the user's Calendar settings. Neither takes a
 `calendarId`. Their reference pages list no parameters; the discovery
@@ -377,7 +389,7 @@ What the caller does around those operations:
   changed. The first one (`X-Goog-Resource-State: sync`) only announces the
   channel; later ones (`exists`) mean something changed. Read the change with
   the watched resource's resumable read: `list_event_changes`,
-  `list_calendar_entries`, or `list_settings`.
+  `list_calendar_entries`, `list_acl_rules`, or `list_settings`.
 - **Keep your own checkpoints.** The `nextSyncToken` from that read
   is the caller's to store between notifications; the suite stores nothing.
   Notifications can be dropped, so a periodic read from the saved token
@@ -400,11 +412,3 @@ optional absolute `expiration` (documented in the guide, not on the
 page's field for the same purpose; and no watch takes `maxResults`,
 `pageToken`, or `syncToken`, which the discovery document accepts on every
 watch but which shape a list response a watch never returns.
-
-## Deferred
-
-Tracked as issues, not missing by accident:
-
-- **Remaining watch channel** (acl.watch): issue #20. `watch_events`,
-  `watch_calendar_entries`, `watch_settings`, and `stop_channel` ship.
-- **ACL sync** (`acl.list`), issue #21.
