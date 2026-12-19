@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "rendering"],
+  "covered_paths": ["src/gmail/README.md", "src/calendar/README.md", "src/drive/README.md", "src/docs/README.md", "src/sheets/README.md", "src/lib/capabilities.ts"],
+  "capture_commit": "69e19b92b36bf351b68ebe53507bfa9d0e6f2889",
+  "capture_method": "gh api repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha> -H 'Accept: application/vnd.github.html', head against base d99d7d462a074b9d78fb6e58dc4fde38d4eea928, for the 12 marked documents; diff after normalizing the SHA in links",
+  "content_hash": "sha256:cc9e9d6ed4a399132a1093a781f5d91be6e6e6080b446e6b404acef121a470eb"
+}

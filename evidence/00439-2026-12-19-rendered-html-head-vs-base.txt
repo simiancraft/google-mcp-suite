@@ -1,0 +1,64 @@
+# GitHub's own renderer, head against base, for the 12 documents that carry count markers.
+# GET /repos/simiancraft/google-mcp-suite/contents/<doc>?ref=<sha>  with  Accept: application/vnd.github.html
+# head=69e19b92b36bf351b68ebe53507bfa9d0e6f2889
+# base=d99d7d462a074b9d78fb6e58dc4fde38d4eea928
+# captured 2026-12-19T15:46:02Z; the commit SHA inside rendered links is normalized to <ref> before comparing
+
+IDENTICAL  README.md  head=dc5460308155c4fa base=dc5460308155c4fa
+IDENTICAL  ADOPTING.md  head=927102d121cc61b0 base=927102d121cc61b0
+DIFFERENT  src/gmail/README.md  head=162476c5d9148930 base=f7e45c1f57d8699c
+IDENTICAL  src/gmail/COVERAGE.md  head=2fce9f9d19f2b4c2 base=2fce9f9d19f2b4c2
+DIFFERENT  src/calendar/README.md  head=f0e2b1ce37a01a9b base=6ff494cf6c793ebb
+IDENTICAL  src/calendar/COVERAGE.md  head=1184b71d3b3a6bf1 base=1184b71d3b3a6bf1
+DIFFERENT  src/drive/README.md  head=52dc2f8c3844802a base=5b6c8b7ce6c7bdcb
+IDENTICAL  src/drive/COVERAGE.md  head=ea81307acb1163b2 base=ea81307acb1163b2
+DIFFERENT  src/docs/README.md  head=5d1b4dffad0d051b base=e945895f4b980784
+IDENTICAL  src/docs/COVERAGE.md  head=87336bc939a28fd0 base=87336bc939a28fd0
+DIFFERENT  src/sheets/README.md  head=dc0b116f452dfd36 base=828f43ff7f982998
+IDENTICAL  src/sheets/COVERAGE.md  head=9c796106a0279667 base=9c796106a0279667
+
+# The five that differ. '<' is the head, '>' is the base. In each, the source line that opens with
+# '<!-- count:<service>.operations -->' is emitted outside the paragraph, as a raw HTML block:
+# the paragraph starts one line late, and inline Markdown on that line is not rendered.
+
+## src/gmail/README.md   source line: 10
+7,8c7,8
+< 76 operations across threads, messages, drafts, labels, filters, and account
+< <p dir="auto">settings: search and read (<code>search_threads</code>, <code>get_thread</code>, <code>get_message</code>, <code>list_messages</code>), compose
+---
+> <p dir="auto">76 operations across threads, messages, drafts, labels, filters, and account
+> settings: search and read (<code>search_threads</code>, <code>get_thread</code>, <code>get_message</code>, <code>list_messages</code>), compose
+
+## src/calendar/README.md   source line: 11
+8,9c8,9
+< 36 operations across events, calendars, the user's calendar list, sharing,
+< <p dir="auto">availability, settings, and notification channels: read (<code>list_events</code>, <code>get_event</code>,
+---
+> <p dir="auto">36 operations across events, calendars, the user's calendar list, sharing,
+> availability, settings, and notification channels: read (<code>list_events</code>, <code>get_event</code>,
+
+## src/drive/README.md   source line: 12
+9,10c9,10
+< 53 operations in total. The 13 MCP tools cover search and listing
+< <p dir="auto">(<code>search_files</code>, <code>list_recent_files</code>), metadata and permissions
+---
+> <p dir="auto">53 operations in total. The 13 MCP tools cover search and listing
+> (<code>search_files</code>, <code>list_recent_files</code>), metadata and permissions
+
+## src/docs/README.md   source line: 12
+9,10c9,10
+< 58 operations cover document reads and creation (`read_doc`, `get_document`, `get_document_comments`, `get_document_suggestions`, and
+< <p dir="auto"><code>create_document</code>) and edits through <code>documents.batchUpdate</code>. You can edit
+---
+> <p dir="auto">58 operations cover document reads and creation (<code>read_doc</code>, <code>get_document</code>, <code>get_document_comments</code>, <code>get_document_suggestions</code>, and
+> <code>create_document</code>) and edits through <code>documents.batchUpdate</code>. You can edit
+
+## src/sheets/README.md   source line: 13
+10,11c10,11
+< 81 operations across spreadsheets, values, developer metadata, sheets, and
+< <p dir="auto">the batchUpdate surface: spreadsheet metadata and properties, single-range
+---
+> <p dir="auto">81 operations across spreadsheets, values, developer metadata, sheets, and
+> the batchUpdate surface: spreadsheet metadata and properties, single-range
+
+# Re-check one: gh api 'repos/simiancraft/google-mcp-suite/contents/src/docs/README.md?ref=69e19b92b36bf351b68ebe53507bfa9d0e6f2889' -H 'Accept: application/vnd.github.html' | grep -n '^58 operations'

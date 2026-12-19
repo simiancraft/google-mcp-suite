@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["docs", "rendering"],
+  "covered_paths": ["src/gmail/README.md", "src/calendar/README.md", "src/drive/README.md", "src/docs/README.md", "src/sheets/README.md", "src/lib/capabilities.ts"],
+  "capture_commit": "d99d7d462a074b9d78fb6e58dc4fde38d4eea928",
+  "capture_method": "playwright chromium 1100px viewport: github.com/simiancraft/google-mcp-suite/blob/d99d7d462a074b9d78fb6e58dc4fde38d4eea928/src/docs/README.md, clipped at the Capabilities heading",
+  "content_hash": "sha256:a54c638722a96d23f1b1bcdf21afad4ee8183e5e935fb9556911362b5dcea56a"
+}
