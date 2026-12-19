@@ -7,7 +7,7 @@ import path from 'node:path';
 // network call. The response holders are read at call time, so each test can
 // vary the response. Note: mock.module patches the module registry
 // process-wide for the test run, so a future test file that value-imports
-// @googleapis/{gmail,calendar,sheets,docs,drive} may receive these mocks depending on
+// @googleapis/{gmail,calendar,sheets,docs,drive,slides} may receive these mocks depending on
 // file order; keep value-level imports of those modules out of other tests.
 let profile: { emailAddress?: string } = {};
 mock.module('@googleapis/gmail', () => ({
@@ -44,6 +44,21 @@ mock.module('@googleapis/sheets', () => ({
       get: async (params: { spreadsheetId: string }) => {
         spreadsheetIdAsked = params.spreadsheetId;
         return { data: sampleSpreadsheet };
+      },
+    },
+  }),
+}));
+
+let slidesProbeResult: { data?: { title?: string }; error?: unknown } = {};
+let presentationAsked: { presentationId: string; fields?: string } | undefined;
+mock.module('@googleapis/slides', () => ({
+  slides: () => ({
+    presentations: {
+      pages: {},
+      get: async (params: { presentationId: string; fields?: string }) => {
+        presentationAsked = params;
+        if (slidesProbeResult.error) throw slidesProbeResult.error;
+        return { data: slidesProbeResult.data ?? {} };
       },
     },
   }),
@@ -144,6 +159,36 @@ describe('docs probe', () => {
     await expect(runProbe('docs', 'acct')).rejects.toMatchObject({ status: 403 });
     docsProbeResult = { error: 'string error' };
     await expect(runProbe('docs', 'acct')).rejects.toBe('string error');
+  });
+});
+
+describe('slides probe', () => {
+  it('returns the public sample presentation title, asking for the title alone', async () => {
+    slidesProbeResult = { data: { title: 'Baby album' } };
+    expect(await runProbe('slides', 'acct')).toBe('Baby album');
+    expect(presentationAsked).toEqual({
+      presentationId: '1EAYk18WDjIG-zp_0vLm3CsfQh_i8eXc67Jo2O9C6Vuc',
+      fields: 'title',
+    });
+  });
+
+  it('falls back to a reachable marker when the title is absent', async () => {
+    slidesProbeResult = {};
+    expect(await runProbe('slides', 'acct')).toBe('(reachable)');
+  });
+
+  it('rethrows a rejected token (401) and a disabled API or missing scope (403)', async () => {
+    slidesProbeResult = { error: { status: 401, message: 'Invalid Credentials' } };
+    await expect(runProbe('slides', 'acct')).rejects.toMatchObject({ status: 401 });
+    slidesProbeResult = { error: { status: 403, message: 'disabled' } };
+    await expect(runProbe('slides', 'acct')).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('rethrows a 404: an unpublished sample is a failure, not proof of reach', async () => {
+    slidesProbeResult = { error: { status: 404, message: 'Requested entity was not found.' } };
+    await expect(runProbe('slides', 'acct')).rejects.toMatchObject({ status: 404 });
+    slidesProbeResult = { error: { response: { status: 404 } } };
+    await expect(runProbe('slides', 'acct')).rejects.toMatchObject({ response: { status: 404 } });
   });
 });
 

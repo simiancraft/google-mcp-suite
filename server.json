@@ -23,7 +23,7 @@
           "valueHint": "service",
           "description": "The Google service this instance serves. Each instance serves exactly one; add one entry per service.",
           "isRequired": true,
-          "choices": ["gmail", "calendar", "drive", "docs", "sheets"]
+          "choices": ["gmail", "calendar", "drive", "docs", "sheets", "slides"]
         }
       ],
       "environmentVariables": [
