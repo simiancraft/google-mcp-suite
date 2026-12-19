@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "test",
+    "ci"
+  ],
+  "covered_paths": [
+    "src/slides/"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "script written for this proof; python3 -I lcov-summary.py coverage/lcov.info src/slides/",
+  "content_hash": "sha256:c5f88b659bb40d7c8f3c23ea97515e6f2a204cee708e338828e21788b8d3363d"
+}

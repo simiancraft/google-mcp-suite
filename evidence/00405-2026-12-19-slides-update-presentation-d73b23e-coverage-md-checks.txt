@@ -1,0 +1,68 @@
+# head: d73b23ec36bc7f7c4420e0817962e92f917db305
+
+== relative links in src/slides/COVERAGE.md resolve
+ok       ../../EXTENDING.md
+ok       ../lib/server.ts
+ok       operations.test.ts
+ok       service.ts
+ok       ../sheets/COVERAGE.md
+ok       tools/update_presentation/handler.ts
+ok       tools/update_presentation/schema.ts
+
+== external links answer
+200  https://developers.google.com/workspace/slides/api/reference/mcp
+200  https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/update_presentation
+200  https://developers.google.com/workspace/slides/api/reference/rest
+200  https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/batchUpdate
+200  https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request
+200  https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/response
+200  https://slides.googleapis.com/$discovery/rest?version=v1
+
+== the Slides toolset's tools (update_presentation is the only write)
+tools_list/read_presentation
+tools_list/read_slide_page
+tools_list/read_slide_page_thumbnail
+tools_list/update_presentation
+
+== Google's Sheets update_spreadsheet page: published hints
+Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅
+
+== src/sheets/COVERAGE.md row for update_spreadsheet
+346:| [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `insert_dimension` and `delete_dimension` | F F F F and F T F F |
+
+== EXTENDING.md rubric rows
+183:- reads → `{ readOnlyHint: true, destructiveHint: false, idempotentHint: true }`
+184:- creates → all false (additive, and repeating duplicates)
+185:- updates and additive modifications (label, subscribe, untrash, patch) →
+186-  destructive **false**, idempotent true (Google's `update_event` precedent:
+--
+189:- removals (delete, clear, trash, unlabel, unsubscribe) → destructive
+190-  **true**, idempotent true (Google's `unlabel_message` precedent; reversible
+
+== Docs insert_inline_image hints (the open-world precedent)
+16:    readOnlyHint: false,
+17:    destructiveHint: false,
+18:    idempotentHint: false,
+19:    openWorldHint: true,
+
+== server replay policy after a stale-credential reload
+211:      if (hints?.readOnlyHint !== true && hints?.idempotentHint !== true) {
+
+== duplicate wire names throw, and the Slides surface is built with mergeOperations
+119:        throw new Error(`Duplicate operation name: ${name}`);
+3:import { mergeOperations } from '../lib/operation.js';
+14:  operations: mergeOperations(tools, methods),
+
+== no raw batchUpdate method or second update_presentation ships
+registry.ts
+src/slides/tools/update_presentation/handler.test.ts:2
+src/slides/tools/update_presentation/handler.ts:1
+src/slides/tools/update_presentation/index.ts:1
+src/slides/tools/update_presentation/schema.ts:2
+
+== purpose-named precedents exist
+src/docs/methods/insert_text
+src/sheets/methods/add_sheet
+
+== em or en dashes in the changed files (count)
+0

@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/schema.ts",
+    "src/slides/tools/update_presentation/index.ts",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/COVERAGE.md"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "curl the update_presentation tool page and the Slides v1 discovery document on 2026-12-19, then python3 -I reference-compare.py page.html discovery.json (script stored as 00405-2026-12-19-slides-update-presentation-a0b4f41-reference-compare.py, unchanged)",
+  "content_hash": "sha256:e7434e2644839f5be87d92ffe9c973fdf842ac2d50d469e226f482729eff8335"
+}

@@ -1,0 +1,108 @@
+# Google's update_presentation tool page and the Slides v1 discovery document, fetched 2026-12-19.
+# Produced by reference-compare.py (see its docstring for the two curl commands).
+
+page sha256: 07edaacfe3920ef7907f311f0f20913d7ec981372a5a183b695168ab540ed0c5
+
+===== tool page: opening lines =====
+#### Tool: update_presentation
+ Updates a presentation with set of batchUpdate requests.
+Corresponds to presentations.batchUpdate in the REST API.
+
+===== tool page: Input Schema =====
+#### Input Schema
+ Request to update a presentation.
+#### UpdatePresentationRequest
+ |
+ | JSON representation
+ |
+{
+ "presentationId": string,
+ "requests": [
+ {
+ object
+ }
+ ],
+ "writeControl": {
+ object (WriteControl)
+ }
+}
+ |
+ | Fields
+ | presentationId
+ |
+ string
+ Required. The ID of the presentation to update.
+ | requests[]
+ |
+ object (Struct format)
+ Required. A list of batchUpdate requests, using the schema and semantics documented at https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request
+ | writeControl
+ |
+ object (WriteControl)
+ Optional. Provides control over how write requests are executed.
+
+===== tool page: WriteControl =====
+#### WriteControl
+ |
+ | JSON representation
+ |
+{
+ "requiredRevisionId": string
+}
+ |
+ | Fields
+ | requiredRevisionId
+ |
+ string
+ The revision ID of the presentation required for the write request. If specified and the required revision ID doesn't match the presentation's current revision ID, the request is not processed and returns a 400 bad request error.
+
+===== tool page: Output Schema =====
+#### Output Schema
+ UpdatePresentation responses.
+#### UpdatePresentationResponse
+ |
+ | JSON representation
+ |
+{
+ "replies": [
+ {
+ object
+ }
+ ]
+}
+ |
+ | Fields
+ | replies[]
+ |
+ object (Struct format)
+ A set of batchUpdate responses, using the schema and semantics documented at https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/response
+
+===== tool page: Tool Annotations and Authorization Scopes =====
+#### Tool Annotations
+ Tool annotations are sent to MCP clients to describe the basic risk of a given tool. Most clients treat these hints as untrusted, but they can be used to decide when a confirmation prompt might be sent to a user.
+ Along with the title string, the following boolean hints are defined as follows:
+ readOnlyHint: If true, the tool doesn't modify its environment. Default: false.
+ destructiveHint: If true, then the tool can perform destructive actions. If false, then the tool can only perform additive actions. Default: true.
+ idempotentHint: If true, then calling the tool repeatedly with the same arguments will have no additional effect on its environment. Default: false.
+ openWorldHint: If true, then the tool can interact with an 'open world' of external entities. If false, then the tool can only interact with internal entities. For example, a web search tool would be open world, while a memory tool would not be open world.
+ Destructive Hint: ✅ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅
+#### Authorization Scopes
+Requires one of the following OAuth scopes:
+https://www.googleapis.com/auth/drive
+https://www.googleapis.com/auth/drive.file
+https://www.googleapis.com/auth/presentations
+
+===== request kinds: tool page versus REST discovery =====
+discovery revision: 20261217
+tool page request kinds: 50 (distinct: 50)
+discovery Request kinds: 49
+in common: 47
+tool page only: ['createAudio', 'importSlides', 'updateAudioProperties']
+discovery only: ['deleteComment', 'deleteCommentReply']
+
+===== discovery: presentations.batchUpdate =====
+POST v1/presentations/{presentationId}:batchUpdate
+description: Applies one or more updates to the presentation. Each request is validated before being applied. If any request is not valid, then the entire request will fail and nothing will be applied. Some requests have replies to give you some information about how they are applied. Other requests do not need to return information; these each return an empty reply. The order of replies matches that of the requests. For example, suppose you call batchUpdate with four updates, and only the third one returns information. The response would have two empty replies: the reply to the third request, and another empty reply, in that order. Because other users may be editing the presentation, the presentation might not exactly reflect your changes: your changes may be altered with respect to collaborator changes. If there are no collaborators, the presentation should reflect your changes. In any case, the updates in your request are guaranteed to be applied together atomically.
+request fields: ['requests', 'writeControl']
+response fields: ['commentUpdateState', 'presentationId', 'replies', 'writeControl']
+WriteControl fields: ['requiredRevisionId']

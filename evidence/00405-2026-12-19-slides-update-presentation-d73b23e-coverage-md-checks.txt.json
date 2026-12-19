@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/slides/COVERAGE.md",
+    "src/sheets/COVERAGE.md",
+    "EXTENDING.md",
+    "src/lib/server.ts",
+    "src/lib/operation.ts",
+    "src/slides/service.ts",
+    "src/docs/methods/insert_inline_image/index.ts"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "bash coverage-md-checks.sh at the capture commit on 2026-12-19",
+  "content_hash": "sha256:cb8f01fb2e123fb5849d6d51689222d9436dc17f3e60ddc7211ed4f0095989e3"
+}

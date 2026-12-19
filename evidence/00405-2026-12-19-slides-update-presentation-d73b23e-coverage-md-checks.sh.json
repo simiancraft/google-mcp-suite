@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/slides/COVERAGE.md"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "script written for this proof; bash coverage-md-checks.sh from the repository root",
+  "content_hash": "sha256:821ac2ac9b8a3501f074f764d3b95227a807e0ab8a32f34ee4186e8923814ab2"
+}

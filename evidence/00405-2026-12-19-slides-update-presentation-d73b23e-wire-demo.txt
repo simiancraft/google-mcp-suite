@@ -1,0 +1,136 @@
+loopback stub for slides.googleapis.com on 127.0.0.1:44162
+
+== 1. tools/list entry, as an MCP client receives it ==
+{
+  "name": "update_presentation",
+  "description": "Update a Google Slides presentation with an ordered list of batchUpdate requests. The requests are applied together atomically, and replies come back in request order. A batch can delete content, and repeating it can apply its changes again; after a timeout or server error, read the presentation before resending.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "presentationId": {
+        "type": "string",
+        "description": "The ID of the presentation to update."
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "description": "A list of batchUpdate requests, using the schema and semantics documented at https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request"
+      },
+      "writeControl": {
+        "description": "Provides control over how write requests are executed.",
+        "type": "object",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the presentation required for the write request. If specified and the required revision ID doesn't match the presentation's current revision ID, the request is not processed and returns a 400 bad request error.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "presentationId",
+      "requests"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "replies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "description": "A set of batchUpdate responses, using the schema and semantics documented at https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/response"
+      }
+    },
+    "required": [
+      "replies"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/slides/api/reference/mcp/tools_list/update_presentation"
+  }
+}
+  [ok] input: presentationId and requests required, writeControl optional
+  [ok] input: unknown top-level keys rejected
+  [ok] output: replies only
+  [ok] annotations: readOnly false, destructive true, idempotent false, openWorld true
+  [ok] source: the cited tool page
+
+== 2. mixed batch (create, insert, delete) without writeControl ==
+HTTP requests that reached the stub:
+  POST /v1/presentations/deck:batchUpdate
+  {"requests":[{"createSlide":{"objectId":"slide-9","insertionIndex":1}},{"insertText":{"objectId":"title","text":"Hello","insertionIndex":0}},{"deleteObject":{"objectId":"old-shape"}}]}
+tool result (structuredContent): {"replies":[{"createSlide":{"objectId":"slide-9"}},{},{}]}
+  [ok] exactly one HTTP request
+  [ok] path is presentations.batchUpdate
+  [ok] body is { requests } in the order given; no writeControl key
+  [ok] replies returned in the order Google sent them; REST-only response fields dropped
+
+== 3. the same batch with writeControl ==
+  POST /v1/presentations/deck:batchUpdate
+  {"requests":[{"createSlide":{"objectId":"slide-9","insertionIndex":1}},{"insertText":{"objectId":"title","text":"Hello","insertionIndex":0}},{"deleteObject":{"objectId":"old-shape"}}],"writeControl":{"requiredRevisionId":"rev-1"}}
+tool result (structuredContent): {"replies":[{"createSlide":{"objectId":"slide-9"}},{},{}]}
+  [ok] exactly one HTTP request
+  [ok] body is { requests, writeControl } with the caller revision
+  [ok] replies in order
+
+== 4. Google omits replies ==
+tool result (structuredContent): {"replies":[]}
+  [ok] empty reply list
+
+== 5. Google rejects the batch (400, stale required revision) ==
+isError: true; text: Error: The required revision ID (stale) does not match the latest revision.
+  [ok] the rejection reaches the caller as an error result
+  [ok] Google message carried through
+  [ok] exactly one HTTP request; the batch was not resent
+
+== 6. Google answers 503 ==
+isError: true; text: Error: The service is currently unavailable.
+  [ok] error result
+  [ok] exactly one HTTP request; neither the client nor the server resent the batch
+
+== 7. arguments outside the MCP contract never reach Google ==
+  ["requests"] -> isError true: Error: Invalid arguments for update_presentation: ✖ Invalid input: expected string, received undefined
+  [ok] rejected
+  ["presentationId"] -> isError true: Error: Invalid arguments for update_presentation: ✖ Invalid input: expected array, received undefined
+  [ok] rejected
+  ["presentationId","requests"] -> isError true: Error: Invalid arguments for update_presentation: ✖ Invalid input: expected record, received string
+  [ok] rejected
+  ["presentationId","requests","includeReplies"] -> isError true: Error: Invalid arguments for update_presentation: ✖ Unrecognized key: "includeReplies"
+  [ok] rejected
+  ["presentationId","requests","writeControl"] -> isError true: Error: Invalid arguments for update_presentation: ✖ Unrecognized key: "targetRevisionId"
+  [ok] rejected
+  [ok] zero HTTP requests for the five invalid calls
+
+== 8. stale credentials: is the operation replayed after the reload? ==
+  read_presentation: client builds 2; HTTP requests after the reload 1; isError false
+    {"content":{"presentationId":"deck","revisionId":"rev-2"}}
+  [ok] read_presentation (read-only): credentials reloaded and the call replayed
+  update_presentation: client builds 2; HTTP requests after the reload 0; isError true
+    Error: invalid_grant (stale credentials, now reloaded from disk; retry update_presentation). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth proof-account itself; the person only approves the consent screen.
+  [ok] update_presentation: credentials reloaded, batch NOT replayed
+  [ok] the error tells the caller to retry
+
+ALL CHECKS PASSED

@@ -1,0 +1,118 @@
+# Steps of the check job in .github/workflows/ci.yml, in order
+# head: d73b23ec36bc7f7c4420e0817962e92f917db305
+# tracked changes: 0
+# bun: 1.4.5 (the workflow pins 1.4.5)
+# date: 2026-12-19T09:19:28Z
+
+$ bun install --frozen-lockfile
+bun install v1.4.5 (a7733435c)
+
+Checked 460 installs across 630 packages (no changes) [7.00ms]
+[exit 0]
+
+$ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1769 files in 159ms. No fixes applied.
+Found 2 infos.
+[exit 0]
+
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+[exit 0]
+
+$ bun run typecheck
+$ tsc --noEmit
+[exit 0]
+
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.4.5 (a7733435c)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2051 pass
+ 0 fail
+ 26453 expect() calls
+Ran 2051 tests across 416 files. [4.73s]
+[exit 0]
+
+$ bun run check:knip
+$ knip
+[exit 0]
+
+# tracked changes after the run: 0
+# overall: 0
+
+$ python3 -I lcov-summary.py coverage/lcov.info src/slides/   (reads the lcov file the test step wrote)
+src/slides/entities/WriteControl.ts: lines 9/9, functions 0/0
+src/slides/instructions.ts: lines 6/6, functions 0/0
+src/slides/lib/read.ts: lines 23/23, functions 1/1
+src/slides/methods/registry.ts: lines 1/1, functions 0/0
+src/slides/operation.ts: lines 4/4, functions 1/1
+src/slides/service.ts: lines 16/16, functions 1/1
+src/slides/tools/read_presentation/handler.ts: lines 6/6, functions 1/1
+src/slides/tools/read_presentation/index.ts: lines 17/17, functions 0/0
+src/slides/tools/read_presentation/schema.ts: lines 10/10, functions 0/0
+src/slides/tools/read_slide_page/handler.ts: lines 9/9, functions 1/1
+src/slides/tools/read_slide_page/index.ts: lines 17/17, functions 0/0
+src/slides/tools/read_slide_page/schema.ts: lines 12/12, functions 0/0
+src/slides/tools/registry.ts: lines 4/4, functions 0/0
+src/slides/tools/update_presentation/handler.ts: lines 9/9, functions 2/2
+src/slides/tools/update_presentation/index.ts: lines 17/17, functions 0/0
+src/slides/tools/update_presentation/schema.ts: lines 23/23, functions 0/0
+all 1298 files: lines 29735/29735, functions 1138/1138
+files below 100%: 0

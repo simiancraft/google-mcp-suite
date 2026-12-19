@@ -1,0 +1,63 @@
+# Mutation check at d73b23ec36bc7f7c4420e0817962e92f917db305: flip idempotentHint to true on update_presentation and observe.
+# Run in a throwaway second checkout of that commit; the mutation is never committed and the checkout is removed afterwards.
+
+$ git rev-parse HEAD
+d73b23ec36bc7f7c4420e0817962e92f917db305
+
+$ git diff --stat; git diff -U0 | grep "^[+-] "
+ src/slides/tools/update_presentation/index.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-    idempotentHint: false,
++    idempotentHint: true,
+
+$ bun test src/slides/operations.test.ts
+bun test v1.4.5 (a7733435c)
+
+src/slides/operations.test.ts:
+(pass) slides operations > exposes the full surface (pinned counts) [0.03ms]
+(pass) slides operations > every operation has a description, a schema, and a handler [0.03ms]
+(pass) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively) [2.04ms]
+(pass) slides operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.08ms]
+(pass) slides operations > cites the matching reference page on every operation [0.03ms]
+(pass) slides operations > annotates every operation with the four MCP hints, explicitly [0.02ms]
+(pass) slides operations > marks exactly the read-only operations [0.05ms]
+159 |   it('marks exactly the non-idempotent operations', () => {
+160 |     const actual = Object.entries(operations)
+161 |       .filter(([, op]) => !op.annotations.idempotentHint)
+162 |       .map(([name]) => name)
+163 |       .sort();
+164 |     expect(actual).toEqual([...pins.nonIdempotent].sort());
+                         ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "update_presentation",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (<repo>/src/lib/testing/surface-pins.ts:164:20)
+(fail) slides operations > marks exactly the non-idempotent operations [0.14ms]
+(pass) slides operations > marks exactly the destructive operations [0.02ms]
+(pass) slides operations > marks exactly the open-world operations [0.01ms]
+(pass) slides operations > CAPABILITIES.md is the current render of these registries [0.24ms]
+
+ 10 pass
+ 1 fail
+ 43 expect() calls
+Ran 11 tests across 1 file. [45.00ms]
+[exit 1]
+
+$ EXPECT_REPLAY=1 bun run .proof-162/wire-demo.ts   (section 8 and the final line)
+== 8. stale credentials: is the operation replayed after the reload? ==
+  read_presentation: client builds 2; HTTP requests after the reload 1; isError false
+    {"content":{"presentationId":"deck","revisionId":"rev-2"}}
+  [ok] read_presentation (read-only): credentials reloaded and the call replayed
+  update_presentation: client builds 2; HTTP requests after the reload 1; isError false
+    {"replies":[{"createSlide":{"objectId":"slide-9"}},{},{}]}
+  [ok] MUTATED HINT: update_presentation replayed against the reloaded client
+
+ALL CHECKS PASSED
+[exit 0]

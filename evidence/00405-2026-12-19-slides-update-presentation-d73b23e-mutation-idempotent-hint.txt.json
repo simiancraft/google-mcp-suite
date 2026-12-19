@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/index.ts",
+    "src/slides/operations.test.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "in a throwaway second checkout of the capture commit: flip idempotentHint to true; bun test src/slides/operations.test.ts; EXPECT_REPLAY=1 bun run .proof-162/wire-demo.ts; remove the checkout",
+  "content_hash": "sha256:5a7df73999e3b155cf7ca7b3d3ee672f52949f7c3b93840b514734ec7cbd9c73"
+}

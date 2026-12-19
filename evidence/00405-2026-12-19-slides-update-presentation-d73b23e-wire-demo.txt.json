@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/slides/tools/update_presentation/",
+    "src/slides/entities/WriteControl.ts",
+    "src/slides/tools/registry.ts",
+    "src/slides/operations.test.ts",
+    "src/slides/CAPABILITIES.md",
+    "src/lib/server.ts",
+    "src/slides/service.ts"
+  ],
+  "capture_commit": "d73b23ec36bc7f7c4420e0817962e92f917db305",
+  "capture_method": "bun run .proof-162/wire-demo.ts at the capture commit (bun 1.4.5); exit 0",
+  "content_hash": "sha256:22692372f697c0cb7c09fa86c372e4f20f274e9afc1c84bd14cac63251ff9cab"
+}
