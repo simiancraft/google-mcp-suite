@@ -1,0 +1,213 @@
+# The pipeline's own run of the check job on the pull request, excerpted
+run: https://github.com/simiancraft/google-mcp-suite/actions/runs/50538283253  (event pull_request, attempt 1, conclusion success)
+job: https://github.com/simiancraft/google-mcp-suite/actions/runs/50538283253/job/155940046418  (Lint, Typecheck, Build, Test)
+head_sha of the run: 8a597759802876aa8ebf4c8cb38a1a487e0257c2; checked out: refs/pull/460/merge = b7ecb77 (8a59775 merged into main at 3cb2a5d, which the head already contains)
+excerpt: every line of the Install, Biome, Build, packlist, Typecheck, and knip steps, minus the env blocks of the Codecov action; of the Test step, the lines of the test files this change adds or edits, any (fail) line, and the totals; the checkout step's fetch and checkout lines. Timestamps kept; ANSI colour codes, the job-name column, and the Codecov upload step are dropped.
+fetched with: gh run view 50538283253 -R simiancraft/google-mcp-suite --job 155940046418 --log
+
+===== step: Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 =====
+2026-12-19T20:52:13.0312036Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b7ecb77fa66058ed9d0cea0662e5b0b8ee71ab13:refs/remotes/pull/460/merge
+2026-12-19T20:52:13.7082273Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/460/merge
+2026-12-19T20:52:13.7562995Z HEAD is now at b7ecb77 Merge 8a597759802876aa8ebf4c8cb38a1a487e0257c2 into 3cb2a5d8e324ec226715740b18fd6454b0c0d64b
+
+===== step: Setup Bun =====
+2026-12-19T20:52:13.8640540Z   bun-version: 1.4.5
+
+===== step: Install dependencies =====
+2026-12-19T20:52:16.5651424Z ##[group]Run bun install --frozen-lockfile
+2026-12-19T20:52:16.5651809Z bun install --frozen-lockfile
+2026-12-19T20:52:17.0998241Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:17.0998647Z ##[endgroup]
+2026-12-19T20:52:17.1084896Z bun install v1.4.5 (a7733435c)
+2026-12-19T20:52:17.8290809Z 
+2026-12-19T20:52:17.8291832Z + @biomejs/biome@2.6.11
+2026-12-19T20:52:17.8292238Z + @semantic-release/changelog@8.0.0
+2026-12-19T20:52:17.8292692Z + @semantic-release/git@12.0.0
+2026-12-19T20:52:17.8293051Z + @semantic-release/npm@14.0.0
+2026-12-19T20:52:17.8293386Z + @types/addressparser@1.0.3
+2026-12-19T20:52:17.8293699Z + @types/bun@1.4.5
+2026-12-19T20:52:17.8294022Z + conventional-changelog-conventionalcommits@10.4.1
+2026-12-19T20:52:17.8294521Z + fast-check@5.0.1
+2026-12-19T20:52:17.8295014Z + knip@6.56.2
+2026-12-19T20:52:17.8295213Z + semantic-release@26.0.2
+2026-12-19T20:52:17.8295631Z + typescript@7.1.2
+2026-12-19T20:52:17.8295863Z + @googleapis/calendar@20.2.0
+2026-12-19T20:52:17.8296109Z + @googleapis/chat@51.7.0
+2026-12-19T20:52:17.8296418Z + @googleapis/docs@14.1.1
+2026-12-19T20:52:17.8296670Z + @googleapis/drive@28.0.0
+2026-12-19T20:52:17.8296926Z + @googleapis/gmail@22.2.0
+2026-12-19T20:52:17.8297194Z + @googleapis/sheets@18.3.0
+2026-12-19T20:52:17.8297440Z + @googleapis/slides@10.1.1
+2026-12-19T20:52:17.8297721Z + @googleapis/tasks@19.0.0
+2026-12-19T20:52:17.8297987Z + @modelcontextprotocol/sdk@1.32.3
+2026-12-19T20:52:17.8298266Z + addressparser@1.0.1
+2026-12-19T20:52:17.8298515Z + google-auth-library@11.4.1
+2026-12-19T20:52:17.8298784Z + mail-mime-builder@1.0.4
+2026-12-19T20:52:17.8299021Z + open@11.0.4
+2026-12-19T20:52:17.8299227Z + zod@4.6.7
+2026-12-19T20:52:17.8299345Z 
+2026-12-19T20:52:17.8299606Z 437 packages installed [721.00ms]
+
+===== step: Biome check =====
+2026-12-19T20:52:17.8359656Z ##[group]Run bun run lint
+2026-12-19T20:52:17.8359980Z bun run lint
+2026-12-19T20:52:17.8391069Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:17.8391385Z ##[endgroup]
+2026-12-19T20:52:17.8452605Z $ biome check
+2026-12-19T20:52:21.8635362Z src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+2026-12-19T20:52:21.8635859Z 
+2026-12-19T20:52:21.8636095Z   i Template literals are preferred over string concatenation.
+2026-12-19T20:52:21.8636664Z   
+2026-12-19T20:52:21.8637176Z     22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+2026-12-19T20:52:21.8637744Z     23 │   const limit = '📋'.repeat(512);
+2026-12-19T20:52:21.8638211Z   > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+2026-12-19T20:52:21.8638651Z        │                                              ^^^^^^^^^^^
+2026-12-19T20:52:21.8639129Z     25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+2026-12-19T20:52:21.8639899Z     26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+2026-12-19T20:52:21.8640369Z   
+2026-12-19T20:52:21.8640840Z   i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+2026-12-19T20:52:21.8641484Z   
+2026-12-19T20:52:21.8641763Z   i Unsafe fix: Use a template literal.
+2026-12-19T20:52:21.8642100Z   
+2026-12-19T20:52:21.8642473Z     22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+2026-12-19T20:52:21.8643009Z     23 23 │     const limit = '📋'.repeat(512);
+2026-12-19T20:52:21.8643810Z     24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+2026-12-19T20:52:21.8644298Z        24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+2026-12-19T20:52:21.8644879Z     25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+2026-12-19T20:52:21.8645558Z     26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+2026-12-19T20:52:21.8646048Z   
+2026-12-19T20:52:21.8646205Z 
+2026-12-19T20:52:21.8646612Z src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+2026-12-19T20:52:21.8646990Z 
+2026-12-19T20:52:21.8647212Z   i Template literals are preferred over string concatenation.
+2026-12-19T20:52:21.8647618Z   
+2026-12-19T20:52:21.8648093Z     31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+2026-12-19T20:52:21.8648635Z     32 │   const limit = '📋'.repeat(512);
+2026-12-19T20:52:21.8649060Z   > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+2026-12-19T20:52:21.8649580Z        │                                              ^^^^^^^^^^^
+2026-12-19T20:52:21.8650191Z     34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+2026-12-19T20:52:21.8650939Z     35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+2026-12-19T20:52:21.8651845Z   
+2026-12-19T20:52:21.8652401Z   i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+2026-12-19T20:52:21.8652969Z   
+2026-12-19T20:52:21.8653288Z   i Unsafe fix: Use a template literal.
+2026-12-19T20:52:21.8653619Z   
+2026-12-19T20:52:21.8654172Z     31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+2026-12-19T20:52:21.8654829Z     32 32 │     const limit = '📋'.repeat(512);
+2026-12-19T20:52:21.8655639Z     33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+2026-12-19T20:52:21.8656246Z        33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+2026-12-19T20:52:21.8656967Z     34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+2026-12-19T20:52:21.8657737Z     35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+2026-12-19T20:52:21.8658268Z   
+2026-12-19T20:52:21.8658622Z 
+2026-12-19T20:52:21.8658801Z Checked 1881 files in 482ms. No fixes applied.
+2026-12-19T20:52:21.8659136Z Found 2 infos.
+
+===== step: Build =====
+2026-12-19T20:52:21.8775715Z ##[group]Run bun run build
+2026-12-19T20:52:21.8776051Z bun run build
+2026-12-19T20:52:21.8802946Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:21.8803356Z ##[endgroup]
+2026-12-19T20:52:21.8862459Z $ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+
+===== step: Check npm packlist and size =====
+2026-12-19T20:52:23.2059668Z ##[group]Run bun run check:pack
+2026-12-19T20:52:23.2060127Z bun run check:pack
+2026-12-19T20:52:23.2099658Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:23.2100178Z ##[endgroup]
+2026-12-19T20:52:23.2161376Z $ bun run scripts/check-pack.ts
+
+===== step: Typecheck (tsc) =====
+2026-12-19T20:52:27.1350740Z ##[group]Run bun run typecheck
+2026-12-19T20:52:27.1351156Z bun run typecheck
+2026-12-19T20:52:27.1390741Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:27.1391281Z ##[endgroup]
+2026-12-19T20:52:27.1464678Z $ tsc --noEmit
+
+===== step: Test (with coverage) =====
+2026-12-19T20:52:28.7231863Z ##[group]Run bun test --coverage --coverage-reporter=lcov
+2026-12-19T20:52:31.0346149Z ##[group]src/drive/operations.test.ts:
+2026-12-19T20:52:31.0348520Z (pass) drive operations > exposes the full surface (pinned counts)
+2026-12-19T20:52:31.0349514Z (pass) drive operations > every operation has a description, a schema, and a handler [0.06ms]
+2026-12-19T20:52:31.0449558Z (pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [9.80ms]
+2026-12-19T20:52:31.0450662Z (pass) drive operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.05ms]
+2026-12-19T20:52:31.0451473Z (pass) drive operations > cites the matching reference page on every operation [0.04ms]
+2026-12-19T20:52:31.0452186Z (pass) drive operations > annotates every operation with the four MCP hints, explicitly [0.04ms]
+2026-12-19T20:52:31.0452900Z (pass) drive operations > marks exactly the read-only operations [0.03ms]
+2026-12-19T20:52:31.0453728Z (pass) drive operations > marks exactly the non-idempotent operations [0.02ms]
+2026-12-19T20:52:31.0454283Z (pass) drive operations > marks exactly the destructive operations [0.01ms]
+2026-12-19T20:52:31.0454688Z (pass) drive operations > marks exactly the open-world operations
+2026-12-19T20:52:31.0455409Z (pass) drive operations > CAPABILITIES.md is the current render of these registries [0.09ms]
+2026-12-19T20:52:31.0455875Z 
+2026-12-19T20:52:31.0456459Z 
+2026-12-19T20:52:33.5176914Z ##[group]src/drive/lib/download.test.ts:
+2026-12-19T20:52:33.5188765Z (pass) downloadSavePath > is the shared savePath, and says when it is written [0.35ms]
+2026-12-19T20:52:33.5196614Z (pass) settleDownload > reports an operation still in progress, requesting and writing nothing [0.77ms]
+2026-12-19T20:52:33.5201245Z (pass) settleDownload > reports a failed operation's error, requesting and writing nothing [0.48ms]
+2026-12-19T20:52:33.5218824Z (pass) settleDownload > fetches a finished download as the account and returns the receipt [1.71ms]
+2026-12-19T20:52:33.5243017Z (pass) settleDownload > records the type the answer declares without its parameters, or octet-stream [2.40ms]
+2026-12-19T20:52:33.5257532Z (pass) settleDownload > accepts a download URI at google.com or googleapis.com, or under them [1.48ms]
+2026-12-19T20:52:33.5262470Z (pass) settleDownload > sends the account's token to no URI that is not HTTPS at Google [0.49ms]
+2026-12-19T20:52:33.5267399Z (pass) settleDownload > fails on any answer but 200, discarding its body and writing nothing [0.48ms]
+2026-12-19T20:52:33.5281767Z (pass) settleDownload > names the operation when the content is interrupted, leaving the destination as it was [1.41ms]
+2026-12-19T20:52:33.5289641Z (pass) settleDownload > names the operation, and no URI, when the request fails before any answer [0.82ms]
+2026-12-19T20:52:33.5297012Z (pass) settleDownload > reports a write that fails in its own words, and closes the content [0.70ms]
+2026-12-19T20:52:33.5300121Z (pass) settleDownload > needs a client authorized for an account [0.35ms]
+2026-12-19T20:52:33.5300716Z 
+2026-12-19T20:52:33.5301482Z 
+2026-12-19T20:52:35.2044817Z ##[group]src/drive/tools/read_file_content/handler.test.ts:
+2026-12-19T20:52:35.2058870Z (pass) read_file_content > exports Google-native files to their text representation [0.91ms]
+2026-12-19T20:52:35.2060788Z (pass) read_file_content > downloads text-like blobs as UTF-8 [0.17ms]
+2026-12-19T20:52:35.2072027Z (pass) read_file_content > reads every page of threads only on request and links posts by ID [1.09ms]
+2026-12-19T20:52:35.2072843Z (pass) read_file_content > flags unsupported representations without fetching media or comments [0.13ms]
+2026-12-19T20:52:35.2299310Z (pass) read_file_content > refuses an oversized body even when the metadata carries no size [22.58ms]
+2026-12-19T20:52:35.2300072Z (pass) read_file_content > refuses a text blob over the 25 MiB ceiling [0.15ms]
+2026-12-19T20:52:35.2300353Z 
+2026-12-19T20:52:35.2300876Z 
+2026-12-19T20:52:35.2506424Z ##[group]src/drive/tools/download_file_content/handler.test.ts:
+2026-12-19T20:52:35.2737632Z (pass) download_file_content > refuses an oversized body even when the metadata carries no size [22.61ms]
+2026-12-19T20:52:35.2742534Z (pass) download_file_content > returns distinct base64 content for the latest and selected versions of one blob [0.50ms]
+2026-12-19T20:52:35.2746074Z (pass) download_file_content > selects revision bytes, MIME type, and size independently of the head [0.36ms]
+2026-12-19T20:52:35.2974810Z (pass) download_file_content > checks both the revision size before transfer and the received bytes [22.74ms]
+2026-12-19T20:52:35.2975761Z (pass) download_file_content > never substitutes the latest native export for a requested revision [0.15ms]
+2026-12-19T20:52:35.2978327Z (pass) download_file_content > exports a native file to the requested format, defaulting to text [0.18ms]
+2026-12-19T20:52:35.2979023Z (pass) download_file_content > refuses blobs over the 25 MiB base64 boundary, naming download_file [0.07ms]
+2026-12-19T20:52:35.2979399Z 
+2026-12-19T20:52:35.2979817Z 
+2026-12-19T20:52:35.4286542Z ##[group]src/drive/methods/get_operation/handler.test.ts:
+2026-12-19T20:52:35.4287224Z (pass) get_operation > reports an operation still in progress, requesting no content and writing nothing [9.45ms]
+2026-12-19T20:52:35.4436939Z (pass) get_operation > follows an operation from pending to done, saving only the finished content [16.41ms]
+2026-12-19T20:52:35.4446588Z (pass) get_operation > reports an operation that failed, requesting no content and writing nothing [0.98ms]
+2026-12-19T20:52:35.4468650Z (pass) get_operation > saves again on a second read, after an interrupted one left savePath as it was [2.20ms]
+2026-12-19T20:52:35.4492477Z (pass) get_operation > tells the caller of no download URI when the request for the content fails [2.37ms]
+2026-12-19T20:52:35.4501593Z (pass) get_operation > passes on the refusal Drive gives for an operation it no longer serves [0.90ms]
+2026-12-19T20:52:35.4522581Z (pass) get_operation > refuses a savePath the guard does not permit, without calling Drive or writing [2.11ms]
+2026-12-19T20:52:35.4525902Z (pass) get_operation > requires an operation name and an absolute savePath, and takes no unknown input [0.29ms]
+2026-12-19T20:52:35.4526376Z 
+2026-12-19T20:52:35.4526824Z 
+2026-12-19T20:52:35.5724215Z ##[group]src/drive/methods/download_file/handler.test.ts:
+2026-12-19T20:52:35.5745650Z (pass) download_file > starts a video download and reports the pending operation, writing nothing [1.03ms]
+2026-12-19T20:52:35.5756785Z (pass) download_file > starts a blob download by file ID alone, or with a revision [1.15ms]
+2026-12-19T20:52:35.5775752Z (pass) download_file > saves the content when the operation is already done, and returns the receipt [1.86ms]
+2026-12-19T20:52:35.5945751Z (pass) download_file > streams content past the inline cap to disk [16.89ms]
+2026-12-19T20:52:35.6075186Z (pass) download_file > reports an operation that failed, requesting no content and writing nothing [13.03ms]
+2026-12-19T20:52:35.6087846Z (pass) download_file > names the operation when the content is interrupted, and leaves savePath as it was [1.29ms]
+2026-12-19T20:52:35.6103518Z (pass) download_file > tells the caller of no download URI when the request for the content fails [1.57ms]
+2026-12-19T20:52:35.6111931Z (pass) download_file > starts no operation when Drive refuses the request [0.81ms]
+2026-12-19T20:52:35.6121628Z (pass) download_file > refuses a savePath that reaches the credentials, without calling Drive or writing [0.97ms]
+2026-12-19T20:52:35.6154024Z (pass) download_file > refuses a savePath outside GOOGLE_MCP_FILES_DIR, or a directory, without calling Drive [3.24ms]
+2026-12-19T20:52:35.6156870Z (pass) download_file > requires a file ID and an absolute savePath, and takes no unknown input [0.29ms]
+2026-12-19T20:52:35.6157344Z 
+2026-12-19T20:52:35.6158513Z 
+[... the totals of the whole run ...]
+2026-12-19T20:52:36.5254180Z  2554 pass
+2026-12-19T20:52:36.5254436Z  0 fail
+2026-12-19T20:52:36.5254639Z  29103 expect() calls
+2026-12-19T20:52:36.5254906Z Ran 2554 tests across 446 files. [7.79s]
+
+===== step: Dead code (knip) =====
+2026-12-19T20:52:39.7902413Z ##[group]Run bun run check:knip
+2026-12-19T20:52:39.7902684Z bun run check:knip
+2026-12-19T20:52:39.7931020Z shell: /usr/bin/bash -e {0}
+2026-12-19T20:52:39.7932427Z ##[endgroup]
+2026-12-19T20:52:39.7990058Z $ knip

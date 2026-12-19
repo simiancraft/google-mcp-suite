@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "unit"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/operations.test.ts",
+    "src/drive/CAPABILITIES.md",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "bash 00424-2026-12-19-unit-and-diff-facts-8a59775.sh <clean detached checkout of the capture commit, after bun install --frozen-lockfile>; one run, bun 1.4.4",
+  "content_hash": "sha256:31754450d06db901d445bf6111d3a4eaae8f96c1552d72f7a381b35f7a2393d6"
+}

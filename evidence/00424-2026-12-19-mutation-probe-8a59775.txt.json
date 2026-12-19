@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "unit"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "python3 00424-2026-12-19-mutation-probe-8a59775.py <scratch detached checkout of the capture commit>; 83 single edits, each followed by bun test src/drive src/suite; the checkout was clean afterward",
+  "content_hash": "sha256:18df46b02f6fe59e149281de955c5810417701854046dadc830c84d5858d5525"
+}

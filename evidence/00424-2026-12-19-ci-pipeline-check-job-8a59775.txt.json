@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "unit"
+  ],
+  "covered_paths": [
+    "."
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "an excerpt of the log of GitHub Actions run 50538283253, job 155940046418 (event pull_request, head_sha 8a59775, checkout of refs/pull/460/merge), fetched with gh run view --job --log; the excerpt's first lines say what was kept",
+  "content_hash": "sha256:20d81ac25823bc21c3ac778901055838e98be6e829785338791a0a0a1d07d99f"
+}

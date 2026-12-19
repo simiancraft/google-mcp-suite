@@ -1,0 +1,300 @@
+# download_file and get_operation live pass, 2026-12-19T20:57:51.796Z
+code under test: 8a597759802876aa8ebf4c8cb38a1a487e0257c2 (dist built from it; node v22.22.1)
+account: the dedicated agent test account (label "agents"); every Drive fixture below is made and removed by this pass
+redacted: email addresses, the account holder display name, the profile photo link, permission IDs, the My Drive root ID, and the home directory; operation names are shortened to their first 12 characters
+
+## Local fixture
+big /tmp/prove-424/work-live/files/issue-424-big.txt: 27262976 bytes of base64 text (the inline cap is 25 MiB = 26214400), sha256 7d08fbe27d9641897789b1f00cfea82e0053d1408c31362159ea4ff875823cc4, md5 c453cf94e4a038ed80897f037742e1e8
+
+## Server A: dist/drive/index.js over stdio, GOOGLE_MCP_FILES_DIR unset
+tools/list: 56 tools
+download_file annotations: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+download_file _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/files/download"}
+download_file input: required ["fileId","savePath"], properties ["fileId","mimeType","revisionId","savePath"], additionalProperties false
+download_file output: required ["name","done"], properties ["name","done","error","file"]
+download_file description: Start a long-running download of a file's content and, once Drive has it ready, write it to a file on this server, by absolute path. This is the way to get Google Vids video, blobs over the 25 MiB inline cap, and earlier revisions of Google Docs and Sheets. Returns the operation: its name, whether it is done, and, when done, either an error or the saved file's path, MIME type, and size; the content never crosses the MCP wire. While done is false nothing is written: wait (Google suggests exponential backoff, such as 10 seconds), then call get_operation with the name. Operations are valid for 24 hours from the time of creation. For inline content within the cap, use read_file_content or download_file_content.
+get_operation annotations: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+get_operation _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/drive/api/reference/rest/v3/operations/get"}
+get_operation input: required ["name","savePath"], properties ["name","savePath"], additionalProperties false
+get_operation output: required ["name","done"], properties ["name","done","error","file"]
+get_operation description: Get the latest state of a long-running download that download_file started, by operation name, and, when the operation is done, write its content to a file on this server, by absolute path. Returns the operation: its name, whether it is done, and, when done, either an error or the saved file's path, MIME type, and size. While done is false nothing is written: wait (Google suggests exponential backoff, such as 10 seconds) and call again. Only the account that started an operation can read it. Drive may refuse to read an operation that has already completed (403) or has expired; start again with download_file.
+  PASS  tools/list returns 56 tools (13 tools and 43 methods), each name unique  (56)
+  PASS  download_file is listed: input fileId, mimeType, revisionId, savePath; fileId and savePath required; no other key allowed
+  PASS  get_operation is listed: input name, savePath; both required; no other key allowed
+  PASS  both return name, done, error, and file, with name and done required
+  PASS  both are annotated read-only, not destructive, idempotent, closed-world
+  PASS  their sources are the files.download and operations.get reference pages
+  PASS  the served instructions name download_file and get_operation
+
+### The account before the pass
+> [20:57:52.342Z] search_files {"query":"title contains 'issue-424'"}
+< ok in 446 ms: {"files":[]}
+> [20:57:52.788Z] search_files {"query":"title contains 'issue-424' and trashed = true"}
+< ok in 336 ms: {"files":[]}
+  PASS  no file titled issue-424 exists, in or out of the trash
+
+### Antecedents: a disposable folder, a blob over the cap, a small blob with two revisions, and a Google Doc (the Google Vids files are made in section 6)
+> [20:57:53.125Z] create_file {"title":"issue-424-live-2026-12-19T20:57:51.796Z","contentMimeType":"application/vnd.google-apps.folder"}
+< ok in 317 ms: {"id":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","title":"issue-424-live-2026-12-19T20:57:51.796Z","parentId":"<my-drive-root>","mimeType":"application/vnd.google-apps.folder","viewUrl":"https://drive.google.com/drive/folders/1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","createdTime":"2026-12-19T20:57:53.167Z","modifiedTime":"2026-12-19T20:57:53.167Z","owner":"<email>","canAddChildren":true,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":true,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+> [20:57:53.443Z] create_file_from_path {"path":"/tmp/prove-424/work-live/files/issue-424-big.txt","name":"issue-424-big.txt","mimeType":"text/plain","parents":["1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"]}
+< ok in 1665 ms: {"id":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg","title":"issue-424-big.txt","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"text/plain","fileSize":"27262976","fileExtension":"txt","viewUrl":"https://drive.google.com/file/d/1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg/view?usp=drivesdk","createdTime":"2026-12-19T20:57:54.600Z","modifiedTime":"2026-12-19T20:57:54.600Z","owner":"<email>","canAddChildren":false,"capabilities":{"canAddChildren":false},"starred":false,"trashed":false,"copyRequiresWriterPermission":false,"writersCanShare":true}
+  PASS  the big blob is in Drive as text/plain with the local size  (text/plain, 27262976 bytes)
+> [20:57:55.108Z] list_revisions {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< ok in 111 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUSDJYb29ORFZKS0tUUXNjUDV4MzVRb2YwTDJZPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:57:54.600Z","keepForever":false,"published":false,"size":"27262976","originalFilename":"issue-424-big.txt","md5Checksum":"c453cf94e4a038ed80897f037742e1e8","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  Drive's md5Checksum for it equals the local file's md5: the source in Drive is the local source  (c453cf94e4a038ed80897f037742e1e8)
+> [20:57:55.219Z] create_file {"title":"issue-424-small.bin","contentMimeType":"application/octet-stream","base64Content":"aXNzdWUgNDI0IGxpdmUgcGFzcywgZmlyc3QgcmV2aXNpb24sIDIwMjYtMTItMTlUMjA6NTc6NTEuNzk2Wgo=","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","disableConversionToGoogleType":true}
+< ok in 805 ms: {"id":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","title":"issue-424-small.bin","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"application/octet-stream","fileSize":"62","fileExtension":"bin","viewUrl":"https://drive.google.com/file/d/19GL2VajrLxgCJWBa932wtoieS-0yNKfP/view?usp=drivesdk","createdTime":"2026-12-19T20:57:55.547Z","modifiedTime":"2026-12-19T20:57:55.547Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+> [20:57:56.024Z] upload_file_revision {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","contentMimeType":"application/octet-stream","base64Content":"aXNzdWUgNDI0IGxpdmUgcGFzcywgc2Vjb25kIHJldmlzaW9uLCBsb25nZXIgdGhhbiB0aGUgZmlyc3QsIDIwMjYtMTItMTlUMjA6NTc6NTEuNzk2Wgo="}
+< ok in 1201 ms: {"id":"0B2Sxpd5E3gqUNVpNcVhwQ04zeWkvM1RiMkppRkloeEJHaDA0PQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:57:56.422Z","lastModifyingUserName":"<redacted>","pinned":false,"canDownload":true}
+> [20:57:57.225Z] list_revisions {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< ok in 318 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUcVkxZk90clp4VG51amhRcFRCb2p6ZGg0QkJVPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:57:55.547Z","keepForever":false,"published":false,"size":"62","originalFilename":"issue-424-small.bin","md5Checksum":"32d361ae312765572328bf3c0a8dbad9","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUNVpNcVhwQ04zeWkvM1RiMkppRkloeEJHaDA0PQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:57:56.422Z","keepForever":false,"published":false,"size":"86","originalFilename":"issue-424-small.bin","md5Checksum":"a43d10c27b1968f23704e1a7cd46af06","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  the small blob has two revisions, whose md5s are the two contents in order
+> [20:57:57.544Z] create_file {"title":"issue-424-doc","contentMimeType":"text/plain","textContent":"issue 424 live pass; a Google Doc made 2026-12-19T20:57:51.796Z\n","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"}
+< ok in 1934 ms: {"id":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","title":"issue-424-doc","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"application/vnd.google-apps.document","fileSize":"1","viewUrl":"https://docs.google.com/document/d/13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s/edit?usp=drivesdk","createdTime":"2026-12-19T20:57:57.872Z","modifiedTime":"2026-12-19T20:57:57.995Z","viewedByMeTime":"2026-12-19T20:57:59.009Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  the Doc is a Google Workspace document  (application/vnd.google-apps.document)
+
+### 1. Both inline tools still refuse the 27262976-byte blob, and now name download_file
+> [20:57:59.478Z] read_file_content {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< isError in 149 ms: Error: File is 27262976 bytes; this server caps content reads at 26214400 bytes (25 MiB). For larger transfers, use download_file.
+  PASS  read_file_content refuses it with the cap and the alternative
+> [20:57:59.627Z] download_file_content {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< isError in 108 ms: Error: File is 27262976 bytes; this server caps base64 downloads at 26214400 bytes (25 MiB). For larger transfers, use download_file.
+  PASS  download_file_content refuses it with the cap and the alternative
+  PASS  neither refusal mentions the deferral issue
+> [20:57:59.735Z] download_file_content {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< ok in 311 ms: {"id":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","title":"issue-424-small.bin","mimeType":"application/octet-stream","content":"aXNzdWUgNDI0IGxpdmUgcGFzcywgc2Vjb25kIHJldmlzaW9uLCBsb25nZXIgdGhhbiB0aGUgZmlyc3QsIDIwMjYtMTItMTlUMjA6NTc6NTEuNzk2Wgo="}
+  PASS  download_file_content still returns a blob under the cap inline  (keys id, title, mimeType, content)
+
+### 2. download_file saves the 27262976-byte blob, over the inline cap, to a local path
+> [20:58:00.046Z] download_file {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg","savePath":"/tmp/prove-424/work-live/files/out/big/issue-424-big.txt"}
+< ok in 2514 ms: {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/big/issue-424-big.txt","mimeType":"text/plain","size":27262976}}
+  PASS  download_file answered with an operation  (done true)
+  observed: the start answered done true in 2514 ms
+  observed: 0 pending answer(s), 0 get_operation call(s)
+  PASS  the big blob: done is true, with a file receipt and no error
+  PASS  the big blob: the receipt's path is the savePath, and its size is the size on disk  (27262976 bytes)
+  PASS  the big blob: no partial file is left beside it
+  PASS  the saved size is the source size, over the cap  (27262976 > 26214400)
+  PASS  the saved sha256 equals the source sha256  (7d08fbe27d9641897789b1f00cfea82e0053d1408c31362159ea4ff875823cc4)
+  PASS  the saved md5 equals Drive's md5Checksum for the file
+  PASS  the answer carries no content: it is small JSON  (266 characters for 27262976 bytes saved)
+  observed: the receipt's mimeType is text/plain
+
+### 3. Reading a completed operation again (the description says Drive may refuse)
+> [20:58:02.640Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"/tmp/prove-424/work-live/files/out/again/issue-424-big.txt"}
+< ok in 2486 ms: {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/again/issue-424-big.txt","mimeType":"text/plain","size":27262976}}
+  observed: Drive answered the completed operation again, and the content was saved a second time
+  PASS  the second read: done is true, with a file receipt and no error
+  PASS  the second read: the receipt's path is the savePath, and its size is the size on disk  (27262976 bytes)
+  PASS  the second read: no partial file is left beside it
+  PASS  the second save has the same sha256
+
+### 4. revisionId: an earlier revision of a blob, and the head
+> [20:58:05.154Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","revisionId":"0B2Sxpd5E3gqUcVkxZk90clp4VG51amhRcFRCb2p6ZGg0QkJVPQ","savePath":"/tmp/prove-424/work-live/files/out/revisions/first.bin"}
+< ok in 365 ms: {"name":"AVCCfXAtYu3-...<operation name, 196 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/revisions/first.bin","mimeType":"application/octet-stream","size":62}}
+  PASS  the first revision: done is true, with a file receipt and no error
+  PASS  the first revision: the receipt's path is the savePath, and its size is the size on disk  (62 bytes)
+  PASS  the first revision: no partial file is left beside it
+  PASS  the saved bytes are the first revision, not the head
+> [20:58:05.521Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/files/out/revisions/head.bin"}
+< ok in 340 ms: {"name":"AVCCfXAbk0L7...<operation name, 128 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/revisions/head.bin","mimeType":"application/octet-stream","size":86}}
+  PASS  the head: done is true, with a file receipt and no error
+  PASS  the head: the receipt's path is the savePath, and its size is the size on disk  (86 bytes)
+  PASS  the head: no partial file is left beside it
+  PASS  with no revisionId the saved bytes are the head revision
+  a second download to the same savePath replaces the file only with whole content:
+> [20:58:05.861Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","revisionId":"0B2Sxpd5E3gqUcVkxZk90clp4VG51amhRcFRCb2p6ZGg0QkJVPQ","savePath":"/tmp/prove-424/work-live/files/out/revisions/head.bin"}
+< ok in 316 ms: {"name":"AVCCfXDlDunC...<operation name, 200 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/revisions/head.bin","mimeType":"application/octet-stream","size":62}}
+  PASS  the replacement: done is true, with a file receipt and no error
+  PASS  the replacement: the receipt's path is the savePath, and its size is the size on disk  (62 bytes)
+  PASS  the replacement: no partial file is left beside it
+  PASS  the file at that path now holds the first revision
+
+### 5. A Google Doc: the default type, and two named with mimeType
+> [20:58:06.178Z] download_file {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","savePath":"/tmp/prove-424/work-live/files/out/doc/default"}
+< ok in 515 ms: {"name":"AVCCfXBwhF5K...<operation name, 140 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/doc/default","mimeType":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","size":6863}}
+  PASS  the Doc, default type: done is true, with a file receipt and no error
+  PASS  the Doc, default type: the receipt's path is the savePath, and its size is the size on disk  (6863 bytes)
+  PASS  the Doc, default type: no partial file is left beside it
+  observed: with no mimeType, the Doc is saved as application/vnd.openxmlformats-officedocument.wordprocessingml.document; its first bytes are "PK\u0003\u0004"
+> [20:58:06.694Z] download_file {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","mimeType":"application/pdf","savePath":"/tmp/prove-424/work-live/files/out/doc/doc.pdf"}
+< ok in 325 ms: {"name":"AVCCfXCW-eNX...<operation name, 164 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/doc/doc.pdf","mimeType":"application/pdf","size":20542}}
+  PASS  the Doc as PDF: done is true, with a file receipt and no error
+  PASS  the Doc as PDF: the receipt's path is the savePath, and its size is the size on disk  (20542 bytes)
+  PASS  the Doc as PDF: no partial file is left beside it
+  PASS  mimeType application/pdf saves a PDF, and the receipt says so
+> [20:58:07.020Z] download_file {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","mimeType":"text/plain","savePath":"/tmp/prove-424/work-live/files/out/doc/doc.txt"}
+< ok in 321 ms: {"name":"AVCCfXBBPVqu...<operation name, 156 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/doc/doc.txt","mimeType":"text/plain","size":66}}
+  PASS  the Doc as text: done is true, with a file receipt and no error
+  PASS  the Doc as text: the receipt's path is the savePath, and its size is the size on disk  (66 bytes)
+  PASS  the Doc as text: no partial file is left beside it
+  PASS  mimeType text/plain saves the Doc's text, and the receipt says text/plain
+
+### 6. Google Vids files: the video, started the moment each file exists
+  Up to three files are made, each downloaded at once; the section stops at the first start Drive answers as pending.
+> [20:58:07.342Z] create_file {"title":"issue-424-vid-1","contentMimeType":"application/vnd.google-apps.vid","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"}
+< ok in 1591 ms: {"id":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU","title":"issue-424-vid-1","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"application/vnd.google-apps.vid","fileSize":"1","viewUrl":"https://docs.google.com/videos/d/1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU/edit?usp=drivesdk","createdTime":"2026-12-19T20:58:07.377Z","modifiedTime":"2026-12-19T20:58:07.444Z","viewedByMeTime":"2026-12-19T20:58:08.023Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true}
+  PASS  Vids file 1 is a Google Vids file  (application/vnd.google-apps.vid)
+> [20:58:08.933Z] download_file {"fileId":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU","savePath":"/tmp/prove-424/work-live/files/out/vid/issue-424-vid-1.mp4"}
+< ok in 283 ms: {"name":"AVCCfXAbse6a...<operation name, 432 characters>","done":false}
+  PASS  Vids file 1: download_file answered with an operation  (done false)
+  observed: the start answered done false in 283 ms
+  PASS  pending answer 1 is exactly { name, done: false }
+  PASS  while the operation is pending, nothing is at savePath
+  waiting 10 s before get_operation
+> [20:58:19.224Z] get_operation {"name":"AVCCfXAbse6a...<operation name, 432 characters>","savePath":"/tmp/prove-424/work-live/files/out/vid/issue-424-vid-1.mp4"}
+< ok in 865 ms: {"name":"AVCCfXAbse6a...<operation name, 432 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/vid/issue-424-vid-1.mp4","mimeType":"video/mp4","size":14081}}
+  observed: 1 pending answer(s), 1 get_operation call(s) until done
+  PASS  Vids file 1: done is true, with a file receipt and no error
+  PASS  Vids file 1: the receipt's path is the savePath, and its size is the size on disk  (14081 bytes)
+  PASS  Vids file 1: no partial file is left beside it
+  PASS  Vids file 1: the receipt says video/mp4, and the file is an MP4 (ftyp at byte 4)  (video/mp4)
+  observed: Drive answered a start as pending, and get_operation followed it to done
+  not compared with a source: Drive renders the video, so there are no source bytes to compare
+
+### 7. Refused destinations: each is an error, and nothing is written
+> [20:58:20.090Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"files/out/relative.bin"}
+< isError in 2 ms: Error: Invalid arguments for download_file:
+✖ must be an absolute path
+  → at savePath
+  PASS  download_file: a relative savePath is refused
+> [20:58:20.092Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< isError in 0 ms: Error: Invalid arguments for download_file:
+✖ Invalid input: expected string, received undefined
+  → at savePath
+  PASS  download_file: no savePath is refused
+> [20:58:20.092Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/files/out/refused/x.bin","acknowledgeAbuse":true}
+< isError in 1 ms: Error: Invalid arguments for download_file:
+✖ Unrecognized key: "acknowledgeAbuse"
+  PASS  download_file: an unknown key is refused
+> [20:58:20.093Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"~/.google-mcp/issue-424-refused/never.bin"}
+< isError in 1 ms: Error: ~/.google-mcp/issue-424-refused/never.bin is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  download_file: a path inside the suite's config directory is refused
+> [20:58:20.094Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/files/out/refused"}
+< isError in 1 ms: Error: /tmp/prove-424/work-live/files/out/refused is refused: it is a directory, and savePath must name a file.
+  PASS  download_file: a directory is refused
+> [20:58:20.095Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"relative.bin"}
+< isError in 0 ms: Error: Invalid arguments for get_operation:
+✖ must be an absolute path
+  → at savePath
+  PASS  get_operation: a relative savePath is refused
+> [20:58:20.096Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>"}
+< isError in 0 ms: Error: Invalid arguments for get_operation:
+✖ Invalid input: expected string, received undefined
+  → at savePath
+  PASS  get_operation: no savePath is refused
+> [20:58:20.096Z] get_operation {"name":"","savePath":"/tmp/prove-424/work-live/files/out/refused/x.bin"}
+< isError in 0 ms: Error: Invalid arguments for get_operation:
+✖ Too small: expected string to have >=1 characters
+  → at name
+  PASS  get_operation: an empty name is refused
+> [20:58:20.096Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"~/.google-mcp/issue-424-refused/never.bin"}
+< isError in 1 ms: Error: ~/.google-mcp/issue-424-refused/never.bin is refused: file paths may not reach the suite's credentials (~/.google-mcp).
+  PASS  get_operation: a path inside the suite's config directory is refused
+> [20:58:20.097Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"/tmp/prove-424/work-live/files/out/refused"}
+< isError in 1 ms: Error: /tmp/prove-424/work-live/files/out/refused is refused: it is a directory, and savePath must name a file.
+  PASS  get_operation: a directory is refused
+  PASS  nothing was written by the refused calls
+
+### 8. What Drive answers when a download cannot be made (observations; nothing may be written)
+> [20:58:20.098Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yZZZZ","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-1.bin"}
+< isError in 98 ms: Error: File not found: 19GL2VajrLxgCJWBa932wtoieS-0yZZZZ
+  observed, a file ID that does not exist: a refusal of the call itself
+  PASS  a file ID that does not exist: no receipt, and nothing written
+> [20:58:20.197Z] download_file {"fileId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-2.bin"}
+< isError in 86 ms: Error: Only files with binary content can be downloaded.
+  observed, a folder: a refusal of the call itself
+  PASS  a folder: no receipt, and nothing written
+> [20:58:20.283Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","mimeType":"application/pdf","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-3.bin"}
+< isError in 102 ms: Error: Request contains an invalid argument.
+  observed, a blob with a mimeType (documented for Google Workspace documents only): a refusal of the call itself
+  PASS  a blob with a mimeType (documented for Google Workspace documents only): no receipt, and nothing written
+> [20:58:20.385Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","revisionId":"no-such-revision","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-4.bin"}
+< isError in 249 ms: Error: Operation AVCCfXDKq0kK...<operation name, 152 characters> is done, but its content was not saved; get_operation with that name tries again. Drive answered the request for the content with HTTP 404.
+  observed, a blob with a revisionId that does not exist: a done operation whose content request then failed (an error naming the operation)
+  PASS  a blob with a revisionId that does not exist: no receipt, and nothing written
+> [20:58:20.634Z] download_file {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","mimeType":"video/mp4","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-5.bin"}
+< isError in 108 ms: Error: Request contains an invalid argument.
+  observed, a Doc with a mimeType it cannot be exported to: a refusal of the call itself
+  PASS  a Doc with a mimeType it cannot be exported to: no receipt, and nothing written
+> [20:58:20.742Z] get_operation {"name":"issue-424-no-such-operation","savePath":"/tmp/prove-424/work-live/files/out/errors/attempt-6.bin"}
+< isError in 63 ms: Error: Operation not found: issue-424-no-such-operation
+  observed, an operation name that does not exist: a refusal of the call itself
+  PASS  an operation name that does not exist: no receipt, and nothing written
+  observed: 0 of these 6 ended as a done operation carrying an error (a result)
+  observed: 1 of these 6 ended as a done operation whose content request then failed (an error naming the operation)
+  observed: 5 of these 6 ended as a refusal of the call itself
+  observed: 0 of these 6 ended as something else
+  PASS  the errors directory is empty
+
+### 9. The server holds no file open, and the folder holds only the fixtures
+  PASS  the server holds no descriptor open on any file it wrote  (server pid 1882670: 0 open under the work directory)
+> [20:58:20.807Z] search_files {"query":"parentId = '1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn'"}
+< ok in 123 ms: {"files":[{"id":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU","title":"issue-424-vid-1","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"application/vnd.google-apps.vid","fileSize":"1024","viewUrl":"https://docs.google.com/videos/d/1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU/edit?usp=drivesdk","createdTime":"2026-12-19T20:58:07.377Z","modifiedTime":"2026-12-19T20:58:08.666Z","viewedByMeTime":"2026-12-19T20:58:08.666Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanShare":true},{"id":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s","title":"issue-424-doc","parentId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn","mimeType":"application/vnd.google-apps.document","fileSize":"1024","viewUrl":"https://docs.google.com/document/d/13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s/edit?usp=drivesdk","createdTime":"2026-12-19T20:57:57.872Z","modifiedTime":"2026-12-19T20:57:59.219Z","viewedByMeTime":"2026-12-19T20:57:59.219Z","owner":"<email>","canAddChildren":false,"inheritedPermissionsDisabled":false,"downloadRestriction":{"restrictedReader":false,"restrictedWriter":false},"capabilities":{"canAddChildren":false,"canEdit":true,"canTrash":true,"canMoveItemWithinDrive":true},"starred":false,"trashed":false,"writersCanSh... <2898 characters>
+  PASS  the folder holds exactly the fixtures this pass made: no download made a file in Drive  (4 children)
+> [20:58:20.930Z] list_revisions {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< ok in 95 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUSDJYb29ORFZKS0tUUXNjUDV4MzVRb2YwTDJZPQ","mimeType":"text/plain","modifiedTime":"2026-12-19T20:57:54.600Z","keepForever":false,"published":false,"size":"27262976","originalFilename":"issue-424-big.txt","md5Checksum":"c453cf94e4a038ed80897f037742e1e8","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+> [20:58:21.026Z] list_revisions {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< ok in 105 ms: {"revisions":[{"id":"0B2Sxpd5E3gqUcVkxZk90clp4VG51amhRcFRCb2p6ZGg0QkJVPQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:57:55.547Z","keepForever":false,"published":false,"size":"62","originalFilename":"issue-424-small.bin","md5Checksum":"32d361ae312765572328bf3c0a8dbad9","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}},{"id":"0B2Sxpd5E3gqUNVpNcVhwQ04zeWkvM1RiMkppRkloeEJHaDA0PQ","mimeType":"application/octet-stream","modifiedTime":"2026-12-19T20:57:56.422Z","keepForever":false,"published":false,"size":"86","originalFilename":"issue-424-small.bin","md5Checksum":"a43d10c27b1968f23704e1a7cd46af06","lastModifyingUser":{"displayName":"<redacted>","emailAddress":"<email>","me":true,"photoLink":"<redacted>"}}]}
+  PASS  the downloads wrote no revision: the big blob still has one, the small blob two, with the same ids
+
+## Server B: same build, GOOGLE_MCP_FILES_DIR=/tmp/prove-424/work-live/files/out
+> [20:58:21.401Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/outside.bin"}
+< isError in 7 ms: Error: /tmp/prove-424/work-live/outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-424/work-live/files/out).
+  PASS  download_file: a path outside the directory is refused
+> [20:58:21.408Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"/tmp/prove-424/work-live/outside.bin"}
+< isError in 1 ms: Error: /tmp/prove-424/work-live/outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-424/work-live/files/out).
+  PASS  get_operation: a path outside the directory is refused
+> [20:58:21.409Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/files/out/../../outside.bin"}
+< isError in 2 ms: Error: /tmp/prove-424/work-live/files/out/../../outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-424/work-live/files/out).
+  PASS  download_file: a ".." escape is refused
+> [20:58:21.411Z] get_operation {"name":"AVCCfXC8SHEh...<operation name, 128 characters>","savePath":"/tmp/prove-424/work-live/files/out/../../outside.bin"}
+< isError in 1 ms: Error: /tmp/prove-424/work-live/files/out/../../outside.bin is refused: it is outside GOOGLE_MCP_FILES_DIR (/tmp/prove-424/work-live/files/out).
+  PASS  get_operation: a ".." escape is refused
+  PASS  nothing was written outside the directory
+> [20:58:21.412Z] download_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP","savePath":"/tmp/prove-424/work-live/files/out/inside/head.bin"}
+< ok in 483 ms: {"name":"AVCCfXCetYPB...<operation name, 128 characters>","done":true,"file":{"path":"/tmp/prove-424/work-live/files/out/inside/head.bin","mimeType":"application/octet-stream","size":86}}
+  PASS  a path inside the directory: done is true, with a file receipt and no error
+  PASS  a path inside the directory: the receipt's path is the savePath, and its size is the size on disk  (86 bytes)
+  PASS  a path inside the directory: no partial file is left beside it
+  PASS  it holds the head revision  (646de618cc121d09)
+
+### Cleanup: permanently delete every fixture, then read each back
+> [20:58:22.165Z] delete_file {"fileId":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU"}
+< ok in 439 ms: {"fileId":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU"}
+  PASS  delete_file 1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU
+> [20:58:22.604Z] delete_file {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s"}
+< ok in 279 ms: {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s"}
+  PASS  delete_file 13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s
+> [20:58:22.883Z] delete_file {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< ok in 281 ms: {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+  PASS  delete_file 19GL2VajrLxgCJWBa932wtoieS-0yNKfP
+> [20:58:23.164Z] delete_file {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< ok in 1659 ms: {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+  PASS  delete_file 1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg
+> [20:58:24.824Z] delete_file {"fileId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"}
+< ok in 1655 ms: {"fileId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"}
+  PASS  delete_file 1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn
+> [20:58:26.479Z] get_file_metadata {"fileId":"1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn"}
+< isError in 96 ms: Error: File not found: 1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn.
+  PASS  1pKbkV_nnZFUYOlF3rN0_cCGvnf9LahSn is not found
+> [20:58:26.575Z] get_file_metadata {"fileId":"1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg"}
+< isError in 102 ms: Error: File not found: 1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg.
+  PASS  1hXhaum7nbQY6IUcKLCukkTGJW06bs-bg is not found
+> [20:58:26.677Z] get_file_metadata {"fileId":"19GL2VajrLxgCJWBa932wtoieS-0yNKfP"}
+< isError in 98 ms: Error: File not found: 19GL2VajrLxgCJWBa932wtoieS-0yNKfP.
+  PASS  19GL2VajrLxgCJWBa932wtoieS-0yNKfP is not found
+> [20:58:26.775Z] get_file_metadata {"fileId":"13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s"}
+< isError in 96 ms: Error: File not found: 13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s.
+  PASS  13-ibQUHWlOc31KbWRUgQonuNFvu_8lfT5zkBA-hTd8s is not found
+> [20:58:26.871Z] get_file_metadata {"fileId":"1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU"}
+< isError in 157 ms: Error: File not found: 1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU.
+  PASS  1pELCaiXh0vHpal3cnd6etXwOAdGUocLC5uhwXkHECvU is not found
+> [20:58:27.029Z] search_files {"query":"title contains 'issue-424'"}
+< ok in 325 ms: {"files":[]}
+  PASS  no file titled issue-424 remains in the account  (0 found)
+> [20:58:27.354Z] search_files {"query":"title contains 'issue-424' and trashed = true"}
+< ok in 440 ms: {"files":[]}
+  PASS  and none in the trash  (0 found)
+
+## verdict PASS: 101 checks

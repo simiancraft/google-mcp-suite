@@ -1,0 +1,9 @@
+{
+  "scope_tags": [
+    "unit"
+  ],
+  "covered_paths": [],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "the script that produced 00424-2026-12-19-mutation-probe-8a59775.txt; the earlier 00424-2026-12-19-mutation-probe-revised.py without the two edits to src/lib/limits.ts, which is the same file as on main at this head",
+  "content_hash": "sha256:1d416e96776c8c235b61b9d598fd880545b74587e708bfe00ab9e02bf6585001"
+}

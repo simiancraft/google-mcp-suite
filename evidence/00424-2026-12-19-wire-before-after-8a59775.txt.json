@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/instructions.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "bun run build on main at 3cb2a5d and on the capture commit, then node 00424-2026-12-19-wire-before-after-8a59775.mjs <main checkout> <head checkout>; lists tools and instructions of every service over stdio MCP and calls the two inline read handlers of each build with a stub Drive client; no Google request",
+  "content_hash": "sha256:d50d66d810fa1ca9cf4ed65be3fa2e4f2248c230874585a6dbf746d87f2de963"
+}

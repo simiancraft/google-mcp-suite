@@ -1,0 +1,22 @@
+{
+  "scope_tags": [
+    "live",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/drive/tools/read_file_content/handler.ts",
+    "src/drive/tools/download_file_content/handler.ts",
+    "src/drive/lib/content.ts",
+    "src/lib/limits.ts",
+    "src/drive/lib/save.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-live-mcp-pass-8a59775.mjs <checkout> <work directory>, against the dedicated test account over stdio MCP. One run; it made five Drive fixtures (a folder, a 27,262,976-byte blob, a blob with two revisions, a Google Doc, and a Google Vids file) and permanently deleted them",
+  "content_hash": "sha256:60134cad6555a2a186edea70b90f4271192a2525ce8570d1177516858c92abcf"
+}

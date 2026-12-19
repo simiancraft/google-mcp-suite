@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "transport",
+    "wire"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts",
+    "src/drive/methods/download_file",
+    "src/drive/methods/get_operation",
+    "src/drive/entities/DownloadOperation.ts",
+    "src/drive/methods/registry.ts",
+    "src/lib/server.ts",
+    "src/drive/lib/save.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-content-failure-probe.mjs <checkout> 44424 <empty directory>; the script is already in this locker, unchanged; nothing reaches Google",
+  "content_hash": "sha256:fd12e580bdfd33a9fda139f14a2037060cd3786d36cf9eec4703a61897631e0f"
+}

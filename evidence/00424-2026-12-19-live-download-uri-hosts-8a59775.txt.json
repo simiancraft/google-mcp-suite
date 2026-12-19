@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "live"
+  ],
+  "covered_paths": [
+    "src/drive/lib/download.ts"
+  ],
+  "capture_commit": "8a597759802876aa8ebf4c8cb38a1a487e0257c2",
+  "capture_method": "bun run build on the capture commit, then node 00424-2026-12-19-live-download-uri-hosts.mjs <checkout>, against the dedicated test account; the script is already in this locker, unchanged. One run; it made four Drive fixtures and permanently deleted them",
+  "content_hash": "sha256:0765c0d2a3ab4995b0e4b149bdd9dba086199eec3fb7b7e2fd016a0273ddbda0"
+}
