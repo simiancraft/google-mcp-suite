@@ -9,7 +9,14 @@ function fakeGmail(captured: { name?: string | undefined }): gmail_v1.Gmail {
       labels: {
         patch: async (params: gmail_v1.Params$Resource$Users$Labels$Patch) => {
           captured.name = params.requestBody?.name ?? undefined;
-          return { data: { id: 'L1', name: params.requestBody?.name } };
+          return {
+            data: {
+              id: 'L1',
+              type: 'user',
+              labelListVisibility: 'labelHide',
+              name: params.requestBody?.name,
+            },
+          };
         },
       },
     },
@@ -24,7 +31,12 @@ describe('update_label', () => {
       name: 'Renamed',
     });
     expect(captured.name).toBe('Renamed');
-    expect(result).toMatchObject({ labelId: 'L1', name: 'Renamed' });
+    expect(result).toMatchObject({
+      labelId: 'L1',
+      labelType: 'USER',
+      labelListVisibility: 'LABEL_HIDE',
+      name: 'Renamed',
+    });
     expect(() => schema.output.parse(result)).not.toThrow();
   });
 });

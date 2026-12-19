@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LabelColor } from './LabelColor.js';
+import { LabelColor, LabelColorPreset } from './LabelColor.js';
 
 /**
  * A mechanism for organizing messages and threads (for example, a "taxes" label
@@ -19,9 +19,27 @@ import { LabelColor } from './LabelColor.js';
 export const Label = z.object({
   labelId: z.string().describe('The unique identifier of the label.'),
   name: z.string().describe('The human-readable display name of the label.'),
-  color: LabelColor.optional().describe('Optional. The color of the label.'),
-  threadsTotal: z.number().optional().describe('The total number of threads under the label.'),
-  threadsUnread: z.number().optional().describe('The number of unread threads under the label.'),
+  color: LabelColor.optional().describe('Deprecated hex colors. Prefer colorPreset.'),
+  colorPreset: z
+    .enum([...LabelColorPreset.options, 'LABEL_COLOR_PRESET_UNSPECIFIED'] as const)
+    .optional()
+    .describe('Gmail color tile, or unspecified for custom colors.'),
+  labelType: z
+    .enum(['LABEL_TYPE_UNSPECIFIED', 'SYSTEM', 'USER'])
+    .optional()
+    .describe('Whether Gmail or a user created the label.'),
+  messageListVisibility: z
+    .enum(['MESSAGE_LIST_VISIBILITY_UNSPECIFIED', 'SHOW', 'HIDE'])
+    .optional()
+    .describe('Visibility in the message list.'),
+  labelListVisibility: z
+    .enum(['LABEL_LIST_VISIBILITY_UNSPECIFIED', 'LABEL_SHOW', 'LABEL_SHOW_IF_UNREAD', 'LABEL_HIDE'])
+    .optional()
+    .describe('Visibility in the label list.'),
+  messagesTotal: z.int().optional().describe('Total messages with this label.'),
+  messagesUnread: z.int().optional().describe('Unread messages with this label.'),
+  threadsTotal: z.int().optional().describe('The total number of threads under the label.'),
+  threadsUnread: z.int().optional().describe('The number of unread threads under the label.'),
 });
 
 export type Label = z.infer<typeof Label>;
