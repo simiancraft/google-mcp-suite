@@ -121,13 +121,13 @@ hints match GA. The local computation has these constraints.
   keep one representation of each bound instead of duplicating it in GA's
   nested `start` and `end` objects.
 
-## Methods: REST reference (`methods/`, 25)
+## Methods: REST reference (`methods/`, 26)
 
 Operations beyond the MCP toolset, sourced from the REST reference.
 
 | Resource | Implemented |
 |----------|-------------|
-| events | `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event` |
+| events | `list_event_changes`, `list_event_instances`, `move_event`, `quick_add_event`, `import_event`, `patch_event` |
 | calendars | `get_calendar`, `create_calendar`, `update_calendar`, `delete_calendar` ⚠️, `clear_calendar` ⚠️ |
 | calendarList | `list_calendar_entries`, `get_calendar_entry`, `add_calendar_entry`, `update_calendar_entry`, `remove_calendar_entry` ⚠️ |
 | acl | `list_acl_rules`, `get_acl_rule`, `add_acl_rule` ⚠️🌐, `update_acl_rule` ⚠️🌐, `patch_acl_rule` ⚠️🌐, `delete_acl_rule` ⚠️ |
@@ -183,6 +183,11 @@ documents: `update_acl_rule` replaces and requires `scope`, while
 required for `acl.insert` alone, so `add_acl_rule` requires it and the two
 edit methods do not.
 
+**Resumable event reads.** `list_event_changes` uses [`events.list`](https://developers.google.com/workspace/calendar/api/v3/reference/events/list)
+to page through events and resume with the final page's `nextSyncToken`.
+A request with `syncToken` includes cancellations and rejects `updatedMin`
+and `showDeleted: false`.
+
 **Calendar list views.** `list_calendars` returns the four MCP fields (id,
 summary, description, and timeZone). `list_calendar_entries` returns the
 per-user view, including access roles, primary status, visibility, colors,
@@ -194,7 +199,7 @@ Manage Calendars privilege.
 
 ## The MCP Event projection and its gap-filler
 
-Six tools and four methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
+Six tools and six methods share the [MCP Event output](https://developers.google.com/workspace/calendar/api/v3/reference/mcp/tools_list/get_event).
 The projection groups conference entry points and guest permissions, keeps
 attachment URLs and titles, and maps working locations to the MCP names.
 Attachments without a required URL are skipped. Phone numbers come from
@@ -241,9 +246,8 @@ include `eventLabelId` when assigned.
 Every `acl` method is implemented except `acl.watch`, which belongs to the
 watch-channels issue below: `list_acl_rules`, `get_acl_rule`, `add_acl_rule`,
 `update_acl_rule`, `patch_acl_rule`, and `delete_acl_rule`. The `syncToken` and
-`nextSyncToken` fields on `acl.list` are deferred with the other incremental
-sync surfaces, issue #21. A calendar's rules are what its sharing consists of,
-each pairing an `AclRole` with an `AclScope`.
+`nextSyncToken` fields on `acl.list` are deferred to issue #21. Each sharing
+rule pairs an `AclRole` with an `AclScope`.
 
 Four details are worth knowing before calling them, each checked against the
 live API rather than inferred from the reference:
@@ -275,5 +279,4 @@ Tracked as issues, not missing by accident:
 
 - **Watch channels** (events.watch, calendarList.watch, settings.watch,
   channels.stop): issue #20.
-- **Niche / specialized** (event and ACL incremental sync via
-  syncToken/nextSyncToken): issue #21.
+- **ACL sync** (`acl.list`), issue #21.

@@ -8,15 +8,22 @@ over an [`auth`](../auth) client.
 
 ## Capabilities
 
-33 operations across events, calendars, the user's calendar list, sharing,
+34 operations across events, calendars, the user's calendar list, sharing,
 availability, and settings: read (`list_events`, `get_event`,
-`list_event_instances`), write (`create_event`, `update_event`, `patch_event`,
-`quick_add_event`, `import_event`, `move_event`, `respond_to_event`), scheduling
-(`suggest_time`, `query_free_busy`), calendar management (`list_calendars`, `list_calendar_entries`, the
-calendars and calendar-list-entry methods), sharing (`list_acl_rules`,
+`list_event_changes`, `list_event_instances`), write (`create_event`,
+`update_event`, `patch_event`, `quick_add_event`, `import_event`, `move_event`,
+`respond_to_event`), scheduling (`suggest_time`, `query_free_busy`), calendar
+management (`list_calendars`, `list_calendar_entries`, the calendars and
+calendar-list-entry methods), sharing (`list_acl_rules`,
 `get_acl_rule`, `add_acl_rule`, `update_acl_rule`, `patch_acl_rule`,
 `delete_acl_rule`), and account lookups (`get_colors`, `list_settings`,
 `get_setting`).
+
+Use `list_event_changes` for resumable reads. Follow each `nextPageToken` with
+`pageToken`, keeping the other parameters unchanged. Save the final page's
+`nextSyncToken` and pass it as `syncToken` on the next read. A cancelled event
+may have only an ID and status. If the token expires (HTTP 410), start a new
+full read. For a timestamp filter, use `updatedMin` without `syncToken`.
 
 For `create_event`, use `attendees` with an `email` per guest. Set
 `notificationLevel` to `ALL` to send invitations. The default is `NONE`.
