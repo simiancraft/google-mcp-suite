@@ -1,3 +1,14 @@
+## [2.2.1](https://github.com/simiancraft/google-mcp-suite/compare/v2.2.0...v2.2.1) (2026-12-19)
+
+### Documentation
+
+* generate the prose operation counts from the registries ([69e19b9](https://github.com/simiancraft/google-mcp-suite/commit/69e19b92b36bf351b68ebe53507bfa9d0e6f2889))
+* generate the remaining tool counts and the Sheets split ([e3dfaee](https://github.com/simiancraft/google-mcp-suite/commit/e3dfaeee7e60e1b39eec5e46d590dda79f3ddf32))
+* put each marked count before its marker ([1dd90bb](https://github.com/simiancraft/google-mcp-suite/commit/1dd90bb6841f740ae4810e444ba829ef7a49ee5f))
+* **sheets:** drop the hand-derived key totals from the wire migration ([f794e93](https://github.com/simiancraft/google-mcp-suite/commit/f794e930b97c04796e6a07853ca63bf0c8923040))
+* stop asserting that the Sheets tool registry is empty ([c3ebaee](https://github.com/simiancraft/google-mcp-suite/commit/c3ebaeeba4dac118d6880b1ad4a9e3a515c032ed))
+* stop listing by hand which services hold MCP tools ([f7b4bea](https://github.com/simiancraft/google-mcp-suite/commit/f7b4beacb40eecbd481372810dbe1ad2c19d1431))
+
 ## [2.2.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.1.0...v2.2.0) (2026-12-19)
 
 ### Features
