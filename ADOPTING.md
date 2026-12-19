@@ -43,8 +43,8 @@ the differences are concrete:
 
 - **MCP and then some.** Gmail, Calendar, Drive, and Docs combine
   Google MCP tools with REST methods. Sheets uses REST methods throughout.
-  The suite exposes [307 operations](./README.md#services)
-  across Gmail (76), Calendar (36), Drive (55), Sheets (82), and Docs (58). Each
+  The suite exposes [310 operations](./README.md#services)
+  across Gmail (76), Calendar (39), Drive (55), Sheets (82), and Docs (58). Each
   service's `CAPABILITIES.md` enumerates its operations with provenance.
   Built-in connectors document a narrower surface; as of this writing,
   Anthropic documents its claude.ai Gmail connector as searching, reading,

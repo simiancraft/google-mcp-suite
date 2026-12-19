@@ -25,6 +25,16 @@ function instant(value: string, zone?: string | null): number {
   throw new Error('Supply an explicit offset for this local time.');
 }
 
+// events.patch merges start and end into the stored objects, so a bound that
+// names only its own form leaves the other form set, and Google refuses a bound
+// that carries both. Null clears the form being left.
+function patchEventDateTime(
+  args: Parameters<typeof buildEventDateTime>[0],
+): calendar_v3.Schema$EventDateTime {
+  const bound = buildEventDateTime(args);
+  return args.allDay ? { ...bound, dateTime: null } : { ...bound, date: null };
+}
+
 export function patchTimes(
   {
     startTime,
@@ -51,7 +61,7 @@ export function patchTimes(
   const bounds: calendar_v3.Schema$Event = {};
   if (startTime !== undefined) {
     const wholeDays = allDay ?? dateOnly.test(startTime);
-    bounds.start = buildEventDateTime({ dateTime: startTime, allDay: wholeDays, timeZone });
+    bounds.start = patchEventDateTime({ dateTime: startTime, allDay: wholeDays, timeZone });
     if (endTime === undefined) {
       const start = current?.start;
       const end = current?.end;
@@ -67,7 +77,7 @@ export function patchTimes(
     }
   }
   if (endTime !== undefined) {
-    bounds.end = buildEventDateTime({
+    bounds.end = patchEventDateTime({
       dateTime: endTime,
       allDay: allDay ?? dateOnly.test(endTime),
       timeZone,

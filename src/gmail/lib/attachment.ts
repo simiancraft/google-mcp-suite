@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { permittedFilePath } from '../../auth/files.js';
-import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
 import type { Attachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
@@ -42,19 +42,6 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 const FALLBACK_MIME_TYPE = 'application/octet-stream';
-
-/**
- * The `attachments` parameter description, shared by the path-only compose
- * schemas (update_draft, send_message) so the wording and the
- * interpolated cap cannot drift between them or from the constant.
- */
-export const ATTACHMENTS_PARAM_DESCRIPTION =
-  'Local files to attach; the server reads each path and assembles the MIME message. ' +
-  "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
-  'paths must be inside that directory. ' +
-  'Attachments are delivered as downloads, not inline images (no cid: references). ' +
-  `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}; ` +
-  'base64 inflates attachments by about 37%, so roughly 25 MiB of files fit.';
 
 /** MIME type for a filename, by extension; octet-stream when unrecognized. */
 export function mimeTypeForExtension(filename: string): string {
