@@ -48,10 +48,10 @@ export const schema = {
       .describe('The new description of the event. Can contain HTML.'),
     location: z.string().optional().describe('The new location of the event as free-form text.'),
     start: EventDateTime.optional().describe(
-      'The new (inclusive) start of the event: date for an all-day event, dateTime otherwise.',
+      'The new (inclusive) start of the event: date for an all-day event, dateTime otherwise. Keep the form the event has; to switch between all-day and timed, use update_event with allDay.',
     ),
     end: EventDateTime.optional().describe(
-      'The new (exclusive) end of the event: date for an all-day event, dateTime otherwise.',
+      'The new (exclusive) end of the event: date for an all-day event, dateTime otherwise. Keep the form the event has; to switch between all-day and timed, use update_event with allDay.',
     ),
     recurrence: z
       .array(z.string())

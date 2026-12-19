@@ -76,6 +76,12 @@ fields to keep existing reminders or set `useDefaultReminders` to true alone
 to restore calendar defaults. Notifications default to `NONE`. A new start
 alone preserves duration. Supply both bounds when setting `allDay`, with an
 exclusive end date for whole days. Include `timeZone` for local timestamps.
+Setting `allDay` also switches an event between all-day and timed.
+
+`patch_event` cannot make that switch. A patch merges `start` and `end` into
+the stored bounds, and its input cannot clear the field of the form being
+left, so Google refuses the request ("Invalid start time."). Give `patch_event`
+bounds in the form the event already has.
 
 `delete_event` and `respond_to_event` also default `notificationLevel` to
 `NONE`. Set `ALL` or `EXTERNAL_ONLY` to email guests about the removal or
