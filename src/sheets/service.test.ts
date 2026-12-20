@@ -19,11 +19,9 @@ describe('sheets service definition', () => {
     expect(service.staleCredentials).toBeDefined();
   });
 
-  it('rejects a tool that collides with a method', () => {
-    const collision = { get_values: methods.get_values };
-    expect(() => mergeOperations(collision, methods)).toThrow(
-      'Duplicate operation name: get_values',
-    );
+  it('rejects a method that takes the name of a tool', () => {
+    const collision = { get_values: methods.rest_get_values };
+    expect(() => mergeOperations(tools, collision)).toThrow('Duplicate operation name: get_values');
   });
 
   it('builds the Sheets client for an account from its stored token', async () => {
@@ -54,11 +52,20 @@ describe('sheets served surface', () => {
   const definitions = toolDefinitions(service.operations);
   const listed = (name: string) => definitions.filter((definition) => definition.name === name);
 
-  it('registers update_spreadsheet once, as the one MCP tool beside every method', () => {
-    expect(Object.keys(tools)).toEqual(['update_spreadsheet']);
-    expect(methods).not.toHaveProperty('update_spreadsheet');
-    expect(listed('update_spreadsheet')).toHaveLength(1);
-    expect(definitions).toHaveLength(Object.keys(methods).length + 1);
+  it('registers each MCP tool once, beside every method, under a unique name', () => {
+    expect(Object.keys(tools)).toEqual([
+      'get_values',
+      'update_spreadsheet',
+      'update_values',
+      'update_formulas',
+    ]);
+    for (const name of Object.keys(tools)) {
+      expect(methods).not.toHaveProperty(name);
+      expect(listed(name)).toHaveLength(1);
+    }
+    const names = definitions.map((definition) => definition.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(definitions).toHaveLength(Object.keys(methods).length + Object.keys(tools).length);
   });
 
   it("lists update_spreadsheet with Google's tool page, hints, and open request items", () => {
@@ -172,5 +179,270 @@ describe('sheets served surface', () => {
       { type: 'text', text: 'Error: Invalid requests[0]: No request set.' },
     ]);
     expect(calls).toHaveLength(1);
+  });
+});
+
+/**
+ * A Sheets client whose values resource keeps what was written, by range, and
+ * records every call. It stores a write as sent; it does not evaluate anything.
+ */
+function fakeValues() {
+  const cells = new Map<string, unknown[][]>();
+  const calls: { method: 'get' | 'update'; params: Record<string, unknown> }[] = [];
+  const values = {
+    update: async (params: {
+      spreadsheetId: string;
+      range: string;
+      requestBody: { values: unknown[][] };
+    }) => {
+      calls.push({ method: 'update', params });
+      cells.set(params.range, params.requestBody.values);
+      const [first = []] = params.requestBody.values;
+      return {
+        data: {
+          spreadsheetId: params.spreadsheetId,
+          updatedRange: params.range,
+          updatedRows: params.requestBody.values.length,
+          updatedColumns: first.length,
+          updatedCells: params.requestBody.values.flat().length,
+        },
+      };
+    },
+    get: async (params: { range: string; majorDimension?: string }) => {
+      calls.push({ method: 'get', params });
+      const stored = cells.get(params.range);
+      return {
+        data: {
+          range: params.range,
+          majorDimension: params.majorDimension ?? 'ROWS',
+          ...(stored && { values: stored }),
+        },
+      };
+    },
+  };
+  return { sheets: { spreadsheets: { values } } as unknown as sheets_v4.Sheets, calls };
+}
+
+// get_values, update_values, and update_formulas are Google's GA tools. The
+// REST methods that held the first two names are served as rest_get_values
+// and rest_update_values, with the arguments, results, and hints they had.
+describe('sheets GA range tools beside their REST methods', () => {
+  const definitions = toolDefinitions(service.operations);
+  const listed = (name: string) => definitions.find((definition) => definition.name === name);
+  const hints = (name: string) => listed(name)?.annotations;
+  const source = (name: string) => listed(name)?._meta?.[SOURCE_META_KEY];
+  const inputs = (name: string) => Object.keys(listed(name)?.inputSchema.properties ?? {});
+  const call = (sheets: sheets_v4.Sheets, name: string, args: Record<string, unknown>) =>
+    callOperation(service.operations, sheets, name, args);
+
+  it("lists each GA name with its tool page, Google's hints, and the page's inputs", () => {
+    const page = 'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/';
+    expect(source('get_values')).toBe(`${page}get_values`);
+    expect(source('update_values')).toBe(`${page}update_values`);
+    expect(source('update_formulas')).toBe(`${page}update_formulas`);
+    expect(hints('get_values')).toEqual({
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    });
+    for (const write of ['update_values', 'update_formulas']) {
+      expect(hints(write)).toEqual({
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      });
+    }
+    expect(inputs('get_values')).toEqual(['spreadsheetId', 'range']);
+    expect(inputs('update_values')).toEqual(['spreadsheetId', 'range', 'values']);
+    expect(inputs('update_formulas')).toEqual(['spreadsheetId', 'range', 'formulas']);
+  });
+
+  it('keeps each former contract whole under its rest name', () => {
+    const page = 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/';
+    expect(methods).not.toHaveProperty('get_values');
+    expect(methods).not.toHaveProperty('update_values');
+    expect(source('rest_get_values')).toBe(`${page}spreadsheets.values/get`);
+    expect(source('rest_update_values')).toBe(`${page}spreadsheets.values/update`);
+    expect(hints('rest_get_values')).toEqual({
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    });
+    expect(hints('rest_update_values')).toEqual({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    });
+    expect(inputs('rest_get_values')).toEqual([
+      'spreadsheetId',
+      'range',
+      'majorDimension',
+      'valueRenderOption',
+      'dateTimeRenderOption',
+    ]);
+    expect(inputs('rest_update_values')).toEqual([
+      'spreadsheetId',
+      'range',
+      'values',
+      'majorDimension',
+      'valueInputOption',
+      'includeValuesInResponse',
+      'responseValueRenderOption',
+      'responseDateTimeRenderOption',
+    ]);
+    expect(listed('rest_update_values')?.inputSchema.required).toEqual([
+      'spreadsheetId',
+      'range',
+      'values',
+      'valueInputOption',
+    ]);
+    expect(listed('rest_get_values')?.outputSchema?.properties).toHaveProperty('majorDimension');
+    expect(listed('rest_update_values')?.outputSchema?.properties).toHaveProperty('updatedCells');
+  });
+
+  it('refuses the former arguments under a GA name, before any call', async () => {
+    const { sheets, calls } = fakeValues();
+    const read = await call(sheets, 'get_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1:B2',
+      valueRenderOption: 'UNFORMATTED_VALUE',
+    });
+    const write = await call(sheets, 'update_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1:B2',
+      values: [['x']],
+      valueInputOption: 'USER_ENTERED',
+    });
+    expect(read.isError).toBe(true);
+    expect(JSON.stringify(read.content)).toContain('valueRenderOption');
+    expect(write.isError).toBe(true);
+    expect(JSON.stringify(write.content)).toContain('valueInputOption');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('round-trips a range: update_values writes it and both reads return it', async () => {
+    const grid = [
+      ['Name', 'Score'],
+      ['Ada', 100],
+    ];
+    const { sheets, calls } = fakeValues();
+    const written = await call(sheets, 'update_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1:B2',
+      values: grid,
+    });
+    const read = await call(sheets, 'get_values', { spreadsheetId: 'SS', range: 'Sheet1!A1:B2' });
+    const rest = await call(sheets, 'rest_get_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1:B2',
+      majorDimension: 'ROWS',
+    });
+    expect(written.structuredContent).toStrictEqual({
+      content: {
+        spreadsheetId: 'SS',
+        updatedRange: 'Sheet1!A1:B2',
+        updatedRows: 2,
+        updatedColumns: 2,
+        updatedCells: 4,
+      },
+    });
+    expect(read.structuredContent).toEqual({ range: 'Sheet1!A1:B2', values: grid });
+    expect(rest.structuredContent).toEqual({
+      range: 'Sheet1!A1:B2',
+      majorDimension: 'ROWS',
+      values: grid,
+    });
+    expect(calls).toStrictEqual([
+      {
+        method: 'update',
+        params: {
+          spreadsheetId: 'SS',
+          range: 'Sheet1!A1:B2',
+          valueInputOption: 'RAW',
+          requestBody: { values: grid },
+        },
+      },
+      { method: 'get', params: { spreadsheetId: 'SS', range: 'Sheet1!A1:B2' } },
+      {
+        method: 'get',
+        params: { spreadsheetId: 'SS', range: 'Sheet1!A1:B2', majorDimension: 'ROWS' },
+      },
+    ]);
+  });
+
+  it('sends one string as a literal through update_values and as a formula through update_formulas', async () => {
+    const cell = [['=A1+B1']];
+    const { sheets, calls } = fakeValues();
+    const literal = await call(sheets, 'update_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!C1',
+      values: cell,
+    });
+    const formula = await call(sheets, 'update_formulas', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!C1',
+      formulas: cell,
+    });
+    const typed = await call(sheets, 'rest_update_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!C1',
+      values: cell,
+      valueInputOption: 'USER_ENTERED',
+    });
+    expect([literal.isError, formula.isError, typed.isError]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(calls.map(({ params }) => params)).toStrictEqual([
+      {
+        spreadsheetId: 'SS',
+        range: 'Sheet1!C1',
+        valueInputOption: 'RAW',
+        requestBody: { values: cell },
+      },
+      {
+        spreadsheetId: 'SS',
+        range: 'Sheet1!C1',
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: cell },
+      },
+      {
+        spreadsheetId: 'SS',
+        range: 'Sheet1!C1',
+        valueInputOption: 'USER_ENTERED',
+        requestBody: { values: cell },
+      },
+    ]);
+    // The REST method keeps its focused result; the tools return the response under content.
+    expect(typed.structuredContent).toEqual({
+      spreadsheetId: 'SS',
+      updatedRange: 'Sheet1!C1',
+      updatedRows: 1,
+      updatedColumns: 1,
+      updatedCells: 1,
+    });
+    expect(formula.structuredContent).toEqual({ content: typed.structuredContent });
+  });
+
+  it('refuses a literal in update_formulas and a formulas field in update_values, before any call', async () => {
+    const { sheets, calls } = fakeValues();
+    const literal = await call(sheets, 'update_formulas', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!C1:C2',
+      formulas: [['=A1+B1'], [100]],
+    });
+    const misplaced = await call(sheets, 'update_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!C1',
+      formulas: [['=A1+B1']],
+    });
+    expect(literal.isError).toBe(true);
+    expect(misplaced.isError).toBe(true);
+    expect(calls).toHaveLength(0);
   });
 });

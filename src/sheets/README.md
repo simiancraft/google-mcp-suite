@@ -1,7 +1,7 @@
 # Sheets server
 
 The Sheets server merges the `tools/` and `methods/` registries: operations
-transcribed from Google's MCP toolset (1<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
+transcribed from Google's MCP toolset (4<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-83<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+86<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
@@ -39,11 +39,24 @@ Use `update_spreadsheet`, Google's MCP tool, for a raw batch: an ordered
 `requests` list of `spreadsheets.batchUpdate` requests of any kind, sent in one
 call and applied together or not at all, with the REST response under
 `content` and replies in request order. Google validates the requests, and
-the tool is the one open-world operation (Google's published hint). Google
+the tool carries Google's published open-world hint, as every MCP tool here
+does. Google
 does not mark it destructive, although a batch can delete. The purpose-named
 operations remain the way to make one edit with validated arguments and
 per-edit hints. [`COVERAGE.md`](./COVERAGE.md) records what is known about
 `writeControl` and the unobserved `content.status`.
+
+`get_values`, `update_values`, and `update_formulas` are Google's MCP tools for
+one range, and take no options. `get_values` reads a range by row, as
+formatted values. `update_values` writes literals: each value is stored as
+given, so a string starting with `=` stays text. `update_formulas` writes
+formulas only (each cell a string starting with `=`, an empty string to clear
+it, or `null` to skip it), and they execute. Both writes return the REST
+response under `content`. The REST forms of the same read and write are
+`rest_get_values` and `rest_update_values`, which keep the major dimension,
+render, `valueInputOption`, and response options; they held the names
+`get_values` and `update_values` before the GA tools took them, and
+[`COVERAGE.md`](./COVERAGE.md#wire-migration) has the migration.
 
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply
@@ -76,7 +89,8 @@ One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk
 (`IMPORTRANGE` and friends can exfiltrate sheet data when the spreadsheet is
-next opened); use `RAW` for content you do not control. The served instructions
+next opened); use `RAW`, or `update_values`, for content you do not control,
+and never build an `update_formulas` cell from it. The served instructions
 cover formula-bearing find/replace and paste behavior; `find_replace` keeps its
 field-level execution note on `includeFormulas`.
 The full, always-current
@@ -95,7 +109,7 @@ entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
 lib/            # projections (spreadsheet, values, filters, metadata)
 ```
 
-For the shipped tool and the planned GA tool mapping, see
+For the shipped tools and the planned GA tool mapping, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account is
 authorized once for the front-loaded union in [`auth`](../auth) (`config.ts`
 `SCOPES`).
