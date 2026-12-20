@@ -7,7 +7,7 @@ its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/refe
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
 It currently ships 8<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `insert_dimension`, `append_values`, `batch_clear_values`, and `copy_sheet_to_another_spreadsheet`) and 82<!-- count:sheets.methods --> REST methods.
-The remaining GA tools are [planned](#planned-sheets-mcp-integration-76).
+The remaining GA tool, `get_spreadsheet`, is [planned](#planned-sheets-mcp-integration-76).
 Issue #76 tracks reconciliation with the Sheets toolset.
 
 - MCP toolset reference: `https://developers.google.com/workspace/sheets/api/reference/mcp`
@@ -553,8 +553,8 @@ This server ships 8<!-- count:sheets.tools --> of the nine GA tools below:
 `get_values`, `update_spreadsheet`, `update_values`, `update_formulas`,
 `insert_dimension`, `append_values`, `batch_clear_values`, and
 `copy_sheet_to_another_spreadsheet`,
-described under Tools above. The remaining tools
-are planned and not served. The baseline is the 82<!-- count:sheets.methods -->
+described under Tools above. The remaining tool, `get_spreadsheet`,
+is planned and not served. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths
@@ -656,7 +656,7 @@ The REST column uses current names and the [suite rubric](../../EXTENDING.md).
 The served tools (`get_values`, `update_spreadsheet`, `update_values`,
 `update_formulas`, `insert_dimension`, `append_values`, `batch_clear_values`,
 and `copy_sheet_to_another_spreadsheet`) carry the GA tuple in their rows;
-the remaining GA tuples are planned.
+the tuple for `get_spreadsheet` is planned.
 
 | GA tool | GA | REST counterpart or analogue | REST |
 | --- | --- | --- | --- |
