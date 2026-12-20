@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/index.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "The description section (section id GENERIC_1) cut from https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet, fetched 2026-12-20 UTC with curl and accept-language en, no credentials; the whole page was 227441 bytes, sha256 8d926a349dd75a386e45cc04f4da10c159b832b352148d2753a3b5537d75bdd7.",
+  "content_hash": "sha256:f54118c3d5122ff87eb065907117834e84cb46ca8d9e57d7fdecd65babc8d325"
+}

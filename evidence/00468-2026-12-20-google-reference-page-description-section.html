@@ -1,0 +1,242 @@
+<section id="GENERIC_1">
+        <p>Applies one or more updates to the spreadsheet.</p><p>Corresponds to spreadsheets.batchUpdate in the REST API: <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate">https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate</a></p><p>The list of possible updates is:</p>
+        <ul>
+          <li><code translate="no" dir="ltr">updateSpreadsheetProperties</code>: Updates the spreadsheet's properties.  Schema:</li>
+          <li><code translate="no" dir="ltr">properties</code> (object, required): Spreadsheet properties to update (<code translate="no" dir="ltr">{&quot;title&quot;: string, &quot;locale&quot;: string, &quot;timeZone&quot;: string}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of properties to update (e.g. <code translate="no" dir="ltr">&quot;title&quot;</code> or <code translate="no" dir="ltr">&quot;*&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">updateSheetProperties</code>: Updates a sheet's properties.  Schema:</li>
+          <li><code translate="no" dir="ltr">properties</code> (object, required): Sheet properties (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;title&quot;: string, &quot;index&quot;: int, &quot;gridProperties&quot;: {&quot;rowCount&quot;: int, &quot;columnCount&quot;: int, &quot;frozenRowCount&quot;: int, &quot;frozenColumnCount&quot;: int, &quot;hideGridlines&quot;: bool}, &quot;hidden&quot;: bool, &quot;tabColorStyle&quot;: {&quot;rgbColor&quot;: {&quot;red&quot;: float, &quot;green&quot;: float, &quot;blue&quot;: float}}}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of properties to update (e.g. <code translate="no" dir="ltr">&quot;title&quot;</code>, <code translate="no" dir="ltr">&quot;gridProperties.frozenRowCount&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">updateDimensionProperties</code>: Updates dimensions' properties (e.g. row height or column width).  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Dimension range (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">properties</code> (object, required): Dimension properties (<code translate="no" dir="ltr">{&quot;pixelSize&quot;: int, &quot;hiddenByUser&quot;: bool}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of properties to update (e.g. <code translate="no" dir="ltr">&quot;pixelSize&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">updateNamedRange</code>: Updates a named range.  Schema:</li>
+          <li><code translate="no" dir="ltr">namedRange</code> (object, required): Named range definition (<code translate="no" dir="ltr">{&quot;namedRangeId&quot;: string, &quot;name&quot;: string, &quot;range&quot;: {&quot;sheetId&quot;: int, &quot;startRowIndex&quot;: int, &quot;endRowIndex&quot;: int, &quot;startColumnIndex&quot;: int, &quot;endColumnIndex&quot;: int}}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of fields to update (e.g. <code translate="no" dir="ltr">&quot;name,range&quot;</code> or <code translate="no" dir="ltr">&quot;*&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">repeatCell</code>: Repeats a single cell across a range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to apply cell data/formatting to (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;startRowIndex&quot;: int, &quot;endRowIndex&quot;: int, &quot;startColumnIndex&quot;: int, &quot;endColumnIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">cell</code> (object, required): Cell data (<code translate="no" dir="ltr">{&quot;userEnteredValue&quot;: {&quot;stringValue&quot;: str, &quot;numberValue&quot;: float, &quot;formulaValue&quot;: str}, &quot;userEnteredFormat&quot;: {&quot;textFormat&quot;: {&quot;bold&quot;: bool, &quot;italic&quot;: bool, &quot;fontSize&quot;: int}, &quot;backgroundColorStyle&quot;: {&quot;rgbColor&quot;: {&quot;red&quot;: float, &quot;green&quot;: float, &quot;blue&quot;: float}}, &quot;horizontalAlignment&quot;: &quot;LEFT&quot;|&quot;CENTER&quot;|&quot;RIGHT&quot;, &quot;wrapStrategy&quot;: &quot;WRAP&quot;|&quot;CLIP&quot;|&quot;OVERFLOW_CELL&quot;}}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of cell fields to update (e.g. <code translate="no" dir="ltr">&quot;userEnteredFormat.textFormat.bold&quot;</code> or <code translate="no" dir="ltr">&quot;userEnteredValue&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">addNamedRange</code>: Adds a named range.  Schema:</li>
+          <li><code translate="no" dir="ltr">namedRange</code> (object, required): Named range to add (<code translate="no" dir="ltr">{&quot;namedRangeId&quot;: string (optional), &quot;name&quot;: string, &quot;range&quot;: {&quot;sheetId&quot;: int, &quot;startRowIndex&quot;: int, &quot;endRowIndex&quot;: int, &quot;startColumnIndex&quot;: int, &quot;endColumnIndex&quot;: int}}</code>).</li>
+          <li><code translate="no" dir="ltr">deleteNamedRange</code>: Deletes a named range by its ID.  Schema:</li>
+          <li><code translate="no" dir="ltr">namedRangeId</code> (string, required): ID of the named range to delete.</li>
+          <li><code translate="no" dir="ltr">addSheet</code>: Adds a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">properties</code> (object, optional): Sheet properties (<code translate="no" dir="ltr">{&quot;title&quot;: string, &quot;sheetId&quot;: int (optional), &quot;index&quot;: int (optional), &quot;gridProperties&quot;: {&quot;rowCount&quot;: int, &quot;columnCount&quot;: int}}</code>).</li>
+          <li><code translate="no" dir="ltr">deleteSheet</code>: Deletes a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">sheetId</code> (integer, required): ID of the sheet to delete.</li>
+          <li><code translate="no" dir="ltr">autoFill</code>: Automatically fills in more data based on existing data.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, optional): Range to examine and fill into (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;startRowIndex&quot;: int, &quot;endRowIndex&quot;: int, &quot;startColumnIndex&quot;: int, &quot;endColumnIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">sourceAndDestination</code> (object, optional): Explicit source and fill length (<code translate="no" dir="ltr">{&quot;source&quot;: GridRange, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;fillLength&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">useAlternateSeries</code> (boolean, optional): Whether to use alternate series.</li>
+          <li><code translate="no" dir="ltr">cutPaste</code>: Cuts data from one area and pastes it to another.  Schema:</li>
+          <li><code translate="no" dir="ltr">source</code> (object, required): Source grid range.</li>
+          <li><code translate="no" dir="ltr">destination</code> (object, required): Top-left destination coordinate (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">pasteType</code> (string, optional): <code translate="no" dir="ltr">&quot;PASTE_NORMAL&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_VALUES&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_FORMAT&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_NO_BORDERS&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_FORMULA&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">copyPaste</code>: Copies data from one area and pastes it to another.  Schema:</li>
+          <li><code translate="no" dir="ltr">source</code> (object, required): Source grid range.</li>
+          <li><code translate="no" dir="ltr">destination</code> (object, required): Destination grid range.</li>
+          <li><code translate="no" dir="ltr">pasteType</code> (string, optional): <code translate="no" dir="ltr">&quot;PASTE_NORMAL&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_VALUES&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_FORMAT&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_NO_BORDERS&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_FORMULA&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">pasteOrientation</code> (string, optional): <code translate="no" dir="ltr">&quot;NORMAL&quot;</code> or <code translate="no" dir="ltr">&quot;TRANSPOSE&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">mergeCells</code>: Merges cells together.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to merge.</li>
+          <li><code translate="no" dir="ltr">mergeType</code> (string, required): <code translate="no" dir="ltr">&quot;MERGE_ALL&quot;</code>, <code translate="no" dir="ltr">&quot;MERGE_COLUMNS&quot;</code>, or <code translate="no" dir="ltr">&quot;MERGE_ROWS&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">unmergeCells</code>: Unmerges merged cells.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range within which to unmerge all cells.</li>
+          <li><code translate="no" dir="ltr">updateBorders</code>: Updates the borders in a range of cells.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to update borders for.</li>
+          <li><code translate="no" dir="ltr">top</code> / <code translate="no" dir="ltr">bottom</code> / <code translate="no" dir="ltr">left</code> / <code translate="no" dir="ltr">right</code> / <code translate="no" dir="ltr">innerHorizontal</code> / <code translate="no" dir="ltr">innerVertical</code> (object, optional): Border style (<code translate="no" dir="ltr">{&quot;style&quot;: &quot;SOLID&quot;|&quot;DASHED&quot;|&quot;DOTTED&quot;|&quot;DOUBLE&quot;|&quot;NONE&quot;, &quot;width&quot;: int, &quot;colorStyle&quot;: {&quot;rgbColor&quot;: {&quot;red&quot;: float, &quot;green&quot;: float, &quot;blue&quot;: float}}}</code>).</li>
+          <li><code translate="no" dir="ltr">updateCells</code>: Updates many cells at once.  Schema:</li>
+          <li>Area (exactly one required):
+          <ul>
+            <li><code translate="no" dir="ltr">start</code> (object): Top-left coordinate (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}</code>).</li>
+            <li><code translate="no" dir="ltr">range</code> (object): Grid range.</li>
+          </ul></li>
+          <li><code translate="no" dir="ltr">rows</code> (array of RowData, required): Rows of cells (<code translate="no" dir="ltr">[{&quot;values&quot;: [{&quot;userEnteredValue&quot;: {&quot;stringValue&quot;: str, &quot;numberValue&quot;: float, &quot;formulaValue&quot;: str}}]}]</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask of cell fields to update (e.g. <code translate="no" dir="ltr">&quot;userEnteredValue&quot;</code> or <code translate="no" dir="ltr">&quot;userEnteredFormat&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">addFilterView</code>: Adds a filter view.  Schema:</li>
+          <li><code translate="no" dir="ltr">filter</code> (object, required): Filter view definition (<code translate="no" dir="ltr">{&quot;title&quot;: string, &quot;range&quot;: GridRange, &quot;criteria&quot;: map, &quot;sortSpecs&quot;: list}</code>).</li>
+          <li><code translate="no" dir="ltr">appendCells</code>: Appends cells after the last row with data in a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">sheetId</code> (integer, required): Sheet ID to append data to.</li>
+          <li><code translate="no" dir="ltr">rows</code> (array of RowData, required): Rows of data to append.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask (e.g. <code translate="no" dir="ltr">&quot;userEnteredValue&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">clearBasicFilter</code>: Clears the basic filter on a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">sheetId</code> (integer, required): Sheet ID on which to clear the basic filter.</li>
+          <li><code translate="no" dir="ltr">deleteDimension</code>: Deletes rows or columns in a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Dimension range to delete (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">deleteEmbeddedObject</code>: Deletes an embedded object (e.g. chart, image) in a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">objectId</code> (integer, required): ID of the embedded object to delete.</li>
+          <li><code translate="no" dir="ltr">deleteFilterView</code>: Deletes a filter view from a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">filterId</code> (integer, required): ID of the filter view to delete.</li>
+          <li><code translate="no" dir="ltr">duplicateFilterView</code>: Duplicates a filter view.  Schema:</li>
+          <li><code translate="no" dir="ltr">filterId</code> (integer, required): ID of the filter view to duplicate.</li>
+          <li><code translate="no" dir="ltr">duplicateSheet</code>: Duplicates a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">sourceSheetId</code> (integer, required): Sheet ID to duplicate.</li>
+          <li><code translate="no" dir="ltr">insertSheetIndex</code> (integer, optional): Zero-based index where the new sheet should be inserted.</li>
+          <li><code translate="no" dir="ltr">newSheetId</code> (integer, optional): ID for the new sheet.</li>
+          <li><code translate="no" dir="ltr">newSheetName</code> (string, optional): Name of the new sheet.</li>
+          <li><code translate="no" dir="ltr">findReplace</code>: Finds and replaces occurrences of some text with other text.  Schema:</li>
+          <li><code translate="no" dir="ltr">find</code> (string, required): Value to search for.</li>
+          <li><code translate="no" dir="ltr">replacement</code> (string, required): Replacement value.</li>
+          <li>Scope (exactly one required):
+          <ul>
+            <li><code translate="no" dir="ltr">range</code> (object): Grid range.</li>
+            <li><code translate="no" dir="ltr">sheetId</code> (integer): Sheet ID.</li>
+            <li><code translate="no" dir="ltr">allSheets</code> (boolean): <code translate="no" dir="ltr">true</code> to search all sheets.</li>
+          </ul></li>
+          <li><code translate="no" dir="ltr">matchCase</code> / <code translate="no" dir="ltr">matchEntireCell</code> / <code translate="no" dir="ltr">searchByRegex</code> / <code translate="no" dir="ltr">includeFormulas</code> (boolean, optional).</li>
+          <li><code translate="no" dir="ltr">insertDimension</code>: Inserts new rows or columns in a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Dimension range to insert (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">inheritFromBefore</code> (boolean, optional): <code translate="no" dir="ltr">true</code> to inherit formatting from preceding row/column.</li>
+          <li><code translate="no" dir="ltr">insertRange</code>: Inserts new cells in a sheet, shifting the existing cells.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to insert cells into.</li>
+          <li><code translate="no" dir="ltr">shiftDimension</code> (string, required): <code translate="no" dir="ltr">&quot;ROWS&quot;</code> or <code translate="no" dir="ltr">&quot;COLUMNS&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">moveDimension</code>: Moves rows or columns to another location in a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">source</code> (object, required): Source dimension range (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">destinationIndex</code> (integer, required): Zero-based destination index.</li>
+          <li><code translate="no" dir="ltr">updateEmbeddedObjectPosition</code>: Updates an embedded object's (e.g. chart, image) position.  Schema:</li>
+          <li><code translate="no" dir="ltr">objectId</code> (integer, required): ID of the embedded object.</li>
+          <li><code translate="no" dir="ltr">newPosition</code> (object, required): New position (<code translate="no" dir="ltr">{&quot;overlayPosition&quot;: {&quot;anchorCell&quot;: {&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}, &quot;widthPixels&quot;: int, &quot;heightPixels&quot;: int}}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask (e.g. <code translate="no" dir="ltr">&quot;overlayPosition.anchorCell&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">pasteData</code>: Pastes data (HTML or delimited) into a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">coordinate</code> (object, required): Top-left coordinate (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">data</code> (string, required): Delimited text or HTML data.</li>
+          <li><code translate="no" dir="ltr">delimiter</code> (string, optional) or <code translate="no" dir="ltr">html</code> (boolean, optional).</li>
+          <li><code translate="no" dir="ltr">type</code> (string, optional): <code translate="no" dir="ltr">&quot;PASTE_NORMAL&quot;</code>, <code translate="no" dir="ltr">&quot;PASTE_VALUES&quot;</code>, etc.</li>
+          <li><code translate="no" dir="ltr">textToColumns</code>: Converts a column of text into many columns of text.  Schema:</li>
+          <li><code translate="no" dir="ltr">source</code> (object, required): Single-column grid range.</li>
+          <li><code translate="no" dir="ltr">delimiterType</code> (string, required): <code translate="no" dir="ltr">&quot;COMMA&quot;</code>, <code translate="no" dir="ltr">&quot;SEMICOLON&quot;</code>, <code translate="no" dir="ltr">&quot;PERIOD&quot;</code>, <code translate="no" dir="ltr">&quot;SPACE&quot;</code>, <code translate="no" dir="ltr">&quot;CUSTOM&quot;</code>, <code translate="no" dir="ltr">&quot;AUTODETECT&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">delimiter</code> (string, optional): Delimiter character when <code translate="no" dir="ltr">delimiterType</code> is <code translate="no" dir="ltr">&quot;CUSTOM&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">updateFilterView</code>: Updates the properties of a filter view.  Schema:</li>
+          <li><code translate="no" dir="ltr">filter</code> (object, required): Filter view definition including <code translate="no" dir="ltr">filterViewId</code>.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask (e.g. <code translate="no" dir="ltr">&quot;title,criteria&quot;</code> or <code translate="no" dir="ltr">&quot;*&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">deleteRange</code>: Deletes a range of cells from a sheet, shifting the remaining cells.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to delete.</li>
+          <li><code translate="no" dir="ltr">shiftDimension</code> (string, required): <code translate="no" dir="ltr">&quot;ROWS&quot;</code> or <code translate="no" dir="ltr">&quot;COLUMNS&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">appendDimension</code>: Appends dimensions to the end of a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">sheetId</code> (integer, required): Sheet ID.</li>
+          <li><code translate="no" dir="ltr">dimension</code> (string, required): <code translate="no" dir="ltr">&quot;ROWS&quot;</code> or <code translate="no" dir="ltr">&quot;COLUMNS&quot;</code>.</li>
+          <li><code translate="no" dir="ltr">length</code> (integer, required): Number of rows or columns to append.</li>
+          <li><code translate="no" dir="ltr">addConditionalFormatRule</code>: Adds a new conditional format rule.  Schema:</li>
+          <li><code translate="no" dir="ltr">rule</code> (object, required): Conditional format rule (<code translate="no" dir="ltr">{&quot;ranges&quot;: [GridRange], &quot;booleanRule&quot;: {&quot;condition&quot;: {&quot;type&quot;: &quot;NUMBER_GREATER_THAN_EQ&quot;|&quot;TEXT_CONTAINS&quot;|..., &quot;values&quot;: [{&quot;userEnteredValue&quot;: string}]}, &quot;format&quot;: CellFormat}, &quot;gradientRule&quot;: {...}}</code>).</li>
+          <li><code translate="no" dir="ltr">index</code> (integer, optional): Zero-based index where rule should be inserted.</li>
+          <li><code translate="no" dir="ltr">updateConditionalFormatRule</code>: Updates an existing conditional format rule.  Schema:</li>
+          <li><code translate="no" dir="ltr">rule</code> (object, required): New conditional format rule.</li>
+          <li>Index / Rule ID (one required):
+          <ul>
+            <li><code translate="no" dir="ltr">index</code> (integer): Zero-based index of the rule.</li>
+            <li><code translate="no" dir="ltr">sheetId</code> (integer): Sheet ID if updating by sheet index.</li>
+          </ul></li>
+          <li><code translate="no" dir="ltr">newIndex</code> (integer, optional): New index for moving the rule.</li>
+          <li><code translate="no" dir="ltr">deleteConditionalFormatRule</code>: Deletes an existing conditional format rule.  Schema:</li>
+          <li><code translate="no" dir="ltr">index</code> (integer, required): Zero-based index of the rule to delete.</li>
+          <li><code translate="no" dir="ltr">sheetId</code> (integer, required): Sheet ID of the rule.</li>
+          <li><code translate="no" dir="ltr">sortRange</code>: Sorts data in a range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to sort.</li>
+          <li><code translate="no" dir="ltr">sortSpecs</code> (array of SortSpec, required): Sort specifications (<code translate="no" dir="ltr">[{&quot;dimensionIndex&quot;: int, &quot;sortOrder&quot;: &quot;ASCENDING&quot;|&quot;DESCENDING&quot;}]</code>).</li>
+          <li><code translate="no" dir="ltr">setDataValidation</code>: Sets data validation for one or more cells.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range.</li>
+          <li><code translate="no" dir="ltr">rule</code> (object, optional): Validation rule (<code translate="no" dir="ltr">{&quot;condition&quot;: {&quot;type&quot;: &quot;ONE_OF_LIST&quot;|&quot;NUMBER_BETWEEN&quot;|..., &quot;values&quot;: [{&quot;userEnteredValue&quot;: string}]}, &quot;strict&quot;: bool, &quot;showCustomUi&quot;: bool}</code>). If omitted, clears validation.</li>
+          <li><code translate="no" dir="ltr">setBasicFilter</code>: Sets the basic filter on a sheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">filter</code> (object, required): Basic filter definition (<code translate="no" dir="ltr">{&quot;range&quot;: GridRange, &quot;criteria&quot;: map, &quot;sortSpecs&quot;: list}</code>).</li>
+          <li><code translate="no" dir="ltr">addProtectedRange</code>: Adds a protected range.  Schema:</li>
+          <li><code translate="no" dir="ltr">protectedRange</code> (object, required): Protected range definition (<code translate="no" dir="ltr">{&quot;range&quot;: GridRange, &quot;description&quot;: string, &quot;warningOnly&quot;: bool, &quot;editors&quot;: {&quot;users&quot;: [string]}}</code>).</li>
+          <li><code translate="no" dir="ltr">updateProtectedRange</code>: Updates a protected range.  Schema:</li>
+          <li><code translate="no" dir="ltr">protectedRange</code> (object, required): Protected range definition with <code translate="no" dir="ltr">protectedRangeId</code>.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask (e.g. <code translate="no" dir="ltr">&quot;description,warningOnly&quot;</code> or <code translate="no" dir="ltr">&quot;*&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">deleteProtectedRange</code>: Deletes a protected range.  Schema:</li>
+          <li><code translate="no" dir="ltr">protectedRangeId</code> (integer, required): ID of protected range to delete.</li>
+          <li><code translate="no" dir="ltr">autoResizeDimensions</code>: Automatically resizes one or more dimensions based on cell contents.  Schema:</li>
+          <li><code translate="no" dir="ltr">dimensions</code> (object, required): Dimension range (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">addChart</code>: Adds a chart.  Schema:</li>
+          <li><code translate="no" dir="ltr">chart</code> (object, required): Chart definition (<code translate="no" dir="ltr">{&quot;spec&quot;: {&quot;title&quot;: string, &quot;basicChart&quot;: {&quot;chartType&quot;: &quot;COLUMN&quot;|&quot;BAR&quot;|&quot;LINE&quot;|&quot;PIE&quot;|&quot;COMBO&quot;|&quot;SCATTER&quot;, &quot;legendPosition&quot;: string, &quot;axis&quot;: list, &quot;domains&quot;: list, &quot;series&quot;: list}}, &quot;position&quot;: {&quot;overlayPosition&quot;: {&quot;anchorCell&quot;: {&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}}}}</code>).</li>
+          <li><code translate="no" dir="ltr">updateChartSpec</code>: Updates a chart's specifications.  Schema:</li>
+          <li><code translate="no" dir="ltr">chartId</code> (integer, required): ID of the chart.</li>
+          <li><code translate="no" dir="ltr">spec</code> (object, required): New chart specification.</li>
+          <li><code translate="no" dir="ltr">updateBanding</code>: Updates a banded range.  Schema:</li>
+          <li><code translate="no" dir="ltr">bandedRange</code> (object, required): Banded range definition with <code translate="no" dir="ltr">bandedRangeId</code>.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">addBanding</code>: Adds a new banded range.  Schema:</li>
+          <li><code translate="no" dir="ltr">bandedRange</code> (object, required): Banded range definition (<code translate="no" dir="ltr">{&quot;range&quot;: GridRange, &quot;rowProperties&quot;: {&quot;headerColorStyle&quot;: ColorStyle, &quot;firstBandColorStyle&quot;: ColorStyle, &quot;secondBandColorStyle&quot;: ColorStyle}}</code>).</li>
+          <li><code translate="no" dir="ltr">deleteBanding</code>: Removes a banded range.  Schema:</li>
+          <li><code translate="no" dir="ltr">bandedRangeId</code> (integer, required): ID of banded range to delete.</li>
+          <li><code translate="no" dir="ltr">createDeveloperMetadata</code>: Creates new developer metadata.  Schema:</li>
+          <li><code translate="no" dir="ltr">developerMetadata</code> (object, required): Metadata definition (<code translate="no" dir="ltr">{&quot;metadataKey&quot;: string, &quot;metadataValue&quot;: string, &quot;location&quot;: {&quot;locationType&quot;: &quot;ROW&quot;|&quot;COLUMN&quot;|&quot;SHEET&quot;|&quot;SPREADSHEET&quot;, &quot;sheetId&quot;: int}, &quot;visibility&quot;: &quot;DOCUMENT&quot;|&quot;PROJECT&quot;}</code>).</li>
+          <li><code translate="no" dir="ltr">updateDeveloperMetadata</code>: Updates an existing developer metadata entry.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataFilters</code> (array of DataFilter, required): Filters to select metadata.</li>
+          <li><code translate="no" dir="ltr">developerMetadata</code> (object, required): Updated metadata values.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">deleteDeveloperMetadata</code>: Deletes developer metadata.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataFilter</code> (object, required): Filter describing criteria for metadata to delete.</li>
+          <li><code translate="no" dir="ltr">randomizeRange</code>: Randomizes the order of the rows in a range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to randomize.</li>
+          <li><code translate="no" dir="ltr">addDimensionGroup</code>: Creates a group over the specified range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Dimension range to group (<code translate="no" dir="ltr">{&quot;sheetId&quot;: int, &quot;dimension&quot;: &quot;ROWS&quot;|&quot;COLUMNS&quot;, &quot;startIndex&quot;: int, &quot;endIndex&quot;: int}</code>).</li>
+          <li><code translate="no" dir="ltr">deleteDimensionGroup</code>: Deletes a group over the specified range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Dimension range of group to delete.</li>
+          <li><code translate="no" dir="ltr">updateDimensionGroup</code>: Updates the state of the specified group.  Schema:</li>
+          <li><code translate="no" dir="ltr">dimensionGroup</code> (object, required): Group definition (<code translate="no" dir="ltr">{&quot;range&quot;: DimensionRange, &quot;depth&quot;: int, &quot;collapsed&quot;: bool}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask (e.g. <code translate="no" dir="ltr">&quot;collapsed&quot;</code>).</li>
+          <li><code translate="no" dir="ltr">trimWhitespace</code>: Trims cells of whitespace (such as spaces, tabs, or new lines).  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range whose cells to trim.</li>
+          <li><code translate="no" dir="ltr">deleteDuplicates</code>: Removes rows containing duplicate values in specified columns of a cell range.  Schema:</li>
+          <li><code translate="no" dir="ltr">range</code> (object, required): Grid range to remove duplicates from.</li>
+          <li><code translate="no" dir="ltr">comparisonColumns</code> (array of DimensionRange, optional): Specific columns to analyze.</li>
+          <li><code translate="no" dir="ltr">updateEmbeddedObjectBorder</code>: Updates an embedded object's border.  Schema:</li>
+          <li><code translate="no" dir="ltr">objectId</code> (integer, required): ID of embedded object.</li>
+          <li><code translate="no" dir="ltr">border</code> (object, required): Border definition (<code translate="no" dir="ltr">{&quot;colorStyle&quot;: ColorStyle, &quot;section&quot;: &quot;ALL&quot;}</code>).</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">addSlicer</code>: Adds a slicer.  Schema:</li>
+          <li><code translate="no" dir="ltr">slicer</code> (object, required): Slicer definition (<code translate="no" dir="ltr">{&quot;spec&quot;: {&quot;dataRange&quot;: GridRange, &quot;columnIndex&quot;: int, &quot;title&quot;: string}, &quot;position&quot;: {&quot;overlayPosition&quot;: {&quot;anchorCell&quot;: {&quot;sheetId&quot;: int, &quot;rowIndex&quot;: int, &quot;columnIndex&quot;: int}}}}</code>).</li>
+          <li><code translate="no" dir="ltr">updateSlicerSpec</code>: Updates a slicer's specifications.  Schema:</li>
+          <li><code translate="no" dir="ltr">slicerId</code> (integer, required): ID of slicer.</li>
+          <li><code translate="no" dir="ltr">spec</code> (object, required): New slicer specification.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">addDataSource</code>: Adds a data source.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataSource</code> (object, required): Data source definition (<code translate="no" dir="ltr">{&quot;spec&quot;: {&quot;bigQuery&quot;: {&quot;projectId&quot;: string, &quot;query&quot;: string}}}</code>).</li>
+          <li><code translate="no" dir="ltr">updateDataSource</code>: Updates a data source.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataSource</code> (object, required): Data source definition with <code translate="no" dir="ltr">dataSourceId</code>.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">deleteDataSource</code>: Deletes a data source.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataSourceId</code> (string, required): ID of data source to delete.</li>
+          <li><code translate="no" dir="ltr">refreshDataSource</code>: Refreshes one or multiple data sources and associated dbobjects.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataSourceId</code> (string, optional) or <code translate="no" dir="ltr">isAll</code> (boolean, optional) or <code translate="no" dir="ltr">references</code> (object, optional).</li>
+          <li><code translate="no" dir="ltr">force</code> (boolean, optional): Whether to force refresh.</li>
+          <li><code translate="no" dir="ltr">cancelDataSourceRefresh</code>: Cancels refreshes of one or multiple data sources and associated dbobjects.  Schema:</li>
+          <li><code translate="no" dir="ltr">dataSourceId</code> (string, optional) or <code translate="no" dir="ltr">isAll</code> (boolean, optional) or <code translate="no" dir="ltr">references</code> (object, optional).</li>
+          <li><code translate="no" dir="ltr">addTable</code>: Adds a table.  Schema:</li>
+          <li><code translate="no" dir="ltr">table</code> (object, required): Table definition (<code translate="no" dir="ltr">{&quot;range&quot;: GridRange, &quot;name&quot;: string, &quot;hasHeaderRow&quot;: bool, &quot;hasTotalsRow&quot;: bool}</code>).</li>
+          <li><code translate="no" dir="ltr">updateTable</code>: Updates a table.  Schema:</li>
+          <li><code translate="no" dir="ltr">table</code> (object, required): Table definition with <code translate="no" dir="ltr">tableId</code>.</li>
+          <li><code translate="no" dir="ltr">fields</code> (string, required): Field mask.</li>
+          <li><code translate="no" dir="ltr">deleteTable</code>: A request for deleting a table.  Schema:</li>
+          <li><code translate="no" dir="ltr">tableId</code> (string, required): ID of table to delete.</li>
+          <li><code translate="no" dir="ltr">insertComment</code>: Inserts a comment into the spreadsheet.  Schema:</li>
+          <li><code translate="no" dir="ltr">content</code> (string, required): Plain text comment content.</li>
+          <li><code translate="no" dir="ltr">coordinate</code> (object, required): Grid coordinate in the sheet to anchor the comment:
+          <ul>
+            <li><code translate="no" dir="ltr">sheetId</code> (integer, required): The sheet ID.</li>
+            <li><code translate="no" dir="ltr">rowIndex</code> (integer, required): Zero-based row index.</li>
+            <li><code translate="no" dir="ltr">columnIndex</code> (integer, required): Zero-based column index.</li>
+          </ul></li>
+          <li><code translate="no" dir="ltr">assigneeEmailAddress</code> (string, optional): Email address of the assignee of the comment.</li>
+          <li><code translate="no" dir="ltr">addCommentReply</code>: Adds a reply to an existing comment thread. Also used to resolve or reopen a thread.  Schema:</li>
+          <li><code translate="no" dir="ltr">commentId</code> (string, required): ID of the comment thread.</li>
+          <li><code translate="no" dir="ltr">post</code> (object, required):
+          <ul>
+            <li><code translate="no" dir="ltr">content</code> (string, required unless commentAction is RESOLVE or REOPEN): Plain text content of the reply post.</li>
+            <li><code translate="no" dir="ltr">commentAction</code> (string, optional): Action taken with this reply (<code translate="no" dir="ltr">&quot;RESOLVE&quot;</code> or <code translate="no" dir="ltr">&quot;REOPEN&quot;</code>).</li>
+            <li><code translate="no" dir="ltr">assigneeEmail</code> (string, optional): Email address to newly assign the thread to.</li>
+          </ul></li>
+          <li><code translate="no" dir="ltr">updateCommentPost</code>: Updates the content of a comment post in a comment thread.  Schema:</li>
+          <li><code translate="no" dir="ltr">commentId</code> (string, required): ID of the comment thread.</li>
+          <li><code translate="no" dir="ltr">postId</code> (string, required): ID of the comment post to update.</li>
+          <li><code translate="no" dir="ltr">content</code> (string, required): The updated content of the comment post.</li>
+          <li><code translate="no" dir="ltr">deleteComment</code>: Deletes a comment thread.  Schema:</li>
+          <li><code translate="no" dir="ltr">commentId</code> (string, required): ID of the comment thread to delete.</li>
+          <li><code translate="no" dir="ltr">deleteCommentReply</code>: Deletes a reply post.  Schema:</li>
+          <li><code translate="no" dir="ltr">commentId</code> (string, required): ID of the comment thread.</li>
+          <li><code translate="no" dir="ltr">postId</code> (string, required): ID of the reply post to delete.</li>
+        </ul>
+      </section>

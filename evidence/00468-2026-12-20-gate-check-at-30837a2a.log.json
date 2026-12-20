@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "bun run check from the repository root on a tree with no tracked changes (lint-fix, build, package check, typecheck, tests with coverage, and knip). Host bun 1.4.4; the workflow pins 1.5.0.",
+  "content_hash": "sha256:7f5819020288f78a4bd522fd4b45854bfb189e20a1536cfc36374b7847c03e3c"
+}

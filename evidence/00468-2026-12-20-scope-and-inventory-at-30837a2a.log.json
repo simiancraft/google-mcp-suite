@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "scope",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/lib/requests.ts",
+    "src/sheets/operations.test.ts",
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/capabilities.ts",
+    "src/sheets/tools/update_spreadsheet/schema.ts",
+    "src/sheets/tools/update_spreadsheet/handler.ts",
+    "src/sheets/tools/update_spreadsheet/index.ts",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "git diff and git log between the merge base with main and the head; the registries, the service definition, the surface-pin walk, and renderCapabilities imported at the head by the script at the foot of the log; the Sheets discovery document fetched without credentials.",
+  "content_hash": "sha256:43a2ea9c7f304d3df4d06fc4b5152d3280f96be4aeb9039f7b657a36b112f683"
+}

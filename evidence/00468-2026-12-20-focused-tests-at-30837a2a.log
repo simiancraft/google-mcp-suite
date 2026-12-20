@@ -1,0 +1,25 @@
+# head: 30837a2a5c825cd783b80d299712a48ea2f61720
+# bun: 1.4.4
+# date: 2026-12-20T01:01:39Z
+$ bun test src/sheets/tools/update_spreadsheet
+bun test v1.4.4 (38afee6c8)
+
+src/sheets/tools/update_spreadsheet/handler.test.ts:
+(pass) update_spreadsheet > sends the whole batch in order without write control and returns every reply slot [1.53ms]
+(pass) update_spreadsheet > forwards write control when supplied, an empty one included [0.28ms]
+(pass) update_spreadsheet > projects exactly what Google returned, without inventing replies or a status [0.06ms]
+(pass) update_spreadsheet > posts one batchUpdate whose body is the requests alone when write control is omitted [11.97ms]
+(pass) update_spreadsheet > posts one batchUpdate carrying write control beside the unchanged requests [5.22ms]
+(pass) update_spreadsheet > forwards typos and malformed items unchanged, leaving their rejection to Google [2.99ms]
+(pass) update_spreadsheet > requires spreadsheetId and requests, and rejects keys outside the MCP contract [0.31ms]
+(pass) update_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source [1.55ms]
+(pass) update_spreadsheet > as a served definition > carries the reference page's whole description, request list included [0.25ms]
+(pass) update_spreadsheet > as a served definition > dispatches a call and returns the ordered replies as structured content [2.45ms]
+(pass) update_spreadsheet > as a served definition > refuses a misspelled wrapper key before any request is sent [1.67ms]
+(pass) update_spreadsheet > as a served definition > answers an upstream rejection with Google's message, after a single call [1.80ms]
+
+ 12 pass
+ 0 fail
+ 53 expect() calls
+Ran 12 tests across 1 file. [121.00ms]
+[exit 0]

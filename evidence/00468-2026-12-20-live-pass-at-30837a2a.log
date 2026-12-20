@@ -1,0 +1,122 @@
+# head: 30837a2a5c825cd783b80d299712a48ea2f61720
+$ bun run live-pass.ts <repo root>
+# update_spreadsheet live pass
+captured: 2026-12-20T01:03:50.149Z; account: the dedicated test account; client: @googleapis/sheets through update_spreadsheet via callOperation with a one-entry registry
+created disposable spreadsheet 1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk
+state: {"title":"proof-468 disposable","sheets":["0:Sheet1:rows=1000"]}
+
+### 1. one empty request object
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{}]}
+result: isError, content [{"type":"text","text":"Error: Invalid requests[0]: No request set."}]
+
+### 2. an empty object followed by a valid addSheet (atomicity)
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{},{"addSheet":{"properties":{"title":"must-not-exist"}}}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{},{"addSheet":{"properties":{"title":"must-not-exist"}}}]}
+result: isError, content [{"type":"text","text":"Error: Invalid requests[0]: No request set."}]
+state after: {"title":"proof-468 disposable","sheets":["0:Sheet1:rows=1000"]}
+
+### 3. a valid addSheet followed by a misspelled kind (atomicity, valid edit first)
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"addSheet":{"properties":{"title":"must-not-exist-2"}}},{"insertDimention":{"range":{"sheetId":0}}}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"addSheet":{"properties":{"title":"must-not-exist-2"}}},{"insertDimention":{"range":{"sheetId":0}}}]}
+result: isError, content [{"type":"text","text":"Error: Invalid JSON payload received. Unknown name \"insertDimention\" at 'requests[1]': Cannot find field."}]
+state after: {"title":"proof-468 disposable","sheets":["0:Sheet1:rows=1000"]}
+
+### 4. an empty requests array
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[]}
+result: isError, content [{"type":"text","text":"Error: Must specify at least one request."}]
+
+### 5. a nested typo (startIndx)
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"insertDimension":{"range":{"sheetId":0,"dimension":"ROWS","startIndx":1,"endIndex":3}}}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"insertDimension":{"range":{"sheetId":0,"dimension":"ROWS","startIndx":1,"endIndex":3}}}]}
+result: isError, content [{"type":"text","text":"Error: Invalid JSON payload received. Unknown name \"startIndx\" at 'requests[0].insert_dimension.range': Cannot find field."}]
+
+### 6. two kinds in one item
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"deleteSheet":{"sheetId":1},"addSheet":{}}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"deleteSheet":{"sheetId":1},"addSheet":{}}]}
+result: isError, content [{"type":"text","text":"Error: Invalid value at 'requests[0]' (oneof), oneof field 'kind' is already set. Cannot set 'addSheet'"}]
+state after the rejected calls: {"title":"proof-468 disposable","sheets":["0:Sheet1:rows=1000"]}
+
+### 7. a mixed ordered batch without write control: curated kinds, an uncurated kind (addTable), a criteria map, and later requests that depend on an earlier one
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"insertDimension":{"range":{"sheetId":0,"dimension":"ROWS","startIndex":1,"endIndex":3},"inheritFromBefore":true}},{"addSheet":{"properties":{"sheetId":468,"title":"made-by-request-2"}}},{"addTable":{"table":{"name":"Orders","range":{"sheetId":468,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2},"columnProperties":[{"columnIndex":0,"columnName":"Item","columnType":"TEXT"},{"columnIndex":1,"columnName":"Qty","columnType":"DOUBLE"}]}}},{"setBasicFilter":{"filter":{"range":{"sheetId":0,"startRowIndex":0,"endRowIndex":10,"startColumnIndex":0,"endColumnIndex":4},"criteria":{"0":{"hiddenValues":["x"]},"3":{"condition":{"type":"NOT_BLANK"}}}}}},{"duplicateSheet":{"sourceSheetId":468,"newSheetName":"copy-of-request-2"}}]}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"insertDimension":{"range":{"sheetId":0,"dimension":"ROWS","startIndex":1,"endIndex":3},"inheritFromBefore":true}},{"addSheet":{"properties":{"sheetId":468,"title":"made-by-request-2"}}},{"addTable":{"table":{"name":"Orders","range":{"sheetId":468,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2},"columnProperties":[{"columnIndex":0,"columnName":"Item","columnType":"TEXT"},{"columnIndex":1,"columnName":"Qty","columnType":"DOUBLE"}]}}},{"setBasicFilter":{"filter":{"range":{"sheetId":0,"startRowIndex":0,"endRowIndex":10,"startColumnIndex":0,"endColumnIndex":4},"criteria":{"0":{"hiddenValues":["x"]},"3":{"condition":{"type":"NOT_BLANK"}}}}}},{"duplicateSheet":{"sourceSheetId":468,"newSheetName":"copy-of-request-2"}}]}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{},{"addSheet":{"properties":{"sheetId":468,"title":"made-by-request-2","index":1,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26}}}},{"addTable":{"table":{"tableId":"1760226754","name":"Orders","range":{"sheetId":468,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2},"rowsProperties":{"headerColorStyle":{"rgbColor":{"red":0.20784314,"green":0.40784314,"blue":0.32941177}},"firstBandColorStyle":{"rgbColor":{"red":1,"green":1,"blue":1}},"secondBandColorStyle":{"rgbColor":{"red":0.9647059,"green":0.972549,"blue":0.9764706}}},"columnProperties":[{"columnName":"Item","columnType":"TEXT"},{"columnIndex":1,"columnName":"Qty","columnType":"DOUBLE"}]}}},{},{"duplicateSheet":{"properties":{"sheetId":538878881,"title":"copy-of-request-2","index":0,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26,"frozenRowCount":1}}}}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 disposable","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+## Write control: what reaches Google, and what Google does with it
+
+### 8. write control naming a made-up revision ID, with a title change
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after made-up revision"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"bogus-revision-id"}}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after made-up revision"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"bogus-revision-id"}}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 after made-up revision","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+### 9. an empty write control object, with a title change
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after empty control"},"fields":"title"}}],"writeControl":{}}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after empty control"},"fields":"title"}}],"writeControl":{}}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 after empty control","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+### 10. a misspelled wrapper key (writeControll), refused locally
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"must-not-apply"},"fields":"title"}}],"writeControll":{"requiredRevisionId":"x"}}
+requests sent to Google: 0
+result: isError, content [{"type":"text","text":"Error: Invalid arguments for update_spreadsheet:\n✖ Unrecognized key: \"writeControll\""}]
+
+### 11. a misspelled control member (requiredRevisionID), refused locally
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"must-not-apply"},"fields":"title"}}],"writeControl":{"requiredRevisionID":"x"}}
+requests sent to Google: 0
+result: isError, content [{"type":"text","text":"Error: Invalid arguments for update_spreadsheet:\n✖ Unrecognized key: \"requiredRevisionID\"\n  → at writeControl"}]
+state after: {"title":"proof-468 after empty control","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+## Search for a real Sheets revision ID (read-only)
+spreadsheets.get fields=* top-level keys: ["spreadsheetId","properties","sheets","spreadsheetUrl"]
+drive files.get headRevisionId,version,mimeType: 200 {"mimeType":"application/vnd.google-apps.spreadsheet","version":"4"}
+drive revisions.list ids: 200 {"revisions":[{"id":"1"},{"id":"2"},{"id":"3"}]}
+
+### 12. write control naming the newest Drive revision id (3), with a title change
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive newest"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"3"}}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive newest"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"3"}}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 after drive newest","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+### 13. write control naming the oldest Drive revision id (1), with a title change
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive oldest"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"1"}}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive oldest"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"1"}}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 after drive oldest","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+### 14. write control naming the Drive file version (4), with a title change
+arguments: {"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive version"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"4"}}
+requests sent to Google: 1
+  POST /v4/spreadsheets/1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk:batchUpdate
+  body: {"requests":[{"updateSpreadsheetProperties":{"properties":{"title":"proof-468 after drive version"},"fields":"title"}}],"writeControl":{"requiredRevisionId":"4"}}
+result: structuredContent {"content":{"spreadsheetId":"1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: {"title":"proof-468 after drive version","sheets":["538878881:copy-of-request-2:rows=1000","0:Sheet1:rows=1002","468:made-by-request-2:rows=1000"]}
+
+## Cleanup
+drive files.delete 1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk: 204
+drive files.get afterwards: 404 {"error":"File not found: 1l82-j0mkYiXR2I19HtA3a1E7TPZF1dT6xkX1SUYXlTk."}
+[exit 0]

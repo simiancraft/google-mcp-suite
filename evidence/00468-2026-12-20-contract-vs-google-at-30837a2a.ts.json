@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/schema.ts",
+    "src/sheets/tools/update_spreadsheet/handler.ts",
+    "src/sheets/tools/update_spreadsheet/index.ts",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "The comparison script, as run to produce 00468-2026-12-20-contract-vs-google-at-30837a2a.log.",
+  "content_hash": "sha256:73a416d368152216be6e33ece237c93f5a22ae009a8a00de0b95e6705e2a13a2"
+}

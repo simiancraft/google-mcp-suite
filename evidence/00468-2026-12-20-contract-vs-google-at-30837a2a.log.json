@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/schema.ts",
+    "src/sheets/tools/update_spreadsheet/handler.ts",
+    "src/sheets/tools/update_spreadsheet/index.ts",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "bun run 00468-2026-12-20-contract-vs-google-at-30837a2a.ts <repo> 00468-2026-12-20-google-reference-page-description-section.html 00468-2026-12-20-google-served-sheets-tools-list.json: the toolDefinitions output for update_spreadsheet compared with the reference page item by item and with the served tools/list member by member.",
+  "content_hash": "sha256:e03bed04397566300f5183595d66aea6b1298b659e3a55844449e38fff22e902"
+}

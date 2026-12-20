@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "bun test src/sheets/tools/update_spreadsheet, with the environment variables that hide passing test names unset.",
+  "content_hash": "sha256:c05a396b6dbf2bd920cc2e3b33a7dea279f3dcb35ae73d81700a52528454f08d"
+}

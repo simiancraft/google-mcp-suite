@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/schema.ts",
+    "src/sheets/tools/update_spreadsheet/handler.ts",
+    "src/sheets/tools/update_spreadsheet/index.ts",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "bun run 00468-2026-12-20-live-pass-at-30837a2a.ts <repo>: update_spreadsheet through callOperation with a one-entry registry and the real Sheets client on a disposable spreadsheet in a dedicated test account; the spreadsheet is created and deleted by the same run.",
+  "content_hash": "sha256:3cebcc59f29218e9e93b6f26e93d15fb70b3a5e154d6a2a20d0fdd7d6c32447b"
+}

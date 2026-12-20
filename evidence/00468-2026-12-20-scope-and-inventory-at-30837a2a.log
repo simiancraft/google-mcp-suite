@@ -1,0 +1,110 @@
+# Scope of the change and the production Sheets inventory
+# head: 30837a2a5c825cd783b80d299712a48ea2f61720; merge base with main: 914d7fea771dff5ebc86ad804e811c3cccf46082; date: 2026-12-20T01:05:10Z
+
+$ git diff --stat 914d7fea771dff5ebc86ad804e811c3cccf46082..30837a2a5c825cd783b80d299712a48ea2f61720
+ src/sheets/entities/WriteControl.ts                |  20 ++
+ src/sheets/lib/requests.ts                         |   2 +-
+ .../tools/update_spreadsheet/handler.test.ts       | 324 ++++++++++++++++++++
+ src/sheets/tools/update_spreadsheet/handler.ts     |  26 ++
+ src/sheets/tools/update_spreadsheet/index.ts       | 330 +++++++++++++++++++++
+ src/sheets/tools/update_spreadsheet/schema.ts      |  33 +++
+ 6 files changed, 734 insertions(+), 1 deletion(-)
+
+$ git log --oneline --no-merges 914d7fea771dff5ebc86ad804e811c3cccf46082..30837a2a5c825cd783b80d299712a48ea2f61720
+363209b5 fix(sheets): declare update_spreadsheet's output content optional
+d951717a fix(sheets): transcribe update_spreadsheet's full description from its reference page
+5e9457a8 feat(sheets): add the unregistered update_spreadsheet operation
+0052f713 docs(sheets): correct the batchUpdate request kind count in applyRequest's TSDoc
+
+$ git diff --stat 5e9457a8710dcc84e42cb22fce99b0a848194d5d..363209b5567007f1a6fa2bfd0c8fd25e190a1ab3   (the two commits since the proof captured at 5e9457a8)
+ .../tools/update_spreadsheet/handler.test.ts       |  38 ++-
+ src/sheets/tools/update_spreadsheet/index.ts       | 318 ++++++++++++++++++++-
+ src/sheets/tools/update_spreadsheet/schema.ts      |  14 +-
+ 3 files changed, 357 insertions(+), 13 deletions(-)
+
+$ git diff --stat 363209b5567007f1a6fa2bfd0c8fd25e190a1ab3..30837a2a5c825cd783b80d299712a48ea2f61720 -- src/sheets   (what the merge of main changed under src/sheets)
+(nothing)
+
+$ git diff 5e9457a8710dcc84e42cb22fce99b0a848194d5d..30837a2a5c825cd783b80d299712a48ea2f61720 -- src/sheets/tools/update_spreadsheet/handler.ts src/sheets/entities/WriteControl.ts src/sheets/lib/requests.ts src/sheets/tools/registry.ts | wc -c
+0
+
+$ git diff 5e9457a8710dcc84e42cb22fce99b0a848194d5d..30837a2a5c825cd783b80d299712a48ea2f61720 -- src/sheets/tools/update_spreadsheet/schema.ts
+diff --git a/src/sheets/tools/update_spreadsheet/schema.ts b/src/sheets/tools/update_spreadsheet/schema.ts
+index 392645cf..41181fdf 100644
+--- a/src/sheets/tools/update_spreadsheet/schema.ts
++++ b/src/sheets/tools/update_spreadsheet/schema.ts
+@@ -19,11 +19,15 @@ export const schema = {
+       'Provides control over how write requests are executed.',
+     ),
+   }),
+-  // Google's page adds "plus a `status` field". REST returns none and the
+-  // page gives it no type or values, so it is omitted, not invented.
++  // Google's served output schema requires no member, so `content` is declared
++  // optional to match it; the handler always returns it. Google's page adds
++  // "plus a `status` field". REST returns none and the page gives it no type
++  // or values, so it is omitted, not invented.
+   output: z.object({
+-    content: struct.describe(
+-      'The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.',
+-    ),
++    content: struct
++      .optional()
++      .describe(
++        'The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.',
++      ),
+   }),
+ };
+
+$ bun run scope.ts <repo>
+sheets tools registry entries: 0
+sheets methods registry entries: 82
+sheets service operations: 82
+update_spreadsheet in tools registry: false
+update_spreadsheet in service operations: false
+open input objects the surface-pin walk reports for a registry holding only update_spreadsheet: ["update_spreadsheet.properties.requests.items"]
+open input objects the walk reports for the production Sheets service: []
+renderCapabilities for a group holding only update_spreadsheet: 1 operation rendered across 308 lines after the table header; 307 of them do not begin with a table pipe
+[exit 0]
+
+$ grep -rln "update_spreadsheet/" src --include=*.ts | grep -v "^src/sheets/tools/update_spreadsheet/"   (importers outside the folder)
+(none)
+
+$ git diff --name-only 914d7fea771dff5ebc86ad804e811c3cccf46082..30837a2a5c825cd783b80d299712a48ea2f61720 -- '*.md' src/sheets/tools/registry.ts src/sheets/operations.test.ts src/sheets/service.ts   (docs, registry, pins, and service definition)
+(none)
+
+$ curl -s "https://sheets.googleapis.com/$discovery/rest?version=v4" | jq -c "{revision, requestKinds: (.schemas.Request.properties|keys|length)}"
+{"revision":"20261215","requestKinds":74}
+
+$ sed -n 4,9p src/sheets/lib/requests.ts
+/**
+ * Apply one batchUpdate request to a spreadsheet and return its reply.
+ * `spreadsheets.batchUpdate` takes a union-typed requests array of 74 request
+ * types; the suite exposes a curated subset as purpose-named operations, each
+ * of which funnels through here with exactly one request. Request types whose
+ * reply is empty (deletes, property updates) get `{}` back.
+
+# scope.ts, as run:
+#   // Read-only: the production Sheets inventory at the commit under proof, where update_spreadsheet is
+#   // reachable from, and what the surface-pin walk reports for its emitted input schema.
+#   // Run: bun run scope.ts <repo root>
+#   const repo = process.argv[2];
+#   if (!repo) throw new Error('usage: bun run scope.ts <repo root>');
+#   const { tools } = await import(`${repo}/src/sheets/tools/registry.ts`);
+#   const { methods } = await import(`${repo}/src/sheets/methods/registry.ts`);
+#   const { service } = await import(`${repo}/src/sheets/service.ts`);
+#   const { openInputPaths } = await import(`${repo}/src/lib/testing/surface-pins.ts`);
+#   const { update_spreadsheet } = await import(`${repo}/src/sheets/tools/update_spreadsheet/index.ts`);
+#   const names = Object.keys(service.operations);
+#   console.log(`sheets tools registry entries: ${Object.keys(tools).length}`);
+#   console.log(`sheets methods registry entries: ${Object.keys(methods).length}`);
+#   console.log(`sheets service operations: ${names.length}`);
+#   console.log(`update_spreadsheet in tools registry: ${'update_spreadsheet' in tools}`);
+#   console.log(`update_spreadsheet in service operations: ${names.includes('update_spreadsheet')}`);
+#   console.log(`open input objects the surface-pin walk reports for a registry holding only update_spreadsheet: ${JSON.stringify(openInputPaths({ update_spreadsheet }))}`);
+#   console.log(`open input objects the walk reports for the production Sheets service: ${JSON.stringify(openInputPaths(service.operations))}`);
+#   // What registration would generate: renderCapabilities writes a description into one table cell.
+#   const { renderCapabilities } = await import(`${repo}/src/lib/capabilities.ts`);
+#   const table = renderCapabilities('probe', [{ kind: 'MCP Tool', operations: { update_spreadsheet } }]);
+#   const header = table.split('\n').indexOf('| --- | --- | --- |');
+#   const rowLines = table.replace(/\n$/, '').split('\n').slice(header + 1);
+#   console.log(`renderCapabilities for a group holding only update_spreadsheet: 1 operation rendered across ${rowLines.length} lines after the table header; ${rowLines.filter((line) => !line.startsWith('|')).length} of them do not begin with a table pipe`);

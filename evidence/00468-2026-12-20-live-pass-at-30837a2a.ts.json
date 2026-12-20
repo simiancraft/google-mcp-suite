@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "live"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/schema.ts",
+    "src/sheets/tools/update_spreadsheet/handler.ts",
+    "src/sheets/tools/update_spreadsheet/index.ts",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "30837a2a5c825cd783b80d299712a48ea2f61720",
+  "capture_method": "The live-pass script, as run to produce 00468-2026-12-20-live-pass-at-30837a2a.log; its steps are those of 00468-2026-12-20-live-pass.ts.",
+  "content_hash": "sha256:9f79760d742e0308d0bb7d76469b1856e241fd818591fc32bb6057cf1dfd8de2"
+}
