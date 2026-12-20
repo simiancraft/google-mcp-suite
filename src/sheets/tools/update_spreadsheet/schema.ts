@@ -19,11 +19,15 @@ export const schema = {
       'Provides control over how write requests are executed.',
     ),
   }),
-  // Google's page adds "plus a `status` field". REST returns none and the
-  // page gives it no type or values, so it is omitted, not invented.
+  // Google's served output schema requires no member, so `content` is declared
+  // optional to match it; the handler always returns it. Google's page adds
+  // "plus a `status` field". REST returns none and the page gives it no type
+  // or values, so it is omitted, not invented.
   output: z.object({
-    content: struct.describe(
-      'The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.',
-    ),
+    content: struct
+      .optional()
+      .describe(
+        'The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.',
+      ),
   }),
 };

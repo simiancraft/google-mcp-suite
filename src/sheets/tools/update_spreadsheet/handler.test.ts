@@ -93,8 +93,8 @@ describe('update_spreadsheet', () => {
     );
     expect(calls).toStrictEqual([{ spreadsheetId: 'sheet-1', requestBody: { requests } }]);
     expect(schema.output.parse(result)).toStrictEqual({ content: response });
-    expect(result.content['replies']).toStrictEqual(replies);
-    expect(result.content).not.toHaveProperty('status');
+    expect(result.content?.['replies']).toStrictEqual(replies);
+    expect(result).not.toHaveProperty('content.status');
   });
 
   it('forwards write control when supplied, an empty one included', async () => {
@@ -227,7 +227,6 @@ describe('update_spreadsheet', () => {
         },
         outputSchema: {
           type: 'object',
-          required: ['content'],
           properties: {
             content: {
               type: 'object',
@@ -244,6 +243,9 @@ describe('update_spreadsheet', () => {
         'writeControl',
       ]);
       expect(definition?.inputSchema).not.toHaveProperty('properties.writeControl.required');
+      // Google's served output schema requires no member, so neither does this one.
+      expect(definition?.outputSchema).not.toHaveProperty('required');
+      expect(schema.output.parse({})).toStrictEqual({});
       expect(definition?.outputSchema).not.toHaveProperty('properties.content.properties');
     });
 
