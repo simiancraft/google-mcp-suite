@@ -68,6 +68,30 @@ stub client. Keep them split.
    output-only wrappers and entities stay `z.object`. The folder's
    citation lives once, in `index.ts`'s `source` field; do not restate the URL
    in schema.ts.
+
+   **The one exception: a forwarded Google Struct.** Where Google's served
+   tool schema types an input field as an open Struct and the handler
+   forwards it unchanged, that field alone may be
+   `z.record(z.string(), z.unknown())`. Nothing is stripped on a verbatim
+   forward, so a typo still rejects loudly, at Google instead of in the
+   suite. The wrapper, the field's siblings, and every other object with a
+   fixed shape stay `z.strictObject`. Each such field is named by operation
+   and exact wire path, with its reason, in the wing's `openInputs` pin in
+   `operations.test.ts` (Slides lists
+   `update_presentation.properties.requests.items`).
+
+   The walk reports every input object that is not strict, with or without
+   `properties`, and the pin compares that complete list with `openInputs`
+   exactly: an open object that is not listed fails, and so does an entry
+   that no open object answers to. So `openInputs` also carries the open
+   objects that already shipped, none of which widens the exception. Three
+   are REST maps with caller-chosen keys and string values enforced, not
+   Structs: Calendar's `patch_event` `extendedProperties.private` and
+   `.shared`, and Docs' `update_dropdown_definition_properties`
+   `selectedOptionIdReplacements`. One is a legacy entry outside the
+   forwarding rule: Chat's `send_message` `cards` items keep the card schema
+   as shipped while the handler refuses a nonempty list under user
+   authorization.
 4. **`handler.ts`:** `export async function handler(client, args) { … }`, typed
    `args: z.infer<typeof schema.input>` and returning `z.infer<typeof
    schema.output>`. The handler calls the REST method and **projects** the
@@ -224,7 +248,8 @@ non-idempotent one is load-bearing at runtime: `server.ts` reads
 `idempotentHint` as permission to silently replay an operation after a
 credential refresh);
 strict inputs at every depth (the recursive `additionalProperties: false`
-walk); the citation shape per provenance (a tool cites its own
+walk) apart from the exact `openInputs` list (step 3 of "Add a tool"); the
+citation shape per provenance (a tool cites its own
 `mcp/tools_list/<name>` page, a method a REST reference page); the
 instructions string (cites the real `_meta` key, names only real
 operations); and that CAPABILITIES.md equals a fresh render of the

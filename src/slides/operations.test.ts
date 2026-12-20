@@ -21,5 +21,9 @@ describe('slides operations', () => {
     destructive: ['update_presentation'],
     openWorld: ['update_presentation'],
     nonIdempotent: ['update_presentation', 'create_presentation'],
+    openInputs: {
+      'update_presentation.properties.requests.items':
+        "Google's served schema types each request as an open Struct, and the handler forwards the list unchanged.",
+    },
   });
 });

@@ -71,5 +71,11 @@ describe('calendar operations', () => {
       'watch_events',
       'watch_settings',
     ],
+    openInputs: {
+      'patch_event.properties.extendedProperties.properties.private':
+        'A dynamic string map for private event metadata: a REST map with string values enforced, not a forwarded Struct.',
+      'patch_event.properties.extendedProperties.properties.shared':
+        'A dynamic string map for shared event metadata: a REST map with string values enforced, not a forwarded Struct.',
+    },
   });
 });
