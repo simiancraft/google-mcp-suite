@@ -93,7 +93,7 @@ a masked read returns cells only where the mask names `sheets.data` paths.
 The REST method that held
 this name is `rest_get_spreadsheet`: the same arguments and lean projection
 as before, described below. [`COVERAGE.md`](./COVERAGE.md) has the migration
-and what is not yet observed about comments.
+and how comments come back with and without a mask.
 
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply

@@ -45,15 +45,15 @@ arguments, projection, and hints unchanged (see
 - **`commentsIncluded`.** `true` sends
   `commentsViewMode=COMMENTS_VIEW_MODE_INCLUDED`; `false` or omitted sends no
   mode. The handler adds no comment paths to a caller's mask.
-- **Comments on a real spreadsheet: not yet observed.** The comment mapping
-  is covered by stub-client tests only. Two REST behaviours are inferred
-  from how field masks work, not observed: that an unmasked read in the
-  included mode returns `comments` and each sheet's `commentAnchors`, and
-  that a masked read returns them only where the mask names them.
-  `rest_get_spreadsheet` always sends the mode together with a mask naming
-  both paths, so it supplies no observation of either case. Until one is
-  recorded, name `comments` and `sheets.commentAnchors` in a mask that
-  should return comments.
+- **Comments on a real spreadsheet.** Observed on 2026-12-20 against a
+  spreadsheet holding one comment thread. An unmasked read with
+  `commentsIncluded: true` returned the thread in `comments` and the
+  anchored sheet's `commentAnchors`. A mask that named no comment path
+  (`sheets.properties.title`) returned neither, so the mask decides. A mask
+  naming `comments` and `sheets.commentAnchors` returned both. The same
+  mask without `commentsIncluded` was refused by REST: "Field mask may not
+  contain comment-specific fields if comments are not requested". To read
+  comments through a mask, name both paths and set `commentsIncluded`.
 - **Schemas and description.** Google's served schema types `content` as an
   open Struct and requires no member; the [schema](tools/get_spreadsheet/schema.ts)
   mirrors both. The input is strict, so the REST method's `commentsViewMode`

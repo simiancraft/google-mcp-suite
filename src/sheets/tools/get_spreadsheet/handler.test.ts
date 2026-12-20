@@ -227,6 +227,26 @@ describe('get_spreadsheet', () => {
     ]);
   });
 
+  it('adds no comment path to a mask that names none, even with comments included', async () => {
+    const { sheets, calls } = fakeSheets({ sheets: [{ properties: { title: 'Q3' } }] });
+    const result = await handler(
+      sheets,
+      schema.input.parse({
+        spreadsheetId: 'sheet-1',
+        commentsIncluded: true,
+        fields: ['sheets.properties.title'],
+      }),
+    );
+    expect(calls).toStrictEqual([
+      {
+        spreadsheetId: 'sheet-1',
+        fields: 'sheets.properties.title',
+        commentsViewMode: 'COMMENTS_VIEW_MODE_INCLUDED',
+      },
+    ]);
+    expect(result).toStrictEqual({ content: { sheets: [{ properties: { title: 'Q3' } }] } });
+  });
+
   it('returns exactly what Google returned, an empty resource included', async () => {
     const { sheets } = fakeSheets({});
     const result = await handler(sheets, schema.input.parse({ spreadsheetId: 'sheet-1' }));
