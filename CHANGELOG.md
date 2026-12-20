@@ -1,3 +1,18 @@
+## [2.6.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.5.0...v2.6.0) (2026-12-20)
+
+### Features
+
+* **sheets:** add the unregistered update_spreadsheet operation ([5e9457a](https://github.com/simiancraft/google-mcp-suite/commit/5e9457a8710dcc84e42cb22fce99b0a848194d5d))
+
+### Bug Fixes
+
+* **sheets:** declare update_spreadsheet's output content optional ([363209b](https://github.com/simiancraft/google-mcp-suite/commit/363209b5567007f1a6fa2bfd0c8fd25e190a1ab3))
+* **sheets:** transcribe update_spreadsheet's full description from its reference page ([d951717](https://github.com/simiancraft/google-mcp-suite/commit/d951717afd6cdda4137b6edd72e86388db955b41))
+
+### Documentation
+
+* **sheets:** correct the batchUpdate request kind count in applyRequest's TSDoc ([0052f71](https://github.com/simiancraft/google-mcp-suite/commit/0052f71355b9735e07ba394901383773af9b9d19))
+
 ## [2.5.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.4.0...v2.5.0) (2026-12-20)
 
 ### Features
