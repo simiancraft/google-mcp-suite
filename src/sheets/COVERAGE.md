@@ -6,7 +6,7 @@ This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
-It currently ships 4<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, and `update_formulas`) and 82<!-- count:sheets.methods --> REST methods.
+It currently ships 6<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `batch_clear_values`, and `append_values`) and 82<!-- count:sheets.methods --> REST methods.
 The remaining GA tools are [planned](#planned-sheets-mcp-integration-76).
 Issue #76 tracks reconciliation with the Sheets toolset.
 
@@ -14,7 +14,7 @@ Issue #76 tracks reconciliation with the Sheets toolset.
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Tools: MCP toolset (`tools/`, 4<!-- count:sheets.tools --> operations)
+## Tools: MCP toolset (`tools/`, 6<!-- count:sheets.tools --> operations)
 
 ### `update_spreadsheet`
 
@@ -125,6 +125,54 @@ request is sent. The REST methods that held the first two names are served as
   `update_values` or `update_formulas` after a credential refresh, as it does
   the idempotent `rest_update_values`.
 
+### `append_values` and `batch_clear_values`
+
+[`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values)
+is Google's GA tool over REST
+[`spreadsheets.values.append`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append),
+and
+[`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values)
+is its GA tool over REST
+[`spreadsheets.values.batchClear`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchClear).
+Neither takes a REST option; a call that passes one is refused by name before
+any request is sent. The REST methods that held the two names are served as
+`rest_append_values` and `rest_batch_clear_values` (see [Wire migration](#wire-migration)).
+
+- **`append_values` appends literals.** The page names no input option, and
+  REST refuses an append without one. The [handler](tools/append_values/handler.ts)
+  sends `RAW`, the option `update_values` sends, so every value is stored as
+  given and a string starting with `=` stays text. The toolset has no formula
+  tool for appends as `update_formulas` is for writes, so a formula row, or
+  text to be parsed as typed, goes through `rest_append_values` with
+  `USER_ENTERED`. Which option Google's own server applies is not published
+  and has not been observed, for the reason `content.status` has not
+  ([#461](https://github.com/simiancraft/google-mcp-suite/issues/461)).
+- **Where the rows land.** `range` is searched for a table, and the rows are
+  written after its last row, one inner array per row. The tool takes no
+  `insertDataOption`, so none is sent and REST applies its own default. The
+  REST reference does not name that default (`OVERWRITE` is the first value
+  of its enum), and it has not been observed here. A caller that must insert
+  new rows sends `rest_append_values` with `INSERT_ROWS`.
+- **`batch_clear_values`.** The [handler](tools/batch_clear_values/handler.ts)
+  sends `ranges` unchanged and in order, in one call. The page sets no minimum
+  on the list and neither does Google's served schema, so an empty list is
+  forwarded, where `rest_batch_clear_values` refuses one.
+- **Output.** Each returns the REST response under `content`, as REST sent
+  it: `tableRange` and `updates` for the append, `clearedRanges` for the
+  clear. Their pages add "plus a `status` field" in the words
+  `update_spreadsheet`'s page uses; it is omitted here on the same pending
+  observation.
+- **Descriptions.** Each description is the tool's reference page text, in
+  the Markdown Google's server sent for the tool in `tools/list` on
+  2026-12-20; the two agreed word for word.
+- **Hints.** The four hints are Google's published ones, the same tuple for
+  both tools. Google marks the clear neither destructive, although it
+  discards values, nor idempotent, although repeating it leaves the same
+  state. A client that confirms a call by its destructive hint gets no such
+  signal from `batch_clear_values`; `rest_batch_clear_values` keeps the hint.
+  The server never replays either tool after a credential refresh, as it
+  does the idempotent `rest_batch_clear_values`.
+
 ## Methods: REST reference (`methods/`, 82<!-- count:sheets.methods --> operations)
 
 | Resource | Implemented |
@@ -143,7 +191,7 @@ request is sent. The REST methods that held the first two names are served as
 | spreadsheets (protected ranges) | `add_protected_range` ⚠️, `update_protected_range`, `delete_protected_range` ⚠️ |
 | spreadsheets (charts and embedded objects) | `add_chart`, `update_chart_spec`, `update_embedded_object_position`, `update_embedded_object_border`, `delete_embedded_object` ⚠️ |
 | spreadsheets (slicers) | `add_slicer`, `update_slicer_spec` |
-| spreadsheets.values | `rest_get_values`, `rest_update_values`, `append_values`, `clear_values` ⚠️, `batch_get_values`, `batch_update_values`, `batch_clear_values` ⚠️, `batch_get_values_by_data_filter`, `batch_update_values_by_data_filter`, `batch_clear_values_by_data_filter` ⚠️ |
+| spreadsheets.values | `rest_get_values`, `rest_update_values`, `rest_append_values`, `clear_values` ⚠️, `batch_get_values`, `batch_update_values`, `rest_batch_clear_values` ⚠️, `batch_get_values_by_data_filter`, `batch_update_values_by_data_filter`, `batch_clear_values_by_data_filter` ⚠️ |
 | spreadsheets.developerMetadata | `get_developer_metadata`, `search_developer_metadata`, `create_developer_metadata`, `update_developer_metadata`, `delete_developer_metadata` ⚠️ |
 | spreadsheets.sheets | `copy_sheet`, `add_sheet`, `delete_sheet` ⚠️, `duplicate_sheet`, `update_sheet_properties` ⚠️ |
 
@@ -399,7 +447,7 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   list describe the purpose-named operations and the read projections. The
   kinds left out of the curated subset are
   the data-source and table request families; `AppendCellsRequest`,
-  because `append_values` covers ordinary appends and `update_cells` covers
+  because `append_values` and `rest_append_values` cover ordinary appends and `update_cells` covers
   structured cell writes; `PasteDataRequest`, because the typed value,
   copy/cut, and text-to-columns operations avoid delegating delimiter or HTML
   parsing to the API; and pivot tables and chip runs within `CellData`.
@@ -441,8 +489,9 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
 
 ## Planned Sheets MCP integration (#76)
 
-This server ships 4<!-- count:sheets.tools --> of the nine GA tools below:
-`get_values`, `update_spreadsheet`, `update_values`, and `update_formulas`,
+This server ships 6<!-- count:sheets.tools --> of the nine GA tools below:
+`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`,
+`batch_clear_values`, and `append_values`,
 described under Tools above. The remaining tools
 are planned and not served. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
@@ -480,12 +529,12 @@ the last column. All calls retain `spreadsheetId`.
 | `get_values` | `rest_get_values` | Served | Send only the ID and `range`. Read `range` and `values`. Keep REST for major dimension and render options. |
 | `get_spreadsheet` | `rest_get_spreadsheet` | Planned | The ID alone still works. Select data with `includeGridData`, `fields`, `ranges`, and `commentsIncluded`. Read `content` in place of the curated Spreadsheet projection. |
 | `update_values` | `rest_update_values` | Served | Send `range` and `values` for literals. For formulas use `update_formulas` with `range` and `formulas`. Drop `valueInputOption`, dimension, and response options. Read `content` for either write. |
-| `append_values` | `rest_append_values` | Planned | Send `range` and `values` only alongside the ID. Keep REST for input, dimension, insertion, and response options. Read append details from `content`. |
-| `batch_clear_values` | `rest_batch_clear_values` | Planned | Keep `ranges` and read the clear result under `content` instead of top-level `clearedRanges`. |
+| `append_values` | `rest_append_values` | Served | Send `range` and `values` only alongside the ID. Keep REST for input, dimension, insertion, and response options. Read append details from `content`. |
+| `batch_clear_values` | `rest_batch_clear_values` | Served | Keep `ranges` and read the clear result under `content` instead of top-level `clearedRanges`. |
 | `insert_dimension` | `rest_insert_dimension` | Planned | Flatten `range` as above and consume `content` instead of the ID confirmation. |
 
 A row marked Planned still serves the REST method under the first column's
-name. What the two served rows changed for an existing caller:
+name. What the four served rows changed for an existing caller:
 
 - **`get_values`.** A call that sent only the ID and `range` still succeeds.
   Its result no longer carries `majorDimension`, and the hint is now
@@ -501,6 +550,23 @@ name. What the two served rows changed for an existing caller:
   `USER_ENTERED` write that mixes formulas with literals, or that relies on
   parsing typed text into dates or numbers, has no single GA equivalent;
   keep it on `rest_update_values` or split it by range.
+- **`append_values`.** `valueInputOption` was required, so every existing
+  call carries it and is refused, naming the key; none is silently
+  reinterpreted. Send the call to `rest_append_values` unchanged to keep its
+  behavior and its result. To adopt GA, drop the options: a `RAW` append of
+  rows becomes `append_values`, and its `tableRange` and `updates` are read
+  under `content`. A `USER_ENTERED` append, an append by column, one with
+  `insertDataOption`, or one that reads the appended values back has no GA
+  equivalent; keep it on `rest_append_values`. The hint is now open-world.
+- **`batch_clear_values`.** The arguments are the same two, so an existing
+  call is not refused: it clears the same ranges, and the result moved. The
+  cleared ranges are at `content.clearedRanges`, and a caller reading the
+  top-level `clearedRanges` finds it absent. The name is no longer marked
+  destructive or idempotent and is now marked open-world, so the server no
+  longer replays the call after a credential refresh, and an empty `ranges`
+  list is forwarded where it was refused. Send the call to
+  `rest_batch_clear_values` unchanged to keep the top-level result, the
+  destructive hint, the replay, and the refusal.
 
 The other three GA names are new: `update_spreadsheet` and `update_formulas`, which ship, and the
 planned `copy_sheet_to_another_spreadsheet`. In particular, `copy_sheet` stays available
@@ -515,9 +581,9 @@ inputs can select different results and replay policies.
 Each tuple lists **readOnlyHint, destructiveHint, idempotentHint, openWorldHint**
 in that order (T = true, F = false). The links give Google's Tool Annotations.
 The REST column uses current names and the [suite rubric](../../EXTENDING.md).
-The served tools (`get_values`, `update_spreadsheet`, `update_values`, and
-`update_formulas`) carry the GA tuple in their rows; the remaining GA tuples
-are planned.
+The served tools (`get_values`, `update_spreadsheet`, `update_values`,
+`update_formulas`, `append_values`, and `batch_clear_values`) carry the GA
+tuple in their rows; the remaining GA tuples are planned.
 
 | GA tool | GA | REST counterpart or analogue | REST |
 | --- | --- | --- | --- |
@@ -527,8 +593,8 @@ are planned.
 | [`update_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values) | F F F T | `rest_update_values` | F F T F |
 | [`update_formulas`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas) | F F F T | No dedicated method. Compare `rest_update_values` with `USER_ENTERED` | F F T F |
 | [`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension) | F F F T | `insert_dimension` | F F F F |
-| [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values) | F F F T | `append_values` | F F F F |
-| [`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values) | F F F T | `batch_clear_values` | F T T F |
+| [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values) | F F F T | `rest_append_values` | F F F F |
+| [`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values) | F F F T | `rest_batch_clear_values` | F T T F |
 | [`copy_sheet_to_another_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet) | F F F T | `copy_sheet` | F F F F |
 
 - Google marks every tool open-world, even reads. The REST rubric treats
