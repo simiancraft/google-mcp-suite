@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { mkdir, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,9 +15,10 @@ beforeAll(() => {
 });
 afterAll(() => restoreCredentials());
 
-// Some cases write files of tens of megabytes; every directory goes after its test.
+// Some cases write files of tens of megabytes. Every directory goes once the file's tests are
+// done, not after each test, so a test running concurrently never loses its directory.
 const made: string[] = [];
-afterEach(async () => {
+afterAll(async () => {
   await Promise.all(made.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
