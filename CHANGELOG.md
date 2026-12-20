@@ -1,3 +1,9 @@
+## [2.5.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.4.0...v2.5.0) (2026-12-20)
+
+### Features
+
+* **doctor:** register slides as implemented with a live probe ([f0f8171](https://github.com/simiancraft/google-mcp-suite/commit/f0f8171d18a60b09e8780d6ef684944c64feb91e)), references [#165](https://github.com/simiancraft/google-mcp-suite/issues/165)
+
 ## [2.4.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.3.0...v2.4.0) (2026-12-19)
 
 ### Features
