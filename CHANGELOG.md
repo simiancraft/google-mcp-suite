@@ -1,3 +1,17 @@
+## [2.7.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.6.0...v2.7.0) (2026-12-20)
+
+### Features
+
+* **sheets:** serve update_spreadsheet beside the purpose-named edits ([9ceaafe](https://github.com/simiancraft/google-mcp-suite/commit/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8)), references [#461](https://github.com/simiancraft/google-mcp-suite/issues/461) [#469](https://github.com/simiancraft/google-mcp-suite/issues/469)
+
+### Bug Fixes
+
+* **lib:** render a multi-line capability description as one table row ([9f0df60](https://github.com/simiancraft/google-mcp-suite/commit/9f0df607cd38a4adc95a991a5a0d31d276a1c734))
+
+### Documentation
+
+* **sheets:** link [#461](https://github.com/simiancraft/google-mcp-suite/issues/461) in the content.status coverage note ([bdb0137](https://github.com/simiancraft/google-mcp-suite/commit/bdb013715acf4e52a3e93cf93ba0198beb1f83c8))
+
 ## [2.6.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.5.0...v2.6.0) (2026-12-20)
 
 ### Features
