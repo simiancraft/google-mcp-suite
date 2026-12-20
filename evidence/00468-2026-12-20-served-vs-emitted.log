@@ -1,0 +1,266 @@
+# head: 5e9457a8710dcc84e42cb22fce99b0a848194d5d; captured 2026-12-20T00:51:08Z
+# script: 00468-2026-12-20-served-vs-emitted.ts; served lists fetched without credentials from https://<service>mcp.googleapis.com/mcp/v1
+
+## update_spreadsheet: emitted by the suite at this head
+{
+  "name": "update_spreadsheet",
+  "description": "Applies one or more updates to the spreadsheet. Corresponds to spreadsheets.batchUpdate in the REST API. The requests are applied in order and atomically, and replies come back in request order. A batch can delete content, and repeating it can apply its changes again; after a timeout or server error, read the spreadsheet before resending.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to update."
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "description": "A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+      },
+      "writeControl": {
+        "description": "Provides control over how write requests are executed.",
+        "type": "object",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the spreadsheet that the write request will be applied to. Google documents that a write naming any revision other than the latest is not processed and returns a 400 bad request error. This server forwards the ID to spreadsheets.batchUpdate, which has been observed to apply a write naming an ID that matches no revision, so do not rely on it to guard against a concurrent edit.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "requests"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "content": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position."
+      }
+    },
+    "required": [
+      "content"
+    ],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet"
+  }
+}
+
+## update_spreadsheet: served by https://sheetsmcp.googleapis.com/mcp/v1 tools/list (description truncated to 600 of 20699 characters)
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Update spreadsheet content"
+  },
+  "description": "Applies one or more updates to the spreadsheet.\n\nCorresponds to spreadsheets.batchUpdate in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate\n\nThe list of possible updates is:\n\n- `updateSpreadsheetProperties`: Updates the spreadsheet's properties.\n  Schema:\n  - `properties` (object, required): Spreadsheet properties to update (`{\"title\": string, \"locale\": string, \"timeZone\": string}`).\n  - `fields` (string, required): Field mask of properties to update (e.g. `\"title\"` or `\"*\"`).\n- `updateSheetProperties`: Updates a sheet's properties.\n  ...[truncated]",
+  "inputSchema": {
+    "$defs": {
+      "WriteControl": {
+        "description": "Provides control over how write requests are executed.",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the spreadsheet that the write request will be applied to. If this is not the latest revision of the document, the request will not be processed and will return a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the spreadsheet after the request was applied.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "properties": {
+      "requests": {
+        "description": "Required. A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied.",
+        "items": {
+          "additionalProperties": {
+            "description": "Properties of the object."
+          },
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "spreadsheetId": {
+        "description": "Required. The ID of the spreadsheet to update.",
+        "type": "string"
+      },
+      "writeControl": {
+        "$ref": "#/$defs/WriteControl",
+        "description": "Optional. Provides control over how write requests are executed."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "requests"
+    ],
+    "type": "object"
+  },
+  "name": "update_spreadsheet",
+  "outputSchema": {
+    "properties": {
+      "content": {
+        "additionalProperties": {
+          "description": "Properties of the object."
+        },
+        "description": "The [`spreadsheets.batchUpdate` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body), in the JSON format of the Sheets API, plus a `status` field.",
+        "type": "object"
+      }
+    },
+    "type": "object"
+  }
+}
+
+## Field-by-field: suite vs served
+SAME   name
+SAME   annotations.readOnlyHint
+SAME   annotations.destructiveHint
+SAME   annotations.idempotentHint
+SAME   annotations.openWorldHint
+SAME   input property names
+SAME   input required
+SAME   input spreadsheetId.type
+SAME   input requests.type
+SAME   input requests.items.type
+SAME   input requests.items has properties
+SAME   input writeControl property names
+SAME   input writeControl.requiredRevisionId.type
+SAME   input writeControl required
+DIFFER input wrapper additionalProperties
+         suite : false
+         served: null
+DIFFER input writeControl additionalProperties
+         suite : false
+         served: null
+SAME   output property names
+SAME   output content.type
+SAME   output content has properties
+DIFFER output required
+         suite : ["content"]
+         served: null
+DIFFER description
+         suite : "Applies one or more updates to the spreadsheet. Corresponds to spreadsheets.batchUpdate in the REST API. The requests are applied in order and atomically, and replies come back in request order. A batch can delete content, and repeating it can apply its changes again; after a timeout or server error, read the spreadsheet before resending."
+         served: "(20699 characters; begins) Applies one or more updates to the spreadsheet.\n\nCorresponds to spreadsheets.batchUpdate in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate\n"
+DIFFER description spreadsheetId
+         suite : "The ID of the spreadsheet to update."
+         served: "Required. The ID of the spreadsheet to update."
+DIFFER description requests
+         suite : "A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+         served: "Required. A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+DIFFER description writeControl
+         suite : "Provides control over how write requests are executed."
+         served: "Optional. Provides control over how write requests are executed."
+DIFFER description requiredRevisionId
+         suite : "The revision ID of the spreadsheet that the write request will be applied to. Google documents that a write naming any revision other than the latest is not processed and returns a 400 bad request error. This server forwards the ID to spreadsheets.batchUpdate, which has been observed to apply a write naming an ID that matches no revision, so do not rely on it to guard against a concurrent edit."
+         served: "The revision ID of the spreadsheet that the write request will be applied to. If this is not the latest revision of the document, the request will not be processed and will return a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the spreadsheet after the request was applied."
+DIFFER description content
+         suite : "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position."
+         served: "The [`spreadsheets.batchUpdate` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body), in the JSON format of the Sheets API, plus a `status` field."
+
+## Shipped tools: suite description vs served description, by service
+gmail: 30 shipped tools, 30 matched by name, 0 verbatim
+  search_threads: suite 127 chars, served 850 chars
+  get_thread: suite 96 chars, served 592 chars
+  get_message: suite 67 chars, served 855 chars
+  list_drafts: suite 105 chars, served 182 chars
+  get_draft: suite 55 chars, served 831 chars
+  create_draft: suite 301 chars, served 750 chars
+  update_draft: suite 217 chars, served 795 chars
+  send_message: suite 203 chars, served 912 chars
+  reply: suite 199 chars, served 930 chars
+  forward: suite 229 chars, served 628 chars
+  list_labels: suite 71 chars, served 846 chars
+  create_label: suite 64 chars, served 243 chars
+  update_label: suite 62 chars, served 95 chars
+  label_message: suite 60 chars, served 552 chars
+  update_message_labels: suite 167 chars, served 569 chars
+  label_thread: suite 59 chars, served 571 chars
+  unlabel_message: suite 65 chars, served 253 chars
+  unlabel_thread: suite 64 chars, served 446 chars
+  apply_sensitive_message_label: suite 71 chars, served 472 chars
+  apply_sensitive_thread_label: suite 94 chars, served 301 chars
+  trash_message: suite 79 chars, served 539 chars
+  untrash_message: suite 84 chars, served 243 chars
+  trash_thread: suite 85 chars, served 529 chars
+  untrash_thread: suite 83 chars, served 188 chars
+  mark_message_spam: suite 59 chars, served 128 chars
+  unmark_message_spam: suite 119 chars, served 236 chars
+  mark_thread_spam: suite 82 chars, served 332 chars
+  unmark_thread_spam: suite 124 chars, served 181 chars
+  create_filter: suite 69 chars, served 846 chars
+  list_filters: suite 29 chars, served 578 chars
+calendar: 8 shipped tools, 8 matched by name, 0 verbatim
+  list_events: suite 71 chars, served 260 chars
+  get_event: suite 41 chars, served 45 chars
+  list_calendars: suite 58 chars, served 488 chars
+  suggest_time: suite 196 chars, served 51 chars
+  create_event: suite 30 chars, served 39 chars
+  update_event: suite 171 chars, served 39 chars
+  delete_event: suite 61 chars, served 39 chars
+  respond_to_event: suite 65 chars, served 35 chars
+drive: 13 shipped tools, 13 matched by name, 0 verbatim
+  search_files: suite 130 chars, served 4076 chars
+  list_recent_files: suite 89 chars, served 656 chars
+  get_file_metadata: suite 137 chars, served 348 chars
+  get_file_permissions: suite 37 chars, served 56 chars
+  read_file_content: suite 343 chars, served 1837 chars
+  download_file_content: suite 284 chars, served 572 chars
+  create_file: suite 283 chars, served 1368 chars
+  copy_file: suite 244 chars, served 642 chars
+  share_file: suite 190 chars, served 627 chars
+  upload_file_revision: suite 191 chars, served 446 chars
+  list_file_revisions: suite 86 chars, served 171 chars
+  add_comment_reply: suite 60 chars, served 67 chars
+  resolve_comment_thread: suite 51 chars, served 77 chars
+docs: 1 shipped tools, 1 matched by name, 0 verbatim
+  read_doc: suite 79 chars, served 318 chars
+sheets: 0 shipped tools, 0 matched by name, 0 verbatim
+slides: 4 shipped tools, 4 matched by name, 0 verbatim
+  read_presentation: suite 85 chars, served 203 chars
+  read_slide_page: suite 104 chars, served 240 chars
+  read_slide_page_thumbnail: suite 165 chars, served 326 chars
+  update_presentation: suite 314 chars, served 29010 chars
+tasks: 3 shipped tools, 3 matched by name, 0 verbatim
+  list_task_lists: suite 73 chars, served 172 chars
+  create_task_list: suite 42 chars, served 266 chars
+  update_task_list: suite 72 chars, served 152 chars
+chat: 14 shipped tools, 14 matched by name, 0 verbatim
+  list_messages: suite 76 chars, served 346 chars
+  search_messages: suite 168 chars, served 906 chars
+  search_conversations: suite 760 chars, served 3235 chars
+  create_conversation: suite 910 chars, served 2554 chars
+  send_message: suite 282 chars, served 344 chars
+  add_reaction: suite 109 chars, served 42 chars
+  list_memberships: suite 214 chars, served 708 chars
+  add_membership: suite 208 chars, served 515 chars
+  update_membership: suite 170 chars, served 393 chars
+  remove_membership: suite 267 chars, served 482 chars
+  get_notification_settings: suite 244 chars, served 1144 chars
+  update_notification_settings: suite 352 chars, served 1801 chars
+  mark_as_read: suite 497 chars, served 893 chars
+  mark_as_unread: suite 494 chars, served 829 chars
+TOTAL: 73 shipped tools matched by name; 0 carry the served description verbatim

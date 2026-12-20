@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["scope","inventory"],
+  "covered_paths": ["src/sheets/tools/registry.ts","src/sheets/methods/registry.ts","src/sheets/service.ts","src/sheets/lib/requests.ts"],
+  "capture_commit": "5e9457a8710dcc84e42cb22fce99b0a848194d5d",
+  "capture_method": "git diff --stat and git diff of the base and head; a bun script importing the Sheets registries and service definition; the Sheets discovery document and the installed client type counted for Request kinds.",
+  "content_hash": "sha256:0a048982035f0056a28868a00e2b5e2822776963bcc8188dcc4aeab0d3e39d8d"
+}

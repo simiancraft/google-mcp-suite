@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["contract","script"],
+  "covered_paths": ["src/sheets/tools/update_spreadsheet/schema.ts","src/sheets/tools/update_spreadsheet/handler.ts","src/sheets/tools/update_spreadsheet/index.ts","src/sheets/entities/WriteControl.ts"],
+  "capture_commit": "5e9457a8710dcc84e42cb22fce99b0a848194d5d",
+  "capture_method": "The script that produced 00468-2026-12-20-served-vs-emitted.log, with local paths replaced by <repo> and <scratch>.",
+  "content_hash": "sha256:955a0f50bc8a4f6e778f6160cfc4616ad3ab4dac4f62116cf708ea6cab248a0a"
+}

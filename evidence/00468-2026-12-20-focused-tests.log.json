@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["tests"],
+  "covered_paths": ["src/sheets/tools/update_spreadsheet/schema.ts","src/sheets/tools/update_spreadsheet/handler.ts","src/sheets/tools/update_spreadsheet/index.ts","src/sheets/entities/WriteControl.ts","src/sheets/tools/update_spreadsheet/handler.test.ts"],
+  "capture_commit": "5e9457a8710dcc84e42cb22fce99b0a848194d5d",
+  "capture_method": "bun test src/sheets/tools/update_spreadsheet",
+  "content_hash": "sha256:7ed53da568b1ca5f9a2164b266a243091c8af22c2822b3bd462e39a9084678a5"
+}

@@ -1,0 +1,7 @@
+{
+  "scope_tags": ["contract","over-the-wire"],
+  "covered_paths": ["src/sheets/tools/update_spreadsheet/schema.ts","src/sheets/tools/update_spreadsheet/handler.ts","src/sheets/tools/update_spreadsheet/index.ts","src/sheets/entities/WriteControl.ts"],
+  "capture_commit": "5e9457a8710dcc84e42cb22fce99b0a848194d5d",
+  "capture_method": "bun run 00468-2026-12-20-served-vs-emitted.ts: toolDefinitions output for update_spreadsheet and for every shipped tool registry, compared with tools/list from Google's Workspace MCP endpoints fetched without credentials.",
+  "content_hash": "sha256:773c94569f0f0faa2ff78b990f9ca8055c815a03af1678cf8e8b07e9fbd4b297"
+}
