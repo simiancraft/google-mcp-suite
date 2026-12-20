@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/sheets/methods/rest_get_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "bash 00239-2026-12-20-scope-and-generated-docs.sh <clean checkout of the capture commit> 41262b8860c1875f404eeac97837247b43bfaf67, bun 1.5.0.",
+  "content_hash": "sha256:372274d8c1da2e8012d6de2d76f14448b735cae38e87fc16d8c99ba2c9f6b632"
+}

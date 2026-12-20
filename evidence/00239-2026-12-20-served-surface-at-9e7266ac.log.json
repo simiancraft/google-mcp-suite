@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_spreadsheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "node 00239-2026-12-20-served-surface.mjs <head checkout> <base checkout at 41262b8860c1875f404eeac97837247b43bfaf67> <placeholder config dir>; both built with bun run build.",
+  "content_hash": "sha256:ac1e86c64b87411f842db10437ebfee3047fa4d08070e01bfd43d0dd79189c99"
+}

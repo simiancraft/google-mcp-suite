@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "The script itself; it compares the suite tools/list entry with the reference page and with the definition Google serves.",
+  "content_hash": "sha256:83f4170917c269363ecedde565546f765a89dfae8ab2cd749338276b7616ae77"
+}

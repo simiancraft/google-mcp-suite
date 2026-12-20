@@ -1,0 +1,105 @@
+# Scope, generated documents, and counts at 9e7266ac2cb31d9052bb2711b39d2798e32a8a42 against 41262b8860c1875f404eeac97837247b43bfaf67
+captured: 2026-12-20T03:16:36Z; bun 1.5.0
+commits from the base to the head: 1
+
+## A. Files changed, with rename similarity (git diff -M --name-status)
+M	ADOPTING.md
+M	README.md
+M	src/sheets/CAPABILITIES.md
+M	src/sheets/COVERAGE.md
+M	src/sheets/README.md
+M	src/sheets/instructions.ts
+M	src/sheets/methods/add_named_range/index.ts
+M	src/sheets/methods/add_protected_range/index.ts
+M	src/sheets/methods/delete_conditional_format_rule/index.ts
+M	src/sheets/methods/delete_filter_view/schema.ts
+M	src/sheets/methods/duplicate_filter_view/schema.ts
+M	src/sheets/methods/get_spreadsheet_by_data_filter/index.ts
+M	src/sheets/methods/merge_cells/index.ts
+M	src/sheets/methods/registry.ts
+R099	src/sheets/methods/get_spreadsheet/handler.test.ts	src/sheets/methods/rest_get_spreadsheet/handler.test.ts
+R100	src/sheets/methods/get_spreadsheet/handler.ts	src/sheets/methods/rest_get_spreadsheet/handler.ts
+R097	src/sheets/methods/get_spreadsheet/index.ts	src/sheets/methods/rest_get_spreadsheet/index.ts
+R100	src/sheets/methods/get_spreadsheet/schema.ts	src/sheets/methods/rest_get_spreadsheet/schema.ts
+M	src/sheets/methods/set_basic_filter/index.ts
+M	src/sheets/operations.test.ts
+M	src/sheets/service.test.ts
+A	src/sheets/tools/get_spreadsheet/handler.test.ts
+A	src/sheets/tools/get_spreadsheet/handler.ts
+A	src/sheets/tools/get_spreadsheet/index.ts
+A	src/sheets/tools/get_spreadsheet/schema.ts
+M	src/sheets/tools/registry.ts
+
+## B. The renamed method, file by file (git diff -M --stat on the four files)
+ .../methods/{get_spreadsheet => rest_get_spreadsheet}/handler.test.ts   | 2 +-
+ src/sheets/methods/{get_spreadsheet => rest_get_spreadsheet}/handler.ts | 0
+ src/sheets/methods/{get_spreadsheet => rest_get_spreadsheet}/index.ts   | 2 +-
+ src/sheets/methods/{get_spreadsheet => rest_get_spreadsheet}/schema.ts  | 0
+ 4 files changed, 2 insertions(+), 2 deletions(-)
+lines that differ in index.ts and handler.test.ts across the rename:
+-describe('get_spreadsheet', () => {
++describe('rest_get_spreadsheet', () => {
+-export const get_spreadsheet = sheetsOperation({
++export const rest_get_spreadsheet = sheetsOperation({
+blob handler.ts: base a863af953bb18bf5ac72d9c4400c56e99553cc9f head a863af953bb18bf5ac72d9c4400c56e99553cc9f
+blob schema.ts: base a00dff722d3e492bb8fa84201f7baa720a9084af head a00dff722d3e492bb8fa84201f7baa720a9084af
+
+## C. Regenerating the generated documents changes nothing
+$ bun run capabilities
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote operation counts (0 of 14 documents changed)
+[exit 0]
+tracked changes after regenerating: 0
+
+## D. Counts: the registries, and the marked counts in the prose
+sheets tools registry: 2 ["get_spreadsheet","update_spreadsheet"]
+sheets methods registry: 82
+sheets operations: 84
+README.md: 2 2<!-- count:sheets.tools -->; 2 318<!-- count:suite.operations -->; 2 82<!-- count:sheets.methods -->; 4 84<!-- count:sheets.operations -->
+ADOPTING.md: 1 318<!-- count:suite.operations -->; 1 84<!-- count:sheets.operations -->
+src/sheets/README.md: 1 2<!-- count:sheets.tools -->; 1 82<!-- count:sheets.methods -->; 1 84<!-- count:sheets.operations -->
+src/sheets/COVERAGE.md: 3 2<!-- count:sheets.tools -->; 3 82<!-- count:sheets.methods -->
+src/sheets/CAPABILITIES.md: 
+src/sheets/CAPABILITIES.md first line of counts: 84 operations across MCP tools and REST methods. ⚠️ marks de
+src/sheets/CAPABILITIES.md rows: MCP Tool 2, REST Method 82
+9:| [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet) | MCP Tool | Returns the spreadsh
+11:| [`rest_get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get) | REST Method | Get a spreadsheet
+
+## E. Every bare get_spreadsheet left in tracked files (not rest_get_spreadsheet, not get_spreadsheet_by_data_filter, not a path)
+CHANGELOG.md (generated release history) and the tool's own folder are left out.
+README.md:269:| **Sheets** | ✅ Implemented | [84<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writes, develo
+src/sheets/CAPABILITIES.md:9:| [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet) | MCP Tool | Returns the spreadsheet content for the given spreads
+src/sheets/COVERAGE.md:9:It currently ships 2<!-- count:sheets.tools --> of the nine GA tools, `get_spreadsheet` and `update_spreadsheet`, and 82<!-- count:sheets.methods --> REST methods.
+src/sheets/COVERAGE.md:19:### `get_spreadsheet`
+src/sheets/COVERAGE.md:21:[`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet)
+src/sheets/COVERAGE.md:312:return a lean projection (the GA tool `get_spreadsheet` reads the same
+src/sheets/COVERAGE.md:442:`get_spreadsheet` and `update_spreadsheet`, described under Tools above. The
+src/sheets/COVERAGE.md:467:methods as they first shipped. `get_spreadsheet` has landed: the name is
+src/sheets/COVERAGE.md:479:| `get_spreadsheet` (landed) | `rest_get_spreadsheet` | The ID alone still works. Select data with `includeGridData`, `fields`, `ranges`, and `commentsIncluded`. Read `content` in pla
+src/sheets/COVERAGE.md:485:A caller of the former `get_spreadsheet` method has two paths. To keep the
+src/sheets/COVERAGE.md:510:`get_spreadsheet` and `update_spreadsheet` ship with the GA tuples in their
+src/sheets/COVERAGE.md:516:| [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet) | T F T T | `rest_get_spreadsheet` | T F T F |
+src/sheets/README.md:48:Use `get_spreadsheet`, Google's MCP tool, to read a spreadsheet as the REST
+src/sheets/instructions.ts:15:    tools: 'get_spreadsheet and update_spreadsheet',
+src/sheets/instructions.ts:19:  "get_spreadsheet is Google's read tool over spreadsheets.get: it returns the REST Spreadsheet " +
+src/sheets/operations.test.ts:32:      'get_spreadsheet',
+src/sheets/operations.test.ts:69:    openWorld: ['get_spreadsheet', 'update_spreadsheet'],
+src/sheets/service.test.ts:60:    expect(Object.keys(tools)).toEqual(['get_spreadsheet', 'update_spreadsheet']);
+src/sheets/service.test.ts:68:  // get_spreadsheet is Google's tool; the REST method that held the name is
+src/sheets/service.test.ts:70:  it('reserves get_spreadsheet for the tool and serves the method as rest_get_spreadsheet', () => {
+src/sheets/service.test.ts:71:    expect(methods).not.toHaveProperty('get_spreadsheet');
+src/sheets/service.test.ts:73:    expect(listed('get_spreadsheet')).toHaveLength(1);
+src/sheets/service.test.ts:76:      mergeOperations(tools, { ...methods, get_spreadsheet: methods.rest_get_spreadsheet }),
+src/sheets/service.test.ts:77:    ).toThrow('Duplicate operation name: get_spreadsheet');
+src/sheets/service.test.ts:80:  it("lists get_spreadsheet with Google's tool page, hints, and the four selectors", () => {
+src/sheets/service.test.ts:81:    const [definition] = listed('get_spreadsheet');
+src/sheets/service.test.ts:83:      description: tools.get_spreadsheet.description,
+src/sheets/service.test.ts:241:  it('dispatches get_spreadsheet as one unprojected read under content', async () => {
+src/sheets/service.test.ts:248:    const result = await callOperation(service.operations, sheets, 'get_spreadsheet', {
+src/sheets/service.test.ts:293:    const onTool = await callOperation(service.operations, sheets, 'get_spreadsheet', {
+src/sheets/tools/registry.ts:3:import { get_spreadsheet } from './get_spreadsheet/index.js';
+src/sheets/tools/registry.ts:6:export const tools = { get_spreadsheet, update_spreadsheet } satisfies Record<
+files with a match: README.md src/sheets/CAPABILITIES.md src/sheets/COVERAGE.md src/sheets/README.md src/sheets/instructions.ts src/sheets/operations.test.ts src/sheets/service.test.ts src/sheets/tools/registry.ts
+
+tracked changes at the end: 0

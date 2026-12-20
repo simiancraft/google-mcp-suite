@@ -1,0 +1,191 @@
+# The Sheets stdio bin over MCP: base and head
+captured: 2026-12-20T03:10:23.670Z
+base: 41262b8860c1875f404eeac97837247b43bfaf67  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.7.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+head: 9e7266ac2cb31d9052bb2711b39d2798e32a8a42  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.7.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+
+## A. tools/list inventory
+base: 83 entries (83 distinct names)
+head: 84 entries (84 distinct names)
+names only at the head: ["rest_get_spreadsheet"]
+names only at the base: []
+PASS  every wire name at the head is unique
+PASS  the head adds exactly one name, rest_get_spreadsheet, and removes none
+PASS  get_spreadsheet is listed exactly once at the base and exactly once at the head
+PASS  rest_get_spreadsheet is listed exactly once at the head
+position in the head list: get_spreadsheet 1, update_spreadsheet 2, rest_get_spreadsheet 3, of 84
+position in the base list: update_spreadsheet 1, get_spreadsheet 2, of 83
+
+## B. The former contract: get_spreadsheet at the base against rest_get_spreadsheet at the head
+SAME   _meta: sha256 of canonical JSON 26c8f69b45932bd975b717e0cb8ac364777cfd497635cb0a114026358259a72e (base) 26c8f69b45932bd975b717e0cb8ac364777cfd497635cb0a114026358259a72e (head)
+SAME   annotations: sha256 of canonical JSON ae78503371695cf7d7b89784165a967b2135219ecf6527f06a2c1c73d05c6ae6 (base) ae78503371695cf7d7b89784165a967b2135219ecf6527f06a2c1c73d05c6ae6 (head)
+SAME   description: sha256 of canonical JSON 73d1e0d0fa3bfc0d7647b035b2367604b69b02540f2512524cdf9d6ca3ddd547 (base) 73d1e0d0fa3bfc0d7647b035b2367604b69b02540f2512524cdf9d6ca3ddd547 (head)
+SAME   inputSchema: sha256 of canonical JSON 7b908b715e1e680339e3c01dc808f59f6db5f4a0d1f038c26eb65ea440ae1350 (base) 7b908b715e1e680339e3c01dc808f59f6db5f4a0d1f038c26eb65ea440ae1350 (head)
+SAME   outputSchema: sha256 of canonical JSON 9d1f763df87920e5c3a923850657773f301875e134f9c6cd6283a85adf8faad3 (base) 9d1f763df87920e5c3a923850657773f301875e134f9c6cd6283a85adf8faad3 (head)
+PASS  description, annotations, _meta, inputSchema, and outputSchema are identical; only the name differs
+annotations: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false}
+_meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get"}
+input properties: ["spreadsheetId","ranges","includeGridData","commentsViewMode"]; required ["spreadsheetId"]; additionalProperties false
+
+## C. Every other base entry, compared whole with the head entry of the same name
+entries compared (every member): 82
+entries that differ: 4 ["get_spreadsheet_by_data_filter","set_basic_filter","duplicate_filter_view","delete_filter_view"]
+  get_spreadsheet_by_data_filter.description: text; the head names rest_get_spreadsheet 2 time(s); replacing it with get_spreadsheet gives the base text: true
+  set_basic_filter.description: text; the head names rest_get_spreadsheet 1 time(s); replacing it with get_spreadsheet gives the base text: true
+  duplicate_filter_view.inputSchema.properties.filterId.description: text; the head names rest_get_spreadsheet 1 time(s); replacing it with get_spreadsheet gives the base text: true
+  delete_filter_view.inputSchema.properties.filterId.description: text; the head names rest_get_spreadsheet 1 time(s); replacing it with get_spreadsheet gives the base text: true
+PASS  every difference is a description text in which the method is now named rest_get_spreadsheet, and nothing else
+head entries other than the tool whose description or schema texts still say bare get_spreadsheet: []
+
+## D. Hint sets over the whole list
+read-only: base 7, head 8; only at the head: ["rest_get_spreadsheet"]; only at the base: []
+destructive: base 29, head 29; only at the head: []; only at the base: []
+not idempotent: base 32, head 32; only at the head: []; only at the base: []
+open-world: base 1, head 2; only at the head: ["get_spreadsheet"]; only at the base: []
+PASS  every head entry carries all four hints as booleans
+PASS  the open-world entries at the head are exactly get_spreadsheet and update_spreadsheet
+
+## E. get_spreadsheet as served at the head
+{
+  "name": "get_spreadsheet",
+  "description": "Returns the spreadsheet content for the given spreadsheet.\nReturns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested.\n\nCorresponds to spreadsheets.get in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet to request.\n- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false.\n- `fields` (array of strings, optional): Field masks specifying which properties to return (e.g. `[\"sheets.properties.sheetId\", \"sheets.properties.title\"]`).\n- `commentsIncluded` (boolean, optional): If true, comments will be included in the response. Defaults to false.\n- `ranges` (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to request."
+      },
+      "includeGridData": {
+        "description": "True if grid data should be returned.",
+        "type": "boolean"
+      },
+      "fields": {
+        "description": "A field mask to specify which properties to return of the Spreadsheets API, see https://developers.google.com/workspace/sheets/api/guides/field-masks for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ranges": {
+        "description": "The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts) of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "commentsIncluded": {
+        "description": "If true, comments will be included in the response. By default, comments are not included.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "spreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The spreadsheet, in the JSON format of the Sheets API [`Spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet) resource.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+  }
+}
+
+get_spreadsheet as served at the base (the entry now served as rest_get_spreadsheet), schemas and description by size:
+{
+  "name": "get_spreadsheet",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get"
+  },
+  "description": "(1100 characters, sha256 ebf01890eb5a418c1acad40a111251fc57cc5fa55b478d1db9eb8be50cafd9fb)",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The spreadsheet to retrieve."
+      },
+      "ranges": {
+        "description": "The ranges to retrieve from the spreadsheet, in A1 notation. Limiting the ranges returns only the portions of the spreadsheet that intersect them, so sheets outside every range are not returned.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "includeGridData": {
+        "description": "True if grid data should be returned: each sheet's cells as one block per requested range, or one block for the whole sheet when no range is requested. Defaults to false.",
+        "type": "boolean"
+      },
+      "commentsViewMode": {
+        "description": "Include comment threads and cell anchors. Defaults to COMMENTS_VIEW_MODE_OMITTED.",
+        "type": "string",
+        "enum": [
+          "COMMENTS_VIEW_MODE_OMITTED",
+          "COMMENTS_VIEW_MODE_INCLUDED"
+        ]
+      }
+    },
+    "required": [
+      "spreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": "(76568 characters of canonical JSON, sha256 9d1f763df87920e5c3a923850657773f301875e134f9c6cd6283a85adf8faad3)"
+}
+
+## F. Served instructions (initialize result)
+base: 5881 characters, sha256 109df62df03fe2efd97c700bb896bdf5da3b7b86b1f3ae2f61ed27c3d12fb7cd
+head: 6681 characters, sha256 716ca05c6d60c9e58c7a6ed21ab03d85c25d2c01c07f1c6da64297ed2b0a0150
+sentences only at the base are marked -, only at the head +:
+  - tools keep the MCP toolset's parameter names (update_spreadsheet), methods keep REST's (every other operation), and every tools/list entry links its source reference page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  - Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED on get_spreadsheet for comment threads and cell anchors.
+  - Set includeGridData to true on get_spreadsheet for each sheet's cells (entered and effective values, formatted value, note, hyperlink, data validation rule, formats, and rich text runs), and pass ranges in A1 notation to bound the read:
+  - The spreadsheet projection carries metadata plus each sheet's basic filter, filter views, protected ranges, conditional format rules, banded ranges, ordered row and column groups, slicers, drawings, embedded images, and merged ranges (grid data only when includeGridData is true on get_spreadsheet or get_spreadsheet_by_data_filter).
+  - they are addressed by sheet and index (their position in get_spreadsheet's conditionalFormats list), and adds, moves, and deletes renumber the rules around them.
+  - Filter views instead have stable filterViewId identities listed by get_spreadsheet;
+  - Use a drawingId or embeddedImageId from get_spreadsheet as the objectId for update_embedded_object_position, update_embedded_object_border, or delete_embedded_object.
+  + tools keep the MCP toolset's parameter names (get_spreadsheet and update_spreadsheet), methods keep REST's (every other operation), and every tools/list entry links its source reference page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  + get_spreadsheet is Google's read tool over spreadsheets.get:
+  + it returns the REST Spreadsheet resource under content, without grid data or comments unless asked.
+  + Set includeGridData to true for the cells of every sheet, or of the given ranges;
+  + set commentsIncluded to true for comment threads and their sheet anchors.
+  + fields is a list of field-mask paths (sheets.properties.title), sent to REST as one mask.
+  + REST ignores includeGridData beside a mask, so a masked read returns cells only where the mask names sheets.data paths;
+  + name comments and sheets.commentAnchors in a mask as well to read comments through it.
+  + rest_get_spreadsheet is the REST method over the same endpoint and returns the lean projection described below, with its own arguments.
+  + Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED on rest_get_spreadsheet for comment threads and cell anchors.
+  + Set includeGridData to true on rest_get_spreadsheet for each sheet's cells (entered and effective values, formatted value, note, hyperlink, data validation rule, formats, and rich text runs), and pass ranges in A1 notation to bound the read:
+  + The spreadsheet projection carries metadata plus each sheet's basic filter, filter views, protected ranges, conditional format rules, banded ranges, ordered row and column groups, slicers, drawings, embedded images, and merged ranges (grid data only when includeGridData is true on rest_get_spreadsheet or get_spreadsheet_by_data_filter).
+  + they are addressed by sheet and index (their position in rest_get_spreadsheet's conditionalFormats list), and adds, moves, and deletes renumber the rules around them.
+  + Filter views instead have stable filterViewId identities listed by rest_get_spreadsheet;
+  + Use a drawingId or embeddedImageId from rest_get_spreadsheet as the objectId for update_embedded_object_position, update_embedded_object_border, or delete_embedded_object.
+sentences in common: 46
+bare get_spreadsheet in the head instructions: 2 time(s); rest_get_spreadsheet: 7 time(s)
+
+0 FAIL lines.

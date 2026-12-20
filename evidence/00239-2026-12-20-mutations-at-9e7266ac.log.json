@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_spreadsheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "bash 00239-2026-12-20-mutations.sh <scratch checkout of the capture commit>, bun 1.5.0.",
+  "content_hash": "sha256:a1c55b0d9ba72652bbf3d417556d12ab90af2c1ea76112c69ca59aa263375f07"
+}

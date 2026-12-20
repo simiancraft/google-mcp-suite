@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts in a clean checkout of the capture commit, bun 1.5.0.",
+  "content_hash": "sha256:811c6c0a0fa302bfc67d14b161cef9a452a255a52a676163c3306ffe3e10e188"
+}

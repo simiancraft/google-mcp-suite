@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_spreadsheet/",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "The script itself; it mutates a scratch checkout, runs bun test src/sheets src/suite/counts.test.ts, and restores it.",
+  "content_hash": "sha256:86bd1219ac5d8d53f966afcc7969049f651654185946031968544818e094b6ba"
+}

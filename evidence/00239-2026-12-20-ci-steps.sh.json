@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "The script itself; it runs the run commands of the check job in .github/workflows/ci.yml in a clean checkout.",
+  "content_hash": "sha256:8c8b39f99948ce824ff17300ee506b09297203452063a9fd3fe1fd70f75f9008"
+}

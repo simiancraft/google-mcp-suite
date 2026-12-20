@@ -1,0 +1,410 @@
+# Mutations at 9e7266ac2cb31d9052bb2711b39d2798e32a8a42
+captured: 2026-12-20T03:16:29Z; bun 1.5.0
+tracked changes before: 0
+
+## 0. Unmutated
+expected: pass
+mutation: (none)
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 434 pass
+Ran 434 tests across 98 files.
+[exit 0]
+
+## 1. The handler does not forward ranges
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      ranges,
+$ bun test src/sheets src/suite/counts.test.ts
+ 430 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > forwards ranges without grid data, bounding a metadata read
+(fail) get_spreadsheet > forwards several ranges in order and returns their grid blocks as REST ordered them
+(fail) get_spreadsheet > sends every argument as REST query parameters, ranges repeated in order
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 2. The handler does not forward includeGridData
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      includeGridData,
+$ bun test src/sheets src/suite/counts.test.ts
+ 430 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > forwards several ranges in order and returns their grid blocks as REST ordered them
+(fail) get_spreadsheet > joins a selective mask into one REST mask and still forwards the grid flag beside it
+(fail) get_spreadsheet > sends an explicit false grid flag and an omitted comment mode the same as the defaults
+(fail) get_spreadsheet > sends every argument as REST query parameters, ranges repeated in order
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 3. An empty fields list is sent as an empty mask
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      fields: fields?.length ? fields.join(',') : undefined,
++      fields: fields?.join(','),
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 433 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > sends a mask as given: one path unchanged, an empty list as no mask
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 4. The mask paths are joined with a space, not a comma
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      fields: fields?.length ? fields.join(',') : undefined,
++      fields: fields?.length ? fields.join(' ') : undefined,
+$ bun test src/sheets src/suite/counts.test.ts
+ 430 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > as a served definition > dispatches a call and returns the resource as structured content
+(fail) get_spreadsheet > joins a selective mask into one REST mask and still forwards the grid flag beside it
+(fail) get_spreadsheet > sends every argument as REST query parameters, ranges repeated in order
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 5. commentsIncluded false or omitted sends the omitted mode instead of no mode
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      commentsViewMode: commentsIncluded ? 'COMMENTS_VIEW_MODE_INCLUDED' : undefined,
++      commentsViewMode: commentsIncluded ? 'COMMENTS_VIEW_MODE_INCLUDED' : 'COMMENTS_VIEW_MODE_OMITTED',
+$ bun test src/sheets src/suite/counts.test.ts
+ 425 pass
+ 9 fail
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > as a served definition > dispatches a call and returns the resource as structured content
+(fail) get_spreadsheet > forwards ranges without grid data, bounding a metadata read
+(fail) get_spreadsheet > forwards several ranges in order and returns their grid blocks as REST ordered them
+(fail) get_spreadsheet > joins a selective mask into one REST mask and still forwards the grid flag beside it
+(fail) get_spreadsheet > reads default metadata with the ID alone: no mask, no grid flag, no comment mode
+(fail) get_spreadsheet > sends a mask as given: one path unchanged, an empty list as no mask
+(fail) get_spreadsheet > sends an explicit false grid flag and an omitted comment mode the same as the defaults
+(fail) get_spreadsheet > sends one GET with no query when only the ID is given
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 6. commentsIncluded is not mapped at all
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      commentsViewMode: commentsIncluded ? 'COMMENTS_VIEW_MODE_INCLUDED' : undefined,
++      commentsViewMode: undefined,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 431 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > asks REST for comments when they are included and returns threads and anchors
+(fail) get_spreadsheet > leaves a mask alone when comments are included, adding no comment paths to it
+(fail) get_spreadsheet > sends every argument as REST query parameters, ranges repeated in order
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 7. Comment paths are added to a caller's mask
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-      fields: fields?.length ? fields.join(',') : undefined,
++      fields: fields?.length ? [...fields, ...(commentsIncluded ? ['comments', 'sheets.commentAnchors'] : [])].join(',') : undefined,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 432 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > leaves a mask alone when comments are included, adding no comment paths to it
+(fail) get_spreadsheet > sends every argument as REST query parameters, ranges repeated in order
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 8. The resource is projected, not returned whole
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-  return { content: { ...data } };
++  return { content: { spreadsheetId: data.spreadsheetId, properties: data.properties } };
+$ bun test src/sheets src/suite/counts.test.ts
+ 10 fail
+ 424 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > as a served definition > dispatches a call and returns the resource as structured content
+(fail) get_spreadsheet > asks REST for comments when they are included and returns threads and anchors
+(fail) get_spreadsheet > forwards ranges without grid data, bounding a metadata read
+(fail) get_spreadsheet > forwards several ranges in order and returns their grid blocks as REST ordered them
+(fail) get_spreadsheet > joins a selective mask into one REST mask and still forwards the grid flag beside it
+(fail) get_spreadsheet > reads default metadata with the ID alone: no mask, no grid flag, no comment mode
+(fail) get_spreadsheet > returns exactly what Google returned, an empty resource included
+(fail) get_spreadsheet > sends an explicit false grid flag and an omitted comment mode the same as the defaults
+(fail) get_spreadsheet > sends one GET with no query when only the ID is given
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 9. The resource is returned at the top level, not under content
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 10 fail
+ 424 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > as a served definition > dispatches a call and returns the resource as structured content
+(fail) get_spreadsheet > asks REST for comments when they are included and returns threads and anchors
+(fail) get_spreadsheet > forwards ranges without grid data, bounding a metadata read
+(fail) get_spreadsheet > forwards several ranges in order and returns their grid blocks as REST ordered them
+(fail) get_spreadsheet > joins a selective mask into one REST mask and still forwards the grid flag beside it
+(fail) get_spreadsheet > reads default metadata with the ID alone: no mask, no grid flag, no comment mode
+(fail) get_spreadsheet > returns exactly what Google returned, an empty resource included
+(fail) get_spreadsheet > sends an explicit false grid flag and an omitted comment mode the same as the defaults
+(fail) get_spreadsheet > sends one GET with no query when only the ID is given
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 10. The tool's input is loose (unknown keys pass)
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/schema.ts
+-  input: z.strictObject({
++  input: z.looseObject({
+$ bun test src/sheets src/suite/counts.test.ts
+ 428 pass
+ 6 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) get_spreadsheet > as a served definition > refuses the REST method's arguments before any request is sent
+(fail) get_spreadsheet > requires spreadsheetId and rejects keys and types outside the MCP contract
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+(fail) sheets served surface > lists get_spreadsheet with Google's tool page, hints, and the four selectors
+(fail) sheets served surface > refuses each read the other's comment argument before any request is sent
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 11. The output schema requires content
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/schema.ts
+-      .optional()
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 433 pass
+error: expect(received).not.toHaveProperty(path)
+(fail) get_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 12. The tool is served closed-world
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 431 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > lists get_spreadsheet with Google's tool page, hints, and the four selectors
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 13. The tool is served non-idempotent
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/index.ts
+-    idempotentHint: true,
++    idempotentHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 431 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) sheets served surface > lists get_spreadsheet with Google's tool page, hints, and the four selectors
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 14. The renamed method is served open-world
+expected: fail
+mutation:
++++ b/src/sheets/methods/rest_get_spreadsheet/index.ts
+-    openWorldHint: false,
++    openWorldHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
++                                         "description": "The type of error: ERROR is #ERROR!, NULL_VALUE is #NULL!, DIVIDE_BY_ZERO is #DIV/0, VALUE is #VALUE!, REF is #REF!, NAME is #NAME?, NUM is #NUM!, N_A is #N/A, and LOADING is the Loading... state.",
+ 2 fail
+ 432 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > lists rest_get_spreadsheet with its REST page, hints, arguments, and projection
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 15. The tool's source is the REST page
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet',
++    'https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get',
+$ bun test src/sheets src/suite/counts.test.ts
+ 430 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+(fail) sheets served surface > lists get_spreadsheet with Google's tool page, hints, and the four selectors
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 16. One character of the description differs from the page
+expected: fail
+mutation:
++++ b/src/sheets/tools/get_spreadsheet/index.ts
+-  '- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false.',
++  '- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 432 pass
+error: expect(received).toBe(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) get_spreadsheet > as a served definition > carries the reference page's whole description
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+Ran 434 tests across 98 files.
+[exit 1]
+
+## 17. The tool is not registered
+expected: fail
+mutation:
++++ b/src/sheets/tools/registry.ts
+-export const tools = { get_spreadsheet, update_spreadsheet } satisfies Record<
++export const tools = { update_spreadsheet } satisfies Record<
+$ bun test src/sheets src/suite/counts.test.ts
+ 18 fail
+ 416 pass
+error: expect(received).toBe(expected)
+error: expect(received).toBeUndefined()
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets operations > marks exactly the read-only operations
+(fail) sheets served surface > dispatches get_spreadsheet as one unprojected read under content
+(fail) sheets served surface > lists get_spreadsheet with Google's tool page, hints, and the four selectors
+(fail) sheets served surface > refuses each read the other's comment argument before any request is sent
+(fail) sheets served surface > registers each MCP tool once, beside every method, under unique wire names
+(fail) sheets served surface > reserves get_spreadsheet for the tool and serves the method as rest_get_spreadsheet
+Ran 434 tests across 98 files.
+Received: "[{\"type\":\"text\",\"text\":\"Error: Unknown tool: get_spreadsheet\"}]"
+TypeError: undefined is not an object (evaluating 'tools.get_spreadsheet.description')
+[exit 1]
+
+## 18. The method is also registered under its former name
+expected: fail
+mutation:
++++ b/src/sheets/methods/registry.ts
++  get_spreadsheet: rest_get_spreadsheet,
+$ bun test src/sheets src/suite/counts.test.ts
+ 399 pass
+ 9 fail
+error: Duplicate operation name: get_spreadsheet
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) src/sheets/service.test.ts
+Ran 408 tests across 98 files.
+[exit 1]
+
+## 19. The renamed method is not registered
+expected: fail
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  rest_get_spreadsheet,
+$ bun test src/sheets src/suite/counts.test.ts
+ 16 fail
+ 418 pass
+error: expect(received).toBe(expected)
+error: expect(received).toBeUndefined()
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the read-only operations
+(fail) sheets served surface > dispatches rest_get_spreadsheet with its own arguments, mask, and projection
+(fail) sheets served surface > lists rest_get_spreadsheet with its REST page, hints, arguments, and projection
+(fail) sheets served surface > refuses each read the other's comment argument before any request is sent
+(fail) sheets served surface > reserves get_spreadsheet for the tool and serves the method as rest_get_spreadsheet
+Ran 434 tests across 98 files.
+Received: "[{\"type\":\"text\",\"text\":\"Error: Unknown tool: rest_get_spreadsheet\"}]"
+TypeError: undefined is not an object (evaluating 'methods.rest_get_spreadsheet.description')
+[exit 1]
+
+## 20. The renamed method stops forwarding commentsViewMode
+expected: fail
+mutation:
++++ b/src/sheets/methods/rest_get_spreadsheet/handler.ts
+-      commentsViewMode: args.commentsViewMode,
+$ bun test src/sheets src/suite/counts.test.ts
+ 429 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) rest_get_spreadsheet > grid data > returns comments and grid data together when both are requested
+(fail) rest_get_spreadsheet > grid data > returns comments without grid data when grid data is false
+(fail) rest_get_spreadsheet > links posts to cells on the correct sheet without exposing grid data
+(fail) rest_get_spreadsheet > returns empty collections when comments are requested but absent
+(fail) sheets served surface > dispatches rest_get_spreadsheet with its own arguments, mask, and projection
+Ran 434 tests across 98 files.
+[exit 1]
+
+tracked changes after: 0
+mutations the tests did not notice: 0

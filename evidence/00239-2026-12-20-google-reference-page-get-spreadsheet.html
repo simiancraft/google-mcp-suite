@@ -1,0 +1,5732 @@
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html 
+      lang="en"
+      dir="ltr">
+  <head>
+    <meta name="google-signin-client-id" content="721724668570-nbkv1cfusk7kk4eni4pjvepaus73b13t.apps.googleusercontent.com"><meta name="google-signin-scope"
+          content="profile email https://www.googleapis.com/auth/developerprofiles https://www.googleapis.com/auth/developerprofiles.award https://www.googleapis.com/auth/devprofiles.full_control.firstparty"><meta property="og:site_name" content="Google for Developers">
+    <meta property="og:type" content="website"><meta name="theme-color" content="#fff"><meta charset="utf-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+
+    <link rel="manifest" href="/_pwa/developers/manifest.json"
+          crossorigin="use-credentials">
+    <link rel="preconnect" href="//www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="//fonts.googleapis.com" crossorigin>
+    <link rel="preconnect" href="//www.google-analytics.com" crossorigin><link rel="stylesheet" href="//fonts.googleapis.com/css?family=Google+Sans+Flex:400,500|Roboto:400,400italic,500,500italic,700,700italic|Roboto+Mono:400,500,700&display=swap">
+      <link rel="stylesheet"
+            href="//fonts.googleapis.com/css2?family=Material+Icons&family=Material+Symbols+Outlined&display=block"><link rel="stylesheet" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/css/app.css">
+      <link rel="shortcut icon" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/favicon-new.png">
+    <link rel="apple-touch-icon" href="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/touchicon-180-new.png"><link rel="canonical" href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"><link rel="search" type="application/opensearchdescription+xml"
+            title="Google for Developers" href="https://developers.google.com/s/opensearch.xml">
+      <link rel="alternate" hreflang="en"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet" /><link rel="alternate" hreflang="x-default" href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet" /><link rel="alternate" hreflang="ar"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=ar" /><link rel="alternate" hreflang="bn"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=bn" /><link rel="alternate" hreflang="zh-Hans"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=zh-cn" /><link rel="alternate" hreflang="zh-Hant"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=zh-tw" /><link rel="alternate" hreflang="fa"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=fa" /><link rel="alternate" hreflang="fr"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=fr" /><link rel="alternate" hreflang="de"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=de" /><link rel="alternate" hreflang="he"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=he" /><link rel="alternate" hreflang="hi"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=hi" /><link rel="alternate" hreflang="id"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=id" /><link rel="alternate" hreflang="it"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=it" /><link rel="alternate" hreflang="ja"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=ja" /><link rel="alternate" hreflang="ko"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=ko" /><link rel="alternate" hreflang="pl"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=pl" /><link rel="alternate" hreflang="pt-BR"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=pt-br" /><link rel="alternate" hreflang="ru"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=ru" /><link rel="alternate" hreflang="es-419"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=es-419" /><link rel="alternate" hreflang="th"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=th" /><link rel="alternate" hreflang="tr"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=tr" /><link rel="alternate" hreflang="vi"
+          href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet?hl=vi" /><link rel="alternate" type="text/markdown" href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet.md"><title>MCP Tools Reference: sheetsmcp.googleapis.com &nbsp;|&nbsp; Google Sheets &nbsp;|&nbsp; Google for Developers</title>
+
+<meta property="og:title" content="MCP Tools Reference: sheetsmcp.googleapis.com &nbsp;|&nbsp; Google Sheets &nbsp;|&nbsp; Google for Developers"><meta property="og:url" content="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"><meta property="og:image" content="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/opengraph/white.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675"><meta property="og:locale" content="en"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [{
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Google Workspace",
+      "item": "https://developers.google.com/workspace"
+    },{
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Google Sheets",
+      "item": "https://developers.google.com/workspace/sheets"
+    },{
+      "@type": "ListItem",
+      "position": 3,
+      "name": "MCP Tools Reference: sheetsmcp.googleapis.com",
+      "item": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+    }]
+  }
+  </script>
+  
+    
+    
+    
+    
+    
+    
+  
+
+    </head>
+  <body class="docs color-scheme--light"
+        template="page"
+        theme="white"
+        type="reference"
+        itemscope itemtype="http://developers.google.com/ReferenceObject"
+        
+        
+        layout="docs"
+        
+        
+        
+        
+        
+          
+            concierge='closed'
+          
+        
+        display-toc
+        pending>
+  
+    <devsite-progress type="indeterminate" id="app-progress"></devsite-progress>
+  
+  
+    <a href="#main-content" class="skip-link button">
+      
+      Skip to main content
+    </a>
+    <section class="devsite-wrapper">
+      <devsite-cookie-notification-bar></devsite-cookie-notification-bar>
+        <devsite-header role="banner">
+  
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-header--inner" data-nosnippet>
+  <div class="devsite-top-logo-row-wrapper-wrapper">
+    <div class="devsite-top-logo-row-wrapper">
+      <div class="devsite-top-logo-row">
+        <button type="button" id="devsite-hamburger-menu"
+          class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+          data-category="Site-Wide Custom Events"
+          data-label="Navigation menu button"
+          visually-hidden
+          aria-label="Open menu">
+        </button>
+        
+<div class="devsite-product-name-wrapper">
+
+  
+    
+  
+  <a href="https://developers.google.com/workspace">
+    
+  <div class="devsite-product-logo-container"
+       
+       
+       
+    size="medium"
+  >
+  
+    <picture>
+      
+      <img class="devsite-product-logo"
+           alt="Google Workspace"
+           src="https://www.gstatic.com/images/branding/productlogos/googleg_gradient/v1/16px.svg"
+           srcset=" https://www.gstatic.com/images/branding/productlogos/googleg_gradient/v1/16px.svg"
+           sizes="64px"
+           loading="lazy"
+           >
+    </picture>
+  
+  </div>
+  
+  </a>
+  
+
+  
+
+
+
+  
+  
+  <span class="devsite-product-name">
+    <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             devsite-has-google-wordmark">
+    
+    
+    
+      
+      
+        
+  <a href="https://developers.google.com/workspace"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Upper Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="Google Workspace"
+      
+    >
+    
+          <svg class="devsite-google-wordmark"
+       xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 148 48">
+    <title>Google</title>
+    <path class="devsite-google-wordmark-svg-path" d="M19.58,37.65c-9.87,0-18.17-8.04-18.17-17.91c0-9.87,8.3-17.91,18.17-17.91c5.46,0,9.35,2.14,12.27,4.94l-3.45,3.45c-2.1-1.97-4.93-3.49-8.82-3.49c-7.21,0-12.84,5.81-12.84,13.02c0,7.21,5.64,13.02,12.84,13.02c4.67,0,7.34-1.88,9.04-3.58c1.4-1.4,2.32-3.41,2.66-6.16H19.58v-4.89h16.47c0.18,0.87,0.26,1.92,0.26,3.06c0,3.67-1.01,8.21-4.24,11.44C28.93,35.9,24.91,37.65,19.58,37.65z M61.78,26.12c0,6.64-5.1,11.53-11.36,11.53s-11.36-4.89-11.36-11.53c0-6.68,5.1-11.53,11.36-11.53S61.78,19.43,61.78,26.12z M56.8,26.12c0-4.15-2.96-6.99-6.39-6.99c-3.43,0-6.39,2.84-6.39,6.99c0,4.11,2.96,6.99,6.39,6.99C53.84,33.11,56.8,30.22,56.8,26.12z M87.25,26.12c0,6.64-5.1,11.53-11.36,11.53c-6.26,0-11.36-4.89-11.36-11.53c0-6.68,5.1-11.53,11.36-11.53C82.15,14.59,87.25,19.43,87.25,26.12zM82.28,26.12c0-4.15-2.96-6.99-6.39-6.99c-3.43,0-6.39,2.84-6.39,6.99c0,4.11,2.96,6.99,6.39,6.99C79.32,33.11,82.28,30.22,82.28,26.12z M112.09,15.29v20.7c0,8.52-5.02,12.01-10.96,12.01c-5.59,0-8.95-3.76-10.22-6.81l4.41-1.83c0.79,1.88,2.71,4.1,5.81,4.1c3.8,0,6.16-2.36,6.16-6.77v-1.66h-0.18c-1.14,1.4-3.32,2.62-6.07,2.62c-5.76,0-11.05-5.02-11.05-11.49c0-6.51,5.28-11.57,11.05-11.57c2.75,0,4.93,1.22,6.07,2.58h0.18v-1.88H112.09z M107.64,26.16c0-4.06-2.71-7.03-6.16-7.03c-3.49,0-6.42,2.97-6.42,7.03c0,4.02,2.93,6.94,6.42,6.94C104.93,33.11,107.64,30.18,107.64,26.16z M120.97,3.06v33.89h-5.07V3.06H120.97z M140.89,29.92l3.93,2.62c-1.27,1.88-4.32,5.11-9.61,5.11c-6.55,0-11.28-5.07-11.28-11.53c0-6.86,4.77-11.53,10.71-11.53c5.98,0,8.91,4.76,9.87,7.34l0.52,1.31l-15.42,6.38c1.18,2.31,3.01,3.49,5.59,3.49C137.79,33.11,139.58,31.84,140.89,29.92zM128.79,25.77l10.31-4.28c-0.57-1.44-2.27-2.45-4.28-2.45C132.24,19.04,128.66,21.31,128.79,25.77z"/>
+  </svg>Workspace
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+  </span>
+
+</div>
+        <div class="devsite-top-logo-row-middle">
+          <div class="devsite-header-upper-tabs">
+            
+              
+              
+  <devsite-tabs class="upper-tabs">
+
+    <nav class="devsite-tabs-wrapper" aria-label="Upper tabs">
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace"
+    
+       track-type="nav"
+       track-metadata-position="nav - home"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Home"
+         
+           track-name="home"
+         
+       >
+    Home
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  class="devsite-active">
+            
+    <a href="https://developers.google.com/workspace/sheets"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets"
+    
+       track-type="nav"
+       track-metadata-position="nav - google sheets"
+       track-metadata-module="primary nav"
+       aria-label="Google Sheets, selected" 
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Google Sheets"
+         
+           track-name="google sheets"
+         
+       >
+    Google Sheets
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab class="devsite-dropdown
+    
+    
+    
+    ">
+  
+    <a href="https://developers.google.com/workspace/products-menu"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/products-menu"
+    
+       track-type="nav"
+       track-metadata-position="nav - all products"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: All products"
+         
+           track-name="all products"
+         
+       >
+    All products
+  
+    </a>
+    
+      <button
+         aria-haspopup="menu"
+         aria-expanded="false"
+         aria-label="Dropdown menu for All products"
+         track-type="nav"
+         track-metadata-eventdetail="https://developers.google.com/workspace/products-menu"
+         track-metadata-position="nav - all products"
+         track-metadata-module="primary nav"
+         
+          
+            data-category="Site-Wide Custom Events"
+          
+            data-label="Tab: All products"
+          
+            track-name="all products"
+          
+        
+         class="devsite-tabs-dropdown-toggle devsite-icon devsite-icon-arrow-drop-down"></button>
+    
+  
+  <div class="devsite-tabs-dropdown" role="menu" aria-label="submenu" hidden>
+    <div class="devsite-tabs-dropdown-content">
+      
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Google Workspace apps</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/admin"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/admin"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Admin console"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Admin console
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/cloud-search"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/cloud-search"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Cloud Search"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Cloud Search
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/gmail"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/gmail"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Gmail"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Gmail
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/calendar"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/calendar"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Calendar"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Calendar
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/chat"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/chat"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Chat"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Chat
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/classroom"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/classroom"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Classroom"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Classroom
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/docs"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/docs"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Docs"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Docs
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/drive"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/drive"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="google workspace apps"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Drive"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Drive
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip> </li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/forms"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/forms"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Forms"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Forms
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/keep"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/keep"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Keep"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Keep
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/meet"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/meet"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Meet"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Meet
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/sheets"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/sheets"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Sheets"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Sheets
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/sites"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/sites"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Sites"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Sites
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/slides"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/slides"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Slides"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Slides
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/tasks"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/tasks"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Google Tasks"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Tasks
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/vault"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/vault"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline=" "
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Google Vault"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Vault
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Extend, automate &amp; share</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/add-ons"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/add-ons"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="extend, automate &amp; share"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Add-ons"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Add-ons
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/apps-script"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/apps-script"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="extend, automate &amp; share"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Apps Script"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Apps Script
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/chat/interact-users-overview"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/chat/interact-users-overview"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="extend, automate &amp; share"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Chat apps"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Chat apps
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/drive/api/guides/about-apps"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/drive/api/guides/about-apps"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="extend, automate &amp; share"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: All products - Drive apps"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Drive apps
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/marketplace"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/marketplace"
+                     track-metadata-position="nav - all products"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="extend, automate &amp; share"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: All products - Marketplace"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Marketplace
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+    </div>
+  </div>
+</tab>
+        
+      
+        
+          <tab class="devsite-dropdown
+    devsite-dropdown-full
+    
+    
+    ">
+  
+    <a href="https://developers.google.com/workspace/resources-menu"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/resources-menu"
+    
+       track-type="nav"
+       track-metadata-position="nav - resources"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Resources"
+         
+           track-name="resources"
+         
+       >
+    Resources
+  
+    </a>
+    
+      <button
+         aria-haspopup="menu"
+         aria-expanded="false"
+         aria-label="Dropdown menu for Resources"
+         track-type="nav"
+         track-metadata-eventdetail="https://developers.google.com/workspace/resources-menu"
+         track-metadata-position="nav - resources"
+         track-metadata-module="primary nav"
+         
+          
+            data-category="Site-Wide Custom Events"
+          
+            data-label="Tab: Resources"
+          
+            track-name="resources"
+          
+        
+         class="devsite-tabs-dropdown-toggle devsite-icon devsite-icon-arrow-drop-down"></button>
+    
+  
+  <div class="devsite-tabs-dropdown" role="menu" aria-label="submenu" hidden>
+    <div class="devsite-tabs-dropdown-content">
+      
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Tools</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://admin.google.com/"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://admin.google.com/"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="tools"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: Resources - Admin console"
+                    
+                     target="admin-console"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Admin console
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://script.google.com/"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://script.google.com/"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="tools"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - Apps Script dashboard"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Apps Script dashboard
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://console.cloud.google.com/workspace-api"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://console.cloud.google.com/workspace-api"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="tools"
+                     
+                     tooltip
+                  
+                    
+                     target="console"
+                    
+                     data-label="Tab menu: Resources - Google Cloud console"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Google Cloud console
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/explore"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/explore"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="tools"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: Resources - APIs Explorer"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      APIs Explorer
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://addons.gsuite.google.com/uikit/builder"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://addons.gsuite.google.com/uikit/builder"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="tools"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-label="Tab menu: Resources - Card Builder"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Card Builder
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Training &amp; support</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/guides/get-started"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/guides/get-started"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="training &amp; support"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: Resources - How to get started"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      How to get started
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://codelabs.developers.google.com/?product=googleworkspace"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://codelabs.developers.google.com/?product=googleworkspace"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="training &amp; support"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - Codelabs"
+                    
+                     target="_blank"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Codelabs
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/support"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/support"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="training &amp; support"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - Developer support"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Developer support
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Community</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/community"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/community"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: Resources - Developer community"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Developer community
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://discord.gg/google-workspace"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://discord.gg/google-workspace"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-label="Tab menu: Resources - Discord server"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Discord server
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://discuss.google.dev/c/google-workspace/20"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://discuss.google.dev/c/google-workspace/20"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - Developer forums"
+                    
+                     target="_blank"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Developer forums
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://www.youtube.com/@googleworkspacedevs"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://www.youtube.com/@googleworkspacedevs"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - YouTube"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      YouTube
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://x.com/workspacedevs"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://x.com/workspacedevs"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-label="Tab menu: Resources - X (Twitter)"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      X (Twitter)
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://github.com/googleworkspace"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://github.com/googleworkspace"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="community"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Resources - GitHub"
+                    
+                     target="_blank"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      GitHub (googleworkspace)
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+        <div class="devsite-tabs-dropdown-column
+                    ">
+          
+            <ul class="devsite-tabs-dropdown-section
+                       ">
+              
+                <li class="devsite-nav-title" role="heading" tooltip>Updates</li>
+              
+              
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/release-notes"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/release-notes"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="updates"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Updates - Release notes"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Release notes
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/preview"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/preview"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="updates"
+                     
+                     tooltip
+                  
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Updates - Developer previews"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Developer Previews
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.google.com/workspace/newsletters"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.google.com/workspace/newsletters"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="updates"
+                     
+                     tooltip
+                  
+                    
+                     data-label="Tab menu: Updates - Newsletter"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Newsletter
+                    </div>
+                    
+                  </a>
+                </li>
+              
+                <li class="devsite-nav-item">
+                  <a href="https://developers.googleblog.com/search/?query=Google+Workspace"
+                    
+                     track-type="nav"
+                     track-metadata-eventdetail="https://developers.googleblog.com/search/?query=Google+Workspace"
+                     track-metadata-position="nav - resources"
+                     track-metadata-module="tertiary nav"
+                     
+                       track-metadata-module_headline="updates"
+                     
+                     tooltip
+                  
+                    
+                     target="_blank"
+                    
+                     data-category="Workspace top menu navigation"
+                    
+                     data-label="Tab menu: Updates - Blog"
+                    
+                  >
+                    
+                    <div class="devsite-nav-item-title">
+                      Blog
+                    </div>
+                    
+                  </a>
+                </li>
+              
+            </ul>
+          
+        </div>
+      
+    </div>
+  </div>
+</tab>
+        
+      
+    </nav>
+
+  </devsite-tabs>
+
+            
+           </div>
+          
+<devsite-search
+    enable-signin
+    enable-search
+    enable-suggestions
+      enable-query-completion
+    
+    enable-search-summaries
+    project-name="Google Sheets"
+    tenant-name="Google for Developers"
+    project-scope="/workspace/sheets"
+    url-scoped="https://developers.google.com/s/results/workspace/sheets"
+    
+    
+    
+    >
+  <form class="devsite-search-form" action="https://developers.google.com/s/results" method="GET">
+    <div class="devsite-search-container">
+      <button type="button"
+              search-open
+              class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+              
+              aria-label="Open search"></button>
+      <div class="devsite-searchbox">
+        <input
+          aria-activedescendant=""
+          aria-autocomplete="list"
+          
+          aria-label="Search"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          autocomplete="off"
+          class="devsite-search-field devsite-search-query"
+          name="q"
+          
+          placeholder="Search"
+          role="combobox"
+          type="text"
+          value=""
+          >
+          <div class="devsite-search-image material-icons" aria-hidden="true">
+            
+              <svg class="devsite-search-ai-image" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <g clip-path="url(#clip0_6641_386)">
+                    <path d="M19.6 21L13.3 14.7C12.8 15.1 12.225 15.4167 11.575 15.65C10.925 15.8833 10.2333 16 9.5 16C7.68333 16 6.14167 15.375 4.875 14.125C3.625 12.8583 3 11.3167 3 9.5C3 7.68333 3.625 6.15 4.875 4.9C6.14167 3.63333 7.68333 3 9.5 3C10.0167 3 10.5167 3.05833 11 3.175C11.4833 3.275 11.9417 3.43333 12.375 3.65L10.825 5.2C10.6083 5.13333 10.3917 5.08333 10.175 5.05C9.95833 5.01667 9.73333 5 9.5 5C8.25 5 7.18333 5.44167 6.3 6.325C5.43333 7.19167 5 8.25 5 9.5C5 10.75 5.43333 11.8167 6.3 12.7C7.18333 13.5667 8.25 14 9.5 14C10.6667 14 11.6667 13.625 12.5 12.875C13.35 12.1083 13.8417 11.15 13.975 10H15.975C15.925 10.6333 15.7833 11.2333 15.55 11.8C15.3333 12.3667 15.05 12.8667 14.7 13.3L21 19.6L19.6 21ZM17.5 12C17.5 10.4667 16.9667 9.16667 15.9 8.1C14.8333 7.03333 13.5333 6.5 12 6.5C13.5333 6.5 14.8333 5.96667 15.9 4.9C16.9667 3.83333 17.5 2.53333 17.5 0.999999C17.5 2.53333 18.0333 3.83333 19.1 4.9C20.1667 5.96667 21.4667 6.5 23 6.5C21.4667 6.5 20.1667 7.03333 19.1 8.1C18.0333 9.16667 17.5 10.4667 17.5 12Z" fill="#5F6368"/>
+                  </g>
+                <defs>
+                <clipPath id="clip0_6641_386">
+                <rect width="24" height="24" fill="white"/>
+                </clipPath>
+                </defs>
+              </svg>
+            
+          </div>
+          <div class="devsite-search-shortcut-icon-container" aria-hidden="true">
+            <kbd class="devsite-search-shortcut-icon">/</kbd>
+          </div>
+      </div>
+    </div>
+  </form>
+  <button type="button"
+          search-close
+          class="devsite-search-button devsite-header-icon-button button-flat material-icons"
+          
+          aria-label="Close search"></button>
+</devsite-search>
+
+        </div>
+
+        
+
+          
+
+          
+
+          
+
+          
+
+          
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es"
+        >Español</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+
+          
+
+        
+
+        
+          <devsite-user 
+                        
+                        
+                          enable-profiles
+                        
+                        
+                          fp-auth
+                        
+                        id="devsite-user">
+            
+              
+              <span class="button devsite-top-button" aria-hidden="true" visually-hidden>Sign in</span>
+            
+          </devsite-user>
+        
+        
+        
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="devsite-collapsible-section
+    ">
+    <div class="devsite-header-background">
+      
+        
+          <div class="devsite-product-id-row"
+           >
+            <div class="devsite-product-description-row">
+              
+                
+                <div class="devsite-product-id">
+                  
+                  
+                  
+                    <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/workspace/sheets"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Lower Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="Google Sheets"
+      
+    >
+    
+          Google Sheets
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+                </div>
+                
+              
+              
+            </div>
+            
+          </div>
+          
+        
+      
+      
+        <div class="devsite-doc-set-nav-row">
+          
+          
+            
+            
+  <devsite-tabs class="lower-tabs">
+
+    <nav class="devsite-tabs-wrapper" aria-label="Lower tabs">
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace/sheets"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets"
+    
+       track-type="nav"
+       track-metadata-position="nav - overview"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Overview"
+         
+           track-name="overview"
+         
+       >
+    Overview
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace/sheets/api/guides/concepts"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets/api/guides/concepts"
+    
+       track-type="nav"
+       track-metadata-position="nav - guides"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Guides"
+         
+           track-name="guides"
+         
+       >
+    Guides
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace/sheets/api/reference/rest"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets/api/reference/rest"
+    
+       track-type="nav"
+       track-metadata-position="nav - reference"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Reference"
+         
+           track-name="reference"
+         
+       >
+    Reference
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  class="devsite-active">
+            
+    <a href="https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+    
+       track-type="nav"
+       track-metadata-position="nav - mcp server"
+       track-metadata-module="primary nav"
+       aria-label="MCP server, selected" 
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: MCP server"
+         
+           track-name="mcp server"
+         
+       >
+    MCP server
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace/sheets/api/samples"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets/api/samples"
+    
+       track-type="nav"
+       track-metadata-position="nav - samples"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Samples"
+         
+           track-name="samples"
+         
+       >
+    Samples
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+        
+          <tab  >
+            
+    <a href="https://developers.google.com/workspace/sheets/api/support"
+    class="devsite-tabs-content gc-analytics-event "
+      track-metadata-eventdetail="https://developers.google.com/workspace/sheets/api/support"
+    
+       track-type="nav"
+       track-metadata-position="nav - support"
+       track-metadata-module="primary nav"
+       
+       
+         
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Tab: Support"
+         
+           track-name="support"
+         
+       >
+    Support
+  
+    </a>
+    
+  
+          </tab>
+        
+      
+    </nav>
+
+  </devsite-tabs>
+
+          
+          
+        </div>
+      
+    </div>
+  </div>
+
+</div>
+
+
+
+  
+
+  
+</devsite-header>
+        <devsite-book-nav scrollbars >
+          
+            
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="devsite-book-nav-filter"
+     >
+  <span class="filter-list-icon material-icons" aria-hidden="true"></span>
+  <input type="text"
+         placeholder="Filter"
+         
+         aria-label="Type to filter"
+         role="searchbox">
+  
+  <span class="filter-clear-button hidden"
+        data-title="Clear filter"
+        aria-label="Clear filter"
+        role="button"
+        tabindex="0"></span>
+</div>
+
+<nav class="devsite-book-nav devsite-nav nocontent"
+     aria-label="Side menu">
+  <div class="devsite-mobile-header" data-nosnippet>
+    <button type="button"
+            id="devsite-close-nav"
+            class="devsite-header-icon-button button-flat material-icons gc-analytics-event"
+            data-category="Site-Wide Custom Events"
+            data-label="Close navigation"
+            aria-label="Close navigation">
+    </button>
+    <div class="devsite-product-name-wrapper">
+
+  
+    
+  
+  <a href="https://developers.google.com/workspace">
+    
+  <div class="devsite-product-logo-container"
+       
+       
+       
+    size="medium"
+  >
+  
+    <picture>
+      
+      <img class="devsite-product-logo"
+           alt="Google Workspace"
+           src="https://www.gstatic.com/images/branding/productlogos/googleg_gradient/v1/16px.svg"
+           srcset=" https://www.gstatic.com/images/branding/productlogos/googleg_gradient/v1/16px.svg"
+           sizes="64px"
+           loading="lazy"
+           >
+    </picture>
+  
+  </div>
+  
+  </a>
+  
+
+  
+
+
+  
+      <span class="devsite-product-name">
+        
+        
+        <ul class="devsite-breadcrumb-list"
+  >
+  
+  <li class="devsite-breadcrumb-item
+             devsite-has-google-wordmark">
+    
+    
+    
+      
+      
+        
+  <a href="https://developers.google.com/workspace"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Upper Header"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail="Google Workspace"
+      
+    >
+    
+          <svg class="devsite-google-wordmark"
+       xmlns="http://www.w3.org/2000/svg"
+       viewBox="0 0 148 48">
+    <title>Google</title>
+    <path class="devsite-google-wordmark-svg-path" d="M19.58,37.65c-9.87,0-18.17-8.04-18.17-17.91c0-9.87,8.3-17.91,18.17-17.91c5.46,0,9.35,2.14,12.27,4.94l-3.45,3.45c-2.1-1.97-4.93-3.49-8.82-3.49c-7.21,0-12.84,5.81-12.84,13.02c0,7.21,5.64,13.02,12.84,13.02c4.67,0,7.34-1.88,9.04-3.58c1.4-1.4,2.32-3.41,2.66-6.16H19.58v-4.89h16.47c0.18,0.87,0.26,1.92,0.26,3.06c0,3.67-1.01,8.21-4.24,11.44C28.93,35.9,24.91,37.65,19.58,37.65z M61.78,26.12c0,6.64-5.1,11.53-11.36,11.53s-11.36-4.89-11.36-11.53c0-6.68,5.1-11.53,11.36-11.53S61.78,19.43,61.78,26.12z M56.8,26.12c0-4.15-2.96-6.99-6.39-6.99c-3.43,0-6.39,2.84-6.39,6.99c0,4.11,2.96,6.99,6.39,6.99C53.84,33.11,56.8,30.22,56.8,26.12z M87.25,26.12c0,6.64-5.1,11.53-11.36,11.53c-6.26,0-11.36-4.89-11.36-11.53c0-6.68,5.1-11.53,11.36-11.53C82.15,14.59,87.25,19.43,87.25,26.12zM82.28,26.12c0-4.15-2.96-6.99-6.39-6.99c-3.43,0-6.39,2.84-6.39,6.99c0,4.11,2.96,6.99,6.39,6.99C79.32,33.11,82.28,30.22,82.28,26.12z M112.09,15.29v20.7c0,8.52-5.02,12.01-10.96,12.01c-5.59,0-8.95-3.76-10.22-6.81l4.41-1.83c0.79,1.88,2.71,4.1,5.81,4.1c3.8,0,6.16-2.36,6.16-6.77v-1.66h-0.18c-1.14,1.4-3.32,2.62-6.07,2.62c-5.76,0-11.05-5.02-11.05-11.49c0-6.51,5.28-11.57,11.05-11.57c2.75,0,4.93,1.22,6.07,2.58h0.18v-1.88H112.09z M107.64,26.16c0-4.06-2.71-7.03-6.16-7.03c-3.49,0-6.42,2.97-6.42,7.03c0,4.02,2.93,6.94,6.42,6.94C104.93,33.11,107.64,30.18,107.64,26.16z M120.97,3.06v33.89h-5.07V3.06H120.97z M140.89,29.92l3.93,2.62c-1.27,1.88-4.32,5.11-9.61,5.11c-6.55,0-11.28-5.07-11.28-11.53c0-6.86,4.77-11.53,10.71-11.53c5.98,0,8.91,4.76,9.87,7.34l0.52,1.31l-15.42,6.38c1.18,2.31,3.01,3.49,5.59,3.49C137.79,33.11,139.58,31.84,140.89,29.92zM128.79,25.77l10.31-4.28c-0.57-1.44-2.27-2.45-4.28-2.45C132.24,19.04,128.66,21.31,128.79,25.77z"/>
+  </svg>Workspace
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+      </span>
+    
+
+</div>
+  </div>
+
+  <div class="devsite-book-nav-wrapper" data-nosnippet>
+    <div class="devsite-mobile-nav-top">
+      
+        <ul class="devsite-nav-list">
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/workspace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Home"
+      
+        track-name="home"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Home"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Home
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/workspace/sheets"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              devsite-nav-active"
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Google Sheets"
+      
+        track-name="google sheets"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Sheets"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Sheets
+   </span>
+    
+  
+  </a>
+  
+
+  
+              
+                <ul class="devsite-nav-responsive-tabs">
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Overview"
+      
+        track-name="overview"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Overview"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Overview
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets/api/guides/concepts"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Guides"
+      
+        track-name="guides"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Guides"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Guides
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets/api/reference/rest"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Reference"
+      
+        track-name="reference"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Reference"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Reference
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets/api/guides/configure-mcp-server"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              devsite-nav-active"
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: MCP server"
+      
+        track-name="mcp server"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: MCP server"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip menu="_book">
+      MCP server
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets/api/samples"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Samples"
+      
+        track-name="samples"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Samples"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Samples
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                    
+                    
+                    
+                    <li class="devsite-nav-item">
+                      
+  
+  <a href="/workspace/sheets/api/support"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Support"
+      
+        track-name="support"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Support"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Support
+   </span>
+    
+  
+  </a>
+  
+
+  
+                    </li>
+                  
+                </ul>
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/workspace/products-menu"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: All products"
+      
+        track-name="all products"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: All products"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      All products
+   </span>
+    
+  
+  </a>
+  
+
+  
+    <ul class="devsite-nav-responsive-tabs devsite-nav-has-menu
+               ">
+      
+<li class="devsite-nav-item">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: All products"
+      
+        track-name="all products"
+      
+    >
+  
+    <span class="devsite-nav-text" tooltip menu="All products">
+      More
+   </span>
+    
+    <span class="devsite-nav-icon material-icons" data-icon="forward"
+          menu="All products">
+    </span>
+    
+  
+  </span>
+  
+
+</li>
+
+    </ul>
+  
+              
+            </li>
+          
+            <li class="devsite-nav-item">
+              
+  
+  <a href="/workspace/resources-menu"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Resources"
+      
+        track-name="resources"
+      
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Resources"
+     track-type="globalNav"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Resources
+   </span>
+    
+  
+  </a>
+  
+
+  
+    <ul class="devsite-nav-responsive-tabs devsite-nav-has-menu
+               ">
+      
+<li class="devsite-nav-item">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Tab: Resources"
+      
+        track-name="resources"
+      
+    >
+  
+    <span class="devsite-nav-text" tooltip menu="Resources">
+      More
+   </span>
+    
+    <span class="devsite-nav-icon material-icons" data-icon="forward"
+          menu="Resources">
+    </span>
+    
+  
+  </span>
+  
+
+</li>
+
+    </ul>
+  
+              
+            </li>
+          
+          
+          
+        </ul>
+      
+    </div>
+    
+      <div class="devsite-mobile-nav-bottom">
+        
+          
+          <ul class="devsite-nav-list" menu="_book">
+            <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>Guides</span>
+      </div></li>
+
+  <li class="devsite-nav-item"><a href="/workspace/sheets/api/guides/configure-mcp-server"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Configure the Sheets MCP server</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-heading"><div class="devsite-nav-title devsite-nav-title-no-path">
+        <span class="devsite-nav-text" tooltip>MCP reference</span>
+      </div></li>
+
+  <li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>Overview</span></a></li>
+
+  <li class="devsite-nav-item
+           devsite-nav-expandable"><div class="devsite-expandable-nav">
+      <a class="devsite-nav-toggle" aria-hidden="true"></a><div class="devsite-nav-title devsite-nav-title-no-path" tabindex="0" role="button">
+        <span class="devsite-nav-text" tooltip>Tools</span>
+      </div><ul class="devsite-nav-section"><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/get_values"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>get_values</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>get_spreadsheet</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>update_spreadsheet</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/update_values"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>update_values</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/update_formulas"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>update_formulas</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/insert_dimension"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>insert_dimension</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>copy_sheet_to_another_spreadsheet</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>batch_clear_values</span></a></li><li class="devsite-nav-item"><a href="/workspace/sheets/api/reference/mcp/tools_list/append_values"
+        class="devsite-nav-title"
+      ><span class="devsite-nav-text" tooltip>append_values</span></a></li></ul></div></li>
+          </ul>
+        
+        
+          
+    
+  
+    
+  
+    
+      
+      <ul class="devsite-nav-list" menu="All products"
+          aria-label="Side menu" hidden>
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Workspace apps
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/admin"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Admin console"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Admin console
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/cloud-search"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Cloud Search"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Cloud Search
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/gmail"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Gmail"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Gmail
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/calendar"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Calendar"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Calendar
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/chat"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Chat"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Chat
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/classroom"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Classroom"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Classroom
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/docs"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Docs"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Docs
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/drive"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Drive"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Drive
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+       
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/forms"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Forms"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Forms
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/keep"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Keep"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Keep
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/meet"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Meet"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Meet
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/sheets"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Sheets"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Sheets
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/sites"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Sites"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Sites
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/slides"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Slides"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Slides
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/tasks"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Tasks"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Tasks
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/vault"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Vault"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Vault
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Extend, automate &amp; share
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/add-ons"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Add-ons"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Add-ons
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/apps-script"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Apps Script"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Apps Script
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/chat/interact-users-overview"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Chat apps"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Chat apps
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/drive/api/guides/about-apps"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Drive apps"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Drive apps
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/marketplace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Marketplace"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Marketplace
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+      </ul>
+    
+  
+    
+      
+      <ul class="devsite-nav-list" menu="Resources"
+          aria-label="Side menu" hidden>
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Tools
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://admin.google.com/"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Admin console"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Admin console
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://script.google.com/"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Apps Script dashboard"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Apps Script dashboard
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://console.cloud.google.com/workspace-api"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Google Cloud console"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Google Cloud console
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/explore"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: APIs Explorer"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      APIs Explorer
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://addons.gsuite.google.com/uikit/builder"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Card Builder"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Card Builder
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Training &amp; support
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/guides/get-started"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: How to get started"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      How to get started
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://codelabs.developers.google.com/?product=googleworkspace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Codelabs"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Codelabs
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/support"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Developer support"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Developer support
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Community
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/community"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Developer community"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Developer community
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://discord.gg/google-workspace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Discord server"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Discord server
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://discuss.google.dev/c/google-workspace/20"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Developer forums"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Developer forums
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://www.youtube.com/@googleworkspacedevs"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: YouTube"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      YouTube
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://x.com/workspacedevs"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: X (Twitter)"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      X (Twitter)
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://github.com/googleworkspace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: GitHub (googleworkspace)"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      GitHub (googleworkspace)
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+          
+            
+              
+<li class="devsite-nav-item devsite-nav-heading">
+
+  
+  <span
+    
+       class="devsite-nav-title"
+       tooltip
+    
+    >
+  
+    <span class="devsite-nav-text" tooltip >
+      Updates
+   </span>
+    
+  
+  </span>
+  
+
+</li>
+
+            
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/release-notes"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Release notes"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Release notes
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/preview"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Developer Previews"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Developer Previews
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="/workspace/newsletters"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Newsletter"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Newsletter
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+              
+<li class="devsite-nav-item">
+
+  
+  <a href="https://developers.googleblog.com/search/?query=Google+Workspace"
+    
+       class="devsite-nav-title gc-analytics-event
+              
+              "
+    
+
+    
+     data-category="Site-Wide Custom Events"
+     data-label="Responsive Tab: Blog"
+     track-type="navMenu"
+     track-metadata-eventDetail="globalMenu"
+     track-metadata-position="nav">
+  
+    <span class="devsite-nav-text" tooltip >
+      Blog
+   </span>
+    
+  
+  </a>
+  
+
+</li>
+
+            
+          
+        
+      </ul>
+    
+  
+        
+        
+          
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+        
+      </div>
+    
+  </div>
+</nav>
+          
+        </devsite-book-nav>
+      
+      <section id="gc-wrapper">
+        <main role="main" id="main-content" class="devsite-main-content"
+            
+              has-book-nav
+              has-sidebar
+            >
+          <div class="devsite-sidebar">
+            <div class="devsite-sidebar-content" data-nosnippet>
+                
+                <devsite-toc class="devsite-nav"
+                            role="navigation"
+                            aria-label="On this page"
+                            depth="2"
+                            scrollbars
+                  ></devsite-toc>
+                <devsite-recommendations-sidebar class="nocontent devsite-nav">
+                </devsite-recommendations-sidebar>
+            </div>
+          </div>
+          <devsite-content>
+            
+              
+
+
+
+
+
+
+
+
+
+
+<article class="devsite-article">
+  
+  
+  
+  
+  
+
+  <div class="devsite-article-meta nocontent" role="navigation" data-nosnippet>
+    
+    
+    <ul class="devsite-breadcrumb-list"
+  
+    aria-label="Breadcrumb">
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="1"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="1"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          Home
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/workspace"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="2"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="2"
+      
+        track-metadata-eventdetail="Google Workspace"
+      
+    >
+    
+          Google Workspace
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/workspace/sheets"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="3"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="3"
+      
+        track-metadata-eventdetail="Google Sheets"
+      
+    >
+    
+          Google Sheets
+        
+  </a>
+  
+      
+    
+  </li>
+  
+  <li class="devsite-breadcrumb-item
+             ">
+    
+      
+      <div class="devsite-breadcrumb-guillemet material-icons" aria-hidden="true"></div>
+    
+    
+    
+      
+        
+  <a href="https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+      
+        class="devsite-breadcrumb-link gc-analytics-event"
+      
+        data-category="Site-Wide Custom Events"
+      
+        data-label="Breadcrumbs"
+      
+        data-value="4"
+      
+        track-type="globalNav"
+      
+        track-name="breadcrumb"
+      
+        track-metadata-position="4"
+      
+        track-metadata-eventdetail=""
+      
+    >
+    
+          MCP server
+        
+  </a>
+  
+      
+    
+  </li>
+  
+</ul>
+    
+      
+    <devsite-thumb-rating position="header">
+    </devsite-thumb-rating>
+  
+    
+  </div>
+  
+    <devsite-feedback
+  position="header"
+  project-name="Google Sheets"
+  product-id="717201"
+  bucket="sheets"
+  context=""
+  version="t-devsite-webserver-20261215-r00-rc00.482513704899142834"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="header"
+  class="nocontent"
+  
+  
+    project-feedback-url="https://issuetracker.google.com/issues/new?component=191608&amp;template=823917"
+  
+  
+    
+      project-icon="https://fonts.gstatic.com/s/i/productlogos/sheets_2020q4/v5/web-64dp/logo_sheets_2020q4_color_1x_web_64dp.png"
+    
+  
+  
+    project-support-url="https://developers.google.com/workspace/sheets/api/support"
+  
+  
+  >
+
+  <button>
+    <span data-nosnippet>
+    
+      
+      Send feedback
+    
+    </span>
+  </button>
+</devsite-feedback>
+  
+    <h1 class="devsite-page-title" tabindex="-1">
+      MCP Tools Reference: sheetsmcp.googleapis.com<span data-nosnippet>
+    <devsite-actions hidden><devsite-feature-tooltip
+      ack-key="AckCollectionsBookmarkTooltipDismiss"
+      analytics-category="Site-Wide Custom Events"
+      analytics-action-show="Callout Profile displayed"
+      analytics-action-close="Callout Profile dismissed"
+      analytics-label="Create Collection Callout"
+      class="devsite-page-bookmark-tooltip nocontent"
+      dismiss-button="true"
+      id="devsite-collections-dropdown"
+      
+      dismiss-button-text="Dismiss"
+
+      
+      close-button-text="Got it">
+
+    
+    
+      <devsite-bookmark></devsite-bookmark>
+    
+
+    <span slot="popout-heading" data-nosnippet>
+      
+      Stay organized with collections
+    </span>
+    <span slot="popout-contents" data-nosnippet>
+      
+      Save and categorize content based on your preferences.
+    </span>
+  </devsite-feature-tooltip>
+      <devsite-llm-tools></devsite-llm-tools></devsite-actions>
+  </span>
+  
+      
+    </h1>
+  <div class="devsite-page-title-meta"><devsite-view-release-notes></devsite-view-release-notes></div>
+  
+
+  <devsite-toc class="devsite-nav"
+    depth="2"
+    devsite-toc-embedded
+    >
+  </devsite-toc>
+  <div class="devsite-article-body clearfix
+  ">
+
+  
+    
+    
+    <meta itemprop="name" content="get_spreadsheet">
+    <meta itemprop="path" content="/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet">
+    <section id="/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet">
+
+      <section id="GENERIC">
+        <h2 id="tool:-get_spreadsheet" data-text="Tool: get_spreadsheet" tabindex="-1">Tool: <code translate="no" dir="ltr">get_spreadsheet</code></h2>
+      </section>
+      <section id="GENERIC_1">
+        <p>Returns the spreadsheet content for the given spreadsheet. Returns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested.</p><p>Corresponds to spreadsheets.get in the REST API: <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get">https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get</a></p><p>Schema: - <code translate="no" dir="ltr">spreadsheetId</code> (string, required): The ID of the spreadsheet to request. - <code translate="no" dir="ltr">includeGridData</code> (boolean, optional): True if grid data should be returned. Defaults to false. - <code translate="no" dir="ltr">fields</code> (array of strings, optional): Field masks specifying which properties to return (e.g. <code translate="no" dir="ltr">[&quot;sheets.properties.sheetId&quot;, &quot;sheets.properties.title&quot;]</code>). - <code translate="no" dir="ltr">commentsIncluded</code> (boolean, optional): If true, comments will be included in the response. Defaults to false. - <code translate="no" dir="ltr">ranges</code> (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.</p>
+      </section>
+      <section id="GENERIC_2">
+        <p>
+          The following code sample shows how to use <code translate="no" dir="ltr">curl</code> to call the <code translate="no" dir="ltr">get_spreadsheet</code> MCP tool.
+        </p>
+      </section>
+      <section id="MCP_CURL_REQUEST">
+        <table class="properties responsive fixed">
+          <thead>
+            <tr>
+              <th>Curl Request</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="margin:0;padding:0;">
+                <div></div><devsite-code><pre class="devsite-click-to-copy" translate="no" dir="ltr" is-upgraded syntax="Bash">curl<span class="devsite-syntax-w"> </span>--location<span class="devsite-syntax-w"> </span><span class="devsite-syntax-s1">'https://sheetsmcp.googleapis.com/mcp/v1'</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-se">\</span>
+--header<span class="devsite-syntax-w"> </span><span class="devsite-syntax-s1">'Authorization: Bearer YOUR_ACCESS_TOKEN'</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-se">\</span>
+--header<span class="devsite-syntax-w"> </span><span class="devsite-syntax-s1">'content-type: application/json'</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-se">\</span>
+--header<span class="devsite-syntax-w"> </span><span class="devsite-syntax-s1">'accept: application/json, text/event-stream'</span><span class="devsite-syntax-w"> </span><span class="devsite-syntax-se">\</span>
+--data<span class="devsite-syntax-w"> </span><span class="devsite-syntax-s1">'{</span>
+<span class="devsite-syntax-s1">  "method": "tools/call",</span>
+<span class="devsite-syntax-s1">  "params": {</span>
+<span class="devsite-syntax-s1">    "name": "get_spreadsheet",</span>
+<span class="devsite-syntax-s1">    "arguments": {</span>
+<span class="devsite-syntax-s1">      // Provide these details according to the MCP tool specification.</span>
+<span class="devsite-syntax-s1">    }</span>
+<span class="devsite-syntax-s1">  },</span>
+<span class="devsite-syntax-s1">  "jsonrpc": "2.0",</span>
+<span class="devsite-syntax-s1">  "id": 1</span>
+<span class="devsite-syntax-s1">}'</span></pre></devsite-code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="Input.Schema">
+        <h2 id="input-schema" data-text="Input Schema" tabindex="-1">Input Schema</h2>
+
+        <section id="Input.Schema.description">
+
+        </section>
+        <section id="Input.Schema.GetContentRequest">
+          <h3 id="getcontentrequest" data-text="GetContentRequest" tabindex="-1">GetContentRequest</h3>
+
+        </section>
+        <section id="Input.Schema.SCHEMA_REPRESENTATION">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"spreadsheetId"</span><span class="pun">: </span><span class="kwd">string</span><span class="pun">,</span>
+  <span class="str">"includeGridData"</span><span class="pun">: </span><span class="kwd">boolean</span><span class="pun">,</span>
+  <span class="str">"fields"</span><span class="pun">: </span><span class="pun">[</span>
+    <span class="kwd">string</span>
+  <span class="pun">]</span><span class="pun">,</span>
+  <span class="str">"ranges"</span><span class="pun">: </span><span class="pun">[</span>
+    <span class="kwd">string</span>
+  <span class="pun">]</span><span class="pun">,</span>
+  <span class="str">"commentsIncluded"</span><span class="pun">: </span><span class="kwd">boolean</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Input.Schema.FIELDS">
+          <table class="properties responsive fixed" id="Input.Schema.FIELDS-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Input.Schema.FIELDS.field_section">
+                <td><code translate="no" dir="ltr">spreadsheetId</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">string</code></p>
+                  <p>Required. The ID of the spreadsheet to request.</p>
+                </td>
+              </tr>
+              <tr id="Input.Schema.FIELDS.field_section_1">
+                <td><code translate="no" dir="ltr">includeGridData</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">boolean</code></p>
+                  <p>True if grid data should be returned.</p>
+                </td>
+              </tr>
+              <tr id="Input.Schema.FIELDS.field_section_2">
+                <td><code translate="no" dir="ltr">fields[]</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">string</code></p>
+                  <p>Optional. A field mask to specify which properties to return of the Spreadsheets API, see <a href="https://developers.google.com/workspace/sheets/api/guides/field-masks">https://developers.google.com/workspace/sheets/api/guides/field-masks</a> for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'.</p>
+                </td>
+              </tr>
+              <tr id="Input.Schema.FIELDS.field_section_3">
+                <td><code translate="no" dir="ltr">ranges[]</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">string</code></p>
+                  <p>Optional. The <a href="https://developers.google.com/workspace/sheets/api/guides/concepts">A1 notation or R1C1 notation</a> of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.</p>
+                </td>
+              </tr>
+              <tr id="Input.Schema.FIELDS.ONEOF" class="alt">
+                <td colspan="2"><p>Union field <code translate="no" dir="ltr">_comments_included</code>.</p><p><code translate="no" dir="ltr">_comments_included</code> can be only one of the following:</p></td>
+              </tr>
+              <tr id="Input.Schema.FIELDS.field_section_4">
+                <td><code translate="no" dir="ltr">commentsIncluded</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">boolean</code></p>
+                  <p>Optional. If true, comments will be included in the response. By default, comments are not included.</p>
+                </td>
+              </tr>
+              <tr class="alt">
+                <td colspan="2"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+      <section id="Output.Schema">
+        <h2 id="output-schema" data-text="Output Schema" tabindex="-1">Output Schema</h2>
+
+        <section id="Output.Schema.description">
+
+        </section>
+        <section id="Output.Schema.GetContentResponse">
+          <h3 id="getcontentresponse" data-text="GetContentResponse" tabindex="-1">GetContentResponse</h3>
+
+        </section>
+        <section id="Output.Schema.SCHEMA_REPRESENTATION">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"content"</span><span class="pun">: </span><span class="pun">{</span>
+    <span class="kwd">object</span>
+  <span class="pun">}</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FIELDS">
+          <table class="properties responsive fixed" id="Output.Schema.FIELDS-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.FIELDS.field_section">
+                <td><code translate="no" dir="ltr">content</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">object (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#struct">Struct</a></code> format)</code></p>
+                  <p>The spreadsheet, in the JSON format of the Sheets API <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet"><code translate="no" dir="ltr">Spreadsheet</code></a> resource.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.Struct">
+          <h3 id="struct" data-text="Struct" tabindex="-1">Struct</h3>
+
+        </section>
+        <section id="Output.Schema.SCHEMA_REPRESENTATION_1">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"fields"</span><span class="pun">: </span><span class="pun">{</span>
+    <span class="str">string</span><span class="pun">: </span><span class="kwd">value</span><span class="pun">,</span>
+    <span class="kwd">...</span>
+  <span class="pun">}</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FIELDS_1">
+          <table class="properties responsive fixed" id="Output.Schema.FIELDS_1-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.FIELDS_1.field_section">
+                <td><code translate="no" dir="ltr">fields</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">map (key: string, value: value (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#value">Value</a></code> format))</code></p>
+                  <p>Unordered map of dynamically typed values.</p><p>An object containing a list of <code translate="no" dir="ltr">&quot;key&quot;: value</code> pairs. Example: <code translate="no" dir="ltr">{ &quot;name&quot;: &quot;wrench&quot;, &quot;mass&quot;: &quot;1.3kg&quot;, &quot;count&quot;: &quot;3&quot; }</code>.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FieldsEntry">
+          <h3 id="fieldsentry" data-text="FieldsEntry" tabindex="-1">FieldsEntry</h3>
+
+        </section>
+        <section id="Output.Schema.SCHEMA_REPRESENTATION_2">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"key"</span><span class="pun">: </span><span class="kwd">string</span><span class="pun">,</span>
+  <span class="str">"value"</span><span class="pun">: </span><span class="kwd">value</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FIELDS_2">
+          <table class="properties responsive fixed" id="Output.Schema.FIELDS_2-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.FIELDS_2.field_section">
+                <td><code translate="no" dir="ltr">key</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">string</code></p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_2.field_section_1">
+                <td><code translate="no" dir="ltr">value</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">value (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#value">Value</a></code> format)</code></p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.Value">
+          <h3 id="value" data-text="Value" tabindex="-1">Value</h3>
+
+        </section>
+        <section id="Output.Schema.SCHEMA_REPRESENTATION_3">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"nullValue"</span><span class="pun">: </span><span class="kwd">null</span><span class="pun">,</span>
+  <span class="str">"numberValue"</span><span class="pun">: </span><span class="kwd">number</span><span class="pun">,</span>
+  <span class="str">"stringValue"</span><span class="pun">: </span><span class="kwd">string</span><span class="pun">,</span>
+  <span class="str">"boolValue"</span><span class="pun">: </span><span class="kwd">boolean</span><span class="pun">,</span>
+  <span class="str">"structValue"</span><span class="pun">: </span><span class="pun">{</span>
+    <span class="kwd">object</span>
+  <span class="pun">}</span><span class="pun">,</span>
+  <span class="str">"listValue"</span><span class="pun">: </span><span class="kwd">array</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FIELDS_3">
+          <table class="properties responsive fixed" id="Output.Schema.FIELDS_3-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.FIELDS_3.ONEOF" class="alt">
+                <td colspan="2">Union field <code translate="no" dir="ltr">kind</code>. The kind of value. <code translate="no" dir="ltr">kind</code> can be only one of the following:</td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section">
+                <td><code translate="no" dir="ltr">nullValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">null</code></p>
+                  <p>Represents a JSON <code translate="no" dir="ltr">null</code>.</p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section_1">
+                <td><code translate="no" dir="ltr">numberValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">number</code></p>
+                  <p>Represents a JSON number. Must not be <code translate="no" dir="ltr">NaN</code>, <code translate="no" dir="ltr">Infinity</code> or <code translate="no" dir="ltr">-Infinity</code>, since those are not supported in JSON. This also cannot represent large Int64 values, since JSON format generally does not support them in its number type.</p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section_2">
+                <td><code translate="no" dir="ltr">stringValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">string</code></p>
+                  <p>Represents a JSON string.</p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section_3">
+                <td><code translate="no" dir="ltr">boolValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">boolean</code></p>
+                  <p>Represents a JSON boolean (<code translate="no" dir="ltr">true</code> or <code translate="no" dir="ltr">false</code> literal in JSON).</p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section_4">
+                <td><code translate="no" dir="ltr">structValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">object (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#struct">Struct</a></code> format)</code></p>
+                  <p>Represents a JSON object.</p>
+                </td>
+              </tr>
+              <tr id="Output.Schema.FIELDS_3.field_section_5">
+                <td><code translate="no" dir="ltr">listValue</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">array (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#list-value">ListValue</a></code> format)</code></p>
+                  <p>Represents a JSON array.</p>
+                </td>
+              </tr>
+              <tr class="alt">
+                <td colspan="2"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.ListValue">
+          <h3 id="listvalue" data-text="ListValue" tabindex="-1">ListValue</h3>
+
+        </section>
+        <section id="Output.Schema.SCHEMA_REPRESENTATION_4">
+          <table class="properties responsive fixed">
+            <thead>
+              <tr>
+                <th>JSON representation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="margin:0;padding:0;"><div></div><devsite-code><pre style="border: 0;margin: 0;" translate="no" dir="ltr" is-upgraded><span class="pun">{</span>
+  <span class="str">"values"</span><span class="pun">: </span><span class="pun">[</span>
+    <span class="kwd">value</span>
+  <span class="pun">]</span>
+<span class="pun">}</span></pre></devsite-code></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.FIELDS_4">
+          <table class="properties responsive fixed" id="Output.Schema.FIELDS_4-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Fields</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.FIELDS_4.field_section">
+                <td><code translate="no" dir="ltr">values[]</code></td>
+                <td>
+                  <p><code class="apitype" translate="no" dir="ltr">value (<code translate="no" dir="ltr"><a href="https://protobuf.dev/reference/protobuf/google.protobuf/#value">Value</a></code> format)</code></p>
+                  <p>Repeated field of dynamically typed values.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section id="Output.Schema.NullValue">
+          <h3 id="nullvalue" data-text="NullValue" tabindex="-1">NullValue</h3>
+
+        </section>
+        <section id="Output.Schema.description_1">
+          <p>Represents a JSON <code translate="no" dir="ltr">null</code>.</p><p><code translate="no" dir="ltr">NullValue</code> is a sentinel, using an enum with only one value to represent the null value for the <code translate="no" dir="ltr">Value</code> type union.</p><p>A field of type <code translate="no" dir="ltr">NullValue</code> with any value other than <code translate="no" dir="ltr">0</code> is considered invalid. Most ProtoJSON serializers will emit a <code translate="no" dir="ltr">Value</code> with a <code translate="no" dir="ltr">null_value</code> set as a JSON <code translate="no" dir="ltr">null</code> regardless of the integer value, and so will round trip to a <code translate="no" dir="ltr">0</code> value.</p>
+        </section>
+        <section id="Output.Schema.ENUM_VALUES">
+          <table class="constants responsive fixed" id="Output.Schema.ENUM_VALUES-table">
+            <colgroup>
+              <col width="25%">
+              <col>
+            </colgroup>
+            <thead>
+              <tr>
+                <th colspan="2">Enums</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="Output.Schema.ENUM_VALUES.NULL_VALUE">
+                <td><code class="apitype" translate="no" dir="ltr">NULL_VALUE</code></td>
+                <td>Null value.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </section>
+      <section id="GENERIC_3">
+        <h3 id="tool-annotations" data-text="Tool Annotations" tabindex="-1">Tool Annotations</h3>
+        <p>
+          <a href="https://modelcontextprotocol.io/specification/latest/schema#toolannotations">Tool annotations</a> are sent to MCP clients to describe the basic risk of a given tool. Most clients treat these hints as untrusted, but they can be used to decide when a confirmation prompt might be sent to a user.
+        </p>
+        <p>
+          Along with the title string, the following boolean hints are defined as follows:
+        </p>
+        <ul>
+          <li><code translate="no" dir="ltr">readOnlyHint</code>: If true, the tool doesn't modify its environment. Default: false.</li>
+          <li><code translate="no" dir="ltr">destructiveHint</code>: If true, then the tool can perform destructive actions. If false, then the tool can only perform additive actions. Default: true.</li>
+          <li><code translate="no" dir="ltr">idempotentHint</code>: If true, then calling the tool repeatedly with the same arguments will have no additional effect on its environment. Default: false.</li>
+          <li><code translate="no" dir="ltr">openWorldHint</code>: If true, then the tool can interact with an 'open world' of external entities. If false, then the tool can only interact with internal entities. For example, a web search tool would be open world, while a memory tool would not be open world.</li>
+        </ul>
+        <p>Destructive Hint: ❌ | Idempotent Hint: ✅ | Read Only Hint: ✅ | Open World Hint: ✅</p>
+      </section>
+      <section id="Authorization.Scopes"><h2 id="authorization-scopes" data-text="Authorization Scopes" tabindex="-1">Authorization Scopes</h2><p>Requires one of the following OAuth scopes:</p><ul><li><code translate="no" dir="ltr">https://www.googleapis.com/auth/drive.readonly</code></li><li><code translate="no" dir="ltr">https://www.googleapis.com/auth/spreadsheets.readonly</code></li><li><code translate="no" dir="ltr">https://www.googleapis.com/auth/drive</code></li><li><code translate="no" dir="ltr">https://www.googleapis.com/auth/drive.file</code></li><li><code translate="no" dir="ltr">https://www.googleapis.com/auth/spreadsheets</code></li></ul></section>
+    </section>
+  
+  
+
+  
+</div>
+
+  
+    
+      <devsite-recommendations display="in-page" hidden yield>
+      </devsite-recommendations>
+    
+    
+      
+    <devsite-thumb-rating position="footer">
+    </devsite-thumb-rating>
+  
+       
+         <devsite-feedback
+  position="footer"
+  project-name="Google Sheets"
+  product-id="717201"
+  bucket="sheets"
+  context=""
+  version="t-devsite-webserver-20261215-r00-rc00.482513704899142834"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="footer"
+  class="nocontent"
+  
+  
+    project-feedback-url="https://issuetracker.google.com/issues/new?component=191608&amp;template=823917"
+  
+  
+    
+      project-icon="https://fonts.gstatic.com/s/i/productlogos/sheets_2020q4/v5/web-64dp/logo_sheets_2020q4_color_1x_web_64dp.png"
+    
+  
+  
+    project-support-url="https://developers.google.com/workspace/sheets/api/support"
+  
+  
+  >
+
+  <button>
+    <span data-nosnippet>
+    
+      
+      Send feedback
+    
+    </span>
+  </button>
+</devsite-feedback>
+       
+    
+    
+      <devsite-recommendations id="recommendations-link" yield></devsite-recommendations>
+    
+  
+
+  <div class="devsite-floating-action-buttons"></div></article>
+
+
+<devsite-content-footer class="nocontent">
+  <div data-nosnippet>
+    <p>Except as otherwise noted, the content of this page is licensed under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 License</a>, and code samples are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>. For details, see the <a href="https://developers.google.com/site-policies">Google Developers Site Policies</a>. Java is a registered trademark of Oracle and/or its affiliates.</p>
+    <p>Last updated 2026-12-09 UTC.</p>
+  </div>
+</devsite-content-footer>
+
+
+<devsite-notification
+>
+</devsite-notification>
+
+
+  
+<div class="devsite-content-data">
+  
+    
+    
+    <template class="devsite-thumb-rating-feedback">
+      <devsite-feedback
+  position="thumb-rating"
+  project-name="Google Sheets"
+  product-id="717201"
+  bucket="sheets"
+  context=""
+  version="t-devsite-webserver-20261215-r00-rc00.482513704899142834"
+  data-label="Send Feedback Button"
+  track-type="feedback"
+  track-name="sendFeedbackLink"
+  track-metadata-position="thumb-rating"
+  class="nocontent"
+  
+  
+    project-feedback-url="https://issuetracker.google.com/issues/new?component=191608&amp;template=823917"
+  
+  
+    
+      project-icon="https://fonts.gstatic.com/s/i/productlogos/sheets_2020q4/v5/web-64dp/logo_sheets_2020q4_color_1x_web_64dp.png"
+    
+  
+  
+    project-support-url="https://developers.google.com/workspace/sheets/api/support"
+  
+  
+  >
+
+  <button>
+    <span data-nosnippet>
+    
+      Need to tell us more?
+    
+    </span>
+  </button>
+</devsite-feedback>
+    </template>
+  
+  
+    <template class="devsite-content-data-template">
+      [[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-12-09 UTC."],[],[]]
+    </template>
+  
+</div>
+            
+          </devsite-content>
+        </main>
+        <devsite-footer-promos class="devsite-footer">
+          
+            
+
+<nav class="devsite-footer-promos nocontent"
+     aria-label="Promotions">
+  <div data-nosnippet>
+    <ul class="devsite-footer-promos-list">
+    
+    <li class="devsite-footer-promo">
+      <a href="https://developers.googleblog.com/search/?query=Google+Workspace"
+         class="devsite-footer-promo-title gc-analytics-event"
+         data-category="Site-Wide Custom Events"
+       
+       
+         data-label="Promo - Google Workspace Developers Blog"
+       
+         target="_blank"
+       
+         data-category="Workspace Footer"
+       >
+        
+        
+        <picture>
+          
+          <img class="devsite-footer-promo-icon"
+                src="https://www.gstatic.com/images/branding/productlogos/google_cloud_2026/v1/web-64dp/logo_google_cloud_2026_color_2x_web_64dp.png"
+                loading="lazy"
+                alt="Blog">
+        </picture>
+        
+        <span class="devsite-footer-promo-label">
+          Blog
+        </span>
+      </a>
+      <div class="devsite-footer-promo-description">Read the Google Workspace Developers blog</div>
+    </li>
+    
+    <li class="devsite-footer-promo">
+      <a href="https://github.com/googleworkspace"
+         class="devsite-footer-promo-title gc-analytics-event"
+         data-category="Site-Wide Custom Events"
+       
+       
+         data-category="Workspace Footer"
+       
+         target="_blank"
+       
+         data-label="Promo - Google Workspace Github"
+       >
+        
+        
+        <picture>
+          
+          <img class="devsite-footer-promo-icon"
+                src="/static/site-assets/logo-github.svg"
+                loading="lazy"
+                alt="Code Samples">
+        </picture>
+        
+        <span class="devsite-footer-promo-label">
+          Code Samples
+        </span>
+      </a>
+      <div class="devsite-footer-promo-description">Explore our sample apps or copy them to build your own</div>
+    </li>
+    
+    <li class="devsite-footer-promo">
+      <a href="https://codelabs.developers.google.com/?product=googleworkspace"
+         class="devsite-footer-promo-title gc-analytics-event"
+         data-category="Site-Wide Custom Events"
+       
+       
+         target="_blank"
+       
+         data-label="Promo - Google Workspace Codelabs"
+       
+         data-category="Workspace Footer"
+       >
+        
+        
+        <picture>
+          
+          <img class="devsite-footer-promo-icon"
+                src="/static/site-assets/developers-logo-color.svg"
+                loading="lazy"
+                alt="Codelabs">
+        </picture>
+        
+        <span class="devsite-footer-promo-label">
+          Codelabs
+        </span>
+      </a>
+      <div class="devsite-footer-promo-description">Try a guided, hands-on coding experience</div>
+    </li>
+    
+    <li class="devsite-footer-promo">
+      <a href="https://www.youtube.com/channel/UCUcg6az6etU_gRtZVAhBXaw"
+         class="devsite-footer-promo-title gc-analytics-event"
+         data-category="Site-Wide Custom Events"
+       
+       
+         target="_blank"
+       
+         data-category="Workspace Footer"
+       
+         data-label="Promo - Google Workspace on YouTube"
+       >
+        
+        
+        <picture>
+          
+          <img class="devsite-footer-promo-icon"
+                src="/static/site-assets/logo-youtube.svg"
+                loading="lazy"
+                alt="Videos">
+        </picture>
+        
+        <span class="devsite-footer-promo-label">
+          Videos
+        </span>
+      </a>
+      <div class="devsite-footer-promo-description">Subscribe to our YouTube channel</div>
+    </li>
+    
+    </ul>
+  </div>
+</nav>
+
+          
+        </devsite-footer-promos>
+        <devsite-footer-linkboxes class="devsite-footer">
+          
+            
+<nav class="devsite-footer-linkboxes nocontent"
+     aria-label="Footer links">
+  
+  <div data-nosnippet>
+    <ul class="devsite-footer-linkboxes-list">
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Google Workspace for Developers</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - Platform overview"data-category="Workspace Footer">
+            
+          
+            Platform overview
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/products"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-category="Workspace Footer"data-label="Linkbox - Developer products">
+            
+          
+            Developer products
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/release-notes"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-category="Workspace Footer"data-label="Linkbox - Release notes">
+            
+          
+            Release notes
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/preview"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - Developer Previews"data-category="Workspace Footer">
+            
+          
+            Developer Previews
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/support"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - Developer support"data-category="Workspace Footer">
+            
+          
+            Developer support
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/terms"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-category="Workspace Footer"data-label="Linkbox - Terms of Service">
+            
+              
+              
+            
+          
+            Terms of Service
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Tools</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://admin.google.com/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="admin-console"data-label="Linkbox - Admin console"data-category="Workspace Footer">
+            
+          
+            Admin console
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://script.google.com/"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-category="Workspace Footer"target="_blank"data-label="Linkbox - Apps Script Dashboard">
+            
+          
+            Apps Script Dashboard
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://console.cloud.google.com/workspace-api"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="console"data-label="Linkbox - Google Cloud console"data-category="Workspace Footer">
+            
+          
+            Google Cloud console
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/explore"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - APIs Explorer"data-category="Workspace Footer">
+            
+          
+            APIs Explorer
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://addons.gsuite.google.com/uikit/builder"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - Card Builder"target="_blank"data-category="Workspace Footer">
+            
+              
+              
+            
+          
+            Card Builder
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    <li class="devsite-footer-linkbox ">
+    <h3 class="devsite-footer-linkbox-heading no-link">Community &amp; Connect</h3>
+      <ul class="devsite-footer-linkbox-list">
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/community"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - Developer community"data-category="Workspace Footer">
+            
+          
+            Developer community
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://discord.gg/google-workspace"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="_blank"data-label="Linkbox - Discord"data-category="Workspace Footer">
+            
+          
+            Discord
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://discuss.google.dev/c/google-workspace/20"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="_blank"data-category="Workspace Footer"data-label="Linkbox - Developer forums">
+            
+          
+            Developer forums
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://developers.googleblog.com/search/?query=Google+Workspace"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="_blank"data-category="Workspace Footer"data-label="Linkbox - Blog">
+            
+          
+            Blog
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="/workspace/newsletters"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-category="Workspace Footer"data-label="Linkbox - Newsletter">
+            
+          
+            Newsletter
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://x.com/workspacedevs"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            target="_blank"data-category="Workspace Footer"data-label="Linkbox - X (Twitter)">
+            
+          
+            X (Twitter)
+          
+          </a>
+          
+          
+        </li>
+        
+        <li class="devsite-footer-linkbox-item">
+          
+          <a href="https://www.youtube.com/@googleworkspacedevs"
+             class="devsite-footer-linkbox-link gc-analytics-event"
+             data-category="Site-Wide Custom Events"
+            
+            data-label="Linkbox - YouTube"target="_blank"data-category="Workspace Footer">
+            
+              
+              
+            
+          
+            YouTube
+          
+          </a>
+          
+          
+        </li>
+        
+      </ul>
+    </li>
+    
+    </ul>
+  </div>
+  
+</nav>
+          
+        </devsite-footer-linkboxes>
+        <devsite-footer-utility class="devsite-footer">
+          
+            
+
+<div class="devsite-footer-utility nocontent" data-nosnippet>
+  
+  
+  <nav class="devsite-footer-sites" aria-label="Other Google Developers websites">
+    <a href="https://developers.google.com/"
+       class="devsite-footer-sites-logo-link gc-analytics-event"
+       data-category="Site-Wide Custom Events"
+       data-label="Footer Google Developers Link">
+      <picture>
+        
+        <img class="devsite-footer-sites-logo"
+             src="https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/lockup-google-for-developers.svg"
+             loading="lazy"
+             alt="Google Developers">
+      </picture>
+    </a>
+    <ul class="devsite-footer-sites-list">
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//developer.android.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Android Link"
+         
+         >
+          Android
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//developer.chrome.com/home"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Chrome Link"
+         
+         >
+          Chrome
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//firebase.google.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Firebase Link"
+         
+         >
+          Firebase
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//cloud.google.com"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Google Cloud Platform Link"
+         
+         >
+          Google Cloud Platform
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="//ai.google.dev/"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer Google AI Link"
+         
+         >
+          Google AI
+        </a>
+      </li>
+      
+      <li class="devsite-footer-sites-item">
+        <a href="/products"
+           class="devsite-footer-sites-link
+                  gc-analytics-event"
+           data-category="Site-Wide Custom Events"
+         
+           data-label="Footer All products Link"
+         
+         >
+          All products
+        </a>
+      </li>
+      
+    </ul>
+  </nav>
+  
+
+  
+  <nav class="devsite-footer-utility-links" aria-label="Utility links">
+    
+    <ul class="devsite-footer-utility-list">
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="/terms/site-terms"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Terms link"
+         >
+          Terms
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 ">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="//policies.google.com/privacy"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Privacy link"
+         >
+          Privacy
+        </a>
+        
+      </li>
+      
+      <li class="devsite-footer-utility-item
+                 glue-cookie-notification-bar-control">
+        
+        
+        <a class="devsite-footer-utility-link gc-analytics-event"
+           href="#"
+           data-category="Site-Wide Custom Events"
+           data-label="Footer Manage cookies link"
+         
+           aria-hidden="true"
+         >
+          Manage cookies
+        </a>
+        
+      </li>
+      
+    </ul>
+    
+    
+<devsite-language-selector>
+  <ul role="presentation">
+    
+    
+    <li role="presentation">
+      <a role="menuitem" lang="en"
+        >English</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="de"
+        >Deutsch</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es"
+        >Español</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="es_419"
+        >Español – América Latina</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fr"
+        >Français</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="id"
+        >Indonesia</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="it"
+        >Italiano</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pl"
+        >Polski</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="pt_br"
+        >Português – Brasil</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="vi"
+        >Tiếng Việt</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="tr"
+        >Türkçe</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ru"
+        >Русский</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="he"
+        >עברית</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ar"
+        >العربيّة</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="fa"
+        >فارسی</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="hi"
+        >हिंदी</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="bn"
+        >বাংলা</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="th"
+        >ภาษาไทย</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_cn"
+        >中文 – 简体</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="zh_tw"
+        >中文 – 繁體</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ja"
+        >日本語</a>
+    </li>
+    
+    <li role="presentation">
+      <a role="menuitem" lang="ko"
+        >한국어</a>
+    </li>
+    
+  </ul>
+</devsite-language-selector>
+
+  </nav>
+</div>
+          
+        </devsite-footer-utility>
+        <devsite-panel>
+          
+        </devsite-panel>
+        
+          <devsite-concierge
+  
+  
+    data-info-panel
+  
+  
+    data-ai-panel
+  
+  
+  
+  
+    data-api-explorer-panel
+  >
+</devsite-concierge>
+        
+      </section>
+      </section>
+    <devsite-sitemask></devsite-sitemask>
+    <devsite-snackbar></devsite-snackbar>
+    <devsite-tooltip ></devsite-tooltip>
+    <devsite-heading-link></devsite-heading-link>
+    <devsite-analytics>
+      
+        <script type="application/json" analytics>[{&#34;dimensions&#34;: {&#34;dimension4&#34;: &#34;Google Sheets&#34;, &#34;dimension5&#34;: &#34;en&#34;, &#34;dimension6&#34;: &#34;en&#34;, &#34;dimension1&#34;: &#34;Signed out&#34;, &#34;dimension11&#34;: false, &#34;dimension3&#34;: false}, &#34;gaid&#34;: &#34;UA-24532603-1&#34;, &#34;metrics&#34;: {&#34;ratings_value&#34;: &#34;metric1&#34;, &#34;ratings_count&#34;: &#34;metric2&#34;}, &#34;purpose&#34;: 1}]</script>
+<script type="application/json" tag-management>{&#34;at&#34;: &#34;True&#34;, &#34;ga4&#34;: [{&#34;id&#34;: &#34;G-272J68FCRF&#34;, &#34;purpose&#34;: 1}, {&#34;id&#34;: &#34;G-YYP88VSJWR&#34;, &#34;purpose&#34;: 0}], &#34;ga4p&#34;: [{&#34;id&#34;: &#34;G-272J68FCRF&#34;, &#34;purpose&#34;: 1}], &#34;gtm&#34;: [{&#34;id&#34;: &#34;GTM-T98GCPGN&#34;, &#34;purpose&#34;: 1}], &#34;parameters&#34;: {&#34;internalUser&#34;: &#34;False&#34;, &#34;language&#34;: {&#34;machineTranslated&#34;: &#34;False&#34;, &#34;requested&#34;: &#34;en&#34;, &#34;served&#34;: &#34;en&#34;}, &#34;pageType&#34;: &#34;reference&#34;, &#34;projectName&#34;: &#34;Google Sheets&#34;, &#34;signedIn&#34;: &#34;False&#34;, &#34;tenant&#34;: &#34;developers&#34;, &#34;recommendations&#34;: {&#34;sourcePage&#34;: &#34;&#34;, &#34;sourceType&#34;: 0, &#34;sourceRank&#34;: 0, &#34;sourceIdenticalDescriptions&#34;: 0, &#34;sourceTitleWords&#34;: 0, &#34;sourceDescriptionWords&#34;: 0, &#34;experiment&#34;: &#34;&#34;}, &#34;experiment&#34;: {&#34;ids&#34;: &#34;&#34;}}}</script>
+      
+    </devsite-analytics>
+    
+      <devsite-badger></devsite-badger>
+    
+    
+    
+    
+    
+<script nonce="ln9fz9CwtmNLxcNbJ7WrsMw6yAJRYw">
+  
+  (function(d,e,v,s,i,t,E){d['GoogleDevelopersObject']=i;
+    t=e.createElement(v);t.async=1;t.src=s;E=e.getElementsByTagName(v)[0];
+    E.parentNode.insertBefore(t,E);})(window, document, 'script',
+    'https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/js/app_loader.js', '[1,"en",null,"/js/devsite_app_module.js","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers","https://developers-dot-devsite-v2-prod.appspot.com",null,null,["/_pwa/developers/manifest.json","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/images/video-placeholder.svg","https://www.gstatic.com/devrel-devsite/prod/v44f2b410b630921124fa07b0778c464f7712d8f06e1bd27c873fa41e09eb5079/developers/images/favicon-new.png","https://fonts.googleapis.com/css?family=Google+Sans+Flex:400,500|Roboto:400,400italic,500,500italic,700,700italic|Roboto+Mono:400,500,700&display=swap"],1,null,[1,6,8,12,14,17,21,25,50,52,63,70,75,76,80,87,91,92,93,97,98,100,101,102,103,104,105,107,108,109,110,112,113,117,118,120,122,124,125,126,127,129,130,131,132,133,134,135,136,138,140,141,147,148,149,151,152,156,157,158,159,161,163,164,168,169,170,179,180,182,183,186,191,193,196],"AIzaSyAP-jjEJBzmIyKR4F-3XITp8yM9T1gEEI8","AIzaSyB6xiKGDR5O3Ak2okS4rLkauxGUG7XP0hg","developers.google.com","AIzaSyAQk0fBONSGUqCNznf6Krs82Ap1-NV6J4o","AIzaSyCCxcqdrZ_7QMeLCRY20bh_SXdAYqy70KY",null,null,null,["EngEduTelemetry__enable_engedu_telemetry","CloudShell__cloud_code_overflow_menu","Profiles__enable_release_notes_notifications","DevPro__enable_google_one_card","Cloud__fast_free_trial","Profiles__enable_auto_apply_credits","Profiles__require_profile_eligibility_for_signin","CloudShell__cloud_shell_button","Search__enable_ai_search_summaries_restricted","DevPro__enable_vertex_credit_card","DevPro__enable_credits_banner","DevPro__enable_devsite_captcha","Search__enable_ai_eligibility_checks","Concierge__enable_concierge","MiscFeatureFlags__enable_explain_this_code","Profiles__enable_developer_profile_pages_as_content","Profiles__enable_developer_profiles_callout","Significatio__enable_by_tenant","Cloud__enable_cloudx_experiment_ids","Profiles__enable_dashboard_curated_recommendations","Search__enable_suggestions_from_borg","Profiles__enable_recognition_badges","DevPro__enable_enterprise","Profiles__enable_callout_notifications","Profiles__enable_profile_collections","MiscFeatureFlags__enable_appearance_cookies","Search__enable_ai_search_summaries_for_all","DevPro__enable_code_assist","Experiments__reqs_query_experiments","Profiles__enable_targeted_hero","Profiles__enable_purchase_prompts","MiscFeatureFlags__enable_md_servepath_rendering","DevPro__enable_g1_ineligible_redirect","MiscFeatureFlags__remove_cross_domain_tracking_params","Search__enable_page_map","DevPro__enable_firebase_workspaces_card","DevPro__enable_embed_profile_creation","Profiles__enable_completecodelab_endpoint","Cloud__cache_serialized_dynamic_content","DevPro__enable_developer_subscriptions","Search__enable_ai_search_summaries","Analytics__enable_clearcut_logging","Cloud__enable_cloud_shell_fte_user_flow","DeveloperKnowledge__enable_dk_agent","AIStudioInteractionsToggle__interactions_are_default","DevPro__enable_free_benefits","MiscFeatureFlags__fix_lower_breadcrumbs","MiscFeatureFlags__enable_project_variables","Profiles__enable_awarding_url","DevPro__enable_cloud_innovators_plus","DevPro__enable_google_payments","Profiles__enable_stripe_subscription_management","MiscFeatureFlags__enable_markdown_noindex_and_link_tags","Profiles__enable_completequiz_endpoint","MiscFeatureFlags__enable_variable_operator","TpcFeatures__proxy_prod_host","Concierge__enable_concierge_restricted","Profiles__enable_complete_playlist_endpoint","DevPro__enable_g1_integration","Cloud__enable_legacy_calculator_redirect","BookNav__enable_tenant_cache_key","MiscFeatureFlags__enable_firebase_utm","Search__enable_dynamic_content_confidential_banner","SignIn__enable_l1_signup_flow","Analytics__enable_devpro_interaction_logging","MiscFeatureFlags__gdp_dashboard_reskin_enabled","Concierge__enable_devsite_llm_tools","Cloud__enable_cloud_shell","Home__enable_chatbot","Cloud__enable_free_trial_server_call","TpcFeatures__enable_unmirrored_page_left_nav","DevPro__remove_eu_tax_intake_form","DevPro__enable_google_payments_buyflow","DevPro__enable_devpro_offers","MiscFeatureFlags__enable_view_transitions","Profiles__enable_user_type","DevPro__enable_nvidia_credits_card","Profiles__enable_playlist_community_acl","MiscFeatureFlags__developers_footer_dark_image","MiscFeatureFlags__enable_framebox_badge_methods","MiscFeatureFlags__developers_footer_image","Concierge__enable_remove_info_panel_tags","ProgramGroups__enable_auto_enroll","Concierge__enable_pushui","MiscFeatureFlags__enable_markdown_accept_header","Profiles__enable_public_developer_profiles","Profiles__enable_join_program_group_endpoint","Concierge__enable_key_takeaways","MiscFeatureFlags__enable_explicit_template_dependencies","Concierge__enable_actions_menu","Profiles__enable_developer_profile_benefits_ui_redesign","Concierge__enable_key_takeaways_new_ui","Cloud__enable_cloud_dlp_service","MiscFeatureFlags__enable_variable_operator_index_yaml","Profiles__enable_page_saving"],null,null,"AIzaSyBLEMok-5suZ67qRPzx0qUtbnLmyT_kCVE","https://developerscontentserving-pa.clients6.google.com","AIzaSyCM4QpTRSqP5qI4Dvjt4OAScIN8sOUlO-k","https://developerscontentsearch-pa.clients6.google.com",1,4,null,"https://developerprofiles-pa.clients6.google.com",[1,"developers","Google for Developers","developers.google.com",null,"developers-dot-devsite-v2-prod.appspot.com",null,null,[1,1,[1],null,null,null,null,null,null,null,null,[1],null,null,null,null,null,null,[1],[1,null,null,[1,20],"/recommendations/information"],null,null,null,[1,1,1],[1,1,null,1,1,null,null,["/meridian"]],[1,null,null,null,null,null,null,["/admob","/ad-manager/mobile-ads-sdk","/ml-kit"]],null,[null,["/meridian","/youtube/devices/"]],1,null,[1]],null,[null,null,null,null,null,null,"/images/lockup-new.svg","/images/touchicon-180-new.png",null,null,null,null,1,null,null,null,null,null,null,null,null,1,null,null,null,"/images/lockup-dark-theme-new.svg",[]],[],null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,[6,1,14,15,20,22,23,29,32,36],null,[[null,null,null,[3,7,10,2,39,17,4,32,24,11,12,34,15,25],null,null,[1,[["docType","Choose a content type",[["Tutorial",null,null,null,null,null,null,null,null,"Tutorial"],["Guide",null,null,null,null,null,null,null,null,"Guide"],["Sample",null,null,null,null,null,null,null,null,"Sample"]]],["product","Choose a product",[["Android",null,null,null,null,null,null,null,null,"Android"],["ARCore",null,null,null,null,null,null,null,null,"ARCore"],["ChromeOS",null,null,null,null,null,null,null,null,"ChromeOS"],["Firebase",null,null,null,null,null,null,null,null,"Firebase"],["Flutter",null,null,null,null,null,null,null,null,"Flutter"],["Assistant",null,null,null,null,null,null,null,null,"Google Assistant"],["GoogleCloud",null,null,null,null,null,null,null,null,"Google Cloud"],["GoogleMapsPlatform",null,null,null,null,null,null,null,null,"Google Maps Platform"],["GooglePay",null,null,null,null,null,null,null,null,"Google Pay & Google Wallet"],["GooglePlay",null,null,null,null,null,null,null,null,"Google Play"],["Tensorflow",null,null,null,null,null,null,null,null,"TensorFlow"]]],["category","Choose a topic",[["AiAndMachineLearning",null,null,null,null,null,null,null,null,"AI and Machine Learning"],["Data",null,null,null,null,null,null,null,null,"Data"],["Enterprise",null,null,null,null,null,null,null,null,"Enterprise"],["Gaming",null,null,null,null,null,null,null,null,"Gaming"],["Mobile",null,null,null,null,null,null,null,null,"Mobile"],["Web",null,null,null,null,null,null,null,null,"Web"]]]]]],[1,1],null,1],[[["UA-24532603-1"],["UA-22084204-5"],null,null,["UA-24532603-5"],["GTM-T98GCPGN"],null,[["G-272J68FCRF"],null,null,[["G-272J68FCRF",2]]],[["UA-24532603-1",2]],null,[["UA-24532603-5",2]],[["GTM-T98GCPGN",2]],1],[[16,13],[11,8],[6,5],[3,2],[15,12],[12,9],[13,10],[1,1],[4,3],[14,11],[5,4]],[[1,1],[2,2]]],null,4,null,null,null,null,null,null,null,null,null,null,null,null,null,"developers.devsite.google",null,null,null,null,null,[]],null,"pk_live_5170syrHvgGVmSx9sBrnWtA5luvk9BwnVcvIi7HizpwauFG96WedXsuXh790rtij9AmGllqPtMLfhe2RSwD6Pn38V00uBCydV4m",1,1,"https://developerscontentinsights-pa.clients6.google.com","AIzaSyCg-ZUslalsEbXMfIo9ZP8qufZgo3LSBDU","AIzaSyDxT0vkxnY_KeINtA4LSePJO-4MAZPMRsE","https://developers.clients6.google.com",["https://codeassist.google.com","https://code-assist-free-tier.corp.google.com","https://pay.google.com","https://pay-merchant-console-autopush-qual.corp.google.com","https://pay-merchant-console-dev.corp.google.com","https://pay-merchant-console-preprod-qual.corp.google.com"],null,"AIzaSyBQom12tzI-rybN7Sf-KfeL4nwm-Rf7PmI\n",null,null,"https://developers.googleapis.com"]')
+  
+</script>
+
+    <devsite-a11y-announce></devsite-a11y-announce>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml",
+    "src/",
+    "package.json",
+    "bun.lock"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "bash 00239-2026-12-20-ci-steps.sh <clean detached checkout of the capture commit>, with bun 1.5.0 (the version ci.yml pins) first on PATH.",
+  "content_hash": "sha256:4faa16a35996535f5777701ae2d1aa60a111cc54e0990ab5c7d68b24ece2c35c"
+}

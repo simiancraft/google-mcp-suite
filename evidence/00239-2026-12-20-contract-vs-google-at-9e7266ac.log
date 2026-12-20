@@ -1,0 +1,100 @@
+# get_spreadsheet: the suite against the reference page and against the definition Google serves
+captured: 2026-12-20T03:14:09.503Z
+suite tools/list entry: 3543 bytes, sha256 aad4dcb3b44792268f562f647b89958ea7e6f8af96a6ab5f08fe0d9e4c0916be
+page (.md.txt): 6910 characters, sha256 73c882feac0b783d6f5469b02e667b96f2c3f9bb29eafcaa305b41c4bb2d58e6
+Google tools/list: 39124 bytes, sha256 407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92; 9 tools ["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]
+
+## A. Name and source
+  page heading: "get_spreadsheet"
+  page canonical link: "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+  suite name: "get_spreadsheet"
+  suite _meta source: "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+  Google served name: "get_spreadsheet"
+PASS  the name is get_spreadsheet on the page, in the suite, and in the served definition
+PASS  the suite source is the page that was fetched
+
+## B. Description
+  suite: "Returns the spreadsheet content for the given spreadsheet.\nReturns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested.\n\nCorresponds to spreadsheets.get in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet to request.\n- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false.\n- `fields` (array of strings, optional): Field masks specifying which properties to return (e.g. `[\"sheets.properties.sheetId\", \"sheets.properties.title\"]`).\n- `commentsIncluded` (boolean, optional): If true, comments will be included in the response. Defaults to false.\n- `ranges` (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned."
+  Google served: "Returns the spreadsheet content for the given spreadsheet.\nReturns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested.\n\nCorresponds to spreadsheets.get in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet to request.\n- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false.\n- `fields` (array of strings, optional): Field masks specifying which properties to return (e.g. `[\"sheets.properties.sheetId\", \"sheets.properties.title\"]`).\n- `commentsIncluded` (boolean, optional): If true, comments will be included in the response. Defaults to false.\n- `ranges` (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.\n"
+  page, whitespace collapsed: "Returns the spreadsheet content for the given spreadsheet. Returns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested. Corresponds to spreadsheets.get in the REST API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get Schema: - `spreadsheetId` (string, required): The ID of the spreadsheet to request. - `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false. - `fields` (array of strings, optional): Field masks specifying which properties to return (e.g. `[\"sheets.properties.sheetId\", \"sheets.properties.title\"]`). - `commentsIncluded` (boolean, optional): If true, comments will be included in the response. Defaults to false. - `ranges` (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned."
+  suite: 936 characters, 12 lines, sha256 17d0bbc0b11f17f3efe37ca76be4c6ece8efba86561905064b46270ab1ca98b8
+  served: 937 characters, sha256 1d4459ffe1cb8306f88cb49249dcf8d62d864651ff3ab3b61265de94ec3ca09e, ends with a newline: true
+PASS  the suite description is the served description without its one trailing newline
+PASS  the suite description carries the page's words, in order (whitespace collapsed on both)
+
+## C. Input schema
+  page field order (JSON representation): ["spreadsheetId","includeGridData","fields","ranges","commentsIncluded"]
+  suite property order: ["spreadsheetId","includeGridData","fields","ranges","commentsIncluded"]
+  Google served property order: ["commentsIncluded","fields","includeGridData","ranges","spreadsheetId"]
+PASS  the suite lists the page's five fields in the page's order
+PASS  the suite and the served definition have the same property names
+  suite required: ["spreadsheetId"]
+  Google served required: ["spreadsheetId"]
+PASS  required is [spreadsheetId] on both
+  spreadsheetId
+    type: suite {"type":"string"}; served {"type":"string"}; page {"type":"string"}
+    suite text : "The ID of the spreadsheet to request."
+    served text: "Required. The ID of the spreadsheet to request."
+    page text  : "Required. The ID of the spreadsheet to request."
+PASS  spreadsheetId: the same type in the suite, the served definition, and the page
+PASS  spreadsheetId: the suite text is the served text without a leading "Required." or "Optional."  (marker dropped: "Required.")
+PASS  spreadsheetId: the served text is the page text
+  includeGridData
+    type: suite {"type":"boolean"}; served {"type":"boolean"}; page {"type":"boolean"}
+    suite text : "True if grid data should be returned."
+    served text: "True if grid data should be returned."
+    page text  : "True if grid data should be returned."
+PASS  includeGridData: the same type in the suite, the served definition, and the page
+PASS  includeGridData: the suite text is the served text without a leading "Required." or "Optional."  (the served text has no marker)
+PASS  includeGridData: the served text is the page text
+  fields
+    type: suite {"items":{"type":"string"},"type":"array"}; served {"items":{"type":"string"},"type":"array"}; page {"items":{"type":"string"},"type":"array"}
+    suite text : "A field mask to specify which properties to return of the Spreadsheets API, see https://developers.google.com/workspace/sheets/api/guides/field-masks for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'."
+    served text: "Optional. A field mask to specify which properties to return of the Spreadsheets API, see https://developers.google.com/workspace/sheets/api/guides/field-masks for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'."
+    page text  : "Optional. A field mask to specify which properties to return of the Spreadsheets API, see https://developers.google.com/workspace/sheets/api/guides/field-masks for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'."
+PASS  fields: the same type in the suite, the served definition, and the page
+PASS  fields: the suite text is the served text without a leading "Required." or "Optional."  (marker dropped: "Optional.")
+PASS  fields: the served text is the page text
+  ranges
+    type: suite {"items":{"type":"string"},"type":"array"}; served {"items":{"type":"string"},"type":"array"}; page {"items":{"type":"string"},"type":"array"}
+    suite text : "The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts) of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned."
+    served text: "Optional. The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts) of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned."
+    page text  : "Optional. The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts) of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned."
+PASS  ranges: the same type in the suite, the served definition, and the page
+PASS  ranges: the suite text is the served text without a leading "Required." or "Optional."  (marker dropped: "Optional.")
+PASS  ranges: the served text is the page text
+  commentsIncluded
+    type: suite {"type":"boolean"}; served {"type":"boolean"}; page {"type":"boolean"}
+    suite text : "If true, comments will be included in the response. By default, comments are not included."
+    served text: "Optional. If true, comments will be included in the response. By default, comments are not included."
+    page text  : "Optional. If true, comments will be included in the response. By default, comments are not included."
+PASS  commentsIncluded: the same type in the suite, the served definition, and the page
+PASS  commentsIncluded: the suite text is the served text without a leading "Required." or "Optional."  (marker dropped: "Optional.")
+PASS  commentsIncluded: the served text is the page text
+  other input schema members, suite: {"type":"object","$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false}
+  other input schema members, Google served: {"type":"object"}
+  The suite adds additionalProperties false (its input is strict) and a $schema marker; Google serves neither.
+
+## D. Output schema
+  suite: {"type":"object","properties":{"content":{"description":"The spreadsheet, in the JSON format of the Sheets API [`Spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet) resource.","type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false}
+  Google served: {"properties":{"content":{"additionalProperties":{"description":"Properties of the object."},"description":"The spreadsheet, in the JSON format of the Sheets API [`Spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet) resource.","type":"object"}},"type":"object"}
+  page text for content: "The spreadsheet, in the JSON format of the Sheets API [`Spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet) resource."
+PASS  one output member, content, on both
+PASS  content is an object on both, with no listed properties on either (an open map)
+PASS  neither output schema requires a member
+PASS  the content text is the same in the suite, the served definition, and the page
+  Differences: Google describes the map values ("Properties of the object."); the suite leaves them undescribed, names string keys (propertyNames), and closes the wrapper object (additionalProperties false).
+
+## E. Hints
+  page Tool Annotations line: "Destructive Hint: ❌ \\| Idempotent Hint: ✅ \\| Read Only Hint: ✅ \\| Open World Hint: ✅"
+  page: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":true}
+  suite: {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":true}
+  Google served: {"destructiveHint":false,"idempotentHint":true,"openWorldHint":true,"readOnlyHint":true}
+  Google served title: "Retrieves spreadsheet metadata and structure."
+  suite title: "(none: the entry has no title member)"
+PASS  the four hints the suite serves equal the page's Tool Annotations
+PASS  the four hints the suite serves equal the ones Google serves
+PASS  the suite serves exactly four annotation members
+PASS  read-only true, destructive false, idempotent true, open-world true
+
+0 FAIL lines.

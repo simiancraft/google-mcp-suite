@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "reference",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "An unauthenticated JSON-RPC tools/list POST to https://sheetsmcp.googleapis.com/mcp/v1 (no credentials), 2026-12-20.",
+  "content_hash": "sha256:407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92"
+}

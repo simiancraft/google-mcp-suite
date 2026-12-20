@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "curl -sS -L -H 'accept-language: en' https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet (no credentials), 2026-12-20.",
+  "content_hash": "sha256:1e7057e5fca4dca10b36e1a14d84dc5f952d63a162b8291045b15501c7194b99"
+}

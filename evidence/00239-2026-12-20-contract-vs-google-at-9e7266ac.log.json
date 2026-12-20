@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "node 00239-2026-12-20-contract-vs-google.mjs <suite definition .json> <page .md.txt> <page .html> <Google tools/list .json>; the four inputs are stored beside this log.",
+  "content_hash": "sha256:fe73e5de16f08b57ee09c63db10020c9032a41c111dc989911cdd98a480dc96f"
+}

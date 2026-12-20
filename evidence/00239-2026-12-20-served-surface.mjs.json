@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_spreadsheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "The script itself; it reads initialize and tools/list from the built Sheets stdio bin at the base and at the head with placeholder credentials.",
+  "content_hash": "sha256:acd22d345835be4fdd530f2df1b7d87bdef3da4c65c0d6205eeb289971f8caeb"
+}

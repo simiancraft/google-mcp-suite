@@ -1,0 +1,260 @@
+# Live pass: get_spreadsheet (the tool) and rest_get_spreadsheet (the renamed method) through the built Sheets stdio server
+captured: 2026-12-20T03:14:46.320Z; head 9e7266ac2cb31d9052bb2711b39d2798e32a8a42; base 41262b8860c1875f404eeac97837247b43bfaf67; account: the dedicated test account; transport: MCP over stdio to node dist/sheets/index.js
+head tools/list: 84 entries; get_spreadsheet 1; rest_get_spreadsheet 1
+base tools/list: 83 entries; get_spreadsheet 1; rest_get_spreadsheet 0
+Every structured result below was validated by the MCP client against the output schema the server listed.
+
+created disposable spreadsheet 1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI with sheets Q3 and Notes (create_spreadsheet)
+
+## Setup: cells and one comment thread
+
+### 1. cells on Q3
+tools/call update_values
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","range":"Q3!A1:C3","valueInputOption":"USER_ENTERED","values":[["Item","Qty","Note"],["Widget",3,"check"],["Gadget",5,"last"]]}
+result: structuredContent {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","updatedRange":"'Q3'!A1:C3","updatedRows":3,"updatedColumns":3,"updatedCells":9}
+
+### 2. cells on Notes
+tools/call update_values
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","range":"Notes!A1:A2","valueInputOption":"USER_ENTERED","values":[["Draft"],["Second"]]}
+result: structuredContent {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","updatedRange":"Notes!A1:A2","updatedRows":2,"updatedColumns":1,"updatedCells":2}
+
+### 3. a comment thread anchored to Q3!B2
+tools/call insert_comment
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","coordinate":{"sheetId":233242143,"rowIndex":1,"columnIndex":1},"content":"proof-239 comment thread"}
+result: structuredContent {"commentId":"doco.SEJC35OaZKnVfVYEMhPrKA","anchorId":"{\"type\":\"workbook-range\",\"uid\":0,\"range\":\"856446907\"}","headPost":{"postId":"doco.SEJC35OaZKnVfVYEMhPrKA","content":"proof-239 comment thread"}}
+
+## A. Default metadata
+
+### 4. the ID alone
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI"}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl"]; 1862 characters of canonical JSON, sha256 9c1fc462c9d91311ef8924542ad40a1a19d5c9d54ee4becdf2e42f2f7320984c; per sheet: [{"title":"Q3","keys":["properties"]},{"title":"Notes","keys":["properties"]}]
+reference: REST spreadsheets.get with query {}
+PASS  content equals the REST resource for that query, whole  (sha256 9c1fc462c9d91311ef8924542ad40a1a19d5c9d54ee4becdf2e42f2f7320984c)
+content.properties.title "proof-239 disposable"; sheets ["0:233242143:Q3","1:223652851:Notes"]
+PASS  the result is { content } and nothing else
+PASS  content is the REST resource: spreadsheetId, properties.title, and each sheet under properties
+PASS  no grid data: no sheet carries data
+PASS  no comments: content has no comments and no sheet has commentAnchors
+
+### 5. includeGridData false and commentsIncluded false, given explicitly
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","includeGridData":false,"commentsIncluded":false}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl"]; 1862 characters of canonical JSON, sha256 9c1fc462c9d91311ef8924542ad40a1a19d5c9d54ee4becdf2e42f2f7320984c; per sheet: [{"title":"Q3","keys":["properties"]},{"title":"Notes","keys":["properties"]}]
+PASS  the same content as the ID alone
+
+### 6. an empty fields list
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":[]}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl"]; 1862 characters of canonical JSON, sha256 9c1fc462c9d91311ef8924542ad40a1a19d5c9d54ee4becdf2e42f2f7320984c; per sheet: [{"title":"Q3","keys":["properties"]},{"title":"Notes","keys":["properties"]}]
+PASS  the same content as the ID alone (an empty list is no mask)
+
+## B. Grid data and ranges
+
+### 7. grid data for three ranges, two on one sheet, out of sheet order
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","includeGridData":true,"ranges":["Q3!C3","Q3!A1:B2","Notes!A1"]}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl","commentsViewMode"]; 5848 characters of canonical JSON, sha256 b6b6fe67884d31841b7692c7b7ba92a12723c2fc4fbf0e7a7b92982a5be25c7e; per sheet: [{"title":"Q3","keys":["properties","data"]},{"title":"Notes","keys":["properties","data"]}]
+  grid: [{"title":"Q3","blocks":[{"startRow":2,"startColumn":2,"formatted":[["last"]]},{"formatted":[["Item","Qty"],["Widget","3"]]}]},{"title":"Notes","blocks":[{"formatted":[["Draft"]]}]}]
+reference: REST spreadsheets.get with query {"includeGridData":true,"ranges":["Q3!C3","Q3!A1:B2","Notes!A1"]}
+PASS  content equals the REST resource for that query, whole  (sha256 b6b6fe67884d31841b7692c7b7ba92a12723c2fc4fbf0e7a7b92982a5be25c7e)
+PASS  Q3 carries one block per requested range, in request order (C3 first, then A1:B2); Notes carries one
+one cell as returned (Q3!B2), keys: ["userEnteredValue","effectiveValue","formattedValue","effectiveFormat"]; userEnteredValue {"numberValue":3}; effectiveValue {"numberValue":3}
+PASS  cells are REST CellData, unprojected (userEnteredValue, effectiveValue, formattedValue, and effectiveFormat present)
+
+### 8. a range without grid data
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","ranges":["Notes!A1"]}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl"]; 1731 characters of canonical JSON, sha256 2d712050c793dac8395b413ff5367bfcce5b5819a5c4a46b366f735ed03fe324; per sheet: [{"title":"Notes","keys":["properties"]}]
+reference: REST spreadsheets.get with query {"ranges":["Notes!A1"]}
+PASS  content equals the REST resource for that query, whole  (sha256 2d712050c793dac8395b413ff5367bfcce5b5819a5c4a46b366f735ed03fe324)
+PASS  only the sheet the range intersects is returned, without data
+
+### 9. grid data with no ranges
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","includeGridData":true}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl","commentsViewMode"]; 43547 characters of canonical JSON, sha256 9e825e56a44bd4648a1641c586b81d3684e55a3b8b645eb9ae9f95e0a95c57fb; per sheet: [{"title":"Q3","keys":["properties","data"]},{"title":"Notes","keys":["properties","data"]}]
+  grid: [{"title":"Q3","blocks":[{"formatted":[["Item","Qty","Note"],["Widget","3","check"],["Gadget","5","last"]]}]},{"title":"Notes","blocks":[{"formatted":[["Draft"],["Second"]]}]}]
+reference: REST spreadsheets.get with query {"includeGridData":true}
+PASS  content equals the REST resource for that query, whole  (sha256 9e825e56a44bd4648a1641c586b81d3684e55a3b8b645eb9ae9f95e0a95c57fb)
+PASS  each sheet carries one block holding all its entered cells
+
+## C. A selective field mask
+
+### 10. a two-path mask with includeGridData true
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.properties.title","sheets.data.rowData.values.formattedValue"],"includeGridData":true}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"},"data":[{"rowData":[{"values":[{"formattedValue":"Item"},{"formattedValue":"Qty"},{"formattedValue":"Note"}]},{"values":[{"formattedValue":"Widget"},{"formattedValue":"3"},{"formattedValue":"check"}]},{"values":[{"formattedValue":"Gadget"},{"formattedValue":"5"},{"formattedValue":"last"}]}]}]},{"properties":{"title":"Notes"},"data":[{"rowData":[{"values":[{"formattedValue":"Draft"}]},{"values":[{"formattedValue":"Second"}]}]}]}]}}
+reference: REST spreadsheets.get with query {"includeGridData":true,"fields":"sheets.properties.title,sheets.data.rowData.values.formattedValue"}
+PASS  content equals the REST resource for that query, whole  (sha256 ac7300b34083fc1cd8a695028fd9c3e6a8996f5bd33c44123db134366cac9925)
+PASS  content holds only what the mask names: sheets[].properties.title and sheets[].data[].rowData[].values[].formattedValue
+
+### 11. the same mask without includeGridData
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.properties.title","sheets.data.rowData.values.formattedValue"]}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"},"data":[{"rowData":[{"values":[{"formattedValue":"Item"},{"formattedValue":"Qty"},{"formattedValue":"Note"}]},{"values":[{"formattedValue":"Widget"},{"formattedValue":"3"},{"formattedValue":"check"}]},{"values":[{"formattedValue":"Gadget"},{"formattedValue":"5"},{"formattedValue":"last"}]}]}]},{"properties":{"title":"Notes"},"data":[{"rowData":[{"values":[{"formattedValue":"Draft"}]},{"values":[{"formattedValue":"Second"}]}]}]}]}}
+PASS  the same content with and without the flag: beside a mask the mask decides
+
+### 12. a mask that names no sheets.data path, with includeGridData true
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.properties.title"],"includeGridData":true}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"}},{"properties":{"title":"Notes"}}]}}
+reference: REST spreadsheets.get with query {"includeGridData":true,"fields":"sheets.properties.title"}
+PASS  content equals the REST resource for that query, whole  (sha256 1646eb0b6992a4e1624eebb7eb4fe9d76ed488b2e010c282dadfb3d1d3920cef)
+PASS  no cells are returned: REST ignores includeGridData beside a mask
+
+### 13. a mask together with a range
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.properties.title","sheets.data.startRow","sheets.data.startColumn","sheets.data.rowData.values.formattedValue"],"ranges":["Q3!B2:C3"]}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"},"data":[{"startRow":1,"startColumn":1,"rowData":[{"values":[{"formattedValue":"3"},{"formattedValue":"check"}]},{"values":[{"formattedValue":"5"},{"formattedValue":"last"}]}]}]}]}}
+reference: REST spreadsheets.get with query {"ranges":["Q3!B2:C3"],"fields":"sheets.properties.title,sheets.data.startRow,sheets.data.startColumn,sheets.data.rowData.values.formattedValue"}
+PASS  content equals the REST resource for that query, whole  (sha256 fdc22d088e49c7711b2020096d7b22d014ce5f03f04e83aa71b272491f134277)
+PASS  the block of the requested range, at its position, with only the masked cell field
+
+## D. Comments
+
+### 14. commentsIncluded true, no mask
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsIncluded":true}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl","comments"]; 2575 characters of canonical JSON, sha256 1af22fc1e5cd24cedc122ae05be1fe3114665a45bfb6419695d2c5dbd0ebf2fb; per sheet: [{"title":"Q3","keys":["properties","commentAnchors"]},{"title":"Notes","keys":["properties"]}]
+  content.comments: [{"commentId":"doco.SEJC35OaZKnVfVYEMhPrKA","anchorId":"{\"type\":\"workbook-range\",\"uid\":0,\"range\":\"856446907\"}","headPost":{"postId":"doco.SEJC35OaZKnVfVYEMhPrKA","content":"proof-239 comment thread","contentHtml":"proof-239 comment thread","author":"(redacted)","createTime":"2026-12-20T03:14:48.528Z","updateTime":"2026-12-20T03:14:48.528Z","commentAction":"NO_COMMENT_ACTION_CHANGE"},"status":"OPEN","plainTextQuote":"3"}]
+  commentAnchors per sheet: [{"title":"Q3","commentAnchors":[{"anchorId":"{\"type\":\"workbook-range\",\"uid\":0,\"range\":\"856446907\"}","range":{"sheetId":233242143,"startRowIndex":1,"endRowIndex":2,"startColumnIndex":1,"endColumnIndex":2}}]},{"title":"Notes"}]
+reference: REST spreadsheets.get with query {"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED"}
+PASS  content equals the REST resource for that query, whole  (sha256 1af22fc1e5cd24cedc122ae05be1fe3114665a45bfb6419695d2c5dbd0ebf2fb)
+PASS  content.comments holds the one thread the pass inserted (its commentId, anchorId, and text)
+PASS  Q3 carries the thread's anchor at B2 (row 1, column 1); Notes carries no anchor
+PASS  apart from comments and commentAnchors, the content equals the default read
+PASS  the default read above (no commentsIncluded) and the explicit false returned neither
+
+### 15. commentsIncluded true with a mask that names no comment path
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsIncluded":true,"fields":["sheets.properties.title"]}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"}},{"properties":{"title":"Notes"}}]}}
+reference: REST spreadsheets.get with query {"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","fields":"sheets.properties.title"}
+PASS  content equals the REST resource for that query, whole  (sha256 1646eb0b6992a4e1624eebb7eb4fe9d76ed488b2e010c282dadfb3d1d3920cef)
+PASS  no comments and no anchors come back: the mask decides
+
+### 16. commentsIncluded true with a mask that names comments and sheets.commentAnchors
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsIncluded":true,"fields":["comments","sheets.commentAnchors","sheets.properties.title"]}
+result: structuredContent {"content":{"sheets":[{"properties":{"title":"Q3"},"commentAnchors":[{"anchorId":"{\"type\":\"workbook-range\",\"uid\":0,\"range\":\"856446907\"}","range":{"sheetId":233242143,"startRowIndex":1,"endRowIndex":2,"startColumnIndex":1,"endColumnIndex":2}}]},{"properties":{"title":"Notes"}}],"comments":[{"commentId":"doco.SEJC35OaZKnVfVYEMhPrKA","anchorId":"{\"type\":\"workbook-range\",\"uid\":0,\"range\":\"856446907\"}","headPost":{"postId":"doco.SEJC35OaZKnVfVYEMhPrKA","content":"proof-239 comment thread","contentHtml":"proof-239 comment thread","author":"(redacted)","createTime":"2026-12-20T03:14:48.528Z","updateTime":"2026-12-20T03:14:48.528Z","commentAction":"NO_COMMENT_ACTION_CHANGE"},"status":"OPEN","plainTextQuote":"3"}]}}
+reference: REST spreadsheets.get with query {"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","fields":"comments,sheets.commentAnchors,sheets.properties.title"}
+PASS  content equals the REST resource for that query, whole  (sha256 2c5e277cd5dee8fe089404ee729e17efd62527f3cb62cd1ad9336b7f674b84af)
+PASS  the thread and its anchor come back through the mask
+
+### 17. the same mask without commentsIncluded (an observation; no served text states the outcome)
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["comments","sheets.commentAnchors","sheets.properties.title"]}
+result: isError true, content [{"type":"text","text":"Error: Field mask may not contain comment-specific fields if comments are not requested"}]
+observed: Google refuses the request (the tool error above); nothing is returned
+
+### 18. comments, grid data, and a range together
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsIncluded":true,"includeGridData":true,"ranges":["Q3!A1:C3"]}
+result: structuredContent content with keys ["spreadsheetId","properties","sheets","spreadsheetUrl","comments","commentsViewMode"]; 8017 characters of canonical JSON, sha256 57590a27bba4ab663e727eee992f0ec84ec280d466e6e04ee6026035ec317d79; per sheet: [{"title":"Q3","keys":["properties","data","commentAnchors"]}]
+  grid: [{"title":"Q3","blocks":[{"formatted":[["Item","Qty","Note"],["Widget","3","check"],["Gadget","5","last"]]}]}]
+reference: REST spreadsheets.get with query {"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","includeGridData":true,"ranges":["Q3!A1:C3"]}
+PASS  content equals the REST resource for that query, whole  (sha256 57590a27bba4ab663e727eee992f0ec84ec280d466e6e04ee6026035ec317d79)
+PASS  one sheet, its cells, the thread, and the anchor in one read
+
+## E. Refusals on the tool
+
+### 19. the REST method's comment argument given to the tool
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for get_spreadsheet:\n✖ Unrecognized key: \"commentsViewMode\""}]
+PASS  refused, naming commentsViewMode
+
+### 20. fields as one comma-separated string (REST's form), not a list
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":"sheets.properties.title"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for get_spreadsheet:\n✖ Invalid input: expected array, received string\n  → at fields"}]
+PASS  refused, naming fields
+
+### 21. no spreadsheetId
+tools/call get_spreadsheet
+arguments: {}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for get_spreadsheet:\n✖ Invalid input: expected string, received undefined\n  → at spreadsheetId"}]
+PASS  refused, naming spreadsheetId
+
+### 22. a spreadsheet ID that does not exist
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"proof-239-no-such-spreadsheet"}
+result: isError true, content [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Google's refusal comes back as a tool error
+
+### 23. a range on a sheet that does not exist
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","ranges":["NoSuchSheet!A1"]}
+result: isError true, content [{"type":"text","text":"Error: Unable to parse range: NoSuchSheet!A1"}]
+PASS  Google's refusal comes back as a tool error
+
+### 24. a mask path that does not exist
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.noSuchField"]}
+result: isError true, content [{"type":"text","text":"Error: Request contains an invalid argument."}]
+PASS  Google's refusal comes back as a tool error
+
+## F. The former contract: get_spreadsheet at the base against rest_get_spreadsheet at the head, same arguments, same spreadsheet
+
+### 25. the ID alone
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI"}
+base tools/call get_spreadsheet: isError false; 527 characters of canonical JSON, sha256 20b942c388fed0d13c480cffc1504ab8f4024623bb58cd7176f93a24a6da6d24
+head tools/call rest_get_spreadsheet: isError false; 527 characters of canonical JSON, sha256 20b942c388fed0d13c480cffc1504ab8f4024623bb58cd7176f93a24a6da6d24
+PASS  the two structured results are identical
+
+### 26. grid data for three ranges
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","ranges":["Q3!C3","Q3!A1:B2","Notes!A1"],"includeGridData":true}
+base tools/call get_spreadsheet: isError false; 3354 characters of canonical JSON, sha256 7d273df00aa422e08aa6e1965fd563db57ce5a67e8a1c5b3949a1320ef776cec
+head tools/call rest_get_spreadsheet: isError false; 3354 characters of canonical JSON, sha256 7d273df00aa422e08aa6e1965fd563db57ce5a67e8a1c5b3949a1320ef776cec
+PASS  the two structured results are identical
+
+### 27. comments included
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED"}
+base tools/call get_spreadsheet: isError false; 1075 characters of canonical JSON, sha256 ef22a99a2afd28f3138cd218acee5d694981ad6cc66ad12ea6fd6238a18c047d
+head tools/call rest_get_spreadsheet: isError false; 1075 characters of canonical JSON, sha256 ef22a99a2afd28f3138cd218acee5d694981ad6cc66ad12ea6fd6238a18c047d
+PASS  the two structured results are identical
+
+### 28. comments omitted, explicitly
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED"}
+base tools/call get_spreadsheet: isError false; 527 characters of canonical JSON, sha256 20b942c388fed0d13c480cffc1504ab8f4024623bb58cd7176f93a24a6da6d24
+head tools/call rest_get_spreadsheet: isError false; 527 characters of canonical JSON, sha256 20b942c388fed0d13c480cffc1504ab8f4024623bb58cd7176f93a24a6da6d24
+PASS  the two structured results are identical
+
+### 29. comments, grid data, and a range together
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","ranges":["Q3!A1:C3"],"includeGridData":true,"commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED"}
+base tools/call get_spreadsheet: isError false; 4966 characters of canonical JSON, sha256 79223bf125a4ed5a3a375a2f00571d4438201205a1898a1ff97cf9b66aeedc86
+head tools/call rest_get_spreadsheet: isError false; 4966 characters of canonical JSON, sha256 79223bf125a4ed5a3a375a2f00571d4438201205a1898a1ff97cf9b66aeedc86
+PASS  the two structured results are identical
+
+### 30. a range without grid data
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","ranges":["Notes!A1"]}
+base tools/call get_spreadsheet: isError false; 411 characters of canonical JSON, sha256 36249da7b90a08e633725596b4bef2f997e7219b8f30c61b438b60a17f4c7f21
+head tools/call rest_get_spreadsheet: isError false; 411 characters of canonical JSON, sha256 36249da7b90a08e633725596b4bef2f997e7219b8f30c61b438b60a17f4c7f21
+PASS  the two structured results are identical
+
+the projection for the ID alone (rest_get_spreadsheet at the head): {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","spreadsheetUrl":"https://docs.google.com/spreadsheets/d/1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI/edit","properties":{"title":"proof-239 disposable","locale":"en_US","timeZone":"Etc/GMT","autoRecalc":"ON_CHANGE"},"sheets":[{"sheetId":233242143,"title":"Q3","index":0,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26}},{"sheetId":223652851,"title":"Notes","index":1,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26}}]}
+PASS  the projection is flat where the tool is nested: sheets[].sheetId here, content.sheets[].properties.sheetId on the tool, the same IDs
+
+### 31. the tool's comment argument given to the method
+tools/call rest_get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","commentsIncluded":true}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for rest_get_spreadsheet:\n✖ Unrecognized key: \"commentsIncluded\""}]
+PASS  refused, naming commentsIncluded
+
+### 32. at the base, the tool's arguments given to get_spreadsheet (what a caller of the new contract would have met before this change)
+tools/call get_spreadsheet
+arguments: {"spreadsheetId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI","fields":["sheets.properties.title"],"commentsIncluded":true}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for get_spreadsheet:\n✖ Unrecognized keys: \"fields\", \"commentsIncluded\""}]
+PASS  refused at the base
+
+## Cleanup
+drive delete_file 1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI: {"fileId":"1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1ZxlKZHcVN8zglASYJ2wQMc_kaKQ7wjHit3ChRoLKvFI."}]
+PASS  Drive no longer has the file
+sheets get_spreadsheet afterwards (read 1, 0.2 s): still readable
+sheets get_spreadsheet afterwards (read 2, 3.3 s): still readable
+sheets get_spreadsheet afterwards (read 3, 6.5 s after Drive confirmed the delete): isError [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Sheets answers not found for the spreadsheet
+
+0 FAIL lines.

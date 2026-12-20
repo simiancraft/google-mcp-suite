@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "Written by 00239-2026-12-20-served-surface.mjs: the get_spreadsheet entry of tools/list from the built Sheets stdio bin at the capture commit.",
+  "content_hash": "sha256:aad4dcb3b44792268f562f647b89958ea7e6f8af96a6ab5f08fe0d9e4c0916be"
+}

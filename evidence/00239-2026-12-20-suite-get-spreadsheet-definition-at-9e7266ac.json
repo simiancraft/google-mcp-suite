@@ -1,0 +1,64 @@
+{
+  "name": "get_spreadsheet",
+  "description": "Returns the spreadsheet content for the given spreadsheet.\nReturns titles, sheet names, grid properties, and other metadata for the given spreadsheet ID. Also returns full grid data if requested.\n\nCorresponds to spreadsheets.get in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet to request.\n- `includeGridData` (boolean, optional): True if grid data should be returned. Defaults to false.\n- `fields` (array of strings, optional): Field masks specifying which properties to return (e.g. `[\"sheets.properties.sheetId\", \"sheets.properties.title\"]`).\n- `commentsIncluded` (boolean, optional): If true, comments will be included in the response. Defaults to false.\n- `ranges` (array of strings, optional): The A1 or R1C1 ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to request."
+      },
+      "includeGridData": {
+        "description": "True if grid data should be returned.",
+        "type": "boolean"
+      },
+      "fields": {
+        "description": "A field mask to specify which properties to return of the Spreadsheets API, see https://developers.google.com/workspace/sheets/api/guides/field-masks for more on how to use the field masks. IMPORTANT: Use hierarchical paths based on the response JSON structure of the Sheets API. - For example, to get the sheet title and ID, use 'sheets.properties.sheetId' and 'sheets.properties.title' instead of 'title,sheetId'. - Only include the fields you need. - To get tables, use: 'sheets.tables' or 'sheets.properties'. - To get sheet titles and IDs, use: 'sheets.properties.sheetId' and 'sheets.properties.title'.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "ranges": {
+        "description": "The [A1 notation or R1C1 notation](https://developers.google.com/workspace/sheets/api/guides/concepts) of the ranges to retrieve from the spreadsheet. If not specified, the entire spreadsheet is returned.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "commentsIncluded": {
+        "description": "If true, comments will be included in the response. By default, comments are not included.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "spreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The spreadsheet, in the JSON format of the Sheets API [`Spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet) resource.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet"
+  }
+}

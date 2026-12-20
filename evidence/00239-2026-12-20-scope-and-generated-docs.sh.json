@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "9e7266ac2cb31d9052bb2711b39d2798e32a8a42",
+  "capture_method": "The script itself; read-only facts from a clean checkout (the diff, regeneration, counts, and remaining bare names).",
+  "content_hash": "sha256:22735048aeafd4988a3ffd14265c8941862534dde1e4aabcbaab055ffece43c1"
+}
