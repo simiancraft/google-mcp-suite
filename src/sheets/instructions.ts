@@ -11,7 +11,7 @@ import {
 
 export const instructions =
   identityInstructions('Google account') +
-  vocabularyInstructions({ restOnly: 'Sheets' }) +
+  vocabularyInstructions({ tools: 'update_spreadsheet', methods: 'every other operation' }) +
   untrustedContentInstructions() +
   'Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED on get_spreadsheet for comment threads and cell anchors. ' +
   "Set includeGridData to true on get_spreadsheet for each sheet's cells (entered and effective values, " +
@@ -51,6 +51,15 @@ export const instructions =
   'conditional format rules, data validation, protected ranges, cell ' +
   'content, merges, sorting, filters, and data transformations) are ' +
   'purpose-named operations wrapping one batchUpdate request each. ' +
+  "update_spreadsheet is Google's raw batch tool: it forwards an ordered list of " +
+  'spreadsheets.batchUpdate requests of any kind in one atomic call (one invalid request ' +
+  'and none is applied) and returns the response under content, with replies in request ' +
+  'order. Use it for edits that must apply together or for a request kind no ' +
+  'purpose-named operation covers. Its hints do not mark it destructive although a ' +
+  'batch can delete, so inspect the requests before sending. It forwards ' +
+  'writeControl.requiredRevisionId, but the endpoint has been observed to apply a write ' +
+  'naming an ID that matches no revision; do not rely on it to guard against a ' +
+  'concurrent edit. ' +
   "update_cells writes the union of the provided cells' fields to every " +
   'written cell, so a written field a cell omits is cleared in that cell, ' +
   'and writing to an explicit range clears those fields in the part of the ' +

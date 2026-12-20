@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 0, methods: 82 },
+    counts: { tools: 1, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -65,7 +65,7 @@ describe('sheets operations', () => {
       'update_cells',
       'update_sheet_properties',
     ],
-    openWorld: [],
+    openWorld: ['update_spreadsheet'],
     nonIdempotent: [
       'add_banding',
       'add_chart',
@@ -98,6 +98,11 @@ describe('sheets operations', () => {
       'move_dimension',
       'randomize_range',
       'update_embedded_object_position',
+      'update_spreadsheet',
     ],
+    openInputs: {
+      'update_spreadsheet.properties.requests.items':
+        "Google's served schema types each request as an open Struct, and the handler forwards the list unchanged.",
+    },
   });
 });

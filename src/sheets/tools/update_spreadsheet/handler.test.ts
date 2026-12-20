@@ -183,8 +183,8 @@ describe('update_spreadsheet', () => {
     ).toBe(false);
   });
 
-  // The definition is exercised through a registry that exists only here; the
-  // production tools registry does not list it yet.
+  // The definition is exercised alone, through a registry that exists only
+  // here; service.test.ts covers it in the served surface, beside the methods.
   describe('as a served definition', () => {
     const registry: Record<string, AnyOperation<sheets_v4.Sheets>> = { update_spreadsheet };
 
