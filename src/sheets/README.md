@@ -1,7 +1,7 @@
 # Sheets server
 
 The Sheets server merges the `tools/` and `methods/` registries: operations
-transcribed from Google's MCP toolset (6<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
+transcribed from Google's MCP toolset (8<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-88<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+90<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
@@ -69,6 +69,19 @@ REST forms are `rest_append_values`, which keeps `valueInputOption`,
 `rest_batch_clear_values`, which keeps the top-level `clearedRanges` result
 and the destructive hint; they held the names `append_values` and
 `batch_clear_values` before the GA tools took them.
+
+`insert_dimension` and `copy_sheet_to_another_spreadsheet` are Google's MCP
+tools for two structural edits. `insert_dimension` inserts rows or columns:
+it takes `sheetId`, `dimension` (`ROWS` or `COLUMNS`), `startIndex`, and
+`endIndex` at the top level (zero-based, end exclusive) and returns the
+batchUpdate response under `content`. Its REST form is `rest_insert_dimension`,
+which takes the same four fields inside a `range` object and confirms the
+spreadsheet ID; it held the name `insert_dimension` before the GA tool took
+it. `copy_sheet_to_another_spreadsheet` copies one sheet into a destination
+spreadsheet and returns the new sheet's properties under `content`; the
+`sheetId` there belongs to the destination. `copy_sheet` is the REST method
+over the same call and keeps its name, returning those properties at the top
+level.
 
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply

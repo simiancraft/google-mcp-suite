@@ -16,7 +16,7 @@ function fakeSheets(captured: Captured): sheets_v4.Sheets {
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('insert_dimension', () => {
+describe('rest_insert_dimension', () => {
   it('inserts rows with inheritance', async () => {
     const captured: Captured = {};
     const result = await handler(fakeSheets(captured), {

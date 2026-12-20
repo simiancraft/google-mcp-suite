@@ -13,7 +13,7 @@ export const instructions =
   identityInstructions('Google account') +
   vocabularyInstructions({
     tools:
-      'get_values, update_spreadsheet, update_values, update_formulas, batch_clear_values, and append_values',
+      'get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, append_values, batch_clear_values, and copy_sheet_to_another_spreadsheet',
     methods: 'every other operation',
   }) +
   untrustedContentInstructions() +
@@ -78,6 +78,14 @@ export const instructions =
   'writeControl.requiredRevisionId, but the endpoint has been observed to apply a write ' +
   'naming an ID that matches no revision; do not rely on it to guard against a ' +
   'concurrent edit. ' +
+  "insert_dimension is Google's tool for inserting rows or columns: it takes sheetId, " +
+  'dimension, startIndex, and endIndex at the top level (zero-based, end exclusive) and ' +
+  'returns the batchUpdate response under content. rest_insert_dimension is the REST form ' +
+  'of the same insert, taking those four fields inside a range object and confirming the ' +
+  "spreadsheet ID. copy_sheet_to_another_spreadsheet is Google's tool for copying one " +
+  "sheet into a destination spreadsheet; it returns the new sheet's properties under " +
+  'content, and the sheetId there belongs to the destination. copy_sheet is the REST ' +
+  'method over the same call, returning those properties at the top level. ' +
   "update_cells writes the union of the provided cells' fields to every " +
   'written cell, so a written field a cell omits is cleared in that cell, ' +
   'and writing to an explicit range clears those fields in the part of the ' +

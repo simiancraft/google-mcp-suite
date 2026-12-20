@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 6, methods: 82 },
+    counts: { tools: 8, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -69,7 +69,9 @@ describe('sheets operations', () => {
     openWorld: [
       'append_values',
       'batch_clear_values',
+      'copy_sheet_to_another_spreadsheet',
       'get_values',
+      'insert_dimension',
       'update_formulas',
       'update_spreadsheet',
       'update_values',
@@ -90,6 +92,7 @@ describe('sheets operations', () => {
       'batch_clear_values',
       'copy_paste',
       'copy_sheet',
+      'copy_sheet_to_another_spreadsheet',
       'create_developer_metadata',
       'create_spreadsheet',
       'cut_paste',
@@ -107,6 +110,7 @@ describe('sheets operations', () => {
       'move_dimension',
       'randomize_range',
       'rest_append_values',
+      'rest_insert_dimension',
       'update_embedded_object_position',
       'update_formulas',
       'update_spreadsheet',

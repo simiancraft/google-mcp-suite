@@ -58,8 +58,10 @@ describe('sheets served surface', () => {
       'update_spreadsheet',
       'update_values',
       'update_formulas',
-      'batch_clear_values',
+      'insert_dimension',
       'append_values',
+      'batch_clear_values',
+      'copy_sheet_to_another_spreadsheet',
     ]);
     for (const name of Object.keys(tools)) {
       expect(methods).not.toHaveProperty(name);
@@ -446,6 +448,225 @@ describe('sheets GA range tools beside their REST methods', () => {
     expect(literal.isError).toBe(true);
     expect(misplaced.isError).toBe(true);
     expect(calls).toHaveLength(0);
+  });
+});
+
+/**
+ * A Sheets client that records every batchUpdate and copyTo call. batchUpdate
+ * answers with one empty reply per request; copyTo answers with a new sheet
+ * in the destination, carrying a field the curated projection drops.
+ */
+function fakeStructure() {
+  const calls: { method: 'batchUpdate' | 'copyTo'; params: Record<string, unknown> }[] = [];
+  const spreadsheets = {
+    batchUpdate: async (params: {
+      spreadsheetId: string;
+      requestBody: { requests: unknown[] };
+    }) => {
+      calls.push({ method: 'batchUpdate', params });
+      return {
+        data: {
+          spreadsheetId: params.spreadsheetId,
+          replies: params.requestBody.requests.map(() => ({})),
+        },
+      };
+    },
+    sheets: {
+      copyTo: async (params: Record<string, unknown>) => {
+        calls.push({ method: 'copyTo', params });
+        return {
+          data: {
+            sheetId: 42,
+            title: 'Copy of Data',
+            index: 3,
+            sheetType: 'GRID',
+            rightToLeft: true,
+          },
+        };
+      },
+    },
+  };
+  return { sheets: { spreadsheets } as unknown as sheets_v4.Sheets, calls };
+}
+
+// insert_dimension and copy_sheet_to_another_spreadsheet are Google's GA
+// tools. The REST method that held the first name is served as
+// rest_insert_dimension with the arguments, result, and hints it had. No
+// method held the second name: copy_sheet keeps its own key and contract.
+describe('sheets GA insert and copy tools beside their REST methods', () => {
+  const definitions = toolDefinitions(service.operations);
+  const listed = (name: string) => definitions.filter((definition) => definition.name === name);
+  const hints = (name: string) => listed(name)[0]?.annotations;
+  const source = (name: string) => listed(name)[0]?._meta?.[SOURCE_META_KEY];
+  const inputs = (name: string) => Object.keys(listed(name)[0]?.inputSchema.properties ?? {});
+  const outputs = (name: string) => Object.keys(listed(name)[0]?.outputSchema?.properties ?? {});
+  const call = (sheets: sheets_v4.Sheets, name: string, args: Record<string, unknown>) =>
+    callOperation(service.operations, sheets, name, args);
+  const ga = {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true,
+  };
+  const rest = { ...ga, openWorldHint: false };
+
+  it("lists each GA name once, with its tool page, Google's hints, and the page's inputs", () => {
+    const page = 'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/';
+    for (const name of ['insert_dimension', 'copy_sheet_to_another_spreadsheet']) {
+      expect(listed(name)).toHaveLength(1);
+      expect(source(name)).toBe(`${page}${name}`);
+      expect(hints(name)).toEqual(ga);
+      expect(outputs(name)).toEqual(['content']);
+    }
+    expect(inputs('insert_dimension')).toEqual([
+      'spreadsheetId',
+      'sheetId',
+      'dimension',
+      'startIndex',
+      'endIndex',
+      'inheritFromBefore',
+    ]);
+    expect(listed('insert_dimension')[0]?.inputSchema.required).toEqual([
+      'spreadsheetId',
+      'sheetId',
+      'dimension',
+      'startIndex',
+      'endIndex',
+    ]);
+    expect(inputs('copy_sheet_to_another_spreadsheet')).toEqual([
+      'spreadsheetId',
+      'sheetId',
+      'destinationSpreadsheetId',
+    ]);
+  });
+
+  it('keeps the former insert contract whole under rest_insert_dimension', () => {
+    expect(methods).not.toHaveProperty('insert_dimension');
+    expect(listed('rest_insert_dimension')).toHaveLength(1);
+    expect(source('rest_insert_dimension')).toBe(
+      'https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest',
+    );
+    expect(hints('rest_insert_dimension')).toEqual(rest);
+    expect(inputs('rest_insert_dimension')).toEqual([
+      'spreadsheetId',
+      'range',
+      'inheritFromBefore',
+    ]);
+    expect(listed('rest_insert_dimension')[0]?.inputSchema).toMatchObject({
+      required: ['spreadsheetId', 'range'],
+      properties: {
+        range: {
+          required: ['sheetId', 'dimension', 'startIndex', 'endIndex'],
+          additionalProperties: false,
+        },
+      },
+    });
+    expect(outputs('rest_insert_dimension')).toEqual(['spreadsheetId']);
+  });
+
+  it('keeps copy_sheet under its own key, page, hints, and projected result', () => {
+    expect(methods).toHaveProperty('copy_sheet');
+    expect(methods).not.toHaveProperty('copy_sheet_to_another_spreadsheet');
+    expect(tools).not.toHaveProperty('copy_sheet');
+    expect(listed('copy_sheet')).toHaveLength(1);
+    expect(source('copy_sheet')).toBe(
+      'https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo',
+    );
+    expect(hints('copy_sheet')).toEqual(rest);
+    expect(inputs('copy_sheet')).toEqual(['spreadsheetId', 'sheetId', 'destinationSpreadsheetId']);
+    expect(outputs('copy_sheet')).toContain('sheetId');
+    expect(outputs('copy_sheet')).not.toContain('content');
+  });
+
+  it('refuses each insert contract under the other name, before any call', async () => {
+    const { sheets, calls } = fakeStructure();
+    const range = { sheetId: 7, dimension: 'ROWS', startIndex: 2, endIndex: 4 };
+    const former = await call(sheets, 'insert_dimension', { spreadsheetId: 'SS', range });
+    const flat = await call(sheets, 'rest_insert_dimension', { spreadsheetId: 'SS', ...range });
+    expect(former.isError).toBe(true);
+    expect(JSON.stringify(former.content)).toContain('range');
+    expect(flat.isError).toBe(true);
+    expect(JSON.stringify(flat.content)).toContain('sheetId');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('sends one request from either insert, for rows and for columns, and answers in its own shape', async () => {
+    for (const range of [
+      { sheetId: 7, dimension: 'ROWS', startIndex: 2, endIndex: 4 },
+      { sheetId: 0, dimension: 'COLUMNS', startIndex: 0, endIndex: 1 },
+    ]) {
+      const { sheets, calls } = fakeStructure();
+      const tool = await call(sheets, 'insert_dimension', { spreadsheetId: 'SS', ...range });
+      const method = await call(sheets, 'rest_insert_dimension', { spreadsheetId: 'SS', range });
+      const request = {
+        method: 'batchUpdate' as const,
+        params: {
+          spreadsheetId: 'SS',
+          requestBody: { requests: [{ insertDimension: { range } }] },
+        },
+      };
+      expect([tool.isError, method.isError]).toEqual([undefined, undefined]);
+      expect(calls).toStrictEqual([request, request]);
+      expect(tool.structuredContent).toStrictEqual({
+        content: { spreadsheetId: 'SS', replies: [{}] },
+      });
+      expect(method.structuredContent).toStrictEqual({ spreadsheetId: 'SS' });
+    }
+  });
+
+  it('refuses an empty span and inheritance at the first index under either insert name', async () => {
+    const { sheets, calls } = fakeStructure();
+    const empty = { sheetId: 7, dimension: 'ROWS', startIndex: 3, endIndex: 3 };
+    const first = { sheetId: 7, dimension: 'COLUMNS', startIndex: 0, endIndex: 1 };
+    const refused = [
+      await call(sheets, 'insert_dimension', { spreadsheetId: 'SS', ...empty }),
+      await call(sheets, 'rest_insert_dimension', { spreadsheetId: 'SS', range: empty }),
+      await call(sheets, 'insert_dimension', {
+        spreadsheetId: 'SS',
+        ...first,
+        inheritFromBefore: true,
+      }),
+      await call(sheets, 'rest_insert_dimension', {
+        spreadsheetId: 'SS',
+        range: first,
+        inheritFromBefore: true,
+      }),
+    ];
+    expect(refused.map((result) => result.isError)).toEqual([true, true, true, true]);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('copies between two spreadsheets through either key: one call each, the new sheet in each shape', async () => {
+    const args = { spreadsheetId: 'SRC', sheetId: 7, destinationSpreadsheetId: 'DST' };
+    const { sheets, calls } = fakeStructure();
+    const tool = await call(sheets, 'copy_sheet_to_another_spreadsheet', args);
+    const method = await call(sheets, 'copy_sheet', args);
+    const request = {
+      method: 'copyTo' as const,
+      params: {
+        spreadsheetId: 'SRC',
+        sheetId: 7,
+        requestBody: { destinationSpreadsheetId: 'DST' },
+      },
+    };
+    expect([tool.isError, method.isError]).toEqual([undefined, undefined]);
+    expect(calls).toStrictEqual([request, request]);
+    // The tool returns the REST SheetProperties whole; the method returns its projection.
+    expect(tool.structuredContent).toStrictEqual({
+      content: {
+        sheetId: 42,
+        title: 'Copy of Data',
+        index: 3,
+        sheetType: 'GRID',
+        rightToLeft: true,
+      },
+    });
+    expect(method.structuredContent).toEqual({
+      sheetId: 42,
+      title: 'Copy of Data',
+      index: 3,
+      sheetType: 'GRID',
+    });
   });
 });
 

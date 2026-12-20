@@ -47,7 +47,6 @@ import { get_developer_metadata } from './get_developer_metadata/index.js';
 import { get_spreadsheet } from './get_spreadsheet/index.js';
 import { get_spreadsheet_by_data_filter } from './get_spreadsheet_by_data_filter/index.js';
 import { insert_comment } from './insert_comment/index.js';
-import { insert_dimension } from './insert_dimension/index.js';
 import { insert_range } from './insert_range/index.js';
 import { merge_cells } from './merge_cells/index.js';
 import { move_conditional_format_rule } from './move_conditional_format_rule/index.js';
@@ -57,6 +56,7 @@ import { repeat_cell } from './repeat_cell/index.js';
 import { rest_append_values } from './rest_append_values/index.js';
 import { rest_batch_clear_values } from './rest_batch_clear_values/index.js';
 import { rest_get_values } from './rest_get_values/index.js';
+import { rest_insert_dimension } from './rest_insert_dimension/index.js';
 import { rest_update_values } from './rest_update_values/index.js';
 import { search_developer_metadata } from './search_developer_metadata/index.js';
 import { set_basic_filter } from './set_basic_filter/index.js';
@@ -120,7 +120,7 @@ export const methods = {
   duplicate_sheet,
   update_sheet_properties,
   // layout and dimensions
-  insert_dimension,
+  rest_insert_dimension,
   delete_dimension,
   auto_resize_dimensions,
   update_dimension_properties,

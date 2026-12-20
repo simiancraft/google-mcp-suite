@@ -6,15 +6,15 @@ This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
-It currently ships 6<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `batch_clear_values`, and `append_values`) and 82<!-- count:sheets.methods --> REST methods.
-The remaining GA tools are [planned](#planned-sheets-mcp-integration-76).
+It currently ships 8<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `insert_dimension`, `append_values`, `batch_clear_values`, and `copy_sheet_to_another_spreadsheet`) and 82<!-- count:sheets.methods --> REST methods.
+The remaining GA tool, `get_spreadsheet`, is [planned](#planned-sheets-mcp-integration-76).
 Issue #76 tracks reconciliation with the Sheets toolset.
 
 - MCP toolset reference: `https://developers.google.com/workspace/sheets/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Tools: MCP toolset (`tools/`, 6<!-- count:sheets.tools --> operations)
+## Tools: MCP toolset (`tools/`, 8<!-- count:sheets.tools --> operations)
 
 ### `update_spreadsheet`
 
@@ -125,6 +125,66 @@ request is sent. The REST methods that held the first two names are served as
   `update_values` or `update_formulas` after a credential refresh, as it does
   the idempotent `rest_update_values`.
 
+### `insert_dimension` and `copy_sheet_to_another_spreadsheet`
+
+[`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension)
+is Google's GA tool over one REST
+[`InsertDimensionRequest`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest),
+sent through `spreadsheets.batchUpdate`.
+[`copy_sheet_to_another_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet)
+is its GA tool over REST
+[`spreadsheets.sheets.copyTo`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo).
+The REST method that held the first name is served as `rest_insert_dimension`
+(see [Wire migration](#wire-migration)). No method held the second name, so
+`copy_sheet` keeps its own key and contract beside the tool.
+
+- **`insert_dimension` takes the range flat.** `sheetId`, `dimension`,
+  `startIndex`, and `endIndex` sit at the top level, beside the optional
+  `inheritFromBefore`; REST nests the same four in `range`. The
+  [handler](tools/insert_dimension/handler.ts) nests them again and sends one
+  batch holding the one request, so the tool and `rest_insert_dimension` send
+  the same body. Indexes are zero-based and the end is exclusive:
+  `startIndex: 2, endIndex: 4` inserts two rows or columns before the third.
+  `dimension` is `ROWS` or `COLUMNS`; the page's `DIMENSION_UNSPECIFIED`
+  ("do not use") is not accepted, per the enum policy in
+  [EXTENDING.md](../../EXTENDING.md). A call that passes `range` is refused by
+  name before any request is sent.
+- **Refusals.** The handler refuses, before any request is sent, the two
+  calls `rest_insert_dimension` refuses for the same request: an `endIndex`
+  not greater than `startIndex`, which names nothing to insert, and
+  `inheritFromBefore: true` with `startIndex: 0`, which the page rules out
+  ("the start index must be greater than 0"). The
+  [schema](tools/insert_dimension/schema.ts) refuses a negative index. How
+  Google's own server answers those calls has not been observed, for the
+  reason `content.status` has not ([#461](https://github.com/simiancraft/google-mcp-suite/issues/461)).
+- **`insert_dimension` output.** The batchUpdate response under `content`, as
+  REST sent it: `spreadsheetId` and `replies`, which holds one empty object
+  because an insert has no reply.
+- **`copy_sheet_to_another_spreadsheet`.** The
+  [handler](tools/copy_sheet_to_another_spreadsheet/handler.ts) calls
+  `spreadsheets.sheets.copyTo` on the source `spreadsheetId` and `sheetId`,
+  with `destinationSpreadsheetId` as the body, and returns the new sheet's REST
+  [`SheetProperties`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/sheets#SheetProperties)
+  under `content`, as REST sent it. `content.sheetId` identifies the new sheet
+  in the destination spreadsheet, not the sheet that was copied.
+- **`copy_sheet` beside it.** Both keys send the same REST call with the same
+  three arguments. `copy_sheet` returns the curated `SheetProperties`
+  projection at the top level and stays closed-world; the tool returns the
+  whole REST object under `content` and carries Google's open-world hint.
+  `copy_sheet` documents that the destination may be the source spreadsheet.
+  The tool's page says "another spreadsheet" and states no rule for equal IDs;
+  the handler adds no check of its own, and whether Google's server refuses
+  equal IDs is unobserved.
+- **`status`.** Both pages add "plus a `status` field" to `content`, in the
+  words `update_spreadsheet`'s page uses; it is omitted here on the same
+  pending observation.
+- **Descriptions.** Each description is the tool's reference page text, in
+  the Markdown Google's server sent for the tool in `tools/list` on
+  2026-12-20; the two agreed word for word.
+- **Hints.** The four hints are Google's published ones. Both tools are
+  non-idempotent, as their REST methods are, so none of the four is replayed
+  after a credential refresh. The open-world hint is the one difference.
+
 ### `append_values` and `batch_clear_values`
 
 [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values)
@@ -178,7 +238,7 @@ any request is sent. The REST methods that held the two names are served as
 | Resource | Implemented |
 |----------|-------------|
 | spreadsheets | `get_spreadsheet`, `get_spreadsheet_by_data_filter`, `create_spreadsheet`, `update_spreadsheet_properties` |
-| spreadsheets (layout and dimensions) | `insert_dimension`, `delete_dimension` ⚠️, `auto_resize_dimensions`, `update_dimension_properties`, `move_dimension`, `append_dimension`, `add_dimension_group`, `update_dimension_group`, `delete_dimension_group` ⚠️ |
+| spreadsheets (layout and dimensions) | `rest_insert_dimension`, `delete_dimension` ⚠️, `auto_resize_dimensions`, `update_dimension_properties`, `move_dimension`, `append_dimension`, `add_dimension_group`, `update_dimension_group`, `delete_dimension_group` ⚠️ |
 | spreadsheets (comments) | `insert_comment`, `add_comment_reply`, `update_comment_post`, `delete_comment` ⚠️, `delete_comment_reply` ⚠️ |
 | spreadsheets (named ranges) | `add_named_range`, `update_named_range`, `delete_named_range` ⚠️ |
 | spreadsheets (formatting) | `repeat_cell`, `update_borders` |
@@ -489,11 +549,12 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
 
 ## Planned Sheets MCP integration (#76)
 
-This server ships 6<!-- count:sheets.tools --> of the nine GA tools below:
+This server ships 8<!-- count:sheets.tools --> of the nine GA tools below:
 `get_values`, `update_spreadsheet`, `update_values`, `update_formulas`,
-`batch_clear_values`, and `append_values`,
-described under Tools above. The remaining tools
-are planned and not served. The baseline is the 82<!-- count:sheets.methods -->
+`insert_dimension`, `append_values`, `batch_clear_values`, and
+`copy_sheet_to_another_spreadsheet`,
+described under Tools above. The remaining tool, `get_spreadsheet`,
+is planned and not served. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths
@@ -511,8 +572,8 @@ These three calls insert two rows before row 3 in spreadsheet `s` (zero-based
 start, exclusive end). Choose one.
 
 - Raw GA `update_spreadsheet` (shipped) takes `{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}`.
-- Today's [curated insert](methods/insert_dimension/handler.ts), later `rest_insert_dimension`, takes `{spreadsheetId: "s", range: r}` and confirms the spreadsheet ID.
-- GA `insert_dimension` (planned) takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFromBefore` stays at the top level.
+- The [curated insert](methods/rest_insert_dimension/handler.ts), `rest_insert_dimension`, takes `{spreadsheetId: "s", range: r}` and confirms the spreadsheet ID.
+- GA `insert_dimension` (shipped) takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFromBefore` stays at the top level.
 
 ### Wire migration
 
@@ -531,10 +592,10 @@ the last column. All calls retain `spreadsheetId`.
 | `update_values` | `rest_update_values` | Served | Send `range` and `values` for literals. For formulas use `update_formulas` with `range` and `formulas`. Drop `valueInputOption`, dimension, and response options. Read `content` for either write. |
 | `append_values` | `rest_append_values` | Served | Send `range` and `values` only alongside the ID. Keep REST for input, dimension, insertion, and response options. Read append details from `content`. |
 | `batch_clear_values` | `rest_batch_clear_values` | Served | Keep `ranges` and read the clear result under `content` instead of top-level `clearedRanges`. |
-| `insert_dimension` | `rest_insert_dimension` | Planned | Flatten `range` as above and consume `content` instead of the ID confirmation. |
+| `insert_dimension` | `rest_insert_dimension` | Served | Flatten `range` as above and consume `content` instead of the ID confirmation. |
 
 A row marked Planned still serves the REST method under the first column's
-name. What the four served rows changed for an existing caller:
+name. What the five served rows changed for an existing caller:
 
 - **`get_values`.** A call that sent only the ID and `range` still succeeds.
   Its result no longer carries `majorDimension`, and the hint is now
@@ -567,10 +628,21 @@ name. What the four served rows changed for an existing caller:
   list is forwarded where it was refused. Send the call to
   `rest_batch_clear_values` unchanged to keep the top-level result, the
   destructive hint, the replay, and the refusal.
+- **`insert_dimension`.** `range` was required, so every existing call
+  carries it and is refused, naming the key; none is silently reinterpreted.
+  Send the call to `rest_insert_dimension` unchanged to keep its arguments,
+  its ID confirmation, and its closed-world hint. To adopt GA, move `sheetId`,
+  `dimension`, `startIndex`, and `endIndex` out of `range` to the top level
+  without changing their values, leave `inheritFromBefore` where it is, and
+  read `content` (the batchUpdate response) in place of the top-level
+  `spreadsheetId`. Both names refuse the same empty or reversed span and the
+  same inheritance at index 0. The hint is now open-world; neither insert was
+  or is replayed after a credential refresh.
 
-The other three GA names are new: `update_spreadsheet` and `update_formulas`, which ship, and the
-planned `copy_sheet_to_another_spreadsheet`. In particular, `copy_sheet` stays available
-alongside `copy_sheet_to_another_spreadsheet`. The target renames the six
+The other three GA names are new, and all three ship: `update_spreadsheet`, `update_formulas`, and
+`copy_sheet_to_another_spreadsheet`. In particular, `copy_sheet` stays available
+alongside `copy_sheet_to_another_spreadsheet`, with its name, arguments, result,
+and hints unchanged; no caller of it has to move. The target renames the six
 methods listed above, keeps every other method's name, and serves all nine GA
 tools. Use `mergeOperations(tools, methods)` so duplicates still throw.
 Do not alias old names or dispatch by argument shape, since even identical
@@ -582,17 +654,18 @@ Each tuple lists **readOnlyHint, destructiveHint, idempotentHint, openWorldHint*
 in that order (T = true, F = false). The links give Google's Tool Annotations.
 The REST column uses current names and the [suite rubric](../../EXTENDING.md).
 The served tools (`get_values`, `update_spreadsheet`, `update_values`,
-`update_formulas`, `append_values`, and `batch_clear_values`) carry the GA
-tuple in their rows; the remaining GA tuples are planned.
+`update_formulas`, `insert_dimension`, `append_values`, `batch_clear_values`,
+and `copy_sheet_to_another_spreadsheet`) carry the GA tuple in their rows;
+the tuple for `get_spreadsheet` is planned.
 
 | GA tool | GA | REST counterpart or analogue | REST |
 | --- | --- | --- | --- |
 | [`get_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_values) | T F T T | `rest_get_values` | T F T F |
 | [`get_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet) | T F T T | `get_spreadsheet` | T F T F |
-| [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `insert_dimension` and `delete_dimension` | F F F F and F T F F |
+| [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `rest_insert_dimension` and `delete_dimension` | F F F F and F T F F |
 | [`update_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values) | F F F T | `rest_update_values` | F F T F |
 | [`update_formulas`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas) | F F F T | No dedicated method. Compare `rest_update_values` with `USER_ENTERED` | F F T F |
-| [`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension) | F F F T | `insert_dimension` | F F F F |
+| [`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension) | F F F T | `rest_insert_dimension` | F F F F |
 | [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values) | F F F T | `rest_append_values` | F F F F |
 | [`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values) | F F F T | `rest_batch_clear_values` | F T T F |
 | [`copy_sheet_to_another_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet) | F F F T | `copy_sheet` | F F F F |
