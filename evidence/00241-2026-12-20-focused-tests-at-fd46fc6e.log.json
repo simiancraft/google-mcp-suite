@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/suite/counts.test.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts in a clean checkout of the commit, bun 1.5.0, CLAUDECODE unset so bun prints test names",
+  "content_hash": "sha256:9ca0c58912a10b87979afc9fedc9b4df2f0b6d9025bf9e44cc084aacf20cb0a7"
+}

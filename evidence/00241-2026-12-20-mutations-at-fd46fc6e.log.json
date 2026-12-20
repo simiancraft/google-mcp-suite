@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "mutation",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "bash 00241-2026-12-20-mutations.sh <scratch checkout of the commit, installed and built>: 33 single edits, each followed by bun test src/sheets src/suite/counts.test.ts and a git checkout of the tree; bun 1.5.0",
+  "content_hash": "sha256:270fb24153fb2a324004badb635bdb6751ea1d51f838611f1326d370e4f5334c"
+}

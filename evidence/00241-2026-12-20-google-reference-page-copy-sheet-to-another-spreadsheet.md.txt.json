@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "curl -H \"accept-language: en\" https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet.md.txt, 2026-12-20 UTC; body as received",
+  "content_hash": "sha256:a1d871b7fae95fb1c7952d3b206fcfc9ae6eaf9734cf9f87acedb7ddbc0815bb"
+}

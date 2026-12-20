@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "written by hand; MCP SDK client over StdioClientTransport",
+  "content_hash": "sha256:418b47916abbefaaa6edb8ab8f565e1136505f6557531da89879f13f7da5fa04"
+}

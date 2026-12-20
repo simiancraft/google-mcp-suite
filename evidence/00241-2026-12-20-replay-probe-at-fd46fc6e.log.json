@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "bun run 00241-2026-12-20-replay-probe.ts <checkout of the commit>: the real Sheets service definition over an in-memory MCP transport with a client factory whose first client throws invalid_grant; no network",
+  "content_hash": "sha256:8c7722f9cc1344d40fe9ededf5e00f65329482749d9d079c0374464f373da330"
+}

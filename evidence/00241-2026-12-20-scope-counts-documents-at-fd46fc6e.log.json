@@ -1,0 +1,25 @@
+{
+  "scope_tags": [
+    "docs",
+    "scope"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "bash 00241-2026-12-20-scope-counts-documents.sh <head checkout, installed> 3488376922aef636c6d2d01ddfef456d5976f7cd 00241-2026-12-20-google-served-sheets-tools-list.json: git plumbing, bun run capabilities, and greps; the checkout is clean afterward",
+  "content_hash": "sha256:a6fb6319451ca8c1bf32b568586f914796623971d39986ec20085ae4e602322b"
+}

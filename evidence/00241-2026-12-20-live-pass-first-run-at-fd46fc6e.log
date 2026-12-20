@@ -1,0 +1,254 @@
+# Live pass: insert_dimension, rest_insert_dimension, copy_sheet_to_another_spreadsheet, and copy_sheet through the built Sheets stdio server
+captured: 2026-12-20T03:38:42.400Z; head fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b; base 3488376922aef636c6d2d01ddfef456d5976f7cd; account: the dedicated test account; transport: MCP over stdio to node dist/sheets/index.js
+head tools/list: 88 entries; base tools/list: 86 entries
+created disposable spreadsheet 1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU "proof-241 disposable source" (create_spreadsheet)
+created disposable spreadsheet 1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0 "proof-241 disposable destination" (create_spreadsheet)
+source sheet at the start: {"sheetId":0,"title":"Sheet1","index":0,"rowCount":1000,"columnCount":26}; destination sheets at the start: [{"sheetId":0,"title":"Sheet1","index":0,"rowCount":1000,"columnCount":26}]
+seeded Sheet1!A1:B5 of the source with [["r1","x"],["r2","x"],["r3","x"],["r4","x"],["r5","x"]] (update_values)
+
+## A. insert_dimension inserts rows
+
+### 1. two rows before the third (startIndex 2, endIndex 4)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":2,"endIndex":4}
+result: structuredContent {"content":{"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+PASS  the result conforms to the listed outputSchema of insert_dimension
+content keys: ["spreadsheetId","replies","commentUpdateState"]
+FAIL  content is the batchUpdate response: the spreadsheet ID and one empty reply
+PASS  content has no status key (REST sends none)
+PASS  the sheet has two more rows and the same columns  {"rows":1002,"columns":26}
+Sheet1!A1:A7 afterwards (get_values): [["r1"],["r2"],[],[],["r3"],["r4"],["r5"]]
+PASS  rows 3 and 4 are empty and r3 to r5 moved down by two
+
+## B. insert_dimension inserts a column at the first index of sheet 0
+
+### 2. one column at index 0 (startIndex 0, endIndex 1)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"COLUMNS","startIndex":0,"endIndex":1}
+result: structuredContent {"content":{"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+PASS  the result conforms to the listed outputSchema of insert_dimension
+FAIL  content is the batchUpdate response
+PASS  the sheet has one more column and the same rows  {"rows":1002,"columns":27}
+Sheet1!A1:C1 afterwards: [["","r1","x"]]
+PASS  column A is empty and the data moved right by one
+
+## C. The far boundary: an insert at the row count, and one past it (observations of Google, forwarded as sent)
+
+### 3. one row at startIndex 1002, the row count (after the last row)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":1002,"endIndex":1003}
+result: isError true, content [{"type":"text","text":"Error: Invalid requests[0].insertDimension: range.startIndex must be less than the grid size (1002) if inheritFromBefore is false."}]
+PASS  Google refused it as a tool error and the row count is unchanged  {"rows":1002,"columns":27}
+
+### 4. one row at startIndex 1007, past the row count
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":1007,"endIndex":1008}
+result: isError true, content [{"type":"text","text":"Error: Invalid requests[0].insertDimension: range.startIndex is larger than current grid size (1002)"}]
+PASS  Google refused it as a tool error and the row count is unchanged  {"rows":1002,"columns":27}
+
+## D. inheritFromBefore reaches Google: the row holding r2 is made bold, then a row is inserted above it each way
+row index 1 (r2) made bold (update_spreadsheet, repeatCell); bold by row, B1:B3: [false,true,false]
+
+### 5. one row at index 1 with inheritFromBefore false: properties come from the row after (bold)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":1,"endIndex":2,"inheritFromBefore":false}
+result: structuredContent {"content":{"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+PASS  the result conforms to the listed outputSchema of insert_dimension
+bold by row, B1:B3 (row 1, the new row, r2): [false,true,true]
+PASS  the new row is bold, as the row after it is
+
+### 6. one row at index 1 with inheritFromBefore true: properties come from the row before (not bold)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":1,"endIndex":2,"inheritFromBefore":true}
+result: structuredContent {"content":{"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","replies":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+PASS  the result conforms to the listed outputSchema of insert_dimension
+bold by row, B1:B4 (row 1, the new row, the earlier new row, r2): [false,false,true,true]
+PASS  the new row is not bold, as the row before it is not
+PASS  two more rows  {"rows":1004,"columns":27}
+
+## E. Calls this server refuses before a request is sent; the sheet must not change
+
+### 7. the former contract: the span as a range object
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","range":{"sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1}}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for insert_dimension:\n✖ Unrecognized key: \"range\"\n✖ Invalid input: expected number, received undefined\n  → at sheetId\n✖ Invalid option: expected one of \"ROWS\"|\"COLUMNS\"\n  → at dimension\n✖ Invalid input: expected number, received undefined\n  → at startIndex\n✖ Invalid input: expected number, received undefined\n  → at endIndex"}]
+PASS  refused, naming range
+
+### 8. an empty span (startIndex 3, endIndex 3)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":3,"endIndex":3}
+result: isError true, content [{"type":"text","text":"Error: endIndex must be greater than startIndex; the count inserted is endIndex - startIndex."}]
+PASS  refused: endIndex must be greater than startIndex
+
+### 9. a reversed span (startIndex 4, endIndex 2)
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"COLUMNS","startIndex":4,"endIndex":2}
+result: isError true, content [{"type":"text","text":"Error: endIndex must be greater than startIndex; the count inserted is endIndex - startIndex."}]
+PASS  refused: endIndex must be greater than startIndex
+
+### 10. inheritFromBefore true at startIndex 0
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1,"inheritFromBefore":true}
+result: isError true, content [{"type":"text","text":"Error: inheritFromBefore cannot be true when startIndex is 0; there is no dimension before the first."}]
+PASS  refused: there is no dimension before the first
+
+### 11. dimension DIMENSION_UNSPECIFIED
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"DIMENSION_UNSPECIFIED","startIndex":0,"endIndex":1}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for insert_dimension:\n✖ Invalid option: expected one of \"ROWS\"|\"COLUMNS\"\n  → at dimension"}]
+PASS  refused, naming dimension
+
+### 12. a negative startIndex
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":-1,"endIndex":1}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for insert_dimension:\n✖ Too small: expected number to be >=0\n  → at startIndex"}]
+PASS  refused, naming startIndex
+
+### 13. no endIndex
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":0}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for insert_dimension:\n✖ Invalid input: expected number, received undefined\n  → at endIndex"}]
+PASS  refused, naming endIndex
+
+### 14. the tool's flat arguments sent to rest_insert_dimension
+tools/call rest_insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for rest_insert_dimension:\n✖ Unrecognized keys: \"sheetId\", \"dimension\", \"startIndex\", \"endIndex\"\n✖ Invalid input: expected object, received undefined\n  → at range"}]
+PASS  refused, naming an argument the method does not take
+PASS  the row count, the column count, and the cells are as they were  [{"rows":1004,"columns":27},[["","r1","x"],[],[],["","r2","x"],[],[],["","r3","x"],["","r4","x"],["","r5","x"]]]
+
+## F. Errors from Google arrive as tool errors
+
+### 15. a sheetId the spreadsheet does not have
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":999999,"dimension":"ROWS","startIndex":0,"endIndex":1}
+result: isError true, content [{"type":"text","text":"Error: Invalid requests[0].insertDimension: No grid with id: 999999"}]
+PASS  isError true
+
+### 16. a spreadsheet ID that does not exist
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"proof-241-no-such-spreadsheet","sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1}
+result: isError true, content [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  isError true
+
+## G. The former insert contract: the base server's insert_dimension beside the head server's rest_insert_dimension, same arguments
+
+### 17. the base contract of insert_dimension
+tools/call insert_dimension (base)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","range":{"sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1},"inheritFromBefore":false}
+result: structuredContent {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU"}
+PASS  the base call inserted one row  {"rows":1005,"columns":27}
+
+### 18. the same arguments to rest_insert_dimension at the head
+tools/call rest_insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","range":{"sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1},"inheritFromBefore":false}
+result: structuredContent {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU"}
+PASS  the result conforms to the listed outputSchema of rest_insert_dimension
+PASS  the head call inserted one row  {"rows":1006,"columns":27}
+PASS  the two results are equal
+
+### 19. the same arguments to insert_dimension at the head
+tools/call insert_dimension (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","range":{"sheetId":0,"dimension":"ROWS","startIndex":0,"endIndex":1},"inheritFromBefore":false}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for insert_dimension:\n✖ Unrecognized key: \"range\"\n✖ Invalid input: expected number, received undefined\n  → at sheetId\n✖ Invalid option: expected one of \"ROWS\"|\"COLUMNS\"\n  → at dimension\n✖ Invalid input: expected number, received undefined\n  → at startIndex\n✖ Invalid input: expected number, received undefined\n  → at endIndex"}]
+PASS  refused, naming range; nothing was inserted  {"rows":1006,"columns":27}
+Sheet1!B1:B12 at the end of the inserts: [[],[],["r1"],[],[],["r2"],[],[],["r3"],["r4"],["r5"]]
+PASS  the five seeded values are all present, in order, with every inserted row empty
+
+## H. copy_sheet_to_another_spreadsheet copies the source sheet into the destination
+
+### 20. copy the source sheet to the destination spreadsheet
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+result: structuredContent {"content":{"sheetId":1754047127,"title":"Copy of Sheet1","index":1,"sheetType":"GRID","gridProperties":{"rowCount":1006,"columnCount":27}}}
+PASS  the result conforms to the listed outputSchema of copy_sheet_to_another_spreadsheet
+content keys: ["sheetId","title","index","sheetType","gridProperties"]
+PASS  content has no status key (REST sends none)
+destination sheets afterwards: [{"sheetId":0,"title":"Sheet1","index":0,"rowCount":1000,"columnCount":26},{"sheetId":1754047127,"title":"Copy of Sheet1","index":1,"rowCount":1006,"columnCount":27}]
+PASS  the destination has one more sheet, and content.sheetId is that sheet
+PASS  content.title, content.index, and the grid size are that sheet's
+PASS  the copy has the source sheet's size  {"rows":1006,"columns":27}
+PASS  content.sheetId is not the ID of the sheet that was copied, nor of the sheet the destination already had
+PASS  the source spreadsheet is unchanged
+source Sheet1!A1:C12: [[],[],["","r1","x"],[],[],["","r2","x"],[],[],["","r3","x"],["","r4","x"],["","r5","x"]]
+destination 'Copy of Sheet1'!A1:C12: [[],[],["","r1","x"],[],[],["","r2","x"],[],[],["","r3","x"],["","r4","x"],["","r5","x"]]
+PASS  the copy holds the source cells
+
+## I. copy_sheet beside it: the same copy through the REST method, at the head and at the base
+
+### 21. copy_sheet at the head
+tools/call copy_sheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+result: structuredContent {"sheetId":2012793461,"title":"Copy of Sheet1 1","index":2,"sheetType":"GRID","gridProperties":{"rowCount":1006,"columnCount":27}}
+PASS  the result conforms to the listed outputSchema of copy_sheet
+
+### 22. copy_sheet at the base
+tools/call copy_sheet (base)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+result: structuredContent {"sheetId":1857177173,"title":"Copy of Sheet1 2","index":3,"sheetType":"GRID","gridProperties":{"rowCount":1006,"columnCount":27}}
+destination sheets afterwards: [{"sheetId":0,"title":"Sheet1","index":0,"rowCount":1000,"columnCount":26},{"sheetId":1754047127,"title":"Copy of Sheet1","index":1,"rowCount":1006,"columnCount":27},{"sheetId":2012793461,"title":"Copy of Sheet1 1","index":2,"rowCount":1006,"columnCount":27},{"sheetId":1857177173,"title":"Copy of Sheet1 2","index":3,"rowCount":1006,"columnCount":27}]
+PASS  each call added one sheet to the destination, and each top-level sheetId is one of them
+PASS  copy_sheet answers at the top level, with no content member
+PASS  the head and base results have the same members  ["sheetId","title","index","sheetType","gridProperties"]
+members of the tool's content that the method's projection does not carry: []
+PASS  every member the method returns is also in the tool's content
+
+## J. Equal source and destination IDs (an observation of REST through the tool; the tool forwards the call)
+
+### 23. destinationSpreadsheetId equal to spreadsheetId
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU"}
+result: structuredContent {"content":{"sheetId":1454440652,"title":"Copy of Sheet1","index":1,"sheetType":"GRID","gridProperties":{"rowCount":1006,"columnCount":27}}}
+PASS  the result conforms to the listed outputSchema of copy_sheet_to_another_spreadsheet
+source sheets afterwards: [{"sheetId":0,"title":"Sheet1","index":0},{"sheetId":1454440652,"title":"Copy of Sheet1","index":1}]
+PASS  Google accepted it: the source has one more sheet, and content.sheetId is that sheet
+
+## K. copy_sheet_to_another_spreadsheet: refusals before a request, and errors from Google
+
+### 24. no destinationSpreadsheetId
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for copy_sheet_to_another_spreadsheet:\n✖ Invalid input: expected string, received undefined\n  → at destinationSpreadsheetId"}]
+PASS  refused, naming destinationSpreadsheetId
+
+### 25. an argument the page does not list
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0","title":"must-not-be-used"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for copy_sheet_to_another_spreadsheet:\n✖ Unrecognized key: \"title\""}]
+PASS  refused, naming title
+
+### 26. sheetId as a string
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":"0","destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for copy_sheet_to_another_spreadsheet:\n✖ Invalid input: expected number, received string\n  → at sheetId"}]
+PASS  refused, naming sheetId
+
+### 27. a sheetId the source does not have
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":999999,"destinationSpreadsheetId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+result: isError true, content [{"type":"text","text":"Error: The sheet (999999) does not exist."}]
+PASS  isError true
+
+### 28. a destination that does not exist
+tools/call copy_sheet_to_another_spreadsheet (head)
+arguments: {"spreadsheetId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU","sheetId":0,"destinationSpreadsheetId":"proof-241-no-such-destination"}
+result: isError true, content [{"type":"text","text":"Error: Invalid destinationSpreadsheetId [proof-241-no-such-destination]"}]
+PASS  isError true
+PASS  the destination still has the four sheets it had
+
+## Cleanup
+drive delete_file 1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU: {"fileId":"1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1ySDLoetkSNjlrxSP8BZkq0_UjdnRCpIHna84zd5F2WU."}]
+PASS  Drive no longer has the file
+sheets get_values afterwards (read 1, 0.2 s): still readable
+sheets get_values afterwards (read 2, 3.4 s after Drive confirmed the delete): isError [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Sheets no longer reads the spreadsheet
+drive delete_file 1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0: {"fileId":"1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1p4iIQfTBKKnFopGeTlkMka5varS4IoGhnuNVcP3fBj0."}]
+PASS  Drive no longer has the file
+sheets get_values afterwards (read 1, 0.1 s): still readable
+sheets get_values afterwards (read 2, 3.3 s after Drive confirmed the delete): isError [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Sheets no longer reads the spreadsheet
+spreadsheets created by the pass: 2; deleted and confirmed gone above
+
+2 FAIL lines.

@@ -1,0 +1,26 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "bash 00241-2026-12-20-ci-steps.sh <clean detached checkout of the commit>: the run commands of the check job in .github/workflows/ci.yml, in order, with bun 1.5.0 (the version the workflow pins); CLAUDECODE unset so bun prints test names",
+  "content_hash": "sha256:4df132d423ce9ace6263904224e688287477e687b61d6465084d5783fb4883d2"
+}

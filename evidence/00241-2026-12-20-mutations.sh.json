@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "written by hand; perl single-line edits, nothing committed",
+  "content_hash": "sha256:c808e65382645553176a493911fd89412c4d0534fd877c7c5e77c503025acd68"
+}

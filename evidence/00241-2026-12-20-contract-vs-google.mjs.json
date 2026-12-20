@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "written by hand; reads three local files, no network",
+  "content_hash": "sha256:757e3bc1f8d896b23ed46c3426844563884cfda99011e38ad5e8325fcd456ca7"
+}

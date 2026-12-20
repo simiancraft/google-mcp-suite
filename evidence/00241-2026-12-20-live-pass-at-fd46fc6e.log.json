@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<the dedicated test account> node 00241-2026-12-20-live-pass.mjs <head checkout> <base checkout at 3488376922aef636c6d2d01ddfef456d5976f7cd>: tools/call over stdio to the built servers on two spreadsheets the pass created and deleted",
+  "content_hash": "sha256:ccc127b665b54f387e422f376df07e98a49bfc9f709d1399db3d69c245441dbd"
+}

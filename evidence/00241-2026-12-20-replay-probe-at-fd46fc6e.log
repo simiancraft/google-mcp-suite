@@ -1,0 +1,24 @@
+# What happens to one call when the first attempt dies on invalid_grant, at fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b
+captured: 2026-12-20T03:42:29.558Z
+
+### insert_dimension  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry insert_dimension). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  insert_dimension is not sent a second time; the caller is told to retry
+
+### rest_insert_dimension  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry rest_insert_dimension). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  rest_insert_dimension is not sent a second time; the caller is told to retry
+
+### copy_sheet_to_another_spreadsheet  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry copy_sheet_to_another_spreadsheet). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  copy_sheet_to_another_spreadsheet is not sent a second time; the caller is told to retry
+
+### copy_sheet  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry copy_sheet). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  copy_sheet is not sent a second time; the caller is told to retry
+
+0 FAIL lines.

@@ -1,0 +1,447 @@
+# The Sheets stdio bin over MCP: base and head
+captured: 2026-12-20T03:36:37.077Z
+base: 3488376922aef636c6d2d01ddfef456d5976f7cd  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.7.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+head: fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.7.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+
+## A. tools/list inventory
+base: 86 entries (86 distinct names)
+head: 88 entries (88 distinct names)
+names only at the head: ["copy_sheet_to_another_spreadsheet","rest_insert_dimension"]
+names only at the base: []
+PASS  every head name is distinct
+PASS  the head adds exactly copy_sheet_to_another_spreadsheet and rest_insert_dimension, and removes no name
+PASS  insert_dimension is listed exactly once at the head
+PASS  copy_sheet_to_another_spreadsheet is listed exactly once at the head
+PASS  rest_insert_dimension is listed exactly once at the head
+PASS  copy_sheet is listed exactly once at the head
+base entries whose source is a tools_list page, in listed order: ["get_values","update_spreadsheet","update_values","update_formulas"]
+head entries whose source is a tools_list page, in listed order: ["get_values","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet"]
+PASS  the head lists the tools first, the two new ones after the four the base had
+head positions: insert_dimension 5, copy_sheet_to_another_spreadsheet 6, rest_insert_dimension 31, copy_sheet 26 of 88
+base positions: insert_dimension 29, copy_sheet 24 of 86
+
+## B. Every base entry, compared whole with the head entry of the same name
+entries compared (name, description, annotations, _meta, inputSchema, outputSchema, any other member): 86
+entries that differ: 1 ["insert_dimension"]
+PASS  the only base name whose entry changed is insert_dimension
+sha256 of the 85 other base entries, canonical JSON:  dcb0b055dd1b146b0aa8ee0b563f77835f3da45d475a0186d873fecaee11ec4c
+sha256 of the same 85 names at the head, canonical JSON: dcb0b055dd1b146b0aa8ee0b563f77835f3da45d475a0186d873fecaee11ec4c
+PASS  the other entries are identical at the head, in the same order
+PASS  copy_sheet is the same entry at the base and at the head (canonical JSON)  sha256 35722d74ee00adf342a9c5b8a55a7c2025f85149284567c242c9a013629a7a7e
+
+## C. The former insert contract under its rest name: the base entry beside the head entry
+base insert_dimension against head rest_insert_dimension: members that differ: ["name","description"]
+PASS  head rest_insert_dimension differs from base insert_dimension in name and description only
+PASS  head rest_insert_dimension keeps the base inputSchema, outputSchema, annotations, and _meta (canonical JSON)
+  base description: "Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI."
+  head description: "Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI. The REST insert, which takes the span as a range object and confirms the spreadsheet ID; Google's insert_dimension tool takes the same four fields at the top level."
+PASS  the head description of rest_insert_dimension is the base description plus one appended sentence
+PASS  rest_insert_dimension sits where insert_dimension sat among the methods  method position 25
+
+## D. Hint sets over the whole list
+read-only: base 8, head 8; only at the head: []; only at the base: []
+destructive: base 29, head 29; only at the head: []; only at the base: []
+not idempotent: base 34, head 36; only at the head: ["copy_sheet_to_another_spreadsheet","rest_insert_dimension"]; only at the base: []
+open-world: base 4, head 6; only at the head: ["insert_dimension","copy_sheet_to_another_spreadsheet"]; only at the base: []
+PASS  every head entry carries all four hints as booleans
+readOnly destructive idempotent openWorld:
+head insert_dimension: F F F T
+head copy_sheet_to_another_spreadsheet: F F F T
+head rest_insert_dimension: F F F F
+head copy_sheet: F F F F
+base insert_dimension: F F F F
+base copy_sheet: F F F F
+PASS  both tools carry F F F T
+PASS  rest_insert_dimension and copy_sheet carry F F F F
+
+## E. The two tools as served at the head, whole
+{
+  "name": "insert_dimension",
+  "description": "Inserts rows or columns in a sheet at a particular index.\n\nCorresponds to an InsertDimensionRequest in the spreadsheets.batchUpdate REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet to update.\n- `sheetId` (integer, required): The ID of the sheet to insert into.\n- `dimension` (string, required): `\"ROWS\"` or `\"COLUMNS\"`.\n- `startIndex` (integer, required): The 0-based start index of the insertion (inclusive).\n- `endIndex` (integer, required): The 0-based end index of the insertion (exclusive).\n- `inheritFromBefore` (boolean, optional): Whether dimension properties should be extended from the dimensions before (`true`) or after (`false`).",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to update."
+      },
+      "sheetId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet to insert into."
+      },
+      "dimension": {
+        "type": "string",
+        "enum": [
+          "ROWS",
+          "COLUMNS"
+        ],
+        "description": "The dimension to insert. ROWS operates on the rows of a sheet; COLUMNS operates on the columns of a sheet."
+      },
+      "startIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The 0-based start index of the insertion (inclusive)."
+      },
+      "endIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The 0-based end index of the insertion (exclusive). Must be greater than startIndex; the count inserted is endIndex - startIndex."
+      },
+      "inheritFromBefore": {
+        "description": "Whether dimension properties should be extended from the dimensions before or after the newly inserted dimensions. True to inherit from the dimensions before (in which case the start index must be greater than 0), and false to inherit from the dimensions after.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheetId",
+      "dimension",
+      "startIndex",
+      "endIndex"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body An insert has an empty reply, so replies holds one empty object.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension"
+  }
+}
+{
+  "name": "copy_sheet_to_another_spreadsheet",
+  "description": "Copies a single sheet from a spreadsheet to another spreadsheet.\n\nCorresponds to spreadsheets.sheets.copyTo in the REST API:\nhttps://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo\n\nSchema:\n- `spreadsheetId` (string, required): The ID of the spreadsheet containing the sheet to copy.\n- `sheetId` (integer, required): The ID of the sheet to copy.\n- `destinationSpreadsheetId` (string, required): The ID of the spreadsheet to copy the sheet to.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet containing the sheet to copy."
+      },
+      "sheetId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet to copy."
+      },
+      "destinationSpreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to copy the sheet to."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheetId",
+      "destinationSpreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The properties of the newly created sheet, in the JSON format of the Sheets API SheetProperties: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/sheets#SheetProperties Its sheetId is the new sheet in the destination spreadsheet.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet"
+  }
+}
+
+## F. insert_dimension as served at the base, and copy_sheet (the same at both), whole
+{
+  "name": "insert_dimension",
+  "description": "Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to insert into."
+      },
+      "range": {
+        "type": "object",
+        "properties": {
+          "sheetId": {
+            "description": "The sheet this span is on.",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "dimension": {
+            "description": "The dimension of the span.",
+            "type": "string",
+            "enum": [
+              "ROWS",
+              "COLUMNS"
+            ]
+          },
+          "startIndex": {
+            "description": "The start (inclusive) of the span, or not set if unbounded.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "endIndex": {
+            "description": "The end (exclusive) of the span, or not set if unbounded.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "sheetId",
+          "dimension",
+          "startIndex",
+          "endIndex"
+        ],
+        "additionalProperties": false,
+        "description": "The rows or columns to insert: new dimensions appear starting at startIndex, shifting existing ones toward endIndex; the count inserted is endIndex - startIndex. All four fields are required here: an unbounded insert has no count."
+      },
+      "inheritFromBefore": {
+        "description": "True to give the new dimensions the properties of the dimension before startIndex, false (the default) to inherit from the one after; cannot be true when startIndex is 0.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "range"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet that was updated."
+      }
+    },
+    "required": [
+      "spreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest"
+  }
+}
+{
+  "name": "copy_sheet",
+  "description": "Copy a single sheet (tab) from a spreadsheet to another spreadsheet (or the same one); returns the properties of the new sheet.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet containing the sheet to copy."
+      },
+      "sheetId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet to copy."
+      },
+      "destinationSpreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to copy the sheet to (may be the same spreadsheet)."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sheetId",
+      "destinationSpreadsheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "sheetId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet. Non-negative; cannot be changed once set."
+      },
+      "title": {
+        "description": "The name of the sheet.",
+        "type": "string"
+      },
+      "index": {
+        "description": "The index of the sheet within the spreadsheet, zero-based.",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "sheetType": {
+        "description": "The type of sheet. GRID holds cells; OBJECT holds a chart or image; DATA_SOURCE mirrors an external data source. Defaults to GRID; cannot be changed once set.",
+        "type": "string",
+        "enum": [
+          "GRID",
+          "OBJECT",
+          "DATA_SOURCE"
+        ]
+      },
+      "gridProperties": {
+        "description": "Additional properties of the sheet if this sheet is a grid; absent for object sheets.",
+        "type": "object",
+        "properties": {
+          "rowCount": {
+            "description": "The number of rows in the grid.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "columnCount": {
+            "description": "The number of columns in the grid.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frozenRowCount": {
+            "description": "The number of rows that are frozen in the grid.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frozenColumnCount": {
+            "description": "The number of columns that are frozen in the grid.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
+      },
+      "hidden": {
+        "description": "True if the sheet is hidden in the UI, false if it's visible.",
+        "type": "boolean"
+      },
+      "tabColorStyle": {
+        "description": "The color of the sheet tab in the UI.",
+        "type": "object",
+        "properties": {
+          "rgbColor": {
+            "description": "A concrete RGB color.",
+            "type": "object",
+            "properties": {
+              "red": {
+                "description": "The amount of red in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "green": {
+                "description": "The amount of green in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "blue": {
+                "description": "The amount of blue in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "themeColor": {
+            "description": "A color from the spreadsheet's theme.",
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "BACKGROUND",
+              "ACCENT1",
+              "ACCENT2",
+              "ACCENT3",
+              "ACCENT4",
+              "ACCENT5",
+              "ACCENT6",
+              "LINK"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "sheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo"
+  }
+}
+
+## G. Served instructions (initialize result)
+base: 6509 characters, sha256 35dac0d526584af6ae2390f29edd55c3cb76818d70fda4ae9f7776b2ec421ced
+head: 7222 characters, sha256 204c5953ec0b4328c9f85b98a3656a2aaeaf6bb9dd3bc2deecabd75549bb14cc
+sentences only at the base are marked -, only at the head +:
+  - tools keep the MCP toolset's parameter names (get_values, update_spreadsheet, update_values, and update_formulas), methods keep REST's (every other operation), and every tools/list entry links its source reference page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  + tools keep the MCP toolset's parameter names (get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, and copy_sheet_to_another_spreadsheet), methods keep REST's (every other operation), and every tools/list entry links its source reference page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  + insert_dimension is Google's tool for inserting rows or columns:
+  + it takes sheetId, dimension, startIndex, and endIndex at the top level (zero-based, end exclusive) and returns the batchUpdate response under content.
+  + rest_insert_dimension is the REST form of the same insert, taking those four fields inside a range object and confirming the spreadsheet ID.
+  + copy_sheet_to_another_spreadsheet is Google's tool for copying one sheet into a destination spreadsheet; it returns the new sheet's properties under content, and the sheetId there belongs to the destination.
+  + copy_sheet is the REST method over the same call, returning those properties at the top level.
+sentences in common: 44
+snake_case words in the head instructions that are not a served name: []
+PASS  the head instructions name both tools, rest_insert_dimension, and copy_sheet
+
+0 FAIL lines.

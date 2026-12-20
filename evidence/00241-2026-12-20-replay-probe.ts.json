@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "tests",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:5e5e6fe4a89fc504885d3558b16bd3f60fa87054ccd2bfbe9c6b7da5c39c5e9e"
+}

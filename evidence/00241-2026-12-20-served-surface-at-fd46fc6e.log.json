@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_insert_dimension/",
+    "src/sheets/methods/copy_sheet/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "node 00241-2026-12-20-served-surface.mjs <head checkout> <base checkout at 3488376922aef636c6d2d01ddfef456d5976f7cd> <placeholder config dir>: initialize and tools/list over stdio against node dist/sheets/index.js on each side; no credential, no network",
+  "content_hash": "sha256:eb8b32b70a98eb5749b1fe2e933ba45efbf701e556559fd85cc6e4583ba0f985"
+}

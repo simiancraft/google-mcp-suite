@@ -1,0 +1,155 @@
+# Scope, renames, counts, and document statements at fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b against base 3488376922aef636c6d2d01ddfef456d5976f7cd
+captured: 2026-12-20T03:42:30Z; bun 1.5.0
+
+## 1. What the commit touches
+$ git rev-list --count 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b; git merge-base --is-ancestor 3488376922aef636c6d2d01ddfef456d5976f7cd fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b
+commits: 1; base is an ancestor of the head: yes
+$ git diff -M --stat 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b | tail -1
+ 22 files changed, 1108 insertions(+), 37 deletions(-)
+$ git diff -M --name-status 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b
+M	ADOPTING.md
+M	README.md
+M	src/sheets/CAPABILITIES.md
+M	src/sheets/COVERAGE.md
+M	src/sheets/README.md
+M	src/sheets/instructions.ts
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/insert_dimension/handler.test.ts	src/sheets/methods/rest_insert_dimension/handler.test.ts
+R100	src/sheets/methods/insert_dimension/handler.ts	src/sheets/methods/rest_insert_dimension/handler.ts
+R062	src/sheets/methods/insert_dimension/index.ts	src/sheets/methods/rest_insert_dimension/index.ts
+R100	src/sheets/methods/insert_dimension/schema.ts	src/sheets/methods/rest_insert_dimension/schema.ts
+M	src/sheets/operations.test.ts
+M	src/sheets/service.test.ts
+A	src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.test.ts
+A	src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.ts
+A	src/sheets/tools/copy_sheet_to_another_spreadsheet/index.ts
+A	src/sheets/tools/copy_sheet_to_another_spreadsheet/schema.ts
+A	src/sheets/tools/insert_dimension/handler.test.ts
+A	src/sheets/tools/insert_dimension/handler.ts
+A	src/sheets/tools/insert_dimension/index.ts
+A	src/sheets/tools/insert_dimension/schema.ts
+M	src/sheets/tools/registry.ts
+$ git diff --name-only 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b | grep -v -e '^src/sheets/' -e '^README.md$' -e '^ADOPTING.md$'   (paths outside the Sheets service and the two counted root documents)
+(none)
+$ git diff -M --name-status 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b -- src/sheets/methods src/sheets/entities src/sheets/lib src/lib src/auth   (REST methods, entities, projections, and shared code)
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/insert_dimension/handler.test.ts	src/sheets/methods/rest_insert_dimension/handler.test.ts
+R100	src/sheets/methods/insert_dimension/handler.ts	src/sheets/methods/rest_insert_dimension/handler.ts
+R062	src/sheets/methods/insert_dimension/index.ts	src/sheets/methods/rest_insert_dimension/index.ts
+R100	src/sheets/methods/insert_dimension/schema.ts	src/sheets/methods/rest_insert_dimension/schema.ts
+
+## 2. The renamed method: handler and schema are the same blobs at the base and at the head; copy_sheet is the same tree
+PASS  methods/insert_dimension/handler.ts 845ba591c6867ddb8c43f6fec690f3f35b0f79ad = methods/rest_insert_dimension/handler.ts 845ba591c6867ddb8c43f6fec690f3f35b0f79ad
+PASS  methods/insert_dimension/schema.ts 48f4e6d9ee1604afacb1755e77f0cece15c5ccb3 = methods/rest_insert_dimension/schema.ts 48f4e6d9ee1604afacb1755e77f0cece15c5ccb3
+$ git diff -M 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b -- src/sheets/methods/insert_dimension src/sheets/methods/rest_insert_dimension | grep '^[-+][^-+]'
+-describe('insert_dimension', () => {
++describe('rest_insert_dimension', () => {
+-export const insert_dimension = sheetsOperation({
++export const rest_insert_dimension = sheetsOperation({
+-    'Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI.',
++    "Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI. The REST insert, which takes the span as a range object and confirms the spreadsheet ID; Google's insert_dimension tool takes the same four fields at the top level.",
+base folder methods/insert_dimension at the head: 0 files
+PASS  methods/copy_sheet tree 1a544a9c35148b8111c15de5375af08f9601c938 (base) = 1a544a9c35148b8111c15de5375af08f9601c938 (head)
+$ git diff 3488376922aef636c6d2d01ddfef456d5976f7cd..fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b -- src/sheets/methods/registry.ts | grep '^[-+][^-+]'
+-import { insert_dimension } from './insert_dimension/index.js';
++import { rest_insert_dimension } from './rest_insert_dimension/index.js';
+-  insert_dimension,
++  rest_insert_dimension,
+
+## 3. Counts and regeneration
+$ bun run capabilities
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (56 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (88 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote operation counts (0 of 14 documents changed)
+[exit 0]
+$ sha256sum src/*/CAPABILITIES.md README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md   (after regeneration, diffed against before)
+(identical)
+$ git status --porcelain   (after regeneration)
+(clean)
+$ grep -o "[0-9]*<!-- count:\(suite\|sheets\)\.[a-z]* -->" README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md | cut -d: -f2- | sort | uniq -c
+      3 322<!-- count:suite.operations -->
+      6 6<!-- count:sheets.tools -->
+      6 82<!-- count:sheets.methods -->
+      6 88<!-- count:sheets.operations -->
+$ git show 3488376922aef636c6d2d01ddfef456d5976f7cd:README.md | grep -o ... (the same markers at the base, README.md only)
+      2 320<!-- count:suite.operations -->
+      2 4<!-- count:sheets.tools -->
+      2 82<!-- count:sheets.methods -->
+      4 86<!-- count:sheets.operations -->
+$ bun -e (registries)
+tools registry: ["get_values","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet"]
+methods registry: 82 names; holds insert_dimension: false ; holds rest_insert_dimension: true ; holds copy_sheet: true ; holds copy_sheet_to_another_spreadsheet: false
+service operations: 88 ; distinct: 88
+counts: {"sheets.tools":6,"sheets.methods":82,"sheets.operations":88,"suite.operations":322}
+$ grep -c "MCP Tool\|REST Method" src/sheets/CAPABILITIES.md   (rows by source)
+MCP Tool rows: 6; REST Method rows: 82
+$ grep -o "^| \[`[a-z_]*`\]" src/sheets/CAPABILITIES.md | grep -E "insert_dimension|copy_sheet"
+| [`insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension)
+| [`copy_sheet_to_another_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet)
+| [`copy_sheet`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo)
+| [`rest_insert_dimension`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest)
+
+## 4. Document statements
+### "6 of the nine GA tools"
+{"count":9,"names":["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]}
+$ grep -n "of the nine GA tools" src/sheets/COVERAGE.md
+9:It currently ships 6<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `insert_dimension`, and `copy_sheet_to_another_spreadsheet`) and 82<!-- count:sheets.methods --> REST methods.
+504:This server ships 6<!-- count:sheets.tools --> of the nine GA tools below:
+### The wire migration table: Served rows are tools with a rest_ method; Planned rows still serve the REST method under the GA name
+$ grep -n "^| `" src/sheets/COVERAGE.md | grep -E "\| (Served|Planned) \|" | cut -d"|" -f1-4
+541:| `get_values` | `rest_get_values` | Served 
+542:| `get_spreadsheet` | `rest_get_spreadsheet` | Planned 
+543:| `update_values` | `rest_update_values` | Served 
+544:| `append_values` | `rest_append_values` | Planned 
+545:| `batch_clear_values` | `rest_batch_clear_values` | Planned 
+546:| `insert_dimension` | `rest_insert_dimension` | Served 
+PASS  get_values is Served: in tools true, in methods false, rest_get_values in methods true
+PASS  get_spreadsheet is Planned: in tools false, in methods true, rest_get_spreadsheet in methods false
+PASS  update_values is Served: in tools true, in methods false, rest_update_values in methods true
+PASS  append_values is Planned: in tools false, in methods true, rest_append_values in methods false
+PASS  batch_clear_values is Planned: in tools false, in methods true, rest_batch_clear_values in methods false
+PASS  insert_dimension is Served: in tools true, in methods false, rest_insert_dimension in methods true
+rows read from the table: 6
+### The annotation table rows for the two tools and their REST counterparts
+598:| [`update_spreadsheet`] | F F F T | No raw method. Compare `rest_insert_dimension` and `delete_dimension` | F F F F and F T F F |
+601:| [`insert_dimension`] | F F F T | `rest_insert_dimension` | F F F F |
+604:| [`copy_sheet_to_another_spreadsheet`] | F F F T | `copy_sheet` | F F F F |
+### Relative links and anchors the changed text adds
+$ links in the lines the commit adds to COVERAGE.md and README.md of the service, each checked for a file at the head
+exists: ../../EXTENDING.md
+exists: methods/rest_insert_dimension/handler.ts
+exists: tools/copy_sheet_to_another_spreadsheet/handler.ts
+exists: tools/insert_dimension/handler.ts
+exists: tools/insert_dimension/schema.ts
+$ grep -n "^#\{1,3\} " src/sheets/COVERAGE.md | grep -i "wire migration\|planned sheets\|insert_dimension"
+128:### `insert_dimension` and `copy_sheet_to_another_spreadsheet`
+502:## Planned Sheets MCP integration (#76)
+529:### Wire migration
+$ anchors in the lines the commit adds
+      1 (#wire-migration)
+### The enum policy the tool cites (EXTENDING.md)
+290:**Enum policy.** Inputs are closed `z.enum`s with the `*_UNSPECIFIED` variants
+291-never exposed. Outputs are closed `z.enum`s with unknown values **dropped** at
+292-projection (the field goes absent; `narrow()` in the shared `src/lib/utils/narrow.ts`
+293-is the helper, and the allowed list derives from the entity itself,
+### The issue the pending observations cite
+{"number":461,"state":"OPEN","title":"Sheets: observe update_spreadsheet's content.status once the Sheets MCP API is enabled"}
+### Mentions of insert_dimension that could still mean the REST method (tracked files, CHANGELOG.md aside)
+$ git grep -nE "\binsert_dimension\b" -- . ":!CHANGELOG.md" ":!src/sheets/tools" ":!src/sheets/service.test.ts" ":!src/sheets/COVERAGE.md" ":!src/sheets/CAPABILITIES.md" ":!src/sheets/operations.test.ts" | grep -v "rest_insert_dimension" | cut -c1-240
+README.md:269:| **Sheets** | ✅ Implemented | [88<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writes, developer metadata, sheet management
+src/sheets/README.md:61:`insert_dimension` and `copy_sheet_to_another_spreadsheet` are Google's MCP
+src/sheets/README.md:62:tools for two structural edits. `insert_dimension` inserts rows or columns:
+src/sheets/README.md:67:spreadsheet ID; it held the name `insert_dimension` before the GA tool took
+src/sheets/instructions.ts:16:      'get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, and copy_sheet_to_another_spreadsheet',
+src/sheets/instructions.ts:75:  "insert_dimension is Google's tool for inserting rows or columns: it takes sheetId, " +
+$ git grep -n "methods/insert_dimension"   (paths to the folder that moved)
+(none)
+
+tracked changes after: 0

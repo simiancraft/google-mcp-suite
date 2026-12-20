@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "node 00241-2026-12-20-contract-vs-google.mjs 00241-2026-12-20-sheets-tools-list-at-fd46fc6e.json 00241-2026-12-20-google-served-sheets-tools-list.json <dir holding the two pages as page-<tool name>.md.txt>",
+  "content_hash": "sha256:3c3f74b6e4b01624d07689f966764a45d41476389e24a92a19581c80862ecd65"
+}

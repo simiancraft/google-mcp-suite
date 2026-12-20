@@ -1,0 +1,696 @@
+# The issue's focused test command at fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b
+captured: 2026-12-20T03:41:17Z; bun 1.5.0
+$ bun test src/sheets src/suite/counts.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > treats retrieved discussions like cell values in the served instructions [0.03ms]
+(pass) sheets operations > exposes the full surface (pinned counts) [0.02ms]
+(pass) sheets operations > every operation has a description, a schema, and a handler [0.07ms]
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [28.76ms]
+(pass) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations [0.14ms]
+(pass) sheets operations > cites the matching reference page on every operation [0.11ms]
+(pass) sheets operations > annotates every operation with the four MCP hints, explicitly [0.06ms]
+(pass) sheets operations > marks exactly the read-only operations [0.06ms]
+(pass) sheets operations > marks exactly the non-idempotent operations [0.06ms]
+(pass) sheets operations > marks exactly the destructive operations [0.04ms]
+(pass) sheets operations > marks exactly the open-world operations [0.02ms]
+(pass) sheets operations > CAPABILITIES.md is the current render of these registries [0.41ms]
+
+src/sheets/service.test.ts:
+(pass) sheets service definition > names the service and carries its merged operations and instructions [0.11ms]
+(pass) sheets service definition > rejects a method that takes the name of a tool [0.09ms]
+(pass) sheets service definition > builds the Sheets client for an account from its stored token [3.10ms]
+(pass) sheets served surface > registers each MCP tool once, beside every method, under a unique name [0.12ms]
+(pass) sheets served surface > lists update_spreadsheet with Google's tool page, hints, and open request items [0.06ms]
+(pass) sheets served surface > lists duplicate_sheet with its own REST page, hints, and strict arguments [0.03ms]
+(pass) sheets served surface > dispatches a mixed batch as one batchUpdate, requests and replies in order [0.93ms]
+(pass) sheets served surface > dispatches duplicate_sheet with its own arguments and sheet-properties result [0.83ms]
+(pass) sheets served surface > answers a rejected batch with Google's message in the error envelope [0.13ms]
+(pass) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs [0.08ms]
+(pass) sheets GA range tools beside their REST methods > keeps each former contract whole under its rest name [0.05ms]
+(pass) sheets GA range tools beside their REST methods > refuses the former arguments under a GA name, before any call [0.88ms]
+(pass) sheets GA range tools beside their REST methods > round-trips a range: update_values writes it and both reads return it [0.94ms]
+(pass) sheets GA range tools beside their REST methods > sends one string as a literal through update_values and as a formula through update_formulas [0.96ms]
+(pass) sheets GA range tools beside their REST methods > refuses a literal in update_formulas and a formulas field in update_values, before any call [0.32ms]
+(pass) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs [0.12ms]
+(pass) sheets GA insert and copy tools beside their REST methods > keeps the former insert contract whole under rest_insert_dimension [0.05ms]
+(pass) sheets GA insert and copy tools beside their REST methods > keeps copy_sheet under its own key, page, hints, and projected result [0.04ms]
+(pass) sheets GA insert and copy tools beside their REST methods > refuses each insert contract under the other name, before any call [0.59ms]
+(pass) sheets GA insert and copy tools beside their REST methods > sends one request from either insert, for rows and for columns, and answers in its own shape [0.73ms]
+(pass) sheets GA insert and copy tools beside their REST methods > refuses an empty span and inheritance at the first index under either insert name [0.20ms]
+(pass) sheets GA insert and copy tools beside their REST methods > copies between two spreadsheets through either key: one call each, the new sheet in each shape [0.57ms]
+
+src/suite/counts.test.ts:
+(pass) operationCounts > counts tools, methods, and their sum per service, and every operation for the suite [0.04ms]
+(pass) operationCounts > counts every dispatchable service [0.03ms]
+(pass) marked operation counts > README.md matches the registries [0.19ms]
+(pass) marked operation counts > README.md opens no line with a marker [0.05ms]
+(pass) marked operation counts > ADOPTING.md matches the registries [0.04ms]
+(pass) marked operation counts > ADOPTING.md opens no line with a marker [0.03ms]
+(pass) marked operation counts > src/gmail/README.md matches the registries [0.02ms]
+(pass) marked operation counts > src/gmail/README.md opens no line with a marker [0.02ms]
+(pass) marked operation counts > src/gmail/COVERAGE.md matches the registries [0.07ms]
+(pass) marked operation counts > src/gmail/COVERAGE.md opens no line with a marker [0.06ms]
+(pass) marked operation counts > src/calendar/README.md matches the registries [0.02ms]
+(pass) marked operation counts > src/calendar/README.md opens no line with a marker [0.02ms]
+(pass) marked operation counts > src/calendar/COVERAGE.md matches the registries [0.04ms]
+(pass) marked operation counts > src/calendar/COVERAGE.md opens no line with a marker [0.03ms]
+(pass) marked operation counts > src/drive/README.md matches the registries [0.01ms]
+(pass) marked operation counts > src/drive/README.md opens no line with a marker [0.01ms]
+(pass) marked operation counts > src/drive/COVERAGE.md matches the registries [0.07ms]
+(pass) marked operation counts > src/drive/COVERAGE.md opens no line with a marker [0.04ms]
+(pass) marked operation counts > src/docs/README.md matches the registries [0.02ms]
+(pass) marked operation counts > src/docs/README.md opens no line with a marker [0.02ms]
+(pass) marked operation counts > src/docs/COVERAGE.md matches the registries [0.02ms]
+(pass) marked operation counts > src/docs/COVERAGE.md opens no line with a marker [0.02ms]
+(pass) marked operation counts > src/sheets/README.md matches the registries
+(pass) marked operation counts > src/sheets/README.md opens no line with a marker
+(pass) marked operation counts > src/sheets/COVERAGE.md matches the registries [0.05ms]
+(pass) marked operation counts > src/sheets/COVERAGE.md opens no line with a marker [0.05ms]
+(pass) marked operation counts > src/slides/README.md matches the registries [0.02ms]
+(pass) marked operation counts > src/slides/README.md opens no line with a marker
+(pass) marked operation counts > src/slides/COVERAGE.md matches the registries
+(pass) marked operation counts > src/slides/COVERAGE.md opens no line with a marker
+(pass) front-door operation counts > README totals match the registries [0.11ms]
+(pass) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry [0.19ms]
+(pass) front-door operation counts > ADOPTING totals and per-service counts match the registries [0.13ms]
+(pass) service README operation counts > gmail capabilities match the registry count [0.05ms]
+(pass) service README operation counts > calendar capabilities match the registry count [0.04ms]
+(pass) service README operation counts > drive capabilities match the registry count [0.01ms]
+(pass) service README operation counts > docs capabilities match the registry count [0.02ms]
+(pass) service README operation counts > sheets capabilities match the registry count
+(pass) service README operation counts > slides capabilities match the registry count
+(pass) counts regenerated for a grown registry > one more entry in gmail tools leaves every checked count right [0.72ms]
+(pass) counts regenerated for a grown registry > one more entry in gmail methods leaves every checked count right [0.31ms]
+(pass) counts regenerated for a grown registry > one more entry in calendar tools leaves every checked count right [0.29ms]
+(pass) counts regenerated for a grown registry > one more entry in calendar methods leaves every checked count right [0.29ms]
+(pass) counts regenerated for a grown registry > one more entry in drive tools leaves every checked count right [0.30ms]
+(pass) counts regenerated for a grown registry > one more entry in drive methods leaves every checked count right [0.27ms]
+(pass) counts regenerated for a grown registry > one more entry in docs tools leaves every checked count right [0.27ms]
+(pass) counts regenerated for a grown registry > one more entry in docs methods leaves every checked count right [0.29ms]
+(pass) counts regenerated for a grown registry > one more entry in sheets tools leaves every checked count right [0.29ms]
+(pass) counts regenerated for a grown registry > one more entry in sheets methods leaves every checked count right [0.27ms]
+(pass) counts regenerated for a grown registry > one more entry in slides tools leaves every checked count right [0.79ms]
+(pass) counts regenerated for a grown registry > one more entry in slides methods leaves every checked count right [0.32ms]
+
+src/sheets/lib/cells.test.ts:
+(pass) toExtendedValue > carries each kind alone [0.08ms]
+(pass) toExtendedValue > carries an empty value, the documented way to clear a cell
+(pass) toExtendedValue > refuses two kinds [1.60ms]
+(pass) toTextFormatRun > requires the start index at the schema, per the REST write contract [0.70ms]
+(pass) toTextFormatRun > carries the start index and format, including a link [0.06ms]
+(pass) toCellData > carries value, note, format, and runs together [0.06ms]
+(pass) toCellData > carries an empty cell as an empty object
+
+src/sheets/lib/charts.test.ts:
+(pass) toChartSpec > carries a basic chart with axes, domain, and series [0.19ms]
+(pass) toChartSpec > carries a bare basic chart [0.03ms]
+(pass) toChartSpec > carries a pie chart [0.05ms]
+(pass) toChartSpec > carries a bare pie chart [0.01ms]
+(pass) toChartSpec > carries common chart presentation fields [0.08ms]
+(pass) toChartSpec > carries every histogram option [0.05ms]
+(pass) toChartSpec > carries the candlestick domain and all four series [0.07ms]
+(pass) toChartSpec > carries every bubble option and enforces the bubble-size dependency [0.12ms]
+(pass) toChartSpec > carries a bare bubble chart with no optional keys [0.04ms]
+(pass) toChartSpec > carries every org-chart option [0.05ms]
+(pass) toChartSpec > carries a bare org chart with no optional keys [0.02ms]
+(pass) toChartSpec > carries every scorecard option [0.10ms]
+(pass) toChartSpec > carries a bare scorecard and empty scorecard formats with no optional keys [0.06ms]
+(pass) toChartSpec > carries every treemap option [0.08ms]
+(pass) toChartSpec > carries a bare treemap and an empty color scale with no optional keys [0.06ms]
+(pass) toChartSpec > carries waterfall data, styles, options, and custom subtotals [0.10ms]
+(pass) toChartSpec > carries a bare waterfall series with no styles or custom subtotals [0.03ms]
+(pass) toEmbeddedObjectPosition > carries an overlay position [0.03ms]
+(pass) toEmbeddedObjectPosition > carries a new-sheet position
+(pass) toEmbeddedObjectPosition > carries an explicit sheet id and a partial overlay [0.01ms]
+(pass) projectEmbeddedObjectPosition > projects write-only newSheet only when true and tolerates a bare overlay [0.02ms]
+
+src/sheets/lib/filtering.test.ts:
+(pass) filter write carriers > carries every basic-filter field and condition level [0.13ms]
+(pass) filter write carriers > carries a named-range view and foreground criteria, including absent optionals [0.06ms]
+(pass) filter write carriers > enforces filter view and color restrictions at the carrier [0.04ms]
+(pass) filter read projections > projects a complete view and narrows known values [0.15ms]
+(pass) filter read projections > falls back from deprecated criteria and color fields without dropping the view [0.04ms]
+(pass) filter read projections > projects bare filter pieces and missing criteria [0.04ms]
+
+src/sheets/lib/filters.test.ts:
+(pass) toGoogleDataFilter > passes an A1 filter through and drops absent selectors [0.04ms]
+(pass) toGoogleDataFilter > strips undefined keys at every nesting level [0.07ms]
+(pass) toGoogleDataFilter > enforces the data-filter and metadata-location oneofs [0.03ms]
+(pass) projectDataFilter > cleans nulls and narrows enums on the echo path [0.09ms]
+(pass) projectDataFilter > drops unknown strategies and visibilities [0.01ms]
+
+src/sheets/lib/formats.test.ts:
+(pass) toColorStyle > carries an RGB color [0.01ms]
+(pass) toColorStyle > carries a theme color
+(pass) toColorStyle > refuses an empty color and a both-set color, the oneof Google rejects [0.02ms]
+(pass) toTextFormat > carries the provided run properties [0.01ms]
+(pass) toTextFormat > carries an empty format
+(pass) toTextFormat > carries a link destination
+(pass) projectTextFormat > cleans nulls, carries links, and falls back to the deprecated foreground color [0.05ms]
+(pass) toCellFormat > carries the provided format fields [0.03ms]
+(pass) toCellFormat > carries an empty format
+(pass) toBorder > carries the style and color [0.02ms]
+(pass) toBorder > carries a bare style
+
+src/sheets/lib/grid.test.ts:
+(pass) GRID_DATA_FIELDS > selects the block offsets and the bounded cell allowlist, leaf by leaf [0.01ms]
+(pass) GRID_DATA_FIELDS > selects every path the projection reads and nothing it leaves behind [0.56ms]
+(pass) projectGridData > projects the bounded cell and leaves every other field behind [2.43ms]
+(pass) projectGridData > defaults omitted zero offsets and survives a bare block [0.05ms]
+(pass) projectGridData > keeps blank rows and blank cells in position [0.06ms]
+(pass) projectGridData > keeps false, zero, and the empty string, and cleans nulls [0.07ms]
+(pass) projectGridData > reads a formula with its calculated value and each value kind on both sides [0.05ms]
+(pass) projectGridData > narrows the error type, dropping an unknown one without dropping the error [0.18ms]
+(pass) projectGridData > reads an arrow dropdown, an explicit false, and per-option styles [0.09ms]
+(pass) projectGridData > drops unknown validation enums without dropping the rule or a condition value [0.04ms]
+(pass) projectGridData > never synthesizes a relative date and survives a bare rule [0.05ms]
+(pass) projectGridData > keeps a theme color and prefers the modern color style over the legacy color [0.04ms]
+(pass) projectGridData > falls back to the legacy colors when the modern styles are absent [0.06ms]
+(pass) projectGridData > drops unknown format enums, keeping the number format pattern [0.03ms]
+(pass) projectGridData > leaves an absent effective format absent and an empty format sparse [0.04ms]
+(pass) projectGridData > keeps rich text runs in order, defaulting an omitted start and a missing format [0.06ms]
+
+src/sheets/lib/metadata.test.ts:
+(pass) toDeveloperMetadata > carries every writable field [0.04ms]
+(pass) projectDeveloperMetadata > projects a full metadata entry [0.06ms]
+(pass) projectDeveloperMetadata > cleans nulls, drops unknown visibilities, and defaults a missing id
+
+src/sheets/lib/requests.test.ts:
+(pass) applyRequest > sends the single request and returns its reply [0.10ms]
+(pass) applyRequest > returns an empty reply when the response carries none [0.03ms]
+(pass) fieldPaths > emits one path per defined key, skipping undefined [0.09ms]
+(pass) fieldPaths > expands named keys into per-subkey paths, skipping undefined subkeys [0.03ms]
+(pass) fieldPaths > returns the empty mask when nothing is provided
+(pass) cellFieldPaths > unions the fields across every cell, expanding format per subkey [0.06ms]
+(pass) cellFieldPaths > unions format paths across cells without widening to the whole format [0.02ms]
+(pass) cellFieldPaths > returns empty when no cell provides anything
+
+src/sheets/lib/rules.test.ts:
+(pass) toConditionValue > carries a literal value [0.01ms]
+(pass) toConditionValue > carries a relative date
+(pass) toConditionValue > refuses both set and neither set [0.02ms]
+(pass) toConditionalFormatRule > carries a boolean rule with condition values [0.06ms]
+(pass) toConditionalFormatRule > carries a gradient rule, dropping the absent midpoint [0.04ms]
+(pass) toConditionalFormatRule > refuses a rule with both or neither of booleanRule and gradientRule [0.02ms]
+(pass) toDataValidationRule > carries the condition and the optional flags provided [0.04ms]
+(pass) toDataValidationRule > sends no chip field when none is provided [0.02ms]
+(pass) toDataValidationRule > carries a multi-select chip dropdown, each chip field at its own level [0.06ms]
+(pass) toDataValidationRule > carries the arrow mode and an explicit false multi-select flag [0.01ms]
+(pass) toDataValidationRule > keeps the condition value and color oneofs on a styled value [0.02ms]
+(pass) toEditors > drops absent fields [0.01ms]
+(pass) toEditors > carries groups and domain access
+(pass) projectProtectedRange > cleans nulls to undefined at every level [0.04ms]
+
+src/sheets/lib/spreadsheet.test.ts:
+(pass) projectSheetProperties > projects the curated fields and cleans nulls [0.02ms]
+(pass) projectSheetProperties > drops unknown sheet types and defaults a missing id [0.01ms]
+(pass) projectSheetProperties > carries the tab color and drops unknown theme colors [0.02ms]
+(pass) projectSpreadsheet > flattens sheets to their properties and skips property-less sheets [0.12ms]
+(pass) projectSpreadsheet > drops unknown recalc intervals and survives a bare resource [0.01ms]
+(pass) projectSpreadsheet > carries named ranges [0.02ms]
+(pass) projectSpreadsheet > projects drawings and embedded images only on their own sheet [0.05ms]
+(pass) projectSpreadsheet > carries each sheet's filters, protected ranges, rules, banding, groups, slicers, and merges [0.32ms]
+(pass) projectSpreadsheet > leaves absent band colors and an absent slicer background undefined [0.05ms]
+(pass) projectSpreadsheet grid data > never carries grid data or comments by default, even when the response holds them [1.24ms]
+(pass) projectSpreadsheet grid data > carries comments without grid data when only comments are requested [0.07ms]
+(pass) projectSpreadsheet grid data > carries each sheet block in range order, with its offsets, beside the metadata [0.12ms]
+(pass) projectSpreadsheet grid data > carries grid data and comments together when both are requested [0.41ms]
+(pass) spreadsheetFields > selects the metadata alone by default [0.04ms]
+(pass) spreadsheetFields > adds comments and their sheet anchors only when comments are requested
+(pass) spreadsheetFields > adds the bounded grid paths only when grid data is requested [0.02ms]
+(pass) spreadsheetFields > adds both when both are requested, keeping the metadata
+(pass) spreadsheetFields > names every top-level and sheet-level field the projection reads [0.23ms]
+(pass) projectConditionalFormatRule > keeps an unrecognized condition type instead of dropping the rule [0.01ms]
+(pass) projectConditionalFormatRule > projects a gradient rule, reading the deprecated color field for old sheets [0.03ms]
+(pass) projectConditionalFormatRule > survives a bare rule
+(pass) projectConditionalFormatRule > falls back to the deprecated boolean-rule color fields for old sheets [0.02ms]
+(pass) projectConditionalFormatRule > leaves a boolean rule without a condition, colors, or text format sparse [0.02ms]
+(pass) projectConditionalFormatRule > leaves absent gradient points and a colorless point sparse [0.02ms]
+(pass) projectNamedRange > projects the fields and cleans nulls [0.01ms]
+(pass) projectNamedRange > survives a bare resource
+
+src/sheets/lib/values.test.ts:
+(pass) projectValueRange > projects range, dimension, and the value grid [0.02ms]
+(pass) projectValueRange > drops an unspecified dimension and omits values for an empty range
+
+src/sheets/methods/add_banding/handler.test.ts:
+(pass) add_banding > adds row banding with exact request parameters and projects its required ID [0.59ms]
+(pass) add_banding > adds column banding with column bounds and keeps an omitted zero ID total [0.11ms]
+(pass) add_banding > refuses missing band properties and an empty add reply [0.09ms]
+
+src/sheets/methods/add_chart/handler.test.ts:
+(pass) add_chart > adds an overlay chart and returns its id [0.32ms]
+(pass) add_chart > adds a new-sheet chart and returns the sheet it landed on [0.08ms]
+(pass) add_chart > adds a chart on an object sheet with an explicit new sheet ID [0.09ms]
+(pass) add_chart > refuses to fabricate a chart ID from a bare reply [0.04ms]
+(pass) add_chart > refuses a spec with no chart or both charts [0.06ms]
+(pass) add_chart > refuses a position that is empty or doubled; the schema rejects newSheet: false [1.42ms]
+
+src/sheets/methods/add_comment_reply/handler.test.ts:
+(pass) add_comment_reply > sends exactly one addCommentReply request [0.56ms]
+(pass) add_comment_reply > requires spreadsheetId [0.03ms]
+(pass) add_comment_reply > requires commentId [0.02ms]
+(pass) add_comment_reply > requires content
+(pass) add_comment_reply > rejects a missing creation result [0.06ms]
+(pass) add_comment_reply > limits text by UTF-8 byte length [0.11ms]
+
+src/sheets/methods/add_conditional_format_rule/handler.test.ts:
+(pass) add_conditional_format_rule > adds a gradient rule at the given index [0.30ms]
+(pass) add_conditional_format_rule > omits an absent index and reports insertion at 0 [0.07ms]
+(pass) add_conditional_format_rule > refuses a rule that is both boolean and gradient before calling Google [0.05ms]
+
+src/sheets/methods/add_dimension_group/handler.test.ts:
+(pass) add_dimension_group > adds a group and projects the complete resulting group list [0.53ms]
+(pass) add_dimension_group > refuses an invalid range and a missing reply [0.07ms]
+
+src/sheets/methods/add_filter_view/handler.test.ts:
+(pass) add_filter_view > refuses both range and namedRangeId, and neither [0.12ms]
+(pass) add_filter_view > adds an omitted-ID view and projects the generated ID [0.32ms]
+(pass) add_filter_view > refuses a missing add reply [0.04ms]
+
+src/sheets/methods/add_named_range/handler.test.ts:
+(pass) add_named_range > defines the name over the range [0.28ms]
+(pass) add_named_range > fails loud when the reply carries no named range [0.05ms]
+
+src/sheets/methods/add_protected_range/handler.test.ts:
+(pass) add_protected_range > protects a range with editors and projects the reply [0.52ms]
+(pass) add_protected_range > protects a whole sheet with unprotected input ranges [0.07ms]
+(pass) add_protected_range > protects a named range and passes a caller-assigned id through [0.04ms]
+(pass) add_protected_range > fails loud when the reply carries no protected range [0.03ms]
+(pass) add_protected_range > refuses both range and namedRangeId, and neither [0.04ms]
+
+src/sheets/methods/add_sheet/handler.test.ts:
+(pass) add_sheet > adds a sheet with the provided properties [0.34ms]
+(pass) add_sheet > adds a bare sheet and survives a bare reply [0.06ms]
+
+src/sheets/methods/add_slicer/handler.test.ts:
+(pass) add_slicer > adds a fully specified slicer and projects the reply [1.13ms]
+(pass) add_slicer > keeps an omitted zero ID total and fails loud on an empty reply [0.10ms]
+(pass) add_slicer > refuses an object-sheet position and an overlay without an anchor [0.04ms]
+
+src/sheets/methods/append_dimension/handler.test.ts:
+(pass) append_dimension > appends columns to the end of a sheet [0.16ms]
+
+src/sheets/methods/append_values/handler.test.ts:
+(pass) append_values > appends after the detected table [0.33ms]
+(pass) append_values > survives a response with no table found [0.05ms]
+
+src/sheets/methods/auto_fill/handler.test.ts:
+(pass) auto_fill > fills an explicit source and destination with every carrier field [0.20ms]
+(pass) auto_fill > fills a detected range and rejects both or neither areas [0.07ms]
+
+src/sheets/methods/auto_resize_dimensions/handler.test.ts:
+(pass) auto_resize_dimensions > auto-resizes the columns [0.14ms]
+
+src/sheets/methods/batch_clear_values/handler.test.ts:
+(pass) batch_clear_values > clears multiple ranges in one call [0.25ms]
+(pass) batch_clear_values > falls back to the requested id on a bare response [0.04ms]
+
+src/sheets/methods/batch_clear_values_by_data_filter/handler.test.ts:
+(pass) batch_clear_values_by_data_filter > clears every filter-matched range [0.18ms]
+(pass) batch_clear_values_by_data_filter > falls back to the requested id on a bare response [0.05ms]
+
+src/sheets/methods/batch_get_values/handler.test.ts:
+(pass) batch_get_values > reads multiple ranges in request order [0.30ms]
+(pass) batch_get_values > passes options through and falls back to the requested id on a bare response [0.06ms]
+
+src/sheets/methods/batch_get_values_by_data_filter/handler.test.ts:
+(pass) batch_get_values_by_data_filter > reads ranges matched by filters and echoes the matching filters [0.43ms]
+(pass) batch_get_values_by_data_filter > survives an empty match set [0.06ms]
+
+src/sheets/methods/batch_update_values/handler.test.ts:
+(pass) batch_update_values > writes multiple ranges in one call [0.41ms]
+(pass) batch_update_values > passes the response options through [0.07ms]
+
+src/sheets/methods/batch_update_values_by_data_filter/handler.test.ts:
+(pass) batch_update_values_by_data_filter > writes to filter-matched ranges and projects per-range responses [0.46ms]
+(pass) batch_update_values_by_data_filter > passes the major dimension and response options through [0.08ms]
+
+src/sheets/methods/clear_basic_filter/handler.test.ts:
+(pass) clear_basic_filter > clears the filter from the sheet [0.13ms]
+
+src/sheets/methods/clear_data_validation/handler.test.ts:
+(pass) clear_data_validation > sends a setDataValidation request with no rule [0.14ms]
+(pass) clear_data_validation > carries filteredRowsIncluded when provided [0.04ms]
+
+src/sheets/methods/clear_values/handler.test.ts:
+(pass) clear_values > clears the range and reports the cleared extent [0.22ms]
+(pass) clear_values > falls back to the requested id on a bare response [0.04ms]
+
+src/sheets/methods/copy_paste/handler.test.ts:
+(pass) copy_paste > copies every request field exactly [0.15ms]
+
+src/sheets/methods/copy_sheet/handler.test.ts:
+(pass) copy_sheet > copies the sheet to the destination spreadsheet [0.11ms]
+(pass) copy_sheet > survives a bare response [0.04ms]
+
+src/sheets/methods/create_developer_metadata/handler.test.ts:
+(pass) create_developer_metadata > creates row metadata and projects its assigned ID [0.54ms]
+(pass) create_developer_metadata > keeps an omitted zero ID total and fails loud on an empty reply [0.09ms]
+(pass) create_developer_metadata > creates sheet-scoped metadata with the exact location shape [0.07ms]
+(pass) create_developer_metadata > refuses an invalid association target or dimension span [0.04ms]
+
+src/sheets/methods/create_spreadsheet/handler.test.ts:
+(pass) create_spreadsheet > creates with a title only [0.43ms]
+(pass) create_spreadsheet > creates with locale, time zone, and named sheets [0.51ms]
+
+src/sheets/methods/cut_paste/handler.test.ts:
+(pass) cut_paste > cuts every source field and pastes at a coordinate [0.17ms]
+
+src/sheets/methods/delete_banding/handler.test.ts:
+(pass) delete_banding > deletes a banded range by ID [0.24ms]
+
+src/sheets/methods/delete_comment/handler.test.ts:
+(pass) delete_comment > sends exactly one deleteComment request [0.29ms]
+(pass) delete_comment > requires spreadsheetId [0.03ms]
+(pass) delete_comment > requires commentId [0.01ms]
+
+src/sheets/methods/delete_comment_reply/handler.test.ts:
+(pass) delete_comment_reply > sends exactly one deleteCommentReply request [0.32ms]
+(pass) delete_comment_reply > requires spreadsheetId [0.02ms]
+(pass) delete_comment_reply > requires commentId [0.01ms]
+(pass) delete_comment_reply > requires postId
+
+src/sheets/methods/delete_conditional_format_rule/handler.test.ts:
+(pass) delete_conditional_format_rule > deletes the rule at an index in a sheet [0.16ms]
+
+src/sheets/methods/delete_developer_metadata/handler.test.ts:
+(pass) delete_developer_metadata > uses the REST dataFilter name and projects every deleted entry [0.26ms]
+(pass) delete_developer_metadata > returns an empty list when no metadata matches [0.06ms]
+
+src/sheets/methods/delete_dimension/handler.test.ts:
+(pass) delete_dimension > deletes the dimension range [0.15ms]
+
+src/sheets/methods/delete_dimension_group/handler.test.ts:
+(pass) delete_dimension_group > deletes grouping and returns all resulting groups [0.20ms]
+(pass) delete_dimension_group > refuses an invalid range and a missing reply [0.06ms]
+
+src/sheets/methods/delete_duplicates/handler.test.ts:
+(pass) delete_duplicates > deletes duplicates using selected columns and projects the count [0.32ms]
+(pass) delete_duplicates > omits comparison columns, defaults the reply count, and rejects rows [0.07ms]
+
+src/sheets/methods/delete_embedded_object/handler.test.ts:
+(pass) delete_embedded_object > deletes the object and confirms the ids [0.22ms]
+
+src/sheets/methods/delete_filter_view/handler.test.ts:
+(pass) delete_filter_view > sends the REST filterId verbatim [0.13ms]
+
+src/sheets/methods/delete_named_range/handler.test.ts:
+(pass) delete_named_range > deletes the named range and confirms the ids [0.21ms]
+
+src/sheets/methods/delete_protected_range/handler.test.ts:
+(pass) delete_protected_range > deletes the protected range by id [0.21ms]
+
+src/sheets/methods/delete_range/handler.test.ts:
+(pass) delete_range > deletes and shifts cells [0.14ms]
+
+src/sheets/methods/delete_sheet/handler.test.ts:
+(pass) delete_sheet > deletes the sheet and confirms the ids [0.21ms]
+
+src/sheets/methods/duplicate_filter_view/handler.test.ts:
+(pass) duplicate_filter_view > duplicates and projects the new view [0.14ms]
+(pass) duplicate_filter_view > refuses a missing duplicate reply [0.03ms]
+
+src/sheets/methods/duplicate_sheet/handler.test.ts:
+(pass) duplicate_sheet > duplicates with a name and position [0.10ms]
+(pass) duplicate_sheet > duplicates bare and survives a bare reply [0.05ms]
+
+src/sheets/methods/find_replace/handler.test.ts:
+(pass) find_replace > finds formulas over a range and projects every count [0.43ms]
+(pass) find_replace > supports sheet and all-sheet scopes and defaults a bare reply [0.08ms]
+(pass) find_replace > refuses both a doubled and missing scope [0.04ms]
+
+src/sheets/methods/get_developer_metadata/handler.test.ts:
+(pass) get_developer_metadata > gets a metadata entry by id and projects it [0.13ms]
+(pass) get_developer_metadata > survives a bare response [0.04ms]
+
+src/sheets/methods/get_spreadsheet/handler.test.ts:
+(pass) get_spreadsheet > gets the spreadsheet and projects it to metadata [0.57ms]
+(pass) get_spreadsheet > returns drawing and embedded image IDs and positions through the output schema [0.31ms]
+(pass) get_spreadsheet > returns empty collections when comments are requested but absent [0.25ms]
+(pass) get_spreadsheet > links posts to cells on the correct sheet without exposing grid data [0.43ms]
+(pass) get_spreadsheet > grid data > returns one block per disjoint range, at its position, when grid data is enabled [0.34ms]
+(pass) get_spreadsheet > grid data > reads the whole grid when enabled without ranges [0.15ms]
+(pass) get_spreadsheet > grid data > keeps cells out when grid data is explicitly false, even if the response holds them [0.09ms]
+(pass) get_spreadsheet > grid data > forwards ranges without grid data and still returns metadata only [0.05ms]
+(pass) get_spreadsheet > grid data > returns comments and grid data together when both are requested [0.17ms]
+(pass) get_spreadsheet > grid data > returns comments without grid data when grid data is false [0.10ms]
+(pass) get_spreadsheet > validates the optional inputs [0.06ms]
+(pass) get_spreadsheet > survives a bare spreadsheet [0.06ms]
+
+src/sheets/methods/get_spreadsheet_by_data_filter/handler.test.ts:
+(pass) get_spreadsheet_by_data_filter > reads metadata only by default, sending the metadata mask and no grid flag [0.39ms]
+(pass) get_spreadsheet_by_data_filter > forwards an explicit false grid option and still returns no cells [0.09ms]
+(pass) get_spreadsheet_by_data_filter > reads the matched cells across A1, grid range, and developer metadata filters [0.55ms]
+(pass) get_spreadsheet_by_data_filter > returns an empty block list for a matched sheet that carries no grid data [0.08ms]
+(pass) get_spreadsheet_by_data_filter > passes through every sheet Google returns for a lone metadata lookup that matches nothing [0.11ms]
+(pass) get_spreadsheet_by_data_filter > refuses a data filter without exactly one selector before calling Google [0.04ms]
+(pass) get_spreadsheet_by_data_filter > requires at least one data filter and rejects options the read does not carry [0.17ms]
+(pass) get_spreadsheet_by_data_filter > survives a bare spreadsheet [0.05ms]
+
+src/sheets/methods/insert_comment/handler.test.ts:
+(pass) insert_comment > sends exactly one insertComment request [0.50ms]
+(pass) insert_comment > requires spreadsheetId [0.03ms]
+(pass) insert_comment > requires coordinate
+(pass) insert_comment > requires content
+(pass) insert_comment > rejects a missing creation result [0.05ms]
+(pass) insert_comment > limits text by UTF-8 byte length [0.08ms]
+
+src/sheets/methods/insert_range/handler.test.ts:
+(pass) insert_range > inserts and shifts cells [0.18ms]
+
+src/sheets/methods/merge_cells/handler.test.ts:
+(pass) merge_cells > merges the range with the requested merge type [0.15ms]
+
+src/sheets/methods/move_conditional_format_rule/handler.test.ts:
+(pass) move_conditional_format_rule > moves a rule and reports the reply indexes [0.28ms]
+(pass) move_conditional_format_rule > falls back to the input indexes when the reply is empty [0.03ms]
+
+src/sheets/methods/move_dimension/handler.test.ts:
+(pass) move_dimension > moves rows using before-removal indexes [0.16ms]
+(pass) move_dimension > refuses an empty source range [0.04ms]
+
+src/sheets/methods/randomize_range/handler.test.ts:
+(pass) randomize_range > randomizes the requested range [0.13ms]
+
+src/sheets/methods/repeat_cell/handler.test.ts:
+(pass) repeat_cell > applies a currency format with a mask of exactly the provided fields [0.29ms]
+(pass) repeat_cell > masks textFormat per subkey so untouched run properties survive [0.06ms]
+(pass) repeat_cell > refuses an empty format instead of sending an empty mask [0.03ms]
+
+src/sheets/methods/rest_get_values/handler.test.ts:
+(pass) rest_get_values > reads a range and projects the value grid [0.10ms]
+(pass) rest_get_values > passes render options through and survives an empty range [0.06ms]
+
+src/sheets/methods/rest_insert_dimension/handler.test.ts:
+(pass) rest_insert_dimension > inserts rows with inheritance [0.09ms]
+(pass) rest_insert_dimension > refuses a reversed or empty range [0.05ms]
+(pass) rest_insert_dimension > refuses inheritFromBefore at the start of the sheet [0.02ms]
+(pass) rest_insert_dimension > inserts columns bare [0.03ms]
+
+src/sheets/methods/rest_update_values/handler.test.ts:
+(pass) rest_update_values > writes the grid with the required valueInputOption [0.11ms]
+(pass) rest_update_values > passes the response options and echoes updated data [0.07ms]
+
+src/sheets/methods/search_developer_metadata/handler.test.ts:
+(pass) search_developer_metadata > searches by lookup and projects the matches [0.36ms]
+(pass) search_developer_metadata > projects a match that carries only its data filters [0.08ms]
+(pass) search_developer_metadata > returns an empty match list for a bare response [0.04ms]
+
+src/sheets/methods/set_basic_filter/handler.test.ts:
+(pass) set_basic_filter > sets the filter with every collection [0.17ms]
+
+src/sheets/methods/set_data_validation/handler.test.ts:
+(pass) set_data_validation > sets a dropdown rule over a range [0.17ms]
+(pass) set_data_validation > carries filteredRowsIncluded when provided [0.05ms]
+(pass) set_data_validation > sets a multi-select chip dropdown with per-option styles [0.79ms]
+(pass) set_data_validation > sets an arrow dropdown with multiple selections explicitly off [0.08ms]
+(pass) set_data_validation > sends no chip field for a rule that names none [0.05ms]
+(pass) set_data_validation > refuses an unknown UI mode and unknown style keys [0.10ms]
+
+src/sheets/methods/sort_range/handler.test.ts:
+(pass) sort_range > sorts with every carried sort-spec field [0.17ms]
+
+src/sheets/methods/text_to_columns/handler.test.ts:
+(pass) text_to_columns > splits with a custom delimiter [0.17ms]
+(pass) text_to_columns > supports a standard delimiter and rejects mismatched custom fields [0.08ms]
+
+src/sheets/methods/trim_whitespace/handler.test.ts:
+(pass) trim_whitespace > trims and projects the changed count [0.26ms]
+
+src/sheets/methods/unmerge_cells/handler.test.ts:
+(pass) unmerge_cells > unmerges every merge in the range [0.14ms]
+
+src/sheets/methods/update_banding/handler.test.ts:
+(pass) update_banding > updates selected range and color fields with an expanded mask [0.33ms]
+(pass) update_banding > updates band colors alone without sending a range [0.08ms]
+(pass) update_banding > refuses an empty update [0.04ms]
+
+src/sheets/methods/update_borders/handler.test.ts:
+(pass) update_borders > sets the provided borders and omits the rest [0.22ms]
+(pass) update_borders > erases a border with style NONE on every side [0.06ms]
+(pass) update_borders > refuses an empty update instead of sending a no-op request [0.03ms]
+
+src/sheets/methods/update_cells/handler.test.ts:
+(pass) update_cells > writes values, notes, and runs from a start coordinate with the union mask [0.24ms]
+(pass) update_cells > writes formats over a range [0.07ms]
+(pass) update_cells > refuses both start and range, and neither [0.04ms]
+(pass) update_cells > refuses rows whose cells provide nothing instead of sending an empty mask [0.02ms]
+
+src/sheets/methods/update_chart_spec/handler.test.ts:
+(pass) update_chart_spec > replaces the spec and confirms the ids [0.26ms]
+(pass) update_chart_spec > refuses a spec with no chart or both charts [0.04ms]
+
+src/sheets/methods/update_comment_post/handler.test.ts:
+(pass) update_comment_post > sends exactly one updateCommentPost request [0.34ms]
+(pass) update_comment_post > requires spreadsheetId [0.02ms]
+(pass) update_comment_post > requires commentId
+(pass) update_comment_post > requires postId
+(pass) update_comment_post > requires content
+(pass) update_comment_post > limits text by UTF-8 byte length [0.04ms]
+
+src/sheets/methods/update_conditional_format_rule/handler.test.ts:
+(pass) update_conditional_format_rule > replaces the rule at an index and reports the reply index [0.20ms]
+(pass) update_conditional_format_rule > falls back to the input index when the reply omits oldIndex [0.04ms]
+
+src/sheets/methods/update_developer_metadata/handler.test.ts:
+(pass) update_developer_metadata > updates every filter match behind a derived field mask and projects the reply [0.28ms]
+(pass) update_developer_metadata > returns an empty list for no matches and refuses an empty update [0.09ms]
+(pass) update_developer_metadata > refuses an unbounded or multi-dimension metadata location [0.03ms]
+
+src/sheets/methods/update_dimension_group/handler.test.ts:
+(pass) update_dimension_group > collapses the range-and-depth addressed group [0.33ms]
+
+src/sheets/methods/update_dimension_properties/handler.test.ts:
+(pass) update_dimension_properties > sets exact column width and visibility with a derived mask [0.55ms]
+(pass) update_dimension_properties > refuses an empty property update [0.04ms]
+
+src/sheets/methods/update_embedded_object_border/handler.test.ts:
+(pass) update_embedded_object_border > updates the object border color with a derived mask [0.28ms]
+(pass) update_embedded_object_border > refuses an empty border update [0.04ms]
+
+src/sheets/methods/update_embedded_object_position/handler.test.ts:
+(pass) update_embedded_object_position > moves and resizes an object, then projects the returned position [0.26ms]
+(pass) update_embedded_object_position > updates only the width with an exact one-field mask [0.07ms]
+(pass) update_embedded_object_position > moves an object to explicit and generated object sheets [0.08ms]
+(pass) update_embedded_object_position > refuses invalid positions and a missing reply [0.07ms]
+
+src/sheets/methods/update_filter_view/handler.test.ts:
+(pass) update_filter_view > derives a leaf range mask and replaces the lists [0.32ms]
+(pass) update_filter_view > refuses empty and conflicting updates [0.07ms]
+
+src/sheets/methods/update_named_range/handler.test.ts:
+(pass) update_named_range > renames and retargets with one mask path per provided range coordinate [0.30ms]
+(pass) update_named_range > refuses an empty update [0.04ms]
+
+src/sheets/methods/update_protected_range/handler.test.ts:
+(pass) update_protected_range > updates the provided fields with a mask of exactly those fields [0.32ms]
+(pass) update_protected_range > moves the protection and rewrites the unprotected ranges [0.06ms]
+(pass) update_protected_range > switches the protection to a named range backing [0.04ms]
+(pass) update_protected_range > refuses switching to both a range and a named range at once [0.03ms]
+(pass) update_protected_range > refuses an empty update instead of sending an empty mask [0.02ms]
+
+src/sheets/methods/update_sheet_properties/handler.test.ts:
+(pass) update_sheet_properties > renames, moves, and colors with a mask of exactly the provided properties [0.29ms]
+(pass) update_sheet_properties > resizes the grid, the destructive path [0.05ms]
+(pass) update_sheet_properties > masks gridProperties per subkey so untouched counts survive [0.04ms]
+(pass) update_sheet_properties > refuses an empty update instead of sending an empty mask [0.02ms]
+
+src/sheets/methods/update_slicer_spec/handler.test.ts:
+(pass) update_slicer_spec > masks structured spec fields per provided subkey [0.31ms]
+(pass) update_slicer_spec > refuses an empty spec [0.03ms]
+(pass) update_slicer_spec > clears the filter with an explicitly empty filterCriteria [0.04ms]
+
+src/sheets/methods/update_spreadsheet_properties/handler.test.ts:
+(pass) update_spreadsheet_properties > updates with a mask of exactly the provided properties [0.16ms]
+(pass) update_spreadsheet_properties > refuses an empty update instead of sending an empty mask [0.04ms]
+
+src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.test.ts:
+(pass) copy_sheet_to_another_spreadsheet > addresses the source by path and the destination in the body, and returns the new sheet as content [0.17ms]
+(pass) copy_sheet_to_another_spreadsheet > copies sheet 0, whose ID is falsy [0.06ms]
+(pass) copy_sheet_to_another_spreadsheet > projects exactly what Google returned, without inventing a field [0.04ms]
+(pass) copy_sheet_to_another_spreadsheet > sends one POST to copyTo on the source sheet, naming the destination alone [13.99ms]
+(pass) copy_sheet_to_another_spreadsheet > requires all three fields, a whole-number sheet ID, and no other key [0.14ms]
+(pass) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source [0.28ms]
+(pass) copy_sheet_to_another_spreadsheet > as a served definition > carries the reference page's whole description [0.01ms]
+(pass) copy_sheet_to_another_spreadsheet > as a served definition > dispatches a call and returns the new sheet as structured content [2.89ms]
+(pass) copy_sheet_to_another_spreadsheet > as a served definition > refuses an unknown argument before any request is sent [1.62ms]
+(pass) copy_sheet_to_another_spreadsheet > as a served definition > answers an upstream rejection with Google's message, after a single call [2.46ms]
+
+src/sheets/tools/get_values/handler.test.ts:
+(pass) get_values > reads the range with no option and returns the range and its rows [0.18ms]
+(pass) get_values > returns no values for an empty range, as REST omits them [0.06ms]
+(pass) get_values > keeps ragged rows and every scalar kind a cell can hold [0.08ms]
+(pass) get_values > sends one GET for the range, with no query parameter [2.83ms]
+(pass) get_values > requires spreadsheetId and range, and rejects the REST read options [0.10ms]
+(pass) get_values > as a served definition > lists the transcribed name, schemas, hints, and source [0.18ms]
+(pass) get_values > as a served definition > carries the reference page's whole description [0.01ms]
+(pass) get_values > as a served definition > dispatches a call and returns the range and rows as structured content [1.76ms]
+(pass) get_values > as a served definition > refuses a REST read option before any request is sent [1.55ms]
+(pass) get_values > as a served definition > answers an upstream rejection with Google's message, after a single call [1.76ms]
+
+src/sheets/tools/insert_dimension/handler.test.ts:
+(pass) insert_dimension > nests the four coordinates as the request range and returns the response as content [0.17ms]
+(pass) insert_dimension > inserts one column at the first index of sheet 0 [0.06ms]
+(pass) insert_dimension > forwards inheritFromBefore beside the range, true or false [0.13ms]
+(pass) insert_dimension > refuses an empty or reversed span before any call [0.09ms]
+(pass) insert_dimension > refuses inheritFromBefore at the first index, and allows false there [0.10ms]
+(pass) insert_dimension > projects exactly what Google returned, without inventing a field [0.04ms]
+(pass) insert_dimension > sends one POST to batchUpdate whose body is the single request [2.13ms]
+(pass) insert_dimension > requires the ID and all four coordinates, each in its documented domain [0.25ms]
+(pass) insert_dimension > rejects the range object the REST method takes, and any other key [0.05ms]
+(pass) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source [0.26ms]
+(pass) insert_dimension > as a served definition > carries the reference page's whole description [0.01ms]
+(pass) insert_dimension > as a served definition > dispatches a call and returns the batchUpdate response as structured content [2.06ms]
+(pass) insert_dimension > as a served definition > refuses the former range argument before any request is sent [1.50ms]
+(pass) insert_dimension > as a served definition > answers an empty span with the refusal, before any request is sent [1.18ms]
+(pass) insert_dimension > as a served definition > answers an upstream rejection with Google's message, after a single call [1.61ms]
+
+src/sheets/tools/update_formulas/handler.test.ts:
+(pass) update_formulas > writes the formulas under USER_ENTERED and returns the REST response as content [0.16ms]
+(pass) update_formulas > forwards null cells to skip and empty strings to clear, in ragged rows [0.10ms]
+(pass) update_formulas > projects exactly what Google returned, without inventing a field [0.05ms]
+(pass) update_formulas > sends one PUT naming USER_ENTERED, whose body carries the formulas as values [2.85ms]
+(pass) update_formulas > accepts a formula, an empty string, or null in a cell, and nothing else [0.37ms]
+(pass) update_formulas > requires all three fields and rejects malformed rows and the REST write options [0.14ms]
+(pass) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source [0.30ms]
+(pass) update_formulas > as a served definition > carries the reference page's whole description [0.02ms]
+(pass) update_formulas > as a served definition > dispatches a call and returns the REST response as structured content [2.13ms]
+(pass) update_formulas > as a served definition > refuses a literal cell before any request is sent, naming where it sits [1.62ms]
+(pass) update_formulas > as a served definition > answers an upstream rejection with Google's message, after a single call [1.84ms]
+
+src/sheets/tools/update_spreadsheet/handler.test.ts:
+(pass) update_spreadsheet > sends the whole batch in order without write control and returns every reply slot [0.19ms]
+(pass) update_spreadsheet > forwards write control when supplied, an empty one included [0.70ms]
+(pass) update_spreadsheet > projects exactly what Google returned, without inventing replies or a status [0.09ms]
+(pass) update_spreadsheet > posts one batchUpdate whose body is the requests alone when write control is omitted [2.51ms]
+(pass) update_spreadsheet > posts one batchUpdate carrying write control beside the unchanged requests [2.26ms]
+(pass) update_spreadsheet > forwards typos and malformed items unchanged, leaving their rejection to Google [2.28ms]
+(pass) update_spreadsheet > requires spreadsheetId and requests, and rejects keys outside the MCP contract [0.15ms]
+(pass) update_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source [0.29ms]
+(pass) update_spreadsheet > as a served definition > carries the reference page's whole description, request list included [0.37ms]
+(pass) update_spreadsheet > as a served definition > dispatches a call and returns the ordered replies as structured content [2.27ms]
+(pass) update_spreadsheet > as a served definition > refuses a misspelled wrapper key before any request is sent [1.63ms]
+(pass) update_spreadsheet > as a served definition > answers an upstream rejection with Google's message, after a single call [2.02ms]
+
+src/sheets/tools/update_values/handler.test.ts:
+(pass) update_values > writes the rows as given, under RAW, and returns the REST response as content [0.16ms]
+(pass) update_values > sends a string starting with = as text, never as a formula [0.06ms]
+(pass) update_values > forwards null cells to skip and empty strings to clear, in ragged rows [0.06ms]
+(pass) update_values > projects exactly what Google returned, without inventing a field [0.04ms]
+(pass) update_values > sends one PUT naming RAW, whose body is the rows alone [2.27ms]
+(pass) update_values > requires all three fields and rejects malformed rows [0.22ms]
+(pass) update_values > rejects the REST write options and the formulas field [0.10ms]
+(pass) update_values > as a served definition > lists the transcribed name, schemas, hints, and source [0.26ms]
+(pass) update_values > as a served definition > carries the reference page's whole description [0.02ms]
+(pass) update_values > as a served definition > dispatches a call and returns the REST response as structured content [1.94ms]
+(pass) update_values > as a served definition > refuses valueInputOption before any request is sent [1.60ms]
+(pass) update_values > as a served definition > answers an upstream rejection with Google's message, after a single call [1.72ms]
+
+ 482 pass
+ 0 fail
+ 2541 expect() calls
+Ran 482 tests across 102 files. [386.00ms]
+[exit 0]

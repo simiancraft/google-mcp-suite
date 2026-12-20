@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/",
+    "src/sheets/tools/copy_sheet_to_another_spreadsheet/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "curl -X POST https://sheetsmcp.googleapis.com/mcp/v1 with a JSON-RPC tools/list body and no credential, 2026-12-20 UTC; response body as received",
+  "content_hash": "sha256:407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92"
+}

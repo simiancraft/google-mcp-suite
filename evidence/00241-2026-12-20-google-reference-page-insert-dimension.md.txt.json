@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "contract",
+    "reference"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/insert_dimension/"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "curl -H \"accept-language: en\" https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension.md.txt, 2026-12-20 UTC; body as received",
+  "content_hash": "sha256:9ac8e9298d712c15ea52b9a1b8edd39ff250c3644c1c2eced8158f5fe2a49983"
+}

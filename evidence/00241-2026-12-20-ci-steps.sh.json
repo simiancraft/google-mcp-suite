@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "ci",
+    "script"
+  ],
+  "covered_paths": [
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b",
+  "capture_method": "written by hand from the run steps of the check job; the Codecov upload step is not run",
+  "content_hash": "sha256:0051084a4e72d0558cc5b65cdb032e09f51a60d48c20aec11844e5cbcbc9d896"
+}

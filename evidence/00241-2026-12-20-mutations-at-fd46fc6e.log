@@ -1,0 +1,589 @@
+# Mutations at fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b
+captured: 2026-12-20T03:41:17Z; bun 1.5.0
+tracked changes before: 0
+
+## 0. Unmutated
+mutation: (none)
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 482 pass
+Ran 482 tests across 102 files.
+[exit 0]
+baseline green
+
+## 1. insert_dimension sends the two indexes swapped
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-            range: { sheetId, dimension, startIndex, endIndex },
++            range: { sheetId, dimension, startIndex: endIndex, endIndex: startIndex },
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 6 fail
+error: expect(received).toStrictEqual(expected)
+(fail) insert_dimension > as a served definition > dispatches a call and returns the batchUpdate response as structured content
+(fail) insert_dimension > forwards inheritFromBefore beside the range, true or false
+(fail) insert_dimension > inserts one column at the first index of sheet 0
+(fail) insert_dimension > nests the four coordinates as the request range and returns the response as content
+(fail) insert_dimension > sends one POST to batchUpdate whose body is the single request
+(fail) sheets GA insert and copy tools beside their REST methods > sends one request from either insert, for rows and for columns, and answers in its own shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 2. insert_dimension does not forward inheritFromBefore
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-            inheritFromBefore,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toStrictEqual(expected)
+(fail) insert_dimension > forwards inheritFromBefore beside the range, true or false
+(fail) insert_dimension > sends one POST to batchUpdate whose body is the single request
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 3. insert_dimension forwards an empty span
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-  if (endIndex <= startIndex) {
++  if (endIndex < startIndex) {
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 479 pass
+error: expect(received).rejects.toThrow(expected)
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+(fail) insert_dimension > as a served definition > answers an empty span with the refusal, before any request is sent
+(fail) insert_dimension > refuses an empty or reversed span before any call
+(fail) sheets GA insert and copy tools beside their REST methods > refuses an empty span and inheritance at the first index under either insert name
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 4. insert_dimension forwards inheritFromBefore true at index 0
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-  if (inheritFromBefore === true && startIndex === 0) {
++  if (inheritFromBefore === true && startIndex < 0) {
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).rejects.toThrow(expected)
+error: expect(received).toEqual(expected)
+(fail) insert_dimension > refuses inheritFromBefore at the first index, and allows false there
+(fail) sheets GA insert and copy tools beside their REST methods > refuses an empty span and inheritance at the first index under either insert name
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 5. insert_dimension returns the response at the top level, not under content
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) insert_dimension > as a served definition > dispatches a call and returns the batchUpdate response as structured content
+(fail) insert_dimension > nests the four coordinates as the request range and returns the response as content
+(fail) insert_dimension > projects exactly what Google returned, without inventing a field
+(fail) insert_dimension > sends one POST to batchUpdate whose body is the single request
+(fail) sheets GA insert and copy tools beside their REST methods > sends one request from either insert, for rows and for columns, and answers in its own shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 6. insert_dimension invents a status member
+mutation:
++++ b/src/sheets/tools/insert_dimension/handler.ts
+-  return { content: { ...data } };
++  return { content: { ...data, status: 'OK' } };
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) insert_dimension > as a served definition > dispatches a call and returns the batchUpdate response as structured content
+(fail) insert_dimension > nests the four coordinates as the request range and returns the response as content
+(fail) insert_dimension > projects exactly what Google returned, without inventing a field
+(fail) insert_dimension > sends one POST to batchUpdate whose body is the single request
+(fail) sheets GA insert and copy tools beside their REST methods > sends one request from either insert, for rows and for columns, and answers in its own shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 7. insert_dimension input no longer strict (a range argument would be dropped silently)
+mutation:
++++ b/src/sheets/tools/insert_dimension/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) insert_dimension > as a served definition > refuses the former range argument before any request is sent
+(fail) insert_dimension > rejects the range object the REST method takes, and any other key
+(fail) sheets GA insert and copy tools beside their REST methods > refuses each insert contract under the other name, before any call
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 8. insert_dimension accepts DIMENSION_UNSPECIFIED
+mutation:
++++ b/src/sheets/tools/insert_dimension/schema.ts
+-    dimension: Dimension.describe(
++    dimension: z.enum(['DIMENSION_UNSPECIFIED', 'ROWS', 'COLUMNS']).describe(
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) insert_dimension > requires the ID and all four coordinates, each in its documented domain
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 9. insert_dimension accepts a negative startIndex
+mutation:
++++ b/src/sheets/tools/insert_dimension/schema.ts
+-      .min(0)
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) insert_dimension > requires the ID and all four coordinates, each in its documented domain
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 10. insert_dimension accepts a negative endIndex
+mutation:
++++ b/src/sheets/tools/insert_dimension/schema.ts
+-      .min(0)
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) insert_dimension > requires the ID and all four coordinates, each in its documented domain
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 11. insert_dimension marked closed-world
+mutation:
++++ b/src/sheets/tools/insert_dimension/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 479 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the open-world operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 12. insert_dimension marked idempotent
+mutation:
++++ b/src/sheets/tools/insert_dimension/index.ts
+-    idempotentHint: false,
++    idempotentHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 479 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 13. insert_dimension cites another tool's page as its source
+mutation:
++++ b/src/sheets/tools/insert_dimension/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension',
++    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet',
+$ bun test src/sheets src/suite/counts.test.ts
+ 478 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) insert_dimension > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 14. Words dropped from the insert_dimension description
+mutation:
++++ b/src/sheets/tools/insert_dimension/index.ts
+-  'Inserts rows or columns in a sheet at a particular index.',
++  'Inserts rows or columns in a sheet.',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+(fail) insert_dimension > as a served definition > carries the reference page's whole description
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 15. copy_sheet_to_another_spreadsheet swaps the source and the destination
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.ts
+-    spreadsheetId,
++    spreadsheetId: destinationSpreadsheetId,
+-    requestBody: { destinationSpreadsheetId },
++    requestBody: { destinationSpreadsheetId: spreadsheetId },
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toMatchObject(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) copy_sheet_to_another_spreadsheet > addresses the source by path and the destination in the body, and returns the new sheet as content
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > dispatches a call and returns the new sheet as structured content
+(fail) copy_sheet_to_another_spreadsheet > copies sheet 0, whose ID is falsy
+(fail) copy_sheet_to_another_spreadsheet > sends one POST to copyTo on the source sheet, naming the destination alone
+(fail) sheets GA insert and copy tools beside their REST methods > copies between two spreadsheets through either key: one call each, the new sheet in each shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 16. copy_sheet_to_another_spreadsheet returns the properties at the top level, not under content
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) copy_sheet_to_another_spreadsheet > addresses the source by path and the destination in the body, and returns the new sheet as content
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > dispatches a call and returns the new sheet as structured content
+(fail) copy_sheet_to_another_spreadsheet > projects exactly what Google returned, without inventing a field
+(fail) copy_sheet_to_another_spreadsheet > sends one POST to copyTo on the source sheet, naming the destination alone
+(fail) sheets GA insert and copy tools beside their REST methods > copies between two spreadsheets through either key: one call each, the new sheet in each shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 17. copy_sheet_to_another_spreadsheet returns a curated subset, not the REST object whole
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/handler.ts
+-  return { content: { ...data } };
++  return { content: { sheetId: data.sheetId, title: data.title, index: data.index, sheetType: data.sheetType } };
+$ bun test src/sheets src/suite/counts.test.ts
+ 477 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) copy_sheet_to_another_spreadsheet > addresses the source by path and the destination in the body, and returns the new sheet as content
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > dispatches a call and returns the new sheet as structured content
+(fail) copy_sheet_to_another_spreadsheet > projects exactly what Google returned, without inventing a field
+(fail) copy_sheet_to_another_spreadsheet > sends one POST to copyTo on the source sheet, naming the destination alone
+(fail) sheets GA insert and copy tools beside their REST methods > copies between two spreadsheets through either key: one call each, the new sheet in each shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 18. copy_sheet_to_another_spreadsheet input no longer strict
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 478 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > refuses an unknown argument before any request is sent
+(fail) copy_sheet_to_another_spreadsheet > requires all three fields, a whole-number sheet ID, and no other key
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 19. copy_sheet_to_another_spreadsheet accepts a fractional sheetId
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/schema.ts
+-    sheetId: z.number().int().describe('The ID of the sheet to copy.'),
++    sheetId: z.number().describe('The ID of the sheet to copy.'),
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) copy_sheet_to_another_spreadsheet > requires all three fields, a whole-number sheet ID, and no other key
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 20. copy_sheet_to_another_spreadsheet marked closed-world
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 479 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the open-world operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 21. copy_sheet_to_another_spreadsheet marked destructive
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/index.ts
+-    destructiveHint: false,
++    destructiveHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 478 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > marks exactly the destructive operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 22. copy_sheet_to_another_spreadsheet cites another tool's page as its source
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet',
++    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension',
+$ bun test src/sheets src/suite/counts.test.ts
+ 478 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 23. One word dropped from the copy_sheet_to_another_spreadsheet description
+mutation:
++++ b/src/sheets/tools/copy_sheet_to_another_spreadsheet/index.ts
+-  'Copies a single sheet from a spreadsheet to another spreadsheet.',
++  'Copies a sheet from a spreadsheet to another spreadsheet.',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+(fail) copy_sheet_to_another_spreadsheet > as a served definition > carries the reference page's whole description
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 24. copy_sheet_to_another_spreadsheet not registered
+mutation:
++++ b/src/sheets/tools/registry.ts
+-import { copy_sheet_to_another_spreadsheet } from './copy_sheet_to_another_spreadsheet/index.js';
+-  copy_sheet_to_another_spreadsheet,
+$ bun test src/sheets src/suite/counts.test.ts
+ 16 fail
+ 466 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets GA insert and copy tools beside their REST methods > copies between two spreadsheets through either key: one call each, the new sheet in each shape
+(fail) sheets GA insert and copy tools beside their REST methods > lists each GA name once, with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 25. The two tools registered in the other order
+mutation:
++++ b/src/sheets/tools/registry.ts
+-  insert_dimension,
++  insert_dimension,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 26. The REST insert registered under insert_dimension again (a duplicate wire name)
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  rest_insert_dimension,
++  insert_dimension: rest_insert_dimension,
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 448 pass
+error: Duplicate operation name: insert_dimension
+(fail) src/sheets/service.test.ts
+Ran 449 tests across 102 files.
+[exit 1]
+KILLED
+
+## 27. An 83rd method registered
+mutation:
++++ b/src/sheets/methods/registry.ts
++  put_dimension: rest_insert_dimension,
+$ bun test src/sheets src/suite/counts.test.ts
+ 11 fail
+ 471 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 28. copy_sheet registered under the GA key (a duplicate wire name, and copy_sheet gone)
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  copy_sheet,
++  copy_sheet_to_another_spreadsheet: copy_sheet,
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 448 pass
+error: Duplicate operation name: copy_sheet_to_another_spreadsheet
+(fail) src/sheets/service.test.ts
+Ran 449 tests across 102 files.
+[exit 1]
+KILLED
+
+## 29. rest_insert_dimension takes the tool's open-world hint
+mutation:
++++ b/src/sheets/methods/rest_insert_dimension/index.ts
+-    openWorldHint: false,
++    openWorldHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA insert and copy tools beside their REST methods > keeps the former insert contract whole under rest_insert_dimension
+(fail) sheets operations > marks exactly the open-world operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 30. copy_sheet takes the tool's open-world hint
+mutation:
++++ b/src/sheets/methods/copy_sheet/index.ts
+-    openWorldHint: false,
++    openWorldHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA insert and copy tools beside their REST methods > keeps copy_sheet under its own key, page, hints, and projected result
+(fail) sheets operations > marks exactly the open-world operations
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 31. rest_insert_dimension forwards an empty span
+mutation:
++++ b/src/sheets/methods/rest_insert_dimension/handler.ts
+-  if (args.range.endIndex <= args.range.startIndex) {
++  if (args.range.endIndex < args.range.startIndex) {
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).rejects.toThrow(expected)
+error: expect(received).toEqual(expected)
+(fail) rest_insert_dimension > refuses a reversed or empty range
+(fail) sheets GA insert and copy tools beside their REST methods > refuses an empty span and inheritance at the first index under either insert name
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 32. rest_insert_dimension answers in the tool's shape
+mutation:
++++ b/src/sheets/methods/rest_insert_dimension/handler.ts
+-  return { spreadsheetId: args.spreadsheetId };
++  return { content: { spreadsheetId: args.spreadsheetId } } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 480 pass
+error: expect(received).toEqual(expected)
+(fail) rest_insert_dimension > inserts rows with inheritance
+(fail) sheets GA insert and copy tools beside their REST methods > sends one request from either insert, for rows and for columns, and answers in its own shape
+Ran 482 tests across 102 files.
+[exit 1]
+KILLED
+
+## 33. The served instructions leave copy_sheet_to_another_spreadsheet out of the tool vocabulary
+mutation:
++++ b/src/sheets/instructions.ts
+-      'get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, and copy_sheet_to_another_spreadsheet',
++      'get_values, update_spreadsheet, update_values, update_formulas, and insert_dimension',
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 482 pass
+Ran 482 tests across 102 files.
+[exit 0]
+SURVIVED
+
+tracked changes after: 0
+mutations killed: 32; survived: 1; not applied: 0
