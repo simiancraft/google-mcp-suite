@@ -47,10 +47,11 @@ methods, which keep their names, arguments, results, and hints (see
   as the batchUpdate response "plus a `status` field" and gives the field no
   type, values, or failure behaviour. REST, this server's transport, returns
   no such field, so the server produces none. This is a pending observation,
-  not a verdict that the field is absent or unneeded: #461 tracks observing
-  it once the Sheets MCP API is enabled on the OAuth client's project. That
-  observation does not gate the tool. `content` is an open record, so adding
-  the field later is additive.
+  not a verdict that the field is absent or unneeded:
+  [#461](https://github.com/simiancraft/google-mcp-suite/issues/461) tracks
+  observing it once the Sheets MCP API is enabled on the OAuth client's
+  project. That observation does not gate the tool. `content` is an open
+  record, so adding the field later is additive.
 - **`writeControl`.** Only the MCP tool page and Google's served schema
   define `writeControl.requiredRevisionId`. The REST reference, the discovery
   document (revision 20261215), and the installed client's request type do
