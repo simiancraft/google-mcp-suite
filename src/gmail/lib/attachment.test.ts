@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdir, truncate, writeFile } from 'node:fs/promises';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
+import { mkdir, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
@@ -15,9 +15,15 @@ beforeAll(() => {
 });
 afterAll(() => restoreCredentials());
 
+const tempDirs: string[] = [];
+afterEach(async () => {
+  for (const dir of tempDirs.splice(0)) await rm(dir, { recursive: true, force: true });
+});
+
 async function tempDir(): Promise<string> {
   const dir = join(tmpdir(), `attach-${process.pid}-${Math.random().toString(36).slice(2)}`);
   await mkdir(dir, { recursive: true });
+  tempDirs.push(dir);
   return dir;
 }
 

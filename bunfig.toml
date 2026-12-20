@@ -1,4 +1,7 @@
 [test]
+# Points os.tmpdir() at a private directory for the run, and fails the run when a
+# test leaves anything in it.
+preload = ["./src/lib/testing/temp-root.preload.ts"]
 # Coverage reports reflect source accuracy; test files and build output excluded.
 coverageSkipTestFiles = true
 coveragePathIgnorePatterns = ["**/dist/**", "**/*.test.ts"]

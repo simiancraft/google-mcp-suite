@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
@@ -77,15 +77,19 @@ describe('create_draft', () => {
     await writeFile(path, bytes);
 
     const captured: { bytes?: Buffer | undefined } = {};
-    await handler(fakeGmail(captured), {
-      to: ['x@example.com'],
-      body: 'see attached',
-      htmlBody: '<img src="cid:att1">',
-      attachments: [
-        { path },
-        { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
-      ],
-    });
+    try {
+      await handler(fakeGmail(captured), {
+        to: ['x@example.com'],
+        body: 'see attached',
+        htmlBody: '<img src="cid:att1">',
+        attachments: [
+          { path },
+          { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
+        ],
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
 
     const decoded = captured.bytes?.toString('utf8');
     expect(decoded).toContain('Content-Type: multipart/mixed');
