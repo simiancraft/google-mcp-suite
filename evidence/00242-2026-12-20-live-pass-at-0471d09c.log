@@ -1,0 +1,292 @@
+# Live pass: append_values, batch_clear_values, rest_append_values, and rest_batch_clear_values through the built Sheets stdio server
+captured: 2026-12-20T03:39:56.992Z; head 0471d09ccf343e7a5bee2a31fc10cfc4209fb71d; base 3488376922aef636c6d2d01ddfef456d5976f7cd; account: the dedicated test account; transport: MCP over stdio to node dist/sheets/index.js
+head tools/list: 88 entries; base tools/list: 86 entries
+created disposable spreadsheet 1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc (create_spreadsheet)
+
+## A. append_values: the rows land after the table the range finds, and content names the table and the appended range
+
+### 1. seed a 2 by 3 table at A1 (update_values)
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1:C2","values":[["Name","Score","Active"],["Ada",100,true]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A1:C2","updatedRows":2,"updatedColumns":3,"updatedCells":6}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 2. append two rows, a string, a number, and a boolean in each
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["Bob",7,false],["Cy",8.5,true]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C2","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A3:C4","updatedRows":2,"updatedColumns":3,"updatedCells":6}}}
+PASS  the result conforms to the listed outputSchema of append_values
+content keys: ["spreadsheetId","tableRange","updates"]; updates keys: ["spreadsheetId","updatedRange","updatedRows","updatedColumns","updatedCells"]
+PASS  the result has content and nothing else at the top level
+PASS  content.tableRange is the table the search found, before the append  "Sheet1!A1:C2"
+PASS  content.updates names the appended range and its counts  {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A3:C4","updatedRows":2,"updatedColumns":3,"updatedCells":6}
+PASS  content.spreadsheetId and content.updates.spreadsheetId are the spreadsheet
+PASS  content has no status key (REST sends none)
+
+### 3. read the table back as the sheet displays it
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1:C10"}
+result: structuredContent {"range":"Sheet1!A1:C10","values":[["Name","Score","Active"],["Ada","100","TRUE"],["Bob","7","FALSE"],["Cy","8.5","TRUE"]]}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  four rows: the seed, then the two appended rows in order
+
+stored values of A3:C4, unformatted (rest_get_values): [["Bob",7,false],["Cy",8.5,true]]
+PASS  the appended cells hold the values that were sent, types kept
+
+### 4. a range given in R1C1 notation, and a range inside the table rather than at its corner
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!R2C2","values":[["Di",9,true]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C4","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A5:C5","updatedRows":1,"updatedColumns":3,"updatedCells":3}}}
+PASS  the result conforms to the listed outputSchema of append_values
+PASS  the same table is found and the row lands after its last row  {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C4","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A5:C5","updatedRows":1,"updatedColumns":3,"updatedCells":3}}
+
+## B. Typed text: append_values stores it as given; rest_append_values with USER_ENTERED parses it
+
+### 5. typed text through append_values
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["=1+1","2026-01-02","007"]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C5","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A6:C6","updatedRows":1,"updatedColumns":3,"updatedCells":3}}}
+PASS  the result conforms to the listed outputSchema of append_values
+
+### 6. the same row through rest_append_values with USER_ENTERED
+tools/call rest_append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["=1+1","2026-01-02","007"]],"valueInputOption":"USER_ENTERED"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C6","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A7:C7","updatedRows":1,"updatedColumns":3,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of rest_append_values
+PASS  the two rows landed at A6:C6 and A7:C7
+PASS  rest_append_values returns the append response at the top level, not under content
+
+stored values of A6:C7, unformatted: [["=1+1","2026-01-02","007"],[2,46024,7]]
+PASS  row 6 (append_values) is the three strings as sent
+PASS  row 7 (USER_ENTERED) is a formula result and two numbers  [2,46024,7]
+as entered (get_spreadsheet with includeGridData, userEnteredValue of A6 and A7): [[{"stringValue":"=1+1"}],[{"formulaValue":"=1+1"}]]
+PASS  A6 holds a string value and A7 holds a formula value
+
+## C. Where the rows land when no insertion option is sent: append_values beside rest_append_values with each option
+Markers S8, S9, and S10 sit in G8:G10, beside the three rows after the table (A1:C7). An append that inserts a row pushes the markers below it down; an append that overwrites leaves them.
+
+### 7. markers (update_values)
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!G8:G10","values":[["S8"],["S9"],["S10"]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!G8:G10","updatedRows":3,"updatedColumns":1,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of update_values
+markers G8:G13 before: ["S8","S9","S10"]
+
+### 8. append_values, one row
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["tool",1,true]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C7","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A8:C8","updatedRows":1,"updatedColumns":3,"updatedCells":3}}}
+PASS  the result conforms to the listed outputSchema of append_values
+
+appended at "Sheet1!A8:C8"; markers G8:G13 after: ["S8","S9","S10"]
+
+### 9. rest_append_values with insertDataOption OVERWRITE, one row
+tools/call rest_append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["overwrite",2,true]],"valueInputOption":"RAW","insertDataOption":"OVERWRITE"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C8","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A9:C9","updatedRows":1,"updatedColumns":3,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of rest_append_values
+
+appended at "Sheet1!A9:C9"; markers G8:G13 after: ["S8","S9","S10"]
+
+### 10. rest_append_values with insertDataOption INSERT_ROWS, one row
+tools/call rest_append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["insert",3,true]],"valueInputOption":"RAW","insertDataOption":"INSERT_ROWS"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Sheet1!A1:C9","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A10:C10","updatedRows":1,"updatedColumns":3,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of rest_append_values
+
+appended at "Sheet1!A10:C10"; markers G8:G13 after: ["S8","S9","","S10"]
+PASS  the three appends landed on rows 8, 9, and 10
+PASS  append_values moved no marker, as explicit OVERWRITE moved none
+PASS  INSERT_ROWS inserted a row: the marker beside the appended row moved down one  ["S8","S9","","S10"]
+
+## D. batch_clear_values: several ranges in one call, and the cleared ranges under content
+
+### 11. seed A15:E16 (update_values)
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A15:E16","values":[["a","b","keep","d","e"],["a2","b2","keep2","d2","e2"]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!A15:E16","updatedRows":2,"updatedColumns":5,"updatedCells":10}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 12. clear two ranges, leaving the column between them
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!A15:B16","Sheet1!D15:E16"]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Sheet1!A15:B16","Sheet1!D15:E16"]}}
+PASS  the result conforms to the listed outputSchema of batch_clear_values
+PASS  the result has content and nothing else at the top level (no top-level clearedRanges)
+content keys: ["spreadsheetId","clearedRanges"]
+PASS  content.clearedRanges lists both ranges, in request order
+PASS  content.spreadsheetId is the spreadsheet; content has no status key
+
+stored values of A15:E16 afterwards: [["","","keep"],["","","keep2"]]
+PASS  only the column between the two ranges still holds values
+
+### 13. the same call again
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!A15:B16","Sheet1!D15:E16"]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Sheet1!A15:B16","Sheet1!D15:E16"]}}
+PASS  the result conforms to the listed outputSchema of batch_clear_values
+PASS  the repeat answers with the same content
+
+### 14. seed I1:I3 (update_values)
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!I1:I3","values":[["x"],["y"],["z"]]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Sheet1!I1:I3","updatedRows":3,"updatedColumns":1,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 15. an unbounded range, and a range in R1C1 notation
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!I:I","Sheet1!R15C3:R16C3"]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Sheet1!I1:I1001","Sheet1!C15:C16"]}}
+PASS  the result conforms to the listed outputSchema of batch_clear_values
+PASS  clearedRanges reports the actual extents, in A1 notation  ["Sheet1!I1:I1001","Sheet1!C15:C16"]
+
+stored values of A15:I16 afterwards: []; of I1:I3: []
+PASS  both ranges are empty
+
+### 16. an empty ranges list: this server forwards it, so the answer is Google's
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":[]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc"}}
+PASS  the result conforms to the listed outputSchema of batch_clear_values
+observed: an empty list is accepted by Google
+PASS  the empty list was not refused by this server's input schema
+PASS  the table is unchanged after the empty-list call
+
+## E. Calls refused by this server before a request is sent; the table (A1:C10) must stay as it is
+
+### 17. append_values with the argument the former contract required
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["must-not-be-appended"]],"valueInputOption":"USER_ENTERED"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for append_values:\n✖ Unrecognized key: \"valueInputOption\""}]
+PASS  refused, naming valueInputOption
+
+### 18. append_values with an insertion option
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[["must-not-be-appended"]],"insertDataOption":"INSERT_ROWS"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for append_values:\n✖ Unrecognized key: \"insertDataOption\""}]
+PASS  refused, naming insertDataOption
+
+### 19. append_values with an object in a cell (Google's served schema leaves a cell untyped; this one does not)
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Sheet1!A1","values":[[{"nested":true}]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for append_values:\n✖ Invalid input\n  → at values[0][0]"}]
+PASS  refused
+
+### 20. batch_clear_values with an argument it does not take, aimed at the table
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!A1:C10"],"dataFilters":[]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for batch_clear_values:\n✖ Unrecognized key: \"dataFilters\""}]
+PASS  refused, naming dataFilters
+
+### 21. batch_clear_values with a range that is not a string
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!A1:C10",7]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for batch_clear_values:\n✖ Invalid input: expected string, received number\n  → at ranges[1]"}]
+PASS  refused whole: the valid first range is not cleared either
+
+### 22. rest_batch_clear_values with an empty ranges list
+tools/call rest_batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":[]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for rest_batch_clear_values:\n✖ Too small: expected array to have >=1 items\n  → at ranges"}]
+PASS  refused by the method's own minimum of one range
+
+stored values of A1:C12 afterwards: [["Name","Score","Active"],["Ada",100,true],["Bob",7,false],["Cy",8.5,true],["Di",9,true],["=1+1","2026-01-02","007"],[2,46024,7],["tool",1,true],["overwrite",2,true],["insert",3,true]]
+PASS  nothing was appended or cleared by any refused call
+
+## F. Errors from Google arrive as tool errors
+
+### 23. append_values to a sheet that does not exist
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"NoSuchSheet!A1","values":[["x"]]}
+result: isError true, content [{"type":"text","text":"Error: Unable to parse range: NoSuchSheet!A1"}]
+PASS  isError true
+
+### 24. batch_clear_values naming a sheet that does not exist beside a real range
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Sheet1!A1:C1","NoSuchSheet!A1"]}
+result: isError true, content [{"type":"text","text":"Error: Invalid range[1]: Unable to parse range: NoSuchSheet!A1"}]
+PASS  isError true
+
+observed: the real range beside it afterwards holds [["Name","Score","Active"]] (not cleared: Google refused the call whole)
+
+## G. The former contracts: the base server's append_values and batch_clear_values beside the head server's rest_append_values and rest_batch_clear_values
+Two tabs, Base and Head, hold the same seed; the base server acts on Base and the head server on Head, with the same arguments but for the tab name. Results are compared with the tab name replaced by TAB.
+added tabs Base and Head (add_sheet) and seeded A1:C2 of each (update_values)
+
+### 25. the base contract of append_values, every option set
+tools/call append_values (base)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Base!A1","values":[["=1+1","2026-01-02","text"],["second",2,false]],"valueInputOption":"USER_ENTERED","insertDataOption":"INSERT_ROWS","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Base!A1:C2","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Base!A3:C4","updatedRows":2,"updatedColumns":3,"updatedCells":6,"updatedData":{"range":"Base!A3:C4","majorDimension":"ROWS","values":[[2,46024,"text"],["second",2,false]]}}}
+
+### 26. the same arguments to rest_append_values at the head
+tools/call rest_append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Head!A1","values":[["=1+1","2026-01-02","text"],["second",2,false]],"valueInputOption":"USER_ENTERED","insertDataOption":"INSERT_ROWS","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Head!A1:C2","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Head!A3:C4","updatedRows":2,"updatedColumns":3,"updatedCells":6,"updatedData":{"range":"Head!A3:C4","majorDimension":"ROWS","values":[[2,46024,"text"],["second",2,false]]}}}
+PASS  the result conforms to the listed outputSchema of rest_append_values
+PASS  the two results are equal
+PASS  the result is the former projection: top-level spreadsheetId, tableRange, and updates with the values read back
+
+### 27. the base contract of append_values, by column, no insertion option
+tools/call append_values (base)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Base!A1","values":[["c1","c2","c3"]],"majorDimension":"COLUMNS","valueInputOption":"RAW"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Base!A1:C4","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Base!A5:A7","updatedRows":3,"updatedColumns":1,"updatedCells":3}}
+
+### 28. the same arguments to rest_append_values at the head
+tools/call rest_append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Head!A1","values":[["c1","c2","c3"]],"majorDimension":"COLUMNS","valueInputOption":"RAW"}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","tableRange":"Head!A1:C4","updates":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","updatedRange":"Head!A5:A7","updatedRows":3,"updatedColumns":1,"updatedCells":3}}
+PASS  the result conforms to the listed outputSchema of rest_append_values
+PASS  the two results are equal
+
+stored values of Base!A1:E10: [["Name","Score","Active"],["Ada",100,true],[2,46024,"text"],["second",2,false],["c1"],["c2"],["c3"]]
+stored values of Head!A1:E10: [["Name","Score","Active"],["Ada",100,true],[2,46024,"text"],["second",2,false],["c1"],["c2"],["c3"]]
+PASS  the two tabs hold the same cells
+
+### 29. the base append_values arguments sent to append_values at the head
+tools/call append_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","range":"Head!A1","values":[["=1+1","2026-01-02","text"],["second",2,false]],"valueInputOption":"USER_ENTERED","insertDataOption":"INSERT_ROWS","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for append_values:\n✖ Unrecognized keys: \"valueInputOption\", \"insertDataOption\", \"includeValuesInResponse\", \"responseValueRenderOption\""}]
+PASS  refused, naming an argument the tool does not take; none is reinterpreted
+PASS  the Head tab is unchanged after the refused call
+
+### 30. the base contract of batch_clear_values
+tools/call batch_clear_values (base)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Base!A1:B1","Base!C2:C3"]}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Base!A1:B1","Base!C2:C3"]}
+
+### 31. the same arguments to rest_batch_clear_values at the head
+tools/call rest_batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Head!A1:B1","Head!C2:C3"]}
+result: structuredContent {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Head!A1:B1","Head!C2:C3"]}
+PASS  the result conforms to the listed outputSchema of rest_batch_clear_values
+PASS  the two results are equal
+PASS  the result is the former projection: top-level spreadsheetId and clearedRanges
+
+stored values of Base!A1:E10: [["","","Active"],["Ada",100],[2,46024],["second",2,false],["c1"],["c2"],["c3"]]
+stored values of Head!A1:E10: [["","","Active"],["Ada",100],[2,46024],["second",2,false],["c1"],["c2"],["c3"]]
+PASS  the two tabs hold the same cells, and the cleared cells are empty
+
+### 32. a call shaped for the base batch_clear_values, sent to batch_clear_values at the head
+tools/call batch_clear_values (head)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":["Base!A4:B4","Head!A4:B4"]}
+result: structuredContent {"content":{"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","clearedRanges":["Base!A4:B4","Head!A4:B4"]}}
+PASS  the result conforms to the listed outputSchema of batch_clear_values
+PASS  not refused: the same two arguments are the tool's arguments
+PASS  the cleared ranges are under content, and the top-level clearedRanges a former caller read is absent
+PASS  the ranges were cleared on both tabs  [["","","Active"],["Ada",100],[2,46024],["","",false],["c1"],["c2"],["c3"]]
+
+### 33. the base batch_clear_values with an empty ranges list
+tools/call batch_clear_values (base)
+arguments: {"spreadsheetId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc","ranges":[]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for batch_clear_values:\n✖ Too small: expected array to have >=1 items\n  → at ranges"}]
+PASS  refused at the base by the minimum of one range
+
+## Cleanup
+drive delete_file 1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc: {"fileId":"1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1ncUKNVJwKvA7ioVQmF4kQGpmU4JNiAAb0LGTIfDLoIc."}]
+PASS  Drive no longer has the file
+sheets get_values afterwards (read 1, 2.5 s): isError [{"type":"text","text":"Error: Quota exceeded for quota metric 'Read requests' and limit 'Read requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:<redacted>'."}]
+sheets get_values afterwards (read 2, 5.9 s after the delete was confirmed by Drive): isError [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Sheets no longer reads the spreadsheet
+
+0 FAIL lines.

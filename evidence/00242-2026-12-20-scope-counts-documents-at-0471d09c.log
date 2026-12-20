@@ -1,0 +1,173 @@
+# Scope, renames, counts, and document statements at 0471d09ccf343e7a5bee2a31fc10cfc4209fb71d against base 3488376922aef636c6d2d01ddfef456d5976f7cd
+captured: 2026-12-20T03:43:18Z; bun 1.5.0
+
+## 1. What the commit touches
+$ git rev-list --count 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d; git merge-base 3488376922aef636c6d2d01ddfef456d5976f7cd 0471d09ccf343e7a5bee2a31fc10cfc4209fb71d
+1
+3488376922aef636c6d2d01ddfef456d5976f7cd
+$ git diff -M --stat 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d | tail -1
+ 26 files changed, 1036 insertions(+), 44 deletions(-)
+$ git diff -M --name-status 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d
+M	ADOPTING.md
+M	README.md
+M	src/sheets/CAPABILITIES.md
+M	src/sheets/COVERAGE.md
+M	src/sheets/README.md
+M	src/sheets/instructions.ts
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/append_values/handler.test.ts	src/sheets/methods/rest_append_values/handler.test.ts
+R100	src/sheets/methods/append_values/handler.ts	src/sheets/methods/rest_append_values/handler.ts
+R071	src/sheets/methods/append_values/index.ts	src/sheets/methods/rest_append_values/index.ts
+R100	src/sheets/methods/append_values/schema.ts	src/sheets/methods/rest_append_values/schema.ts
+R097	src/sheets/methods/batch_clear_values/handler.test.ts	src/sheets/methods/rest_batch_clear_values/handler.test.ts
+R100	src/sheets/methods/batch_clear_values/handler.ts	src/sheets/methods/rest_batch_clear_values/handler.ts
+R064	src/sheets/methods/batch_clear_values/index.ts	src/sheets/methods/rest_batch_clear_values/index.ts
+R100	src/sheets/methods/batch_clear_values/schema.ts	src/sheets/methods/rest_batch_clear_values/schema.ts
+M	src/sheets/operations.test.ts
+M	src/sheets/service.test.ts
+A	src/sheets/tools/append_values/handler.test.ts
+A	src/sheets/tools/append_values/handler.ts
+A	src/sheets/tools/append_values/index.ts
+A	src/sheets/tools/append_values/schema.ts
+A	src/sheets/tools/batch_clear_values/handler.test.ts
+A	src/sheets/tools/batch_clear_values/handler.ts
+A	src/sheets/tools/batch_clear_values/index.ts
+A	src/sheets/tools/batch_clear_values/schema.ts
+M	src/sheets/tools/registry.ts
+$ git diff --name-only 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d | grep -v -e '^src/sheets/' -e '^README.md$' -e '^ADOPTING.md$'   (paths outside the Sheets service and the two counted root documents)
+(none)
+$ git diff -M --name-status 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d -- src/sheets/methods src/sheets/entities src/sheets/lib src/lib src/auth   (REST methods, entities, projections, and the shared layers)
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/append_values/handler.test.ts	src/sheets/methods/rest_append_values/handler.test.ts
+R100	src/sheets/methods/append_values/handler.ts	src/sheets/methods/rest_append_values/handler.ts
+R071	src/sheets/methods/append_values/index.ts	src/sheets/methods/rest_append_values/index.ts
+R100	src/sheets/methods/append_values/schema.ts	src/sheets/methods/rest_append_values/schema.ts
+R097	src/sheets/methods/batch_clear_values/handler.test.ts	src/sheets/methods/rest_batch_clear_values/handler.test.ts
+R100	src/sheets/methods/batch_clear_values/handler.ts	src/sheets/methods/rest_batch_clear_values/handler.ts
+R064	src/sheets/methods/batch_clear_values/index.ts	src/sheets/methods/rest_batch_clear_values/index.ts
+R100	src/sheets/methods/batch_clear_values/schema.ts	src/sheets/methods/rest_batch_clear_values/schema.ts
+
+## 2. The two renamed methods: handler and schema are the same blobs at the base and at the head
+PASS  methods/append_values/handler.ts b6f36a5553c9954d3fe1aefcdb666a1ba5db2c53 = methods/rest_append_values/handler.ts b6f36a5553c9954d3fe1aefcdb666a1ba5db2c53
+PASS  methods/append_values/schema.ts 21f53e116027ee871bf30fe8b5fadc5ee20d2bc1 = methods/rest_append_values/schema.ts 21f53e116027ee871bf30fe8b5fadc5ee20d2bc1
+$ git diff -M 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d -- methods/append_values methods/rest_append_values | grep '^[-+][^-+]'   (every changed line of index.ts and handler.test.ts)
+-describe('append_values', () => {
++describe('rest_append_values', () => {
+-export const append_values = sheetsOperation({
++export const rest_append_values = sheetsOperation({
+-    'Append rows of values after the logical table found at a range; the range is searched for a table, and the data lands after its last row.',
++    "Append rows of values after the logical table found at a range; the range is searched for a table, and the data lands after its last row. The REST append, with the input, dimension, insertion, and response options Google's append_values tool does not take.",
+base folder methods/append_values at the head: 0 files
+PASS  methods/batch_clear_values/handler.ts 07c63a8e38e482d41fc656027949e5116fd2629c = methods/rest_batch_clear_values/handler.ts 07c63a8e38e482d41fc656027949e5116fd2629c
+PASS  methods/batch_clear_values/schema.ts 14f20c0e91dc0ad4fc0152423d5a5ccc51b06eba = methods/rest_batch_clear_values/schema.ts 14f20c0e91dc0ad4fc0152423d5a5ccc51b06eba
+$ git diff -M 3488376922aef636c6d2d01ddfef456d5976f7cd..0471d09ccf343e7a5bee2a31fc10cfc4209fb71d -- methods/batch_clear_values methods/rest_batch_clear_values | grep '^[-+][^-+]'   (every changed line of index.ts and handler.test.ts)
+-describe('batch_clear_values', () => {
++describe('rest_batch_clear_values', () => {
+-export const batch_clear_values = sheetsOperation({
++export const rest_batch_clear_values = sheetsOperation({
+-    'Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept.',
++    "Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept. The REST clear, with the top-level clearedRanges result and the destructive and idempotent hints Google's batch_clear_values tool does not carry.",
+base folder methods/batch_clear_values at the head: 0 files
+
+## 3. Counts and regeneration
+$ bun run capabilities
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (56 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (88 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote operation counts (0 of 14 documents changed)
+[exit 0]
+$ sha256sum src/*/CAPABILITIES.md README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md   (after regeneration, diffed against before)
+(identical)
+$ git status --porcelain   (after regeneration)
+(clean)
+$ grep -o "[0-9]*<!-- count:\(suite\|sheets\)\.[a-z]* -->" README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md | cut -d: -f2- | sort | uniq -c
+      3 322<!-- count:suite.operations -->
+      6 6<!-- count:sheets.tools -->
+      6 82<!-- count:sheets.methods -->
+      6 88<!-- count:sheets.operations -->
+$ the same markers at the base, README.md only
+      2 320<!-- count:suite.operations -->
+      2 4<!-- count:sheets.tools -->
+      2 82<!-- count:sheets.methods -->
+      4 86<!-- count:sheets.operations -->
+$ bun -e (registries)
+tools registry: ["get_values","update_spreadsheet","update_values","update_formulas","batch_clear_values","append_values"]
+methods registry: 82 names; holds append_values: false ; holds batch_clear_values: false ; holds rest_append_values: true ; holds rest_batch_clear_values: true
+service operations: 88 ; distinct: 88
+counts: {"sheets.tools":6,"sheets.methods":82,"sheets.operations":88,"suite.operations":322}
+MCP Tool rows in src/sheets/CAPABILITIES.md: 6; REST Method rows: 82
+$ grep -n "append_values\|batch_clear_values" src/sheets/CAPABILITIES.md | cut -c1-150
+13:| [`batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values) | MCP Tool | Clears one or
+14:| [`append_values`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values) | MCP Tool | Appends values to a spr
+21:| [`rest_append_values`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append) | REST Method | Append ro
+25:| [`rest_batch_clear_values`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchClear) ⚠️ | REST Method
+
+## 4. Document statements
+### "6 of the nine GA tools"
+{"count":9,"names":["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]}
+$ grep -n "of the nine GA tools" src/sheets/COVERAGE.md
+9:It currently ships 6<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`, `batch_clear_values`, and `append_values`) and 82<!-- count:sheets.methods -
+10-The remaining GA tools are [planned](#planned-sheets-mcp-integration-76).
+--
+492:This server ships 6<!-- count:sheets.tools --> of the nine GA tools below:
+493-`get_values`, `update_spreadsheet`, `update_values`, `update_formulas`,
+### The wire migration table: Served rows are tools with a rest_ method; Planned rows still serve the REST method under the GA name
+529:| `get_values` | `rest_get_values` | Served 
+530:| `get_spreadsheet` | `rest_get_spreadsheet` | Planned 
+531:| `update_values` | `rest_update_values` | Served 
+532:| `append_values` | `rest_append_values` | Served 
+533:| `batch_clear_values` | `rest_batch_clear_values` | Served 
+534:| `insert_dimension` | `rest_insert_dimension` | Planned 
+rows read from the table: 6
+PASS  get_values is Served: in tools true, in methods false, rest_get_values in methods true
+PASS  get_spreadsheet is Planned: in tools false, in methods true, rest_get_spreadsheet in methods false
+PASS  update_values is Served: in tools true, in methods false, rest_update_values in methods true
+PASS  append_values is Served: in tools true, in methods false, rest_append_values in methods true
+PASS  batch_clear_values is Served: in tools true, in methods false, rest_batch_clear_values in methods true
+PASS  insert_dimension is Planned: in tools false, in methods true, rest_insert_dimension in methods false
+### The annotation table rows for the two tools and their REST counterparts, beside the served hints
+596:| [`append_values`] | F F F T | `rest_append_values` | F F F F |
+597:| [`batch_clear_values`] | F F F T | `rest_batch_clear_values` | F T T F |
+append_values: F F F T
+rest_append_values: F F F F
+batch_clear_values: F F F T
+rest_batch_clear_values: F T T F
+### The destructive set named in src/sheets/README.md against the registries
+named in the paragraph: 29 ; destructive in the registries: 29
+named but not destructive: [] ; destructive but not named: []
+### Relative links and anchors the changed text adds
+exists: src/sheets/tools/append_values/handler.ts
+exists: src/sheets/tools/batch_clear_values/handler.ts
+exists: src/sheets/tools/registry.ts
+exists: src/sheets/methods/registry.ts
+exists: src/sheets/operations.test.ts
+$ anchors in the lines the commit adds to COVERAGE.md and the service README.md, and the headings they point at
+      1 (#wire-migration)
+128:### `append_values` and `batch_clear_values`
+490:## Planned Sheets MCP integration (#76)
+517:### Wire migration
+### The issue the pending observations cite
+{"number":461,"state":"OPEN","title":"Sheets: observe update_spreadsheet's content.status once the Sheets MCP API is enabled"}
+### Every remaining mention of the two reused names outside the tool folders, the pins, and the generated or migration documents (tracked files, CHANGELOG.md aside)
+$ git grep -nE "\b(append_values|batch_clear_values)\b" -- . ":!CHANGELOG.md" ":!src/sheets/tools" ":!src/sheets/service.test.ts" ":!src/sheets/COVERAGE.md" ":!src/sheets/CAPABILITIES.md" ":!src/sheets/operations.test.ts" | grep -vE "rest_(append|batch_clear)_values|batch_clear_values_by_data_filter" | cut -c1-260
+README.md:269:| **Sheets** | ✅ Implemented | [88<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writes, developer metadata, sheet management, dimension layout a
+src/sheets/README.md:61:`append_values` and `batch_clear_values` are Google's MCP tools too, and take
+src/sheets/README.md:62:no options. `append_values` searches `range` for a table and appends the rows
+src/sheets/README.md:64:text. `batch_clear_values` clears the values of every range in `ranges`; it
+src/sheets/README.md:70:and the destructive hint; they held the names `append_values` and
+src/sheets/README.md:71:`batch_clear_values` before the GA tools took them.
+src/sheets/instructions.ts:16:      'get_values, update_spreadsheet, update_values, update_formulas, batch_clear_values, and append_values',
+src/sheets/instructions.ts:44:  "items excepted). append_values and batch_clear_values are Google's tools too and take " +
+src/sheets/instructions.ts:45:  'no options. append_values searches its range for a table and appends after it, ' +
+src/sheets/instructions.ts:47:  'content. batch_clear_values clears the values of every listed range and returns the ' +
+$ the same grep, lines that also name a rest_ form or the data-filter clear, with those names removed first
+src/sheets/methods//index.ts:11:    "Append rows of values after the logical table found at a range; the range is searched for a table, and the data lands after its last row. The REST append, with the input, dimension, insertion, and response options Google's 
+src/sheets/methods//index.ts:11:    "Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept. The REST clear, with the top-level clearedRanges result and the destructive and idempotent hints Google's batch_clear_v
+
+tracked changes after: 0

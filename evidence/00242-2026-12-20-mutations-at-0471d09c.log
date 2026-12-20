@@ -1,0 +1,666 @@
+# Mutations at 0471d09ccf343e7a5bee2a31fc10cfc4209fb71d
+captured: 2026-12-20T03:41:59Z; bun 1.5.0
+tracked changes before: 0
+
+## 0. Unmutated
+mutation: (none)
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 480 pass
+Ran 480 tests across 102 files.
+[exit 0]
+baseline green
+
+## 1. append_values sends USER_ENTERED
+mutation:
++++ b/src/sheets/tools/append_values/handler.ts
+-    valueInputOption: 'RAW',
++    valueInputOption: 'USER_ENTERED',
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) append_values > appends the rows as given, under RAW, and returns the REST response as content
+(fail) append_values > sends a string starting with = as text, never as a formula
+(fail) append_values > sends one POST naming RAW alone, whose body is the rows alone
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 2. append_values sends an insertion option
+mutation:
++++ b/src/sheets/tools/append_values/handler.ts
++    insertDataOption: 'INSERT_ROWS',
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) append_values > appends the rows as given, under RAW, and returns the REST response as content
+(fail) append_values > sends a string starting with = as text, never as a formula
+(fail) append_values > sends one POST naming RAW alone, whose body is the rows alone
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 3. append_values asks for the appended values back
+mutation:
++++ b/src/sheets/tools/append_values/handler.ts
++    includeValuesInResponse: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) append_values > appends the rows as given, under RAW, and returns the REST response as content
+(fail) append_values > sends a string starting with = as text, never as a formula
+(fail) append_values > sends one POST naming RAW alone, whose body is the rows alone
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 4. append_values sends the grid by column
+mutation:
++++ b/src/sheets/tools/append_values/handler.ts
+-    requestBody: { values },
++    requestBody: { values, majorDimension: 'COLUMNS' },
+$ bun test src/sheets src/suite/counts.test.ts
+ 475 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) append_values > appends the rows as given, under RAW, and returns the REST response as content
+(fail) append_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) append_values > sends a string starting with = as text, never as a formula
+(fail) append_values > sends one POST naming RAW alone, whose body is the rows alone
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 5. append_values returns the response at the top level, not under content
+mutation:
++++ b/src/sheets/tools/append_values/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 474 pass
+ 6 fail
+error: expect(received).toMatchObject(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) append_values > appends the rows as given, under RAW, and returns the REST response as content
+(fail) append_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) append_values > projects exactly what Google returned when no table was found
+(fail) append_values > returns the table range and the appended range Google reported
+(fail) append_values > sends one POST naming RAW alone, whose body is the rows alone
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 6. append_values input no longer strict (valueInputOption would be dropped silently)
+mutation:
++++ b/src/sheets/tools/append_values/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 475 pass
+ 5 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) append_values > as a served definition > refuses valueInputOption and insertDataOption before any request is sent
+(fail) append_values > rejects every REST append option
+(fail) sheets GA append and batch clear tools beside their REST methods > refuses the former append arguments under the GA name, before any call
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 7. append_values accepts any JSON value in a cell
+mutation:
++++ b/src/sheets/tools/append_values/schema.ts
+-      .array(z.array(CellValue))
++      .array(z.array(z.unknown()))
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) append_values > requires all three fields and rejects malformed rows
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 8. batch_clear_values sends only the first range
+mutation:
++++ b/src/sheets/tools/batch_clear_values/handler.ts
+-    requestBody: { ranges },
++    requestBody: { ranges: ranges.slice(0, 1) },
+$ bun test src/sheets src/suite/counts.test.ts
+ 475 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) batch_clear_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) batch_clear_values > clears every range in one call and returns the REST response as content
+(fail) batch_clear_values > keeps the ranges in the order given, a repeated one included
+(fail) batch_clear_values > sends one POST whose body is the ranges alone
+(fail) sheets GA append and batch clear tools beside their REST methods > clears several ranges through either name: under content for the tool, at the top level for the method
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 9. batch_clear_values sends the ranges in reverse order
+mutation:
++++ b/src/sheets/tools/batch_clear_values/handler.ts
+-    requestBody: { ranges },
++    requestBody: { ranges: [...ranges].reverse() },
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toStrictEqual(expected)
+(fail) batch_clear_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) batch_clear_values > clears every range in one call and returns the REST response as content
+(fail) batch_clear_values > sends one POST whose body is the ranges alone
+(fail) sheets GA append and batch clear tools beside their REST methods > clears several ranges through either name: under content for the tool, at the top level for the method
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 10. batch_clear_values returns the response at the top level, not under content
+mutation:
++++ b/src/sheets/tools/batch_clear_values/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 475 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) batch_clear_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) batch_clear_values > clears every range in one call and returns the REST response as content
+(fail) batch_clear_values > projects exactly what Google returned, without inventing a field
+(fail) batch_clear_values > sends one POST whose body is the ranges alone
+(fail) sheets GA append and batch clear tools beside their REST methods > clears several ranges through either name: under content for the tool, at the top level for the method
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 11. batch_clear_values input no longer strict
+mutation:
++++ b/src/sheets/tools/batch_clear_values/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) batch_clear_values > as a served definition > refuses an unknown argument before any request is sent
+(fail) batch_clear_values > rejects the single-range and data-filter spellings
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 12. batch_clear_values refuses an empty ranges list, as the method does
+mutation:
++++ b/src/sheets/tools/batch_clear_values/schema.ts
+-    ranges: z.array(z.string()).describe('The ranges to clear, in A1 notation or R1C1 notation.'),
++    ranges: z.array(z.string()).min(1).describe('The ranges to clear, in A1 notation or R1C1 notation.'),
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).not.toHaveProperty(path)
+error: expect(received).toBe(expected)
+error: expect(received).toBeUndefined()
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) batch_clear_values > projects exactly what Google returned, without inventing a field
+(fail) batch_clear_values > requires both fields and rejects malformed ranges
+(fail) sheets GA append and batch clear tools beside their REST methods > refuses an empty range list under the rest name only
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 13. append_values hint flipped: destructiveHint: true
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-    destructiveHint: false,
++    destructiveHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > marks exactly the destructive operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 13. append_values hint flipped: idempotentHint: true
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-    idempotentHint: false,
++    idempotentHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 13. append_values hint flipped: openWorldHint: false
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the open-world operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 13. append_values hint flipped: readOnlyHint: true
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-    readOnlyHint: false,
++    readOnlyHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the read-only operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 14. batch_clear_values hint flipped: destructiveHint: true
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-    destructiveHint: false,
++    destructiveHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > marks exactly the destructive operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 14. batch_clear_values hint flipped: idempotentHint: true
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-    idempotentHint: false,
++    idempotentHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 14. batch_clear_values hint flipped: openWorldHint: false
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the open-world operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 14. batch_clear_values hint flipped: readOnlyHint: true
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-    readOnlyHint: false,
++    readOnlyHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the read-only operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 15. append_values cites the batch_clear_values page as its source
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values',
++    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values',
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) append_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 16. batch_clear_values cites the append_values page as its source
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values',
++    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values',
+$ bun test src/sheets src/suite/counts.test.ts
+ 476 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) batch_clear_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 17. Words dropped from the append_values description
+mutation:
++++ b/src/sheets/tools/append_values/index.ts
+-  'Appends values to a spreadsheet.',
++  'Appends values.',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toBe(expected)
+(fail) append_values > as a served definition > carries the reference page's whole description
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 18. Words dropped from the batch_clear_values description
+mutation:
++++ b/src/sheets/tools/batch_clear_values/index.ts
+-  'Clears one or more ranges of values from a spreadsheet.',
++  'Clears ranges of values from a spreadsheet.',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toBe(expected)
+(fail) batch_clear_values > as a served definition > carries the reference page's whole description
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 19. append_values not registered
+mutation:
++++ b/src/sheets/tools/registry.ts
+-import { append_values } from './append_values/index.js';
+-  append_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 17 fail
+ 463 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets GA append and batch clear tools beside their REST methods > appends after the table through either name, and reports where the rows landed
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets GA append and batch clear tools beside their REST methods > refuses the former append arguments under the GA name, before any call
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 20. batch_clear_values not registered
+mutation:
++++ b/src/sheets/tools/registry.ts
+-import { batch_clear_values } from './batch_clear_values/index.js';
+-  batch_clear_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 17 fail
+ 463 pass
+error: expect(received).toBe(expected)
+error: expect(received).toBeUndefined()
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets GA append and batch clear tools beside their REST methods > clears several ranges through either name: under content for the tool, at the top level for the method
+(fail) sheets GA append and batch clear tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets GA append and batch clear tools beside their REST methods > refuses an empty range list under the rest name only
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 21. The two tools registered out of Google's order
+mutation:
++++ b/src/sheets/tools/registry.ts
+-  batch_clear_values,
++  batch_clear_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 22. The REST append registered under append_values again (a duplicate wire name)
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  rest_append_values,
++  append_values: rest_append_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 447 pass
+error: Duplicate operation name: append_values
+(fail) src/sheets/service.test.ts
+Ran 448 tests across 102 files.
+[exit 1]
+KILLED
+
+## 23. The REST clear registered under batch_clear_values again (a duplicate wire name)
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  rest_batch_clear_values,
++  batch_clear_values: rest_batch_clear_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 447 pass
+error: Duplicate operation name: batch_clear_values
+(fail) src/sheets/service.test.ts
+Ran 448 tests across 102 files.
+[exit 1]
+KILLED
+
+## 24. An 83rd method registered
+mutation:
++++ b/src/sheets/methods/registry.ts
++  put_append_values: rest_append_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 11 fail
+ 469 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 25. rest_append_values takes the tool's open-world hint
+mutation:
++++ b/src/sheets/methods/rest_append_values/index.ts
+-    openWorldHint: false,
++    openWorldHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA append and batch clear tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets operations > marks exactly the open-world operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 26. rest_batch_clear_values loses the destructive hint
+mutation:
++++ b/src/sheets/methods/rest_batch_clear_values/index.ts
+-    destructiveHint: true,
++    destructiveHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 477 pass
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+(fail) sheets GA append and batch clear tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > marks exactly the destructive operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 27. rest_batch_clear_values takes the tool's non-idempotent hint
+mutation:
++++ b/src/sheets/methods/rest_batch_clear_values/index.ts
+-    idempotentHint: true,
++    idempotentHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA append and batch clear tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 28. rest_batch_clear_values accepts an empty ranges list
+mutation:
++++ b/src/sheets/methods/rest_batch_clear_values/schema.ts
+-      .min(1)
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 478 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA append and batch clear tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets GA append and batch clear tools beside their REST methods > refuses an empty range list under the rest name only
+Ran 480 tests across 102 files.
+[exit 1]
+KILLED
+
+## 29. The served instructions do not list the two tools among Google's
+mutation:
++++ b/src/sheets/instructions.ts
+-      'get_values, update_spreadsheet, update_values, update_formulas, batch_clear_values, and append_values',
++      'get_values, update_spreadsheet, update_values, and update_formulas',
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 480 pass
+Ran 480 tests across 102 files.
+[exit 0]
+SURVIVED
+
+## Reference for 29: the wider suite on the same edit, and the same kind of edit at the base
+$ bun test src/lib src/suite src/host src/doctor src/sheets   (every test folder that reads a service definition; src/auth and the other services left out)
+ 0 fail
+ 788 pass
+Ran 788 tests across 135 files.
+[exit 0]
+at the base 3488376922aef636c6d2d01ddfef456d5976f7cd, tracked changes before: 0
+mutation:
++++ b/src/sheets/instructions.ts
+-    tools: 'get_values, update_spreadsheet, update_values, and update_formulas',
++    tools: 'get_values, update_spreadsheet, and update_values',
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 450 pass
+Ran 450 tests across 100 files.
+[exit 0]
+tracked changes after, base: 0
+
+tracked changes after: 0
+mutations killed: 34; survived: 1; not applied: 0

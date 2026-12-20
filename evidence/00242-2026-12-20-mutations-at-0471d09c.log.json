@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/append_values/",
+    "src/sheets/tools/batch_clear_values/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_append_values/",
+    "src/sheets/methods/rest_batch_clear_values/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "bash 00242-2026-12-20-mutations.sh <scratch checkout of the commit> <base checkout at 3488376922aef636c6d2d01ddfef456d5976f7cd>, with bun 1.5.0, the version .github/workflows/ci.yml pins: each edit applied, bun test src/sheets src/suite/counts.test.ts run, the checkout restored",
+  "content_hash": "sha256:81434a86454a06fea6042c6379d89edbf58278251ca406d9a7bfb55a7cb65f3f"
+}

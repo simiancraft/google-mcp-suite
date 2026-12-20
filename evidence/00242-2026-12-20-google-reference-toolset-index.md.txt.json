@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "curl -H 'accept-language: en' https://developers.google.com/workspace/sheets/api/reference/mcp.md.txt, 2026-12-20 UTC",
+  "content_hash": "sha256:71d4976bb11d5f4bfb1085e202aed81e4f4ec75204a1827be57f1d3a8f367eaa"
+}

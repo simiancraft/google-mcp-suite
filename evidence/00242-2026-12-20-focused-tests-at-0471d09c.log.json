@@ -1,0 +1,24 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/append_values/",
+    "src/sheets/tools/batch_clear_values/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_append_values/",
+    "src/sheets/methods/rest_batch_clear_values/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts in a clean detached checkout of the commit, with bun 1.5.0, the version .github/workflows/ci.yml pins; CLAUDECODE unset so bun prints test names",
+  "content_hash": "sha256:4c3e82533ef02c36fec7a188d6854b2bfe4049d9ca0195a7747e785a1c035018"
+}

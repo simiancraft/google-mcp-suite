@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/append_values/",
+    "src/sheets/tools/batch_clear_values/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "the script that produced 00242-2026-12-20-contract-vs-google-at-0471d09c.log",
+  "content_hash": "sha256:3a48c865c8aa5b98605380182ed2521f6eb85b826533419d48e2d646eff992fd"
+}

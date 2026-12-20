@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/append_values/",
+    "src/sheets/tools/batch_clear_values/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "node 00242-2026-12-20-contract-vs-google.mjs <head tools/list json> <Google served tools/list json> <dir holding the reference pages as page-<name>.md.txt and page-index.md.txt>",
+  "content_hash": "sha256:08f4050a70eeda26ef8c68dcfe601405c63768abfa39bdf448bd18ce7495460c"
+}

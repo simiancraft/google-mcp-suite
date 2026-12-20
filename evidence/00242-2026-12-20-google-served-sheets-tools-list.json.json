@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/append_values/",
+    "src/sheets/tools/batch_clear_values/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "curl -X POST https://sheetsmcp.googleapis.com/mcp/v1 with a JSON-RPC tools/list body, no credentials, 2026-12-20 UTC; the response body as received",
+  "content_hash": "sha256:407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92"
+}

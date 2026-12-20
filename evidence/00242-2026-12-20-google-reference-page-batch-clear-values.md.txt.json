@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/batch_clear_values/"
+  ],
+  "capture_commit": "0471d09ccf343e7a5bee2a31fc10cfc4209fb71d",
+  "capture_method": "curl -H 'accept-language: en' https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values.md.txt, 2026-12-20 UTC",
+  "content_hash": "sha256:44918b140dd23bd3e11478606f16315f2c5d549af1a9f718a728a76d2fcdb5a3"
+}

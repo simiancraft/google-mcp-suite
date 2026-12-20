@@ -1,0 +1,47 @@
+# What happens to one call when the first attempt dies on invalid_grant, at 0471d09ccf343e7a5bee2a31fc10cfc4209fb71d
+captured: 2026-12-20T03:42:37.782Z
+
+### append_values  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry append_values). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+outcome: NOT SENT a second time; the caller is told to retry
+PASS  the outcome follows idempotentHint false
+
+### batch_clear_values  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry batch_clear_values). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+outcome: NOT SENT a second time; the caller is told to retry
+PASS  the outcome follows idempotentHint false
+
+### rest_append_values  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry rest_append_values). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+outcome: NOT SENT a second time; the caller is told to retry
+PASS  the outcome follows idempotentHint false
+
+### rest_batch_clear_values  (readOnlyHint false, idempotentHint true)
+clients built: 2; REST calls that reached the renewed client: ["batchClear"]
+result: {"spreadsheetId":"SS","clearedRanges":["Sheet1!A1:B2","Sheet1!D1:E2"]}
+outcome: REPLAYED once on the renewed client; the call succeeds
+PASS  the outcome follows idempotentHint true
+[exit 0]
+
+# What happens to one call when the first attempt dies on invalid_grant, at 3488376922aef636c6d2d01ddfef456d5976f7cd
+captured: 2026-12-20T03:42:38.751Z
+
+### append_values  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry append_values). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+outcome: NOT SENT a second time; the caller is told to retry
+PASS  the outcome follows idempotentHint false
+
+### batch_clear_values  (readOnlyHint false, idempotentHint true)
+clients built: 2; REST calls that reached the renewed client: ["batchClear"]
+result: {"spreadsheetId":"SS","clearedRanges":["Sheet1!A1:B2","Sheet1!D1:E2"]}
+outcome: REPLAYED once on the renewed client; the call succeeds
+PASS  the outcome follows idempotentHint true
+
+### rest_append_values: not served at this commit
+
+### rest_batch_clear_values: not served at this commit
+[exit 0]
