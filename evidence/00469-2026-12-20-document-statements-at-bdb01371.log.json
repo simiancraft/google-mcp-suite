@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "document-statements.sh <checkout of the capture commit> <work dir>: greps of the changed documents, gh issue view 461, and unauthenticated fetches of Google's discovery document and reference pages. page.html and served-sheets.json are the stored copies (00469-2026-12-20-google-reference-page-update-spreadsheet.html and 00468-2026-12-20-google-served-sheets-tools-list.json); entry.json is the head's update_spreadsheet tools/list entry.",
+  "content_hash": "sha256:b902820cc39695ba8ba753f2f9ebab6223f0a5a900cfd62a70a98f41360a14ff"
+}

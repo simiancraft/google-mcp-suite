@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "render",
+    "frontend"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "node coverage-link-on-github.mjs: headless Chromium (Chrome for Testing 160) at 1440 by 1100, no session, on the blob permalinks of the file at 9ceaafef and at the capture commit; reads the anchors for issue 461 and follows the head's link.",
+  "content_hash": "sha256:7fc896e3c939b3cb0bf70a3a8807d661716d0e5992cf87e36793030082163099"
+}

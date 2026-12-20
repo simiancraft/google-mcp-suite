@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "render",
+    "frontend"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "Screenshot written by coverage-link-on-github.mjs: the content.status bullet of the file on github.com at the capture commit, pointer over the link.",
+  "content_hash": "sha256:a5d0a55b01a7f59ab6eadb8080617baedadc8a348e0629bb082458f0a5afeb10"
+}

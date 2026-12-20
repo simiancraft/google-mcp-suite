@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/",
+    "src/suite/counts.test.ts",
+    "src/suite/counts.ts",
+    "src/lib/"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "env -u CLAUDECODE bun test src/sheets src/suite/counts.test.ts on a clean checkout of the capture commit, so each passing test is listed.",
+  "content_hash": "sha256:f8a68044240e181373469bdfee876403a1ca5f9875d73b8cf96b09e0ff8c8972"
+}

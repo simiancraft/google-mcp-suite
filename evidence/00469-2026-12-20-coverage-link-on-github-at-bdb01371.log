@@ -1,0 +1,7 @@
+# src/sheets/COVERAGE.md on github.com, in Chromium at 1440 by 1100, without a session
+captured: 2026-12-20T01:51:12Z; Google Chrome for Testing 160.0.8195.19
+$ PRIOR_URL=https://github.com/simiancraft/google-mcp-suite/blob/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8/src/sheets/COVERAGE.md HEAD_URL=https://github.com/simiancraft/google-mcp-suite/blob/bdb013715acf4e52a3e93cf93ba0198beb1f83c8/src/sheets/COVERAGE.md node coverage-link-on-github.mjs <out.png>
+{"url":"https://github.com/simiancraft/google-mcp-suite/blob/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8/src/sheets/COVERAGE.md","anchorsToIssue461":[],"listItemsWhoseTextNames461":1}
+{"url":"https://github.com/simiancraft/google-mcp-suite/blob/bdb013715acf4e52a3e93cf93ba0198beb1f83c8/src/sheets/COVERAGE.md","anchorsToIssue461":[{"text":"#461","href":"https://github.com/simiancraft/google-mcp-suite/issues/461","color":"rgb(9, 105, 218)","bodyColor":"rgb(31, 35, 40)","inBullet":"content.status: not yet observed."}],"listItemsWhoseTextNames461":1}
+{"clickedThrough":"https://github.com/simiancraft/google-mcp-suite/issues/461","title":"Sheets: observe update_spreadsheet's content.status once the Sheets MCP API is enabled · Issue #461 · simiancraft/google-mcp-suite · GitHub"}
+[exit 0]

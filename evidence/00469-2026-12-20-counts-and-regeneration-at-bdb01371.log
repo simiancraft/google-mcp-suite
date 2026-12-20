@@ -1,0 +1,109 @@
+# Counts, registries, and regeneration at bdb013715acf4e52a3e93cf93ba0198beb1f83c8 against base a4f3f3af8c8deff68a7b264e272cae2ef7d67096
+captured: 2026-12-20T01:50:19Z; bun 1.4.4
+
+$ bun run inventory.ts <head checkout> <base checkout>
+## Marked counts (src/suite/counts.ts), base then head
+gmail.tools              30   30   
+gmail.methods            46   46   
+gmail.operations         76   76   
+calendar.tools            8    8   
+calendar.methods         31   31   
+calendar.operations      39   39   
+drive.tools              13   13   
+drive.methods            43   43   
+drive.operations         56   56   
+docs.tools                1    1   
+docs.methods             57   57   
+docs.operations          58   58   
+sheets.tools              0    1   (+1)
+sheets.methods           82   82   
+sheets.operations        82   83   (+1)
+slides.tools              4    4   
+slides.methods            1    1   
+slides.operations         5    5   
+suite.operations        316  317   (+1)
+
+## Sheets registries
+tools registry: base [], head ["update_spreadsheet"]
+methods registry: base 82, head 82; same names in the same order: true
+update_spreadsheet in the methods registry at the head: false
+service operations: base 82, head 83
+
+## Open input objects the surface-pin walk reports for the Sheets service
+base: []
+head: ["update_spreadsheet.properties.requests.items"]
+
+## Operations whose description holds a line break or a pipe, per service, at the head
+gmail: []
+calendar: []
+drive: []
+docs: []
+sheets: ["update_spreadsheet"]
+slides: []
+[exit 0]
+
+$ git diff --stat a4f3f3af8c8deff68a7b264e272cae2ef7d67096..bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+ ADOPTING.md                                        |   4 +-
+ README.md                                          |  10 +-
+ src/lib/capabilities.test.ts                       |  20 +++
+ src/lib/capabilities.ts                            |  14 +-
+ src/sheets/CAPABILITIES.md                         |   3 +-
+ src/sheets/COVERAGE.md                             |  96 +++++++++++---
+ src/sheets/README.md                               |  20 ++-
+ src/sheets/instructions.ts                         |  11 +-
+ src/sheets/operations.test.ts                      |   9 +-
+ src/sheets/service.test.ts                         | 142 ++++++++++++++++++++-
+ src/sheets/tools/registry.ts                       |   6 +-
+ .../tools/update_spreadsheet/handler.test.ts       |   4 +-
+ 12 files changed, 302 insertions(+), 37 deletions(-)
+
+$ git diff --name-only a4f3f3af8c8deff68a7b264e272cae2ef7d67096..bdb013715acf4e52a3e93cf93ba0198beb1f83c8 -- src/sheets/methods src/sheets/entities src/sheets/lib src/sheets/service.ts src/sheets/tools/update_spreadsheet/handler.ts src/sheets/tools/update_spreadsheet/schema.ts src/sheets/tools/update_spreadsheet/index.ts src/lib/operation.ts src/lib/server.ts src/lib/testing   (methods, entities, the tool definition, and the shared guards)
+(none)
+
+$ sha256sum src/*/CAPABILITIES.md README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md   (before regeneration)
+2741d033c9017b07ead5d3e2d5e83326ea78c89f0769392993a2285d9bf3c3b8  src/calendar/CAPABILITIES.md
+d0e19e69c4924b1c6375320e04a55aada621fdf4f785cfa5569746643c78a515  src/chat/CAPABILITIES.md
+2840e3feacb437f2d8009806cc36c3e19671d192a6d4fd58e36c773bc22b2af1  src/docs/CAPABILITIES.md
+5d3175bada4016e0a222d7a3475a6598277632d417efaf34b0bff71a1713210e  src/drive/CAPABILITIES.md
+8d2e5f5b8f9241d6cb23b598f7d56840aaef52e7189dd03bdc82548b3240d2dc  src/gmail/CAPABILITIES.md
+62f8f6e7d921112e69f836988bceebe160d2dd06c3b8e4ebba74211a7222938e  src/photos/CAPABILITIES.md
+8a4392a67da0f56da7c0c2973cdf0a1eff2891801ded1b1d7e7f8f947bd2869f  src/sheets/CAPABILITIES.md
+f66e1e2b4bf855c2574dea0ee80afa3e2eaba647dd4bdfd23b2060849f8d22aa  src/slides/CAPABILITIES.md
+ceb7559667a0fb241fb5ab7587a64fd12e1dbd8568600ea419b52a29ba3e34a1  src/tasks/CAPABILITIES.md
+226b60fa3c7711258bc44b5878667399af0756825a1e054a328f10008fadc99f  README.md
+a4b6e6bdac694992047469e148b5a6f8acef12d24a4896562730927b473ffe81  ADOPTING.md
+7253fd03d400003d883b1a217825134833575b4adfc15e53cfb257666ed96a37  src/sheets/README.md
+26405e3ecd40bec44eba5b81cd25677c40964f6cc47be846d19c92805ff77f65  src/sheets/COVERAGE.md
+
+$ bun run capabilities
+$ for f in src/*/capabilities.ts; do bun run "$f" || exit 1; done && bun run src/suite/write-counts.ts
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (56 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (83 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote operation counts (0 of 14 documents changed)
+[exit 0]
+
+$ sha256sum (the same files, after regeneration) | diff against before
+(identical)
+
+$ git status --porcelain   (after regeneration)
+(clean)
+
+$ grep -o "[0-9]*<!-- count:\(suite\|sheets\)\.[a-z]* -->" README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md | sort | uniq -c
+      1 ADOPTING.md:317<!-- count:suite.operations -->
+      1 ADOPTING.md:83<!-- count:sheets.operations -->
+      2 README.md:1<!-- count:sheets.tools -->
+      2 README.md:317<!-- count:suite.operations -->
+      2 README.md:82<!-- count:sheets.methods -->
+      4 README.md:83<!-- count:sheets.operations -->
+      3 src/sheets/COVERAGE.md:1<!-- count:sheets.tools -->
+      3 src/sheets/COVERAGE.md:82<!-- count:sheets.methods -->
+      1 src/sheets/README.md:1<!-- count:sheets.tools -->
+      1 src/sheets/README.md:82<!-- count:sheets.methods -->
+      1 src/sheets/README.md:83<!-- count:sheets.operations -->

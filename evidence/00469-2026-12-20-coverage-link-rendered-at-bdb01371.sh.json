@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "render"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "The script that produced the coverage-link-rendered log.",
+  "content_hash": "sha256:6994adce48ef3c6ab727f5a681d2a4b6457cd9d8fca76327d24b83a928411aa1"
+}

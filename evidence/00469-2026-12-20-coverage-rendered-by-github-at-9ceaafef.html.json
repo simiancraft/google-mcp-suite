@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "render"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "POST /markdown (mode markdown) on git show 9ceaafef:src/sheets/COVERAGE.md; written by coverage-link-rendered.sh.",
+  "content_hash": "sha256:bea26455a659e53e23e19f42949a77ef6514cb1580252d4eeabcd87b9c2cb8d9"
+}

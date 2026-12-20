@@ -1,0 +1,625 @@
+<div class="markdown-heading"><h1 class="heading-element">Sheets tool coverage</h1><a id="user-content-sheets-tool-coverage" class="anchor" aria-label="Permalink: Sheets tool coverage" href="#sheets-tool-coverage"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Tracks what this server exposes against Google's surface, so gaps are visible.</p>
+<p>This server shipped before Google published
+its <a href="https://developers.google.com/workspace/sheets/api/reference/mcp" rel="nofollow">Sheets MCP toolset</a>,
+which <a href="https://developers.google.com/workspace/release-notes" rel="nofollow">reached GA</a> on 2026-11-24.
+The server merges <a href="tools/registry.ts">tools</a> and <a href="methods/registry.ts">methods</a>.
+It currently ships 1 of the nine GA tools, <code>update_spreadsheet</code>, and 82 REST methods.
+The other eight tools are <a href="#planned-sheets-mcp-integration-76">planned</a>.
+Issue #76 tracks reconciliation with the Sheets toolset.</p>
+<ul>
+<li>MCP toolset reference: <code>https://developers.google.com/workspace/sheets/api/reference/mcp</code>
+</li>
+<li>REST reference: <code>https://developers.google.com/workspace/sheets/api/reference/rest</code>
+</li>
+<li>Discovery: <code>https://sheets.googleapis.com/$discovery/rest?version=v4</code>
+</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">Tools: MCP toolset (<code>tools/</code>, 1 operation)</h2><a id="user-content-tools-mcp-toolset-tools-1-operation" class="anchor" aria-label="Permalink: Tools: MCP toolset (tools/, 1 operation)" href="#tools-mcp-toolset-tools-1-operation"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet" rel="nofollow"><code>update_spreadsheet</code></a>
+is Google's GA tool over REST
+<a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate" rel="nofollow"><code>spreadsheets.batchUpdate</code></a>.
+The <a href="tools/update_spreadsheet/handler.ts">handler</a> sends one call carrying
+<code>requests</code> unchanged and in order, plus <code>writeControl</code> when supplied, and
+returns the REST response under <code>content</code>. A rejection from Google reaches
+the caller as the error envelope. It is served beside the purpose-named
+methods, which keep their names, arguments, results, and hints (see
+<a href="#keep-both-editing-paths">Keep both editing paths</a>).</p>
+<ul>
+<li>
+<strong>Requests.</strong> Google's served schema types each <code>requests[]</code> item as an
+open Struct, so the <a href="tools/update_spreadsheet/schema.ts">schema</a> keeps each
+item an open object and Google validates it; the wrapper and <code>writeControl</code>
+are strict. This is the one open input object in the Sheets surface,
+pinned by path in <a href="operations.test.ts">operations.test.ts</a>. The tool's
+description lists the 74 request kinds of the REST <code>Request</code> union, so the
+tool also reaches the kinds no purpose-named method sends. Observed on a
+disposable spreadsheet on 2026-12-20: Google refused an empty item
+(<code>Invalid requests[0]: No request set.</code>), a misspelled kind, a misspelled
+nested field, and two kinds in one item, and a refused batch applied none
+of its requests. Because Google refuses an empty item, the server adds no
+check of its own on an item's keys.</li>
+<li>
+<strong>Description.</strong> The description transcribes the tool's reference page.
+The description Google's server sends in <code>tools/list</code> differed from that
+page in two kinds when both were read on 2026-12-20:
+<code>updateDimensionProperties</code> and <code>setDataValidation</code> carry extra fields in
+the served text.</li>
+<li>
+<strong><code>content.status</code>: not yet observed.</strong> Google's page describes <code>content</code>
+as the batchUpdate response "plus a <code>status</code> field" and gives the field no
+type, values, or failure behaviour. REST, this server's transport, returns
+no such field, so the server produces none. This is a pending observation,
+not a verdict that the field is absent or unneeded: #461 tracks observing
+it once the Sheets MCP API is enabled on the OAuth client's project. That
+observation does not gate the tool. <code>content</code> is an open record, so adding
+the field later is additive.</li>
+<li>
+<strong><code>writeControl</code>.</strong> Only the MCP tool page and Google's served schema
+define <code>writeControl.requiredRevisionId</code>. The REST reference, the discovery
+document (revision 20261215), and the installed client's request type do
+not carry it. The handler adds it to the request body, and the REST
+endpoint accepts a body that carries it. Forwarding is what has been
+verified; enforcement has not. On 2026-12-20 the endpoint applied every
+write tried: one naming a made-up ID, ones naming the newest and the oldest
+Drive revision ID and the Drive file version, and one with an empty
+<code>writeControl</code>. No source for a genuine Sheets revision ID was found, so
+whether the endpoint refuses a stale one is unknown. Do not rely on it to
+guard against a concurrent edit.</li>
+<li>
+<strong>Hints.</strong> The four hints are Google's published ones (see
+<a href="#annotation-comparison">Annotation comparison</a>). Google does not mark the
+tool destructive, although a batch can delete.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">Methods: REST reference (<code>methods/</code>, 82 operations)</h2><a id="user-content-methods-rest-reference-methods-82-operations" class="anchor" aria-label="Permalink: Methods: REST reference (methods/, 82 operations)" href="#methods-rest-reference-methods-82-operations"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Implemented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>spreadsheets</td>
+<td>
+<code>get_spreadsheet</code>, <code>get_spreadsheet_by_data_filter</code>, <code>create_spreadsheet</code>, <code>update_spreadsheet_properties</code>
+</td>
+</tr>
+<tr>
+<td>spreadsheets (layout and dimensions)</td>
+<td>
+<code>insert_dimension</code>, <code>delete_dimension</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>auto_resize_dimensions</code>, <code>update_dimension_properties</code>, <code>move_dimension</code>, <code>append_dimension</code>, <code>add_dimension_group</code>, <code>update_dimension_group</code>, <code>delete_dimension_group</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (comments)</td>
+<td>
+<code>insert_comment</code>, <code>add_comment_reply</code>, <code>update_comment_post</code>, <code>delete_comment</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>delete_comment_reply</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (named ranges)</td>
+<td>
+<code>add_named_range</code>, <code>update_named_range</code>, <code>delete_named_range</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (formatting)</td>
+<td>
+<code>repeat_cell</code>, <code>update_borders</code>
+</td>
+</tr>
+<tr>
+<td>spreadsheets (banding)</td>
+<td>
+<code>add_banding</code>, <code>update_banding</code>, <code>delete_banding</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (cell content, merges)</td>
+<td>
+<code>update_cells</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>merge_cells</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>unmerge_cells</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (sorting and filters)</td>
+<td>
+<code>sort_range</code>, <code>set_basic_filter</code>, <code>clear_basic_filter</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>add_filter_view</code>, <code>update_filter_view</code>, <code>duplicate_filter_view</code>, <code>delete_filter_view</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (data operations)</td>
+<td>
+<code>find_replace</code>, <code>delete_duplicates</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>trim_whitespace</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>text_to_columns</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>auto_fill</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>copy_paste</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>cut_paste</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>insert_range</code>, <code>delete_range</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>randomize_range</code>
+</td>
+</tr>
+<tr>
+<td>spreadsheets (conditional format rules)</td>
+<td>
+<code>add_conditional_format_rule</code>, <code>update_conditional_format_rule</code>, <code>move_conditional_format_rule</code>, <code>delete_conditional_format_rule</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (data validation)</td>
+<td>
+<code>set_data_validation</code>, <code>clear_data_validation</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (protected ranges)</td>
+<td>
+<code>add_protected_range</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>update_protected_range</code>, <code>delete_protected_range</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (charts and embedded objects)</td>
+<td>
+<code>add_chart</code>, <code>update_chart_spec</code>, <code>update_embedded_object_position</code>, <code>update_embedded_object_border</code>, <code>delete_embedded_object</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets (slicers)</td>
+<td>
+<code>add_slicer</code>, <code>update_slicer_spec</code>
+</td>
+</tr>
+<tr>
+<td>spreadsheets.values</td>
+<td>
+<code>get_values</code>, <code>update_values</code>, <code>append_values</code>, <code>clear_values</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>batch_get_values</code>, <code>batch_update_values</code>, <code>batch_clear_values</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>batch_get_values_by_data_filter</code>, <code>batch_update_values_by_data_filter</code>, <code>batch_clear_values_by_data_filter</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets.developerMetadata</td>
+<td>
+<code>get_developer_metadata</code>, <code>search_developer_metadata</code>, <code>create_developer_metadata</code>, <code>update_developer_metadata</code>, <code>delete_developer_metadata</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+<tr>
+<td>spreadsheets.sheets</td>
+<td>
+<code>copy_sheet</code>, <code>add_sheet</code>, <code>delete_sheet</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji>, <code>duplicate_sheet</code>, <code>update_sheet_properties</code> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+</tr>
+</tbody>
+</table>
+<p>The batchUpdate-backed operations (<code>update_spreadsheet_properties</code> plus the
+sheet management, layout and dimension, comment, named-range, developer-metadata,
+formatting, banding,
+cell-content, sorting, filter, data-operation, conditional-format,
+data-validation, protected-range, embedded-object, and slicer rows)
+are a curated subset of <code>spreadsheets.batchUpdate</code>'s 74 request types.
+Each is one purpose-named operation wrapping exactly one request, cited
+to that request type's anchor on the batchUpdate reference page. Two pages
+split into more than one operation where the halves' annotations differ, the
+same split Drive's <code>files/update</code> page gets: <code>SetDataValidationRequest</code> is
+<code>set_data_validation</code> (rule required) and <code>clear_data_validation</code> (the
+no-rule form, a removal), and <code>UpdateConditionalFormatRuleRequest</code>'s oneof
+is <code>update_conditional_format_rule</code> (replace) and
+<code>move_conditional_format_rule</code> (reorder, which also needs <code>sheetId</code>).
+<code>set_data_validation</code> carries the three dropdown chip fields, each at its
+REST level: <code>customUiMode</code> (<code>ARROW</code> or <code>CHIP</code>) on the rule,
+<code>allowMultipleSelections</code> on its condition, and <code>dropdownStyle</code> (background
+and text color) on each condition value. All three are optional, and a rule
+that names none of them sends none. They are data validation fields, so the
+<code>BooleanCondition</code> and <code>ConditionValue</code> that conditional format rules and
+filters accept do not take them; they are transcribed from the Sheets
+discovery document (revision 20261215), ahead of the reference pages. The
+mask-deriving updates (<code>update_spreadsheet_properties</code>,
+<code>update_sheet_properties</code>, <code>update_dimension_properties</code>,
+<code>update_named_range</code>, <code>update_developer_metadata</code>, <code>update_protected_range</code>,
+<code>update_filter_view</code>, <code>repeat_cell</code>,
+<code>update_banding</code>, <code>update_embedded_object_position</code>, and
+<code>update_embedded_object_border</code>, plus <code>update_slicer_spec</code>)
+build their REST field mask
+from the properties actually provided, so an untouched property is never
+reset by a too-wide mask, and an empty update is refused rather than sent;
+<code>update_filter_view</code> expands its structured range mask per provided subkey,
+while its sort and filter specification arrays replace their complete lists.
+A filter view has exactly one backing, however, so providing <code>range</code> or
+<code>namedRangeId</code> detaches the other backing even though it was not provided.
+<code>update_cells</code> derives its mask as the union of the fields its cells carry;
+the REST request applies that mask to every written cell, so a masked field
+a cell omits is cleared in that cell, which is why the operation is marked
+destructive.
+The index-addressed operations are not
+idempotent: <code>delete_dimension</code>, <code>move_dimension</code>, and <code>delete_range</code> repeat onto whatever shifted
+into their ranges, and <code>insert_range</code> repeats the insertion and shifts again,
+and conditional format rules have no ID, so
+<code>move_conditional_format_rule</code> and <code>delete_conditional_format_rule</code> repeat
+onto whatever rule shifted into their index. <code>randomize_range</code> produces a new
+order on every call, <code>cut_paste</code> has already cleared its source when repeated,
+<code>copy_paste</code> can mutate an overlapping source, and <code>find_replace</code> can create
+new matches when the replacement contains the find value, so those operations
+are non-idempotent too. The chart operations carry all nine ordinary-grid
+families: basic, pie, bubble, candlestick, org, histogram, waterfall, treemap,
+and scorecard. The family-specific carrier decisions are exact:</p>
+<ul>
+<li>Basic charts carry chart type, legend position, axis position and title,
+domain data, series data, target axis and type, and header count. The decided
+exclusions are <code>compareMode</code>; domain <code>reversed</code>; axis <code>format</code>,
+<code>titleTextPosition</code>, and <code>viewWindowOptions</code>; series <code>colorStyle</code>,
+<code>lineStyle</code>, <code>pointStyle</code>, and <code>styleOverrides</code>; series <code>dataLabel</code> and
+<code>totalDataLabel</code>; and <code>stackedType</code>, <code>lineSmoothing</code>, <code>threeDimensional</code>, and
+<code>interpolateNulls</code>.</li>
+<li>Waterfall charts carry domain reversal, series data, modern column colors and
+labels, custom subtotals, trailing-subtotal visibility, stacking, first-value
+totals, and connector visibility. The decided exclusions are series
+<code>dataLabel</code>, <code>connectorLineStyle</code>, and <code>totalDataLabel</code>.</li>
+<li>Pie, bubble, candlestick, org, histogram, treemap, and scorecard charts carry
+all of their modern ordinary-grid REST fields. They have no family-specific
+exclusions. Deprecated <code>Color</code> aliases are not separate gaps because their
+replacement <code>ColorStyle</code> fields are carried.</li>
+</ul>
+<p>The common <code>ChartSpec</code> carrier excludes the data-source-only
+<code>dataSourceChartProperties</code>, <code>filterSpecs</code>, and <code>sortSpecs</code> fields. Its nested
+<code>ChartData</code> carrier likewise excludes the data-source-only <code>groupRule</code>,
+<code>aggregateType</code>, and <code>columnReference</code> fields. These are decided exclusions
+with the data-source request family, not untracked chart cosmetics.
+<code>update_chart_spec</code> replaces the whole spec, as the REST request does, so every
+existing field outside these carriers is cleared by an update. Embedded-object
+layout is separate:
+<code>update_embedded_object_position</code> updates overlay fields behind a derived mask
+and returns the projected new position (not idempotent: a newSheet move
+creates a sheet with a newly chosen ID on every call), while
+<code>update_embedded_object_border</code> updates its modern <code>colorStyle</code> border.</p>
+<p><g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> = destructive (<code>destructiveHint</code>): the clears, banding and dimension-group
+deletes, developer-metadata delete, and filter-view delete are removals, per the
+annotation rubric in EXTENDING.md; <code>update_sheet_properties</code> is the one
+destructive update: shrinking gridProperties' rowCount or columnCount
+truncates the grid and discards the cells beyond the new bounds; and
+<code>add_protected_range</code> is a destructive add under the rubric's
+standing-side-effect cluster (the <code>create_filter</code> precedent): the protection
+keeps restricting every collaborator not granted access. In the cell-content
+and merges row, <code>merge_cells</code> discards every value but the upper-left of each merge,
+<code>unmerge_cells</code> is a removal of the merge structure, and <code>update_cells</code>
+clears masked fields in cells that omit them (and the uncovered remainder of
+an explicit range). Other updates and appends are not destructive,
+matching Google's own classification of <code>update_event</code> (overwriting values is
+an update, not a removal); <code>valueInputOption</code> is required on every write
+through the values operations because REST rejects those writes without it
+(the batchUpdate-backed operations, <code>update_cells</code> included, have no such
+field). Every operation here is closed-world (<code>openWorldHint: false</code>)
+including the formula-bearing writes: a written formula can reach external
+endpoints when the sheet later evaluates it (IMPORTDATA and friends, per
+the formula hazards on those fields), but the hint tracks the operation's
+own reach, uniformly with the values operations.</p>
+<p><code>delete_developer_metadata</code> can irreversibly remove every entry matching its
+filter; the reply lists what was deleted, while the attached rows, columns,
+sheets, and cell values remain. Metadata creation is additive and
+non-idempotent because replay without an explicit ID creates another entry.
+Metadata update is idempotent and applies one derived-mask change set to every
+entry matching any filter.</p>
+<p>The data-operation annotation judgments follow the same rubric explicitly.
+<code>sort_range</code> and <code>randomize_range</code> reorder the row slices inside their
+GridRanges (which may be column-bounded) and discard no content, so they are
+non-destructive. <code>find_replace</code> overwrites matching text
+with the replacement the caller supplied, like <code>update_values</code>, so it is also
+non-destructive. <code>delete_duplicates</code> removes rows; <code>trim_whitespace</code> discards
+characters; <code>text_to_columns</code> can overwrite cells beside its one-column
+source; <code>auto_fill</code> overwrites its computed destination; <code>copy_paste</code>
+overwrites destination fields; and <code>cut_paste</code> both clears its complete source
+and overwrites its destination, so those six operations are destructive.
+<code>insert_range</code> is additive, while <code>delete_range</code> removes cells and is
+destructive. Setting or updating filters changes visibility/sort state without
+discarding content; clearing the basic filter and deleting a filter view are
+the removal halves and are destructive.
+<code>get_values</code> is the read-back verification path for these content-transforming
+operations because their batchUpdate replies return counts or metadata, not
+the resulting cell data.</p>
+<p>Exact dimension-property updates are non-destructive and idempotent.
+<code>move_dimension</code> preserves the
+rows or columns but is non-idempotent because its source is index-addressed;
+<code>append_dimension</code> is additive and repeats another append. Adding a dimension
+group is additive but can reshape overlapping group ranges and depths;
+deleting one is a destructive removal and is non-idempotent because each call
+decrements group depth over the range. <code>update_dimension_group</code> is a
+non-destructive idempotent state update, though changing <code>collapsed</code> also
+hides or reveals every dimension in that group. Banding add is additive,
+banding update is a non-destructive idempotent masked property update, and
+banding delete is an ID-addressed destructive removal. The embedded-object
+position and border operations are non-destructive idempotent property
+updates; the position operation exposes overlay move and resize plus both
+object-sheet creation forms. Its field mask preserves omitted anchor, offset,
+and size fields for overlay updates.
+<code>UpdateDimensionPropertiesRequest.dataSourceSheetRange</code> remains outside the
+curated surface with the data-source request families. The embedded-position
+operation accepts <code>newPosition.sheetId</code> and <code>newPosition.newSheet</code> to create an
+object sheet, as well as field-masked overlay moves and resizes.
+Dimension-group add and delete replies are projected as all returned
+<code>dimensionGroups</code> and fail loudly when Google omits that reply. Banding add
+follows the add-with-reply precedent: it fails loudly without a returned
+banded range and keeps the required add-reply <code>bandedRangeId</code> total when a
+zero-valued ID is omitted.
+Slicer add is additive and non-idempotent; its active criteria can change what
+charts and pivot tables display without modifying source cells. Slicer spec
+updates are non-destructive, idempotent, and masked per provided field. Moving
+or resizing a slicer remains the embedded-object position operation.</p>
+<p>Methods speak the REST vocabulary verbatim (<code>spreadsheetId</code>, <code>filterId</code>,
+<code>bandedRangeId</code>, <code>dimensionGroup</code>, <code>objectId</code>, <code>newPosition</code>,
+<code>valueInputOption</code>, <code>majorDimension</code>, <code>dateTimeRenderOption</code>); wire names
+follow the suite's method naming (verb + resource noun):
+<code>spreadsheets.values.batchGetByDataFilter</code> is
+<code>batch_get_values_by_data_filter</code>.</p>
+<div class="markdown-heading"><h2 class="heading-element">The Spreadsheet projection</h2><a id="user-content-the-spreadsheet-projection" class="anchor" aria-label="Permalink: The Spreadsheet projection" href="#the-spreadsheet-projection"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p><code>get_spreadsheet</code>, <code>get_spreadsheet_by_data_filter</code>, and <code>create_spreadsheet</code>
+return a lean projection:
+<code>spreadsheetId</code>, <code>spreadsheetUrl</code>, properties (title, locale,
+timeZone, autoRecalc), and each sheet flattened to its properties (sheetId,
+title, index, sheetType, gridProperties' four counts, hidden, tab color)
+plus its sheet-level reactive collections: <code>basicFilter</code>, <code>filterViews</code> (each
+carrying the stable <code>filterViewId</code> used directly by <code>update_filter_view</code> and as
+the <code>filterId</code> for duplicate/delete), <code>protectedRanges</code> (each carrying
+the ID the update and delete operations take) and <code>conditionalFormats</code> (in
+rule order; the array position is the index the rule operations take),
+<code>bandedRanges</code> (each with an optional ID or output-only reference), ordered
+<code>rowGroups</code> and <code>columnGroups</code> (total range-and-depth readouts with no ID;
+updates select by both while deletes take only a range), <code>slicers</code> (each with
+the required <code>slicerId</code> used by <code>update_slicer_spec</code>), <code>drawings</code> (each with
+its <code>drawingId</code>), <code>embeddedImages</code> (each with its <code>embeddedImageId</code>), and
+<code>merges</code> (the merged ranges), plus the spreadsheet's named ranges.
+Only <code>get_spreadsheet</code> accepts <code>commentsViewMode</code>. It defaults to
+<code>COMMENTS_VIEW_MODE_OMITTED</code>. With <code>COMMENTS_VIEW_MODE_INCLUDED</code>, <code>comments</code>
+holds threads with their head posts, replies, IDs, and authors. Each sheet's
+<code>commentAnchors</code> links threads by <code>anchorId</code> to a zero-based grid range.
+Only <code>get_spreadsheet</code> accepts <code>ranges</code>; it and
+<code>get_spreadsheet_by_data_filter</code> both accept <code>includeGridData</code>, and these
+opt-ins are independent of <code>commentsViewMode</code>. <code>ranges</code> (A1 notation) is
+forwarded as given and limits the read to the portions of the spreadsheet that
+intersect it, so sheets outside every range are not returned.
+<code>get_spreadsheet_by_data_filter</code> takes <code>dataFilters</code> instead (A1 ranges, grid
+ranges, or developer-metadata lookups) and returns the portions of the
+spreadsheet that intersect ranges matched by any filter. That scope holds only
+when a filter matches: a <code>developerMetadataLookup</code> that is the only filter and
+matches no metadata can return every sheet and, with <code>includeGridData: true</code>,
+all populated cells of each (one block per sheet). This is the behavior of
+<code>spreadsheets.getByDataFilter</code> itself, passed through unchanged; beside a
+filter that does match, a non-matching lookup adds nothing. With
+<code>includeGridData: true</code>, each sheet carries <code>data</code>: on <code>get_spreadsheet</code>, one
+block per requested range, in request order, or one block for the whole sheet
+when no range is requested; on <code>get_spreadsheet_by_data_filter</code>, the matched
+cells as blocks. A block is located by <code>startRow</code> and <code>startColumn</code> and holds
+<code>rowData[].values[]</code>, a bounded <code>CellData</code> readout per cell (entered and
+effective values, formatted value, note, hyperlink, data validation rule with
+its dropdown chip fields, entered and effective formats bounded to the
+<code>CellFormat</code> subset, and rich text runs); an empty cell is an empty object and a
+blank row keeps its entry, so positions always hold. Both reads always
+send a <code>fields</code> mask built from this projection's allowlist. A <code>fields</code>
+selection overrides the REST <code>includeGridData</code> flag (a query parameter on
+<code>spreadsheets.get</code>, a request-body field on <code>spreadsheets.getByDataFilter</code>),
+so the mask selects the cell paths only when grid data is requested, and
+omitted or <code>false</code> never returns cells.
+Use either <code>drawingId</code> or <code>embeddedImageId</code> as the <code>objectId</code> for
+<code>update_embedded_object_position</code>, <code>update_embedded_object_border</code>, or
+<code>delete_embedded_object</code>. The
+rule readout keeps its type fields as <strong>open strings</strong> rather than narrowed
+enums: rules are addressed by index, so the readout must be total, and
+dropping a rule over an unrecognized upstream value would silently renumber
+every rule after it; the write path stays the closed enum. Filter-view readout
+is likewise total at the collection level: every upstream view projects with
+its required ID, and a table-backed view is retained while only its <code>tableId</code>
+backing detail is omitted. Connected Sheets sort and filter carrier details
+remain outside the write surface. Plain <code>spreadsheets.get</code> returns these
+filters, banded ranges, dimension groups, slicers, drawings, and embedded images
+directly on each Sheet resource;
+no grid-data flag is required. Themes and the default
+cell format are not carried, and grid data (per-cell values, formatting,
+validation, notes) only on the <code>includeGridData</code> opt-in of <code>get_spreadsheet</code>
+or <code>get_spreadsheet_by_data_filter</code> above; cell values flow through the values operations
+as plain <code>CellValue</code> (<code>string | number | boolean | null</code>) 2D arrays, and
+<code>update_cells</code> writes structured cell content. The API
+omits <code>values</code> entirely for an empty range, and rows may be ragged; the
+schemas say so.</p>
+<p>The Sheets API also has <strong>no delete</strong>: removing a spreadsheet is Drive's
+<code>files.delete</code>, outside this server's surface.</p>
+<div class="markdown-heading"><h2 class="heading-element">Intentionally not exposed</h2><a id="user-content-intentionally-not-exposed" class="anchor" aria-label="Permalink: Intentionally not exposed" href="#intentionally-not-exposed"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<ul>
+<li>
+<strong>A raw <code>spreadsheets.batchUpdate</code> REST method, and purpose-named
+operations for every request type</strong>: the endpoint's body is a union of 74
+request types (sheet management, formatting, charts, filters, ...). The raw
+batch ships once, as the GA tool <code>update_spreadsheet</code> above; a REST method
+would carry the same body under a second name. Transcribing the union does
+not fit the documentation-driven pattern; instead a curated subset ships as
+the purpose-named operations above (issue #27). What remains has no
+purpose-named operation, by decision, and is reachable only through
+<code>update_spreadsheet</code>, where Google validates it. The other entries in this
+list describe the purpose-named operations and the read projections. The
+kinds left out of the curated subset are
+the data-source and table request families; <code>AppendCellsRequest</code>,
+because <code>append_values</code> covers ordinary appends and <code>update_cells</code> covers
+structured cell writes; <code>PasteDataRequest</code>, because the typed value,
+copy/cut, and text-to-columns operations avoid delegating delimiter or HTML
+parsing to the API; and pivot tables and chip runs within <code>CellData</code>.</li>
+<li>
+<strong>CellData beyond cell content</strong>: <code>update_cells</code> carries a curated
+<code>CellData</code> (value, note, format, text format runs, and hyperlinks via a
+run's link field or the cell-level textFormat.link). Pivot tables and chip
+runs are excluded by decision, and the data-source fields are not carried;
+per-cell <code>dataValidation</code> travels
+through <code>set_data_validation</code> instead; and the read-only fields
+(effective value and format, formatted value, hyperlink) are grid data,
+read through <code>get_spreadsheet</code> or <code>get_spreadsheet_by_data_filter</code> with
+<code>includeGridData</code>.</li>
+<li>
+<strong>Data-source condition variants</strong>: <code>BooleanCondition</code> now carries
+<code>FILTER_EXPRESSION</code> for filter criteria, but still omits
+<code>TEXT_NOT_EQ</code> and <code>DATE_NOT_EQ</code>, which apply only to filters on data
+source (Connected Sheets) objects, a surface this server does not expose.
+<code>ProtectedRange</code>'s <code>tableId</code> backing is likewise not carried (tables are
+not part of this surface), and <code>requestingUserCanEdit</code> is output-only
+because REST marks it read-only (<code>protectedRangeId</code> is writable on add,
+and <code>add_protected_range</code> accepts it).</li>
+<li>
+<strong>Connected Sheets/table filters and color sorts</strong>: filter writes carry
+range- or named-range-backed views, ordinary-grid <code>columnIndex</code> filter
+specifications, hidden values, BooleanCondition, and modern RGB color
+criteria. The deprecated criteria map is read as a fallback but is not
+written. <code>tableId</code>, <code>dataSourceColumnReference</code>, and the Connected Sheets
+condition variants remain deferred with that surface. SortSpec carries
+<code>dimensionIndex</code> and <code>sortOrder</code>; deprecated raw colors and modern
+foreground/background color-style sorting are deferred rather than adding
+another mutually exclusive sort mode in this section.</li>
+<li>
+<strong><code>commentsViewMode</code> on <code>spreadsheets.getByDataFilter</code></strong> and the
+<code>excludeTablesInBandedRanges</code> parameter of both <code>spreadsheets.get</code> and
+<code>spreadsheets.getByDataFilter</code>: <code>get_spreadsheet_by_data_filter</code> carries
+<code>dataFilters</code> and <code>includeGridData</code> only. Comment threads and anchors are
+read with <code>get_spreadsheet</code>; the tables parameter is not carried on either
+read (tables are not part of this surface).</li>
+<li>
+<strong>Grid data beyond the bounded cell readout</strong>: a grid read carries no row or
+column metadata, pivot tables, chip runs, data-source fields, borders,
+padding, rotation, text direction, hyperlink display type, or color alpha.</li>
+</ul>
+<div class="markdown-heading"><h2 class="heading-element">Planned Sheets MCP integration (#76)</h2><a id="user-content-planned-sheets-mcp-integration-76" class="anchor" aria-label="Permalink: Planned Sheets MCP integration (#76)" href="#planned-sheets-mcp-integration-76"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>This server ships 1 of the nine GA tools below:
+<code>update_spreadsheet</code>, described under Tools above. The other eight
+are planned and not served. The baseline is the 82
+<a href="methods/registry.ts">REST methods</a> pinned in <a href="operations.test.ts">operations.test.ts</a>.</p>
+<div class="markdown-heading"><h3 class="heading-element">Keep both editing paths</h3><a id="user-content-keep-both-editing-paths" class="anchor" aria-label="Permalink: Keep both editing paths" href="#keep-both-editing-paths"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Keep #27's purpose-named methods for individual edits. Their strict inputs,
+focused results, and per-edit risk hints let clients validate and authorize
+a specific action. The raw batch is exposed only as Google's <code>update_spreadsheet</code>
+tool, which ships. Its published contract gives callers ordered requests, corresponding
+replies, and optional <code>writeControl</code> across the batch. It forwards the whole batch
+in one call, including requests outside the curated subset. Splitting it into
+method calls would lose atomicity.</p>
+<p>For example, let <code>r</code> be <code>{"sheetId":7,"dimension":"ROWS","startIndex":2,"endIndex":4}</code>.
+These three calls insert two rows before row 3 in spreadsheet <code>s</code> (zero-based
+start, exclusive end). Choose one.</p>
+<ul>
+<li>Raw GA <code>update_spreadsheet</code> (shipped) takes <code>{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}</code>.</li>
+<li>Today's <a href="methods/insert_dimension/handler.ts">curated insert</a>, later <code>rest_insert_dimension</code>, takes <code>{spreadsheetId: "s", range: r}</code> and confirms the spreadsheet ID.</li>
+<li>GA <code>insert_dimension</code> (planned) takes <code>{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}</code>. Move the four fields out of <code>range</code> without changing their values. Optional <code>inheritFromBefore</code> stays at the top level.</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">Wire migration</h3><a id="user-content-wire-migration" class="anchor" aria-label="Permalink: Wire migration" href="#wire-migration"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>The first column is the entire intersection with the current registry.
+When each tool lands, reserve its exact name for GA and rename the method
+in the same change. This breaks callers that rely on the old name. Refresh
+<code>tools/list</code> and switch to the second column to keep the existing arguments,
+result, and hints unchanged. To adopt GA, keep the original name and follow
+the third column. All calls retain <code>spreadsheetId</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Current method → future GA tool</th>
+<th>Future REST method</th>
+<th>To adopt GA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get_values</code></td>
+<td><code>rest_get_values</code></td>
+<td>Send only the ID and <code>range</code>. Read <code>range</code> and <code>values</code>. Keep REST for major dimension and render options.</td>
+</tr>
+<tr>
+<td><code>get_spreadsheet</code></td>
+<td><code>rest_get_spreadsheet</code></td>
+<td>The ID alone still works. Select data with <code>includeGridData</code>, <code>fields</code>, <code>ranges</code>, and <code>commentsIncluded</code>. Read <code>content</code> in place of the curated Spreadsheet projection.</td>
+</tr>
+<tr>
+<td><code>update_values</code></td>
+<td><code>rest_update_values</code></td>
+<td>Send <code>range</code> and <code>values</code> for literals. For formulas use <code>update_formulas</code> with <code>range</code> and <code>formulas</code>. Drop <code>valueInputOption</code>, dimension, and response options. Read <code>content</code> for either write.</td>
+</tr>
+<tr>
+<td><code>append_values</code></td>
+<td><code>rest_append_values</code></td>
+<td>Send <code>range</code> and <code>values</code> only alongside the ID. Keep REST for input, dimension, insertion, and response options. Read append details from <code>content</code>.</td>
+</tr>
+<tr>
+<td><code>batch_clear_values</code></td>
+<td><code>rest_batch_clear_values</code></td>
+<td>Keep <code>ranges</code> and read the clear result under <code>content</code> instead of top-level <code>clearedRanges</code>.</td>
+</tr>
+<tr>
+<td><code>insert_dimension</code></td>
+<td><code>rest_insert_dimension</code></td>
+<td>Flatten <code>range</code> as above and consume <code>content</code> instead of the ID confirmation.</td>
+</tr>
+</tbody>
+</table>
+<p>The other three GA names are new: <code>update_spreadsheet</code>, which ships, and the
+planned <code>update_formulas</code> and <code>copy_sheet_to_another_spreadsheet</code>. In particular, <code>copy_sheet</code> stays available
+alongside <code>copy_sheet_to_another_spreadsheet</code>. The target renames the six
+methods listed above, keeps every other method's name, and serves all nine GA
+tools. Use <code>mergeOperations(tools, methods)</code> so duplicates still throw.
+Do not alias old names or dispatch by argument shape, since even identical
+inputs can select different results and replay policies.</p>
+<div class="markdown-heading"><h3 class="heading-element">Annotation comparison</h3><a id="user-content-annotation-comparison" class="anchor" aria-label="Permalink: Annotation comparison" href="#annotation-comparison"><span aria-hidden="true" class="octicon octicon-link"></span></a></div>
+<p>Each tuple lists <strong>readOnlyHint, destructiveHint, idempotentHint, openWorldHint</strong>
+in that order (T = true, F = false). The links give Google's Tool Annotations.
+The REST column uses current names and the <a href="../../EXTENDING.md">suite rubric</a>.
+<code>update_spreadsheet</code> ships with the GA tuple in its row; the other eight GA
+tuples are planned.</p>
+<table>
+<thead>
+<tr>
+<th>GA tool</th>
+<th>GA</th>
+<th>REST counterpart or analogue</th>
+<th>REST</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_values" rel="nofollow"><code>get_values</code></a></td>
+<td>T F T T</td>
+<td><code>get_values</code></td>
+<td>T F T F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet" rel="nofollow"><code>get_spreadsheet</code></a></td>
+<td>T F T T</td>
+<td><code>get_spreadsheet</code></td>
+<td>T F T F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet" rel="nofollow"><code>update_spreadsheet</code></a></td>
+<td>F F F T</td>
+<td>No raw method. Compare <code>insert_dimension</code> and <code>delete_dimension</code>
+</td>
+<td>F F F F and F T F F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values" rel="nofollow"><code>update_values</code></a></td>
+<td>F F F T</td>
+<td><code>update_values</code></td>
+<td>F F T F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas" rel="nofollow"><code>update_formulas</code></a></td>
+<td>F F F T</td>
+<td>No dedicated method. Compare <code>update_values</code> with <code>USER_ENTERED</code>
+</td>
+<td>F F T F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/insert_dimension" rel="nofollow"><code>insert_dimension</code></a></td>
+<td>F F F T</td>
+<td><code>insert_dimension</code></td>
+<td>F F F F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/append_values" rel="nofollow"><code>append_values</code></a></td>
+<td>F F F T</td>
+<td><code>append_values</code></td>
+<td>F F F F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/batch_clear_values" rel="nofollow"><code>batch_clear_values</code></a></td>
+<td>F F F T</td>
+<td><code>batch_clear_values</code></td>
+<td>F T T F</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/copy_sheet_to_another_spreadsheet" rel="nofollow"><code>copy_sheet_to_another_spreadsheet</code></a></td>
+<td>F F F T</td>
+<td><code>copy_sheet</code></td>
+<td>F F F F</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Google marks every tool open-world, even reads. The REST rubric treats
+these Sheets operations as closed-world, including copying between files.
+Transcribe all four published hints verbatim and retain the REST pins.</li>
+<li>Reads agree on the other three hints. Append, insert, and copy can add
+data again on repetition, so both surfaces mark them non-idempotent.</li>
+<li>REST treats overwriting values as repeatable and clearing as a repeatable
+removal. GA marks every write non-idempotent and none destructive, even
+a clear or a batch containing a deletion. A client deciding whether to
+confirm a raw batch must inspect its requests to detect such removals.</li>
+<li>The server uses idempotence to permit automatic replay after credential
+refresh. Switching value writes or clears to GA removes that permission.</li>
+</ul>

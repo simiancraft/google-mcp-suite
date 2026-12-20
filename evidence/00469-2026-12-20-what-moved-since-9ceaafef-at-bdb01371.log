@@ -1,0 +1,63 @@
+# What differs between 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8 (earlier receipts) and bdb013715acf4e52a3e93cf93ba0198beb1f83c8 (the head)
+captured: 2026-12-20T01:49:56Z
+
+## A. The tree
+$ git rev-list --count 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8..bdb013715acf4e52a3e93cf93ba0198beb1f83c8; git log --format='%H %s' 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8..bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+1
+bdb013715acf4e52a3e93cf93ba0198beb1f83c8 docs(sheets): link #461 in the content.status coverage note
+$ git diff --stat 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8 bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+ src/sheets/COVERAGE.md | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+$ git ls-tree -r (path and blob id of every tracked file at each commit)
+tracked files: prior 1940, head 1940
+files with the same path and blob id at both: 1939
+paths whose blob id differs, or that exist at one commit only:
+  src/sheets/COVERAGE.md
+$ git diff 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8 bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+diff --git a/src/sheets/COVERAGE.md b/src/sheets/COVERAGE.md
+index f6e0243f..01f95153 100644
+--- a/src/sheets/COVERAGE.md
++++ b/src/sheets/COVERAGE.md
+@@ -47,10 +47,11 @@ methods, which keep their names, arguments, results, and hints (see
+   as the batchUpdate response "plus a `status` field" and gives the field no
+   type, values, or failure behaviour. REST, this server's transport, returns
+   no such field, so the server produces none. This is a pending observation,
+-  not a verdict that the field is absent or unneeded: #461 tracks observing
+-  it once the Sheets MCP API is enabled on the OAuth client's project. That
+-  observation does not gate the tool. `content` is an open record, so adding
+-  the field later is additive.
++  not a verdict that the field is absent or unneeded:
++  [#461](https://github.com/simiancraft/google-mcp-suite/issues/461) tracks
++  observing it once the Sheets MCP API is enabled on the OAuth client's
++  project. That observation does not gate the tool. `content` is an open
++  record, so adding the field later is additive.
+ - **`writeControl`.** Only the MCP tool page and Google's served schema
+   define `writeControl.requiredRevisionId`. The REST reference, the discovery
+   document (revision 20261215), and the installed client's request type do
+$ git diff --word-diff=porcelain 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8 bdb013715acf4e52a3e93cf93ba0198beb1f83c8   (words removed or added, line breaks aside)
+  -#461
+  +[#461](https://github.com/simiancraft/google-mcp-suite/issues/461)
+
+## B. The build output (tsc to dist at each commit, on clean checkouts)
+files in dist: prior 5620, head 5620
+sha256 over the sorted list of (sha256, path): prior 13e4624463495dce6d9c7bf8b338c0af19459062245069883ea7b082d4b29872
+sha256 over the sorted list of (sha256, path): head  13e4624463495dce6d9c7bf8b338c0af19459062245069883ea7b082d4b29872
+files that differ: (none)
+
+## C. tools/list of the built Sheets server at the head against the copy stored at 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8
+stored copy, commit field: 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8; entries: 83; sha256 of .tools, keys sorted: 4146c0ca5e07389012193a8a704fa1e92f9e60d2b5ad26e54bfccb744f2b3447
+head,        commit field: bdb013715acf4e52a3e93cf93ba0198beb1f83c8; entries: 83; sha256 of .tools, keys sorted: 4146c0ca5e07389012193a8a704fa1e92f9e60d2b5ad26e54bfccb744f2b3447
+update_spreadsheet entry, sha256 of the file: stored 068e827ccbd920f75caf9eb022f1c28674bced25fbb3455e09a9dbeb9bf71a00
+update_spreadsheet entry, sha256 of the file: head   068e827ccbd920f75caf9eb022f1c28674bced25fbb3455e09a9dbeb9bf71a00
+
+## D. Files the earlier receipts read, by blob id at each commit
+same  src/sheets/CAPABILITIES.md  6352599a5b09e2fe6bf5d1efbd9efa785bf99a03  6352599a5b09e2fe6bf5d1efbd9efa785bf99a03
+same  src/sheets/README.md  ca84e1316f619f370c61ea6d5ca970d93c7caa0b  ca84e1316f619f370c61ea6d5ca970d93c7caa0b
+same  README.md  6b46b7b76f90855e97faf52351ee5475fc63164b  6b46b7b76f90855e97faf52351ee5475fc63164b
+same  ADOPTING.md  09dc775bea09d0da9472b3eb4cf7cfcd9871ef3f  09dc775bea09d0da9472b3eb4cf7cfcd9871ef3f
+same  src/sheets/instructions.ts  c03d38f6d0eb9747d4cedcb729401eaf9d7c832c  c03d38f6d0eb9747d4cedcb729401eaf9d7c832c
+same  src/sheets/tools/registry.ts  f0f72c4fdcf45a62b63c1bc5098bd62703ba1183  f0f72c4fdcf45a62b63c1bc5098bd62703ba1183
+same  src/sheets/operations.test.ts  eb60043b3089c63c71ec7ebe27c6e82a17936a51  eb60043b3089c63c71ec7ebe27c6e82a17936a51
+same  src/sheets/service.test.ts  3149304e52d94b906c67a7ad9aa5b79024042cfb  3149304e52d94b906c67a7ad9aa5b79024042cfb
+same  src/lib/capabilities.ts  a64ec195f46479a85f30e28b9a01a1d18f979504  a64ec195f46479a85f30e28b9a01a1d18f979504
+DIFFERS  src/sheets/COVERAGE.md  f6e0243f3c107f96bdccd354ac2e4d7c3c9982dd  01f951538419aacdab84db861e02c13c39bc1f2d

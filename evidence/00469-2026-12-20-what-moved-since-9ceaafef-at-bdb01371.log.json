@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "diff",
+    "build",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "tsconfig.build.json",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "what-moved.sh <head checkout, built> <checkout of 9ceaafef, built> <work dir holding the head's tools/list from served-surface.mjs and the two stored copies>.",
+  "content_hash": "sha256:2f02f29925fa3c9ce55d9a653215a365c9873ab5b02257bd24a3398922a9b892"
+}

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "diff",
+    "build",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "The script that produced the what-moved log.",
+  "content_hash": "sha256:7e6a432f4123608b27e130af80194f92f1ae9976880e47cf65430382f5f417bc"
+}

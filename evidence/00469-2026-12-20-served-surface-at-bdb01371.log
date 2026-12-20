@@ -1,0 +1,283 @@
+# The Sheets stdio bin over MCP: base and head
+captured: 2026-12-20T01:49:16.665Z
+base: a4f3f3af8c8deff68a7b264e272cae2ef7d67096  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.6.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+head: bdb013715acf4e52a3e93cf93ba0198beb1f83c8  server {"name":"sheets","title":"Google Sheets (google-mcp-suite)","version":"2.6.0","websiteUrl":"https://github.com/simiancraft/google-mcp-suite#readme","description":"Per-account Google Sheets MCP server: spreadsheets, values, batch and data-filter reads and writes, and developer metadata."}
+
+## A. tools/list inventory
+base: 82 entries (82 distinct names)
+head: 83 entries (83 distinct names)
+names only at the head: ["update_spreadsheet"]
+names only at the base: []
+PASS  the head adds exactly one name, update_spreadsheet, and removes none
+PASS  update_spreadsheet is listed exactly once at the head
+PASS  update_spreadsheet is not listed at the base
+position of update_spreadsheet in the head list: 1 of 83
+PASS  the other names keep their base order
+
+## B. Every base entry, compared whole with the head entry of the same name
+entries compared (name, description, annotations, _meta, inputSchema, outputSchema, any other member): 82
+entries that differ: 0
+sha256 of the base list, canonical JSON: 2a3a0d9c073e999a6ab91df2a5d69321bd0d10d79e9f6d93b5d54c67dad3e1bc
+sha256 of the head list without update_spreadsheet, canonical JSON: 2a3a0d9c073e999a6ab91df2a5d69321bd0d10d79e9f6d93b5d54c67dad3e1bc
+PASS  all base entries are identical at the head
+
+## C. Hint sets over the whole list
+read-only: base 7, head 7; only at the head: []; only at the base: []
+destructive: base 29, head 29; only at the head: []; only at the base: []
+not idempotent: base 31, head 32; only at the head: ["update_spreadsheet"]; only at the base: []
+open-world: base 0, head 1; only at the head: ["update_spreadsheet"]; only at the base: []
+PASS  every head entry carries all four hints as booleans
+
+## D. update_spreadsheet as served at the head
+description: 20138 characters, 308 lines, sha256 1c36dd253140ba4b5780284ca1c52ef1ec411507cec2d6aaffe2f68e36517162
+{
+  "name": "update_spreadsheet",
+  "description": "(20138 characters)",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to update."
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "description": "A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+      },
+      "writeControl": {
+        "description": "Provides control over how write requests are executed.",
+        "type": "object",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the spreadsheet that the write request will be applied to. Google documents that a write naming any revision other than the latest is not processed and returns a 400 bad request error. This server forwards the ID to spreadsheets.batchUpdate, which has been observed to apply a write naming an ID that matches no revision, so do not rely on it to guard against a concurrent edit.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "requests"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet"
+  }
+}
+
+## E. duplicate_sheet as served at the head (identical at the base, section B)
+{
+  "name": "duplicate_sheet",
+  "description": "Duplicate a sheet (tab) within its spreadsheet, optionally naming and positioning the duplicate; returns the properties of the new sheet.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet containing the sheet."
+      },
+      "sourceSheetId": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet to duplicate."
+      },
+      "insertSheetIndex": {
+        "description": "The zero-based position to insert the duplicate at; existing sheets shift over. Omitted, the duplicate is inserted at the source sheet's index, shifting the source right (live-verified).",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "newSheetId": {
+        "description": "The ID for the duplicate; must not already be in use. Omitted, Google assigns one.",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "newSheetName": {
+        "description": "The name of the duplicate. Omitted, Google assigns \"Copy of <source name>\".",
+        "type": "string"
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "sourceSheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "sheetId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "The ID of the sheet. Non-negative; cannot be changed once set."
+      },
+      "title": {
+        "description": "The name of the sheet.",
+        "type": "string"
+      },
+      "index": {
+        "description": "The index of the sheet within the spreadsheet, zero-based.",
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "sheetType": {
+        "description": "The type of sheet. GRID holds cells; OBJECT holds a chart or image; DATA_SOURCE mirrors an external data source. Defaults to GRID; cannot be changed once set.",
+        "type": "string",
+        "enum": [
+          "GRID",
+          "OBJECT",
+          "DATA_SOURCE"
+        ]
+      },
+      "gridProperties": {
+        "description": "Additional properties of the sheet if this sheet is a grid; absent for object sheets.",
+        "type": "object",
+        "properties": {
+          "rowCount": {
+            "description": "The number of rows in the grid.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "columnCount": {
+            "description": "The number of columns in the grid.",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frozenRowCount": {
+            "description": "The number of rows that are frozen in the grid.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "frozenColumnCount": {
+            "description": "The number of columns that are frozen in the grid.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
+      },
+      "hidden": {
+        "description": "True if the sheet is hidden in the UI, false if it's visible.",
+        "type": "boolean"
+      },
+      "tabColorStyle": {
+        "description": "The color of the sheet tab in the UI.",
+        "type": "object",
+        "properties": {
+          "rgbColor": {
+            "description": "A concrete RGB color.",
+            "type": "object",
+            "properties": {
+              "red": {
+                "description": "The amount of red in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "green": {
+                "description": "The amount of green in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "blue": {
+                "description": "The amount of blue in the color, from 0 to 1.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "themeColor": {
+            "description": "A color from the spreadsheet's theme.",
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "BACKGROUND",
+              "ACCENT1",
+              "ACCENT2",
+              "ACCENT3",
+              "ACCENT4",
+              "ACCENT5",
+              "ACCENT6",
+              "LINK"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "sheetId"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DuplicateSheetRequest"
+  }
+}
+
+## F. Served instructions (initialize result)
+base: 5144 characters, sha256 59fcc3a567d64ad39589f9736b49849c577bff10c9528896de8647a1a84a4260
+head: 5881 characters, sha256 109df62df03fe2efd97c700bb896bdf5da3b7b86b1f3ae2f61ed27c3d12fb7cd
+sentences only at the base are marked -, only at the head +:
+  - This Sheets server mirrors no Google MCP toolset:
+  - every operation transcribes the REST reference; each tools/list entry links its source page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  + Operation vocabulary transcribes Google's documentation:
+  + tools keep the MCP toolset's parameter names (update_spreadsheet), methods keep REST's (every other operation), and every tools/list entry links its source reference page under _meta['com.simiancraft.google-mcp/source'] and carries the four MCP behavior hints.
+  + update_spreadsheet is Google's raw batch tool:
+  + it forwards an ordered list of spreadsheets.batchUpdate requests of any kind in one atomic call (one invalid request and none is applied) and returns the response under content, with replies in request order.
+  + Use it for edits that must apply together or for a request kind no purpose-named operation covers.
+  + Its hints do not mark it destructive although a batch can delete, so inspect the requests before sending.
+  + It forwards writeControl.requiredRevisionId, but the endpoint has been observed to apply a write naming an ID that matches no revision; do not rely on it to guard against a concurrent edit.
+sentences in common: 33
+
+0 FAIL lines.

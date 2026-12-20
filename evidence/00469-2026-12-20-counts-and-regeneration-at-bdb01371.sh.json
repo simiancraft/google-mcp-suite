@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/suite/counts.ts"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "The script that produced the counts-and-regeneration log.",
+  "content_hash": "sha256:447dd751c477c36d265ea929a35bf4c5a4c0b1e7990590b0ebd881f06de78834"
+}

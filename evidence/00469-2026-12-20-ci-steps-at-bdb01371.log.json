@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "tests"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "biome.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "bunfig.toml",
+    "knip.json",
+    "scripts/check-pack.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "00469-2026-12-20-ci-steps-at-9ceaafef.sh <clean checkout of the capture commit>: the run commands of the check job in .github/workflows/ci.yml, in order. bun 1.4.4; the workflow pins 1.5.0.",
+  "content_hash": "sha256:8604795f83e54f44c5cf72b5b1bde6b14c7a26053d7a950452d3b436c937626f"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "render"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "coverage-link-rendered.sh <checkout> 9ceaafef bdb01371 <out dir>: POST /markdown (mode markdown) on the file at each commit, then a diff of the two renderings.",
+  "content_hash": "sha256:018b209f8c5c91e28886cc25db68a7054cdb6458014e49e69a5050b03119d99c"
+}

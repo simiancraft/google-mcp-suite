@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "docs",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts",
+    "src/suite/counts.ts",
+    "src/suite/write-counts.ts",
+    "src/lib/capabilities.ts",
+    "src/sheets/CAPABILITIES.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "bdb013715acf4e52a3e93cf93ba0198beb1f83c8",
+  "capture_method": "counts-and-regeneration.sh <checkout of the capture commit> <checkout of a4f3f3af> <00469-2026-12-20-inventory-at-9ceaafef.ts>: the registry inventory at both commits, then bun run capabilities and git status on the head checkout.",
+  "content_hash": "sha256:aba537b6c01aae4c8792a8037ae1094010e3e5c225e922f5895f3cb0ff0a5f9a"
+}

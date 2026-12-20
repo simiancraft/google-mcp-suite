@@ -1,0 +1,31 @@
+# src/sheets/COVERAGE.md as GitHub's Markdown API renders it, at 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8 and at bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+captured: 2026-12-20T01:50:46Z
+
+## 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8
+$ git show 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8:src/sheets/COVERAGE.md | jq -Rs '{text: ., mode: "markdown"}' | gh api -X POST /markdown --input -
+source: 32950 bytes, blob f6e0243f3c107f96bdccd354ac2e4d7c3c9982dd; rendered: 43332 bytes, sha256 bea26455a659e53e23e19f42949a77ef6514cb1580252d4eeabcd87b9c2cb8d9
+anchors whose target is issue 461: 0
+the sentence that names 461, as rendered:
+  not a verdict that the field is absent or unneeded: #461 tracks observing it once the Sheets MCP API is enabled on the OAuth client's project. That observation does not gate the tool. <code>content</code> is an open record, so adding the field later is additive.</li> <li> <strong><code>writeControl</code>.</st
+
+## bdb013715acf4e52a3e93cf93ba0198beb1f83c8
+$ git show bdb013715acf4e52a3e93cf93ba0198beb1f83c8:src/sheets/COVERAGE.md | jq -Rs '{text: ., mode: "markdown"}' | gh api -X POST /markdown --input -
+source: 33014 bytes, blob 01f951538419aacdab84db861e02c13c39bc1f2d; rendered: 43405 bytes, sha256 3e1cedc76a19112c7626bad75d90604f740848c62dce73095d8f1a3667f896eb
+anchors whose target is issue 461: 1
+  <a href="https://github.com/simiancraft/google-mcp-suite/issues/461">#461</a>
+the sentence that names 461, as rendered:
+  not a verdict that the field is absent or unneeded: <a href="https://github.com/simiancraft/google-mcp-suite/issues/461">#461</a> tracks observing it once the Sheets MCP API is enabled on the OAuth client's project. That observation does not gate the tool. <code>content</code> is an open record, so adding the 
+
+## The two renderings compared
+$ diff <(prior, one tag or text run per line) <(head, the same)
+171c171,175
+< field" and gives the field no type, values, or failure behaviour. REST, this server's transport, returns no such field, so the server produces none. This is a pending observation, not a verdict that the field is absent or unneeded: #461 tracks observing it once the Sheets MCP API is enabled on the OAuth client's project. That observation does not gate the tool.
+---
+> field" and gives the field no type, values, or failure behaviour. REST, this server's transport, returns no such field, so the server produces none. This is a pending observation, not a verdict that the field is absent or unneeded:
+> <a href="https://github.com/simiancraft/google-mcp-suite/issues/461">
+> #461
+> </a>
+> tracks observing it once the Sheets MCP API is enabled on the OAuth client's project. That observation does not gate the tool.
+[diff exit 1]
+$ the same comparison with whitespace squeezed and each rendering read as text only
+text content: identical
