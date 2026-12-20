@@ -34,9 +34,9 @@ Usage:
   google-mcp-host --healthcheck [--port ${DEFAULT_PORT}]
 
 Serves each account's servers at http://<host>:<port>/<account>/<service>
-(services: gmail, calendar, drive, docs, sheets). Accounts default to the
-roster (~/.google-mcp/accounts.json, or the tokens on disk); --account narrows
-it and may repeat.
+(services: gmail, calendar, drive, docs, sheets, slides). Accounts default to
+the roster (~/.google-mcp/accounts.json, or the tokens on disk); --account
+narrows it and may repeat.
 
   --port            TCP port (default ${DEFAULT_PORT})
   --host            interface to bind (default 127.0.0.1; bind anything else only with --token)

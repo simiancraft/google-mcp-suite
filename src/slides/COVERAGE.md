@@ -2,6 +2,8 @@
 
 Tracks what this server exposes against Google's surface, so gaps are visible.
 
+This server exposes 5<!-- count:slides.operations --> operations: 4<!-- count:slides.tools --> from the Slides MCP toolset and 1<!-- count:slides.methods --> from the REST reference.
+
 - MCP toolset reference: `https://developers.google.com/workspace/slides/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/slides/api/reference/rest`
 - Discovery: `https://slides.googleapis.com/$discovery/rest?version=v1`

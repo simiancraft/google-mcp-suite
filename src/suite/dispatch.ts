@@ -5,7 +5,7 @@
  * package name must be runnable; the service argument is what lets one registry entry
  * cover every server in the suite. The suite knows the services; no service imports it.
  */
-export const services = ['gmail', 'calendar', 'drive', 'docs', 'sheets'] as const;
+export const services = ['gmail', 'calendar', 'drive', 'docs', 'sheets', 'slides'] as const;
 
 /** The peer CLIs that dispatch alongside the services: provisioning, and the shared host. */
 export const peers = ['doctor', 'host'] as const;

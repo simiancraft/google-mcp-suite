@@ -8,6 +8,8 @@ import { methods as gmailMethods } from '../gmail/methods/registry.js';
 import { tools as gmailTools } from '../gmail/tools/registry.js';
 import { methods as sheetsMethods } from '../sheets/methods/registry.js';
 import { tools as sheetsTools } from '../sheets/tools/registry.js';
+import { methods as slidesMethods } from '../slides/methods/registry.js';
+import { tools as slidesTools } from '../slides/tools/registry.js';
 import type { services } from './dispatch.js';
 
 /** One service's two registries, as far as counting needs them. */
@@ -23,6 +25,7 @@ const registries: Record<(typeof services)[number], Registries> = {
   drive: { tools: driveTools, methods: driveMethods },
   docs: { tools: docsTools, methods: docsMethods },
   sheets: { tools: sheetsTools, methods: sheetsMethods },
+  slides: { tools: slidesTools, methods: slidesMethods },
 };
 
 /**

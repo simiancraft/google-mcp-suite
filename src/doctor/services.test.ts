@@ -23,12 +23,13 @@ describe('scopeRegistryDrift', () => {
 });
 
 describe('SERVICES registration', () => {
-  it('attributes the presentations scope to the planned Slides API', () => {
+  it('attributes the presentations scope to the implemented Slides API', () => {
     expect(SERVICES.find((service) => service.name === 'slides')).toEqual({
       name: 'slides',
       api: 'slides.googleapis.com',
       scopes: ['https://www.googleapis.com/auth/presentations'],
-      implemented: false,
+      implemented: true,
+      probe: expect.any(Function),
     });
   });
 
