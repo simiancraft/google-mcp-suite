@@ -58,6 +58,8 @@ describe('sheets served surface', () => {
       'update_spreadsheet',
       'update_values',
       'update_formulas',
+      'batch_clear_values',
+      'append_values',
     ]);
     for (const name of Object.keys(tools)) {
       expect(methods).not.toHaveProperty(name);
@@ -444,5 +446,249 @@ describe('sheets GA range tools beside their REST methods', () => {
     expect(literal.isError).toBe(true);
     expect(misplaced.isError).toBe(true);
     expect(calls).toHaveLength(0);
+  });
+});
+
+/**
+ * A Sheets client whose values resource holds one table on Sheet1, starting
+ * with a header and one row, and records every call. An append lands after the
+ * table's last row and answers as REST does: the table's range before the
+ * append, then the range and counts written. A clear answers with the ranges
+ * it was given.
+ */
+function fakeTable() {
+  const rows: unknown[][] = [
+    ['Name', 'Score'],
+    ['Ada', 100],
+  ];
+  const calls: { method: 'append' | 'batchClear'; params: Record<string, unknown> }[] = [];
+  const values = {
+    append: async (params: { spreadsheetId: string; requestBody: { values: unknown[][] } }) => {
+      calls.push({ method: 'append', params });
+      const before = rows.length;
+      rows.push(...params.requestBody.values);
+      return {
+        data: {
+          spreadsheetId: params.spreadsheetId,
+          tableRange: `Sheet1!A1:B${before}`,
+          updates: {
+            spreadsheetId: params.spreadsheetId,
+            updatedRange: `Sheet1!A${before + 1}:B${rows.length}`,
+            updatedRows: params.requestBody.values.length,
+            updatedColumns: 2,
+            updatedCells: params.requestBody.values.flat().length,
+          },
+        },
+      };
+    },
+    batchClear: async (params: { spreadsheetId: string; requestBody: { ranges: string[] } }) => {
+      calls.push({ method: 'batchClear', params });
+      return {
+        data: { spreadsheetId: params.spreadsheetId, clearedRanges: params.requestBody.ranges },
+      };
+    },
+  };
+  return { sheets: { spreadsheets: { values } } as unknown as sheets_v4.Sheets, calls, rows };
+}
+
+// append_values and batch_clear_values are Google's GA tools. The REST methods
+// that held those names are served as rest_append_values and
+// rest_batch_clear_values, with the arguments, results, and hints they had.
+describe('sheets GA append and batch clear tools beside their REST methods', () => {
+  const definitions = toolDefinitions(service.operations);
+  const listed = (name: string) => definitions.find((definition) => definition.name === name);
+  const hints = (name: string) => listed(name)?.annotations;
+  const source = (name: string) => listed(name)?._meta?.[SOURCE_META_KEY];
+  const inputs = (name: string) => Object.keys(listed(name)?.inputSchema.properties ?? {});
+  const call = (sheets: sheets_v4.Sheets, name: string, args: Record<string, unknown>) =>
+    callOperation(service.operations, sheets, name, args);
+
+  it("lists each GA name with its tool page, Google's hints, and the page's inputs", () => {
+    const page = 'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/';
+    for (const name of ['append_values', 'batch_clear_values']) {
+      expect(source(name)).toBe(`${page}${name}`);
+      expect(hints(name)).toEqual({
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: true,
+      });
+      expect(listed(name)?.outputSchema?.properties).toEqual({
+        content: expect.objectContaining({ type: 'object', additionalProperties: {} }),
+      });
+    }
+    expect(inputs('append_values')).toEqual(['spreadsheetId', 'range', 'values']);
+    expect(inputs('batch_clear_values')).toEqual(['spreadsheetId', 'ranges']);
+    expect(listed('append_values')?.inputSchema.required).toEqual([
+      'spreadsheetId',
+      'range',
+      'values',
+    ]);
+    expect(listed('batch_clear_values')?.inputSchema.required).toEqual(['spreadsheetId', 'ranges']);
+  });
+
+  it('keeps each former contract whole under its rest name', () => {
+    const page = 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/';
+    expect(methods).not.toHaveProperty('append_values');
+    expect(methods).not.toHaveProperty('batch_clear_values');
+    expect(source('rest_append_values')).toBe(`${page}spreadsheets.values/append`);
+    expect(source('rest_batch_clear_values')).toBe(`${page}spreadsheets.values/batchClear`);
+    expect(hints('rest_append_values')).toEqual({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    });
+    expect(hints('rest_batch_clear_values')).toEqual({
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    });
+    expect(inputs('rest_append_values')).toEqual([
+      'spreadsheetId',
+      'range',
+      'values',
+      'majorDimension',
+      'valueInputOption',
+      'insertDataOption',
+      'includeValuesInResponse',
+      'responseValueRenderOption',
+      'responseDateTimeRenderOption',
+    ]);
+    expect(listed('rest_append_values')?.inputSchema.required).toEqual([
+      'spreadsheetId',
+      'range',
+      'values',
+      'valueInputOption',
+    ]);
+    expect(inputs('rest_batch_clear_values')).toEqual(['spreadsheetId', 'ranges']);
+    expect(listed('rest_batch_clear_values')?.inputSchema.properties).toMatchObject({
+      ranges: { minItems: 1 },
+    });
+    expect(Object.keys(listed('rest_append_values')?.outputSchema?.properties ?? {})).toEqual([
+      'spreadsheetId',
+      'tableRange',
+      'updates',
+    ]);
+    expect(Object.keys(listed('rest_batch_clear_values')?.outputSchema?.properties ?? {})).toEqual([
+      'spreadsheetId',
+      'clearedRanges',
+    ]);
+  });
+
+  it('refuses the former append arguments under the GA name, before any call', async () => {
+    const { sheets, calls } = fakeTable();
+    const former = await call(sheets, 'append_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1',
+      values: [['Grace', 95]],
+      valueInputOption: 'USER_ENTERED',
+      insertDataOption: 'INSERT_ROWS',
+    });
+    expect(former.isError).toBe(true);
+    expect(JSON.stringify(former.content)).toContain('valueInputOption');
+    expect(JSON.stringify(former.content)).toContain('insertDataOption');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('appends after the table through either name, and reports where the rows landed', async () => {
+    const { sheets, calls, rows } = fakeTable();
+    const tool = await call(sheets, 'append_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1',
+      values: [['Grace', 95]],
+    });
+    const rest = await call(sheets, 'rest_append_values', {
+      spreadsheetId: 'SS',
+      range: 'Sheet1!A1',
+      values: [['Linus', '=B2-12']],
+      valueInputOption: 'USER_ENTERED',
+      insertDataOption: 'INSERT_ROWS',
+    });
+    expect([tool.isError, rest.isError]).toEqual([undefined, undefined]);
+    expect(rows).toStrictEqual([
+      ['Name', 'Score'],
+      ['Ada', 100],
+      ['Grace', 95],
+      ['Linus', '=B2-12'],
+    ]);
+    expect(calls).toStrictEqual([
+      {
+        method: 'append',
+        params: {
+          spreadsheetId: 'SS',
+          range: 'Sheet1!A1',
+          valueInputOption: 'RAW',
+          requestBody: { values: [['Grace', 95]] },
+        },
+      },
+      {
+        method: 'append',
+        params: {
+          spreadsheetId: 'SS',
+          range: 'Sheet1!A1',
+          valueInputOption: 'USER_ENTERED',
+          insertDataOption: 'INSERT_ROWS',
+          requestBody: { values: [['Linus', '=B2-12']] },
+        },
+      },
+    ]);
+    // The tool returns the response under content; the REST method keeps its focused result.
+    expect(tool.structuredContent).toStrictEqual({
+      content: {
+        spreadsheetId: 'SS',
+        tableRange: 'Sheet1!A1:B2',
+        updates: {
+          spreadsheetId: 'SS',
+          updatedRange: 'Sheet1!A3:B3',
+          updatedRows: 1,
+          updatedColumns: 2,
+          updatedCells: 2,
+        },
+      },
+    });
+    expect(rest.structuredContent).toEqual({
+      spreadsheetId: 'SS',
+      tableRange: 'Sheet1!A1:B3',
+      updates: {
+        spreadsheetId: 'SS',
+        updatedRange: 'Sheet1!A4:B4',
+        updatedRows: 1,
+        updatedColumns: 2,
+        updatedCells: 2,
+      },
+    });
+  });
+
+  it('clears several ranges through either name: under content for the tool, at the top level for the method', async () => {
+    const ranges = ['Sheet1!A2:B2', 'Sheet1!D1:E10'];
+    const { sheets, calls } = fakeTable();
+    const tool = await call(sheets, 'batch_clear_values', { spreadsheetId: 'SS', ranges });
+    const rest = await call(sheets, 'rest_batch_clear_values', { spreadsheetId: 'SS', ranges });
+    expect([tool.isError, rest.isError]).toEqual([undefined, undefined]);
+    // The former arguments are the tool's arguments, so the same call reaches the same REST request.
+    const sent = {
+      method: 'batchClear' as const,
+      params: { spreadsheetId: 'SS', requestBody: { ranges } },
+    };
+    expect(calls).toStrictEqual([sent, sent]);
+    expect(tool.structuredContent).toStrictEqual({
+      content: { spreadsheetId: 'SS', clearedRanges: ranges },
+    });
+    expect(tool.structuredContent).not.toHaveProperty('clearedRanges');
+    expect(rest.structuredContent).toEqual({ spreadsheetId: 'SS', clearedRanges: ranges });
+  });
+
+  it('refuses an empty range list under the rest name only', async () => {
+    const { sheets, calls } = fakeTable();
+    const rest = await call(sheets, 'rest_batch_clear_values', { spreadsheetId: 'SS', ranges: [] });
+    expect(rest.isError).toBe(true);
+    expect(calls).toHaveLength(0);
+    const tool = await call(sheets, 'batch_clear_values', { spreadsheetId: 'SS', ranges: [] });
+    expect(tool.isError).toBeUndefined();
+    expect(calls).toStrictEqual([
+      { method: 'batchClear', params: { spreadsheetId: 'SS', requestBody: { ranges: [] } } },
+    ]);
   });
 });

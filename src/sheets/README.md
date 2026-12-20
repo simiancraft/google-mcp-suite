@@ -1,7 +1,7 @@
 # Sheets server
 
 The Sheets server merges the `tools/` and `methods/` registries: operations
-transcribed from Google's MCP toolset (4<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
+transcribed from Google's MCP toolset (6<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-86<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+88<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
@@ -26,7 +26,7 @@ carries the four MCP annotation hints. The destructive set is the standing
 restriction `add_protected_range`; the content-discarding writes
 `auto_fill`, `copy_paste`, `cut_paste`, `delete_duplicates`, `merge_cells`,
 `text_to_columns`, `trim_whitespace`, and `update_cells`; the grid-shrinking
-`update_sheet_properties`; and the removals/clears `batch_clear_values`,
+`update_sheet_properties`; and the removals/clears `rest_batch_clear_values`,
 `batch_clear_values_by_data_filter`, `clear_basic_filter`,
 `delete_comment`, `delete_comment_reply`,
 `clear_data_validation`, `clear_values`, `delete_conditional_format_rule`,
@@ -57,6 +57,18 @@ response under `content`. The REST forms of the same read and write are
 render, `valueInputOption`, and response options; they held the names
 `get_values` and `update_values` before the GA tools took them, and
 [`COVERAGE.md`](./COVERAGE.md#wire-migration) has the migration.
+
+`append_values` and `batch_clear_values` are Google's MCP tools too, and take
+no options. `append_values` searches `range` for a table and appends the rows
+after it, each value stored as given, so a string starting with `=` stays
+text. `batch_clear_values` clears the values of every range in `ranges`; it
+carries Google's published hints, which do not mark it destructive, although
+a clear discards values. Both return the REST response under `content`. The
+REST forms are `rest_append_values`, which keeps `valueInputOption`,
+`insertDataOption`, and the dimension and response options, and
+`rest_batch_clear_values`, which keeps the top-level `clearedRanges` result
+and the destructive hint; they held the names `append_values` and
+`batch_clear_values` before the GA tools took them.
 
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply
