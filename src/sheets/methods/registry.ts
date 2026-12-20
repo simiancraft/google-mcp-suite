@@ -44,7 +44,6 @@ import { duplicate_filter_view } from './duplicate_filter_view/index.js';
 import { duplicate_sheet } from './duplicate_sheet/index.js';
 import { find_replace } from './find_replace/index.js';
 import { get_developer_metadata } from './get_developer_metadata/index.js';
-import { get_spreadsheet } from './get_spreadsheet/index.js';
 import { get_spreadsheet_by_data_filter } from './get_spreadsheet_by_data_filter/index.js';
 import { insert_comment } from './insert_comment/index.js';
 import { insert_range } from './insert_range/index.js';
@@ -55,6 +54,7 @@ import { randomize_range } from './randomize_range/index.js';
 import { repeat_cell } from './repeat_cell/index.js';
 import { rest_append_values } from './rest_append_values/index.js';
 import { rest_batch_clear_values } from './rest_batch_clear_values/index.js';
+import { rest_get_spreadsheet } from './rest_get_spreadsheet/index.js';
 import { rest_get_values } from './rest_get_values/index.js';
 import { rest_insert_dimension } from './rest_insert_dimension/index.js';
 import { rest_update_values } from './rest_update_values/index.js';
@@ -91,7 +91,7 @@ import { update_spreadsheet_properties } from './update_spreadsheet_properties/i
  */
 export const methods = {
   // spreadsheets
-  get_spreadsheet,
+  rest_get_spreadsheet,
   get_spreadsheet_by_data_filter,
   create_spreadsheet,
   update_spreadsheet_properties,

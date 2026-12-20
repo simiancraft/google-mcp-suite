@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 8, methods: 82 },
+    counts: { tools: 9, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -32,6 +32,7 @@ describe('sheets operations', () => {
       'get_spreadsheet',
       'get_spreadsheet_by_data_filter',
       'get_values',
+      'rest_get_spreadsheet',
       'rest_get_values',
       'search_developer_metadata',
     ],
@@ -70,6 +71,7 @@ describe('sheets operations', () => {
       'append_values',
       'batch_clear_values',
       'copy_sheet_to_another_spreadsheet',
+      'get_spreadsheet',
       'get_values',
       'insert_dimension',
       'update_formulas',

@@ -19,7 +19,7 @@ function fakeSheets(captured: Captured, data: sheets_v4.Schema$Spreadsheet): she
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('get_spreadsheet', () => {
+describe('rest_get_spreadsheet', () => {
   it('gets the spreadsheet and projects it to metadata', async () => {
     const captured: Captured = {};
     const result = await handler(

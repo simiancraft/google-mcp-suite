@@ -4,7 +4,7 @@ import { schema } from './schema.js';
 
 /**
  * The ID for `delete_named_range` comes back in the reply; existing names are
- * listed by `get_spreadsheet` under `namedRanges`.
+ * listed by `rest_get_spreadsheet` under `namedRanges`.
  */
 export const add_named_range = sheetsOperation({
   description:
