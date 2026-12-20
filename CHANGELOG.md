@@ -1,3 +1,30 @@
+## [3.0.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.7.0...v3.0.0) (2026-12-20)
+
+### ⚠ BREAKING CHANGES
+
+* **sheets:** `get_spreadsheet` is now Google's GA tool. It takes `spreadsheetId`, `includeGridData`, `fields`, `ranges`, and `commentsIncluded`, refuses `commentsViewMode`, returns the REST Spreadsheet resource under `content` in place of the projection, and carries `openWorldHint` true. The REST method that held the name is now `rest_get_spreadsheet`, with its arguments, projection, and hints unchanged. To keep the projection, call `rest_get_spreadsheet` with the same arguments. To adopt the tool, replace `commentsViewMode: "COMMENTS_VIEW_MODE_INCLUDED"` with `commentsIncluded: true` and read `content`; a sheet's ID moves from `sheets[].sheetId` to `content.sheets[].properties.sheetId`.
+* **sheets:** Sheets `append_values` and `batch_clear_values` now follow Google's GA tool pages. The REST methods that held those names are served as `rest_append_values` and `rest_batch_clear_values`, unchanged otherwise.
+    - `append_values`: takes `spreadsheetId`, `range`, and `values` only, and stores each value as given (RAW). `valueInputOption` was required and is now refused, so every existing call fails by name until it moves to `rest_append_values` or drops its options. The output is the REST response under `content`. `openWorldHint` false to true.
+    - `batch_clear_values`: the arguments are unchanged, so an existing call still clears, but the cleared ranges moved from top-level `clearedRanges` to `content.clearedRanges`, and an empty `ranges` list is forwarded where it was refused. `destructiveHint` true to false; `idempotentHint` true to false, so the call is no longer replayed after a credential refresh; `openWorldHint` false to true.
+* **sheets:** Sheets `get_values` and `update_values` now follow Google's GA tool pages. The REST methods that held those names are served as `rest_get_values` and `rest_update_values`, unchanged otherwise.
+    - `get_values`: takes `spreadsheetId` and `range` only. `majorDimension`, `valueRenderOption`, and `dateTimeRenderOption` are refused; send such a call to `rest_get_values`. The output is `range` and `values`, without `majorDimension`. `openWorldHint` false to true.
+    - `update_values`: takes `spreadsheetId`, `range`, and `values` only, and stores each value as given (RAW). `valueInputOption` was required and is now refused, so every existing call fails by name until it moves to `rest_update_values` or drops its options. The output is the REST response under `content`. `idempotentHint` true to false; `openWorldHint` false to true.
+    - `update_formulas` is new: write formulas there, not through `update_values`.
+* **sheets:** Sheets `insert_dimension` now follows Google's GA tool page. The REST method that held the name is served as `rest_insert_dimension`, unchanged otherwise.
+    - `insert_dimension`: takes `spreadsheetId`, `sheetId`, `dimension`, `startIndex`, `endIndex`, and optional `inheritFromBefore` at the top level. `range` was required and is now refused, so every existing call fails by name until it moves to `rest_insert_dimension` or flattens `range`. The output is the batchUpdate response under `content`, in place of the top-level `spreadsheetId`. `openWorldHint` false to true.
+    - `copy_sheet_to_another_spreadsheet` is new; `copy_sheet` is unchanged.
+
+### Features
+
+* **sheets:** serve append_values and batch_clear_values from the GA toolset ([0471d09](https://github.com/simiancraft/google-mcp-suite/commit/0471d09ccf343e7a5bee2a31fc10cfc4209fb71d)), references [#242](https://github.com/simiancraft/google-mcp-suite/issues/242)
+* **sheets:** serve get_values, update_values, and update_formulas from the GA toolset ([9a99610](https://github.com/simiancraft/google-mcp-suite/commit/9a996104e8a77b8ecf385191062ca68d36532634)), references [#240](https://github.com/simiancraft/google-mcp-suite/issues/240)
+* **sheets:** serve Google's get_spreadsheet tool and rename the method rest_get_spreadsheet ([9e7266a](https://github.com/simiancraft/google-mcp-suite/commit/9e7266ac2cb31d9052bb2711b39d2798e32a8a42)), references [#239](https://github.com/simiancraft/google-mcp-suite/issues/239)
+* **sheets:** serve insert_dimension and copy_sheet_to_another_spreadsheet from the GA toolset ([fd46fc6](https://github.com/simiancraft/google-mcp-suite/commit/fd46fc6ec6dafd40ea5c2ea49ecf9e427a85aa2b)), references [#241](https://github.com/simiancraft/google-mcp-suite/issues/241)
+
+### Documentation
+
+* **sheets:** name get_spreadsheet as the one GA tool still planned ([2750c90](https://github.com/simiancraft/google-mcp-suite/commit/2750c908de920c22a2b5c340f821f6a0985ccf25))
+
 ## [2.7.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.6.0...v2.7.0) (2026-12-20)
 
 ### Features
