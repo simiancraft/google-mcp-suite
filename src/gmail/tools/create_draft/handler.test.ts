@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, setSystemTime, spyOn } from 'bun:test';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
@@ -72,33 +72,37 @@ describe('create_draft', () => {
       `draft-attach-${process.pid}-${Math.random().toString(36).slice(2)}`,
     );
     await mkdir(dir, { recursive: true });
-    const path = join(dir, 'packet.pdf');
-    const bytes = Buffer.from('pdf bytes');
-    await writeFile(path, bytes);
+    try {
+      const path = join(dir, 'packet.pdf');
+      const bytes = Buffer.from('pdf bytes');
+      await writeFile(path, bytes);
 
-    const captured: { bytes?: Buffer | undefined } = {};
-    await handler(fakeGmail(captured), {
-      to: ['x@example.com'],
-      body: 'see attached',
-      htmlBody: '<img src="cid:att1">',
-      attachments: [
-        { path },
-        { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
-      ],
-    });
+      const captured: { bytes?: Buffer | undefined } = {};
+      await handler(fakeGmail(captured), {
+        to: ['x@example.com'],
+        body: 'see attached',
+        htmlBody: '<img src="cid:att1">',
+        attachments: [
+          { path },
+          { filename: 'dot.png', mimeType: 'image/png', content: 'YWJj', inline: true },
+        ],
+      });
 
-    const decoded = captured.bytes?.toString('utf8');
-    expect(decoded).toContain('Content-Type: multipart/mixed');
-    expect(decoded).toContain('Content-Disposition: attachment; filename="packet.pdf"');
-    expect(decoded).toContain('Content-Type: application/pdf; name="packet.pdf"');
-    expect(decoded).toContain(bytes.toString('base64'));
-    expect(decoded).toContain('Content-Type: multipart/related');
-    expect(decoded).toContain('Content-Type: multipart/alternative');
-    expect(decoded).toContain('see attached');
-    expect(decoded).toContain('cid:att1');
-    expect(decoded).toContain('Content-ID: <att1>');
-    expect(decoded).toContain('Content-Disposition: inline; filename="dot.png"');
-    expect(decoded).toContain('YWJj');
+      const decoded = captured.bytes?.toString('utf8');
+      expect(decoded).toContain('Content-Type: multipart/mixed');
+      expect(decoded).toContain('Content-Disposition: attachment; filename="packet.pdf"');
+      expect(decoded).toContain('Content-Type: application/pdf; name="packet.pdf"');
+      expect(decoded).toContain(bytes.toString('base64'));
+      expect(decoded).toContain('Content-Type: multipart/related');
+      expect(decoded).toContain('Content-Type: multipart/alternative');
+      expect(decoded).toContain('see attached');
+      expect(decoded).toContain('cid:att1');
+      expect(decoded).toContain('Content-ID: <att1>');
+      expect(decoded).toContain('Content-Disposition: inline; filename="dot.png"');
+      expect(decoded).toContain('YWJj');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it('appends the configured HTML signature to supplied or derived HTML only on request', async () => {
