@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 4, methods: 82 },
+    counts: { tools: 6, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -66,7 +66,14 @@ describe('sheets operations', () => {
       'update_cells',
       'update_sheet_properties',
     ],
-    openWorld: ['get_values', 'update_formulas', 'update_spreadsheet', 'update_values'],
+    openWorld: [
+      'copy_sheet_to_another_spreadsheet',
+      'get_values',
+      'insert_dimension',
+      'update_formulas',
+      'update_spreadsheet',
+      'update_values',
+    ],
     nonIdempotent: [
       'add_banding',
       'add_chart',
@@ -82,6 +89,7 @@ describe('sheets operations', () => {
       'append_values',
       'copy_paste',
       'copy_sheet',
+      'copy_sheet_to_another_spreadsheet',
       'create_developer_metadata',
       'create_spreadsheet',
       'cut_paste',
@@ -98,6 +106,7 @@ describe('sheets operations', () => {
       'move_conditional_format_rule',
       'move_dimension',
       'randomize_range',
+      'rest_insert_dimension',
       'update_embedded_object_position',
       'update_formulas',
       'update_spreadsheet',
