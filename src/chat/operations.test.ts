@@ -26,5 +26,9 @@ describe('chat operations', () => {
     destructive: ['remove_membership', 'mark_as_read', 'mark_as_unread'],
     openWorld: ['add_reaction', 'send_message'],
     nonIdempotent: ['create_conversation', 'send_message'],
+    openInputs: {
+      'send_message.properties.cards.items':
+        'Legacy exception, outside the forwarding rule: the card schema stays as shipped, and the handler refuses a nonempty list under user authorization, so no card is forwarded.',
+    },
   });
 });

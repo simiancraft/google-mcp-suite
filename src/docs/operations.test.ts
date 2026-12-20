@@ -67,6 +67,10 @@ describe('docs operations', () => {
       'insert_text',
       'replace_all_text',
     ],
+    openInputs: {
+      'update_dropdown_definition_properties.properties.selectedOptionIdReplacements':
+        'Maps arbitrary old option IDs to replacement IDs: a REST map with string values enforced, not a forwarded Struct.',
+    },
   });
 });
 

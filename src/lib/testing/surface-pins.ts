@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { type CapabilityGroup, renderCapabilities } from '../capabilities.js';
 import { untrustedContentInstructions } from '../instructions.js';
-import { mergeOperations, SOURCE_META_KEY } from '../operation.js';
+import { type AnyOperation, mergeOperations, SOURCE_META_KEY } from '../operation.js';
 import { toolDefinitions } from '../server.js';
 
 /**
@@ -34,6 +34,14 @@ type CommonPins<Client> = {
    * than a documentation slip.
    */
   nonIdempotent: string[];
+  /**
+   * The exact set of input object nodes that are open on the wire (anything
+   * but `additionalProperties: false`), keyed by wire path
+   * (`<operation>.properties.<field>...`), each with the reason that one node
+   * is open. Omit it when the wing has none. EXTENDING.md, "Add a tool" step
+   * 3, says what may be listed.
+   */
+  openInputs?: Record<string, string>;
 };
 
 /**
@@ -58,24 +66,54 @@ export type SurfacePins<Client> =
  * (`additionalProperties: false`). Strictness must hold at every depth: a
  * nested unknown key (an agent typo inside textStyle, criteria, ...) silently
  * strips under plain `z.object`, which is worse than a loud rejection.
+ *
+ * A node counts with or without `properties`: `z.record` emits an object that
+ * has none, and it is open by construction, so it has to pass by being listed
+ * in the wing's `openInputs`, never by being invisible to this walk. The walk
+ * keeps descending below a reported node (a record's value schema, an
+ * array's items).
  */
 export function nonStrictObjectPaths(node: unknown, path: string): string[] {
   if (typeof node !== 'object' || node === null) return [];
   const rec = node as Record<string, unknown>;
-  const own =
-    rec['type'] === 'object' &&
-    rec['properties'] !== undefined &&
-    rec['additionalProperties'] !== false
-      ? [path]
-      : [];
+  const own = rec['type'] === 'object' && rec['additionalProperties'] !== false ? [path] : [];
   return own.concat(
     Object.entries(rec).flatMap(([key, child]) => nonStrictObjectPaths(child, `${path}.${key}`)),
   );
 }
 
 /**
+ * The open input object paths of a whole surface, sorted: one walk of every
+ * operation's emitted input schema, each path rooted at the operation's wire
+ * name.
+ */
+export function openInputPaths<Client>(operations: Record<string, AnyOperation<Client>>): string[] {
+  return toolDefinitions(operations)
+    .flatMap((def) => nonStrictObjectPaths(def.inputSchema, def.name))
+    .sort();
+}
+
+/**
+ * How the open input paths a surface emits differ from the wing's pinned
+ * list. `unlisted` is open on the wire with no entry (a loose object nobody
+ * accounted for); `stale` is an entry no open node answers to (the field was
+ * tightened, renamed, or removed). An entry at the wrong path is both at
+ * once. Both empty is the only passing state.
+ */
+export function openInputDrift(
+  observed: string[],
+  pinned: string[],
+): { unlisted: string[]; stale: string[] } {
+  return {
+    unlisted: observed.filter((path) => !pinned.includes(path)),
+    stale: pinned.filter((path) => !observed.includes(path)),
+  };
+}
+
+/**
  * Register the suite-wide surface pins for one wing: counts, definition
- * completeness, strict inputs on the wire, instructions citing the real
+ * completeness, strict inputs on the wire apart from the exact list of open
+ * input objects, instructions citing the real
  * `_meta` key and only real operation names, source citations with
  * service-exact prefixes, the explicit four-hint quad, the exact
  * read-only/destructive/open-world/non-idempotent sets, and CAPABILITIES.md
@@ -104,9 +142,14 @@ export function pinOperationSurface<Client>(pins: SurfacePins<Client>): void {
     }
   });
 
-  it('declares strict inputs on the wire (additionalProperties: false, recursively)', () => {
-    for (const def of toolDefinitions(operations)) {
-      expect(nonStrictObjectPaths(def.inputSchema, def.name)).toEqual([]);
+  it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+    const openInputs = pins.openInputs ?? {};
+    expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+      unlisted: [],
+      stale: [],
+    });
+    for (const reason of Object.values(openInputs)) {
+      expect(reason.trim().length).toBeGreaterThan(0);
     }
   });
 
