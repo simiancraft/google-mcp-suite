@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { createHash } from 'node:crypto';
 // The real client from its own file: services.probe.test.ts replaces the package root with
 // mock.module for the whole test process, so a root import gets the mock in some file orders.
 import { sheets_v4 } from '@googleapis/sheets/build/v4.js';
@@ -192,7 +193,7 @@ describe('update_spreadsheet', () => {
       expect(rest).toHaveLength(0);
       expect(definition).toMatchObject({
         name: 'update_spreadsheet',
-        description: expect.stringContaining('Applies one or more updates to the spreadsheet.'),
+        description: update_spreadsheet.description,
         annotations: {
           readOnlyHint: false,
           destructiveHint: false,
@@ -244,6 +245,33 @@ describe('update_spreadsheet', () => {
       ]);
       expect(definition?.inputSchema).not.toHaveProperty('properties.writeControl.required');
       expect(definition?.outputSchema).not.toHaveProperty('properties.content.properties');
+    });
+
+    // The description is the reference page's, whole. Its length and digest pin
+    // every character, so an edit fails here until the pin is re-transcribed
+    // with it; the other checks say what the text is.
+    it("carries the reference page's whole description, request list included", () => {
+      const { description } = update_spreadsheet;
+      expect(description).toHaveLength(20138);
+      expect(createHash('sha256').update(description).digest('hex')).toBe(
+        '1c36dd253140ba4b5780284ca1c52ef1ec411507cec2d6aaffe2f68e36517162',
+      );
+      expect(description.split('\n').slice(0, 7)).toStrictEqual([
+        'Applies one or more updates to the spreadsheet.',
+        '',
+        'Corresponds to spreadsheets.batchUpdate in the REST API:',
+        'https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate',
+        '',
+        'The list of possible updates is:',
+        '',
+      ]);
+      const kinds = [...description.matchAll(/^- `(\w+)`: .+\n {2}Schema:$/gm)].map(
+        ([, kind]) => kind,
+      );
+      expect(kinds).toHaveLength(74);
+      expect(new Set(kinds).size).toBe(74);
+      expect(kinds.at(0)).toBe('updateSpreadsheetProperties');
+      expect(kinds.at(-1)).toBe('deleteCommentReply');
     });
 
     it('dispatches a call and returns the ordered replies as structured content', async () => {
