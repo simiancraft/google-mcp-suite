@@ -21,7 +21,7 @@ function fakeSheets(
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('update_values', () => {
+describe('rest_update_values', () => {
   it('writes the grid with the required valueInputOption', async () => {
     const captured: Captured = {};
     const result = await handler(

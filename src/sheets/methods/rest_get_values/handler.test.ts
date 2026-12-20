@@ -18,7 +18,7 @@ function fakeSheets(captured: Captured, data: sheets_v4.Schema$ValueRange): shee
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('get_values', () => {
+describe('rest_get_values', () => {
   it('reads a range and projects the value grid', async () => {
     const captured: Captured = {};
     const result = await handler(

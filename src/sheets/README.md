@@ -1,7 +1,7 @@
 # Sheets server
 
 The Sheets server merges the `tools/` and `methods/` registries: operations
-transcribed from Google's MCP toolset (2<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
+transcribed from Google's MCP toolset (5<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-84<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+87<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
@@ -39,11 +39,24 @@ Use `update_spreadsheet`, Google's MCP tool, for a raw batch: an ordered
 `requests` list of `spreadsheets.batchUpdate` requests of any kind, sent in one
 call and applied together or not at all, with the REST response under
 `content` and replies in request order. Google validates the requests, and
-the tool carries Google's published open-world hint. Google
+the tool carries Google's published open-world hint, as every MCP tool here
+does. Google
 does not mark it destructive, although a batch can delete. The purpose-named
 operations remain the way to make one edit with validated arguments and
 per-edit hints. [`COVERAGE.md`](./COVERAGE.md) records what is known about
 `writeControl` and the unobserved `content.status`.
+
+`get_values`, `update_values`, and `update_formulas` are Google's MCP tools for
+one range, and take no options. `get_values` reads a range by row, as
+formatted values. `update_values` writes literals: each value is stored as
+given, so a string starting with `=` stays text. `update_formulas` writes
+formulas only (each cell a string starting with `=`, an empty string to clear
+it, or `null` to skip it), and they execute. Both writes return the REST
+response under `content`. The REST forms of the same read and write are
+`rest_get_values` and `rest_update_values`, which keep the major dimension,
+render, `valueInputOption`, and response options; they held the names
+`get_values` and `update_values` before the GA tools took them, and
+[`COVERAGE.md`](./COVERAGE.md#wire-migration) has the migration.
 
 Use `get_spreadsheet`, Google's MCP tool, to read a spreadsheet as the REST
 `Spreadsheet` resource under `content`, without grid data or comments unless
@@ -52,7 +65,7 @@ read, and set `commentsIncluded` to `true` for comment threads and their
 sheet anchors. `fields` is a list of field-mask paths (for example
 `sheets.properties.title`); REST ignores `includeGridData` beside a mask, so
 a masked read returns cells only where the mask names `sheets.data` paths.
-The tool also carries Google's open-world hint. The REST method that held
+The REST method that held
 this name is `rest_get_spreadsheet`: the same arguments and lean projection
 as before, described below. [`COVERAGE.md`](./COVERAGE.md) has the migration
 and what is not yet observed about comments.
@@ -88,7 +101,8 @@ One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk
 (`IMPORTRANGE` and friends can exfiltrate sheet data when the spreadsheet is
-next opened); use `RAW` for content you do not control. The served instructions
+next opened); use `RAW`, or `update_values`, for content you do not control,
+and never build an `update_formulas` cell from it. The served instructions
 cover formula-bearing find/replace and paste behavior; `find_replace` keeps its
 field-level execution note on `includeFormulas`.
 The full, always-current
