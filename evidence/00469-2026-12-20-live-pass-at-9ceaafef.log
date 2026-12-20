@@ -1,0 +1,57 @@
+# Live pass: update_spreadsheet and duplicate_sheet through the built Sheets stdio server
+captured: 2026-12-20T01:34:35.935Z; commit 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8; account: the dedicated test account; transport: MCP over stdio to node dist/sheets/index.js
+tools/list: 83 entries; update_spreadsheet entries: 1; duplicate_sheet entries: 1
+created disposable spreadsheet 1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg (create_spreadsheet)
+state (get_spreadsheet; index:sheetId:title): title "proof-469 disposable"; sheets ["0:0:Sheet1"]
+
+## The raw batch
+
+### 1. a mixed ordered batch: a curated kind (addSheet), a kind no purpose-named operation sends (addTable), and duplicateSheet; requests 2 and 3 name the sheet request 1 creates
+tools/call update_spreadsheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","requests":[{"addSheet":{"properties":{"sheetId":469,"title":"made-by-request-1"}}},{"addTable":{"table":{"name":"Orders","range":{"sheetId":469,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2},"columnProperties":[{"columnIndex":0,"columnName":"Item","columnType":"TEXT"},{"columnIndex":1,"columnName":"Qty","columnType":"DOUBLE"}]}}},{"duplicateSheet":{"sourceSheetId":469,"newSheetId":4690,"newSheetName":"copy-by-raw-batch"}}]}
+result: structuredContent {"content":{"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","replies":[{"addSheet":{"properties":{"sheetId":469,"title":"made-by-request-1","index":1,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26}}}},{"addTable":{"table":{"tableId":"497576867","name":"Orders","range":{"sheetId":469,"startRowIndex":0,"endRowIndex":5,"startColumnIndex":0,"endColumnIndex":2},"rowsProperties":{"headerColorStyle":{"rgbColor":{"red":0.20784314,"green":0.40784314,"blue":0.32941177}},"firstBandColorStyle":{"rgbColor":{"red":1,"green":1,"blue":1}},"secondBandColorStyle":{"rgbColor":{"red":0.9647059,"green":0.972549,"blue":0.9764706}}},"columnProperties":[{"columnName":"Item","columnType":"TEXT"},{"columnIndex":1,"columnName":"Qty","columnType":"DOUBLE"}]}}},{"duplicateSheet":{"properties":{"sheetId":4690,"title":"copy-by-raw-batch","index":0,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26,"frozenRowCount":1}}}}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}
+state after: title "proof-469 disposable"; sheets ["0:4690:copy-by-raw-batch","1:0:Sheet1","2:469:made-by-request-1"]
+
+## The purpose-named edit, beside it
+
+### 2. duplicate_sheet with its own arguments
+tools/call duplicate_sheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","sourceSheetId":469,"newSheetId":4691,"newSheetName":"copy-by-duplicate_sheet"}
+result: structuredContent {"sheetId":4691,"title":"copy-by-duplicate_sheet","index":0,"sheetType":"GRID","gridProperties":{"rowCount":1000,"columnCount":26,"frozenRowCount":1}}
+state after: title "proof-469 disposable"; sheets ["0:4691:copy-by-duplicate_sheet","1:4690:copy-by-raw-batch","2:0:Sheet1","3:469:made-by-request-1"]
+
+### 3. duplicate_sheet given the raw tool's argument shape, refused locally
+tools/call duplicate_sheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","requests":[{"duplicateSheet":{"sourceSheetId":469}}]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for duplicate_sheet:\n✖ Unrecognized key: \"requests\"\n✖ Invalid input: expected number, received undefined\n  → at sourceSheetId"}], structuredContent undefined
+state after: title "proof-469 disposable"; sheets ["0:4691:copy-by-duplicate_sheet","1:4690:copy-by-raw-batch","2:0:Sheet1","3:469:made-by-request-1"]
+
+## Refusals
+
+### 4. one empty request object
+tools/call update_spreadsheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","requests":[{}]}
+result: isError true, content [{"type":"text","text":"Error: Invalid requests[0]: No request set."}], structuredContent undefined
+
+### 5. a valid addSheet followed by a misspelled kind (nothing may be applied)
+tools/call update_spreadsheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","requests":[{"addSheet":{"properties":{"title":"must-not-exist"}}},{"insertDimention":{"range":{"sheetId":0}}}]}
+result: isError true, content [{"type":"text","text":"Error: Invalid JSON payload received. Unknown name \"insertDimention\" at 'requests[1]': Cannot find field."}], structuredContent undefined
+state after: title "proof-469 disposable"; sheets ["0:4691:copy-by-duplicate_sheet","1:4690:copy-by-raw-batch","2:0:Sheet1","3:469:made-by-request-1"]
+
+### 6. a misspelled wrapper key (writeControll), refused locally
+tools/call update_spreadsheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","requests":[{"addSheet":{"properties":{"title":"must-not-exist-2"}}}],"writeControll":{"requiredRevisionId":"x"}}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_spreadsheet:\n✖ Unrecognized key: \"writeControll\""}], structuredContent undefined
+
+### 7. the purpose-named operation's argument shape given to the raw tool, refused locally
+tools/call update_spreadsheet
+arguments: {"spreadsheetId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg","sourceSheetId":469}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_spreadsheet:\n✖ Unrecognized key: \"sourceSheetId\"\n✖ Invalid input: expected array, received undefined\n  → at requests"}], structuredContent undefined
+state after the refusals: title "proof-469 disposable"; sheets ["0:4691:copy-by-duplicate_sheet","1:4690:copy-by-raw-batch","2:0:Sheet1","3:469:made-by-request-1"]
+
+## Cleanup
+drive delete_file 1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg: {"fileId":"1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1Frye2PyOo4N0LpT9oRAxVamXeCNBTespnj6vzYGpnkg."}]
+sheets get_spreadsheet afterwards (read 1, 0.2 s): still readable
+sheets get_spreadsheet afterwards (read 2, 3.3 s after the delete was confirmed by Drive): isError [{"type":"text","text":"Error: Requested entity was not found."}]

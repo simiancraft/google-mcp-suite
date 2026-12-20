@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/index.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "curl -sS -L -H 'accept-language: en' https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet, fetched 2026-12-20 without credentials.",
+  "content_hash": "sha256:b648d023ef9a860525c2c14ead8560aee260c4499e135e0fcc54508acbc09d0f"
+}

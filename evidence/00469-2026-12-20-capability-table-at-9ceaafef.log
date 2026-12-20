@@ -1,0 +1,35 @@
+CAPABILITIES.md: 49589 bytes, sha256 8a4392a67da0f56da7c0c2973cdf0a1eff2891801ded1b1d7e7f8f947bd2869f
+rendered HTML: 68803 bytes, sha256 00c640b215c3ef09b7444f8ed57783e15632ee42fc02323de68eab5308ec0ee1
+
+## A. The Markdown source
+lines: 91; table header at line 7, divider at line 8; lines after the divider: 83
+PASS  every line after the divider begins a table row
+PASS  every row has three cells when split on unescaped pipes
+PASS  one row per served operation, in served order  (83 rows, 83 operations)
+PASS  every description cell, with \| read as | and <br> as a line break, equals the served description  (0 differ)
+first row: [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | MCP Tool | (21088 characters)
+first row cell: 307 <br>, 29 escaped pipes; served description: 307 line breaks, 29 pipes, 20138 characters
+rows other than the first that hold <br> or an escaped pipe: 0
+
+## B. As GitHub renders it
+tables: 1; rows: 84 (1 header, 83 body)
+PASS  one table
+PASS  one body row per served operation
+PASS  every body row has three cells
+PASS  the first cells are the served names, in order
+PASS  every rendered description cell has the served description's text (backticks aside), with <br> at each line break  (0 differ)
+first row, description cell: 31443 characters of HTML, 307 <br>, 331 code elements, 1 links, 0 lists, 0 list items
+literal backslashes left in the rendered cell: 0
+pieces that begin with "- " (a kind): 74; with two spaces then "- " (a field): 140; with four spaces then "- " (a nested field): 13; "  Schema:": 74
+The list markers and the leading spaces are text inside one cell, not HTML lists: a browser shows each piece on its own line and collapses the leading spaces, so a kind, its fields, and nested fields all start at the same left edge.
+
+0 FAIL lines.
+
+## C. In a browser, on github.com (shot.mjs; Chromium, viewport 1440 by 1100)
+head, https://github.com/simiancraft/google-mcp-suite/blob/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8/src/sheets/CAPABILITIES.md
+{"viewport":"1440x1100","nameLinkBelowRowTop":4619,"secondRowBelowFirstRowTop":9260,"containerWidth":1012,"tableScrollWidth":1176,"pageScrollWidth":1440,"viewportWidth":1440}
+{"url":"https://github.com/simiancraft/google-mcp-suite/blob/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8/src/sheets/CAPABILITIES.md","tables":1,"bodyRows":83,"tableWidth":1012,"firstRowHeight":9260,"firstRowCellWidths":[315,86,774],"distinctLeftEdgesOfLinesInTheCell":[789]}
+base, https://github.com/simiancraft/google-mcp-suite/blob/a4f3f3af8c8deff68a7b264e272cae2ef7d67096/src/sheets/CAPABILITIES.md
+{"viewport":"1440x1100","nameLinkBelowRowTop":187,"secondRowBelowFirstRowTop":397,"containerWidth":1012,"tableScrollWidth":1012,"pageScrollWidth":1440,"viewportWidth":1440}
+{"url":"https://github.com/simiancraft/google-mcp-suite/blob/a4f3f3af8c8deff68a7b264e272cae2ef7d67096/src/sheets/CAPABILITIES.md","tables":1,"bodyRows":82,"tableWidth":1012,"firstRowHeight":397,"firstRowCellWidths":[316,87,608],"distinctLeftEdgesOfLinesInTheCell":[]}
+Lengths are CSS pixels. At the head the first body row is 9260 tall, its name link sits 4619 below the top of the row (cells are centred vertically), the table is 1176 wide inside a 1012 container (it scrolls sideways), and every line of the description cell starts at one left edge.

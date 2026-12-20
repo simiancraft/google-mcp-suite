@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "inventory"
+  ],
+  "covered_paths": [
+    "src/suite/counts.ts",
+    "src/sheets/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script behind the first section of the counts-and-regeneration log.",
+  "content_hash": "sha256:74e5e7295a405cb6d634a309f1c3c725aa061b5e05a048e1b1e4178c8cbf43c4"
+}

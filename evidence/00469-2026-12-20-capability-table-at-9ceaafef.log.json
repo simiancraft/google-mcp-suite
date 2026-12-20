@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "bun run capability-table.ts <CAPABILITIES.md> <HTML from the GitHub Markdown API> <sheets-tools-list json>, then the measurements printed by capabilities-on-github.mjs at the head and base blob URLs (Chromium, viewport 1440 by 1100).",
+  "content_hash": "sha256:73d0cf22eec83983481f4b9849e987a98cadd25a08cb557f5df00018f93cbc3c"
+}

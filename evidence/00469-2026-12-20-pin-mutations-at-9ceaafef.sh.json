@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/operations.test.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script that produced the pin-mutations log.",
+  "content_hash": "sha256:fd60686aded2b9192590e6bfcceab64ae13ad2703d27e421c63f8c32a3dbc1e3"
+}

@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The Playwright script behind the screenshot and section C of the capability-table log.",
+  "content_hash": "sha256:69339f92f246738c67956c5bb6fbffc51d6d5c7c720bbf04e342286c3be40bee"
+}

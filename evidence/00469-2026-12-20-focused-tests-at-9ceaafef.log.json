@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/",
+    "src/suite/counts.test.ts",
+    "src/lib/capabilities.test.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts, then bun test on the four files that pin this change, on a clean checkout of the capture commit, with test names shown.",
+  "content_hash": "sha256:d4a23ec1cf51879d806d15a7818238012fe261e1c8fe685e5e084d56c53f4bcf"
+}

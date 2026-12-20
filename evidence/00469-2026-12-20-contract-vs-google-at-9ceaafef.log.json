@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/entities/WriteControl.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "bun run contract-vs-google.ts <update-spreadsheet-entry json> <reference page html> <Google served tools/list json>; the page is stored beside this log, and the served tools/list is byte-identical (sha256 407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92) to evidence/00468-2026-12-20-google-served-sheets-tools-list.json.",
+  "content_hash": "sha256:6e12430eaba1f1113bd4b97a5bd6494f8d9e8f7f273c557cf428669b859823b2"
+}

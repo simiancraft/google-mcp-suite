@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "contract",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "node served-surface.mjs <head checkout> <base checkout> <placeholder config dir>: initialize and tools/list over MCP stdio against node dist/sheets/index.js built at the capture commit and at base a4f3f3af8c8deff68a7b264e272cae2ef7d67096; no credential and no network call.",
+  "content_hash": "sha256:5c671d6a44d83d119ae85ee705d4a765a00d277df9d93594030c757e44a5c054"
+}

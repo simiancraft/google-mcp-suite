@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "contract",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "Written by served-surface.mjs: the whole tools/list result of the Sheets stdio bin built at the capture commit, as compact JSON.",
+  "content_hash": "sha256:c96feb50720d883d15b987c1806b2166117321e3e934fc0b8a8ed975cb34c6cf"
+}

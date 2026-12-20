@@ -1,0 +1,89 @@
+# Statements the changed documents make, checked read-only at 9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8
+captured: 2026-12-20T01:35:51Z
+
+## 1. content.status is recorded as pending, with #461 cited
+$ grep -n "content.status\|#461\|pending observation" src/sheets/COVERAGE.md src/sheets/README.md
+src/sheets/COVERAGE.md:46:- **`content.status`: not yet observed.** Google's page describes `content`
+src/sheets/COVERAGE.md:49:  no such field, so the server produces none. This is a pending observation,
+src/sheets/COVERAGE.md:50:  not a verdict that the field is absent or unneeded: #461 tracks observing
+src/sheets/README.md:46:`writeControl` and the unobserved `content.status`.
+$ sed -n 46,54p src/sheets/COVERAGE.md
+- **`content.status`: not yet observed.** Google's page describes `content`
+  as the batchUpdate response "plus a `status` field" and gives the field no
+  type, values, or failure behaviour. REST, this server's transport, returns
+  no such field, so the server produces none. This is a pending observation,
+  not a verdict that the field is absent or unneeded: #461 tracks observing
+  it once the Sheets MCP API is enabled on the OAuth client's project. That
+  observation does not gate the tool. `content` is an open record, so adding
+  the field later is additive.
+- **`writeControl`.** Only the MCP tool page and Google's served schema
+$ gh issue view 461 -R simiancraft/google-mcp-suite --json number,state,title
+{"number":461,"state":"OPEN","title":"Sheets: observe update_spreadsheet's content.status once the Sheets MCP API is enabled"}
+$ grep -n "#[0-9][0-9]*" src/sheets/COVERAGE.md | grep -c "\](https://github.com"   (issue numbers written as hyperlinks in this file)
+0
+$ grep -o "[Ii]ssue #[0-9]*\|(#[0-9]*)\|: #[0-9]* tracks" src/sheets/COVERAGE.md | sort | uniq -c   (how the file cites issues)
+      1 : #461 tracks
+      1 (#76)
+      1 issue #27
+      1 Issue #76
+
+## 2. "1 of the nine GA tools": the names Google serves
+$ jq (Google tools/list, fetched without credentials)
+{"count":9,"names":["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]}
+
+## 3. Shipped and planned are told apart
+$ grep -n "ships\|shipped\|planned\|Planned" src/sheets/COVERAGE.md src/sheets/README.md
+src/sheets/COVERAGE.md:5:This server shipped before Google published
+src/sheets/COVERAGE.md:9:It currently ships 1<!-- count:sheets.tools --> of the nine GA tools, `update_spreadsheet`, and 82<!-- count:sheets.methods --> REST methods.
+src/sheets/COVERAGE.md:10:The other eight tools are [planned](#planned-sheets-mcp-integration-76).
+src/sheets/COVERAGE.md:334:  batch ships once, as the GA tool `update_spreadsheet` above; a REST method
+src/sheets/COVERAGE.md:336:  not fit the documentation-driven pattern; instead a curated subset ships as
+src/sheets/COVERAGE.md:383:## Planned Sheets MCP integration (#76)
+src/sheets/COVERAGE.md:385:This server ships 1<!-- count:sheets.tools --> of the nine GA tools below:
+src/sheets/COVERAGE.md:387:are planned and not served. The baseline is the 82<!-- count:sheets.methods -->
+src/sheets/COVERAGE.md:395:tool, which ships. Its published contract gives callers ordered requests, corresponding
+src/sheets/COVERAGE.md:404:- Raw GA `update_spreadsheet` (shipped) takes `{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}`.
+src/sheets/COVERAGE.md:406:- GA `insert_dimension` (planned) takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inh
+src/sheets/COVERAGE.md:426:The other three GA names are new: `update_spreadsheet`, which ships, and the
+src/sheets/COVERAGE.md:427:planned `update_formulas` and `copy_sheet_to_another_spreadsheet`. In particular, `copy_sheet` stays available
+src/sheets/COVERAGE.md:439:`update_spreadsheet` ships with the GA tuple in its row; the other eight GA
+src/sheets/COVERAGE.md:440:tuples are planned.
+src/sheets/README.md:98:For the shipped tool and the planned GA tool mapping, see
+
+## 4. The annotation table row
+$ grep -n "^| \[.update_spreadsheet" src/sheets/COVERAGE.md
+446:| [`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet) | F F F T | No raw method. Compare `insert_dimension` and `delete_dimension` | F F F F and F T F F |
+
+## 5. writeControl: which of Google's sources carry it
+$ curl -sS "https://sheets.googleapis.com/$discovery/rest?version=v4" | jq ...
+{"revision":"20261215","batchUpdateRequestProperties":["commentsViewMode","includeSpreadsheetInResponse","requests","responseIncludeGridData","responseRanges"],"requestKinds":74,"keysNamingWriteControlAnywhere":0}
+$ grep -c "writeControl\|requiredRevisionId"   (lines that match)
+REST reference page spreadsheets.batchUpdate (207917 bytes fetched): 0
+MCP tool page update_spreadsheet: 4
+node_modules/@googleapis/sheets/build/v4.d.ts (installed client 18.3.0): 0
+$ jq (Google served tools/list, update_spreadsheet input)
+{"inputProperties":["requests","spreadsheetId","writeControl"],"defs":["WriteControl"]}
+
+## 6. "The description lists the 74 request kinds of the REST Request union"
+kinds in the description the suite serves: 74 (74 distinct); kinds in the discovery Request union: 74
+difference between the two name sets: (none)
+
+## 7. Links the new text adds
+exists: src/sheets/tools/update_spreadsheet/handler.ts
+exists: src/sheets/tools/update_spreadsheet/schema.ts
+exists: src/sheets/operations.test.ts
+exists: src/sheets/tools/registry.ts
+exists: src/sheets/methods/registry.ts
+exists: src/sheets/methods/insert_dimension/handler.ts
+$ grep -n "^#\{1,3\} " src/sheets/COVERAGE.md | grep -i "planned\|keep both\|annotation comparison\|tools: mcp"
+17:## Tools: MCP toolset (`tools/`, 1<!-- count:sheets.tools --> operation)
+383:## Planned Sheets MCP integration (#76)
+390:### Keep both editing paths
+434:### Annotation comparison
+$ grep -o "(#[a-z][a-z0-9-]*)" src/sheets/COVERAGE.md | sort | uniq -c   (in-page anchors used)
+      1 (#annotation-comparison)
+      1 (#keep-both-editing-paths)
+      1 (#planned-sheets-mcp-integration-76)
+200 https://developers.google.com/workspace/sheets/api/reference/mcp
+200 https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet
+200 https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate

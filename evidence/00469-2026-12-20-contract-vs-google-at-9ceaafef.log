@@ -1,0 +1,247 @@
+suite tools/list entry: 23708 bytes, sha256 068e827ccbd920f75caf9eb022f1c28674bced25fbb3455e09a9dbeb9bf71a00
+page input: 227441 bytes, sha256 b648d023ef9a860525c2c14ead8560aee260c4499e135e0fcc54508acbc09d0f
+served tools/list: 39124 bytes, sha256 407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92
+
+## A. The description the suite serves
+characters: 20138
+lines: 308
+sha256: 1c36dd253140ba4b5780284ca1c52ef1ec411507cec2d6aaffe2f68e36517162
+backticks: 662
+
+## B. The emitted description against the reference page, item by item
+page section tags: a, code, li, p, ul
+page: 3 paragraphs, 227 list items
+emitted: 3 paragraphs, 227 list items
+PASS  paragraphs equal, in order
+PASS  same number of list items
+PASS  every list item has the same text as the page, in the same position  (0 differ)
+compared text: page 19201 characters, emitted 19201 characters
+PASS  the two compared texts are identical  sha256 e1a65d39dbf7f3c2a7bd27fd5b2cb40c72af51d0251104cdd2e541d2e5dd8e23 vs e1a65d39dbf7f3c2a7bd27fd5b2cb40c72af51d0251104cdd2e541d2e5dd8e23
+PASS  emitted: every top-level item is a kind ending "Schema:"
+PASS  page: the items ending "Schema:" are exactly the emitted top-level items
+PASS  page: the items in nested lists are exactly the emitted items indented four spaces
+kinds: 74 (74 distinct); first updateSpreadsheetProperties, last deleteCommentReply
+emitted indentation: 74 items at 0 spaces, 140 items at 2 spaces, 13 items at 4 spaces; page nesting: 214 items at depth 1, 13 at depth 2
+Not decidable from the page: line breaks, list markers, and the two-space indentation of a kind's fields. The page lists a kind and its fields as siblings.
+
+## C. The emitted description against the served description, line by line
+served: 20699 characters, sha256 f9cfbbdea22e1578ef057e9b5c5f7b3f66dc2ef1c6916a6fb83e064cfd8fa8ae, ends with a newline: true
+emitted: 20138 characters, ends with a newline: false
+FAIL  byte-identical to the served description
+lines only in the emitted text are marked -, lines only in the served text +:
+  + [updateDimensionProperties] - `updateDimensionProperties`: Updates dimensions' properties (e.g. row height, column width, or hiding/unhiding).
+  - [updateDimensionProperties] - `updateDimensionProperties`: Updates dimensions' properties (e.g. row height or column width).
+  + [updateDimensionProperties]   - Range (exactly one required):
+  + [updateDimensionProperties]     - `range` (object): Dimension range for standard grid sheets (`{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}`).
+  + [updateDimensionProperties]     - `dataSourceSheetRange` (object): Columns on a data source (`DATA_SOURCE`) sheet (`{"sheetId": int, "columnReferences": [{"name": string}]}`).
+  - [updateDimensionProperties]   - `range` (object, required): Dimension range (`{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}`).
+  + [updateDimensionProperties]   - `fields` (string, required): Field mask of properties to update (e.g. `"pixelSize"`, `"hiddenByUser"`).
+  - [updateDimensionProperties]   - `fields` (string, required): Field mask of properties to update (e.g. `"pixelSize"`).
+  + [setDataValidation]   - `rule` (object, optional): Validation rule (`{"condition": {"type": "ONE_OF_LIST"|"NUMBER_BETWEEN"|..., "values": [{"userEnteredValue": string, "dropdownStyle": {"backgroundColorStyle": ColorStyle, "foregroundColorStyle": ColorStyle}}], "allowMultipleSelections": bool}, "strict": bool, "showCustomUi": bool, "customUiMode": "ARROW"|"CHIP"}`). `dropdownStyle` is supported for `ONE_OF_LIST`; `allowMultipleSelections` requires `ONE_OF_LIST` or `ONE_OF_RANGE` with `showCustomUi: true` and `customUiMode: "CHIP"`. If omitted, clears validation.
+  - [setDataValidation]   - `rule` (object, optional): Validation rule (`{"condition": {"type": "ONE_OF_LIST"|"NUMBER_BETWEEN"|..., "values": [{"userEnteredValue": string}]}, "strict": bool, "showCustomUi": bool}`). If omitted, clears validation.
+identical lines: 304; only emitted: 4; only served: 6
+kinds whose block differs: updateDimensionProperties, setDataValidation
+
+## D. The reference page against the served description, item by item
+page: 227 list items; served: 229 list items
+kinds on the page: 74; kinds served: 74
+kinds whose text differs between the page and the served description: 2 (updateDimensionProperties, setDataValidation)
+PASS  opening paragraphs equal between the page and the served description
+
+## E. The emitted definition against the served definition
+Every member of name, annotations, inputSchema, and outputSchema was walked (served $ref resolved); 8 differ outside description texts:
+DIFFER .annotations.title
+         suite : (absent)
+         served: "Update spreadsheet content"
+DIFFER .inputSchema.$schema
+         suite : "https://json-schema.org/draft/2020-12/schema"
+         served: (absent)
+DIFFER .inputSchema.additionalProperties
+         suite : false
+         served: (absent)
+DIFFER .inputSchema.properties.requests.items.propertyNames
+         suite : {"type":"string"}
+         served: (absent)
+DIFFER .inputSchema.properties.writeControl.additionalProperties
+         suite : false
+         served: (absent)
+DIFFER .outputSchema.$schema
+         suite : "https://json-schema.org/draft/2020-12/schema"
+         served: (absent)
+DIFFER .outputSchema.additionalProperties
+         suite : false
+         served: (absent)
+DIFFER .outputSchema.properties.content.propertyNames
+         suite : {"type":"string"}
+         served: (absent)
+
+Schema description texts:
+DIFFER .inputSchema.properties.requests.description
+         suite : "A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+         served: "Required. A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+DIFFER .inputSchema.properties.requests.items.additionalProperties.description
+         suite : undefined
+         served: "Properties of the object."
+DIFFER .inputSchema.properties.spreadsheetId.description
+         suite : "The ID of the spreadsheet to update."
+         served: "Required. The ID of the spreadsheet to update."
+DIFFER .inputSchema.properties.writeControl.description
+         suite : "Provides control over how write requests are executed."
+         served: "Optional. Provides control over how write requests are executed."
+DIFFER .inputSchema.properties.writeControl.properties.requiredRevisionId.description
+         suite : "The revision ID of the spreadsheet that the write request will be applied to. Google documents that a write naming any revision other than the latest is not processed and returns a 400 bad request error. This server forwards the ID to spreadsheets.batchUpdate, which has been observed to apply a write naming an ID that matches no revision, so do not rely on it to guard against a concurrent edit."
+         served: "The revision ID of the spreadsheet that the write request will be applied to. If this is not the latest revision of the document, the request will not be processed and will return a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the spreadsheet after the request was applied."
+DIFFER .outputSchema.properties.content.additionalProperties.description
+         suite : undefined
+         served: "Properties of the object."
+DIFFER .outputSchema.properties.content.description
+         suite : "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position."
+         served: "The [`spreadsheets.batchUpdate` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body), in the JSON format of the Sheets API, plus a `status` field."
+
+emitted _meta: {"com.simiancraft.google-mcp/source":"https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet"}
+
+emitted definition (description replaced by its length):
+{
+  "name": "update_spreadsheet",
+  "description": "(20138 characters)",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "spreadsheetId": {
+        "type": "string",
+        "description": "The ID of the spreadsheet to update."
+      },
+      "requests": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "description": "A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied."
+      },
+      "writeControl": {
+        "description": "Provides control over how write requests are executed.",
+        "type": "object",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the spreadsheet that the write request will be applied to. Google documents that a write naming any revision other than the latest is not processed and returns a 400 bad request error. This server forwards the ID to spreadsheets.batchUpdate, which has been observed to apply a write naming an ID that matches no revision, so do not rely on it to guard against a concurrent edit.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "requests"
+    ],
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "content": {
+        "description": "The spreadsheets.batchUpdate response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body Its replies map one to one with the requests, in order; a request with no reply leaves an empty object in its position.",
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {}
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+  },
+  "_meta": {
+    "com.simiancraft.google-mcp/source": "https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet"
+  }
+}
+
+served definition (description replaced by its length):
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true,
+    "readOnlyHint": false,
+    "title": "Update spreadsheet content"
+  },
+  "description": "(20699 characters)",
+  "inputSchema": {
+    "$defs": {
+      "WriteControl": {
+        "description": "Provides control over how write requests are executed.",
+        "properties": {
+          "requiredRevisionId": {
+            "description": "The revision ID of the spreadsheet that the write request will be applied to. If this is not the latest revision of the document, the request will not be processed and will return a 400 bad request error. When a required revision ID is returned in a response, it indicates the revision ID of the spreadsheet after the request was applied.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "properties": {
+      "requests": {
+        "description": "Required. A list of updates to apply to the spreadsheet. Each request should be a valid spreadsheets.batchUpdate Request object, using the schema documented in: https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request Requests will be applied in the order they are specified. If any request is not valid, no requests will be applied.",
+        "items": {
+          "additionalProperties": {
+            "description": "Properties of the object."
+          },
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "spreadsheetId": {
+        "description": "Required. The ID of the spreadsheet to update.",
+        "type": "string"
+      },
+      "writeControl": {
+        "$ref": "#/$defs/WriteControl",
+        "description": "Optional. Provides control over how write requests are executed."
+      }
+    },
+    "required": [
+      "spreadsheetId",
+      "requests"
+    ],
+    "type": "object"
+  },
+  "name": "update_spreadsheet",
+  "outputSchema": {
+    "properties": {
+      "content": {
+        "additionalProperties": {
+          "description": "Properties of the object."
+        },
+        "description": "The [`spreadsheets.batchUpdate` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate#response-body), in the JSON format of the Sheets API, plus a `status` field.",
+        "type": "object"
+      }
+    },
+    "type": "object"
+  }
+}
+
+## F. Hints and provenance against the reference page
+page Tool Annotations: Destructive Hint: ❌ | Idempotent Hint: ❌ | Read Only Hint: ❌ | Open World Hint: ✅
+page   : {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true}
+suite  : {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true}
+served : {"destructiveHint":false,"idempotentHint":false,"openWorldHint":true,"readOnlyHint":false}
+PASS  the four hints the suite serves equal the page's Tool Annotations
+PASS  the four hints the suite serves equal the ones Google serves
+PASS  the suite serves exactly four annotation members
+suite _meta source: https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet
+page canonical link: https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet
+PASS  the served source is the page that was fetched
+PASS  the name is the same on all three
+
+1 FAIL lines. A FAIL in section C is expected: the definition transcribes the page, and the page and the served text differ (section D).

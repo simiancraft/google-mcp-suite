@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "inventory",
+    "docs"
+  ],
+  "covered_paths": [
+    "src/suite/counts.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/CAPABILITIES.md",
+    "README.md",
+    "ADOPTING.md",
+    "src/sheets/README.md",
+    "src/sheets/COVERAGE.md",
+    "src/lib/capabilities.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "bun run inventory.ts <head checkout> <base checkout>, git diff against base a4f3f3af8c8deff68a7b264e272cae2ef7d67096, and bun run capabilities on a clean checkout of the capture commit with file hashes before and after.",
+  "content_hash": "sha256:5ac9f0c58d0cc0e3a1a1b94518ae7a6c0f31c2f8b8b24375e7f5814e481998d8"
+}

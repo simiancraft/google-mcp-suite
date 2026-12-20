@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md",
+    "src/sheets/README.md",
+    "README.md",
+    "src/sheets/instructions.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "document-statements.sh <checkout> <work dir>: greps of the changed documents beside the issue tracker, the discovery document, the REST and MCP reference pages, the installed client types, and Google served tools/list, all read without credentials except gh issue view.",
+  "content_hash": "sha256:cd7c06318e5938904369ca21f7fe6190c3fa8817ca1fc3481ffe6cc2d09e17fb"
+}

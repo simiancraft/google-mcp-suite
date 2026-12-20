@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "tests",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/sheets/operations.test.ts",
+    "src/lib/testing/surface-pins.ts",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/registry.ts",
+    "src/lib/operation.ts"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "pin-mutations.sh <scratch checkout of the capture commit>: eight source mutations, each followed by the named bun test command and a restore. Absolute checkout paths are written as <checkout>.",
+  "content_hash": "sha256:20489456ce0e6fdfab9c63a34ebf772b9e2d89f74b2bc7dcb806da4c30311788"
+}

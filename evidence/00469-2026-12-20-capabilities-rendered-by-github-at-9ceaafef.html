@@ -1,0 +1,429 @@
+<h1>Sheets capabilities</h1>
+
+<p>83 operations across MCP tools and REST methods. <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji> marks destructive operations (MCP <code class="notranslate">destructiveHint</code>): removals, sends, and standing side effects.</p>
+<markdown-accessiblity-table><table role="table">
+<thead>
+<tr>
+<th>Operation</th>
+<th>Source</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet" rel="nofollow"><code class="notranslate">update_spreadsheet</code></a></td>
+<td>MCP Tool</td>
+<td>Applies one or more updates to the spreadsheet.<br><br>Corresponds to spreadsheets.batchUpdate in the REST API:<br><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate" rel="nofollow">https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate</a><br><br>The list of possible updates is:<br><br>- <code class="notranslate">updateSpreadsheetProperties</code>: Updates the spreadsheet's properties.<br>  Schema:<br>  - <code class="notranslate">properties</code> (object, required): Spreadsheet properties to update (<code class="notranslate">{"title": string, "locale": string, "timeZone": string}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of properties to update (e.g. <code class="notranslate">"title"</code> or <code class="notranslate">"*"</code>).<br>- <code class="notranslate">updateSheetProperties</code>: Updates a sheet's properties.<br>  Schema:<br>  - <code class="notranslate">properties</code> (object, required): Sheet properties (<code class="notranslate">{"sheetId": int, "title": string, "index": int, "gridProperties": {"rowCount": int, "columnCount": int, "frozenRowCount": int, "frozenColumnCount": int, "hideGridlines": bool}, "hidden": bool, "tabColorStyle": {"rgbColor": {"red": float, "green": float, "blue": float}}}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of properties to update (e.g. <code class="notranslate">"title"</code>, <code class="notranslate">"gridProperties.frozenRowCount"</code>).<br>- <code class="notranslate">updateDimensionProperties</code>: Updates dimensions' properties (e.g. row height or column width).<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Dimension range (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>  - <code class="notranslate">properties</code> (object, required): Dimension properties (<code class="notranslate">{"pixelSize": int, "hiddenByUser": bool}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of properties to update (e.g. <code class="notranslate">"pixelSize"</code>).<br>- <code class="notranslate">updateNamedRange</code>: Updates a named range.<br>  Schema:<br>  - <code class="notranslate">namedRange</code> (object, required): Named range definition (<code class="notranslate">{"namedRangeId": string, "name": string, "range": {"sheetId": int, "startRowIndex": int, "endRowIndex": int, "startColumnIndex": int, "endColumnIndex": int}}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of fields to update (e.g. <code class="notranslate">"name,range"</code> or <code class="notranslate">"*"</code>).<br>- <code class="notranslate">repeatCell</code>: Repeats a single cell across a range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to apply cell data/formatting to (<code class="notranslate">{"sheetId": int, "startRowIndex": int, "endRowIndex": int, "startColumnIndex": int, "endColumnIndex": int}</code>).<br>  - <code class="notranslate">cell</code> (object, required): Cell data (<code class="notranslate">{"userEnteredValue": {"stringValue": str, "numberValue": float, "formulaValue": str}, "userEnteredFormat": {"textFormat": {"bold": bool, "italic": bool, "fontSize": int}, "backgroundColorStyle": {"rgbColor": {"red": float, "green": float, "blue": float}}, "horizontalAlignment": "LEFT"|"CENTER"|"RIGHT", "wrapStrategy": "WRAP"|"CLIP"|"OVERFLOW_CELL"}}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of cell fields to update (e.g. <code class="notranslate">"userEnteredFormat.textFormat.bold"</code> or <code class="notranslate">"userEnteredValue"</code>).<br>- <code class="notranslate">addNamedRange</code>: Adds a named range.<br>  Schema:<br>  - <code class="notranslate">namedRange</code> (object, required): Named range to add (<code class="notranslate">{"namedRangeId": string (optional), "name": string, "range": {"sheetId": int, "startRowIndex": int, "endRowIndex": int, "startColumnIndex": int, "endColumnIndex": int}}</code>).<br>- <code class="notranslate">deleteNamedRange</code>: Deletes a named range by its ID.<br>  Schema:<br>  - <code class="notranslate">namedRangeId</code> (string, required): ID of the named range to delete.<br>- <code class="notranslate">addSheet</code>: Adds a sheet.<br>  Schema:<br>  - <code class="notranslate">properties</code> (object, optional): Sheet properties (<code class="notranslate">{"title": string, "sheetId": int (optional), "index": int (optional), "gridProperties": {"rowCount": int, "columnCount": int}}</code>).<br>- <code class="notranslate">deleteSheet</code>: Deletes a sheet.<br>  Schema:<br>  - <code class="notranslate">sheetId</code> (integer, required): ID of the sheet to delete.<br>- <code class="notranslate">autoFill</code>: Automatically fills in more data based on existing data.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, optional): Range to examine and fill into (<code class="notranslate">{"sheetId": int, "startRowIndex": int, "endRowIndex": int, "startColumnIndex": int, "endColumnIndex": int}</code>).<br>  - <code class="notranslate">sourceAndDestination</code> (object, optional): Explicit source and fill length (<code class="notranslate">{"source": GridRange, "dimension": "ROWS"|"COLUMNS", "fillLength": int}</code>).<br>  - <code class="notranslate">useAlternateSeries</code> (boolean, optional): Whether to use alternate series.<br>- <code class="notranslate">cutPaste</code>: Cuts data from one area and pastes it to another.<br>  Schema:<br>  - <code class="notranslate">source</code> (object, required): Source grid range.<br>  - <code class="notranslate">destination</code> (object, required): Top-left destination coordinate (<code class="notranslate">{"sheetId": int, "rowIndex": int, "columnIndex": int}</code>).<br>  - <code class="notranslate">pasteType</code> (string, optional): <code class="notranslate">"PASTE_NORMAL"</code>, <code class="notranslate">"PASTE_VALUES"</code>, <code class="notranslate">"PASTE_FORMAT"</code>, <code class="notranslate">"PASTE_NO_BORDERS"</code>, <code class="notranslate">"PASTE_FORMULA"</code>.<br>- <code class="notranslate">copyPaste</code>: Copies data from one area and pastes it to another.<br>  Schema:<br>  - <code class="notranslate">source</code> (object, required): Source grid range.<br>  - <code class="notranslate">destination</code> (object, required): Destination grid range.<br>  - <code class="notranslate">pasteType</code> (string, optional): <code class="notranslate">"PASTE_NORMAL"</code>, <code class="notranslate">"PASTE_VALUES"</code>, <code class="notranslate">"PASTE_FORMAT"</code>, <code class="notranslate">"PASTE_NO_BORDERS"</code>, <code class="notranslate">"PASTE_FORMULA"</code>.<br>  - <code class="notranslate">pasteOrientation</code> (string, optional): <code class="notranslate">"NORMAL"</code> or <code class="notranslate">"TRANSPOSE"</code>.<br>- <code class="notranslate">mergeCells</code>: Merges cells together.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to merge.<br>  - <code class="notranslate">mergeType</code> (string, required): <code class="notranslate">"MERGE_ALL"</code>, <code class="notranslate">"MERGE_COLUMNS"</code>, or <code class="notranslate">"MERGE_ROWS"</code>.<br>- <code class="notranslate">unmergeCells</code>: Unmerges merged cells.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range within which to unmerge all cells.<br>- <code class="notranslate">updateBorders</code>: Updates the borders in a range of cells.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to update borders for.<br>  - <code class="notranslate">top</code> / <code class="notranslate">bottom</code> / <code class="notranslate">left</code> / <code class="notranslate">right</code> / <code class="notranslate">innerHorizontal</code> / <code class="notranslate">innerVertical</code> (object, optional): Border style (<code class="notranslate">{"style": "SOLID"|"DASHED"|"DOTTED"|"DOUBLE"|"NONE", "width": int, "colorStyle": {"rgbColor": {"red": float, "green": float, "blue": float}}}</code>).<br>- <code class="notranslate">updateCells</code>: Updates many cells at once.<br>  Schema:<br>  - Area (exactly one required):<br>    - <code class="notranslate">start</code> (object): Top-left coordinate (<code class="notranslate">{"sheetId": int, "rowIndex": int, "columnIndex": int}</code>).<br>    - <code class="notranslate">range</code> (object): Grid range.<br>  - <code class="notranslate">rows</code> (array of RowData, required): Rows of cells (<code class="notranslate">[{"values": [{"userEnteredValue": {"stringValue": str, "numberValue": float, "formulaValue": str}}]}]</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask of cell fields to update (e.g. <code class="notranslate">"userEnteredValue"</code> or <code class="notranslate">"userEnteredFormat"</code>).<br>- <code class="notranslate">addFilterView</code>: Adds a filter view.<br>  Schema:<br>  - <code class="notranslate">filter</code> (object, required): Filter view definition (<code class="notranslate">{"title": string, "range": GridRange, "criteria": map, "sortSpecs": list}</code>).<br>- <code class="notranslate">appendCells</code>: Appends cells after the last row with data in a sheet.<br>  Schema:<br>  - <code class="notranslate">sheetId</code> (integer, required): Sheet ID to append data to.<br>  - <code class="notranslate">rows</code> (array of RowData, required): Rows of data to append.<br>  - <code class="notranslate">fields</code> (string, required): Field mask (e.g. <code class="notranslate">"userEnteredValue"</code>).<br>- <code class="notranslate">clearBasicFilter</code>: Clears the basic filter on a sheet.<br>  Schema:<br>  - <code class="notranslate">sheetId</code> (integer, required): Sheet ID on which to clear the basic filter.<br>- <code class="notranslate">deleteDimension</code>: Deletes rows or columns in a sheet.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Dimension range to delete (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>- <code class="notranslate">deleteEmbeddedObject</code>: Deletes an embedded object (e.g. chart, image) in a sheet.<br>  Schema:<br>  - <code class="notranslate">objectId</code> (integer, required): ID of the embedded object to delete.<br>- <code class="notranslate">deleteFilterView</code>: Deletes a filter view from a sheet.<br>  Schema:<br>  - <code class="notranslate">filterId</code> (integer, required): ID of the filter view to delete.<br>- <code class="notranslate">duplicateFilterView</code>: Duplicates a filter view.<br>  Schema:<br>  - <code class="notranslate">filterId</code> (integer, required): ID of the filter view to duplicate.<br>- <code class="notranslate">duplicateSheet</code>: Duplicates a sheet.<br>  Schema:<br>  - <code class="notranslate">sourceSheetId</code> (integer, required): Sheet ID to duplicate.<br>  - <code class="notranslate">insertSheetIndex</code> (integer, optional): Zero-based index where the new sheet should be inserted.<br>  - <code class="notranslate">newSheetId</code> (integer, optional): ID for the new sheet.<br>  - <code class="notranslate">newSheetName</code> (string, optional): Name of the new sheet.<br>- <code class="notranslate">findReplace</code>: Finds and replaces occurrences of some text with other text.<br>  Schema:<br>  - <code class="notranslate">find</code> (string, required): Value to search for.<br>  - <code class="notranslate">replacement</code> (string, required): Replacement value.<br>  - Scope (exactly one required):<br>    - <code class="notranslate">range</code> (object): Grid range.<br>    - <code class="notranslate">sheetId</code> (integer): Sheet ID.<br>    - <code class="notranslate">allSheets</code> (boolean): <code class="notranslate">true</code> to search all sheets.<br>  - <code class="notranslate">matchCase</code> / <code class="notranslate">matchEntireCell</code> / <code class="notranslate">searchByRegex</code> / <code class="notranslate">includeFormulas</code> (boolean, optional).<br>- <code class="notranslate">insertDimension</code>: Inserts new rows or columns in a sheet.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Dimension range to insert (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>  - <code class="notranslate">inheritFromBefore</code> (boolean, optional): <code class="notranslate">true</code> to inherit formatting from preceding row/column.<br>- <code class="notranslate">insertRange</code>: Inserts new cells in a sheet, shifting the existing cells.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to insert cells into.<br>  - <code class="notranslate">shiftDimension</code> (string, required): <code class="notranslate">"ROWS"</code> or <code class="notranslate">"COLUMNS"</code>.<br>- <code class="notranslate">moveDimension</code>: Moves rows or columns to another location in a sheet.<br>  Schema:<br>  - <code class="notranslate">source</code> (object, required): Source dimension range (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>  - <code class="notranslate">destinationIndex</code> (integer, required): Zero-based destination index.<br>- <code class="notranslate">updateEmbeddedObjectPosition</code>: Updates an embedded object's (e.g. chart, image) position.<br>  Schema:<br>  - <code class="notranslate">objectId</code> (integer, required): ID of the embedded object.<br>  - <code class="notranslate">newPosition</code> (object, required): New position (<code class="notranslate">{"overlayPosition": {"anchorCell": {"sheetId": int, "rowIndex": int, "columnIndex": int}, "widthPixels": int, "heightPixels": int}}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask (e.g. <code class="notranslate">"overlayPosition.anchorCell"</code>).<br>- <code class="notranslate">pasteData</code>: Pastes data (HTML or delimited) into a sheet.<br>  Schema:<br>  - <code class="notranslate">coordinate</code> (object, required): Top-left coordinate (<code class="notranslate">{"sheetId": int, "rowIndex": int, "columnIndex": int}</code>).<br>  - <code class="notranslate">data</code> (string, required): Delimited text or HTML data.<br>  - <code class="notranslate">delimiter</code> (string, optional) or <code class="notranslate">html</code> (boolean, optional).<br>  - <code class="notranslate">type</code> (string, optional): <code class="notranslate">"PASTE_NORMAL"</code>, <code class="notranslate">"PASTE_VALUES"</code>, etc.<br>- <code class="notranslate">textToColumns</code>: Converts a column of text into many columns of text.<br>  Schema:<br>  - <code class="notranslate">source</code> (object, required): Single-column grid range.<br>  - <code class="notranslate">delimiterType</code> (string, required): <code class="notranslate">"COMMA"</code>, <code class="notranslate">"SEMICOLON"</code>, <code class="notranslate">"PERIOD"</code>, <code class="notranslate">"SPACE"</code>, <code class="notranslate">"CUSTOM"</code>, <code class="notranslate">"AUTODETECT"</code>.<br>  - <code class="notranslate">delimiter</code> (string, optional): Delimiter character when <code class="notranslate">delimiterType</code> is <code class="notranslate">"CUSTOM"</code>.<br>- <code class="notranslate">updateFilterView</code>: Updates the properties of a filter view.<br>  Schema:<br>  - <code class="notranslate">filter</code> (object, required): Filter view definition including <code class="notranslate">filterViewId</code>.<br>  - <code class="notranslate">fields</code> (string, required): Field mask (e.g. <code class="notranslate">"title,criteria"</code> or <code class="notranslate">"*"</code>).<br>- <code class="notranslate">deleteRange</code>: Deletes a range of cells from a sheet, shifting the remaining cells.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to delete.<br>  - <code class="notranslate">shiftDimension</code> (string, required): <code class="notranslate">"ROWS"</code> or <code class="notranslate">"COLUMNS"</code>.<br>- <code class="notranslate">appendDimension</code>: Appends dimensions to the end of a sheet.<br>  Schema:<br>  - <code class="notranslate">sheetId</code> (integer, required): Sheet ID.<br>  - <code class="notranslate">dimension</code> (string, required): <code class="notranslate">"ROWS"</code> or <code class="notranslate">"COLUMNS"</code>.<br>  - <code class="notranslate">length</code> (integer, required): Number of rows or columns to append.<br>- <code class="notranslate">addConditionalFormatRule</code>: Adds a new conditional format rule.<br>  Schema:<br>  - <code class="notranslate">rule</code> (object, required): Conditional format rule (<code class="notranslate">{"ranges": [GridRange], "booleanRule": {"condition": {"type": "NUMBER_GREATER_THAN_EQ"|"TEXT_CONTAINS"|..., "values": [{"userEnteredValue": string}]}, "format": CellFormat}, "gradientRule": {...}}</code>).<br>  - <code class="notranslate">index</code> (integer, optional): Zero-based index where rule should be inserted.<br>- <code class="notranslate">updateConditionalFormatRule</code>: Updates an existing conditional format rule.<br>  Schema:<br>  - <code class="notranslate">rule</code> (object, required): New conditional format rule.<br>  - Index / Rule ID (one required):<br>    - <code class="notranslate">index</code> (integer): Zero-based index of the rule.<br>    - <code class="notranslate">sheetId</code> (integer): Sheet ID if updating by sheet index.<br>  - <code class="notranslate">newIndex</code> (integer, optional): New index for moving the rule.<br>- <code class="notranslate">deleteConditionalFormatRule</code>: Deletes an existing conditional format rule.<br>  Schema:<br>  - <code class="notranslate">index</code> (integer, required): Zero-based index of the rule to delete.<br>  - <code class="notranslate">sheetId</code> (integer, required): Sheet ID of the rule.<br>- <code class="notranslate">sortRange</code>: Sorts data in a range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to sort.<br>  - <code class="notranslate">sortSpecs</code> (array of SortSpec, required): Sort specifications (<code class="notranslate">[{"dimensionIndex": int, "sortOrder": "ASCENDING"|"DESCENDING"}]</code>).<br>- <code class="notranslate">setDataValidation</code>: Sets data validation for one or more cells.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range.<br>  - <code class="notranslate">rule</code> (object, optional): Validation rule (<code class="notranslate">{"condition": {"type": "ONE_OF_LIST"|"NUMBER_BETWEEN"|..., "values": [{"userEnteredValue": string}]}, "strict": bool, "showCustomUi": bool}</code>). If omitted, clears validation.<br>- <code class="notranslate">setBasicFilter</code>: Sets the basic filter on a sheet.<br>  Schema:<br>  - <code class="notranslate">filter</code> (object, required): Basic filter definition (<code class="notranslate">{"range": GridRange, "criteria": map, "sortSpecs": list}</code>).<br>- <code class="notranslate">addProtectedRange</code>: Adds a protected range.<br>  Schema:<br>  - <code class="notranslate">protectedRange</code> (object, required): Protected range definition (<code class="notranslate">{"range": GridRange, "description": string, "warningOnly": bool, "editors": {"users": [string]}}</code>).<br>- <code class="notranslate">updateProtectedRange</code>: Updates a protected range.<br>  Schema:<br>  - <code class="notranslate">protectedRange</code> (object, required): Protected range definition with <code class="notranslate">protectedRangeId</code>.<br>  - <code class="notranslate">fields</code> (string, required): Field mask (e.g. <code class="notranslate">"description,warningOnly"</code> or <code class="notranslate">"*"</code>).<br>- <code class="notranslate">deleteProtectedRange</code>: Deletes a protected range.<br>  Schema:<br>  - <code class="notranslate">protectedRangeId</code> (integer, required): ID of protected range to delete.<br>- <code class="notranslate">autoResizeDimensions</code>: Automatically resizes one or more dimensions based on cell contents.<br>  Schema:<br>  - <code class="notranslate">dimensions</code> (object, required): Dimension range (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>- <code class="notranslate">addChart</code>: Adds a chart.<br>  Schema:<br>  - <code class="notranslate">chart</code> (object, required): Chart definition (<code class="notranslate">{"spec": {"title": string, "basicChart": {"chartType": "COLUMN"|"BAR"|"LINE"|"PIE"|"COMBO"|"SCATTER", "legendPosition": string, "axis": list, "domains": list, "series": list}}, "position": {"overlayPosition": {"anchorCell": {"sheetId": int, "rowIndex": int, "columnIndex": int}}}}</code>).<br>- <code class="notranslate">updateChartSpec</code>: Updates a chart's specifications.<br>  Schema:<br>  - <code class="notranslate">chartId</code> (integer, required): ID of the chart.<br>  - <code class="notranslate">spec</code> (object, required): New chart specification.<br>- <code class="notranslate">updateBanding</code>: Updates a banded range.<br>  Schema:<br>  - <code class="notranslate">bandedRange</code> (object, required): Banded range definition with <code class="notranslate">bandedRangeId</code>.<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">addBanding</code>: Adds a new banded range.<br>  Schema:<br>  - <code class="notranslate">bandedRange</code> (object, required): Banded range definition (<code class="notranslate">{"range": GridRange, "rowProperties": {"headerColorStyle": ColorStyle, "firstBandColorStyle": ColorStyle, "secondBandColorStyle": ColorStyle}}</code>).<br>- <code class="notranslate">deleteBanding</code>: Removes a banded range.<br>  Schema:<br>  - <code class="notranslate">bandedRangeId</code> (integer, required): ID of banded range to delete.<br>- <code class="notranslate">createDeveloperMetadata</code>: Creates new developer metadata.<br>  Schema:<br>  - <code class="notranslate">developerMetadata</code> (object, required): Metadata definition (<code class="notranslate">{"metadataKey": string, "metadataValue": string, "location": {"locationType": "ROW"|"COLUMN"|"SHEET"|"SPREADSHEET", "sheetId": int}, "visibility": "DOCUMENT"|"PROJECT"}</code>).<br>- <code class="notranslate">updateDeveloperMetadata</code>: Updates an existing developer metadata entry.<br>  Schema:<br>  - <code class="notranslate">dataFilters</code> (array of DataFilter, required): Filters to select metadata.<br>  - <code class="notranslate">developerMetadata</code> (object, required): Updated metadata values.<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">deleteDeveloperMetadata</code>: Deletes developer metadata.<br>  Schema:<br>  - <code class="notranslate">dataFilter</code> (object, required): Filter describing criteria for metadata to delete.<br>- <code class="notranslate">randomizeRange</code>: Randomizes the order of the rows in a range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to randomize.<br>- <code class="notranslate">addDimensionGroup</code>: Creates a group over the specified range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Dimension range to group (<code class="notranslate">{"sheetId": int, "dimension": "ROWS"|"COLUMNS", "startIndex": int, "endIndex": int}</code>).<br>- <code class="notranslate">deleteDimensionGroup</code>: Deletes a group over the specified range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Dimension range of group to delete.<br>- <code class="notranslate">updateDimensionGroup</code>: Updates the state of the specified group.<br>  Schema:<br>  - <code class="notranslate">dimensionGroup</code> (object, required): Group definition (<code class="notranslate">{"range": DimensionRange, "depth": int, "collapsed": bool}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask (e.g. <code class="notranslate">"collapsed"</code>).<br>- <code class="notranslate">trimWhitespace</code>: Trims cells of whitespace (such as spaces, tabs, or new lines).<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range whose cells to trim.<br>- <code class="notranslate">deleteDuplicates</code>: Removes rows containing duplicate values in specified columns of a cell range.<br>  Schema:<br>  - <code class="notranslate">range</code> (object, required): Grid range to remove duplicates from.<br>  - <code class="notranslate">comparisonColumns</code> (array of DimensionRange, optional): Specific columns to analyze.<br>- <code class="notranslate">updateEmbeddedObjectBorder</code>: Updates an embedded object's border.<br>  Schema:<br>  - <code class="notranslate">objectId</code> (integer, required): ID of embedded object.<br>  - <code class="notranslate">border</code> (object, required): Border definition (<code class="notranslate">{"colorStyle": ColorStyle, "section": "ALL"}</code>).<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">addSlicer</code>: Adds a slicer.<br>  Schema:<br>  - <code class="notranslate">slicer</code> (object, required): Slicer definition (<code class="notranslate">{"spec": {"dataRange": GridRange, "columnIndex": int, "title": string}, "position": {"overlayPosition": {"anchorCell": {"sheetId": int, "rowIndex": int, "columnIndex": int}}}}</code>).<br>- <code class="notranslate">updateSlicerSpec</code>: Updates a slicer's specifications.<br>  Schema:<br>  - <code class="notranslate">slicerId</code> (integer, required): ID of slicer.<br>  - <code class="notranslate">spec</code> (object, required): New slicer specification.<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">addDataSource</code>: Adds a data source.<br>  Schema:<br>  - <code class="notranslate">dataSource</code> (object, required): Data source definition (<code class="notranslate">{"spec": {"bigQuery": {"projectId": string, "query": string}}}</code>).<br>- <code class="notranslate">updateDataSource</code>: Updates a data source.<br>  Schema:<br>  - <code class="notranslate">dataSource</code> (object, required): Data source definition with <code class="notranslate">dataSourceId</code>.<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">deleteDataSource</code>: Deletes a data source.<br>  Schema:<br>  - <code class="notranslate">dataSourceId</code> (string, required): ID of data source to delete.<br>- <code class="notranslate">refreshDataSource</code>: Refreshes one or multiple data sources and associated dbobjects.<br>  Schema:<br>  - <code class="notranslate">dataSourceId</code> (string, optional) or <code class="notranslate">isAll</code> (boolean, optional) or <code class="notranslate">references</code> (object, optional).<br>  - <code class="notranslate">force</code> (boolean, optional): Whether to force refresh.<br>- <code class="notranslate">cancelDataSourceRefresh</code>: Cancels refreshes of one or multiple data sources and associated dbobjects.<br>  Schema:<br>  - <code class="notranslate">dataSourceId</code> (string, optional) or <code class="notranslate">isAll</code> (boolean, optional) or <code class="notranslate">references</code> (object, optional).<br>- <code class="notranslate">addTable</code>: Adds a table.<br>  Schema:<br>  - <code class="notranslate">table</code> (object, required): Table definition (<code class="notranslate">{"range": GridRange, "name": string, "hasHeaderRow": bool, "hasTotalsRow": bool}</code>).<br>- <code class="notranslate">updateTable</code>: Updates a table.<br>  Schema:<br>  - <code class="notranslate">table</code> (object, required): Table definition with <code class="notranslate">tableId</code>.<br>  - <code class="notranslate">fields</code> (string, required): Field mask.<br>- <code class="notranslate">deleteTable</code>: A request for deleting a table.<br>  Schema:<br>  - <code class="notranslate">tableId</code> (string, required): ID of table to delete.<br>- <code class="notranslate">insertComment</code>: Inserts a comment into the spreadsheet.<br>  Schema:<br>  - <code class="notranslate">content</code> (string, required): Plain text comment content.<br>  - <code class="notranslate">coordinate</code> (object, required): Grid coordinate in the sheet to anchor the comment:<br>    - <code class="notranslate">sheetId</code> (integer, required): The sheet ID.<br>    - <code class="notranslate">rowIndex</code> (integer, required): Zero-based row index.<br>    - <code class="notranslate">columnIndex</code> (integer, required): Zero-based column index.<br>  - <code class="notranslate">assigneeEmailAddress</code> (string, optional): Email address of the assignee of the comment.<br>- <code class="notranslate">addCommentReply</code>: Adds a reply to an existing comment thread. Also used to resolve or reopen a thread.<br>  Schema:<br>  - <code class="notranslate">commentId</code> (string, required): ID of the comment thread.<br>  - <code class="notranslate">post</code> (object, required):<br>    - <code class="notranslate">content</code> (string, required unless commentAction is RESOLVE or REOPEN): Plain text content of the reply post.<br>    - <code class="notranslate">commentAction</code> (string, optional): Action taken with this reply (<code class="notranslate">"RESOLVE"</code> or <code class="notranslate">"REOPEN"</code>).<br>    - <code class="notranslate">assigneeEmail</code> (string, optional): Email address to newly assign the thread to.<br>- <code class="notranslate">updateCommentPost</code>: Updates the content of a comment post in a comment thread.<br>  Schema:<br>  - <code class="notranslate">commentId</code> (string, required): ID of the comment thread.<br>  - <code class="notranslate">postId</code> (string, required): ID of the comment post to update.<br>  - <code class="notranslate">content</code> (string, required): The updated content of the comment post.<br>- <code class="notranslate">deleteComment</code>: Deletes a comment thread.<br>  Schema:<br>  - <code class="notranslate">commentId</code> (string, required): ID of the comment thread to delete.<br>- <code class="notranslate">deleteCommentReply</code>: Deletes a reply post.<br>  Schema:<br>  - <code class="notranslate">commentId</code> (string, required): ID of the comment thread.<br>  - <code class="notranslate">postId</code> (string, required): ID of the reply post to delete.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get" rel="nofollow"><code class="notranslate">get_spreadsheet</code></a></td>
+<td>REST Method</td>
+<td>Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED for comment threads and cell anchors. Set includeGridData to true for each sheet's cells (entered and effective values, formatted value, note, hyperlink, data validation rule, formats, and rich text runs) as one block per requested range, and pass ranges in A1 notation to bound the read; without ranges, grid data covers every cell of every sheet. Plain cell values are read with the values operations.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/getByDataFilter" rel="nofollow"><code class="notranslate">get_spreadsheet_by_data_filter</code></a></td>
+<td>REST Method</td>
+<td>Get a spreadsheet scoped by data filters (A1 ranges, grid ranges, or developer-metadata lookups): the portions of the spreadsheet that intersect ranges matched by any filter, in the get_spreadsheet projection (spreadsheet properties, sheet properties, and sheet-level collections). Set includeGridData to true to also read the matched cells as blocks located by their first row and column: entered and effective values, the formatted value, note, hyperlink, data validation rule (dropdown chips included), entered and effective formats, and rich text runs. The scope holds only when a filter matches: a developerMetadataLookup that is the only filter and matches no metadata can return every sheet and, with includeGridData true, every populated cell, so a mistyped metadata key can read the whole spreadsheet. Comment threads are read with get_spreadsheet.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/create" rel="nofollow"><code class="notranslate">create_spreadsheet</code></a></td>
+<td>REST Method</td>
+<td>Create a spreadsheet with a title and optionally named sheets (tabs); returns the new spreadsheet and its id.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateSpreadsheetPropertiesRequest" rel="nofollow"><code class="notranslate">update_spreadsheet_properties</code></a></td>
+<td>REST Method</td>
+<td>Update a spreadsheet's own properties: its title, locale, time zone, or recalculation cadence; only the properties provided change.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get" rel="nofollow"><code class="notranslate">get_values</code></a></td>
+<td>REST Method</td>
+<td>Read a range of values from a spreadsheet as a 2D array, addressed in A1 notation.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update" rel="nofollow"><code class="notranslate">update_values</code></a></td>
+<td>REST Method</td>
+<td>Write a 2D array of values into a range, overwriting what is there; valueInputOption controls whether values are stored raw or parsed as if typed.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append" rel="nofollow"><code class="notranslate">append_values</code></a></td>
+<td>REST Method</td>
+<td>Append rows of values after the logical table found at a range; the range is searched for a table, and the data lands after its last row.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/clear" rel="nofollow"><code class="notranslate">clear_values</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Clear the values in a range, irreversibly; formatting and data validation are kept.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet" rel="nofollow"><code class="notranslate">batch_get_values</code></a></td>
+<td>REST Method</td>
+<td>Read multiple ranges of values from a spreadsheet in one call; results come back in request order.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate" rel="nofollow"><code class="notranslate">batch_update_values</code></a></td>
+<td>REST Method</td>
+<td>Write values into multiple ranges of a spreadsheet in one call; one ValueRange per target range.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchClear" rel="nofollow"><code class="notranslate">batch_clear_values</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGetByDataFilter" rel="nofollow"><code class="notranslate">batch_get_values_by_data_filter</code></a></td>
+<td>REST Method</td>
+<td>Read the ranges of values matched by data filters (A1 ranges, grid ranges, or developer-metadata lookups), with the filters that matched each range.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdateByDataFilter" rel="nofollow"><code class="notranslate">batch_update_values_by_data_filter</code></a></td>
+<td>REST Method</td>
+<td>Write values into the ranges matched by data filters; when a filter matches multiple ranges, the values apply to all of them.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchClearByDataFilter" rel="nofollow"><code class="notranslate">batch_clear_values_by_data_filter</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Clear the values in every range matched by data filters, irreversibly; formatting and data validation are kept.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.developerMetadata/get" rel="nofollow"><code class="notranslate">get_developer_metadata</code></a></td>
+<td>REST Method</td>
+<td>Get one developer metadata entry by its spreadsheet-scoped id.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.developerMetadata/search" rel="nofollow"><code class="notranslate">search_developer_metadata</code></a></td>
+<td>REST Method</td>
+<td>Search developer metadata by lookup criteria or by spreadsheet location (A1 or grid range).</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#CreateDeveloperMetadataRequest" rel="nofollow"><code class="notranslate">create_developer_metadata</code></a></td>
+<td>REST Method</td>
+<td>Attach developer metadata to a spreadsheet, sheet, row, or column and return it with its assigned ID; the association follows rows and columns as they move, and DOCUMENT visibility exposes it to any developer project with document access.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateDeveloperMetadataRequest" rel="nofollow"><code class="notranslate">update_developer_metadata</code></a></td>
+<td>REST Method</td>
+<td>Update the key, value, location, or visibility of every developer metadata entry matching any dataFilter; only provided fields change, and the reply lists every updated entry.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDeveloperMetadataRequest" rel="nofollow"><code class="notranslate">delete_developer_metadata</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Irreversibly delete every developer metadata entry matching one dataFilter and return the deleted entries; an empty developerMetadataLookup matches all metadata visible to the requesting project and deletes every visible entry, while attached rows, columns, sheets, and cell values are not deleted.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.sheets/copyTo" rel="nofollow"><code class="notranslate">copy_sheet</code></a></td>
+<td>REST Method</td>
+<td>Copy a single sheet (tab) from a spreadsheet to another spreadsheet (or the same one); returns the properties of the new sheet.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddSheetRequest" rel="nofollow"><code class="notranslate">add_sheet</code></a></td>
+<td>REST Method</td>
+<td>Add a new sheet (tab) to a spreadsheet, optionally naming, positioning, coloring, and sizing it; returns the properties of the new sheet.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteSheetRequest" rel="nofollow"><code class="notranslate">delete_sheet</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Permanently delete a sheet (tab) and all of its data from a spreadsheet; removing the last remaining sheet is refused.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DuplicateSheetRequest" rel="nofollow"><code class="notranslate">duplicate_sheet</code></a></td>
+<td>REST Method</td>
+<td>Duplicate a sheet (tab) within its spreadsheet, optionally naming and positioning the duplicate; returns the properties of the new sheet.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateSheetPropertiesRequest" rel="nofollow"><code class="notranslate">update_sheet_properties</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Update a sheet (tab)'s properties: rename it, move it, hide or show it, color its tab, or resize and freeze its grid; only the properties provided change. Shrinking rowCount or columnCount permanently discards the cells beyond the new bounds.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertDimensionRequest" rel="nofollow"><code class="notranslate">insert_dimension</code></a></td>
+<td>REST Method</td>
+<td>Insert empty rows or columns into a sheet at a position, shifting existing ones over; formulas and formats adjust as if inserted in the UI.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDimensionRequest" rel="nofollow"><code class="notranslate">delete_dimension</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Permanently delete rows or columns from a sheet, including their data; later rows or columns shift into the deleted range.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AutoResizeDimensionsRequest" rel="nofollow"><code class="notranslate">auto_resize_dimensions</code></a></td>
+<td>REST Method</td>
+<td>Resize rows or columns to fit their contents, as the UI's "Fit to data" does; a later content change does not re-trigger it.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateDimensionPropertiesRequest" rel="nofollow"><code class="notranslate">update_dimension_properties</code></a></td>
+<td>REST Method</td>
+<td>Set exact row heights or column widths in pixels, or explicitly hide or reveal rows or columns; only the provided properties change across the selected dimensions, and cell content is untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#MoveDimensionRequest" rel="nofollow"><code class="notranslate">move_dimension</code></a></td>
+<td>REST Method</td>
+<td>Move complete rows or columns to a destination index measured before removal; their data and properties move with them, surrounding dimensions shift to make room, and repeating the same index-addressed call can move different content.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AppendDimensionRequest" rel="nofollow"><code class="notranslate">append_dimension</code></a></td>
+<td>REST Method</td>
+<td>Append empty rows or columns to the end of a sheet, increasing its grid size without changing existing cells; repeating the call appends another set.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddDimensionGroupRequest" rel="nofollow"><code class="notranslate">add_dimension_group</code></a></td>
+<td>REST Method</td>
+<td>Group a row or column range for collapse and expansion; overlapping groups can be resized or moved to deeper nesting, cell content is untouched, and the reply returns all groups for that dimension.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateDimensionGroupRequest" rel="nofollow"><code class="notranslate">update_dimension_group</code></a></td>
+<td>REST Method</td>
+<td>Collapse or expand a dimension group selected by its range and depth; collapsing hides every row or column in the group, expanding reveals every row or column in it, and independently hidden dimensions are therefore changed too.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDimensionGroupRequest" rel="nofollow"><code class="notranslate">delete_dimension_group</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete grouping over a row or column range by decrementing its group depth; overlapping groups can be split or resized, the grouping change is not automatically reversible, and cell content is untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertCommentRequest" rel="nofollow"><code class="notranslate">insert_comment</code></a></td>
+<td>REST Method</td>
+<td>Start a comment thread at one cell and return the new thread and its head post.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddCommentReplyRequest" rel="nofollow"><code class="notranslate">add_comment_reply</code></a></td>
+<td>REST Method</td>
+<td>Reply to a comment thread and return the new post.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateCommentPostRequest" rel="nofollow"><code class="notranslate">update_comment_post</code></a></td>
+<td>REST Method</td>
+<td>Replace the text of a head post or reply in a comment thread.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteCommentRequest" rel="nofollow"><code class="notranslate">delete_comment</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete an entire comment thread, including its replies.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteCommentReplyRequest" rel="nofollow"><code class="notranslate">delete_comment_reply</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete one reply from a comment thread, leaving the rest of the thread intact.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddNamedRangeRequest" rel="nofollow"><code class="notranslate">add_named_range</code></a></td>
+<td>REST Method</td>
+<td>Define a named range in a spreadsheet, so formulas can say =REVENUE instead of =INPUTS!B38 and reads can pass the name where a range is expected; returns the named range with its assigned ID.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateNamedRangeRequest" rel="nofollow"><code class="notranslate">update_named_range</code></a></td>
+<td>REST Method</td>
+<td>Rename or retarget a named range by ID behind a derived field mask; renaming updates syntactic cell and range references to the name but does not rewrite string references such as INDIRECT("name"), while retargeting changes the cells those syntactic references calculate from.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteNamedRangeRequest" rel="nofollow"><code class="notranslate">delete_named_range</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete a named range from a spreadsheet by its ID; the cells it covered are untouched, but formulas referencing the name break.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RepeatCellRequest" rel="nofollow"><code class="notranslate">repeat_cell</code></a></td>
+<td>REST Method</td>
+<td>Apply a cell format (number, currency, or percent rendering, fill color, text format, alignment, wrap) to every cell in a range; values are untouched and only the format fields provided change.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateBordersRequest" rel="nofollow"><code class="notranslate">update_borders</code></a></td>
+<td>REST Method</td>
+<td>Update the borders of a range: any of the range's top, bottom, left, right, and inner horizontal or vertical borders; borders not provided are untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddBandingRequest" rel="nofollow"><code class="notranslate">add_banding</code></a></td>
+<td>REST Method</td>
+<td>Add alternating row or column colors over a range and return the banded range with its stable ID; when row and column banding overlap, headers and footers outrank band colors, first bands outrank second bands, and row properties then outrank column properties, while cell values remain untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateBandingRequest" rel="nofollow"><code class="notranslate">update_banding</code></a></td>
+<td>REST Method</td>
+<td>Update a banded range by ID, changing its covered range or selected row and column colors; only the provided fields change, moving the range removes that banding outside the new range, and cell values remain untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteBandingRequest" rel="nofollow"><code class="notranslate">delete_banding</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Permanently remove a banded range by ID, removing its alternating-color rule while leaving cell values and unrelated formatting untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateCellsRequest" rel="nofollow"><code class="notranslate">update_cells</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Write cell content (values, notes, formats, rich text runs with per-run color, emphasis, or hyperlinks) cell by cell from a start coordinate or over a range; the written fields are the union of what the cells provide, and a written field a cell omits is cleared in that cell, as is the uncovered remainder of an explicit range.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#MergeCellsRequest" rel="nofollow"><code class="notranslate">merge_cells</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Merge a range of cells into one (MERGE_ALL), one merge per column (MERGE_COLUMNS), or one merge per row (MERGE_ROWS); only the upper-left value of each merge is kept.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UnmergeCellsRequest" rel="nofollow"><code class="notranslate">unmerge_cells</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Unmerge every merge in a range; the values that survived the original merges are untouched, and the range must not cut through any merge.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#SortRangeRequest" rel="nofollow"><code class="notranslate">sort_range</code></a></td>
+<td>REST Method</td>
+<td>Sort the rows in a range by one or more columns, with later sort specifications breaking ties; only cells inside the range move, so a column-bounded range reorders its slice while columns outside it stay fixed. Include every column of the records to keep rows aligned.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#SetBasicFilterRequest" rel="nofollow"><code class="notranslate">set_basic_filter</code></a></td>
+<td>REST Method</td>
+<td>Set the basic filter on a sheet range, including optional row visibility criteria and sort specifications; get_spreadsheet reads it back as basicFilter.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#ClearBasicFilterRequest" rel="nofollow"><code class="notranslate">clear_basic_filter</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Remove the basic filter from a sheet, if one exists.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddFilterViewRequest" rel="nofollow"><code class="notranslate">add_filter_view</code></a></td>
+<td>REST Method</td>
+<td>Add a named filter view over a range or named range, optionally with sorts and per-column criteria; returns its stable filterViewId.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateFilterViewRequest" rel="nofollow"><code class="notranslate">update_filter_view</code></a></td>
+<td>REST Method</td>
+<td>Update a filter view by filterViewId; only provided fields change, except that providing range or namedRangeId selects that backing and detaches the other. Range fields are masked per subkey, while sortSpecs or filterSpecs replace their complete respective lists.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DuplicateFilterViewRequest" rel="nofollow"><code class="notranslate">duplicate_filter_view</code></a></td>
+<td>REST Method</td>
+<td>Duplicate a filter view by filterId (the view's stable filterViewId) and return the new view and its new ID.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteFilterViewRequest" rel="nofollow"><code class="notranslate">delete_filter_view</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete a filter view by filterId (the view's stable filterViewId).</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#FindReplaceRequest" rel="nofollow"><code class="notranslate">find_replace</code></a></td>
+<td>REST Method</td>
+<td>Find and replace text over exactly one range, sheet, or whole spreadsheet, optionally including formula source; returns changed cell, row, sheet, and occurrence counts.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteDuplicatesRequest" rel="nofollow"><code class="notranslate">delete_duplicates</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Remove duplicate rows from a range, keeping the first occurrence and optionally comparing only selected columns; hidden duplicate rows are removed too. Only cells inside the range shift, so a column-bounded range misaligns against columns outside it; include every column of the records.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#TrimWhitespaceRequest" rel="nofollow"><code class="notranslate">trim_whitespace</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Remove leading and trailing whitespace from cells in a range, collapse each internal whitespace run to one space, and return the number of cells changed.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#TextToColumnsRequest" rel="nofollow"><code class="notranslate">text_to_columns</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Split each cell in a one-column source range into columns using a standard, custom, or autodetected delimiter; output can overwrite adjacent cells.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AutoFillRequest" rel="nofollow"><code class="notranslate">auto_fill</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Extend detected source data through a range or an explicit source-and-destination area; generated values overwrite the destination cells.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#CopyPasteRequest" rel="nofollow"><code class="notranslate">copy_paste</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Copy selected data from one grid range to another, optionally transposed; the paste overwrites destination fields and can extend beyond a smaller destination range.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#CutPasteRequest" rel="nofollow"><code class="notranslate">cut_paste</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Cut all data from a source range and paste the selected data type at a destination coordinate; the source is cleared and destination fields are overwritten.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#InsertRangeRequest" rel="nofollow"><code class="notranslate">insert_range</code></a></td>
+<td>REST Method</td>
+<td>Insert blank cells into a range, shifting existing cells down or right within the current sheet boundaries.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteRangeRequest" rel="nofollow"><code class="notranslate">delete_range</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete cells from a range and shift remaining cells upward or left into the deleted area.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RandomizeRangeRequest" rel="nofollow"><code class="notranslate">randomize_range</code></a></td>
+<td>REST Method</td>
+<td>Randomize the order of row slices in a range without discarding cell content; the original order is discarded and cannot be recovered through this surface.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddConditionalFormatRuleRequest" rel="nofollow"><code class="notranslate">add_conditional_format_rule</code></a></td>
+<td>REST Method</td>
+<td>Add a conditional format rule to a spreadsheet: a boolean rule formats cells matching a condition, and a gradient rule paints a continuous color scale (a heat map) across a range; either recalculates as values change.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateConditionalFormatRuleRequest" rel="nofollow"><code class="notranslate">update_conditional_format_rule</code></a></td>
+<td>REST Method</td>
+<td>Replace the conditional format rule at an index with a new rule; the whole rule is replaced, so send the complete rule, and use move_conditional_format_rule to reorder instead.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateConditionalFormatRuleRequest" rel="nofollow"><code class="notranslate">move_conditional_format_rule</code></a></td>
+<td>REST Method</td>
+<td>Move the conditional format rule at an index to a new index in its sheet, changing its precedence; earlier rules take precedence where rules overlap.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteConditionalFormatRuleRequest" rel="nofollow"><code class="notranslate">delete_conditional_format_rule</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete the conditional format rule at an index in a sheet; rules after it shift up by one.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#SetDataValidationRequest" rel="nofollow"><code class="notranslate">set_data_validation</code></a></td>
+<td>REST Method</td>
+<td>Set a data validation rule on every cell in a range (filtered-out rows only when filteredRowsIncluded), replacing any validation already there: a dropdown (ONE_OF_LIST or ONE_OF_RANGE with showCustomUi, drawn as arrows or, with customUiMode CHIP, as chips that can allow multiple selections; each ONE_OF_LIST option can carry a dropdownStyle), a constraint (number, date, or text conditions), or a checkbox (BOOLEAN); strict rules reject invalid input.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#SetDataValidationRequest" rel="nofollow"><code class="notranslate">clear_data_validation</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Remove all data validation rules from every cell in a range (filtered-out rows only when filteredRowsIncluded); the cell values are untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddProtectedRangeRequest" rel="nofollow"><code class="notranslate">add_protected_range</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Protect a range, a named range, or a whole sheet so only the granted editors (listed users and groups, or the whole domain with domainUsersCanEdit) can change it, or (with warningOnly) so every edit prompts a confirmation warning; returns the protected range with its assigned ID.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateProtectedRangeRequest" rel="nofollow"><code class="notranslate">update_protected_range</code></a></td>
+<td>REST Method</td>
+<td>Update a protected range by ID: move it, redescribe it, switch it between warning-only and editor-restricted, or change its editors and unprotected ranges; only the fields provided change, except that turning warningOnly off without also providing editors resets the editors to all the editors in the document.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteProtectedRangeRequest" rel="nofollow"><code class="notranslate">delete_protected_range</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Delete a protected range by ID, removing that protection from its cells; the cell values are untouched, and any overlapping protection or document permission still applies.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddChartRequest" rel="nofollow"><code class="notranslate">add_chart</code></a></td>
+<td>REST Method</td>
+<td>Add a chart to a spreadsheet, floating over the grid or on its own sheet; the chart renders in the UI and in xlsx and pdf exports, and the returned ID addresses later spec updates and deletion.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateChartSpecRequest" rel="nofollow"><code class="notranslate">update_chart_spec</code></a></td>
+<td>REST Method</td>
+<td>Replace a chart's complete specification across the basic, pie, bubble, candlestick, org, histogram, waterfall, treemap, or scorecard family; omitted spec fields are cleared, while the chart keeps its ID and position.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateEmbeddedObjectPositionRequest" rel="nofollow"><code class="notranslate">update_embedded_object_position</code></a></td>
+<td>REST Method</td>
+<td>Move or resize an embedded chart, image, or slicer by object ID, or move it to a new object sheet with an explicit or generated ID; overlay updates change only the provided anchor, offsets, width, or height, and cells beneath the object are untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateEmbeddedObjectBorderRequest" rel="nofollow"><code class="notranslate">update_embedded_object_border</code></a></td>
+<td>REST Method</td>
+<td>Set the border color of an embedded chart, image, or slicer by object ID; only the object border changes, while its position, content, and underlying cells remain untouched.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#DeleteEmbeddedObjectRequest" rel="nofollow"><code class="notranslate">delete_embedded_object</code></a> <g-emoji class="g-emoji" alias="warning">⚠️</g-emoji></td>
+<td>REST Method</td>
+<td>Permanently delete an embedded chart, image, or slicer from a spreadsheet by its ID; underlying cells and source values are unchanged.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#AddSlicerRequest" rel="nofollow"><code class="notranslate">add_slicer</code></a></td>
+<td>REST Method</td>
+<td>Add a slicer floating on an existing sheet and return it with its assigned ID; its criteria can change what charts and, by default, pivot tables display, but source cell values are not modified.</td>
+</tr>
+<tr>
+<td><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#UpdateSlicerSpecRequest" rel="nofollow"><code class="notranslate">update_slicer_spec</code></a></td>
+<td>REST Method</td>
+<td>Update selected slicer spec fields by ID behind a derived mask; criteria changes can alter what charts and pivot tables display, source cells are unchanged, and the slicer is not moved or resized.</td>
+</tr>
+</tbody>
+</table></markdown-accessiblity-table>

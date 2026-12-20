@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script behind sections A and B of the capability-table log.",
+  "content_hash": "sha256:0995c57a2f4568928a889d495a3b40aafb4f0537ed02f4981731ead7de1661cb"
+}

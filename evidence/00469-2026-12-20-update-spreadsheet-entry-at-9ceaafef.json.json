@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "contract",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/tools/update_spreadsheet/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "Written by served-surface.mjs: the update_spreadsheet entry of that tools/list result.",
+  "content_hash": "sha256:068e827ccbd920f75caf9eb022f1c28674bced25fbb3455e09a9dbeb9bf71a00"
+}

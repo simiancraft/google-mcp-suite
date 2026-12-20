@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "docs"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script that produced the document-statements log.",
+  "content_hash": "sha256:415c0230dc7f768d2e034000cda744a1be9fc08326cc011ab76c42f343ce76bb"
+}

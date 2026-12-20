@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/methods/",
+    "src/lib/server.ts",
+    "src/sheets/methods/duplicate_sheet/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "GOOGLE_MCP_ACCOUNT=<test account label> node live-pass.mjs <checkout built at the capture commit>: tools/call over MCP stdio against node dist/sheets/index.js with a dedicated test account, on a spreadsheet the pass created and permanently deleted.",
+  "content_hash": "sha256:5bfde4d151c012f9e94eb307debcd478bcb28264ca8fd47d8f62464bb093fa2c"
+}

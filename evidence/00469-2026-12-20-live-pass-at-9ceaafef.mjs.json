@@ -1,0 +1,16 @@
+{
+  "scope_tags": [
+    "live",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/registry.ts",
+    "src/sheets/service.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/tools/update_spreadsheet/",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script that produced the live-pass log.",
+  "content_hash": "sha256:7f3f5435c2d9ff691fd87ec4183366edfe975b0cd0c908a365a47dee199c1200"
+}

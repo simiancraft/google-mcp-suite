@@ -1,0 +1,12 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "jq -n --rawfile text src/sheets/CAPABILITIES.md '{text: $text, mode: \"gfm\"}' | gh api markdown --input - , with the file as committed at the capture commit.",
+  "content_hash": "sha256:00c640b215c3ef09b7444f8ed57783e15632ee42fc02323de68eab5308ec0ee1"
+}

@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_spreadsheet/"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "The script that produced the contract-vs-google log; adapted from evidence/00468-2026-12-20-contract-vs-google-at-30837a2a.ts.",
+  "content_hash": "sha256:7553e81e6a094f70f67283266beaa9958b4cd2d82d714c77e8af1a2ee0eede2a"
+}

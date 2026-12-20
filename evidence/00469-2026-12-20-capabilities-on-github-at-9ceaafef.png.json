@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "docs",
+    "rendering"
+  ],
+  "covered_paths": [
+    "src/lib/capabilities.ts",
+    "src/sheets/CAPABILITIES.md"
+  ],
+  "capture_commit": "9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8",
+  "capture_method": "capabilities-on-github.mjs: Chromium at 1440 by 1100 on https://github.com/simiancraft/google-mcp-suite/blob/9ceaafef06387c67ca4de3a48cd0a0c1d8f141c8/src/sheets/CAPABILITIES.md, scrolled to the top of the table; palette-reduced with pngquant.",
+  "content_hash": "sha256:a9ba30f8a0be29778a9b6a710570bce8570cd9b1018a5c9d74225c3e56081e9e"
+}
