@@ -1,0 +1,11 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/update_formulas/"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "curl -H 'accept-language: en' https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas.md.txt, fetched 2026-12-20T03:09Z, body unchanged",
+  "content_hash": "sha256:30f211a2537f7ff03b1cf3f9730e00ef5eda8f013b8091dc36f2119a29e44416"
+}

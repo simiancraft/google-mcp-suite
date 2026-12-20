@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "over-the-wire"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_values/",
+    "src/sheets/tools/update_values/",
+    "src/sheets/tools/update_formulas/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "the tools/list response of https://sheetsmcp.googleapis.com/mcp/v1, fetched 2026-12-20T03:09Z with curl, no credentials, body unchanged",
+  "content_hash": "sha256:407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92"
+}

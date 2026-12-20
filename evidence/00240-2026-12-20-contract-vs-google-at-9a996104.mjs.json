@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "contract",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_values/",
+    "src/sheets/tools/update_values/",
+    "src/sheets/tools/update_formulas/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "written for this proof",
+  "content_hash": "sha256:eedd8dc8aed841293ec9aa39f16449611e8a77e499f02c697a39265706a3b246"
+}

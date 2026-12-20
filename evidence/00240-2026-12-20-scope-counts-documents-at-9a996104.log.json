@@ -1,0 +1,27 @@
+{
+  "scope_tags": [
+    "scope",
+    "docs",
+    "counts"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_values/",
+    "src/sheets/tools/update_values/",
+    "src/sheets/tools/update_formulas/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_values/",
+    "src/sheets/methods/rest_update_values/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts",
+    "src/sheets/instructions.ts",
+    "src/sheets/COVERAGE.md",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "bash 00240-2026-12-20-scope-counts-documents-at-9a996104.sh <head checkout, installed> 41262b8860c1875f404eeac97837247b43bfaf67 <00240-2026-12-20-google-served-sheets-tools-list.json>",
+  "content_hash": "sha256:b2c836abff97e65e77db8f13adff5f77c2b368edc0b796a13d5c3655c2d3b563"
+}

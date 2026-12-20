@@ -1,0 +1,258 @@
+# Live pass: get_values, update_values, and update_formulas through the built Sheets stdio server
+captured: 2026-12-20T03:12:01.629Z; head 9a996104e8a77b8ecf385191062ca68d36532634; base 41262b8860c1875f404eeac97837247b43bfaf67; account: the dedicated test account; transport: MCP over stdio to node dist/sheets/index.js
+head tools/list: 86 entries; base tools/list: 83 entries
+created disposable spreadsheet 1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ (create_spreadsheet)
+
+## A. Round trip: update_values writes a range and get_values reads it back
+
+### 1. write a 2 by 4 grid of a string, a number, and a boolean per row
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2","values":[["Name","Score","Active","Note"],["Ada",100,true,"x"]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A1:D2","updatedRows":2,"updatedColumns":4,"updatedCells":8}}
+PASS  the result conforms to the listed outputSchema of update_values
+PASS  content carries the REST UpdateValuesResponse counts
+content keys: ["spreadsheetId","updatedRange","updatedRows","updatedColumns","updatedCells"]
+PASS  content has no status key (REST sends none)
+
+### 2. read the same range
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2"}
+result: structuredContent {"range":"Sheet1!A1:D2","values":[["Name","Score","Active","Note"],["Ada","100","TRUE","x"]]}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  get_values returns range and values only
+PASS  the values come back by row, as the sheet displays them
+
+### 3. read it through the REST method, unformatted, to see the stored types
+tools/call rest_get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2","valueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"range":"Sheet1!A1:D2","majorDimension":"ROWS","values":[["Name","Score","Active","Note"],["Ada",100,true,"x"]]}
+PASS  the result conforms to the listed outputSchema of rest_get_values
+PASS  the stored cells are the values that were sent, types kept
+
+## B. One string, written as a literal and as a formula
+
+### 4. operands
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A4:B4","values":[[2,3]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A4:B4","updatedRows":1,"updatedColumns":2,"updatedCells":2}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 5. the string "=A4+B4" through update_values
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!C4","values":[["=A4+B4"]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!C4","updatedRows":1,"updatedColumns":1,"updatedCells":1}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 6. the same string through update_formulas
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!D4","formulas":[["=A4+B4"]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!D4","updatedRows":1,"updatedColumns":1,"updatedCells":1}}
+PASS  the result conforms to the listed outputSchema of update_formulas
+
+### 7. read the row
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A4:D4"}
+result: structuredContent {"range":"Sheet1!A4:D4","values":[["2","3","=A4+B4","5"]]}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  update_values left the string as text and update_formulas evaluated it
+
+as entered (get_spreadsheet with includeGridData, userEnteredValue of C4 and D4): [[{"stringValue":"=A4+B4"},{"formulaValue":"=A4+B4"}]]
+PASS  C4 holds a string value and D4 holds a formula value
+
+## C. Typed text: update_values stores it as given, the REST method with USER_ENTERED parses it
+
+### 8. typed text through update_values
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A6:D6","values":[["2026-01-02","007","1,000","TRUE"]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A6:D6","updatedRows":1,"updatedColumns":4,"updatedCells":4}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 9. the same row through rest_update_values with USER_ENTERED
+tools/call rest_update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A7:D7","values":[["2026-01-02","007","1,000","TRUE"]],"valueInputOption":"USER_ENTERED"}
+result: structuredContent {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A7:D7","updatedRows":1,"updatedColumns":4,"updatedCells":4}
+PASS  the result conforms to the listed outputSchema of rest_update_values
+
+### 10. read both rows unformatted
+tools/call rest_get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A6:D7","valueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"range":"Sheet1!A6:D7","majorDimension":"ROWS","values":[["2026-01-02","007","1,000","TRUE"],[46024,7,1000,true]]}
+PASS  the result conforms to the listed outputSchema of rest_get_values
+PASS  row 6 (update_values) is the four strings as sent
+PASS  row 7 (USER_ENTERED) was parsed into a date serial, two numbers, and a boolean  [46024,7,1000,true]
+
+## D. null skips a cell and an empty string clears it, in both write tools
+
+### 11. four cells to act on
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A9:D9","values":[["keep","clear","keep","clear"]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A9:D9","updatedRows":1,"updatedColumns":4,"updatedCells":4}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 12. update_values with [null, ""] over A9:B9
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A9:B9","values":[[null,""]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A9:B9","updatedRows":1,"updatedColumns":1,"updatedCells":1}}
+PASS  the result conforms to the listed outputSchema of update_values
+
+### 13. update_formulas with [null, ""] over C9:D9
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!C9:D9","formulas":[[null,""]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!C9:D9","updatedRows":1,"updatedColumns":1,"updatedCells":1}}
+PASS  the result conforms to the listed outputSchema of update_formulas
+
+### 14. read the row
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A9:D9"}
+result: structuredContent {"range":"Sheet1!A9:D9","values":[["keep","","keep"]]}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  A9 and C9 kept their value; B9 is empty and the cleared trailing D9 is not returned
+
+as entered, A9 to D9: [[{"stringValue":"keep"},null,{"stringValue":"keep"},null]]
+
+## E. An empty range
+
+### 15. read a range nothing was written to
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!F20:G21"}
+result: structuredContent {"range":"Sheet1!F20:G21"}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  values is absent for an empty range
+
+## F. Calls refused by this server before a request is sent; each aims at Sheet1!A11:B12, which must stay empty
+
+### 16. get_values with a REST option
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2","majorDimension":"COLUMNS"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for get_values:\n✖ Unrecognized key: \"majorDimension\""}]
+PASS  refused, naming majorDimension
+
+### 17. update_values with the argument the former contract required
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","values":[["must-not-be-written"]],"valueInputOption":"USER_ENTERED"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_values:\n✖ Unrecognized key: \"valueInputOption\""}]
+PASS  refused, naming valueInputOption
+
+### 18. update_values given a formulas field
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","formulas":[["=1+1"]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_values:\n✖ Unrecognized key: \"formulas\"\n✖ Invalid input: expected array, received undefined\n  → at values"}]
+PASS  refused
+
+### 19. update_formulas given a number in the second row
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11:A12","formulas":[["=1+1"],[100]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_formulas:\n✖ Invalid input\n  → at formulas[1][0]"}]
+PASS  refused whole: the valid first row is not written either
+
+### 20. update_formulas given plain text
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","formulas":[["must-not-be-written"]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_formulas:\n✖ Expected a formula string starting with =.\n  → at formulas[0][0]"}]
+PASS  refused
+
+### 21. update_formulas given a formula behind a leading space
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","formulas":[[" =1+1"]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_formulas:\n✖ Expected a formula string starting with =.\n  → at formulas[0][0]"}]
+PASS  refused
+
+### 22. update_formulas given a formula written with a leading +
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","formulas":[["+1+1"]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_formulas:\n✖ Expected a formula string starting with =.\n  → at formulas[0][0]"}]
+PASS  refused
+
+### 23. update_formulas given a values field
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11","values":[["=1+1"]]}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_formulas:\n✖ Unrecognized key: \"values\"\n✖ Invalid input: expected array, received undefined\n  → at formulas"}]
+PASS  refused
+
+### 24. read the target range afterwards
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A11:B12"}
+result: structuredContent {"range":"Sheet1!A11:B12"}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  nothing was written by any refused call
+
+## G. Errors from Google arrive as tool errors
+
+### 25. get_values on a sheet that does not exist
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"NoSuchSheet!A1:B2"}
+result: isError true, content [{"type":"text","text":"Error: Unable to parse range: NoSuchSheet!A1:B2"}]
+PASS  isError true
+
+### 26. update_values with more data than a bounded range holds
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A13:A13","values":[[1,2],[3,4]]}
+result: isError true, content [{"type":"text","text":"Error: Requested writing within range [Sheet1!A13], but tried writing to column [B]"}]
+PASS  isError true
+
+### 27. the same grid to a one-cell range with no end: Google treats it as the top-left anchor
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A13","values":[[1,2],[3,4]]}
+result: structuredContent {"content":{"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A13:B14","updatedRows":2,"updatedColumns":2,"updatedCells":4}}
+PASS  the result conforms to the listed outputSchema of update_values
+PASS  written from the anchor; content reports the range Google wrote
+
+### 28. update_formulas on a sheet that does not exist
+tools/call update_formulas (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"NoSuchSheet!A1","formulas":[["=1+1"]]}
+result: isError true, content [{"type":"text","text":"Error: Unable to parse range: NoSuchSheet!A1"}]
+PASS  isError true
+
+## H. The former contracts: the base server's get_values and update_values beside the head server's rest_get_values and rest_update_values, same arguments
+
+### 29. the base contract of update_values
+tools/call update_values (base)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A15:C15","values":[["=1+1","2026-01-02","text"]],"valueInputOption":"USER_ENTERED","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A15:C15","updatedRows":1,"updatedColumns":3,"updatedCells":3,"updatedData":{"range":"Sheet1!A15:C15","majorDimension":"ROWS","values":[[2,46024,"text"]]}}
+
+### 30. the same arguments to rest_update_values at the head
+tools/call rest_update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A15:C15","values":[["=1+1","2026-01-02","text"]],"valueInputOption":"USER_ENTERED","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: structuredContent {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","updatedRange":"Sheet1!A15:C15","updatedRows":1,"updatedColumns":3,"updatedCells":3,"updatedData":{"range":"Sheet1!A15:C15","majorDimension":"ROWS","values":[[2,46024,"text"]]}}
+PASS  the result conforms to the listed outputSchema of rest_update_values
+PASS  the two results are equal
+
+### 31. the base contract of get_values, by column, formula source
+tools/call get_values (base)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D15","majorDimension":"COLUMNS","valueRenderOption":"FORMULA"}
+result: structuredContent {"range":"Sheet1!A1:D15","majorDimension":"COLUMNS","values":[["Name","Ada","",2,"","2026-01-02",46024,"","keep","","","",1,3,"=1+1"],["Score",100,"",3,"","007",7,"","","","","",2,4,46024],["Active",true,"","=A4+B4","","1,000",1000,"","keep","","","","","","text"],["Note","x","","=A4+B4","","TRUE",true]]}
+
+### 32. the same arguments to rest_get_values at the head
+tools/call rest_get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D15","majorDimension":"COLUMNS","valueRenderOption":"FORMULA"}
+result: structuredContent {"range":"Sheet1!A1:D15","majorDimension":"COLUMNS","values":[["Name","Ada","",2,"","2026-01-02",46024,"","keep","","","",1,3,"=1+1"],["Score",100,"",3,"","007",7,"","","","","",2,4,46024],["Active",true,"","=A4+B4","","1,000",1000,"","keep","","","","","","text"],["Note","x","","=A4+B4","","TRUE",true]]}
+PASS  the result conforms to the listed outputSchema of rest_get_values
+PASS  the two results are equal
+
+### 33. a base get_values call that sent only the ID and the range
+tools/call get_values (base)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2"}
+result: structuredContent {"range":"Sheet1!A1:D2","majorDimension":"ROWS","values":[["Name","Score","Active","Note"],["Ada","100","TRUE","x"]]}
+
+### 34. the same call to get_values at the head
+tools/call get_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A1:D2"}
+result: structuredContent {"range":"Sheet1!A1:D2","values":[["Name","Score","Active","Note"],["Ada","100","TRUE","x"]]}
+PASS  the result conforms to the listed outputSchema of get_values
+PASS  the head result is the base result without majorDimension
+
+### 35. the base update_values arguments sent to update_values at the head
+tools/call update_values (head)
+arguments: {"spreadsheetId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ","range":"Sheet1!A15:C15","values":[["=1+1","2026-01-02","text"]],"valueInputOption":"USER_ENTERED","includeValuesInResponse":true,"responseValueRenderOption":"UNFORMATTED_VALUE"}
+result: isError true, content [{"type":"text","text":"Error: Invalid arguments for update_values:\n✖ Unrecognized keys: \"valueInputOption\", \"includeValuesInResponse\", \"responseValueRenderOption\""}]
+PASS  refused, naming an argument the tool does not take; none is reinterpreted
+
+## Cleanup
+drive delete_file 1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ: {"fileId":"1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ"}
+drive get_file_metadata afterwards: isError [{"type":"text","text":"Error: File not found: 1vqxk9BBtkKjxlcgSb30-OzIG5BB-l8sYbSde0fA2_oQ."}]
+PASS  Drive no longer has the file
+sheets get_values afterwards (read 1, 0.1 s): still readable
+sheets get_values afterwards (read 2, 3.3 s after the delete was confirmed by Drive): isError [{"type":"text","text":"Error: Requested entity was not found."}]
+PASS  Sheets no longer reads the spreadsheet
+
+0 FAIL lines.

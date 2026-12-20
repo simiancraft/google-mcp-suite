@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "tests"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_values/",
+    "src/sheets/tools/update_values/",
+    "src/sheets/tools/update_formulas/",
+    "src/sheets/tools/registry.ts",
+    "src/sheets/methods/rest_get_values/",
+    "src/sheets/methods/rest_update_values/",
+    "src/sheets/methods/registry.ts",
+    "src/sheets/operations.test.ts",
+    "src/sheets/service.test.ts"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "bun test src/sheets src/suite/counts.test.ts in a clean detached checkout of the commit, CLAUDECODE unset so bun prints test names",
+  "content_hash": "sha256:5c180bfe64ee89d654c50c23715aeb39c5938494401091cba324b302111530be"
+}

@@ -1,0 +1,416 @@
+# Mutations at 9a996104e8a77b8ecf385191062ca68d36532634
+captured: 2026-12-20T03:13:01Z; bun 1.4.4
+tracked changes before: 0
+
+## 0. Unmutated
+mutation: (none)
+$ bun test src/sheets src/suite/counts.test.ts
+ 0 fail
+ 450 pass
+Ran 450 tests across 100 files.
+[exit 0]
+baseline green
+
+## 1. update_values sends USER_ENTERED
+mutation:
++++ b/src/sheets/tools/update_values/handler.ts
+-    valueInputOption: 'RAW',
++    valueInputOption: 'USER_ENTERED',
+$ bun test src/sheets src/suite/counts.test.ts
+ 445 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) sheets GA range tools beside their REST methods > round-trips a range: update_values writes it and both reads return it
+(fail) sheets GA range tools beside their REST methods > sends one string as a literal through update_values and as a formula through update_formulas
+(fail) update_values > sends a string starting with = as text, never as a formula
+(fail) update_values > sends one PUT naming RAW, whose body is the rows alone
+(fail) update_values > writes the rows as given, under RAW, and returns the REST response as content
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 2. update_formulas sends RAW
+mutation:
++++ b/src/sheets/tools/update_formulas/handler.ts
+-    valueInputOption: 'USER_ENTERED',
++    valueInputOption: 'RAW',
+$ bun test src/sheets src/suite/counts.test.ts
+ 446 pass
+ 4 fail
+error: expect(received).toMatchObject(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) sheets GA range tools beside their REST methods > sends one string as a literal through update_values and as a formula through update_formulas
+(fail) update_formulas > forwards null cells to skip and empty strings to clear, in ragged rows
+(fail) update_formulas > sends one PUT naming USER_ENTERED, whose body carries the formulas as values
+(fail) update_formulas > writes the formulas under USER_ENTERED and returns the REST response as content
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 3. get_values sends a REST option beside the ID and the range
+mutation:
++++ b/src/sheets/tools/get_values/handler.ts
+-  const { data } = await sheets.spreadsheets.values.get({ spreadsheetId, range });
++  const { data } = await sheets.spreadsheets.values.get({ spreadsheetId, range, majorDimension: 'ROWS' });
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toStrictEqual(expected)
+(fail) get_values > reads the range with no option and returns the range and its rows
+(fail) get_values > sends one GET for the range, with no query parameter
+(fail) sheets GA range tools beside their REST methods > round-trips a range: update_values writes it and both reads return it
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 4. get_values returns the REST projection whole (majorDimension included)
+mutation:
++++ b/src/sheets/tools/get_values/handler.ts
+-  return { range: read.range, values: read.values };
++  return read;
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 448 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) get_values > reads the range with no option and returns the range and its rows
+(fail) get_values > returns no values for an empty range, as REST omits them
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 5. update_values returns the response at the top level, not under content
+mutation:
++++ b/src/sheets/tools/update_values/handler.ts
+-  return { content: { ...data } };
++  return { ...data } as never;
+$ bun test src/sheets src/suite/counts.test.ts
+ 445 pass
+ 5 fail
+error: expect(received).toStrictEqual(expected)
+(fail) sheets GA range tools beside their REST methods > round-trips a range: update_values writes it and both reads return it
+(fail) update_values > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) update_values > projects exactly what Google returned, without inventing a field
+(fail) update_values > sends one PUT naming RAW, whose body is the rows alone
+(fail) update_values > writes the rows as given, under RAW, and returns the REST response as content
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 6. update_formulas sends the grid under formulas, not values
+mutation:
++++ b/src/sheets/tools/update_formulas/handler.ts
+-    requestBody: { values: formulas },
++    requestBody: { formulas } as never,
+$ bun test src/sheets src/suite/counts.test.ts
+ 445 pass
+ 5 fail
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+error: expect(received).toStrictEqual(expected)
+(fail) sheets GA range tools beside their REST methods > sends one string as a literal through update_values and as a formula through update_formulas
+(fail) update_formulas > as a served definition > dispatches a call and returns the REST response as structured content
+(fail) update_formulas > forwards null cells to skip and empty strings to clear, in ragged rows
+(fail) update_formulas > sends one PUT naming USER_ENTERED, whose body carries the formulas as values
+(fail) update_formulas > writes the formulas under USER_ENTERED and returns the REST response as content
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 7. update_formulas accepts any string in a cell
+mutation:
++++ b/src/sheets/tools/update_formulas/schema.ts
+-    z.string().regex(/^=/, 'Expected a formula string starting with =.'),
++    z.string(),
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) update_formulas > accepts a formula, an empty string, or null in a cell, and nothing else
+(fail) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) update_formulas > as a served definition > refuses a literal cell before any request is sent, naming where it sits
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 8. update_formulas accepts a number or a boolean in a cell
+mutation:
++++ b/src/sheets/tools/update_formulas/schema.ts
++    z.number(),
++    z.boolean(),
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA range tools beside their REST methods > refuses a literal in update_formulas and a formulas field in update_values, before any call
+(fail) update_formulas > accepts a formula, an empty string, or null in a cell, and nothing else
+(fail) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 9. get_values input no longer strict (a REST option would be dropped silently)
+mutation:
++++ b/src/sheets/tools/get_values/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 445 pass
+ 5 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) get_values > as a served definition > refuses a REST read option before any request is sent
+(fail) get_values > requires spreadsheetId and range, and rejects the REST read options
+(fail) sheets GA range tools beside their REST methods > refuses the former arguments under a GA name, before any call
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 10. update_values input no longer strict (valueInputOption would be dropped silently)
+mutation:
++++ b/src/sheets/tools/update_values/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 445 pass
+ 5 fail
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA range tools beside their REST methods > refuses the former arguments under a GA name, before any call
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+(fail) update_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) update_values > as a served definition > refuses valueInputOption before any request is sent
+(fail) update_values > rejects the REST write options and the formulas field
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 11. update_formulas input no longer strict
+mutation:
++++ b/src/sheets/tools/update_formulas/schema.ts
+-  input: z.strictObject({
++  input: z.object({
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects
+(fail) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) update_formulas > requires all three fields and rejects malformed rows and the REST write options
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 12. update_values marked idempotent
+mutation:
++++ b/src/sheets/tools/update_values/index.ts
+-    idempotentHint: false,
++    idempotentHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) update_values > as a served definition > lists the transcribed name, schemas, hints, and source
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 13. update_formulas marked idempotent
+mutation:
++++ b/src/sheets/tools/update_formulas/index.ts
+-    idempotentHint: false,
++    idempotentHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 14. get_values marked closed-world
+mutation:
++++ b/src/sheets/tools/get_values/index.ts
+-    openWorldHint: true,
++    openWorldHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 3 fail
+ 447 pass
+error: expect(received).toEqual(expected)
+error: expect(received).toMatchObject(expected)
+(fail) get_values > as a served definition > lists the transcribed name, schemas, hints, and source
+(fail) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > marks exactly the open-world operations
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 15. update_formulas cites the update_values page as its source
+mutation:
++++ b/src/sheets/tools/update_formulas/index.ts
+-    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas',
++    'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values',
+$ bun test src/sheets src/suite/counts.test.ts
+ 446 pass
+ 4 fail
+error: expect(received).toBe(expected)
+error: expect(received).toMatchObject(expected)
+(fail) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > cites the matching reference page on every operation
+(fail) update_formulas > as a served definition > lists the transcribed name, schemas, hints, and source
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 16. One word dropped from the update_formulas description
+mutation:
++++ b/src/sheets/tools/update_formulas/index.ts
+-  'Sets formulas in a range of a spreadsheet.',
++  'Sets formulas in a range.',
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 448 pass
+error: expect(received).toBe(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) update_formulas > as a served definition > carries the reference page's whole description
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 17. update_formulas not registered
+mutation:
++++ b/src/sheets/tools/registry.ts
+-import { update_formulas } from './update_formulas/index.js';
+-  update_formulas,
+$ bun test src/sheets src/suite/counts.test.ts
+ 16 fail
+ 434 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+error: expect(received).toHaveProperty(path)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets GA range tools beside their REST methods > lists each GA name with its tool page, Google's hints, and the page's inputs
+(fail) sheets GA range tools beside their REST methods > sends one string as a literal through update_values and as a formula through update_formulas
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+(fail) sheets operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+(fail) sheets operations > marks exactly the non-idempotent operations
+(fail) sheets operations > marks exactly the open-world operations
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 18. The tools registered out of Google's order
+mutation:
++++ b/src/sheets/tools/registry.ts
+-  get_values,
+-  update_spreadsheet,
++  update_spreadsheet,
++  get_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 448 pass
+error: expect(received).toBe(expected)
+error: expect(received).toEqual(expected)
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets served surface > registers each MCP tool once, beside every method, under a unique name
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 19. The REST read registered under get_values again (a duplicate wire name)
+mutation:
++++ b/src/sheets/methods/registry.ts
+-  rest_get_values,
++  get_values: rest_get_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 1 fail
+ 423 pass
+error: Duplicate operation name: get_values
+Ran 424 tests across 100 files.
+[exit 1]
+KILLED
+
+## 20. An 83rd method registered
+mutation:
++++ b/src/sheets/methods/registry.ts
++  put_values: rest_update_values,
+$ bun test src/sheets src/suite/counts.test.ts
+ 10 fail
+ 440 pass
+error: expect(received).toBe(expected)
+error: expect(received).toContain(expected)
+error: expect(received).toEqual(expected)
+error: expect(received).toHaveLength(expected)
+(fail) front-door operation counts > ADOPTING totals and per-service counts match the registries
+(fail) front-door operation counts > every count beside a CAPABILITIES.md link matches its registry
+(fail) front-door operation counts > README totals match the registries
+(fail) marked operation counts > ADOPTING.md matches the registries
+(fail) marked operation counts > README.md matches the registries
+(fail) marked operation counts > src/sheets/COVERAGE.md matches the registries
+(fail) marked operation counts > src/sheets/README.md matches the registries
+(fail) service README operation counts > sheets capabilities match the registry count
+(fail) sheets operations > CAPABILITIES.md is the current render of these registries
+(fail) sheets operations > exposes the full surface (pinned counts)
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 21. rest_get_values takes the tool's open-world hint
+mutation:
++++ b/src/sheets/methods/rest_get_values/index.ts
+-    openWorldHint: false,
++    openWorldHint: true,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 448 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA range tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets operations > marks exactly the open-world operations
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+## 22. rest_update_values takes the tool's non-idempotent hint
+mutation:
++++ b/src/sheets/methods/rest_update_values/index.ts
+-    idempotentHint: true,
++    idempotentHint: false,
+$ bun test src/sheets src/suite/counts.test.ts
+ 2 fail
+ 448 pass
+error: expect(received).toEqual(expected)
+(fail) sheets GA range tools beside their REST methods > keeps each former contract whole under its rest name
+(fail) sheets operations > marks exactly the non-idempotent operations
+Ran 450 tests across 100 files.
+[exit 1]
+KILLED
+
+tracked changes after: 0
+mutations killed: 22; survived: 0

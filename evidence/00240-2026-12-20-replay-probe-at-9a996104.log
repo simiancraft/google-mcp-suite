@@ -1,0 +1,29 @@
+# What happens to one call when the first attempt dies on invalid_grant, at 9a996104e8a77b8ecf385191062ca68d36532634
+captured: 2026-12-20T03:13:55.273Z
+
+### update_values  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry update_values). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  update_values is not sent a second time; the caller is told to retry
+
+### update_formulas  (readOnlyHint false, idempotentHint false)
+clients built: 2; REST calls that reached the renewed client: []
+result: isError true, [{"type":"text","text":"Error: invalid_grant (stale credentials, now reloaded from disk; retry update_formulas). If the retry fails the same way, re-authorize: an AI agent can run google-mcp-doctor auth probe itself; the person only approves the consent screen."}]
+PASS  update_formulas is not sent a second time; the caller is told to retry
+
+### rest_update_values  (readOnlyHint false, idempotentHint true)
+clients built: 2; REST calls that reached the renewed client: [{"method":"update","valueInputOption":"RAW"}]
+result: {"spreadsheetId":"SS","updatedRange":"Sheet1!A1","updatedRows":1,"updatedColumns":1,"updatedCells":1}
+PASS  rest_update_values is replayed once on the renewed client and succeeds
+
+### get_values  (readOnlyHint true, idempotentHint true)
+clients built: 2; REST calls that reached the renewed client: [{"method":"get"}]
+result: {"range":"Sheet1!A1","values":[["x"]]}
+PASS  get_values is replayed once on the renewed client and succeeds
+
+### rest_get_values  (readOnlyHint true, idempotentHint true)
+clients built: 2; REST calls that reached the renewed client: [{"method":"get"}]
+result: {"range":"Sheet1!A1","majorDimension":"ROWS","values":[["x"]]}
+PASS  rest_get_values is replayed once on the renewed client and succeeds
+
+0 FAIL lines.

@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "scope",
+    "docs",
+    "script"
+  ],
+  "covered_paths": [
+    "src/sheets/COVERAGE.md",
+    "src/sheets/CAPABILITIES.md",
+    "src/sheets/README.md",
+    "README.md",
+    "ADOPTING.md"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "written for this proof",
+  "content_hash": "sha256:d0d84bc8627ce1c3dee152e3eeb69eba763f020234d44d35c6429ca75fefdaf9"
+}

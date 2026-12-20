@@ -1,0 +1,176 @@
+# Scope, renames, counts, and document statements at 9a996104e8a77b8ecf385191062ca68d36532634 against base 41262b8860c1875f404eeac97837247b43bfaf67
+captured: 2026-12-20T03:14:32Z; bun 1.4.4
+
+## 1. What the commit touches
+$ git diff -M --stat 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 | tail -1
+ 32 files changed, 1437 insertions(+), 76 deletions(-)
+$ git diff -M --name-status 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634
+M	ADOPTING.md
+M	README.md
+M	src/sheets/CAPABILITIES.md
+M	src/sheets/COVERAGE.md
+M	src/sheets/README.md
+M	src/sheets/entities/UpdateValuesResponse.ts
+M	src/sheets/instructions.ts
+M	src/sheets/methods/find_replace/index.ts
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/get_values/handler.test.ts	src/sheets/methods/rest_get_values/handler.test.ts
+R100	src/sheets/methods/get_values/handler.ts	src/sheets/methods/rest_get_values/handler.ts
+R060	src/sheets/methods/get_values/index.ts	src/sheets/methods/rest_get_values/index.ts
+R100	src/sheets/methods/get_values/schema.ts	src/sheets/methods/rest_get_values/schema.ts
+R098	src/sheets/methods/update_values/handler.test.ts	src/sheets/methods/rest_update_values/handler.test.ts
+R100	src/sheets/methods/update_values/handler.ts	src/sheets/methods/rest_update_values/handler.ts
+R064	src/sheets/methods/update_values/index.ts	src/sheets/methods/rest_update_values/index.ts
+R100	src/sheets/methods/update_values/schema.ts	src/sheets/methods/rest_update_values/schema.ts
+M	src/sheets/operations.test.ts
+M	src/sheets/service.test.ts
+A	src/sheets/tools/get_values/handler.test.ts
+A	src/sheets/tools/get_values/handler.ts
+A	src/sheets/tools/get_values/index.ts
+A	src/sheets/tools/get_values/schema.ts
+M	src/sheets/tools/registry.ts
+A	src/sheets/tools/update_formulas/handler.test.ts
+A	src/sheets/tools/update_formulas/handler.ts
+A	src/sheets/tools/update_formulas/index.ts
+A	src/sheets/tools/update_formulas/schema.ts
+A	src/sheets/tools/update_values/handler.test.ts
+A	src/sheets/tools/update_values/handler.ts
+A	src/sheets/tools/update_values/index.ts
+A	src/sheets/tools/update_values/schema.ts
+$ git diff --name-only 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 | grep -v -e '^src/sheets/' -e '^README.md$' -e '^ADOPTING.md$'   (paths outside the Sheets service and the two counted root documents)
+(none)
+$ git diff -M --name-status 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 -- src/sheets/methods src/sheets/entities src/sheets/lib   (REST methods, entities, and projections)
+M	src/sheets/entities/UpdateValuesResponse.ts
+M	src/sheets/methods/find_replace/index.ts
+M	src/sheets/methods/registry.ts
+R098	src/sheets/methods/get_values/handler.test.ts	src/sheets/methods/rest_get_values/handler.test.ts
+R100	src/sheets/methods/get_values/handler.ts	src/sheets/methods/rest_get_values/handler.ts
+R060	src/sheets/methods/get_values/index.ts	src/sheets/methods/rest_get_values/index.ts
+R100	src/sheets/methods/get_values/schema.ts	src/sheets/methods/rest_get_values/schema.ts
+R098	src/sheets/methods/update_values/handler.test.ts	src/sheets/methods/rest_update_values/handler.test.ts
+R100	src/sheets/methods/update_values/handler.ts	src/sheets/methods/rest_update_values/handler.ts
+R064	src/sheets/methods/update_values/index.ts	src/sheets/methods/rest_update_values/index.ts
+R100	src/sheets/methods/update_values/schema.ts	src/sheets/methods/rest_update_values/schema.ts
+
+## 2. The two renamed methods: handler and schema are the same blobs at the base and at the head
+PASS  methods/get_values/handler.ts 90740be087a6cc79fde446bcf30c1c948bc3c3d9 = methods/rest_get_values/handler.ts 90740be087a6cc79fde446bcf30c1c948bc3c3d9
+PASS  methods/get_values/schema.ts 06c40b4d74ea6a6d8de5c17ad28ff1609592f154 = methods/rest_get_values/schema.ts 06c40b4d74ea6a6d8de5c17ad28ff1609592f154
+$ git diff 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 -- src/sheets/methods/get_values/index.ts src/sheets/methods/rest_get_values/index.ts src/sheets/methods/get_values/handler.test.ts src/sheets/methods/rest_get_values/handler.test.ts | grep '^[-+][^-+]'
+-describe('get_values', () => {
++describe('rest_get_values', () => {
+-export const get_values = sheetsOperation({
+-  description: 'Read a range of values from a spreadsheet as a 2D array, addressed in A1 notation.',
++export const rest_get_values = sheetsOperation({
++  description:
++    "Read a range of values from a spreadsheet as a 2D array, addressed in A1 notation; the REST read, with the major dimension and render options Google's get_values tool does not take.",
+base folder methods/get_values at the head: 0 files
+PASS  methods/update_values/handler.ts 51c3ca485e9ab5ac1aa5754ddc840777ab9da08a = methods/rest_update_values/handler.ts 51c3ca485e9ab5ac1aa5754ddc840777ab9da08a
+PASS  methods/update_values/schema.ts a172b8bfff3d2937b9b08873b3e1b54779bd52e4 = methods/rest_update_values/schema.ts a172b8bfff3d2937b9b08873b3e1b54779bd52e4
+$ git diff 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 -- src/sheets/methods/update_values/index.ts src/sheets/methods/rest_update_values/index.ts src/sheets/methods/update_values/handler.test.ts src/sheets/methods/rest_update_values/handler.test.ts | grep '^[-+][^-+]'
+-describe('update_values', () => {
++describe('rest_update_values', () => {
+-export const update_values = sheetsOperation({
++export const rest_update_values = sheetsOperation({
+-    'Write a 2D array of values into a range, overwriting what is there; valueInputOption controls whether values are stored raw or parsed as if typed.',
++    "Write a 2D array of values into a range, overwriting what is there; valueInputOption controls whether values are stored raw or parsed as if typed. The REST write, with the input, dimension, and response options Google's update_values and update_formulas tools do not take.",
+base folder methods/update_values at the head: 0 files
+$ git diff 41262b8860c1875f404eeac97837247b43bfaf67..9a996104e8a77b8ecf385191062ca68d36532634 -- src/sheets/entities src/sheets/methods/find_replace | grep '^[-+][^-+]'   (the two other method-side edits: comments)
+- * columns, and cells changed. Returned by `update_values` and, one per range,
++ * columns, and cells changed. Returned by `rest_update_values` and, one per range,
+-/** Like update_values, replacement overwrites with explicitly provided content. */
++/** Like rest_update_values, replacement overwrites with explicitly provided content. */
+
+## 3. Counts and regeneration
+$ bun run capabilities
+Wrote CAPABILITIES.md (39 operations)
+Wrote CAPABILITIES.md (14 operations)
+Wrote CAPABILITIES.md (58 operations)
+Wrote CAPABILITIES.md (56 operations)
+Wrote CAPABILITIES.md (76 operations)
+Wrote CAPABILITIES.md (4 operations)
+Wrote CAPABILITIES.md (86 operations)
+Wrote CAPABILITIES.md (5 operations)
+Wrote CAPABILITIES.md (3 operations)
+Wrote operation counts (0 of 14 documents changed)
+[exit 0]
+$ sha256sum src/*/CAPABILITIES.md README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md   (after regeneration, diffed against before)
+(identical)
+$ git status --porcelain   (after regeneration)
+(clean)
+$ grep -o "[0-9]*<!-- count:\(suite\|sheets\)\.[a-z]* -->" README.md ADOPTING.md src/sheets/README.md src/sheets/COVERAGE.md | cut -d: -f2- | sort | uniq -c
+      3 320<!-- count:suite.operations -->
+      6 4<!-- count:sheets.tools -->
+      6 82<!-- count:sheets.methods -->
+      6 86<!-- count:sheets.operations -->
+$ git show 41262b8860c1875f404eeac97837247b43bfaf67:README.md | grep -o ... (the same markers at the base, README.md only)
+      2 1<!-- count:sheets.tools -->
+      2 317<!-- count:suite.operations -->
+      2 82<!-- count:sheets.methods -->
+      4 83<!-- count:sheets.operations -->
+$ bun -e (registries)
+tools registry: ["get_values","update_spreadsheet","update_values","update_formulas"]
+methods registry: 82 names; holds get_values: false ; holds update_values: false ; holds update_formulas: false
+service operations: 86 ; distinct: 86
+counts: {"sheets.tools":4,"sheets.methods":82,"sheets.operations":86,"suite.operations":320}
+$ grep -c "MCP Tool\|REST Method" src/sheets/CAPABILITIES.md   (rows by source)
+MCP Tool rows: 4; REST Method rows: 82
+
+## 4. Document statements
+### "4 of the nine GA tools"
+{"count":9,"names":["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]}
+$ grep -n "of the nine GA tools" src/sheets/COVERAGE.md
+9:It currently ships 4<!-- count:sheets.tools --> of the nine GA tools (`get_values`, `update_spreadsheet`, `update_values`, and `update_formulas`) and 82<!-- count:sheets.methods --> REST methods.
+444:This server ships 4<!-- count:sheets.tools --> of the nine GA tools below:
+### The wire migration table: Served rows are the two renamed here; Planned rows still serve the REST method under the GA name
+$ grep -n "^| `" src/sheets/COVERAGE.md | grep -E "Served|Planned" | cut -d"|" -f2-4
+480:| `get_values` | `rest_get_values` | Served 
+481:| `get_spreadsheet` | `rest_get_spreadsheet` | Planned 
+482:| `update_values` | `rest_update_values` | Served 
+483:| `append_values` | `rest_append_values` | Planned 
+484:| `batch_clear_values` | `rest_batch_clear_values` | Planned 
+485:| `insert_dimension` | `rest_insert_dimension` | Planned 
+PASS  get_values is Served: in tools true, in methods false, rest_get_values in methods true
+PASS  get_spreadsheet is Planned: in tools false, in methods true, rest_get_spreadsheet in methods false
+PASS  update_values is Served: in tools true, in methods false, rest_update_values in methods true
+PASS  append_values is Planned: in tools false, in methods true, rest_append_values in methods false
+PASS  batch_clear_values is Planned: in tools false, in methods true, rest_batch_clear_values in methods false
+PASS  insert_dimension is Planned: in tools false, in methods true, rest_insert_dimension in methods false
+### The annotation table rows for the three tools and their REST counterparts
+524:| [`get_values`] | T F T T | `rest_get_values` | T F T F |
+527:| [`update_values`] | F F F T | `rest_update_values` | F F T F |
+528:| [`update_formulas`] | F F F T | No dedicated method. Compare `rest_update_values` with `USER_ENTERED` | F F T F |
+### Relative links and anchors the changed text adds
+exists: src/sheets/tools/get_values/handler.ts
+exists: src/sheets/tools/update_values/handler.ts
+exists: src/sheets/tools/update_formulas/handler.ts
+exists: src/sheets/tools/update_formulas/schema.ts
+exists: src/sheets/tools/registry.ts
+exists: src/sheets/methods/registry.ts
+exists: src/sheets/operations.test.ts
+$ grep -n "^#\{1,3\} " src/sheets/COVERAGE.md | grep -i "wire migration\|planned sheets\|annotation comparison\|tools: mcp\|get_values"
+17:## Tools: MCP toolset (`tools/`, 4<!-- count:sheets.tools --> operations)
+72:### `get_values`, `update_values`, and `update_formulas`
+442:## Planned Sheets MCP integration (#76)
+468:### Wire migration
+513:### Annotation comparison
+$ grep -n "(#[a-z-]*)" in the lines the commit adds to COVERAGE.md and README.md of the service
+      1 (./COVERAGE.md#wire-migration)
+      1 (#planned-sheets-mcp-integration-76)
+      2 (#wire-migration)
+### The issue the pending observations cite
+{"number":461,"state":"OPEN","title":"Sheets: observe update_spreadsheet's content.status once the Sheets MCP API is enabled"}
+### No mention of the two reused names still means the REST method (tracked files, CHANGELOG.md aside)
+$ git grep -nE "\b(get_values|update_values)\b" -- . ":!CHANGELOG.md" ":!src/sheets/tools" ":!src/sheets/service.test.ts" ":!src/sheets/COVERAGE.md" ":!src/sheets/CAPABILITIES.md" ":!src/sheets/operations.test.ts" | grep -vE "batch_(get|update)_values|rest_(get|update)_values" | cut -c1-200
+README.md:269:| **Sheets** | ✅ Implemented | [86<!-- count:sheets.operations --> operations](./src/sheets/CAPABILITIES.md): spreadsheets, comments and replies, values, batch and data-filter reads/writ
+src/lib/testing/surface-pins.test.ts:105:      get_values: fixture(z.strictObject({ range: z.string() })),
+src/lib/testing/surface-pins.test.ts:115:    expect(openInputPaths({ get_values: fixture(z.strictObject({ range: z.string() })) })).toEqual(
+src/sheets/README.md:49:`get_values`, `update_values`, and `update_formulas` are Google's MCP tools for
+src/sheets/README.md:50:one range, and take no options. `get_values` reads a range by row, as
+src/sheets/README.md:51:formatted values. `update_values` writes literals: each value is stored as
+src/sheets/README.md:58:`get_values` and `update_values` before the GA tools took them, and
+src/sheets/README.md:92:next opened); use `RAW`, or `update_values`, for content you do not control,
+src/sheets/instructions.ts:15:    tools: 'get_values, update_spreadsheet, update_values, and update_formulas',
+src/sheets/instructions.ts:29:  "get_values, update_values, and update_formulas are Google's range tools and take no " +
+src/sheets/instructions.ts:30:  'options. get_values reads one range by row, as formatted values. update_values stores ' +
+
+tracked changes after: 0

@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "over-the-wire",
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/",
+    "src/sheets/methods/"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "the head tools/list, written by 00240-2026-12-20-served-surface-at-9a996104.mjs (its fourth argument)",
+  "content_hash": "sha256:42da9db0bd004ea1f23aeb2105b81990d3e6feb04b4d29d3ad4594147d7121d9"
+}

@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/sheets/tools/get_values/",
+    "src/sheets/tools/update_values/",
+    "src/sheets/tools/update_formulas/",
+    "src/sheets/tools/registry.ts"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "node 00240-2026-12-20-contract-vs-google-at-9a996104.mjs <00240-2026-12-20-sheets-tools-list-at-9a996104.json> <00240-2026-12-20-google-served-sheets-tools-list.json> <dir holding the three reference pages as page-<tool name>.md.txt>",
+  "content_hash": "sha256:b233d663c9a9e9f7803d071b4c8ea6c6d8aa06c85cd6f9a85de977e7ad8c9fe7"
+}

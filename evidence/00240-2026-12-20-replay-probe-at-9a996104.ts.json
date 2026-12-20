@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "behavior",
+    "script"
+  ],
+  "covered_paths": [
+    "src/lib/server.ts",
+    "src/sheets/service.ts"
+  ],
+  "capture_commit": "9a996104e8a77b8ecf385191062ca68d36532634",
+  "capture_method": "written for this proof",
+  "content_hash": "sha256:324095879b2799febb9b8606cb64c15f1b981666831c0d683fa1a040a2aff9fe"
+}

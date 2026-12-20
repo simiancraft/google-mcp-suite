@@ -1,0 +1,114 @@
+# The three range tools: emitted by this server, served by Google, and published on the reference pages
+captured: 2026-12-20T03:10:08.809Z
+emitted: tools/list of node dist/sheets/index.js at 9a996104e8a77b8ecf385191062ca68d36532634
+served: POST https://sheetsmcp.googleapis.com/mcp/v1 tools/list, no credentials; body sha256 407fe50d41a341154f85572e2c1516231054b9d68c3d9905ae7db324d4c1cb92
+Google serves 9 tools: ["get_values","get_spreadsheet","update_spreadsheet","update_values","update_formulas","insert_dimension","copy_sheet_to_another_spreadsheet","batch_clear_values","append_values"]
+emitted entries whose source is a tools_list page: ["get_values","update_spreadsheet","update_values","update_formulas"]
+PASS  each is a name Google serves, in the order Google lists them
+
+## get_values
+reference page: 5677 characters, sha256 9f4bc8b97b73f272cbd30b5f6260a8eaad069544d12238d8f65a94da88e38ee4
+### provenance
+PASS  _meta source is the tool's reference page  https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_values
+PASS  the page is the page of this tool
+### description
+PASS  emitted description equals the served description once the one trailing newline Google sends is dropped
+NOTE  not byte-identical: Google's description ends with "\n" (418 characters), the emitted one does not (417 characters)
+PASS  emitted description equals the page text word for word (whitespace and the page's <> around the link aside)
+### hints
+PASS  the four emitted hints equal the four served hints  {"readOnlyHint":true,"destructiveHint":false,"idempotentHint":true,"openWorldHint":true}
+PASS  the four emitted hints equal the page's Tool Annotations line  Destructive Hint: ❌ \| Idempotent Hint: ✅ \| Read Only Hint: ✅ \| Open World Hint: ✅
+NOTE  Google also serves annotations.title "Returns a range of values from a spreadsheet."; this server emits no title on any operation
+### input
+PASS  same input property names  ["spreadsheetId","range"]
+PASS  same required list, in the same order  ["spreadsheetId","range"]
+PASS  same type for each input property
+NOTE  emitted input additionalProperties: false; served: undefined (absent). An unknown argument is refused here by name.
+PASS  range: emitted field text equals the served text (Required marker and link markup aside)
+PASS  range: the page carries the same field text
+PASS  spreadsheetId: emitted field text equals the served text (Required marker and link markup aside)
+PASS  spreadsheetId: the page carries the same field text
+### output
+PASS  same output property names  ["range","values"]
+PASS  neither side requires an output member
+PASS  same type for each output property
+PASS  range: emitted output text equals the served text (link markup aside)
+PASS  values: emitted output text equals the served text (link markup aside)
+NOTE  served values cell schema {} (untyped); emitted {"description":"One cell value: a string, number, boolean, or null.","type":["string","number","boolean","null"]}
+PASS  the output has no majorDimension on either side
+NOTE  emitted output additionalProperties: false; served: undefined (absent)
+
+## update_values
+reference page: 7777 characters, sha256 0648cf02cc68a2c966eff54ea1cc097ba61f5563d439a364af9957f5ca5af0fb
+### provenance
+PASS  _meta source is the tool's reference page  https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_values
+PASS  the page is the page of this tool
+### description
+PASS  emitted description equals the served description once the one trailing newline Google sends is dropped
+NOTE  not byte-identical: Google's description ends with "\n" (509 characters), the emitted one does not (508 characters)
+PASS  emitted description equals the page text word for word (whitespace and the page's <> around the link aside)
+### hints
+PASS  the four emitted hints equal the four served hints  {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true}
+PASS  the four emitted hints equal the page's Tool Annotations line  Destructive Hint: ❌ \| Idempotent Hint: ❌ \| Read Only Hint: ❌ \| Open World Hint: ✅
+NOTE  Google also serves annotations.title "Update values in a range."; this server emits no title on any operation
+### input
+PASS  same input property names  ["spreadsheetId","range","values"]
+PASS  same required list, in the same order  ["spreadsheetId","range","values"]
+PASS  same type for each input property
+NOTE  emitted input additionalProperties: false; served: undefined (absent). An unknown argument is refused here by name.
+PASS  range: emitted field text equals the served text (Required marker and link markup aside)
+PASS  range: the page carries the same field text
+PASS  spreadsheetId: emitted field text equals the served text (Required marker and link markup aside)
+PASS  spreadsheetId: the page carries the same field text
+PASS  values: emitted field text starts with the served text (Required marker and link markup aside)
+NOTE  values: this server appends: "This server stores each value as given (valueInputOption RAW), so a string is never parsed and one starting with = stays text; write formulas with update_formulas."
+PASS  values: the page carries the same field text
+PASS  values: an array of arrays on both sides
+NOTE  values: served cell schema {} (untyped); emitted cell schema {"description":"One cell value: a string, number, boolean, or null.","type":["string","number","boolean","null"]}
+### output
+PASS  same output property names  ["content"]
+PASS  neither side requires an output member
+PASS  same type for each output property
+NOTE  content: emitted "The spreadsheets.values.update response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/UpdateValuesResponse"
+NOTE  content: served  "The [`spreadsheets.values.update` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/UpdateValuesResponse), in the JSON format of the Sheets API, plus a `status` field."
+PASS  content: the emitted text is the served sentence with the link written out and without ", plus a `status` field"
+PASS  content is an open object on both sides
+NOTE  emitted output additionalProperties: false; served: undefined (absent)
+
+## update_formulas
+reference page: 7743 characters, sha256 30f211a2537f7ff03b1cf3f9730e00ef5eda8f013b8091dc36f2119a29e44416
+### provenance
+PASS  _meta source is the tool's reference page  https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_formulas
+PASS  the page is the page of this tool
+### description
+PASS  emitted description equals the served description once the one trailing newline Google sends is dropped
+NOTE  not byte-identical: Google's description ends with "\n" (494 characters), the emitted one does not (493 characters)
+PASS  emitted description equals the page text word for word (whitespace and the page's <> around the link aside)
+### hints
+PASS  the four emitted hints equal the four served hints  {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":false,"openWorldHint":true}
+PASS  the four emitted hints equal the page's Tool Annotations line  Destructive Hint: ❌ \| Idempotent Hint: ❌ \| Read Only Hint: ❌ \| Open World Hint: ✅
+NOTE  Google also serves annotations.title "Update formulas in a range."; this server emits no title on any operation
+### input
+PASS  same input property names  ["spreadsheetId","range","formulas"]
+PASS  same required list, in the same order  ["spreadsheetId","range","formulas"]
+PASS  same type for each input property
+NOTE  emitted input additionalProperties: false; served: undefined (absent). An unknown argument is refused here by name.
+PASS  formulas: emitted field text equals the served text (Required marker and link markup aside)
+PASS  formulas: the page carries the same field text
+PASS  formulas: an array of arrays on both sides
+NOTE  formulas: served cell schema {} (untyped); emitted cell schema {"anyOf":[{"type":"string","pattern":"^="},{"type":"string","const":""},{"type":"null"}],"description":"One cell: a formula string starting with =, an empty string to clear the cell, or null to skip it."}
+PASS  range: emitted field text equals the served text (Required marker and link markup aside)
+PASS  range: the page carries the same field text
+PASS  spreadsheetId: emitted field text equals the served text (Required marker and link markup aside)
+PASS  spreadsheetId: the page carries the same field text
+### output
+PASS  same output property names  ["content"]
+PASS  neither side requires an output member
+PASS  same type for each output property
+NOTE  content: emitted "The spreadsheets.values.update response, in the JSON format of the Sheets API: https://developers.google.com/workspace/sheets/api/reference/rest/v4/UpdateValuesResponse"
+NOTE  content: served  "The [`spreadsheets.values.update` response](https://developers.google.com/workspace/sheets/api/reference/rest/v4/UpdateValuesResponse), in the JSON format of the Sheets API, plus a `status` field."
+PASS  content: the emitted text is the served sentence with the link written out and without ", plus a `status` field"
+PASS  content is an open object on both sides
+NOTE  emitted output additionalProperties: false; served: undefined (absent)
+
+0 FAIL lines.
