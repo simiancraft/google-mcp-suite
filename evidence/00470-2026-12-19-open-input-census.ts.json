@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "wire-schema"
+  ],
+  "covered_paths": [
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/testing/surface-pins.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/chat/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/slides/operations.test.ts"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "the census script itself; run as: bun open-input-census.ts <checkout root>",
+  "content_hash": "sha256:d932b12d6559316ae22ce8877bd6f6bd256d6e548211e7b4a313d2338568aa73"
+}

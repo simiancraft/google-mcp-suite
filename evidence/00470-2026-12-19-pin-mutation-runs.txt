@@ -1,0 +1,1017 @@
+################################################################
+# A0. Base, unedited: the nine wing pins and the walker's own tests
+# checkout: 11547793cbf341568d52cc900b8294197af97df3
+################################################################
+--- no edit (clean checkout)
+--- $ bun test src/lib/testing src/calendar/operations.test.ts src/chat/operations.test.ts src/docs/operations.test.ts src/drive/operations.test.ts src/gmail/operations.test.ts src/photos/operations.test.ts src/sheets/operations.test.ts src/slides/operations.test.ts src/tasks/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively) [15.76ms]
+
+src/chat/operations.test.ts:
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively) [1.71ms]
+
+src/docs/operations.test.ts:
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively) [16.21ms]
+
+src/drive/operations.test.ts:
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively) [6.78ms]
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [5.32ms]
+
+src/photos/operations.test.ts:
+(pass) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively) [0.62ms]
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively) [22.90ms]
+
+src/slides/operations.test.ts:
+(pass) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively) [0.48ms]
+
+src/tasks/operations.test.ts:
+(pass) tasks operations > declares strict inputs on the wire (additionalProperties: false, recursively) [0.53ms]
+
+src/lib/testing/fake-credentials.test.ts:
+
+src/lib/testing/surface-pins.test.ts:
+(pass) nonStrictObjectPaths > names every loose object node, at any depth [0.21ms]
+(pass) nonStrictObjectPaths > returns nothing for a strict tree [0.07ms]
+
+ 169 pass
+ 0 fail
+ 6774 expect() calls
+Ran 169 tests across 11 files. [287.00ms]
+--- exit code: 0
+--- checkout restored
+
+################################################################
+# A1. Base: add a z.record input field to Gmail get_profile (a wing with no open inputs)
+# checkout: 11547793cbf341568d52cc900b8294197af97df3
+################################################################
+--- the edit
+--- a/src/gmail/methods/get_profile/schema.ts
++++ b/src/gmail/methods/get_profile/schema.ts
+@@ -4,3 +4,3 @@ import { Profile } from '../../entities/Profile.js';
+ export const schema = {
+-  input: z.strictObject({}),
++  input: z.strictObject({ probe: z.record(z.string(), z.unknown()).optional() }),
+   output: Profile,
+--- $ bun test src/gmail/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively) [9.09ms]
+
+ 18 pass
+ 0 fail
+ 893 expect() calls
+Ran 18 tests across 1 file. [87.00ms]
+--- exit code: 0
+--- checkout restored
+
+################################################################
+# B0. Head, unedited: the nine wing pins and the walker's own tests
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- no edit (clean checkout)
+--- $ bun test src/lib/testing src/calendar/operations.test.ts src/chat/operations.test.ts src/docs/operations.test.ts src/drive/operations.test.ts src/gmail/operations.test.ts src/photos/operations.test.ts src/sheets/operations.test.ts src/slides/operations.test.ts src/tasks/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.45ms]
+
+src/chat/operations.test.ts:
+(pass) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [1.56ms]
+
+src/docs/operations.test.ts:
+(pass) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.05ms]
+
+src/drive/operations.test.ts:
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [7.30ms]
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [5.72ms]
+
+src/photos/operations.test.ts:
+(pass) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.67ms]
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [23.17ms]
+
+src/slides/operations.test.ts:
+(pass) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.51ms]
+
+src/tasks/operations.test.ts:
+(pass) tasks operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.55ms]
+
+src/lib/testing/fake-credentials.test.ts:
+
+src/lib/testing/surface-pins.test.ts:
+(pass) nonStrictObjectPaths > names every loose object node, at any depth [0.08ms]
+(pass) nonStrictObjectPaths > returns nothing for a strict tree [0.05ms]
+(pass) nonStrictObjectPaths > names an object node that has no properties [0.06ms]
+(pass) nonStrictObjectPaths > names a typed map, whose values are constrained but whose keys are not [0.08ms]
+(pass) nonStrictObjectPaths > names open objects inside arrays, at any nesting [0.11ms]
+(pass) nonStrictObjectPaths > keeps walking below an open node [0.11ms]
+(pass) openInputPaths > walks every operation of a surface and roots each path at its wire name, sorted [0.18ms]
+(pass) openInputPaths > finds nothing on a strict surface [0.04ms]
+(pass) openInputDrift > passes on an exact match [0.02ms]
+(pass) openInputDrift > reports an open object with no entry
+(pass) openInputDrift > reports an entry no open object answers to [0.10ms]
+(pass) openInputDrift > reports a mislocated entry from both sides [0.01ms]
+(pass) openInputDrift > does not let the listed field cover a loose sibling [0.07ms]
+(pass) openInputDrift > does not let the listed field cover a loose wrapper [0.08ms]
+
+ 181 pass
+ 0 fail
+ 6467 expect() calls
+Ran 181 tests across 11 files. [276.00ms]
+--- exit code: 0
+--- checkout restored
+
+################################################################
+# B1. Head: the same z.record input field on Gmail get_profile
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/gmail/methods/get_profile/schema.ts
++++ b/src/gmail/methods/get_profile/schema.ts
+@@ -4,3 +4,3 @@ import { Profile } from '../../entities/Profile.js';
+ export const schema = {
+-  input: z.strictObject({}),
++  input: z.strictObject({ probe: z.record(z.string(), z.unknown()).optional() }),
+   output: Profile,
+--- $ bun test src/gmail/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/gmail/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "get_profile.properties.probe",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [9.91ms]
+
+ 17 pass
+ 1 fail
+ 818 expect() calls
+Ran 18 tests across 1 file. [79.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C1. Head: remove every openInputs list (the five paths before exemptions)
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/calendar/operations.test.ts
++++ b/src/calendar/operations.test.ts
+@@ -73,8 +73,2 @@ describe('calendar operations', () => {
+     ],
+-    openInputs: {
+-      'patch_event.properties.extendedProperties.properties.private':
+-        'A dynamic string map for private event metadata: a REST map with string values enforced, not a forwarded Struct.',
+-      'patch_event.properties.extendedProperties.properties.shared':
+-        'A dynamic string map for shared event metadata: a REST map with string values enforced, not a forwarded Struct.',
+-    },
+   });
+--- a/src/chat/operations.test.ts
++++ b/src/chat/operations.test.ts
+@@ -28,6 +28,2 @@ describe('chat operations', () => {
+     nonIdempotent: ['create_conversation', 'send_message'],
+-    openInputs: {
+-      'send_message.properties.cards.items':
+-        'Legacy exception, outside the forwarding rule: the card schema stays as shipped, and the handler refuses a nonempty list under user authorization, so no card is forwarded.',
+-    },
+   });
+--- a/src/docs/operations.test.ts
++++ b/src/docs/operations.test.ts
+@@ -69,6 +69,2 @@ describe('docs operations', () => {
+     ],
+-    openInputs: {
+-      'update_dropdown_definition_properties.properties.selectedOptionIdReplacements':
+-        'Maps arbitrary old option IDs to replacement IDs: a REST map with string values enforced, not a forwarded Struct.',
+-    },
+   });
+--- a/src/slides/operations.test.ts
++++ b/src/slides/operations.test.ts
+@@ -23,6 +23,2 @@ describe('slides operations', () => {
+     nonIdempotent: ['update_presentation', 'create_presentation'],
+-    openInputs: {
+-      'update_presentation.properties.requests.items':
+-        "Google's served schema types each request as an open Struct, and the handler forwards the list unchanged.",
+-    },
+   });
+--- $ bun test src/calendar/operations.test.ts src/chat/operations.test.ts src/docs/operations.test.ts src/drive/operations.test.ts src/gmail/operations.test.ts src/photos/operations.test.ts src/sheets/operations.test.ts src/slides/operations.test.ts src/tasks/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "patch_event.properties.extendedProperties.properties.private",
++     "patch_event.properties.extendedProperties.properties.shared",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [14.31ms]
+
+src/chat/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "send_message.properties.cards.items",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [1.72ms]
+
+src/docs/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "update_dropdown_definition_properties.properties.selectedOptionIdReplacements",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.16ms]
+
+src/drive/operations.test.ts:
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [7.24ms]
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [5.73ms]
+
+src/photos/operations.test.ts:
+(pass) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.66ms]
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [24.10ms]
+
+src/slides/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "update_presentation.properties.requests.items",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.61ms]
+
+src/tasks/operations.test.ts:
+(pass) tasks operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.61ms]
+
+4 tests failed:
+(fail) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [14.31ms]
+(fail) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [1.72ms]
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.16ms]
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.61ms]
+
+ 162 pass
+ 4 fail
+ 6436 expect() calls
+Ran 166 tests across 9 files. [271.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C2. Head: mislocate the Slides entry (list the array, not its items)
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/slides/operations.test.ts
++++ b/src/slides/operations.test.ts
+@@ -24,3 +24,3 @@ describe('slides operations', () => {
+     openInputs: {
+-      'update_presentation.properties.requests.items':
++      'update_presentation.properties.requests':
+         "Google's served schema types each request as an open Struct, and the handler forwards the list unchanged.",
+--- $ bun test src/slides/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/slides/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
+-   "unlisted": [],
++   "stale": [
++     "update_presentation.properties.requests",
++   ],
++   "unlisted": [
++     "update_presentation.properties.requests.items",
++   ],
+  }
+
+- Expected  - 2
++ Received  + 6
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [2.85ms]
+
+ 10 pass
+ 1 fail
+ 60 expect() calls
+Ran 11 tests across 1 file. [46.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C3. Head: add an entry no open object answers to, on Gmail
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/gmail/operations.test.ts
++++ b/src/gmail/operations.test.ts
+@@ -42,2 +42,3 @@ describe('gmail operations', () => {
+     moduleUrl: import.meta.url,
++    openInputs: { 'get_profile.properties.probe': 'A reason for a field that does not exist.' },
+     capabilitiesTitle: 'Gmail capabilities',
+--- $ bun test src/gmail/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/gmail/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "get_profile.properties.probe",
++   ],
+    "unlisted": [],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [9.23ms]
+
+ 17 pass
+ 1 fail
+ 818 expect() calls
+Ran 18 tests across 1 file. [77.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C4. Head: loosen the Slides wrapper around the listed field (z.strictObject to z.object)
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/slides/tools/update_presentation/schema.ts
++++ b/src/slides/tools/update_presentation/schema.ts
+@@ -8,3 +8,3 @@ const struct = z.record(z.string(), z.unknown());
+ export const schema = {
+-  input: z.strictObject({
++  input: z.object({
+     presentationId: z.string().describe('The ID of the presentation to update.'),
+--- $ bun test src/slides/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/slides/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "update_presentation",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [3.59ms]
+
+ 10 pass
+ 1 fail
+ 60 expect() calls
+Ran 11 tests across 1 file. [48.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C5. Head: loosen the Calendar object that holds the two listed maps
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/calendar/methods/patch_event/schema.ts
++++ b/src/calendar/methods/patch_event/schema.ts
+@@ -80,3 +80,3 @@ export const schema = {
+     extendedProperties: z
+-      .strictObject({
++      .object({
+         private: z
+--- $ bun test src/calendar/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "patch_event.properties.extendedProperties",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [18.11ms]
+
+ 10 pass
+ 1 fail
+ 413 expect() calls
+Ran 11 tests across 1 file. [70.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C6. Head: add a loose sibling beside the listed Slides field
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/slides/tools/update_presentation/schema.ts
++++ b/src/slides/tools/update_presentation/schema.ts
+@@ -10,2 +10,3 @@ export const schema = {
+     presentationId: z.string().describe('The ID of the presentation to update.'),
++    probe: z.object({ a: z.string() }).optional(),
+     requests: z
+--- $ bun test src/slides/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/slides/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [],
++   "unlisted": [
++     "update_presentation.properties.probe",
++   ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [2.92ms]
+
+ 10 pass
+ 1 fail
+ 60 expect() calls
+Ran 11 tests across 1 file. [45.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C7. Head: blank the Docs reason
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/docs/operations.test.ts
++++ b/src/docs/operations.test.ts
+@@ -71,3 +71,3 @@ describe('docs operations', () => {
+       'update_dropdown_definition_properties.properties.selectedOptionIdReplacements':
+-        'Maps arbitrary old option IDs to replacement IDs: a REST map with string values enforced, not a forwarded Struct.',
++        '   ',
+     },
+--- $ bun test src/docs/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/docs/operations.test.ts:
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+148 |       unlisted: [],
+149 |       stale: [],
+150 |     });
+151 |     for (const reason of Object.values(openInputs)) {
+152 |       expect(reason.trim().length).toBeGreaterThan(0);
+                                         ^
+error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 0
+Received: 0
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:152:36)
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [22.31ms]
+
+1 tests failed:
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [22.31ms]
+
+ 68 pass
+ 1 fail
+ 3471 expect() calls
+Ran 69 tests across 1 file. [116.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# C8. Head: put the old condition back in the walker (properties !== undefined)
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/lib/testing/surface-pins.ts
++++ b/src/lib/testing/surface-pins.ts
+@@ -78,3 +78,3 @@ export function nonStrictObjectPaths(node: unknown, path: string): string[] {
+   const rec = node as Record<string, unknown>;
+-  const own = rec['type'] === 'object' && rec['additionalProperties'] !== false ? [path] : [];
++  const own = rec['type'] === 'object' && rec['properties'] !== undefined && rec['additionalProperties'] !== false ? [path] : [];
+   return own.concat(
+--- $ bun test src/lib/testing src/calendar/operations.test.ts src/chat/operations.test.ts src/docs/operations.test.ts src/drive/operations.test.ts src/gmail/operations.test.ts src/photos/operations.test.ts src/sheets/operations.test.ts src/slides/operations.test.ts src/tasks/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "patch_event.properties.extendedProperties.properties.private",
++     "patch_event.properties.extendedProperties.properties.shared",
++   ],
+    "unlisted": [],
+  }
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.20ms]
+
+src/chat/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "send_message.properties.cards.items",
++   ],
+    "unlisted": [],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [1.70ms]
+
+src/docs/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "update_dropdown_definition_properties.properties.selectedOptionIdReplacements",
++   ],
+    "unlisted": [],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.39ms]
+
+src/drive/operations.test.ts:
+(pass) drive operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [7.29ms]
+
+src/gmail/operations.test.ts:
+(pass) gmail operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [5.59ms]
+
+src/photos/operations.test.ts:
+(pass) photos operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.64ms]
+
+src/sheets/operations.test.ts:
+(pass) sheets operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [22.36ms]
+
+src/slides/operations.test.ts:
+142 |     }
+143 |   });
+144 | 
+145 |   it('declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects', () => {
+146 |     const openInputs = pins.openInputs ?? {};
+147 |     expect(openInputDrift(openInputPaths(operations), Object.keys(openInputs))).toEqual({
+                                                                                      ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "update_presentation.properties.requests.items",
++   ],
+    "unlisted": [],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.ts:147:81)
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.67ms]
+
+src/tasks/operations.test.ts:
+(pass) tasks operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.54ms]
+
+src/lib/testing/fake-credentials.test.ts:
+
+src/lib/testing/surface-pins.test.ts:
+(pass) nonStrictObjectPaths > names every loose object node, at any depth [0.08ms]
+(pass) nonStrictObjectPaths > returns nothing for a strict tree [0.05ms]
+21 |     expect(nonStrictObjectPaths(strict, 'op')).toEqual([]);
+22 |   });
+23 | 
+24 |   it('names an object node that has no properties', () => {
+25 |     const struct = inputSchema(z.strictObject({ request: z.record(z.string(), z.unknown()) }));
+26 |     expect(nonStrictObjectPaths(struct, 'op')).toEqual(['op.properties.request']);
+                                                    ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "op.properties.request",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:26:48)
+(fail) nonStrictObjectPaths > names an object node that has no properties [0.10ms]
+30 |     ]);
+31 |   });
+32 | 
+33 |   it('names a typed map, whose values are constrained but whose keys are not', () => {
+34 |     const map = inputSchema(z.strictObject({ labels: z.record(z.string(), z.string()) }));
+35 |     expect(nonStrictObjectPaths(map, 'op')).toEqual(['op.properties.labels']);
+                                                 ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "op.properties.labels",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:35:45)
+(fail) nonStrictObjectPaths > names a typed map, whose values are constrained but whose keys are not [0.07ms]
+40 |       z.strictObject({
+41 |         requests: z.array(z.record(z.string(), z.unknown())),
+42 |         groups: z.array(z.strictObject({ rows: z.array(z.array(z.object({ a: z.string() }))) })),
+43 |       }),
+44 |     );
+45 |     expect(nonStrictObjectPaths(nested, 'op')).toEqual([
+                                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "op.properties.requests.items",
+    "op.properties.groups.items.properties.rows.items.items",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:45:48)
+(fail) nonStrictObjectPaths > names open objects inside arrays, at any nesting [0.12ms]
+53 |       z.strictObject({
+54 |         byId: z.record(z.string(), z.object({ inner: z.record(z.string(), z.string()) })),
+55 |         strictById: z.record(z.string(), z.strictObject({ a: z.string() })),
+56 |       }),
+57 |     );
+58 |     expect(nonStrictObjectPaths(below, 'op')).toEqual([
+                                                   ^
+error: expect(received).toEqual(expected)
+
+  [
+-   "op.properties.byId",
+    "op.properties.byId.additionalProperties",
+-   "op.properties.byId.additionalProperties.properties.inner",
+-   "op.properties.strictById",
+  ]
+
+- Expected  - 3
++ Received  + 0
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:58:47)
+(fail) nonStrictObjectPaths > keeps walking below an open node [0.12ms]
+102 |           }),
+103 |         }),
+104 |       ),
+105 |       get_values: fixture(z.strictObject({ range: z.string() })),
+106 |     };
+107 |     expect(openInputPaths(surface)).toEqual([
+                                          ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "patch_event.properties.extendedProperties.properties.private",
+-   "patch_event.properties.extendedProperties.properties.shared",
+-   "update_spreadsheet.properties.requests.items",
+- ]
++ []
+
+- Expected  - 5
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:107:37)
+(fail) openInputPaths > walks every operation of a surface and roots each path at its wire name, sorted [0.20ms]
+(pass) openInputPaths > finds nothing on a strict surface [0.06ms]
+120 | 
+121 | describe('openInputDrift', () => {
+122 |   const observed = openInputPaths({ update_spreadsheet: fixture(updateSpreadsheet) });
+123 | 
+124 |   it('passes on an exact match', () => {
+125 |     expect(observed).toEqual([requestItems]);
+                           ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "update_spreadsheet.properties.requests.items",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:125:22)
+(fail) openInputDrift > passes on an exact match [0.03ms]
+126 |     expect(openInputDrift(observed, [requestItems])).toEqual({ unlisted: [], stale: [] });
+127 |     expect(openInputDrift([], [])).toEqual({ unlisted: [], stale: [] });
+128 |   });
+129 | 
+130 |   it('reports an open object with no entry', () => {
+131 |     expect(openInputDrift(observed, [])).toEqual({ unlisted: [requestItems], stale: [] });
+                                               ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [],
+-   "unlisted": [
+-     "update_spreadsheet.properties.requests.items",
+-   ],
++   "unlisted": [],
+  }
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:131:42)
+(fail) openInputDrift > reports an open object with no entry [0.03ms]
+(pass) openInputDrift > reports an entry no open object answers to [0.13ms]
+141 |     });
+142 |   });
+143 | 
+144 |   it('reports a mislocated entry from both sides', () => {
+145 |     const mislocated = 'update_spreadsheet.properties.requests';
+146 |     expect(openInputDrift(observed, [mislocated])).toEqual({
+                                                         ^
+error: expect(received).toEqual(expected)
+
+  {
+    "stale": [
+      "update_spreadsheet.properties.requests",
+    ],
+-   "unlisted": [
+-     "update_spreadsheet.properties.requests.items",
+-   ],
++   "unlisted": [],
+  }
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:146:52)
+(fail) openInputDrift > reports a mislocated entry from both sides [0.03ms]
+153 |     const looseSibling = openInputPaths({
+154 |       update_spreadsheet: fixture(
+155 |         updateSpreadsheet.extend({ writeControl: z.object({ requiredRevisionId: z.string() }) }),
+156 |       ),
+157 |     });
+158 |     expect(openInputDrift(looseSibling, [requestItems])).toEqual({
+                                                               ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "update_spreadsheet.properties.requests.items",
++   ],
+    "unlisted": [
+      "update_spreadsheet.properties.writeControl",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:158:58)
+(fail) openInputDrift > does not let the listed field cover a loose sibling [0.12ms]
+163 | 
+164 |   it('does not let the listed field cover a loose wrapper', () => {
+165 |     const looseWrapper = openInputPaths({
+166 |       update_spreadsheet: fixture(z.object(updateSpreadsheet.shape)),
+167 |     });
+168 |     expect(openInputDrift(looseWrapper, [requestItems])).toEqual({
+                                                               ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "stale": [],
++   "stale": [
++     "update_spreadsheet.properties.requests.items",
++   ],
+    "unlisted": [
+      "update_spreadsheet",
+    ],
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (src/lib/testing/surface-pins.test.ts:168:58)
+(fail) openInputDrift > does not let the listed field cover a loose wrapper [0.12ms]
+
+14 tests failed:
+(fail) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.20ms]
+(fail) chat operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [1.70ms]
+(fail) docs operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [16.39ms]
+(fail) slides operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [0.67ms]
+(fail) nonStrictObjectPaths > names an object node that has no properties [0.10ms]
+(fail) nonStrictObjectPaths > names a typed map, whose values are constrained but whose keys are not [0.07ms]
+(fail) nonStrictObjectPaths > names open objects inside arrays, at any nesting [0.12ms]
+(fail) nonStrictObjectPaths > keeps walking below an open node [0.12ms]
+(fail) openInputPaths > walks every operation of a surface and roots each path at its wire name, sorted [0.20ms]
+(fail) openInputDrift > passes on an exact match [0.03ms]
+(fail) openInputDrift > reports an open object with no entry [0.03ms]
+(fail) openInputDrift > reports a mislocated entry from both sides [0.03ms]
+(fail) openInputDrift > does not let the listed field cover a loose sibling [0.12ms]
+(fail) openInputDrift > does not let the listed field cover a loose wrapper [0.12ms]
+
+ 167 pass
+ 14 fail
+ 6458 expect() calls
+Ran 181 tests across 11 files. [272.00ms]
+--- exit code: 1
+--- checkout restored
+
+################################################################
+# D1. Head, a limit: loosen a listed typed map's values at the same path (string to unknown)
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+################################################################
+--- the edit
+--- a/src/calendar/methods/patch_event/schema.ts
++++ b/src/calendar/methods/patch_event/schema.ts
+@@ -82,3 +82,3 @@ export const schema = {
+         private: z
+-          .record(z.string(), z.string())
++          .record(z.string(), z.unknown())
+           .optional()
+--- $ bun test src/calendar/operations.test.ts
+bun test v1.5.0 (9749a871a)
+
+src/calendar/operations.test.ts:
+(pass) calendar operations > declares strict inputs on the wire (additionalProperties: false, recursively), except exactly the pinned open objects [17.62ms]
+
+ 11 pass
+ 0 fail
+ 415 expect() calls
+Ran 11 tests across 1 file. [70.00ms]
+--- exit code: 0
+--- checkout restored
+

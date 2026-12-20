@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "build",
+    "package"
+  ],
+  "covered_paths": [
+    "src",
+    "tsconfig.build.json",
+    "package.json"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "bun run build on clean checkouts of base and head, then diff -r of the two dist directories",
+  "content_hash": "sha256:39397f1b8d8ef9d598be6507288cbe1ff15f932f8ca6da700a57f099340615a8"
+}

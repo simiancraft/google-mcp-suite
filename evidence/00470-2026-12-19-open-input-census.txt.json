@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "wire-schema",
+    "before-after"
+  ],
+  "covered_paths": [
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/testing/surface-pins.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/chat/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/slides/operations.test.ts"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "bun open-input-census.ts <checkout> on clean checkouts of 11547793cbf341568d52cc900b8294197af97df3 (base) and a5cd05f111703c3c2312ccebc37d75ff9f7f84f0 (head), bun 1.5.0",
+  "content_hash": "sha256:54729c903d2824e2320d725c08c53e2cddb2fbcfc80f8f7581278c7a03bc4da6"
+}

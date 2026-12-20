@@ -1,0 +1,73 @@
+################################################################
+# $ bun open-input-census.ts <checkout>
+# checkout: 11547793cbf341568d52cc900b8294197af97df3   bun: 1.5.0
+################################################################
+calendar  operations= 39  walker=0  census=2
+chat      operations= 14  walker=0  census=1
+docs      operations= 58  walker=0  census=1
+drive     operations= 56  walker=0  census=0
+gmail     operations= 76  walker=0  census=0
+photos    operations=  4  walker=0  census=0
+sheets    operations= 82  walker=0  census=0
+slides    operations=  5  walker=0  census=1
+tasks     operations=  3  walker=0  census=0
+
+total operations: 337
+input schemas using $ref: 0
+
+open input object nodes reported by this checkout's nonStrictObjectPaths: 0
+
+open input object nodes found by the independent census: 5
+  calendar: patch_event.properties.extendedProperties.properties.private  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  calendar: patch_event.properties.extendedProperties.properties.shared  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  chat: send_message.properties.cards.items  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}
+  docs: update_dropdown_definition_properties.properties.selectedOptionIdReplacements  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  slides: update_presentation.properties.requests.items  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}
+
+census nodes typed as a list or untyped (invisible to a type === 'object' walk): 0
+walker list equals census list: false
+
+################################################################
+# $ bun open-input-census.ts <checkout>
+# checkout: a5cd05f111703c3c2312ccebc37d75ff9f7f84f0   bun: 1.5.0
+################################################################
+calendar  operations= 39  walker=2  census=2
+chat      operations= 14  walker=1  census=1
+docs      operations= 58  walker=1  census=1
+drive     operations= 56  walker=0  census=0
+gmail     operations= 76  walker=0  census=0
+photos    operations=  4  walker=0  census=0
+sheets    operations= 82  walker=0  census=0
+slides    operations=  5  walker=1  census=1
+tasks     operations=  3  walker=0  census=0
+
+total operations: 337
+input schemas using $ref: 0
+
+open input object nodes reported by this checkout's nonStrictObjectPaths: 5
+  calendar: patch_event.properties.extendedProperties.properties.private
+  calendar: patch_event.properties.extendedProperties.properties.shared
+  chat: send_message.properties.cards.items
+  docs: update_dropdown_definition_properties.properties.selectedOptionIdReplacements
+  slides: update_presentation.properties.requests.items
+
+open input object nodes found by the independent census: 5
+  calendar: patch_event.properties.extendedProperties.properties.private  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  calendar: patch_event.properties.extendedProperties.properties.shared  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  chat: send_message.properties.cards.items  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}
+  docs: update_dropdown_definition_properties.properties.selectedOptionIdReplacements  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}}
+  slides: update_presentation.properties.requests.items  [type-object]
+      {"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}
+
+census nodes typed as a list or untyped (invisible to a type === 'object' walk): 0
+walker list equals census list: true
+

@@ -1,0 +1,40 @@
+=== checkout 11547793cbf341568d52cc900b8294197af97df3
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit code: 0
+$ find dist -type f | wc -l
+5604
+$ find dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
+002b5cd133d7e8db952a60f3678a2e6a2ee64022193ec9ff2607b9c0cd239ab2  -
+
+=== checkout a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit code: 0
+$ find dist -type f | wc -l
+5604
+$ find dist -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum
+002b5cd133d7e8db952a60f3678a2e6a2ee64022193ec9ff2607b9c0cd239ab2  -
+
+$ diff -r <base>/dist <head>/dist
+exit code: 0
+
+$ git diff --name-status 11547793cbf341568d52cc900b8294197af97df3 a5cd05f111703c3c2312ccebc37d75ff9f7f84f0
+M	EXTENDING.md
+M	src/calendar/operations.test.ts
+M	src/chat/operations.test.ts
+M	src/docs/operations.test.ts
+M	src/lib/testing/surface-pins.test.ts
+M	src/lib/testing/surface-pins.ts
+M	src/slides/operations.test.ts
+
+$ cat tsconfig.build.json   (at a5cd05f1)
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "./src" },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "src/lib/testing"]
+}
+
+$ jq .files package.json   (at a5cd05f1)
+["dist","README.md","ADOPTING.md","PROVISIONING.md","llms-install.md","LICENSE","NOTICE.md"]

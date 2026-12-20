@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation",
+    "before-after"
+  ],
+  "covered_paths": [
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/testing/surface-pins.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/chat/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/slides/operations.test.ts"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "bash pin-mutation-runs.sh <head checkout> <base checkout> on clean checkouts of a5cd05f111703c3c2312ccebc37d75ff9f7f84f0 and 11547793cbf341568d52cc900b8294197af97df3, bun 1.5.0; each case restores the checkout",
+  "content_hash": "sha256:5b8f6e6504a389485a00656058816997212a3fe84c27a1390b4d5e3e9fe76283"
+}

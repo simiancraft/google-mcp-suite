@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "test",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/lib/testing/surface-pins.ts",
+    "src/lib/testing/surface-pins.test.ts",
+    "src/calendar/operations.test.ts",
+    "src/chat/operations.test.ts",
+    "src/docs/operations.test.ts",
+    "src/slides/operations.test.ts"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "the mutation script itself; run as: bash pin-mutation-runs.sh <head checkout> <base checkout>",
+  "content_hash": "sha256:4102fc8269293c0b58da4ac48aa90f4820f36fb09d04844f435c42326adacd7a"
+}

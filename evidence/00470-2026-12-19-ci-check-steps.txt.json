@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "ci",
+    "test",
+    "lint",
+    "build",
+    "coverage"
+  ],
+  "covered_paths": [
+    "src",
+    "EXTENDING.md",
+    ".github/workflows/ci.yml",
+    "package.json",
+    "bunfig.toml"
+  ],
+  "capture_commit": "a5cd05f111703c3c2312ccebc37d75ff9f7f84f0",
+  "capture_method": "the steps of the check job in .github/workflows/ci.yml, in order, on a clean checkout of a5cd05f111703c3c2312ccebc37d75ff9f7f84f0, bun 1.5.0",
+  "content_hash": "sha256:466cb20cbd058310590b9fdedae0f7f05efea7051dd8b5004b05523354d1506a"
+}
