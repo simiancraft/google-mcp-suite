@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 1, methods: 82 },
+    counts: { tools: 4, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -32,6 +32,7 @@ describe('sheets operations', () => {
       'get_spreadsheet',
       'get_spreadsheet_by_data_filter',
       'get_values',
+      'rest_get_values',
       'search_developer_metadata',
     ],
     destructive: [
@@ -65,7 +66,7 @@ describe('sheets operations', () => {
       'update_cells',
       'update_sheet_properties',
     ],
-    openWorld: ['update_spreadsheet'],
+    openWorld: ['get_values', 'update_formulas', 'update_spreadsheet', 'update_values'],
     nonIdempotent: [
       'add_banding',
       'add_chart',
@@ -98,7 +99,9 @@ describe('sheets operations', () => {
       'move_dimension',
       'randomize_range',
       'update_embedded_object_position',
+      'update_formulas',
       'update_spreadsheet',
+      'update_values',
     ],
     openInputs: {
       'update_spreadsheet.properties.requests.items':

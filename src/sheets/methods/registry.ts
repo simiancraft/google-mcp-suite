@@ -48,7 +48,6 @@ import { find_replace } from './find_replace/index.js';
 import { get_developer_metadata } from './get_developer_metadata/index.js';
 import { get_spreadsheet } from './get_spreadsheet/index.js';
 import { get_spreadsheet_by_data_filter } from './get_spreadsheet_by_data_filter/index.js';
-import { get_values } from './get_values/index.js';
 import { insert_comment } from './insert_comment/index.js';
 import { insert_dimension } from './insert_dimension/index.js';
 import { insert_range } from './insert_range/index.js';
@@ -57,6 +56,8 @@ import { move_conditional_format_rule } from './move_conditional_format_rule/ind
 import { move_dimension } from './move_dimension/index.js';
 import { randomize_range } from './randomize_range/index.js';
 import { repeat_cell } from './repeat_cell/index.js';
+import { rest_get_values } from './rest_get_values/index.js';
+import { rest_update_values } from './rest_update_values/index.js';
 import { search_developer_metadata } from './search_developer_metadata/index.js';
 import { set_basic_filter } from './set_basic_filter/index.js';
 import { set_data_validation } from './set_data_validation/index.js';
@@ -81,7 +82,6 @@ import { update_protected_range } from './update_protected_range/index.js';
 import { update_sheet_properties } from './update_sheet_properties/index.js';
 import { update_slicer_spec } from './update_slicer_spec/index.js';
 import { update_spreadsheet_properties } from './update_spreadsheet_properties/index.js';
-import { update_values } from './update_values/index.js';
 
 /**
  * REST-sourced operations, from
@@ -96,8 +96,8 @@ export const methods = {
   create_spreadsheet,
   update_spreadsheet_properties,
   // values
-  get_values,
-  update_values,
+  rest_get_values,
+  rest_update_values,
   append_values,
   clear_values,
   batch_get_values,
