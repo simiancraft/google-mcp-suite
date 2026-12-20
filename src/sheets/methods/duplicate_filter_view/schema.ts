@@ -9,7 +9,7 @@ export const schema = {
       .int()
       .min(0)
       .describe(
-        'The filterViewId reported by add_filter_view or get_spreadsheet for the view to duplicate.',
+        'The filterViewId reported by add_filter_view or rest_get_spreadsheet for the view to duplicate.',
       ),
   }),
   output: FilterViewReadout,

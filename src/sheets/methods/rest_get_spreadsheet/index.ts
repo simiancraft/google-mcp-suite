@@ -19,7 +19,7 @@ import { schema } from './schema.js';
  * the REST `includeGridData` flag it overrides, selects the cells. Plain
  * cell values are still cheapest through the values operations.
  */
-export const get_spreadsheet = sheetsOperation({
+export const rest_get_spreadsheet = sheetsOperation({
   description:
     "Get a spreadsheet by id: its properties (title, locale, time zone), the properties of every sheet (tab), and each sheet's basic filter, filter views (with IDs), protected ranges (with IDs; editor lists where the caller has edit access), conditional format rules in index order, banded ranges (with IDs or references), ordered row and column groups, slicers (with IDs), drawings (with IDs), embedded images (with IDs), and merged ranges; the discovery read for filter, rule, protection, banding, grouping, slicer, merge, and embedded-object operations (update_embedded_object_position, update_embedded_object_border, and delete_embedded_object). Set commentsViewMode to COMMENTS_VIEW_MODE_INCLUDED for comment threads and cell anchors. Set includeGridData to true for each sheet's cells (entered and effective values, formatted value, note, hyperlink, data validation rule, formats, and rich text runs) as one block per requested range, and pass ranges in A1 notation to bound the read; without ranges, grid data covers every cell of every sheet. Plain cell values are read with the values operations.",
   annotations: {

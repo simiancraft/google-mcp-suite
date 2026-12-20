@@ -3,6 +3,7 @@ import type { sheets_v4 } from '@googleapis/sheets';
 import { mergeOperations, SOURCE_META_KEY } from '../lib/operation.js';
 import { callOperation, toolDefinitions } from '../lib/server.js';
 import { fakeCredentials } from '../lib/testing/fake-credentials.js';
+import { spreadsheetFields } from './lib/spreadsheet.js';
 import { methods } from './methods/registry.js';
 import { service } from './service.js';
 import { tools } from './tools/registry.js';
@@ -37,14 +38,15 @@ describe('sheets service definition', () => {
   });
 });
 
-/** A Sheets client whose batchUpdate records its params and answers with `respond`. */
+/** A Sheets client whose batchUpdate and get record their params and answer with `respond`. */
 function fakeSheets(respond: () => Promise<{ data: Record<string, unknown> }>) {
   const calls: unknown[] = [];
-  const batchUpdate = async (params: unknown) => {
+  const record = async (params: unknown) => {
     calls.push(params);
     return respond();
   };
-  return { sheets: { spreadsheets: { batchUpdate } } as unknown as sheets_v4.Sheets, calls };
+  const spreadsheets = { batchUpdate: record, get: record };
+  return { sheets: { spreadsheets } as unknown as sheets_v4.Sheets, calls };
 }
 
 // The raw GA tool and the purpose-named methods are served side by side: the
@@ -54,11 +56,88 @@ describe('sheets served surface', () => {
   const definitions = toolDefinitions(service.operations);
   const listed = (name: string) => definitions.filter((definition) => definition.name === name);
 
-  it('registers update_spreadsheet once, as the one MCP tool beside every method', () => {
-    expect(Object.keys(tools)).toEqual(['update_spreadsheet']);
+  it('registers each MCP tool once, beside every method, under unique wire names', () => {
+    expect(Object.keys(tools)).toEqual(['get_spreadsheet', 'update_spreadsheet']);
     expect(methods).not.toHaveProperty('update_spreadsheet');
     expect(listed('update_spreadsheet')).toHaveLength(1);
-    expect(definitions).toHaveLength(Object.keys(methods).length + 1);
+    expect(definitions).toHaveLength(Object.keys(methods).length + Object.keys(tools).length);
+    const names = definitions.map((definition) => definition.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  // get_spreadsheet is Google's tool; the REST method that held the name is
+  // served as rest_get_spreadsheet with its arguments, projection, and hints.
+  it('reserves get_spreadsheet for the tool and serves the method as rest_get_spreadsheet', () => {
+    expect(methods).not.toHaveProperty('get_spreadsheet');
+    expect(tools).not.toHaveProperty('rest_get_spreadsheet');
+    expect(listed('get_spreadsheet')).toHaveLength(1);
+    expect(listed('rest_get_spreadsheet')).toHaveLength(1);
+    expect(() =>
+      mergeOperations(tools, { ...methods, get_spreadsheet: methods.rest_get_spreadsheet }),
+    ).toThrow('Duplicate operation name: get_spreadsheet');
+  });
+
+  it("lists get_spreadsheet with Google's tool page, hints, and the four selectors", () => {
+    const [definition] = listed('get_spreadsheet');
+    expect(definition).toMatchObject({
+      description: tools.get_spreadsheet.description,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      _meta: {
+        [SOURCE_META_KEY]:
+          'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/get_spreadsheet',
+      },
+      inputSchema: {
+        required: ['spreadsheetId'],
+        additionalProperties: false,
+        properties: {
+          includeGridData: { type: 'boolean' },
+          fields: { type: 'array', items: { type: 'string' } },
+          ranges: { type: 'array', items: { type: 'string' } },
+          commentsIncluded: { type: 'boolean' },
+        },
+      },
+      outputSchema: { properties: { content: { type: 'object', additionalProperties: {} } } },
+    });
+    expect(Object.keys(definition?.inputSchema.properties ?? {})).toEqual([
+      'spreadsheetId',
+      'includeGridData',
+      'fields',
+      'ranges',
+      'commentsIncluded',
+    ]);
+  });
+
+  it('lists rest_get_spreadsheet with its REST page, hints, arguments, and projection', () => {
+    const [definition] = listed('rest_get_spreadsheet');
+    expect(definition).toMatchObject({
+      description: methods.rest_get_spreadsheet.description,
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+      _meta: {
+        [SOURCE_META_KEY]:
+          'https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get',
+      },
+      inputSchema: { required: ['spreadsheetId'], additionalProperties: false },
+      outputSchema: {
+        properties: { spreadsheetId: { type: 'string' }, sheets: { type: 'array' } },
+      },
+    });
+    expect(Object.keys(definition?.inputSchema.properties ?? {})).toEqual([
+      'spreadsheetId',
+      'ranges',
+      'includeGridData',
+      'commentsViewMode',
+    ]);
+    expect(definition?.outputSchema).not.toHaveProperty('properties.content');
   });
 
   it("lists update_spreadsheet with Google's tool page, hints, and open request items", () => {
@@ -157,6 +236,73 @@ describe('sheets served surface', () => {
         },
       },
     ]);
+  });
+
+  it('dispatches get_spreadsheet as one unprojected read under content', async () => {
+    const data = {
+      spreadsheetId: 'SS',
+      properties: { title: 'Budget', spreadsheetTheme: { primaryFontFamily: 'Arial' } },
+      sheets: [{ properties: { sheetId: 7, title: 'Q3' }, charts: [{ chartId: 3 }] }],
+    };
+    const { sheets, calls } = fakeSheets(async () => ({ data }));
+    const result = await callOperation(service.operations, sheets, 'get_spreadsheet', {
+      spreadsheetId: 'SS',
+      ranges: ['Q3!A1:B2'],
+      fields: ['spreadsheetId', 'properties', 'sheets.properties', 'sheets.charts'],
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toStrictEqual({ content: data });
+    expect(calls).toStrictEqual([
+      {
+        spreadsheetId: 'SS',
+        ranges: ['Q3!A1:B2'],
+        fields: 'spreadsheetId,properties,sheets.properties,sheets.charts',
+      },
+    ]);
+  });
+
+  it('dispatches rest_get_spreadsheet with its own arguments, mask, and projection', async () => {
+    const { sheets, calls } = fakeSheets(async () => ({
+      data: {
+        spreadsheetId: 'SS',
+        properties: { title: 'Budget', spreadsheetTheme: { primaryFontFamily: 'Arial' } },
+        sheets: [{ properties: { sheetId: 7, title: 'Q3' }, charts: [{ chartId: 3 }] }],
+      },
+    }));
+    const result = await callOperation(service.operations, sheets, 'rest_get_spreadsheet', {
+      spreadsheetId: 'SS',
+      commentsViewMode: 'COMMENTS_VIEW_MODE_OMITTED',
+    });
+    expect(result.isError).toBeUndefined();
+    expect(result.structuredContent).toEqual({
+      spreadsheetId: 'SS',
+      properties: { title: 'Budget' },
+      sheets: [{ sheetId: 7, title: 'Q3' }],
+    });
+    expect(calls).toStrictEqual([
+      {
+        spreadsheetId: 'SS',
+        commentsViewMode: 'COMMENTS_VIEW_MODE_OMITTED',
+        fields: spreadsheetFields(),
+      },
+    ]);
+  });
+
+  it("refuses each read the other's comment argument before any request is sent", async () => {
+    const { sheets, calls } = fakeSheets(async () => ({ data: {} }));
+    const onTool = await callOperation(service.operations, sheets, 'get_spreadsheet', {
+      spreadsheetId: 'SS',
+      commentsViewMode: 'COMMENTS_VIEW_MODE_INCLUDED',
+    });
+    const onMethod = await callOperation(service.operations, sheets, 'rest_get_spreadsheet', {
+      spreadsheetId: 'SS',
+      commentsIncluded: true,
+    });
+    expect(onTool.isError).toBe(true);
+    expect(JSON.stringify(onTool.content)).toContain('commentsViewMode');
+    expect(onMethod.isError).toBe(true);
+    expect(JSON.stringify(onMethod.content)).toContain('commentsIncluded');
+    expect(calls).toHaveLength(0);
   });
 
   it("answers a rejected batch with Google's message in the error envelope", async () => {
