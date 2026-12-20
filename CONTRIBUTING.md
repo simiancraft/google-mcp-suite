@@ -35,11 +35,16 @@ One package: `auth`, `lib`, and each service are folders under `src/`, compiled 
 | Auto-fix lint | `bun run lint:fix` |
 | Format | `bun run format` |
 | Build everything | `bun run build` |
+| Check the built npm package | `bun run check:pack` |
 | Find unused exports | `bun run check:knip` |
 | Run every gate end-to-end | `bun run check` |
 | Build the container image | `docker compose build` |
 
-`bun run check` is the full pre-PR gate: lint-fix, build, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
+After building, `bun run check:pack` inspects `npm pack --dry-run --json`. It rejects source trees, tests, fixtures, coverage, GitHub metadata, and TypeScript configuration files.
+
+Set the file count and unpacked byte limits in `scripts/packlist.ts` about 20% to 25% above a clean build. Before raising either limit, run `bun run build` and `npm pack --dry-run --json`. Review the file list for unintended additions, then use `entryCount` and `unpackedSize` to recalibrate the affected limit and update its boundary test in `scripts/packlist.test.ts`.
+
+`bun run check` is the full pre-PR gate: lint-fix, build, package check, typecheck, test with coverage (100%, pinned in `bunfig.toml`), and knip. CI runs the same gate (plain `lint` instead of `lint:fix`, plus coverage reporters for the upload); if `check` is green locally, CI is too.
 
 The `Dockerfile` needs BuildKit (`docker compose build`, or `docker build` with buildx). On pull requests, CI's `docker` job builds the image for amd64 and smoke-tests it: uid 1000, a read-only root, the health check, the bearer token, and the setup page. Releases publish it from `.github/workflows/docker.yml`; see [Run in Docker](./src/host/README.md#run-in-docker).
 

@@ -16,6 +16,7 @@ import { docs } from '@googleapis/docs';
 import { drive } from '@googleapis/drive';
 import { gmail } from '@googleapis/gmail';
 import { sheets } from '@googleapis/sheets';
+import { slides } from '@googleapis/slides';
 import { authorizedClient } from '../auth/oauth.js';
 
 /** A cheap, read-only call that proves a service's token + API actually work. */
@@ -88,6 +89,24 @@ async function sheetsProbe(account: string): Promise<string> {
   return res.data.properties?.title ?? '(reachable)';
 }
 
+// The Slides API has no id-free read either (listing presentations is Drive's
+// job), but it does have a stable public artifact: the sample presentation
+// that Google's Slides API quickstarts read. A 200 is positive proof of the
+// token and the API together, which a sentinel 404 (the Docs fallback) only
+// implies. Every failure throws with Google's own status: 401 for a rejected
+// token, 403 for a disabled API or a missing scope. A 404 means Google
+// unpublished the sample; the probe fails loudly and this id gets replaced.
+const SAMPLE_PRESENTATION_ID = '1EAYk18WDjIG-zp_0vLm3CsfQh_i8eXc67Jo2O9C6Vuc';
+
+async function slidesProbe(account: string): Promise<string> {
+  const client = slides({ version: 'v1', auth: await authorizedClient(account) });
+  const res = await client.presentations.get({
+    presentationId: SAMPLE_PRESENTATION_ID,
+    fields: 'title',
+  });
+  return res.data.title ?? '(reachable)';
+}
+
 const S = 'https://www.googleapis.com/auth/';
 
 export const SERVICES: ServiceInfo[] = [
@@ -123,7 +142,8 @@ export const SERVICES: ServiceInfo[] = [
     name: 'slides',
     api: 'slides.googleapis.com',
     scopes: [`${S}presentations`],
-    implemented: false,
+    implemented: true,
+    probe: slidesProbe,
   },
   {
     name: 'photos',

@@ -1,6 +1,8 @@
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { AnyOperation } from './operation.js';
+import { ownLookup } from './utils/lookup.js';
 
 /** A labeled set of operations for the capability table: its provenance + the ops. */
 export type CapabilityGroup<Client> = {
@@ -19,6 +21,16 @@ const KIND_LABELS: Record<CapabilityKind, string> = {
 };
 
 /**
+ * A description as the content of one table cell. A table row is a single
+ * line and `|` ends a cell, so each line break becomes `<br>` and each pipe
+ * is escaped (GFM reads `\|` in a cell as a literal pipe, inside a code span
+ * too). Nothing is dropped: the cell carries the whole description that
+ * `tools/list` serves.
+ */
+const descriptionCell = (description: string) =>
+  description.replaceAll('|', '\\|').replaceAll('\n', '<br>');
+
+/**
  * Render the operations as a Markdown capability table (name, source, description,
  * and a destructive marker), derived from the same registries the server
  * dispatches. The Source column makes the provenance explicit: a service is an
@@ -35,11 +47,11 @@ export function renderCapabilities<Client>(
   const rows = groups.flatMap(({ kind, operations }) =>
     Object.entries(operations).map(
       ([name, op]) =>
-        `| [\`${name}\`](${op.source})${op.annotations.destructiveHint ? ' ⚠️' : ''} | ${kind} | ${op.description} |`,
+        `| [\`${name}\`](${op.source})${op.annotations.destructiveHint ? ' ⚠️' : ''} | ${kind} | ${descriptionCell(op.description)} |`,
     ),
   );
   // Derived from the groups actually passed in, so a methods-only service
-  // (Sheets, Docs) does not claim an MCP toolset it does not have.
+  // (Photos Picker) does not claim an MCP toolset it does not have.
   const labels = groups.map(({ kind }) => KIND_LABELS[kind]);
   const sources = labels.length === 1 ? `, all ${labels[0]}` : ` across ${labels.join(' and ')}`;
   return `${[
@@ -70,4 +82,62 @@ export function writeCapabilities<Client>(
   writeFileSync(out, renderCapabilities(title, groups));
   const count = groups.reduce((n, group) => n + Object.keys(group.operations).length, 0);
   console.error(`Wrote CAPABILITIES.md (${count} operations)`);
+}
+
+/** Every count marker, well formed or not; each one must be claimed by `COUNT_MARKER`. */
+const COUNT_COMMENT = /<!-- count:/g;
+
+/** A marked count: the digits, then the comment that names their key. */
+const COUNT_MARKER = /\d+<!-- count:([\w.]+) -->/g;
+
+/**
+ * Rewrite every marked count in a prose document from `counts`. A marked count
+ * is a number directly followed by `<!-- count:<key> -->`; HTML comments do
+ * not render, so a marked sentence reads as it would unmarked. The number
+ * comes first because a line that begins with `<!--` is an HTML block in
+ * CommonMark and would break the paragraph around it; a marker always has its
+ * digits before it, so it can never open a line. Prose that restates a
+ * registry size carries the marker instead of a hand-typed number, and
+ * `bun run capabilities` owns the digits. Pure. Throws on a key `counts` does
+ * not hold and on a marker that does not directly follow a number, because
+ * either would leave a count nobody regenerates.
+ */
+export function renderCounts(markdown: string, counts: Record<string, number>): string {
+  let marked = 0;
+  const rendered = markdown.replace(COUNT_MARKER, (_marker, key: string) => {
+    marked += 1;
+    const count = ownLookup(counts, key);
+    if (count === undefined) throw new Error(`Unknown count key "${key}"`);
+    return `${count}<!-- count:${key} -->`;
+  });
+  const comments = markdown.match(COUNT_COMMENT)?.length ?? 0;
+  if (comments !== marked) {
+    throw new Error(
+      `${comments - marked} count marker(s) are malformed or do not directly follow a number`,
+    );
+  }
+  return rendered;
+}
+
+/**
+ * Rewrite the marked counts in each of `documents` (paths relative to `root`),
+ * touching only the files whose counts were stale. Returns the paths rewritten.
+ */
+export function writeCounts(
+  root: string,
+  documents: readonly string[],
+  counts: Record<string, number>,
+): string[] {
+  const stale = documents.filter((document) => {
+    const file = path.join(root, document);
+    const markdown = readFileSync(file, 'utf8');
+    const rendered = renderCounts(markdown, counts);
+    if (rendered === markdown) return false;
+    writeFileSync(file, rendered);
+    return true;
+  });
+  console.error(
+    `Wrote operation counts (${stale.length} of ${documents.length} documents changed)`,
+  );
+  return stale;
 }

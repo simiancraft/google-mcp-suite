@@ -1,7 +1,7 @@
 import { open } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { permittedFilePath } from '../../auth/files.js';
-import { assertWithinCap, capLabel, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
+import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../lib/limits.js';
 import { ownLookup } from '../../lib/utils/lookup.js';
 import type { Attachment } from '../entities/Attachment.js';
 import type { AttachmentFile } from '../entities/AttachmentFile.js';
@@ -42,19 +42,6 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 const FALLBACK_MIME_TYPE = 'application/octet-stream';
-
-/**
- * The `attachments` parameter description, shared by the three compose
- * schemas (create_draft, update_draft, send_message) so the wording and the
- * interpolated cap cannot drift between them or from the constant.
- */
-export const ATTACHMENTS_PARAM_DESCRIPTION =
-  'Local files to attach; the server reads each path and assembles the MIME message. ' +
-  "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
-  'paths must be inside that directory. ' +
-  'Attachments are delivered as downloads, not inline images (no cid: references). ' +
-  `The complete MIME-encoded message, including headers, bodies, and attachments, is capped at ${capLabel(MAX_MESSAGE_BYTES)}; ` +
-  'base64 inflates attachments by about 37%, so roughly 25 MiB of files fit.';
 
 /** MIME type for a filename, by extension; octet-stream when unrecognized. */
 export function mimeTypeForExtension(filename: string): string {
@@ -124,22 +111,46 @@ function encodedSize(size: number): number {
 }
 
 /**
- * Read regular files into MIME-ready parts, each opened at the path
- * `permittedFilePath` resolves (never the suite's credentials; inside
- * `GOOGLE_MCP_FILES_DIR` when set). Check the encoded attachment total before
- * each read and again after it, in case the file grew. This is a lower bound;
- * the message builder checks the complete MIME bytes, including headers and
- * bodies. Returns undefined when there is nothing to attach.
+ * Load base64 content and regular files into MIME-ready parts. Open files only
+ * at the path resolved by `permittedFilePath`. Check the decoded and encoded
+ * totals before each read and again after it in case the file grew. The message
+ * builder checks the complete MIME bytes, including headers and bodies.
+ * Returns undefined when there is nothing to attach.
  */
 export async function loadAttachments(
-  specs: AttachmentFile[] | undefined,
+  specs: (AttachmentFile | Attachment)[] | undefined,
+  decodedLimit?: number,
 ): Promise<MimeAttachment[] | undefined> {
   if (!specs?.length) {
     return undefined;
   }
   let total = 0;
+  let decoded = 0;
+  function checkSize(size: number) {
+    if (decodedLimit !== undefined) {
+      assertWithinCap(decoded + size, {
+        limit: decodedLimit,
+        subject: 'The decoded attachment total',
+        action: 'draft attachments',
+      });
+    }
+    assertWithinCap(total + encodedSize(size), CAP_OPTIONS);
+  }
   const out: MimeAttachment[] = [];
   for (const spec of specs) {
+    if ('content' in spec) {
+      const size = Buffer.byteLength(spec.content, 'base64');
+      checkSize(size);
+      decoded += size;
+      total += encodedSize(size);
+      out.push({
+        filename: headerParamSafe(spec.filename ?? '') || 'attachment',
+        contentType: spec.mimeType,
+        data: foldBase64(spec.content),
+        inline: spec.inline,
+      });
+      continue;
+    }
     const file = await open(await permittedFilePath(spec.path), 'r');
     let bytes: Buffer;
     try {
@@ -147,13 +158,13 @@ export async function loadAttachments(
       if (!stats.isFile()) {
         throw new Error(`Attachment path ${spec.path} is not a regular file.`);
       }
-      total += encodedSize(stats.size);
-      assertWithinCap(total, CAP_OPTIONS);
+      checkSize(stats.size);
       bytes = await file.readFile();
       // Re-check what actually arrived: a file that grew between stat and
       // read must not slip past the ceiling the stat check enforced.
-      total += encodedSize(bytes.byteLength) - encodedSize(stats.size);
-      assertWithinCap(total, CAP_OPTIONS);
+      checkSize(bytes.byteLength);
+      decoded += bytes.byteLength;
+      total += encodedSize(bytes.byteLength);
     } finally {
       await file.close();
     }

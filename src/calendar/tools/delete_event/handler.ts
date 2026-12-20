@@ -15,7 +15,11 @@ export async function handler(
   await calendar.events.delete({
     calendarId,
     eventId: args.eventId,
-    sendUpdates: toSendUpdates(args.notificationLevel),
+    sendUpdates: toSendUpdates(
+      args.notificationLevel === 'NOTIFICATION_LEVEL_UNSPECIFIED'
+        ? undefined
+        : args.notificationLevel,
+    ),
   });
   return projectEvent(data);
 }

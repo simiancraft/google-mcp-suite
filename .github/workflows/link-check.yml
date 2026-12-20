@@ -29,11 +29,12 @@ jobs:
           # Skip hosts that reject link checkers rather than 404:
           # shields.io / codecov.io rate-limit per IP under a cold CI cache;
           # npmjs.com answers bots with 403; the Cloud console bounces
-          # unauthenticated requests in a 302 loop.
+          # unauthenticated requests in a 302 loop; vscode.dev/redirect
+          # answers 302 to a vscode: URL, which a link checker cannot follow.
           args: >-
             --verbose
             --no-progress
             --max-retries 2
-            --exclude '^https?://(img\.shields\.io|codecov\.io|www\.npmjs\.com|console\.cloud\.google\.com)'
+            --exclude '^https?://(img\.shields\.io|codecov\.io|www\.npmjs\.com|console\.cloud\.google\.com|vscode\.dev/redirect)'
             './**/*.md'
           fail: true

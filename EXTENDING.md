@@ -68,6 +68,30 @@ stub client. Keep them split.
    output-only wrappers and entities stay `z.object`. The folder's
    citation lives once, in `index.ts`'s `source` field; do not restate the URL
    in schema.ts.
+
+   **The one exception: a forwarded Google Struct.** Where Google's served
+   tool schema types an input field as an open Struct and the handler
+   forwards it unchanged, that field alone may be
+   `z.record(z.string(), z.unknown())`. Nothing is stripped on a verbatim
+   forward, so a typo still rejects loudly, at Google instead of in the
+   suite. The wrapper, the field's siblings, and every other object with a
+   fixed shape stay `z.strictObject`. Each such field is named by operation
+   and exact wire path, with its reason, in the wing's `openInputs` pin in
+   `operations.test.ts` (Slides lists
+   `update_presentation.properties.requests.items`).
+
+   The walk reports every input object that is not strict, with or without
+   `properties`, and the pin compares that complete list with `openInputs`
+   exactly: an open object that is not listed fails, and so does an entry
+   that no open object answers to. So `openInputs` also carries the open
+   objects that already shipped, none of which widens the exception. Three
+   are REST maps with caller-chosen keys and string values enforced, not
+   Structs: Calendar's `patch_event` `extendedProperties.private` and
+   `.shared`, and Docs' `update_dropdown_definition_properties`
+   `selectedOptionIdReplacements`. One is a legacy entry outside the
+   forwarding rule: Chat's `send_message` `cards` items keep the card schema
+   as shipped while the handler refuses a nonempty list under user
+   authorization.
 4. **`handler.ts`:** `export async function handler(client, args) { … }`, typed
    `args: z.infer<typeof schema.input>` and returning `z.infer<typeof
    schema.output>`. The handler calls the REST method and **projects** the
@@ -91,7 +115,17 @@ stub client. Keep them split.
    pins the counts and the exact read-only, destructive, open-world, and
    non-idempotent sets (update them in the same commit), and an equality test
    pins CAPABILITIES.md to the registries, so the suite stays red until
-   `bun run capabilities` regenerates it.
+   `bun run capabilities` regenerates it. The same command rewrites the
+   marked prose counts in the root README, ADOPTING.md, and each service's
+   README and COVERAGE: a marked count is the number with its marker directly
+   after it, `40<!-- count:<service>.methods -->` (keys: `<service>.tools`,
+   `<service>.methods`, `<service>.operations`, and `suite.operations`). The
+   number leads because a line that begins with `<!--` breaks out of its
+   paragraph when rendered. `src/suite/counts.test.ts` fails while a marked
+   count is stale. Never type those digits by hand; the pinned `counts` in
+   `operations.test.ts` is the one count you edit. Never restate a registry
+   count as a word (`zero tools`) or as arithmetic on another number either;
+   nothing regenerates those.
 9. `bun run check`, then verify live against a real account (see
    [Live verification](#live-verification)).
 
@@ -128,16 +162,17 @@ and Chat reached [general availability](https://developers.google.com/workspace/
 on 2026-11-24. People remains in Developer Preview.
 
 Docs combines the MCP tool `read_doc` with REST methods. Sheets uses
-`mergeOperations(tools, methods)` and pins both counts. Its `tools/` registry
-is empty, so `capabilities.ts` lists only REST methods. See the
-[planned GA mapping](./src/sheets/COVERAGE.md).
+`mergeOperations(tools, methods)` and pins both counts. Its `capabilities.ts`
+leaves a group out of the table while that group's registry is empty. The
+current split and the planned GA mapping are in
+[its COVERAGE.md](./src/sheets/COVERAGE.md).
 
 **Method names.** A method's wire name is a snake_case verb and noun built
 from its REST method (`labels.get` is `get_label`), and its parameters keep
 REST's names. Four rules keep that regular across services:
 
 - **REST `patch`:** methods take `update_*` (`update_calendar`,
-  `update_calendar_entry`, Gmail's `update_label`) unless an MCP tool already
+  `update_calendar_entry`, Gmail's `update_send_as`) unless an MCP tool already
   holds that name or a full replacement also ships, in which case `patch_*`
   disambiguates; `events.patch` is `patch_event` because the toolset owns
   `update_event`. Calendar's `acl` resource is the one place both names
@@ -148,8 +183,8 @@ REST's names. Four rules keep that regular across services:
   would clobber unprojected fields); a PUT ships beside its patch only with a
   definition-site argument that it cannot, as `update_acl_rule` makes, and
   the service's COVERAGE.md lists each skipped PUT as intentionally not
-  exposed. A PUT with no patch twin (Gmail's `update_draft` and settings
-  updates) keeps its `update_*` name.
+  exposed. A PUT with no patch twin (Gmail's settings updates) keeps its
+  `update_*` name.
 - **REST `insert`:** maps to `create_*` or `add_*` (`calendars.insert` is
   `create_calendar`; `calendarList.insert` and `acl.insert` are
   `add_calendar_entry` and `add_acl_rule`) unless the verb carries a meaning
@@ -191,13 +226,14 @@ pages establish:
   removals still count)
 - sends → destructive true, idempotent false, and open-world true because they
   reach arbitrary external parties
-- standing side effects → destructive true (a filter, a vacation responder,
-  and the deleting expunge behavior or POP disposition that `update_imap` and
-  `update_pop` install, which keeps removing mail as clients act);
-  `create_filter` is not idempotent because repeating creates another rule,
-  while the three settings updates are idempotent because repeating sets the
-  same configuration; `update_vacation` is also open-world because the enabled
-  responder emails incoming senders
+- standing side effects → destructive true (a vacation responder, and the
+  deleting expunge behavior or POP disposition that `update_imap` and
+  `update_pop` install, which keeps removing mail as clients act); the three
+  settings updates are idempotent because repeating sets the same
+  configuration; `update_vacation` is also open-world because the enabled
+  responder emails incoming senders. Gmail's `create_filter` set this
+  precedent while it was a REST method; it is now a toolset transcription and
+  carries its page's hints instead
 
 Everything else under the rubric is closed-world (`openWorldHint: false`).
 Toolset transcriptions keep their page's hints verbatim either way; Drive's
@@ -212,7 +248,8 @@ non-idempotent one is load-bearing at runtime: `server.ts` reads
 `idempotentHint` as permission to silently replay an operation after a
 credential refresh);
 strict inputs at every depth (the recursive `additionalProperties: false`
-walk); the citation shape per provenance (a tool cites its own
+walk) apart from the exact `openInputs` list (step 3 of "Add a tool"); the
+citation shape per provenance (a tool cites its own
 `mcp/tools_list/<name>` page, a method a REST reference page); the
 instructions string (cites the real `_meta` key, names only real
 operations); and that CAPABILITIES.md equals a fresh render of the

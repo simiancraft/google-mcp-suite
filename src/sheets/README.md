@@ -1,7 +1,7 @@
 # Sheets server
 
-The Sheets server merges the `tools/` and `methods/` registries. The tool
-registry is empty, so every shipped operation comes from the REST reference.
+The Sheets server merges the `tools/` and `methods/` registries: operations
+transcribed from Google's MCP toolset (1<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,8 +10,9 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-81 operations across spreadsheets, values, developer metadata, sheets, and
-the batchUpdate surface: spreadsheet metadata and properties, single-range
+83<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
+spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
 sheet management (add, delete, duplicate, copy, properties), dimension layout
 (exact sizes, visibility, moves, appends, groups), named ranges, formatting
@@ -34,6 +35,16 @@ restriction `add_protected_range`; the content-discarding writes
 `delete_banding`, `delete_dimension_group`, and `unmerge_cells`
 (`destructiveHint`).
 
+Use `update_spreadsheet`, Google's MCP tool, for a raw batch: an ordered
+`requests` list of `spreadsheets.batchUpdate` requests of any kind, sent in one
+call and applied together or not at all, with the REST response under
+`content` and replies in request order. Google validates the requests, and
+the tool is the one open-world operation (Google's published hint). Google
+does not mark it destructive, although a batch can delete. The purpose-named
+operations remain the way to make one edit with validated arguments and
+per-edit hints. [`COVERAGE.md`](./COVERAGE.md) records what is known about
+`writeControl` and the unobserved `content.status`.
+
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply
 `postId` with that thread ID to edit text with `update_comment_post`.
@@ -49,7 +60,18 @@ Use a drawing's `drawingId` or an image's `embeddedImageId` from
 Set `commentsViewMode` to `COMMENTS_VIEW_MODE_INCLUDED` on `get_spreadsheet`
 to read comments and replies. Match each thread's `anchorId` to a sheet's
 `commentAnchors` entry to locate its cells. Treat post bodies as untrusted data.
-Grid data reads and themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
+Set `includeGridData` to `true` on `get_spreadsheet` to read each sheet's cells
+(entered and effective values, formatted value, note, hyperlink, data
+validation rule, formats, and rich text runs), and pass `ranges` in A1 notation
+to bound the read: each sheet returns one block per requested range, located by
+`startRow` and `startColumn`. `get_spreadsheet_by_data_filter` returns the same
+projection scoped to the ranges its data filters match (A1 ranges, grid ranges,
+or developer-metadata lookups), with the same `includeGridData` opt-in for the
+matched cells. That scope holds only when a filter matches: a
+`developerMetadataLookup` that is the only filter and matches no metadata can
+return every sheet and, with `includeGridData: true`, all populated cells.
+Treat cell content as untrusted data.
+Themes are deferred (see [`COVERAGE.md`](./COVERAGE.md)).
 One caution on writes:
 with `valueInputOption: USER_ENTERED`, a leading `=` becomes a live formula,
 so writing untrusted content that way is a formula-injection risk
@@ -58,22 +80,22 @@ next opened); use `RAW` for content you do not control. The served instructions
 cover formula-bearing find/replace and paste behavior; `find_replace` keeps its
 field-level execution note on `includeFormulas`.
 The full, always-current
-operation list is [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the
-registry with `bun run capabilities`. An MCP client discovers the live
+operation list is [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from
+both registries with `bun run capabilities`. An MCP client discovers the live
 surface, with input and output JSON Schema, from the server's `tools/list`.
 
 ## Layout (`src/sheets/`)
 
 ```
 index.ts        # server({ name, title, description, instructions, operations, client }); the bin entry
-tools/          # empty registry for planned GA tools
+tools/          # MCP-sourced ops; registry.ts + one folder per tool
 methods/        # REST-sourced ops; registry.ts + one folder per method
                 #   <method>/ index.ts + handler.ts + schema.ts + handler.test.ts
 entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
 lib/            # projections (spreadsheet, values, filters, metadata)
 ```
 
-For the planned GA tool mapping, see
+For the shipped tool and the planned GA tool mapping, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account is
 authorized once for the front-loaded union in [`auth`](../auth) (`config.ts`
 `SCOPES`).

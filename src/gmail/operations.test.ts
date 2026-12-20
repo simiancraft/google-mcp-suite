@@ -1,10 +1,43 @@
 import { describe, expect, it } from 'bun:test';
+import { z } from 'zod';
 import { pinOperationSurface } from '../lib/testing/surface-pins.js';
 import { instructions } from './instructions.js';
 import { methods } from './methods/registry.js';
 import { tools } from './tools/registry.js';
 
 describe('gmail operations', () => {
+  it('advertises a single unpaginated label catalog', () => {
+    const { input, output } = tools.list_labels.schema;
+    expect(z.toJSONSchema(input)).toMatchObject({ properties: {}, additionalProperties: false });
+    expect(input.parse({})).toEqual({});
+    for (const args of [{ pageSize: 10 }, { pageToken: 'next' }]) {
+      expect(input.safeParse(args).success).toBe(false);
+    }
+    expect(Object.keys(z.toJSONSchema(output).properties ?? {})).toEqual(['labels']);
+    expect(JSON.stringify(z.toJSONSchema(output))).not.toContain('nextPageToken');
+  });
+
+  it('serves the eleven names Google published as GA tools from the toolset alone', () => {
+    for (const name of [
+      'get_message',
+      'get_draft',
+      'send_message',
+      'update_draft',
+      'update_label',
+      'create_filter',
+      'list_filters',
+      'trash_message',
+      'trash_thread',
+      'untrash_message',
+      'untrash_thread',
+    ]) {
+      expect(tools).toHaveProperty(name);
+      expect(methods).not.toHaveProperty(name);
+    }
+    expect(tools.update_label.schema.input.shape).toHaveProperty('displayName');
+    expect(tools.update_label.schema.input.shape).not.toHaveProperty('name');
+  });
+
   pinOperationSurface({
     moduleUrl: import.meta.url,
     capabilitiesTitle: 'Gmail capabilities',
@@ -15,7 +48,7 @@ describe('gmail operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/gmail/api/reference/rest/v1/',
-    counts: { tools: 19, methods: 57 },
+    counts: { tools: 30, methods: 46 },
     readOnly: [
       'download_attachment',
       'get_auto_forwarding',
@@ -51,7 +84,6 @@ describe('gmail operations', () => {
       'apply_sensitive_thread_label',
       'batch_delete_messages',
       'batch_modify_messages',
-      'create_filter',
       'delete_cse_identity',
       'delete_draft',
       'delete_filter',
@@ -64,7 +96,6 @@ describe('gmail operations', () => {
       'mark_thread_spam',
       'obliterate_cse_keypair',
       'send_draft',
-      'send_message',
       'trash_message',
       'trash_thread',
       'unlabel_message',
@@ -79,7 +110,6 @@ describe('gmail operations', () => {
       'create_cse_identity',
       'create_cse_keypair',
       'create_draft',
-      'create_filter',
       'create_label',
       'forward',
       'import_message',
@@ -87,6 +117,8 @@ describe('gmail operations', () => {
       'reply',
       'send_draft',
       'send_message',
+      'update_draft',
+      'update_label',
     ],
   });
 });

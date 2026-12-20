@@ -6,17 +6,72 @@ This server shipped before Google published
 its [Sheets MCP toolset](https://developers.google.com/workspace/sheets/api/reference/mcp),
 which [reached GA](https://developers.google.com/workspace/release-notes) on 2026-11-24.
 The server merges [tools](tools/registry.ts) and [methods](methods/registry.ts).
-It currently ships zero GA tools and 81 REST methods.
+It currently ships 1<!-- count:sheets.tools --> of the nine GA tools, `update_spreadsheet`, and 82<!-- count:sheets.methods --> REST methods.
+The other eight tools are [planned](#planned-sheets-mcp-integration-76).
 Issue #76 tracks reconciliation with the Sheets toolset.
 
+- MCP toolset reference: `https://developers.google.com/workspace/sheets/api/reference/mcp`
 - REST reference: `https://developers.google.com/workspace/sheets/api/reference/rest`
 - Discovery: `https://sheets.googleapis.com/$discovery/rest?version=v4`
 
-## Methods: REST reference (`methods/`, 81 operations)
+## Tools: MCP toolset (`tools/`, 1<!-- count:sheets.tools --> operation)
+
+[`update_spreadsheet`](https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/update_spreadsheet)
+is Google's GA tool over REST
+[`spreadsheets.batchUpdate`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/batchUpdate).
+The [handler](tools/update_spreadsheet/handler.ts) sends one call carrying
+`requests` unchanged and in order, plus `writeControl` when supplied, and
+returns the REST response under `content`. A rejection from Google reaches
+the caller as the error envelope. It is served beside the purpose-named
+methods, which keep their names, arguments, results, and hints (see
+[Keep both editing paths](#keep-both-editing-paths)).
+
+- **Requests.** Google's served schema types each `requests[]` item as an
+  open Struct, so the [schema](tools/update_spreadsheet/schema.ts) keeps each
+  item an open object and Google validates it; the wrapper and `writeControl`
+  are strict. This is the one open input object in the Sheets surface,
+  pinned by path in [operations.test.ts](operations.test.ts). The tool's
+  description lists the 74 request kinds of the REST `Request` union, so the
+  tool also reaches the kinds no purpose-named method sends. Observed on a
+  disposable spreadsheet on 2026-12-20: Google refused an empty item
+  (`Invalid requests[0]: No request set.`), a misspelled kind, a misspelled
+  nested field, and two kinds in one item, and a refused batch applied none
+  of its requests. Because Google refuses an empty item, the server adds no
+  check of its own on an item's keys.
+- **Description.** The description transcribes the tool's reference page.
+  The description Google's server sends in `tools/list` differed from that
+  page in two kinds when both were read on 2026-12-20:
+  `updateDimensionProperties` and `setDataValidation` carry extra fields in
+  the served text.
+- **`content.status`: not yet observed.** Google's page describes `content`
+  as the batchUpdate response "plus a `status` field" and gives the field no
+  type, values, or failure behaviour. REST, this server's transport, returns
+  no such field, so the server produces none. This is a pending observation,
+  not a verdict that the field is absent or unneeded:
+  [#461](https://github.com/simiancraft/google-mcp-suite/issues/461) tracks
+  observing it once the Sheets MCP API is enabled on the OAuth client's
+  project. That observation does not gate the tool. `content` is an open
+  record, so adding the field later is additive.
+- **`writeControl`.** Only the MCP tool page and Google's served schema
+  define `writeControl.requiredRevisionId`. The REST reference, the discovery
+  document (revision 20261215), and the installed client's request type do
+  not carry it. The handler adds it to the request body, and the REST
+  endpoint accepts a body that carries it. Forwarding is what has been
+  verified; enforcement has not. On 2026-12-20 the endpoint applied every
+  write tried: one naming a made-up ID, ones naming the newest and the oldest
+  Drive revision ID and the Drive file version, and one with an empty
+  `writeControl`. No source for a genuine Sheets revision ID was found, so
+  whether the endpoint refuses a stale one is unknown. Do not rely on it to
+  guard against a concurrent edit.
+- **Hints.** The four hints are Google's published ones (see
+  [Annotation comparison](#annotation-comparison)). Google does not mark the
+  tool destructive, although a batch can delete.
+
+## Methods: REST reference (`methods/`, 82<!-- count:sheets.methods --> operations)
 
 | Resource | Implemented |
 |----------|-------------|
-| spreadsheets | `get_spreadsheet`, `create_spreadsheet`, `update_spreadsheet_properties` |
+| spreadsheets | `get_spreadsheet`, `get_spreadsheet_by_data_filter`, `create_spreadsheet`, `update_spreadsheet_properties` |
 | spreadsheets (layout and dimensions) | `insert_dimension`, `delete_dimension` ⚠️, `auto_resize_dimensions`, `update_dimension_properties`, `move_dimension`, `append_dimension`, `add_dimension_group`, `update_dimension_group`, `delete_dimension_group` ⚠️ |
 | spreadsheets (comments) | `insert_comment`, `add_comment_reply`, `update_comment_post`, `delete_comment` ⚠️, `delete_comment_reply` ⚠️ |
 | spreadsheets (named ranges) | `add_named_range`, `update_named_range`, `delete_named_range` ⚠️ |
@@ -47,7 +102,15 @@ same split Drive's `files/update` page gets: `SetDataValidationRequest` is
 `set_data_validation` (rule required) and `clear_data_validation` (the
 no-rule form, a removal), and `UpdateConditionalFormatRuleRequest`'s oneof
 is `update_conditional_format_rule` (replace) and
-`move_conditional_format_rule` (reorder, which also needs `sheetId`). The
+`move_conditional_format_rule` (reorder, which also needs `sheetId`).
+`set_data_validation` carries the three dropdown chip fields, each at its
+REST level: `customUiMode` (`ARROW` or `CHIP`) on the rule,
+`allowMultipleSelections` on its condition, and `dropdownStyle` (background
+and text color) on each condition value. All three are optional, and a rule
+that names none of them sends none. They are data validation fields, so the
+`BooleanCondition` and `ConditionValue` that conditional format rules and
+filters accept do not take them; they are transcribed from the Sheets
+discovery document (revision 20261215), ahead of the reference pages. The
 mask-deriving updates (`update_spreadsheet_properties`,
 `update_sheet_properties`, `update_dimension_properties`,
 `update_named_range`, `update_developer_metadata`, `update_protected_range`,
@@ -192,7 +255,8 @@ follow the suite's method naming (verb + resource noun):
 
 ## The Spreadsheet projection
 
-`get_spreadsheet` and `create_spreadsheet` return a lean projection:
+`get_spreadsheet`, `get_spreadsheet_by_data_filter`, and `create_spreadsheet`
+return a lean projection:
 `spreadsheetId`, `spreadsheetUrl`, properties (title, locale,
 timeZone, autoRecalc), and each sheet flattened to its properties (sheetId,
 title, index, sheetType, gridProperties' four counts, hidden, tab color)
@@ -211,6 +275,33 @@ Only `get_spreadsheet` accepts `commentsViewMode`. It defaults to
 `COMMENTS_VIEW_MODE_OMITTED`. With `COMMENTS_VIEW_MODE_INCLUDED`, `comments`
 holds threads with their head posts, replies, IDs, and authors. Each sheet's
 `commentAnchors` links threads by `anchorId` to a zero-based grid range.
+Only `get_spreadsheet` accepts `ranges`; it and
+`get_spreadsheet_by_data_filter` both accept `includeGridData`, and these
+opt-ins are independent of `commentsViewMode`. `ranges` (A1 notation) is
+forwarded as given and limits the read to the portions of the spreadsheet that
+intersect it, so sheets outside every range are not returned.
+`get_spreadsheet_by_data_filter` takes `dataFilters` instead (A1 ranges, grid
+ranges, or developer-metadata lookups) and returns the portions of the
+spreadsheet that intersect ranges matched by any filter. That scope holds only
+when a filter matches: a `developerMetadataLookup` that is the only filter and
+matches no metadata can return every sheet and, with `includeGridData: true`,
+all populated cells of each (one block per sheet). This is the behavior of
+`spreadsheets.getByDataFilter` itself, passed through unchanged; beside a
+filter that does match, a non-matching lookup adds nothing. With
+`includeGridData: true`, each sheet carries `data`: on `get_spreadsheet`, one
+block per requested range, in request order, or one block for the whole sheet
+when no range is requested; on `get_spreadsheet_by_data_filter`, the matched
+cells as blocks. A block is located by `startRow` and `startColumn` and holds
+`rowData[].values[]`, a bounded `CellData` readout per cell (entered and
+effective values, formatted value, note, hyperlink, data validation rule with
+its dropdown chip fields, entered and effective formats bounded to the
+`CellFormat` subset, and rich text runs); an empty cell is an empty object and a
+blank row keeps its entry, so positions always hold. Both reads always
+send a `fields` mask built from this projection's allowlist. A `fields`
+selection overrides the REST `includeGridData` flag (a query parameter on
+`spreadsheets.get`, a request-body field on `spreadsheets.getByDataFilter`),
+so the mask selects the cell paths only when grid data is requested, and
+omitted or `false` never returns cells.
 Use either `drawingId` or `embeddedImageId` as the `objectId` for
 `update_embedded_object_position`, `update_embedded_object_border`, or
 `delete_embedded_object`. The
@@ -224,9 +315,10 @@ backing detail is omitted. Connected Sheets sort and filter carrier details
 remain outside the write surface. Plain `spreadsheets.get` returns these
 filters, banded ranges, dimension groups, slicers, drawings, and embedded images
 directly on each Sheet resource;
-no grid-data flag is required. Grid data
-(per-cell formatting, validation, notes), themes, and the default
-cell format are not carried; cell values flow through the values operations
+no grid-data flag is required. Themes and the default
+cell format are not carried, and grid data (per-cell values, formatting,
+validation, notes) only on the `includeGridData` opt-in of `get_spreadsheet`
+or `get_spreadsheet_by_data_filter` above; cell values flow through the values operations
 as plain `CellValue` (`string | number | boolean | null`) 2D arrays, and
 `update_cells` writes structured cell content. The API
 omits `values` entirely for an empty range, and rows may be ragged; the
@@ -237,12 +329,18 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
 
 ## Intentionally not exposed
 
-- **`spreadsheets.batchUpdate` as a raw passthrough**: one endpoint whose
-  body is a union of 74 request types (sheet management, formatting, charts,
-  filters, ...). Transcribing the union does not fit the
-  documentation-driven pattern; instead a curated subset ships as the
-  purpose-named operations above (issue #27). What remains is excluded by
-  decision: the data-source and table request families; `AppendCellsRequest`,
+- **A raw `spreadsheets.batchUpdate` REST method, and purpose-named
+  operations for every request type**: the endpoint's body is a union of 74
+  request types (sheet management, formatting, charts, filters, ...). The raw
+  batch ships once, as the GA tool `update_spreadsheet` above; a REST method
+  would carry the same body under a second name. Transcribing the union does
+  not fit the documentation-driven pattern; instead a curated subset ships as
+  the purpose-named operations above (issue #27). What remains has no
+  purpose-named operation, by decision, and is reachable only through
+  `update_spreadsheet`, where Google validates it. The other entries in this
+  list describe the purpose-named operations and the read projections. The
+  kinds left out of the curated subset are
+  the data-source and table request families; `AppendCellsRequest`,
   because `append_values` covers ordinary appends and `update_cells` covers
   structured cell writes; `PasteDataRequest`, because the typed value,
   copy/cut, and text-to-columns operations avoid delegating delimiter or HTML
@@ -253,8 +351,9 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   runs are excluded by decision, and the data-source fields are not carried;
   per-cell `dataValidation` travels
   through `set_data_validation` instead; and the read-only fields
-  (effective value and format, formatted value, hyperlink) are grid data
-  (issue #28).
+  (effective value and format, formatted value, hyperlink) are grid data,
+  read through `get_spreadsheet` or `get_spreadsheet_by_data_filter` with
+  `includeGridData`.
 - **Data-source condition variants**: `BooleanCondition` now carries
   `FILTER_EXPRESSION` for filter criteria, but still omits
   `TEXT_NOT_EQ` and `DATE_NOT_EQ`, which apply only to filters on data
@@ -272,31 +371,30 @@ The Sheets API also has **no delete**: removing a spreadsheet is Drive's
   `dimensionIndex` and `sortOrder`; deprecated raw colors and modern
   foreground/background color-style sorting are deferred rather than adding
   another mutually exclusive sort mode in this section.
-- **`spreadsheets.getByDataFilter`** and the `includeGridData` /
-  `excludeTablesInBandedRanges` parameters of `spreadsheets.get`: these exist
-  to scope **grid data**, which the Spreadsheet projection excludes; without
-  grid data they are `get_spreadsheet` with extra steps. Exposing grid data
-  (a bounded `CellData` projection) is issue #28.
-
-## Deferred
-
-Tracked as issues, not missing by accident:
-
-- **Grid data reads** (`includeGridData`, `getByDataFilter`, `CellData`
-  projection): issue #28.
+- **`commentsViewMode` on `spreadsheets.getByDataFilter`** and the
+  `excludeTablesInBandedRanges` parameter of both `spreadsheets.get` and
+  `spreadsheets.getByDataFilter`: `get_spreadsheet_by_data_filter` carries
+  `dataFilters` and `includeGridData` only. Comment threads and anchors are
+  read with `get_spreadsheet`; the tables parameter is not carried on either
+  read (tables are not part of this surface).
+- **Grid data beyond the bounded cell readout**: a grid read carries no row or
+  column metadata, pivot tables, chip runs, data-source fields, borders,
+  padding, rotation, text direction, hyperlink display type, or color alpha.
 
 ## Planned Sheets MCP integration (#76)
 
-None of the nine GA tools below ships here yet. The baseline is the 81
+This server ships 1<!-- count:sheets.tools --> of the nine GA tools below:
+`update_spreadsheet`, described under Tools above. The other eight
+are planned and not served. The baseline is the 82<!-- count:sheets.methods -->
 [REST methods](methods/registry.ts) pinned in [operations.test.ts](operations.test.ts).
 
 ### Keep both editing paths
 
 Keep #27's purpose-named methods for individual edits. Their strict inputs,
 focused results, and per-edit risk hints let clients validate and authorize
-a specific action. Expose the raw batch only as Google's `update_spreadsheet`
-tool. Its published contract gives callers ordered requests, corresponding
-replies, and optional `writeControl` across the batch. Forward the whole batch
+a specific action. The raw batch is exposed only as Google's `update_spreadsheet`
+tool, which ships. Its published contract gives callers ordered requests, corresponding
+replies, and optional `writeControl` across the batch. It forwards the whole batch
 in one call, including requests outside the curated subset. Splitting it into
 method calls would lose atomicity.
 
@@ -304,9 +402,9 @@ For example, let `r` be `{"sheetId":7,"dimension":"ROWS","startIndex":2,"endInde
 These three calls insert two rows before row 3 in spreadsheet `s` (zero-based
 start, exclusive end). Choose one.
 
-- Raw GA `update_spreadsheet` takes `{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}`.
+- Raw GA `update_spreadsheet` (shipped) takes `{spreadsheetId: "s", requests: [{insertDimension: {range: r}}]}`.
 - Today's [curated insert](methods/insert_dimension/handler.ts), later `rest_insert_dimension`, takes `{spreadsheetId: "s", range: r}` and confirms the spreadsheet ID.
-- GA `insert_dimension` takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFromBefore` stays at the top level.
+- GA `insert_dimension` (planned) takes `{spreadsheetId: "s", sheetId: 7, dimension: "ROWS", startIndex: 2, endIndex: 4}`. Move the four fields out of `range` without changing their values. Optional `inheritFromBefore` stays at the top level.
 
 ### Wire migration
 
@@ -326,10 +424,11 @@ the third column. All calls retain `spreadsheetId`.
 | `batch_clear_values` | `rest_batch_clear_values` | Keep `ranges` and read the clear result under `content` instead of top-level `clearedRanges`. |
 | `insert_dimension` | `rest_insert_dimension` | Flatten `range` as above and consume `content` instead of the ID confirmation. |
 
-The other three GA names are new. In particular, `copy_sheet` stays available
-alongside `copy_sheet_to_another_spreadsheet`. With this baseline the target
-is 70 unchanged keys, six renamed methods, and nine tools, or 85 distinct
-keys. Use `mergeOperations(tools, methods)` so duplicates still throw.
+The other three GA names are new: `update_spreadsheet`, which ships, and the
+planned `update_formulas` and `copy_sheet_to_another_spreadsheet`. In particular, `copy_sheet` stays available
+alongside `copy_sheet_to_another_spreadsheet`. The target renames the six
+methods listed above, keeps every other method's name, and serves all nine GA
+tools. Use `mergeOperations(tools, methods)` so duplicates still throw.
 Do not alias old names or dispatch by argument shape, since even identical
 inputs can select different results and replay policies.
 
@@ -338,6 +437,8 @@ inputs can select different results and replay policies.
 Each tuple lists **readOnlyHint, destructiveHint, idempotentHint, openWorldHint**
 in that order (T = true, F = false). The links give Google's Tool Annotations.
 The REST column uses current names and the [suite rubric](../../EXTENDING.md).
+`update_spreadsheet` ships with the GA tuple in its row; the other eight GA
+tuples are planned.
 
 | GA tool | GA | REST counterpart or analogue | REST |
 | --- | --- | --- | --- |

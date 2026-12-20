@@ -6,11 +6,9 @@ import { headerSafe } from '../lib/headers.js';
  * A local file to attach to an outgoing message. A suite extension: Google's
  * `create_draft` tool page documents the same `attachments` key with a
  * different shape, inline `Attachment` objects carrying base64 `content`,
- * while each entry here names a file this server reads. The compose
- * operations (`create_draft`, `update_draft`, `send_message`) accept this
- * shape, and the server assembles the MIME message and uploads it as
- * `message/rfc822` media (issue #101 is the provenance). Transcribing the
- * page's inline entries and its `includeSignature` flag is issue #138.
+ * while each entry here names a file this server reads. `create_draft`
+ * accepts this shape beside the base64 one, and the server assembles the MIME
+ * message and uploads it as `message/rfc822` media (issue #101).
  * @see https://developers.google.com/workspace/gmail/api/guides/uploads
  */
 export const AttachmentFile = z.strictObject({

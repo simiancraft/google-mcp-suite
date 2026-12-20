@@ -1,15 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdir, truncate, writeFile } from 'node:fs/promises';
+import { mkdir, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { capLabel } from '../../lib/limits.js';
 import { fakeCredentials } from '../../lib/testing/fake-credentials.js';
-import {
-  ATTACHMENTS_PARAM_DESCRIPTION,
-  foldBase64,
-  loadAttachments,
-  mimeTypeForExtension,
-} from './attachment.js';
+import { foldBase64, loadAttachments, mimeTypeForExtension } from './attachment.js';
 import { MAX_MESSAGE_BYTES } from './limits.js';
 import { buildMessageBytes } from './message.js';
 
@@ -21,9 +15,17 @@ beforeAll(() => {
 });
 afterAll(() => restoreCredentials());
 
+// Some cases write files of tens of megabytes. Every directory goes once the file's tests are
+// done, not after each test, so a test running concurrently never loses its directory.
+const made: string[] = [];
+afterAll(async () => {
+  await Promise.all(made.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+});
+
 async function tempDir(): Promise<string> {
   const dir = join(tmpdir(), `attach-${process.pid}-${Math.random().toString(36).slice(2)}`);
   await mkdir(dir, { recursive: true });
+  made.push(dir);
   return dir;
 }
 
@@ -113,6 +115,22 @@ describe('loadAttachments', () => {
     });
   });
 
+  it('counts file and base64 bytes together against the decoded draft limit', async () => {
+    const path = join(await tempDir(), 'file');
+    await writeFile(path, 'ab');
+    const specs = [
+      { path },
+      { content: 'Yw==', mimeType: 'application/octet-stream', inline: false },
+    ];
+    expect(await loadAttachments(specs, 3)).toHaveLength(2);
+    await expect(loadAttachments(specs, 2)).rejects.toThrow(
+      'The decoded attachment total is 3 bytes',
+    );
+    await expect(loadAttachments(specs.reverse(), 2)).rejects.toThrow(
+      'The decoded attachment total is 3 bytes',
+    );
+  });
+
   it('refuses combined encoded attachments over the Gmail message limit', async () => {
     const dir = await tempDir();
     const big = join(dir, 'big.bin');
@@ -180,11 +198,5 @@ describe('loadAttachments', () => {
     } finally {
       delete process.env['GOOGLE_MCP_FILES_DIR'];
     }
-  });
-});
-
-describe('ATTACHMENTS_PARAM_DESCRIPTION', () => {
-  it('states the cap with the shared label, derived from the constant', () => {
-    expect(ATTACHMENTS_PARAM_DESCRIPTION).toContain(capLabel(MAX_MESSAGE_BYTES));
   });
 });

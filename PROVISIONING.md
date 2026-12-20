@@ -120,16 +120,19 @@ with `gcloud services list --available | grep -i <word>` before relying on it.
 2. **Create credentials > OAuth client ID**.
 3. Application type: **Desktop app**. Name it anything (e.g. `google-mcp`).
 4. **Create**, then **Download JSON**.
-5. Save it to the canonical config dir, outside the repo:
+5. Save it to the canonical config dir, outside the repo, without overwriting a
+   client already installed there:
 
    ```sh
    mkdir -p ~/.google-mcp
-   mv ~/Downloads/client_secret_*.json ~/.google-mcp/client_secret.json
+   mv -n ~/Downloads/client_secret_*.json ~/.google-mcp/client_secret.json
    chmod 600 ~/.google-mcp/client_secret.json
    ```
 
    Either the `installed` or `web` JSON shape is accepted. All accounts share this
-   one client.
+   one client, and each saved token works only with the client it was issued
+   against: replace an installed client only on purpose, then run
+   `google-mcp-doctor auth` for every account again.
 
    The host's [setup page](./src/host/README.md#browser-setup) can install this
    JSON instead of the file copy above, into an install with no client yet (or
@@ -277,7 +280,7 @@ Default layout (all overridable by env, read lazily):
 | `GOOGLE_MCP_DIR` | the config directory | `~/.google-mcp` |
 | `GOOGLE_MCP_CLIENT_SECRET` | path to the client secret JSON | `<dir>/client_secret.json` |
 | `GOOGLE_MCP_TOKEN` | a specific token file (single-account override) | `<dir>/tokens/<account>.json` |
-| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's file paths may read or write | unset: any path outside the credentials |
+| `GOOGLE_MCP_FILES_DIR` | the only directory Gmail's and Drive's file paths may read or write | unset: any path outside the credentials |
 
 ---
 
