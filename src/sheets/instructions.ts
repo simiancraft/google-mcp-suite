@@ -13,7 +13,7 @@ export const instructions =
   identityInstructions('Google account') +
   vocabularyInstructions({
     tools:
-      'get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, and copy_sheet_to_another_spreadsheet',
+      'get_values, update_spreadsheet, update_values, update_formulas, insert_dimension, append_values, batch_clear_values, and copy_sheet_to_another_spreadsheet',
     methods: 'every other operation',
   }) +
   untrustedContentInstructions() +
@@ -41,9 +41,15 @@ export const instructions =
   'stringValue is never parsed and a formulaValue always executes. ' +
   'Condition values in rules are parsed as typed, so a ' +
   'value starting with = or + becomes a live formula (ONE_OF_LIST list ' +
-  'items excepted). append_values ' +
-  'searches its range for a table and appends after ' +
-  'it. find_replace can rewrite formula source when includeFormulas is true, ' +
+  "items excepted). append_values and batch_clear_values are Google's tools too and take " +
+  'no options. append_values searches its range for a table and appends after it, ' +
+  'storing each value as given, and returns the table range and the appended range under ' +
+  'content. batch_clear_values clears the values of every listed range and returns the ' +
+  'cleared ranges under content; its hints do not mark it destructive although a clear ' +
+  'discards the values. rest_append_values and rest_batch_clear_values are ' +
+  'the REST forms: the append with the input, dimension, insertion, and response options, ' +
+  'and the clear with its destructive hint and top-level result. ' +
+  'find_replace can rewrite formula source when includeFormulas is true, ' +
   'and formula-bearing copy/cut paste operations execute copied formulas at ' +
   "their destination. The spreadsheet projection carries metadata plus each sheet's " +
   'basic filter, filter views, protected ranges, conditional format rules, ' +

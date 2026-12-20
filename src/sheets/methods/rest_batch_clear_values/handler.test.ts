@@ -21,7 +21,7 @@ function fakeSheets(
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('batch_clear_values', () => {
+describe('rest_batch_clear_values', () => {
   it('clears multiple ranges in one call', async () => {
     const captured: Captured = {};
     const result = await handler(

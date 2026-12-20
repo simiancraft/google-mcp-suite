@@ -24,7 +24,7 @@ describe('sheets operations', () => {
     toolSourcePrefix:
       'https://developers.google.com/workspace/sheets/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/sheets/api/reference/rest/v4/',
-    counts: { tools: 6, methods: 82 },
+    counts: { tools: 8, methods: 82 },
     readOnly: [
       'batch_get_values',
       'batch_get_values_by_data_filter',
@@ -37,7 +37,6 @@ describe('sheets operations', () => {
     ],
     destructive: [
       'add_protected_range',
-      'batch_clear_values',
       'batch_clear_values_by_data_filter',
       'auto_fill',
       'clear_basic_filter',
@@ -60,6 +59,7 @@ describe('sheets operations', () => {
       'delete_range',
       'delete_sheet',
       'merge_cells',
+      'rest_batch_clear_values',
       'text_to_columns',
       'trim_whitespace',
       'unmerge_cells',
@@ -67,6 +67,8 @@ describe('sheets operations', () => {
       'update_sheet_properties',
     ],
     openWorld: [
+      'append_values',
+      'batch_clear_values',
       'copy_sheet_to_another_spreadsheet',
       'get_values',
       'insert_dimension',
@@ -87,6 +89,7 @@ describe('sheets operations', () => {
       'add_slicer',
       'append_dimension',
       'append_values',
+      'batch_clear_values',
       'copy_paste',
       'copy_sheet',
       'copy_sheet_to_another_spreadsheet',
@@ -106,6 +109,7 @@ describe('sheets operations', () => {
       'move_conditional_format_rule',
       'move_dimension',
       'randomize_range',
+      'rest_append_values',
       'rest_insert_dimension',
       'update_embedded_object_position',
       'update_formulas',
