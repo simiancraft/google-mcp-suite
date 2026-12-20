@@ -1,7 +1,7 @@
 # Sheets server
 
 The Sheets server merges the `tools/` and `methods/` registries: operations
-transcribed from Google's MCP toolset (0<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
+transcribed from Google's MCP toolset (1<!-- count:sheets.tools -->) and from the REST reference (82<!-- count:sheets.methods -->).
 It follows the same canary shape proven by
 [Gmail](../gmail/README.md) and replicated by [Calendar](../calendar/README.md)
 for the [google-mcp-suite](../../README.md) pattern: verbs over `entities/`
@@ -10,7 +10,7 @@ served by `server()` over an [`auth`](../auth) client.
 
 ## Capabilities
 
-82<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
+83<!-- count:sheets.operations --> operations across spreadsheets, values, developer metadata, sheets, and
 the batchUpdate surface: spreadsheet metadata and properties, data-filter-scoped
 spreadsheet and grid data reads, single-range
 and batch values, data-filter-addressed values, developer metadata reads and writes,
@@ -34,6 +34,16 @@ restriction `add_protected_range`; the content-discarding writes
 `delete_developer_metadata`, `delete_named_range`, `delete_protected_range`, `delete_range`, `delete_sheet`,
 `delete_banding`, `delete_dimension_group`, and `unmerge_cells`
 (`destructiveHint`).
+
+Use `update_spreadsheet`, Google's MCP tool, for a raw batch: an ordered
+`requests` list of `spreadsheets.batchUpdate` requests of any kind, sent in one
+call and applied together or not at all, with the REST response under
+`content` and replies in request order. Google validates the requests, and
+the tool is the one open-world operation (Google's published hint). Google
+does not mark it destructive, although a batch can delete. The purpose-named
+operations remain the way to make one edit with validated arguments and
+per-edit hints. [`COVERAGE.md`](./COVERAGE.md) records what is known about
+`writeControl` and the unobserved `content.status`.
 
 Use `insert_comment` with a zero-based cell coordinate and plain text. Pass the
 returned `commentId` to `add_comment_reply`. Use the head post or reply
@@ -70,8 +80,8 @@ next opened); use `RAW` for content you do not control. The served instructions
 cover formula-bearing find/replace and paste behavior; `find_replace` keeps its
 field-level execution note on `includeFormulas`.
 The full, always-current
-operation list is [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from the
-registry with `bun run capabilities`. An MCP client discovers the live
+operation list is [`CAPABILITIES.md`](./CAPABILITIES.md), regenerated from
+both registries with `bun run capabilities`. An MCP client discovers the live
 surface, with input and output JSON Schema, from the server's `tools/list`.
 
 ## Layout (`src/sheets/`)
@@ -85,7 +95,7 @@ entities/       # PascalCase zod domain objects (Spreadsheet, ValueRange, ...)
 lib/            # projections (spreadsheet, values, filters, metadata)
 ```
 
-For the planned GA tool mapping, see
+For the shipped tool and the planned GA tool mapping, see
 [`COVERAGE.md`](./COVERAGE.md). Scopes are not declared here; every account is
 authorized once for the front-loaded union in [`auth`](../auth) (`config.ts`
 `SCOPES`).

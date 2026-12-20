@@ -88,6 +88,26 @@ describe('renderCapabilities', () => {
     );
   });
 
+  it('keeps a multi-line description with pipes in one row, whole', () => {
+    const batch = operation({
+      ...echo,
+      description: 'Applies updates.\n\n- `kind`: `"ROWS"|"COLUMNS"`.\n  - `a` | `b`',
+    });
+    const md = renderCapabilities('Test capabilities', [
+      { kind: 'MCP Tool', operations: { batch } },
+      { kind: 'REST Method', operations: { danger } },
+    ]);
+    const rows = md.split('\n').filter((line) => line.startsWith('| [`'));
+    expect(rows).toStrictEqual([
+      '| [`batch`](https://developers.google.com/example/reference/rest/v1/things/read) | MCP Tool | Applies updates.<br><br>- `kind`: `"ROWS"\\|"COLUMNS"`.<br>  - `a` \\| `b` |',
+      '| [`danger`](https://developers.google.com/example/reference/rest/v1/things/delete) ⚠️ | REST Method | Irreversible. |',
+    ]);
+    // Every line after the title block is the header, the divider, or a row.
+    expect(md.trimEnd().split('\n').slice(6)).toHaveLength(2 + rows.length);
+    const cell = (rows[0] as string).split(' | MCP Tool | ')[1]?.slice(0, -2);
+    expect(cell?.replaceAll('\\|', '|').replaceAll('<br>', '\n')).toBe(batch.description);
+  });
+
   it('describes a single-source surface without claiming the other source', () => {
     const md = renderCapabilities('Methods-only capabilities', [
       { kind: 'REST Method', operations: { echo, danger } },

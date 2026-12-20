@@ -21,6 +21,16 @@ const KIND_LABELS: Record<CapabilityKind, string> = {
 };
 
 /**
+ * A description as the content of one table cell. A table row is a single
+ * line and `|` ends a cell, so each line break becomes `<br>` and each pipe
+ * is escaped (GFM reads `\|` in a cell as a literal pipe, inside a code span
+ * too). Nothing is dropped: the cell carries the whole description that
+ * `tools/list` serves.
+ */
+const descriptionCell = (description: string) =>
+  description.replaceAll('|', '\\|').replaceAll('\n', '<br>');
+
+/**
  * Render the operations as a Markdown capability table (name, source, description,
  * and a destructive marker), derived from the same registries the server
  * dispatches. The Source column makes the provenance explicit: a service is an
@@ -37,11 +47,11 @@ export function renderCapabilities<Client>(
   const rows = groups.flatMap(({ kind, operations }) =>
     Object.entries(operations).map(
       ([name, op]) =>
-        `| [\`${name}\`](${op.source})${op.annotations.destructiveHint ? ' ⚠️' : ''} | ${kind} | ${op.description} |`,
+        `| [\`${name}\`](${op.source})${op.annotations.destructiveHint ? ' ⚠️' : ''} | ${kind} | ${descriptionCell(op.description)} |`,
     ),
   );
   // Derived from the groups actually passed in, so a methods-only service
-  // (Sheets, Docs) does not claim an MCP toolset it does not have.
+  // (Photos Picker) does not claim an MCP toolset it does not have.
   const labels = groups.map(({ kind }) => KIND_LABELS[kind]);
   const sources = labels.length === 1 ? `, all ${labels[0]}` : ` across ${labels.join(' and ')}`;
   return `${[
