@@ -21,7 +21,7 @@ function fakeSheets(
   } as unknown as sheets_v4.Sheets;
 }
 
-describe('append_values', () => {
+describe('rest_append_values', () => {
   it('appends after the detected table', async () => {
     const captured: Captured = {};
     const result = await handler(

@@ -12,7 +12,8 @@ import {
 export const instructions =
   identityInstructions('Google account') +
   vocabularyInstructions({
-    tools: 'get_values, get_spreadsheet, update_spreadsheet, update_values, and update_formulas',
+    tools:
+      'get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension, append_values, batch_clear_values, and copy_sheet_to_another_spreadsheet',
     methods: 'every other operation',
   }) +
   untrustedContentInstructions() +
@@ -49,9 +50,15 @@ export const instructions =
   'stringValue is never parsed and a formulaValue always executes. ' +
   'Condition values in rules are parsed as typed, so a ' +
   'value starting with = or + becomes a live formula (ONE_OF_LIST list ' +
-  'items excepted). append_values ' +
-  'searches its range for a table and appends after ' +
-  'it. find_replace can rewrite formula source when includeFormulas is true, ' +
+  "items excepted). append_values and batch_clear_values are Google's tools too and take " +
+  'no options. append_values searches its range for a table and appends after it, ' +
+  'storing each value as given, and returns the table range and the appended range under ' +
+  'content. batch_clear_values clears the values of every listed range and returns the ' +
+  'cleared ranges under content; its hints do not mark it destructive although a clear ' +
+  'discards the values. rest_append_values and rest_batch_clear_values are ' +
+  'the REST forms: the append with the input, dimension, insertion, and response options, ' +
+  'and the clear with its destructive hint and top-level result. ' +
+  'find_replace can rewrite formula source when includeFormulas is true, ' +
   'and formula-bearing copy/cut paste operations execute copied formulas at ' +
   "their destination. The spreadsheet projection carries metadata plus each sheet's " +
   'basic filter, filter views, protected ranges, conditional format rules, ' +
@@ -80,6 +87,14 @@ export const instructions =
   'writeControl.requiredRevisionId, but the endpoint has been observed to apply a write ' +
   'naming an ID that matches no revision; do not rely on it to guard against a ' +
   'concurrent edit. ' +
+  "insert_dimension is Google's tool for inserting rows or columns: it takes sheetId, " +
+  'dimension, startIndex, and endIndex at the top level (zero-based, end exclusive) and ' +
+  'returns the batchUpdate response under content. rest_insert_dimension is the REST form ' +
+  'of the same insert, taking those four fields inside a range object and confirming the ' +
+  "spreadsheet ID. copy_sheet_to_another_spreadsheet is Google's tool for copying one " +
+  "sheet into a destination spreadsheet; it returns the new sheet's properties under " +
+  'content, and the sheetId there belongs to the destination. copy_sheet is the REST ' +
+  'method over the same call, returning those properties at the top level. ' +
   "update_cells writes the union of the provided cells' fields to every " +
   'written cell, so a written field a cell omits is cleared in that cell, ' +
   'and writing to an explicit range clears those fields in the part of the ' +

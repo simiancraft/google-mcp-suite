@@ -6,9 +6,9 @@ import { schema } from './schema.js';
  * Destructive: cleared values are unrecoverable through the API. Formatting,
  * data validation, and the cells themselves are kept; only values go.
  */
-export const batch_clear_values = sheetsOperation({
+export const rest_batch_clear_values = sheetsOperation({
   description:
-    'Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept.',
+    "Clear the values in multiple ranges in one call, irreversibly; formatting and data validation are kept. The REST clear, with the top-level clearedRanges result and the destructive and idempotent hints Google's batch_clear_values tool does not carry.",
   annotations: {
     readOnlyHint: false,
     destructiveHint: true,
