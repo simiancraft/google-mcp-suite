@@ -3,7 +3,7 @@ import type { CellData } from '../entities/CellData.js';
 
 /**
  * Apply one batchUpdate request to a spreadsheet and return its reply.
- * `spreadsheets.batchUpdate` takes a union-typed requests array of 69 request
+ * `spreadsheets.batchUpdate` takes a union-typed requests array of 74 request
  * types; the suite exposes a curated subset as purpose-named operations, each
  * of which funnels through here with exactly one request. Request types whose
  * reply is empty (deletes, property updates) get `{}` back.
