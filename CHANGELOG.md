@@ -1,3 +1,19 @@
+## [3.1.0](https://github.com/simiancraft/google-mcp-suite/compare/v3.0.0...v3.1.0) (2026-12-21)
+
+### Features
+
+* **chat:** upload and download attachment media ([8350858](https://github.com/simiancraft/google-mcp-suite/commit/83508588c551b6840e7dc0d88da1715293581a09))
+
+### Bug Fixes
+
+* **chat:** bound the upload_media file read at one byte past the limit ([bffc353](https://github.com/simiancraft/google-mcp-suite/commit/bffc35316d37b26a9cdbce988aec556a0807dde2))
+* **chat:** keep the file at savePath until a download completes ([9aec405](https://github.com/simiancraft/google-mcp-suite/commit/9aec4052627796d739baefe6aefde1768df581bd))
+* **chat:** open an upload_media path without waiting on a FIFO ([3c10b13](https://github.com/simiancraft/google-mcp-suite/commit/3c10b13796f8e70ccc8a3a343aef4f197d66b01f))
+
+### Documentation
+
+* **chat:** record the attachment media transport in COVERAGE ([7d96933](https://github.com/simiancraft/google-mcp-suite/commit/7d969336cdd944d7cbbfdc59e384dc274b21b624))
+
 ## [3.0.0](https://github.com/simiancraft/google-mcp-suite/compare/v2.7.0...v3.0.0) (2026-12-20)
 
 ### ⚠ BREAKING CHANGES
