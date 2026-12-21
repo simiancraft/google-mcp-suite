@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it, spyOn } from 'bun:test';
 import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
 import { mkdtemp, open, readdir, rm, truncate, writeFile } from 'node:fs/promises';
@@ -32,6 +32,38 @@ function fakeChat(data: object, captured: { params?: Upload }): chat_v1.Chat {
       },
     },
   } as unknown as chat_v1.Chat;
+}
+
+/** The file handle calls a path upload can make, as a spy sees them. */
+type Handle = {
+  stat: () => Promise<{ size: number }>;
+  read: (
+    buffer: Buffer,
+    offset: number,
+    length: number,
+    position: null,
+  ) => Promise<{ bytesRead: number }>;
+  readFile: () => Promise<Buffer>;
+};
+
+/** The prototype every file handle shares, where a spy reaches the handler's own handle. */
+async function handlePrototype(path: string): Promise<Handle> {
+  const probe = await open(path);
+  try {
+    return Object.getPrototypeOf(probe);
+  } finally {
+    await probe.close();
+  }
+}
+
+/** Runs `change` after the handler's size check has its answer and before the handler sees it. */
+function afterSizeCheck(handle: Handle, change: (size: number) => Promise<void>) {
+  const statOnce = handle.stat;
+  return spyOn(handle, 'stat').mockImplementation(async function (this: Handle) {
+    const stats = await statOnce.call(this);
+    await change(stats.size);
+    return stats;
+  });
 }
 
 describe('upload_media', () => {
@@ -143,6 +175,65 @@ describe('upload_media', () => {
       // Upload reads only: the directory holds the source file and nothing else.
       expect(await readdir(dir)).toEqual(['report.pdf']);
     } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  // The size check alone is no bound: the file here is empty when it is
+  // checked and 256 MiB by the time it is read.
+  it('stops reading one byte past the limit when the file grows after the size check', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'chat-upload-grow-'));
+    const path = join(dir, 'growing.bin');
+    await writeFile(path, '');
+    const handle = await handlePrototype(path);
+    let sizeAtCheck: number | undefined;
+    const stat = afterSizeCheck(handle, async (size) => {
+      sizeAtCheck = size;
+      await truncate(path, 256 * 1024 * 1024);
+    });
+    const read = spyOn(handle, 'read');
+    const readFile = spyOn(handle, 'readFile');
+    const captured: { params?: Upload } = {};
+    try {
+      await expect(
+        handler(fakeChat({}, captured), { parent: 'spaces/AAA', filename: 'growing.bin', path }),
+      ).rejects.toThrow(
+        `Attachment file ${path} grew past 209715200 bytes (200 MiB) while it was read; ` +
+          'this server caps attachment file uploads at that size.',
+      );
+      expect(sizeAtCheck).toBe(0);
+      const reads = await Promise.all(
+        read.mock.results.map((result) => result.value as ReturnType<Handle['read']>),
+      );
+      expect(reads.reduce((sum, { bytesRead }) => sum + bytesRead, 0)).toBe(MAX_MEDIA_BYTES + 1);
+      expect(read.mock.calls.reduce((sum, [, , length]) => sum + length, 0)).toBe(
+        MAX_MEDIA_BYTES + 1,
+      );
+      expect(readFile).not.toHaveBeenCalled();
+      expect(captured.params).toBeUndefined();
+    } finally {
+      stat.mockRestore();
+      read.mockRestore();
+      readFile.mockRestore();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('uploads what a file holds when it grows after the size check but stays within the limit', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'chat-upload-grow-within-'));
+    const path = join(dir, 'growing.txt');
+    await writeFile(path, '');
+    const stat = afterSizeCheck(await handlePrototype(path), () => writeFile(path, 'arrived late'));
+    const captured: { params?: Upload } = {};
+    try {
+      await handler(fakeChat({}, captured), {
+        parent: 'spaces/AAA',
+        filename: 'growing.txt',
+        path,
+      });
+      expect((await buffer(captured.params?.media?.body)).toString()).toBe('arrived late');
+    } finally {
+      stat.mockRestore();
       await rm(dir, { recursive: true, force: true });
     }
   });

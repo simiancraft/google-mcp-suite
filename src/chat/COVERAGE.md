@@ -150,12 +150,15 @@ larger than it accepts.
   `application/octet-stream` is sent when it is omitted.
 - **Output.** `attachmentDataRef`, with `resourceName` and
   `attachmentUploadToken` as Chat returns them.
-- **Transfer.** One multipart request. A `path` must name a regular file; its
-  size is checked against the limit before it is read and again after, and
-  the open does not wait for a FIFO's writer. The file is read whole into
-  memory, so one call holds at most the limit. Nothing is written, so there
-  is nothing to clean up. `media.upload` also offers a resumable protocol,
-  which is not used.
+- **Transfer.** One multipart request. A `path` must name a regular file, and
+  the open does not wait for a FIFO's writer. Its size is checked against the
+  limit before it is read, and the read is bounded as well: it asks for no
+  more than one byte past the limit, so a file that grows over the limit
+  after the size check is refused there, before Chat is contacted. A file
+  that grows and stays within the limit is uploaded as it was read. The file
+  is read whole into memory, so one call holds at most the limit plus that
+  one byte. Nothing is written, so there is nothing to clean up.
+  `media.upload` also offers a resumable protocol, which is not used.
 - **Annotations.** An additive write that is not idempotent: each call
   uploads again and returns a different reference. Uploading alone posts
   nothing to the space, so it is closed-world.
