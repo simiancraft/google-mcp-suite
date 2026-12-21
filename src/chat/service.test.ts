@@ -14,6 +14,7 @@ it('registers Chat with shared OAuth', () => {
     'add_membership',
     'add_reaction',
     'create_conversation',
+    'download_media',
     'get_notification_settings',
     'list_memberships',
     'list_messages',
@@ -25,6 +26,7 @@ it('registers Chat with shared OAuth', () => {
     'send_message',
     'update_membership',
     'update_notification_settings',
+    'upload_media',
   ]);
   expect(service.runAuth).toBe(runAuthFlow);
   expect(service.staleCredentials).toBe(isInvalidGrant);

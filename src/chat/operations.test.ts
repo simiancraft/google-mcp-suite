@@ -15,8 +15,9 @@ describe('chat operations', () => {
     ],
     toolSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/mcp/tools_list/',
     methodSourcePrefix: 'https://developers.google.com/workspace/chat/api/reference/rest/v1/',
-    counts: { tools: 14, methods: 0 },
+    counts: { tools: 14, methods: 2 },
     readOnly: [
+      'download_media',
       'list_messages',
       'search_messages',
       'search_conversations',
@@ -25,7 +26,7 @@ describe('chat operations', () => {
     ],
     destructive: ['remove_membership', 'mark_as_read', 'mark_as_unread'],
     openWorld: ['add_reaction', 'send_message'],
-    nonIdempotent: ['create_conversation', 'send_message'],
+    nonIdempotent: ['create_conversation', 'send_message', 'upload_media'],
     openInputs: {
       'send_message.properties.cards.items':
         'Legacy exception, outside the forwarding rule: the card schema stays as shipped, and the handler refuses a nonempty list under user authorization, so no card is forwarded.',
