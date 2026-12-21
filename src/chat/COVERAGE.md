@@ -113,3 +113,87 @@ is given for a named space or group chat the call created.
 ⚠️ = destructive (`destructiveHint`), transcribed from each tool's page.
 
 See [#416](https://github.com/simiancraft/google-mcp-suite/issues/416).
+
+## Attachment media (suite extension, #358)
+
+`upload_media` is [`media.upload`](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/upload)
+and `download_media` is [`media.download`](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
+REST carries the attachment's bytes as request media and as the response
+body. The MCP wire is JSON only, so both methods take the bytes two ways:
+base64 in the JSON itself, or a file on the server's disk that the caller
+names by absolute path, as the server process sees it. The path inputs
+(`path` and `savePath`) are a suite extension. They follow Gmail's
+`AttachmentFile` and `download_attachment`, and Drive's
+[local file paths](../drive/COVERAGE.md#local-file-paths-suite-extension-38),
+and use the same guard, `permittedFilePath()`: a path that reaches the
+suite's credentials is refused under any name, and with
+`GOOGLE_MCP_FILES_DIR` set the path must resolve inside that directory. The
+server reads or writes only the resolved path, and checks it before Chat is
+contacted.
+
+### Size limits
+
+| Transport | Limit | Where it comes from |
+|-----------|-------|---------------------|
+| base64 in JSON (`base64Content`, `data`) | 26214400 bytes (25 MiB), decoded | the suite's shared `MAX_DOWNLOAD_BYTES`, the ceiling for bytes that buffer whole into a JSON string |
+| a file on the server (`path`, `savePath`) | 209715200 bytes (200 MiB) | Chat's own limit for one attachment: `mediaUpload.maxSize` of `media.upload` in the [discovery document](https://chat.googleapis.com/$discovery/rest?version=v1) |
+
+Google publishes no size limit for `media.download`. The saved download is
+bounded by the upload limit, on the reasoning that Chat stores no attachment
+larger than it accepts.
+
+### `upload_media`
+
+- **Inputs.** REST's `parent` (`spaces/{space}`) and the request body's
+  `filename`, plus `mimeType` and exactly one of `base64Content` or `path`.
+  `mimeType` is sent as the content type of the media part, and
+  `application/octet-stream` is sent when it is omitted.
+- **Output.** `attachmentDataRef`, with `resourceName` and
+  `attachmentUploadToken` as Chat returns them.
+- **Transfer.** One multipart request. A `path` must name a regular file; its
+  size is checked against the limit before it is read and again after, and
+  the open does not wait for a FIFO's writer. The file is read whole into
+  memory, so one call holds at most the limit. Nothing is written, so there
+  is nothing to clean up. `media.upload` also offers a resumable protocol,
+  which is not used.
+- **Annotations.** An additive write that is not idempotent: each call
+  uploads again and returns a different reference. Uploading alone posts
+  nothing to the space, so it is closed-world.
+
+### `download_media`
+
+- **Inputs.** REST's `resourceName`, plus `savePath`. `alt=media` is always
+  sent; REST serves the bytes only on that form.
+- **Output.** `resourceName` and the `size` in bytes, with `data` (standard
+  base64) or, when `savePath` was given, the resolved `path` in its place.
+- **Transfer.** Chat's Attachment resource carries no size, so the response
+  is read as a stream and counted as it arrives. The transfer stops
+  at the first chunk that passes the limit, and the server holds at most one
+  chunk beyond it. With `savePath` the bytes go to disk as they arrive and
+  are never buffered whole.
+- **Completion.** A directory at `savePath` is refused before Chat is
+  contacted, and nothing on disk is touched until Chat has answered. The
+  bytes go to a new file in the destination's directory
+  (`.google-mcp-<uuid>.part`), which is renamed over `savePath` when the
+  stream ends. Until then `savePath` holds what it held before, and a file
+  already there is replaced only by the whole media. A transfer that fails
+  or passes the limit removes the new file and returns an error. A process
+  killed mid-transfer can leave the `.part` file behind.
+- **Annotations.** A read under the rubric, as Gmail's `download_attachment`
+  is: it changes nothing in Chat, and repeating it replaces the same local
+  file.
+
+### What the two methods do not reach yet
+
+`download_media` takes an attachment's `attachmentDataRef.resourceName`, and
+a message is created with the `attachmentUploadToken` that `upload_media`
+returns. No shipped operation projects the first or accepts the second:
+`list_messages` and `search_messages` keep the hosted toolset's attachment
+shape, whose `attachmentId` is the attachment's resource name, and
+`send_message` takes no attachment. Both arrive with the REST message methods
+planned under [#152](https://github.com/simiancraft/google-mcp-suite/issues/152).
+
+[`spaces.messages.attachments.get`](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces.messages.attachments/get)
+is not offered: it accepts only app authentication (`chat.bot`), which the
+suite's user OAuth cannot supply. A Drive file attachment is referenced by
+`driveDataRef`, which Google documents for use with the Drive API.
