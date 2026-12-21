@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts",
+    "src/chat/instructions.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "written by hand",
+  "content_hash": "sha256:8f3aa4b56bf86e18dbc8fa1ddfb2710caf5b23e67fff05bc6b3daf1c7ebefd98"
+}

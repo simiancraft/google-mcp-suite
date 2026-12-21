@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "contract",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts",
+    "src/chat/instructions.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "the script printed in evidence/00399-2026-12-19-chat-media-c836566-wire.txt, unchanged",
+  "content_hash": "sha256:fa91c8c83899ab2292f6f43660aeaee2f4c6372639dd4ca8c09f0bb5fecbeebd"
+}

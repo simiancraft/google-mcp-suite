@@ -1,0 +1,127 @@
+# Live calls: download_media and upload_media against Google, through the built stdio server
+# commit: 0786ad1fef665ce5df0e79f652a6866ee412bfde
+# node dist/chat/index.js over stdio (MCP SDK StdioClientTransport), bound to a consumer (gmail.com) test account whose grant holds the Chat scopes
+# Every space and media name is made up and does not exist; nothing was created, changed, or deleted in the account.
+# The one call that needs no name (search_conversations, a read) is reported by count only.
+# Run: bun run build && node live-probe.mjs <repo-root> <account>   [exit 0]
+
+## time
+"2026-12-21T03:32:26.063Z"
+
+## node
+"v22.22.1"
+
+## serverInfo
+{
+  "name": "chat",
+  "title": "Google Chat (google-mcp-suite)",
+  "version": "3.0.0",
+  "websiteUrl": "https://github.com/simiancraft/google-mcp-suite#readme",
+  "description": "Per-account Google Chat MCP server for spaces, messages, and memberships."
+}
+
+## tools/list names
+[
+  "list_messages",
+  "search_messages",
+  "search_conversations",
+  "create_conversation",
+  "send_message",
+  "add_reaction",
+  "list_memberships",
+  "add_membership",
+  "update_membership",
+  "remove_membership",
+  "get_notification_settings",
+  "update_notification_settings",
+  "mark_as_read",
+  "mark_as_unread",
+  "download_media",
+  "upload_media"
+]
+
+## tools/call search_conversations arguments
+{
+  "pageSize": 1
+}
+
+## tools/call search_conversations result (contents withheld)
+{
+  "isError": false,
+  "conversationsReturned": 0,
+  "hasNextPageToken": false
+}
+
+## tools/call download_media arguments
+{
+  "resourceName": "spaces/AAAAprobe358/attachments/probe358"
+}
+
+## tools/call download_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: [{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Invalid resource name: spaces/AAAAprobe358/attachments/probe358\",\n    \"errors\": [\n      {\n        \"message\": \"Invalid resource name: spaces/AAAAprobe358/attachments/probe358\",\n        \"domain\": \"global\",\n        \"reason\": \"badRequest\"\n      }\n    ],\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n]"
+    }
+  ],
+  "isError": true
+}
+
+## tools/call download_media arguments
+{
+  "resourceName": "CktzcGFjZXMvQUFBQUFBQUFBQUEvbWVzc2FnZXMvQUFBQUFBQUFBQUEuQUFBQUFBQUFBQUEvYXR0YWNobWVudHMvQUFBQUFBQUFBQUE="
+}
+
+## tools/call download_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: [{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Permission denied to perform the requested action on the specified resource, or the resource doesn't exist.\",\n    \"errors\": [\n      {\n        \"message\": \"Permission denied to perform the requested action on the specified resource, or the resource doesn't exist.\",\n        \"domain\": \"global\",\n        \"reason\": \"forbidden\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\"\n  }\n}\n]"
+    }
+  ],
+  "isError": true
+}
+
+## tools/call upload_media arguments
+{
+  "parent": "spaces/AAAAprobe358",
+  "filename": "probe-358.txt",
+  "mimeType": "text/plain",
+  "base64Content": "aXNzdWUgMzU4IHJlamVjdGlvbiBwcm9iZQ=="
+}
+
+## tools/call upload_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: Missing or malformed space resource name in the request. Make sure the space resource name follows this format: spaces/{space}"
+    }
+  ],
+  "isError": true
+}
+
+## tools/call upload_media arguments
+{
+  "parent": "spaces/AAAAAAAAAAA",
+  "filename": "probe-358.txt",
+  "mimeType": "text/plain",
+  "base64Content": "aXNzdWUgMzU4IHJlamVjdGlvbiBwcm9iZQ=="
+}
+
+## tools/call upload_media result
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Error: Permission denied to perform the requested action on the specified resource, or the resource doesn't exist."
+    }
+  ],
+  "isError": true
+}
+
+## server stderr
+""
+

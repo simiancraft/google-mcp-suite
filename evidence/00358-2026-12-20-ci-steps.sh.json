@@ -1,0 +1,21 @@
+{
+  "scope_tags": [
+    "ci",
+    "script"
+  ],
+  "covered_paths": [
+    "src/",
+    "package.json",
+    "bun.lock",
+    "biome.jsonc",
+    "knip.json",
+    "tsconfig.json",
+    "tsconfig.build.json",
+    "bunfig.toml",
+    "scripts/check-pack.ts",
+    ".github/workflows/ci.yml"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "written by hand; the steps of the check job in .github/workflows/ci.yml, in order",
+  "content_hash": "sha256:1291ea0fcbeceddb7dcd5bc19c856419c09d5e1b7c05f6547651202c8d3c8751"
+}

@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "wire",
+    "behavior",
+    "before"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/auth/files.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "3412d6872030946289296598244e9666d09b2920",
+  "capture_method": "bun run build at the capture commit; node transport-probe.mjs <repo-root> (node v22.22.1); the same script as the run at 0786ad1f",
+  "content_hash": "sha256:0091b18a938d8e23b7bba6c5ca1b20d21ccbe334e3b626ed51fa984f607366f4"
+}

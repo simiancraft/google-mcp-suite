@@ -1,0 +1,19 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts",
+    "src/chat/instructions.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "node mutation-check.mjs <clean checkout of the capture commit> <bun 1.5.0 binary>",
+  "content_hash": "sha256:d4e96002362814076598f48b19807992f9c13c045859dace1e9b365259e7903c"
+}

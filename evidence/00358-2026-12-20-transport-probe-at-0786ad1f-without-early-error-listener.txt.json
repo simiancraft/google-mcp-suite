@@ -1,0 +1,13 @@
+{
+  "scope_tags": [
+    "wire",
+    "behavior",
+    "mutation"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/handler.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "the patch printed in the file applied to a clean checkout of the capture commit; bun run build; node transport-probe.mjs <repo-root> (node v22.22.1)",
+  "content_hash": "sha256:8a60fbcef7086b57859fd16289c300d551d76ab0607a354d0e2fd12db7cd4191"
+}

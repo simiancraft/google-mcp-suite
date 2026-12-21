@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "contract"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/entities/AttachmentDataRef.ts",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts",
+    "src/chat/instructions.ts",
+    "src/auth/config.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "bun run build; node contract-check.mjs <repo-root> <discovery.json>, the discovery document fetched 2026-12-21T03:33Z (sha256 in the file)",
+  "content_hash": "sha256:827bb0cd5c9a88eb9aa807987cb7ef00d6bda902ff9089aea04d10673c2eaf41"
+}

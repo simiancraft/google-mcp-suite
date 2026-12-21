@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "wire",
+    "behavior"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/auth/files.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "bun run build; node transport-probe.mjs <repo-root> (node v22.22.1): real @googleapis/chat client and OAuth2Client default transport, re-addressed to a loopback HTTP server",
+  "content_hash": "sha256:3a754b4114c1f7b7a41d059b82b3ec340f20b481342dd4a4792182f483900c6b"
+}

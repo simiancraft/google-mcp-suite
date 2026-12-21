@@ -1,0 +1,35 @@
+# Contract check of the listed upload_media and download_media against Google's Chat v1 discovery document
+# commit: 0786ad1fef665ce5df0e79f652a6866ee412bfde
+# GET https://chat.googleapis.com/$discovery/rest?version=v1 (public, no credentials), fetched 2026-12-21T03:33Z
+# sha256 of the document as fetched: ce7fa7998a88977ad1fda1bc575ef63091ab7b01672bc210eef8a4ce0d7161ce
+# Run: bun run build && node contract-check.mjs <repo-root> <discovery.json>   [exit 0]
+
+discovery: chat v1, revision 20261215
+PASS  upload_media and download_media are listed
+PASS  upload_media source link is the media.upload reference page
+PASS  download_media source link is the media.download reference page
+PASS  discovery ids are chat.media.upload and chat.media.download
+PASS  upload path parameter is `parent`, required
+PASS  upload `parent` pattern equals discovery  (^spaces/[^/]+$)
+PASS  upload request body fields are all inputs (`filename`)  (filename)
+PASS  `filename` is required, as the REST field says
+PASS  inputs beyond REST are the transport only
+PASS  upload input is strict
+PASS  upload output fields equal UploadAttachmentResponse  (attachmentDataRef)
+PASS  attachmentDataRef fields equal AttachmentDataRef  (attachmentUploadToken, resourceName)
+PASS  MAX_MEDIA_BYTES equals discovery mediaUpload.maxSize  (209715200)
+PASS  inline cap is the shared 25 MiB
+PASS  discovery accepts any media type on upload
+PASS  simple upload path is the one the client posts to
+PASS  download path parameter is `resourceName`, required
+PASS  download path is v1/media/{+resourceName} and supports media download
+PASS  download inputs are resourceName plus the transport only
+PASS  download input is strict
+PASS  chat.messages authorizes media.upload  (chat.bot, chat.import, chat.messages, chat.messages.create)
+PASS  chat.messages authorizes media.download  (chat.bot, chat.messages, chat.messages.readonly)
+PASS  the shared scope union requests chat.messages
+PASS  upload_media hints: not read-only, not destructive, not idempotent, closed-world
+PASS  download_media hints: read-only, not destructive, idempotent, closed-world
+PASS  spaces.messages.attachments.get exists upstream and is not exposed  (listed: list_messages, search_messages, search_conversations, create_conversation, send_message, add_reaction, list_memberships, add_membership, update_membership, remove_membership, get_notification_settings, update_notification_settings, mark_as_read, mark_as_unread, download_media, upload_media)
+
+ALL CHECKS PASSED
