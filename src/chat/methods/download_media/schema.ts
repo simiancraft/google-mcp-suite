@@ -21,8 +21,9 @@ export const schema = {
         'Absolute filesystem path, as this server process sees it (e.g. a WSL /mnt/... path), ' +
           `to write the media bytes to, up to ${capLabel(MAX_MEDIA_BYTES)}. When set, the bytes are written to disk and ` +
           '`data` is omitted from the response (no large base64 payload); `path` is returned instead. ' +
-          'Parent directories are created if missing, an existing file is replaced, and a download ' +
-          'that fails or exceeds the cap leaves no file at the path. ' +
+          'Parent directories are created if missing, and a file already at the path is replaced, ' +
+          'but only once the whole media is written: a download that fails or exceeds the cap ' +
+          'leaves the path as it was. ' +
           "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
           'the path must be inside that directory.',
       ),

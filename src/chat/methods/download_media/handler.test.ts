@@ -1,8 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { lstat, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable } from 'node:stream';
+import { PassThrough, Readable } from 'node:stream';
 import type { chat_v1 } from '@googleapis/chat';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
@@ -80,31 +90,52 @@ describe('download_media', () => {
       expect(second).toEqual({ resourceName: 'media/1', size: 5, path: await realpath(dest) });
       expect(await readFile(dest, 'utf8')).toBe('hello');
       expect(() => schema.output.parse(second)).not.toThrow();
+      // The file written beside the destination is renamed over it, not left behind.
+      expect(await readdir(join(dir, 'nested'))).toEqual(['hello.bin']);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
 
-  it('removes the partial file when a saved download passes the 200 MiB ceiling', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'chat-download-cap-'));
+  it('saves an empty media body as an empty file', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'chat-download-empty-'));
+    const dest = join(dir, 'empty.bin');
+    try {
+      const result = await handler(fakeChat(Readable.from([])), {
+        resourceName: 'media/0',
+        savePath: dest,
+      });
+      expect(result).toEqual({ resourceName: 'media/0', size: 0, path: await realpath(dest) });
+      expect(await readFile(dest, 'utf8')).toBe('');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps the file already at savePath when a saved download passes the 200 MiB ceiling', async () => {
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'chat-download-cap-')));
     const dest = join(dir, 'big.bin');
     const body = Readable.from([Buffer.from('partial'), sized(MAX_MEDIA_BYTES)]);
     try {
       await writeFile(dest, 'previous content');
-      await expect(
-        handler(fakeChat(body), { resourceName: 'media/big', savePath: dest }),
-      ).rejects.toThrow(
-        'Media is 209715207 bytes; this server caps file downloads at 209715200 bytes (200 MiB).',
+      const failure = await handler(fakeChat(body), {
+        resourceName: 'media/big',
+        savePath: dest,
+      }).catch((error: unknown) => error);
+      expect((failure as Error).message).toBe(
+        `Saving to ${dest} failed, and that path is as it was: ` +
+          'Media is 209715207 bytes; this server caps file downloads at 209715200 bytes (200 MiB).',
       );
-      await expect(lstat(dest)).rejects.toThrow(/ENOENT/);
+      expect(await readFile(dest, 'utf8')).toBe('previous content');
+      expect(await readdir(dir)).toEqual(['big.bin']);
       expect(body.destroyed).toBe(true);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
 
-  it('removes the partial file when the response fails mid-stream', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'chat-download-fail-'));
+  it('leaves nothing at savePath when the response fails mid-stream', async () => {
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'chat-download-fail-')));
     const dest = join(dir, 'broken.bin');
     const body = Readable.from(
       (async function* () {
@@ -113,10 +144,73 @@ describe('download_media', () => {
       })(),
     );
     try {
+      const failure = await handler(fakeChat(body), {
+        resourceName: 'media/1',
+        savePath: dest,
+      }).catch((error: unknown) => error);
+      expect((failure as Error).message).toBe(
+        `Saving to ${dest} failed, and that path is as it was: socket hang up`,
+      );
+      expect(((failure as Error).cause as Error).message).toBe('socket hang up');
+      expect(await readdir(dir)).toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects, without an unheard error, when the response fails before the file is opened', async () => {
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'chat-download-early-')));
+    const dest = join(dir, 'out.bin');
+    // A connection that drops before the first byte: the failure arrives while
+    // the parent directory is being made, before anything is piped.
+    const body = new PassThrough();
+    const drop = async () => process.nextTick(() => body.destroy(new Error('socket hang up')));
+    try {
+      await writeFile(dest, 'old');
+      const failure = await handler(fakeChat(body, [], drop), {
+        resourceName: 'media/1',
+        savePath: dest,
+      }).catch((error: unknown) => error);
+      expect((failure as Error).message).toBe(
+        `Saving to ${dest} failed, and that path is as it was: socket hang up`,
+      );
+      expect(await readFile(dest, 'utf8')).toBe('old');
+      expect(await readdir(dir)).toEqual(['out.bin']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('releases the response when the parent directory cannot be created', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'chat-download-parent-'));
+    const body = chunks();
+    // A file takes the parent directory's name after the check.
+    const block = () => writeFile(join(dir, 'nested'), 'not a directory');
+    try {
       await expect(
-        handler(fakeChat(body), { resourceName: 'media/1', savePath: dest }),
-      ).rejects.toThrow('socket hang up');
-      await expect(lstat(dest)).rejects.toThrow(/ENOENT/);
+        handler(fakeChat(body, [], block), {
+          resourceName: 'media/1',
+          savePath: join(dir, 'nested', 'out.bin'),
+        }),
+      ).rejects.toThrow(/failed, and that path is as it was: /);
+      expect(body.destroyed).toBe(true);
+      expect(await readdir(dir)).toEqual(['nested']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('removes the new file when it cannot be renamed over savePath', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'chat-download-rename-'));
+    const dest = join(dir, 'out.bin');
+    // A directory appears at the destination after the check.
+    const block = () => mkdir(dest);
+    try {
+      await expect(
+        handler(fakeChat(chunks(), [], block), { resourceName: 'media/1', savePath: dest }),
+      ).rejects.toThrow(/failed, and that path is as it was: /);
+      expect(await readdir(dir)).toEqual(['out.bin']);
+      expect(await readdir(dest)).toEqual([]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -136,31 +230,35 @@ describe('download_media', () => {
     }
   });
 
-  it('refuses a savePath inside the config directory without calling Chat', async () => {
+  it('refuses a savePath that is a directory or inside the config directory, without calling Chat', async () => {
     const calls: unknown[] = [];
+    const dir = await mkdtemp(join(tmpdir(), 'chat-download-refuse-'));
     const token = join(process.env['GOOGLE_MCP_DIR'] ?? '', 'tokens', 'me.json');
-    await expect(
-      handler(fakeChat(chunks(), calls), { resourceName: 'media/1', savePath: token }),
-    ).rejects.toThrow(/is refused: file paths may not reach the suite's credentials/);
-    expect(calls).toEqual([]);
-    expect(await readFile(token, 'utf8')).toContain('fake-refresh');
+    try {
+      await expect(
+        handler(fakeChat(chunks(), calls), { resourceName: 'media/1', savePath: dir }),
+      ).rejects.toThrow(`${dir} is refused: it is a directory, and savePath must name a file.`);
+      await expect(
+        handler(fakeChat(chunks(), calls), { resourceName: 'media/1', savePath: token }),
+      ).rejects.toThrow(/is refused: file paths may not reach the suite's credentials/);
+      expect(calls).toEqual([]);
+      expect(await readFile(token, 'utf8')).toContain('fake-refresh');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
-  it('fails rather than write through a symlink placed at the checked path after the check', async () => {
+  it('replaces a symlink placed at savePath after the check, without writing through it', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'chat-download-swap-'));
     const dest = join(dir, 'out.bin');
     const elsewhere = join(dir, 'elsewhere.bin');
-    const body = chunks();
-    // The fake Chat call runs after the check and before the open.
+    // The fake Chat call runs after the check and before the write.
     const swap = () => symlink(elsewhere, dest);
     try {
-      await expect(
-        handler(fakeChat(body, [], swap), { resourceName: 'media/1', savePath: dest }),
-      ).rejects.toThrow(/ELOOP/);
+      await handler(fakeChat(chunks(), [], swap), { resourceName: 'media/1', savePath: dest });
+      expect((await lstat(dest)).isSymbolicLink()).toBe(false);
+      expect(await readFile(dest, 'utf8')).toBe('hello');
       await expect(lstat(elsewhere)).rejects.toThrow(/ENOENT/);
-      // The unread response is released, and the planted link is not followed or removed.
-      expect(body.destroyed).toBe(true);
-      expect((await lstat(dest)).isSymbolicLink()).toBe(true);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -1,17 +1,16 @@
-import { constants } from 'node:fs';
-import { mkdir, open, rm } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
+import { lstat, mkdir, rename, rm } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { chat_v1 } from '@googleapis/chat';
 import type { z } from 'zod';
 import { permittedFilePath } from '../../../auth/files.js';
 import { assertWithinCap, MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
+import { errorMessage } from '../../../lib/utils/error.js';
 import { MAX_MEDIA_BYTES } from '../../lib/limits.js';
 import type { schema } from './schema.js';
-
-/** `writeFile`'s default flags (`'w'`), refusing a symlink at the path itself. */
-const WRITE_NO_FOLLOW =
-  constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW;
 
 /**
  * The response body, refused at the first chunk that carries it past `limit`.
@@ -32,13 +31,59 @@ async function* bounded(
 }
 
 /**
- * A write stream on `target`, creating parent directories. O_NOFOLLOW: a
- * symlink placed at the checked path after the check fails the open instead
- * of redirecting the write.
+ * The path a `savePath` resolves to, checked by the shared guard. A directory
+ * is refused here as well: the media replaces a file, never a directory.
  */
-async function openSink(target: string) {
-  await mkdir(dirname(target), { recursive: true });
-  return (await open(target, WRITE_NO_FOLLOW)).createWriteStream();
+async function saveDestination(requested: string): Promise<string> {
+  const destination = await permittedFilePath(requested);
+  // The guard has just read this path's status, so a failure here means only
+  // that nothing is there yet. The path names no symlink, hence `lstat`.
+  const existing = await lstat(destination).catch(() => undefined);
+  if (existing?.isDirectory()) {
+    throw new Error(`${requested} is refused: it is a directory, and savePath must name a file.`);
+  }
+  return destination;
+}
+
+/**
+ * Streams `body` to `destination` (a `saveDestination` result) and returns
+ * the bytes written: the completion rule of Drive's `saveContent`, bounded.
+ * The bytes go to a new file beside the destination, which is renamed over it
+ * once the stream ends, so the destination holds either what it held before
+ * or the whole media. When the stream fails, passes the cap, or cannot be
+ * written, the new file is removed and the error says the destination is as
+ * it was. The rename replaces a symlink placed at the destination after the
+ * check; it does not write through it.
+ */
+async function saveMedia(destination: string, body: Readable): Promise<number> {
+  const directory = dirname(destination);
+  const partial = join(directory, `.google-mcp-${randomUUID()}.part`);
+  // Nothing listens to `body` until the pipeline starts, and Node ends the
+  // process on an 'error' event nobody hears. A response that fails while the
+  // directory is made (a connection dropped before the first byte) is held
+  // here and thrown once `mkdir` settles.
+  let early: { error: unknown } | undefined;
+  body.once('error', (error: unknown) => {
+    early = { error };
+  });
+  try {
+    await mkdir(directory, { recursive: true });
+    if (early) throw early.error;
+    // 'wx': the open fails if anything, a symlink included, already has the name.
+    const file = createWriteStream(partial, { flags: 'wx' });
+    await pipeline(bounded(body, MAX_MEDIA_BYTES, 'file downloads'), file);
+    await rename(partial, destination);
+    return file.bytesWritten;
+  } catch (error) {
+    body.destroy();
+    // A removal that fails (the directory never existed) must not replace the
+    // error that brought the transfer down.
+    await rm(partial, { force: true }).catch(() => undefined);
+    throw new Error(
+      `Saving to ${destination} failed, and that path is as it was: ${errorMessage(error)}`,
+      { cause: error },
+    );
+  }
 }
 
 export async function handler(
@@ -47,7 +92,8 @@ export async function handler(
 ): Promise<z.infer<typeof schema.output>> {
   // Check the destination before calling Chat: a refused path fails without
   // a network round trip. The resolved path is the one written and returned.
-  const target = args.savePath === undefined ? undefined : await permittedFilePath(args.savePath);
+  const destination =
+    args.savePath === undefined ? undefined : await saveDestination(args.savePath);
   const { data: body } = await chat.media.download(
     { resourceName: args.resourceName, alt: 'media' },
     { responseType: 'stream' },
@@ -55,22 +101,10 @@ export async function handler(
 
   // Disk path: stream the bytes to the file, so a large attachment is never
   // buffered whole in memory or returned through the conversation as text.
-  if (target !== undefined) {
-    // The file is opened only once Chat has answered, so a rejected request
-    // touches nothing on disk; a destination that cannot be opened releases
-    // the response instead of leaving it unread.
-    const sink = await openSink(target).catch((error: unknown) => {
-      body.destroy();
-      throw error;
-    });
-    try {
-      await pipeline(bounded(body, MAX_MEDIA_BYTES, 'file downloads'), sink);
-    } catch (error) {
-      // Cleanup: a download that failed or passed the cap leaves no partial file.
-      await rm(target, { force: true });
-      throw error;
-    }
-    return { resourceName: args.resourceName, size: sink.bytesWritten, path: target };
+  // Nothing on disk is touched until Chat has answered.
+  if (destination !== undefined) {
+    const size = await saveMedia(destination, body);
+    return { resourceName: args.resourceName, size, path: destination };
   }
 
   const chunks: Buffer[] = [];
