@@ -1,0 +1,206 @@
+head: bffc35316d37b26a9cdbce988aec556a0807dde2
+bun: 1.5.0
+baseline: bun test src/chat -> exit 0, 308 pass, 0 fail
+
+D01  KILLED       download: the byte count is never checked against a cap  [src/chat/methods/download_media/handler.ts]
+        306 pass, 2 fail
+        (fail) download_media > refuses inline media at the first chunk past the 25 MiB ceiling and stops reading
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+D02  KILLED       download: the cap is applied to each chunk, not to the running total  [src/chat/methods/download_media/handler.ts]
+        306 pass, 2 fail
+        (fail) download_media > refuses inline media at the first chunk past the 25 MiB ceiling and stops reading
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+D03  KILLED       download: inline data is bounded by the 200 MiB file cap, not 25 MiB  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > refuses inline media at the first chunk past the 25 MiB ceiling and stops reading
+D04  KILLED       download: a saved download has no effective cap  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+D05  KILLED       download: a directory at savePath is not refused up front  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > refuses a savePath that is a directory or inside the config directory, without calling Chat
+D06  KILLED       download: savePath skips the shared path guard  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > refuses a savePath that is a directory or inside the config directory, without calling Chat
+D07  KILLED       download: bytes are written straight to savePath (the rule before 9aec4052)  [src/chat/methods/download_media/handler.ts]
+        305 pass, 3 fail
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+        (fail) download_media > rejects, without an unheard error, when the response fails before the file is opened
+        (fail) download_media > replaces a symlink placed at savePath after the check, without writing through it
+D08  KILLED       download: no listener holds an 'error' the body emits before the pipeline starts  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > rejects, without an unheard error, when the response fails before the file is opened
+D09  SURVIVED     download: an early body error is held but never thrown  [src/chat/methods/download_media/handler.ts]
+        308 pass, 0 fail
+D10  KILLED       download: the .part file is not removed when a transfer fails  [src/chat/methods/download_media/handler.ts]
+        305 pass, 3 fail
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+        (fail) download_media > leaves nothing at savePath when the response fails mid-stream
+        (fail) download_media > removes the new file when it cannot be renamed over savePath
+D11  KILLED       download: the response is not destroyed when saving fails  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > releases the response when the parent directory cannot be created
+D12  SURVIVED     download: the .part file is opened without 'wx' (an existing name is followed or truncated)  [src/chat/methods/download_media/handler.ts]
+        308 pass, 0 fail
+D13  KILLED       download: alt=media is not sent  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > requests the media as a stream and returns its size and base64 bytes
+D14  KILLED       download: the response is not requested as a stream  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > requests the media as a stream and returns its size and base64 bytes
+D15  SURVIVED     download: the returned path is the path as given, not the resolved one  [src/chat/methods/download_media/handler.ts]
+        308 pass, 0 fail
+D16  KILLED       download: the reported size of a saved download is wrong  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > streams bytes to savePath, creates parent dirs, replaces a file, and omits data
+D17  KILLED       download: data is base64url, not standard base64  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > requests the media as a stream and returns its size and base64 bytes
+D18  KILLED       download: the finished .part file is never renamed over savePath  [src/chat/methods/download_media/handler.ts]
+        304 pass, 4 fail
+        (fail) download_media > streams bytes to savePath, creates parent dirs, replaces a file, and omits data
+        (fail) download_media > saves an empty media body as an empty file
+        (fail) download_media > removes the new file when it cannot be renamed over savePath
+        (fail) download_media > replaces a symlink placed at savePath after the check, without writing through it
+D19  KILLED       download: parent directories are not created  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > streams bytes to savePath, creates parent dirs, replaces a file, and omits data
+D20  KILLED       download: the reported inline size is wrong  [src/chat/methods/download_media/handler.ts]
+        307 pass, 1 fail
+        (fail) download_media > requests the media as a stream and returns its size and base64 bytes
+U01  KILLED       upload: the path is opened with a blocking open (the rule before 3c10b137)  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > refuses a FIFO no writer has opened, without waiting
+U02  KILLED       upload: a path that is not a regular file is not refused  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > refuses a directory, a credential path, and a path outside GOOGLE_MCP_FILES_DIR before calling Chat
+        (fail) upload_media > refuses a FIFO no writer has opened, without waiting
+U03  KILLED       upload: the file size is not checked before the read  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+U16  KILLED       upload: the file is read whole with readFile() and its size checked afterwards (the code before bffc3531)  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U17  KILLED       upload: a file that grew over the limit is not refused by the read (what was read is uploaded)  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U18  KILLED       upload: the read asks for two bytes past the limit, not one  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U19  KILLED       upload: the read stops at the limit without the byte that tells a full file from a longer one  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U20  KILLED       upload: the size is checked neither before the read nor by it  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U21  SURVIVED     upload: one buffer of the whole limit plus one is allocated up front, whatever the file holds  [src/chat/methods/upload_media/handler.ts]
+        308 pass, 0 fail
+U22  SURVIVED     upload: a read that returns fewer bytes than asked is taken as the end of the file  [src/chat/methods/upload_media/handler.ts]
+        308 pass, 0 fail
+U23  KILLED       upload: every read starts at the beginning of the file, not where the last one ended  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > uploads what a file holds when it grows after the size check but stays within the limit
+U24  KILLED       upload: the last, partly filled piece is dropped  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > uploads what a file holds when it grows after the size check but stays within the limit
+U25  KILLED       upload: the last piece is sent whole, with the bytes after the end of the file  [src/chat/methods/upload_media/handler.ts]
+        305 pass, 3 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > uploads what a file holds when it grows after the size check but stays within the limit
+        (fail) upload_media > keeps a zero-byte file on the media upload path
+U05  KILLED       upload: base64Content is bounded by the 200 MiB file cap, not 25 MiB  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > enforces the decoded base64 cap before calling Chat, allowing the boundary
+U06  KILLED       upload: path skips the shared path guard  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > refuses a directory, a credential path, and a path outside GOOGLE_MCP_FILES_DIR before calling Chat
+U07  KILLED       upload: the default media type is not application/octet-stream  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > defaults the media type and normalizes absent or null reference fields
+U08  KILLED       upload: the media body is a Buffer, not a stream  [src/chat/methods/upload_media/handler.ts]
+        305 pass, 3 fail
+        (fail) upload_media > uploads base64 bytes with exact parameters and projects the reference
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > uploads what a file holds when it grows after the size check but stays within the limit
+U09  KILLED       upload: the filename is not sent  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads base64 bytes with exact parameters and projects the reference
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+U10  KILLED       upload: the opened file is never closed  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+U11  KILLED       upload: the file cap is twice the Chat limit  [src/chat/methods/upload_media/handler.ts]
+        307 pass, 1 fail
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+U12  KILLED       upload: the parent sent is not the parent given  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads base64 bytes with exact parameters and projects the reference
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+U13  KILLED       upload: the supplied media type is ignored  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads base64 bytes with exact parameters and projects the reference
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+U14  KILLED       upload: attachmentUploadToken is dropped from the result  [src/chat/methods/upload_media/handler.ts]
+        306 pass, 2 fail
+        (fail) upload_media > uploads base64 bytes with exact parameters and projects the reference
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+S01  KILLED       upload schema: both or neither of base64Content and path are accepted  [src/chat/methods/upload_media/schema.ts]
+        307 pass, 1 fail
+        (fail) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+S02  KILLED       upload schema: parent accepts anything under spaces/  [src/chat/methods/upload_media/schema.ts]
+        307 pass, 1 fail
+        (fail) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+S03  KILLED       upload schema: a relative path is accepted  [src/chat/methods/upload_media/schema.ts]
+        307 pass, 1 fail
+        (fail) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+S04  KILLED       upload schema: a MIME type with parameters is accepted  [src/chat/methods/upload_media/schema.ts]
+        307 pass, 1 fail
+        (fail) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+S05  KILLED       upload schema: filename may be empty  [src/chat/methods/upload_media/schema.ts]
+        307 pass, 1 fail
+        (fail) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source
+S06  KILLED       download schema: a relative savePath is accepted  [src/chat/methods/download_media/schema.ts]
+        307 pass, 1 fail
+        (fail) download_media > requires a resource name and an absolute savePath
+S07  KILLED       download schema: resourceName may be empty  [src/chat/methods/download_media/schema.ts]
+        307 pass, 1 fail
+        (fail) download_media > requires a resource name and an absolute savePath
+L01  KILLED       limits: the Chat media cap is 100 MiB  [src/chat/lib/limits.ts]
+        304 pass, 4 fail
+        (fail) chat operations > CAPABILITIES.md is the current render of these registries
+        (fail) download_media > keeps the file already at savePath when a saved download passes the 200 MiB ceiling
+        (fail) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally
+        (fail) upload_media > stops reading one byte past the limit when the file grows after the size check
+I01  KILLED       download_media is not marked read-only  [src/chat/methods/download_media/index.ts]
+        307 pass, 1 fail
+        (fail) chat operations > marks exactly the read-only operations
+I02  KILLED       download_media is not marked idempotent  [src/chat/methods/download_media/index.ts]
+        307 pass, 1 fail
+        (fail) chat operations > marks exactly the non-idempotent operations
+I03  KILLED       upload_media is marked idempotent  [src/chat/methods/upload_media/index.ts]
+        307 pass, 1 fail
+        (fail) chat operations > marks exactly the non-idempotent operations
+I04  KILLED       upload_media is marked open-world  [src/chat/methods/upload_media/index.ts]
+        307 pass, 1 fail
+        (fail) chat operations > marks exactly the open-world operations
+I05  KILLED       download_media points at the wrong reference page  [src/chat/methods/download_media/index.ts]
+        307 pass, 1 fail
+        (fail) chat operations > CAPABILITIES.md is the current render of these registries
+R01  KILLED       registry: upload_media is not registered  [src/chat/methods/registry.ts]
+        303 pass, 5 fail
+        (fail) chat operations > exposes the full surface (pinned counts)
+        (fail) chat operations > instructions cite the _meta key, carry the content advisory, and name only real operations
+        (fail) chat operations > marks exactly the non-idempotent operations
+        (fail) chat operations > CAPABILITIES.md is the current render of these registries
+        ... and 1 more
+
+mutants: 57; killed 52; survived 5; not applied 0
+survivor: D09 download: an early body error is held but never thrown
+survivor: D12 download: the .part file is opened without 'wx' (an existing name is followed or truncated)
+survivor: D15 download: the returned path is the path as given, not the resolved one
+survivor: U21 upload: one buffer of the whole limit plus one is allocated up front, whatever the file holds
+survivor: U22 upload: a read that returns fewer bytes than asked is taken as the end of the file
+checkout clean at the end: yes

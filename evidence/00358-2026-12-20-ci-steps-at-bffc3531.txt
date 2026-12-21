@@ -1,0 +1,151 @@
+head: bffc35316d37b26a9cdbce988aec556a0807dde2
+bun: 1.5.0 (1.5.0+9749a871a)
+node: v22.22.1
+tree before: 0 changed or untracked paths
+
+=== Install dependencies
+$ bun install --frozen-lockfile
+bun install v1.5.0 (9749a871a)
+
++ @biomejs/biome@2.6.11
++ @semantic-release/changelog@8.0.0
++ @semantic-release/git@12.0.0
++ @semantic-release/npm@14.0.1
++ @types/addressparser@1.0.3
++ @types/bun@1.5.0
++ conventional-changelog-conventionalcommits@10.4.1
++ fast-check@5.0.1
++ knip@6.56.2
++ semantic-release@26.0.3
++ typescript@7.1.2
++ @googleapis/calendar@20.2.0
++ @googleapis/chat@51.7.0
++ @googleapis/docs@14.1.1
++ @googleapis/drive@28.0.0
++ @googleapis/gmail@22.2.0
++ @googleapis/sheets@18.3.0
++ @googleapis/slides@10.1.1
++ @googleapis/tasks@19.0.0
++ @modelcontextprotocol/sdk@1.32.3
++ addressparser@1.0.1
++ google-auth-library@11.4.1
++ mail-mime-builder@1.0.4
++ open@11.0.4
++ zod@4.6.7
+
+436 packages installed [67.00ms]
+exit code: 0
+
+=== Biome check
+$ bun run lint
+$ biome check
+src/tasks/tools/create_task_list/handler.test.ts:24:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    22 │ it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 │   const limit = '📋'.repeat(512);
+  > 24 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    25 │     expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 │   expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    22 22 │   it('create_task_list validates required inputs and counts UTF-16 code units', () => {
+    23 23 │     const limit = '📋'.repeat(512);
+    24    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       24 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    25 25 │       expect(schema.input.safeParse({ title }).success).toBe(false);
+    26 26 │     expect(schema.input.safeParse({ title: limit }).success).toBe(true);
+  
+
+src/tasks/tools/update_task_list/handler.test.ts:33:46 lint/style/useTemplate  FIXABLE  ━━━━━━━━━━━━
+
+  i Template literals are preferred over string concatenation.
+  
+    31 │ it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 │   const limit = '📋'.repeat(512);
+  > 33 │   for (const title of [undefined, '', '   ', limit + 'a'])
+       │                                              ^^^^^^^^^^^
+    34 │     expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 │   expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+  i Template literals are easier to read than a chain of + operators and quotes, and they avoid mistakes with spaces and escaped quotes.
+  
+  i Unsafe fix: Use a template literal.
+  
+    31 31 │   it('update_task_list validates required inputs and counts UTF-16 code units', () => {
+    32 32 │     const limit = '📋'.repeat(512);
+    33    │ - ··for·(const·title·of·[undefined,·'',·'···',·limit·+·'a'])
+       33 │ + ··for·(const·title·of·[undefined,·'',·'···',·`${limit}a`])
+    34 34 │       expect(schema.input.safeParse({ taskListId: 'abc', title }).success).toBe(false);
+    35 35 │     expect(schema.input.safeParse({ taskListId: 'abc', title: limit }).success).toBe(true);
+  
+
+Checked 1937 files in 162ms. No fixes applied.
+Found 2 infos.
+exit code: 0
+
+=== Build
+$ bun run build
+$ rm -rf dist && tsc -p tsconfig.build.json && bun run src/suite/mark-bins.ts
+exit code: 0
+
+=== Check npm packlist and size
+$ bun run check:pack
+$ bun run scripts/check-pack.ts
+exit code: 0
+
+=== Typecheck (tsc)
+$ bun run typecheck
+$ tsc --noEmit
+exit code: 0
+
+=== Test (with coverage)
+$ bun test --coverage --coverage-reporter=lcov
+bun test v1.5.0 (9749a871a)
+
+src/doctor/auth.test.ts:
+Authorizing: plain
+
+→ plain
+  done.
+
+Done. Confirm with: google-mcp-doctor status
+Authorizing: plain
+
+→ plain
+
+ 2818 pass
+ 0 fail
+ 30066 expect() calls
+Ran 2818 tests across 460 files. [6.18s]
+exit code: 0
+
+=== Dead code (knip)
+$ bun run check:knip
+$ knip
+exit code: 0
+
+=== coverage of the files this branch adds or changes (from coverage/lcov.info)
+src/chat/entities/AttachmentDataRef.ts  lines 15/15  functions 0/0
+src/chat/instructions.ts  lines 9/9  functions 0/0
+src/chat/lib/limits.ts  lines 1/1  functions 0/0
+src/chat/methods/download_media/handler.ts  lines 66/66  functions 7/7
+src/chat/methods/download_media/index.ts  lines 19/19  functions 0/0
+src/chat/methods/download_media/schema.ts  lines 39/39  functions 0/0
+src/chat/methods/registry.ts  lines 3/3  functions 0/0
+src/chat/methods/upload_media/handler.ts  lines 64/64  functions 3/3
+src/chat/methods/upload_media/index.ts  lines 19/19  functions 0/0
+src/chat/methods/upload_media/schema.ts  lines 47/47  functions 1/1
+
+=== generated files are current
+$ bun run capabilities
+exit code: 0
+$ git status --porcelain   (coverage/ and dist/ are ignored)
+changed or untracked paths: 0
+
+every CI step exited 0: yes

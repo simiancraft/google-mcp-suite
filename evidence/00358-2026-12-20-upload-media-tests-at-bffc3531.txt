@@ -1,0 +1,21 @@
+# The upload_media test file, with test names shown (CLAUDECODE unset; bun hides pass lines under it)
+# commit: bffc35316d37b26a9cdbce988aec556a0807dde2
+# Run: bun test src/chat/methods/upload_media   [exit 0]
+bun test v1.5.0 (9749a871a)
+
+src/chat/methods/upload_media/handler.test.ts:
+(pass) upload_media > uploads base64 bytes with exact parameters and projects the reference [3.33ms]
+(pass) upload_media > defaults the media type and normalizes absent or null reference fields [0.21ms]
+(pass) upload_media > enforces the decoded base64 cap before calling Chat, allowing the boundary [29.49ms]
+(pass) upload_media > uploads a file by path up to the Chat limit and rejects a larger one locally [157.49ms]
+(pass) upload_media > stops reading one byte past the limit when the file grows after the size check [16.83ms]
+(pass) upload_media > uploads what a file holds when it grows after the size check but stays within the limit [1.06ms]
+(pass) upload_media > keeps a zero-byte file on the media upload path [0.61ms]
+(pass) upload_media > refuses a directory, a credential path, and a path outside GOOGLE_MCP_FILES_DIR before calling Chat [1.20ms]
+(pass) upload_media > refuses a FIFO no writer has opened, without waiting [4.36ms]
+(pass) upload_media > requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source [0.46ms]
+
+ 10 pass
+ 0 fail
+ 47 expect() calls
+Ran 10 tests across 1 file. [234.00ms]

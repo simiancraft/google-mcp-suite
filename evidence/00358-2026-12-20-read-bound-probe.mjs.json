@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behavior",
+    "wire",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "written by hand for this proof; produces the two read-bound-probe-at-<commit>.txt receipts",
+  "content_hash": "sha256:eb693640559f00d675979deeeb118c3bd095f39acaf9753e282b348f2463f398"
+}

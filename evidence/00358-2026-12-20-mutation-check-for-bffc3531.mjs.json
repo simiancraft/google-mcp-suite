@@ -1,0 +1,15 @@
+{
+  "scope_tags": [
+    "mutation",
+    "script"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "the stored 00358-2026-12-20-mutation-check.mjs with its upload mutants rewritten for the bounded read: U04 and U15 retired, U16 to U25 added, U08 retargeted",
+  "content_hash": "sha256:a413cd91516111d2b90bfbf4a2f642a3be4b52bc96fbee587e15ffb8235a80e5"
+}

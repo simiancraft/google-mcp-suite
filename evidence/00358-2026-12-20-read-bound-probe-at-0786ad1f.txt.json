@@ -1,0 +1,18 @@
+{
+  "scope_tags": [
+    "behavior",
+    "wire",
+    "memory",
+    "before"
+  ],
+  "covered_paths": [
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "0786ad1fef665ce5df0e79f652a6866ee412bfde",
+  "capture_method": "bun run build in a checkout of the capture commit; node --expose-gc read-bound-probe.mjs <repo-root> <work-parent>, the same script as the receipt at bffc3531; node v22.22.1",
+  "content_hash": "sha256:fb3de204f5a38ed89a0319bd5c5c6c406557c27e37ef860bddfcef74dcc8ecc3"
+}

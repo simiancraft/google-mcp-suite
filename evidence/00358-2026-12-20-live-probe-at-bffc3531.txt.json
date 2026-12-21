@@ -1,0 +1,20 @@
+{
+  "scope_tags": [
+    "live",
+    "rejection"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/auth/files.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/chat/service.ts",
+    "src/auth/oauth.ts",
+    "src/auth/config.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "bun run build; node live-probe.mjs <repo-root> <account> (the script stored as 00358-2026-12-20-live-probe.mjs, unchanged): MCP StdioClientTransport against node dist/chat/index.js, bound to a consumer test account; 2026-12-21T03:53Z",
+  "content_hash": "sha256:57fdb5558c667f1ca8216f8e9e7e7b9acf560340f1846a168d378e22d6694eda"
+}

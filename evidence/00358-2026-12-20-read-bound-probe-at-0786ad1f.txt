@@ -1,0 +1,149 @@
+# Read-bound probe of upload_media by path, the same script, against the commit before bffc3531
+# commit: 0786ad1fef665ce5df0e79f652a6866ee412bfde
+# Run: bun run build && node --expose-gc read-bound-probe.mjs <repo-root> [work-parent]   [exit 1]
+# Cases 3 and 8 act through FileHandle.read(), which this commit's handler does not call (it uses readFile()), so their failures here say nothing about this commit.
+
+=== environment ===
+node: v22.22.1
+MAX_MEDIA_BYTES: 209715200
+garbage collection exposed: true
+
+=== 1. empty at the size check, 256 MiB when it is read (the case the review reproduced) ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 268435456 bytes
+  array-buffer memory, rise at its peak during the call: 256.1 MiB (268538000 bytes)
+  answer: error in 107 ms: Error: Attachment file is 268435456 bytes; this server caps attachment file uploads at 209715200 bytes (200 MiB).
+  requests to Chat: none
+PASS  the size check saw an empty file
+PASS  the call is refused and no request reaches Chat
+FAIL  the refusal says the file grew past the limit while it was read
+FAIL  the file bytes obtained are exactly the limit plus one  (268435456)
+FAIL  read() was asked for exactly the limit plus one  (0)
+FAIL  the buffers handed to read() total exactly the limit plus one  (0)
+FAIL  no buffer handed to read() is larger than 1 MiB  (0)
+FAIL  readFile() was not called
+FAIL  array-buffer memory rose by less than the limit plus 8 MiB  (256.1 MiB)
+
+=== 2. exactly 200 MiB at the size check, one byte longer when it is read ===
+  size at the check: 209715200
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 209715201 bytes
+  array-buffer memory, rise at its peak during the call: 200.1 MiB (209795545 bytes)
+  answer: error in 82 ms: Error: Attachment file is 209715201 bytes; this server caps attachment file uploads at 209715200 bytes (200 MiB).
+  requests to Chat: none
+PASS  the size check saw exactly the limit
+PASS  the call is refused and no request reaches Chat
+FAIL  the refusal says the file grew past the limit while it was read
+PASS  the file bytes obtained are exactly the limit plus one  (209715201)
+
+=== 3. a writer keeps appending while the file is read (4 MiB before every read, without end) ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 0 bytes
+  array-buffer memory, rise at its peak during the call: 0.1 MiB (150872 bytes)
+  answer: ok in 28 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 224 bytes, media part 0 bytes
+PASS  the size check saw an empty file
+FAIL  the call is refused and no request reaches Chat
+FAIL  the file bytes obtained are exactly the limit plus one  (0)
+FAIL  the buffers handed to read() total exactly the limit plus one  (0)
+
+=== 4. 200 MiB + 1 at the size check: refused by its size, before any read ===
+  size at the check: 209715201
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 0 calls returning 0 bytes
+  array-buffer memory, rise at its peak during the call: 0.0 MiB (9621 bytes)
+  answer: error in 1 ms: Error: Attachment file is 209715201 bytes; this server caps attachment file uploads at 209715200 bytes (200 MiB).
+  requests to Chat: none
+PASS  refused with the size it has, no request
+PASS  no byte of it was read
+
+=== 5. empty at the size check, exactly 200 MiB when it is read: within the limit, uploaded ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 209715200 bytes
+  array-buffer memory, rise at its peak during the call: 200.1 MiB (209796200 bytes)
+  answer: ok in 266 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 209715424 bytes, media part 209715200 bytes
+PASS  one request, and the call succeeds
+PASS  the media part is the 209715200 bytes the file held when it was read  (sha256 72abf2ca8f36943e)
+PASS  the file bytes obtained are exactly the limit  (209715200)
+
+=== 6. empty at the size check, 3 MiB + 17 random bytes when it is read: uploaded as read ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 3145745 bytes
+  array-buffer memory, rise at its peak during the call: 3.0 MiB (3157382 bytes)
+  answer: ok in 10 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 3145969 bytes, media part 3145745 bytes
+PASS  one request, and the call succeeds
+PASS  the media part is exactly the bytes present when the file was read  (sha256 7a824882ba2760f7)
+
+=== 7. 5 MiB at the size check, cut to 1 MiB + 5 before it is read: uploaded as read ===
+  size at the check: 5242880
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 1048581 bytes
+  array-buffer memory, rise at its peak during the call: 1.0 MiB (1059002 bytes)
+  answer: ok in 6 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 1048805 bytes, media part 1048581 bytes
+PASS  one request, and the call succeeds
+PASS  the media part is the 1048581 bytes left in the file
+
+=== 8. short reads: every read() returns at most 333333 bytes, less than it was asked for ===
+  size at the check: 3145745
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 3145745 bytes
+  array-buffer memory, rise at its peak during the call: 3.0 MiB (3157382 bytes)
+  answer: ok in 8 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 3145969 bytes, media part 3145745 bytes
+FAIL  reads came back short of what was asked  (0 of 0)
+PASS  one request, and the call succeeds
+PASS  the media part is the whole file, byte for byte  (sha256 7a824882ba2760f7)
+
+=== 9. short reads of uneven length (1 to 700001 bytes) on a file that grew to 256 MiB ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 268435456 bytes
+  array-buffer memory, rise at its peak during the call: 256.1 MiB (268538056 bytes)
+  answer: error in 97 ms: Error: Attachment file is 268435456 bytes; this server caps attachment file uploads at 209715200 bytes (200 MiB).
+  requests to Chat: none
+FAIL  reads came back short of what was asked  (0 of 0)
+FAIL  the call is refused and no request reaches Chat
+FAIL  the file bytes obtained are exactly the limit plus one  (268435456)
+FAIL  the buffers handed to read() total exactly the limit plus one  (0)
+
+=== 10. small files: what is allocated for a file far under the limit ===
+  size at the check: 0
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 0 bytes
+  array-buffer memory, rise at its peak during the call: 0.1 MiB (75557 bytes)
+  answer: ok in 5 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 224 bytes, media part 0 bytes
+PASS  a zero-byte file is uploaded as a multipart request with an empty media part  (224 bytes)
+  size at the check: 17
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 17 bytes
+  array-buffer memory, rise at its peak during the call: 0.0 MiB (10038 bytes)
+  answer: ok in 5 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 241 bytes, media part 17 bytes
+PASS  a 17-byte file is uploaded intact
+  buffers handed to read() for the 17-byte file: 0, 0 bytes
+
+=== 11. a 200 MiB file of non-zero bytes that does not change: uploaded, with the memory it took ===
+  size at the check: 209715200
+  read(): 0 calls into 0 buffers totalling 0 bytes (largest 0); asked for 0, received 0; 0 short of what was asked
+  readFile(): 1 calls returning 209715200 bytes
+  array-buffer memory, rise at its peak during the call: 200.1 MiB (209795761 bytes)
+  answer: ok in 230 ms: {
+  requests to Chat: POST /upload/v1/spaces/AAA/attachments:upload?uploadType=multipart, 209715424 bytes, media part 209715200 bytes
+PASS  one request, and the call succeeds
+PASS  the media part is the file, byte for byte  (sha256 dca8066abc6c6d22)
+  request body: 209715424 bytes (224 of multipart framing)
+  array-buffer memory at its peak, against the limit: 80561 bytes over it (1.0004 times the limit)
+
+=== totals ===
+PASS  every request the client made was addressed to chat.googleapis.com and answered on loopback  (8 requests; 0 addressed elsewhere)
+PASS  no uncaught exception or unhandled rejection in the whole run  (none)
+
+16 CHECK(S) FAILED

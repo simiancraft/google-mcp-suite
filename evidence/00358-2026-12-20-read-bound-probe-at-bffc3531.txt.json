@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "behavior",
+    "wire",
+    "memory"
+  ],
+  "covered_paths": [
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/lib/limits.ts",
+    "src/lib/server.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "bun run build; node --expose-gc read-bound-probe.mjs <repo-root> <work-parent>; node v22.22.1; real @googleapis/chat client and default transport re-addressed to a loopback server in a child process; FileHandle.prototype stat, read, and readFile wrapped",
+  "content_hash": "sha256:e4459d23c5330549a7ce87557834aad6abe98dbf7ca5d1573bae8853646883f7"
+}

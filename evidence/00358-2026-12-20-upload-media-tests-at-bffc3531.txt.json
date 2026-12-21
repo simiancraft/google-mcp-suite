@@ -1,0 +1,14 @@
+{
+  "scope_tags": [
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/lib/limits.ts",
+    "src/auth/files.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "bun test src/chat/methods/upload_media under bun 1.5.0 with CLAUDECODE unset, in a checkout of the capture commit",
+  "content_hash": "sha256:1da148f9eaff1abc4f76efaed547a62bd3f10cc2f139611ae4b18933516660ce"
+}

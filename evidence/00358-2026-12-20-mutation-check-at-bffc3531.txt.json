@@ -1,0 +1,17 @@
+{
+  "scope_tags": [
+    "mutation",
+    "test"
+  ],
+  "covered_paths": [
+    "src/chat/methods/download_media/",
+    "src/chat/methods/upload_media/",
+    "src/chat/lib/limits.ts",
+    "src/chat/methods/registry.ts",
+    "src/chat/operations.test.ts",
+    "src/chat/service.test.ts"
+  ],
+  "capture_commit": "bffc35316d37b26a9cdbce988aec556a0807dde2",
+  "capture_method": "node mutation-check-for-bffc3531.mjs <clean checkout of the capture commit> <bun 1.5.0 binary>: 57 defects, bun test src/chat after each",
+  "content_hash": "sha256:c683b803615f5396163469aed2a71593de7230d24a4bb7a406dc3943d5b2f8a9"
+}
