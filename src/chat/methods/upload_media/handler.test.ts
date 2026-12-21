@@ -1,8 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
-import { mkdtemp, readdir, rm, truncate, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { constants } from 'node:fs';
+import { mkdtemp, open, readdir, rm, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buffer } from 'node:stream/consumers';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { chat_v1 } from '@googleapis/chat';
 import { MAX_DOWNLOAD_BYTES } from '../../../lib/limits.js';
 import { fakeCredentials } from '../../../lib/testing/fake-credentials.js';
@@ -180,6 +183,37 @@ describe('upload_media', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  // A blocking open of a FIFO waits for a writer, before the regular-file check can run.
+  it.skipIf(process.platform === 'win32')(
+    'refuses a FIFO no writer has opened, without waiting',
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'chat-upload-fifo-'));
+      const fifo = join(dir, 'pipe');
+      execFileSync('mkfifo', [fifo]);
+      const captured: { params?: Upload } = {};
+      const outcome = handler(fakeChat({}, captured), {
+        parent: 'spaces/AAA',
+        filename: 'pipe.bin',
+        path: fifo,
+      }).then(
+        () => 'uploaded',
+        (error: Error) => error.message,
+      );
+      try {
+        const settled = await Promise.race([outcome, delay(1000, 'pending', { ref: false })]);
+        expect(settled).toBe(`Attachment path ${fifo} is not a regular file.`);
+        expect(captured.params).toBeUndefined();
+      } finally {
+        // Were the open still waiting, a writer lets it finish; with no reader, this is ENXIO.
+        const writer = await open(fifo, constants.O_WRONLY | constants.O_NONBLOCK).catch(
+          () => undefined,
+        );
+        await writer?.close();
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
 
   it('requires a space parent, a filename, a bare MIME type, and exactly one absolute or base64 source', async () => {
     const valid = { parent: 'spaces/AAA', filename: 'a.txt', base64Content: 'YQ==' };

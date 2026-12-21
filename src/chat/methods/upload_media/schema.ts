@@ -36,7 +36,7 @@ export const schema = {
         .describe(
           `Absolute path on this server to the file to upload, up to ${capLabel(MAX_MEDIA_BYTES)}. Omit when using base64Content. ` +
             "Paths inside the suite's config directory are refused, and with GOOGLE_MCP_FILES_DIR set, " +
-            'the path must be inside that directory.',
+            'the path must be inside that directory. It must name a regular file.',
         ),
     })
     .refine(({ base64Content, path }) => (base64Content === undefined) !== (path === undefined), {

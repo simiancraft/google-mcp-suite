@@ -1,3 +1,4 @@
+import { constants } from 'node:fs';
 import { open } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import type { chat_v1 } from '@googleapis/chat';
@@ -14,11 +15,19 @@ const fileCap = {
 };
 
 /**
+ * Read-only, and without waiting: a blocking open of a FIFO does not return
+ * until a writer connects, so the regular-file check would never run. The
+ * flag changes nothing about reading a regular file. Where Node defines no
+ * such flag, as on Windows, the open is as it was.
+ */
+const OPEN_FLAGS = constants.O_RDONLY | (constants.O_NONBLOCK ?? 0);
+
+/**
  * The bytes to upload, bounded before they are held: `base64Content` by its
  * decoded length, and `path` by the size of the file opened at the path
  * `permittedFilePath` resolves (never the suite's credentials; inside
- * `GOOGLE_MCP_FILES_DIR` when set). The file is read only; nothing is written
- * or left behind.
+ * `GOOGLE_MCP_FILES_DIR` when set), which must be a regular file. The file is
+ * read only; nothing is written or left behind.
  */
 async function mediaBytes({ base64Content, path }: z.infer<typeof schema.input>): Promise<Buffer> {
   if (path === undefined) {
@@ -31,7 +40,7 @@ async function mediaBytes({ base64Content, path }: z.infer<typeof schema.input>)
     });
     return Buffer.from(base64Content, 'base64');
   }
-  const file = await open(await permittedFilePath(path), 'r');
+  const file = await open(await permittedFilePath(path), OPEN_FLAGS);
   try {
     const stats = await file.stat();
     if (!stats.isFile()) throw new Error(`Attachment path ${path} is not a regular file.`);
