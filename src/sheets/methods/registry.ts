@@ -11,10 +11,8 @@ import { add_protected_range } from './add_protected_range/index.js';
 import { add_sheet } from './add_sheet/index.js';
 import { add_slicer } from './add_slicer/index.js';
 import { append_dimension } from './append_dimension/index.js';
-import { append_values } from './append_values/index.js';
 import { auto_fill } from './auto_fill/index.js';
 import { auto_resize_dimensions } from './auto_resize_dimensions/index.js';
-import { batch_clear_values } from './batch_clear_values/index.js';
 import { batch_clear_values_by_data_filter } from './batch_clear_values_by_data_filter/index.js';
 import { batch_get_values } from './batch_get_values/index.js';
 import { batch_get_values_by_data_filter } from './batch_get_values_by_data_filter/index.js';
@@ -46,17 +44,20 @@ import { duplicate_filter_view } from './duplicate_filter_view/index.js';
 import { duplicate_sheet } from './duplicate_sheet/index.js';
 import { find_replace } from './find_replace/index.js';
 import { get_developer_metadata } from './get_developer_metadata/index.js';
-import { get_spreadsheet } from './get_spreadsheet/index.js';
 import { get_spreadsheet_by_data_filter } from './get_spreadsheet_by_data_filter/index.js';
-import { get_values } from './get_values/index.js';
 import { insert_comment } from './insert_comment/index.js';
-import { insert_dimension } from './insert_dimension/index.js';
 import { insert_range } from './insert_range/index.js';
 import { merge_cells } from './merge_cells/index.js';
 import { move_conditional_format_rule } from './move_conditional_format_rule/index.js';
 import { move_dimension } from './move_dimension/index.js';
 import { randomize_range } from './randomize_range/index.js';
 import { repeat_cell } from './repeat_cell/index.js';
+import { rest_append_values } from './rest_append_values/index.js';
+import { rest_batch_clear_values } from './rest_batch_clear_values/index.js';
+import { rest_get_spreadsheet } from './rest_get_spreadsheet/index.js';
+import { rest_get_values } from './rest_get_values/index.js';
+import { rest_insert_dimension } from './rest_insert_dimension/index.js';
+import { rest_update_values } from './rest_update_values/index.js';
 import { search_developer_metadata } from './search_developer_metadata/index.js';
 import { set_basic_filter } from './set_basic_filter/index.js';
 import { set_data_validation } from './set_data_validation/index.js';
@@ -81,7 +82,6 @@ import { update_protected_range } from './update_protected_range/index.js';
 import { update_sheet_properties } from './update_sheet_properties/index.js';
 import { update_slicer_spec } from './update_slicer_spec/index.js';
 import { update_spreadsheet_properties } from './update_spreadsheet_properties/index.js';
-import { update_values } from './update_values/index.js';
 
 /**
  * REST-sourced operations, from
@@ -91,18 +91,18 @@ import { update_values } from './update_values/index.js';
  */
 export const methods = {
   // spreadsheets
-  get_spreadsheet,
+  rest_get_spreadsheet,
   get_spreadsheet_by_data_filter,
   create_spreadsheet,
   update_spreadsheet_properties,
   // values
-  get_values,
-  update_values,
-  append_values,
+  rest_get_values,
+  rest_update_values,
+  rest_append_values,
   clear_values,
   batch_get_values,
   batch_update_values,
-  batch_clear_values,
+  rest_batch_clear_values,
   // values, selected by data filter
   batch_get_values_by_data_filter,
   batch_update_values_by_data_filter,
@@ -120,7 +120,7 @@ export const methods = {
   duplicate_sheet,
   update_sheet_properties,
   // layout and dimensions
-  insert_dimension,
+  rest_insert_dimension,
   delete_dimension,
   auto_resize_dimensions,
   update_dimension_properties,

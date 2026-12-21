@@ -3,7 +3,7 @@ import { ValueRange } from './ValueRange.js';
 
 /**
  * The result of writing a range: which range was touched and how many rows,
- * columns, and cells changed. Returned by `update_values` and, one per range,
+ * columns, and cells changed. Returned by `rest_update_values` and, one per range,
  * inside the batch update responses.
  *
  * @see https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/update#UpdateValuesResponse

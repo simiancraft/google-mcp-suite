@@ -4,7 +4,7 @@ import { schema } from './schema.js';
 
 export const set_basic_filter = sheetsOperation({
   description:
-    'Set the basic filter on a sheet range, including optional row visibility criteria and sort specifications; get_spreadsheet reads it back as basicFilter.',
+    'Set the basic filter on a sheet range, including optional row visibility criteria and sort specifications; rest_get_spreadsheet reads it back as basicFilter.',
   annotations: {
     readOnlyHint: false,
     destructiveHint: false,

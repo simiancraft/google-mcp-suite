@@ -5,7 +5,7 @@ import { schema } from './schema.js';
 /**
  * Destructive: merging keeps only the upper-left value of each merge and
  * discards the rest. Existing merges are listed per sheet by
- * `get_spreadsheet` under `merges`.
+ * `rest_get_spreadsheet` under `merges`.
  */
 export const merge_cells = sheetsOperation({
   description:
