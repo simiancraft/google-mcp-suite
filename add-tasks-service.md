@@ -2,7 +2,7 @@
 
 ## Goal
 
-Serve 16 operations per account (17 with proven restoration) through
+Serve 17 operations per account through
 `google-mcp-tasks`, suite dispatch, and HTTP. Account for all 12 hosted
 tools and 14 REST methods. Require green `bun run check`, a passing doctor
 probe per account, generated capabilities, usage and coverage docs, and a
@@ -72,7 +72,7 @@ destructive, idempotent, and open-world in order, with 1 for true.
 | [uncomplete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/uncomplete_task) | 0010 | tasks.patch status needsAction, handle repeated calls |
 | [move_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/move_task) | 0010 | tasks.move with source, destinationTasklist, parent, and previous |
 | [delete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/delete_task) | 0110 | tasks.delete returns empty, return verified tombstone and handle already deleted records |
-| [undelete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task) | 0010 | Conditional tasks.patch deleted=false, require same-ID readback (#372) |
+| [undelete_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/undelete_task) | 0010 | tasks.patch deleted=false (proven live, #372), return the same-ID readback, never the patch response, and skip the patch when not deleted |
 
 ### methods/
 
@@ -104,10 +104,11 @@ Carry these into COVERAGE with reasons and links, following Calendar.
 - [#371](https://github.com/simiancraft/google-mcp-suite/issues/371) tracks
   hosted ID interoperability, starred filters, attachments, exact scheduling,
   and recurrence and series behavior unavailable through REST.
-- [#372](https://github.com/simiancraft/google-mcp-suite/issues/372) stays
-  open unless #351 demonstrates delete, deleted read, patch, active read by
-  original ID, and cleanup on a disposable unassigned task. Record blockers
-  and omit undelete_task if unproven.
+- [#372](https://github.com/simiancraft/google-mcp-suite/issues/372) is
+  proven: delete, deleted read, patch, active read by original ID, and
+  cleanup ran live on disposable unassigned tasks on 2026-12-19. COVERAGE
+  records the sequence and its limits (position, subtasks, repeats, and
+  `deleted: true`), so #351 implements undelete_task.
 - [#373](https://github.com/simiancraft/google-mcp-suite/issues/373) tracks
   both full replacements. PATCH avoids erasing unprojected fields.
 
@@ -146,8 +147,8 @@ requests, output parsing, and failure tests.
    and continuation isolation without skips or duplicates.
 5. #350 content writes, then completion transitions separately. Test
    refusals with zero writes and repeated transitions.
-6. #351 move, then deletion and conditional recovery. Check siblings,
-   protected targets, and restoration evidence.
+6. #351 move, then deletion and recovery. Check siblings, protected
+   targets, and the restoration limits in COVERAGE.
 7. #352 one commit per REST resource. Reconcile all methods in COVERAGE.
 8. #352 publish bin, dispatch, host, and doctor flip together. Mock
    tasklists.list({maxResults: 1}) success and failure, check parity,
