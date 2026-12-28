@@ -101,15 +101,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@semantic-release/changelog": "^8.0.0",
     "@semantic-release/git": "^12.0.0",
     "@semantic-release/npm": "^14.0.1",
     "@types/addressparser": "^1.0.3",
     "@types/bun": "^1.5.0",
-    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "conventional-changelog-conventionalcommits": "^10.4.3",
     "fast-check": "^5.0.1",
-    "knip": "^6.56.2",
+    "knip": "^6.59.0",
     "semantic-release": "^26.0.3",
     "typescript": "^7.1.2"
   }
